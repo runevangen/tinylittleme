@@ -2,6 +2,10 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r142-bygg-hjelp', version: '2.215', date: '2026-11-30', title: 'Sikkerhetsnett på nødvendige bygg: etter 3 mislykkede prøver kommer et hint og spøkelsesbroen lyser sterkere; etter 5 kommer knappen VIS MEG med en ferdig løsning (koster ingen stjerner). Nivå 5–9 har også ekstra stjerner for billig og lett bygg.',
+    how: 'Start Nivå 2, trykk BYGG ved lekebøtta og trykk PRØV uten bro fem ganger. Etter tre kommer hintet, etter fem VIS MEG.', level: 'barnerom', spot: null },
+  { id: 'r142-bygg-sekvens', version: '2.215', date: '2026-11-30', title: 'Når et nødvendig bygg er bestått og du går ut av byggeskjermen, blir broen stående i rommet og figuren går over den av seg selv mens kameraet følger.',
+    how: 'Bygg broen i Nivå 2, trykk PRØV til den holder og trykk TILBAKE. Figuren går over. Rør stikka for å avbryte.', level: 'barnerom', spot: null },
   { id: 'r141-bygg-nivaa9', version: '2.214', date: '2026-11-30', title: 'Nivå 9 · Verkstedet: gapet over porten er 80 cm, og bare en bro av trekanter i stål bærer robot, bil og figur. Verktøyveggen øst for porten er borte. På Ekspert er det dagens brett.',
     how: 'Start Nivå 9 på Medium, klatre verktøykassa og fillen opp på benken og verktøyveggen til hylla. Trykk BYGG, velg STÅL, lag trekanter og trykk PRØV.', level: 'verksted', spot: null },
   { id: 'r141-bygg-nivaa8', version: '2.214', date: '2026-11-30', title: 'Nivå 8 · Stuen: gapet mellom sofaen og sofabordet er 60 cm, og bare en stålbro av trekanter bærer. De laveste trinnene i bokhylla er borte. På Ekspert er det dagens brett.',

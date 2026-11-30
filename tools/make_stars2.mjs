@@ -7,7 +7,7 @@ const R = fileURLToPath(new URL('../', import.meta.url));
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify('file://' + R + 'lib/three.module.min.js')},shortCircuit:true}; return n(s,c); }`));
 const BL = await import(R + 'build_logic.js'), G = await import(R + 'grid_logic.js'), BP = await import(R + 'build_phys.js'), GS = await import(R + 'grid_stage.js'), EX = await import(R + 'grid_example.js'), GP = await import(R + 'grid_play.js'), R2 = await import(R + 'stars2_logic.js');
 const rd = (f) => JSON.parse(fs.readFileSync(R + f, 'utf8'));
-const sources = [['levels/bygglab.level.json', null], ['levels/badebro.level.json', null]];
+const sources = [['levels/bygglab.level.json', null], ['levels/badebro.level.json', null], ...['barnerom2', 'kjokken2', 'leke', 'stue', 'verksted'].map((id) => [`levels/${id}.level.json`, null])];   // R142: også de påkrevde byggestedene i Nivå 5–9
 const mkB = (site) => { const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); return B; };
 const tryB = (site, spec) => { const B = mkB(site), r = GP.applySpec(B, spec); return r.ok ? B : null; };
 const wins = (site, st, spec) => { const B = tryB(site, spec); return !!B && st.loads.every((l) => BP.runSim(G.simDefAuto(B).def, { load: l, massK: st.massK }).result === 'won') && B; };
@@ -50,7 +50,7 @@ for (const [file] of sources) {
     if (withBonus) { const bb = tryB(site, withBonus), c = R2.measure(bb.placed, bb.links).cost; if (c > st.budget) { console.log(site.id, `smulen koster for mye (${c} av ${st.budget}): ingen smule på dette stedet`); withBonus = null; } }
     const mc = R2.measure(tryB(site, cheap).placed, tryB(site, cheap).links), ml = R2.measure(tryB(site, light).placed, tryB(site, light).links);
     const key = site.lab?.key ? site.id : site.id;
-    out[key] = { level: file.includes('badebro') ? 'badebro' : 'bygglab', cheap: mc.cost, light: Math.ceil(ml.weight * 100 - 1e-9) / 100, bonus: withBonus ? bonus : null, refCheap: cheap, refLight: light, refBonus: withBonus };
+    out[key] = { level: file.match(/levels\/(.+)\.level\.json/)[1], cheap: mc.cost, light: Math.ceil(ml.weight * 100 - 1e-9) / 100, bonus: withBonus ? bonus : null, refCheap: cheap, refLight: light, refBonus: withBonus };
     console.log(site.id, 'billigst', mc.cost, 'lettest', ml.weight.toFixed(2), 'bonus', bonus ? JSON.stringify(bonus) : '-', withBonus ? 'bevist' : 'ikke bevist');
   }
 }

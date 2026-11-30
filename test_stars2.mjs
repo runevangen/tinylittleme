@@ -6,7 +6,7 @@ register('data:text/javascript,' + encodeURIComponent(`export async function res
 const BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), GS = await import('./grid_stage.js'), GP = await import('./grid_play.js'), BB = await import('./build_budget.js');
 const R2 = await import('./stars2_logic.js'), V = await import('./stars2_view.js'), D = await import('./stars2_data.js'), I18 = await import('./i18n.js'), SV = await import('./byggeskole_view.js');
 const rd = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8'), J = (f) => JSON.parse(rd(f));
-const LEVELS = { bygglab: J('./levels/bygglab.level.json'), badebro: J('./levels/badebro.level.json') };
+const LEVELS = { bygglab: J('./levels/bygglab.level.json'), badebro: J('./levels/badebro.level.json'), ...Object.fromEntries(['barnerom2', 'kjokken2', 'leke', 'stue', 'verksted'].map((id) => [id, J(`./levels/${id}.level.json`)])) };   // R142: også de påkrevde byggestedene i Nivå 5–9
 const mk = (site) => { const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); return B; };
 const build = (site, spec) => { const B = mk(site), r = GP.applySpec(B, spec); assert.ok(r.ok, `${site.id}: bygget kan legges: ${r.why}`); return B; };
 const wins = (site, st, B) => st.loads.every((l) => BP.runSim(G.simDefAuto(B).def, { load: l, massK: st.massK }).result === 'won');
