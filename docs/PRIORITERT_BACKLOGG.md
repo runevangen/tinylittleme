@@ -131,3 +131,11 @@ Se spørsmålene i samtalen. De viktigste: hva «lansering» betyr, om bygging e
 - **Nytt arbeidsspor (Rune, 23. nov):** bygging tidlig og nødvendig, R138–R142 (`docs/PLAN_BYGG_TIDLIG.md`). R138 er ferdig; R139–R142 venter på testrunde hos Rune. Plasseres under F6/L1 (A), ikke som ny lanseringsblokk.
 - **Lanseringskrav:** 30 fps på iPhone 12+ er målt bare i simulert miljø (SwiftShader), ikke på ekte telefon: åpen. Tre nye spillere gjennom nivå 1 uten hjelp: ikke gjort (testplan i `docs/BRUKERTEST.md`). Android (F16): ikke gjort. R27 venter på Rune.
 - **Risiko:** nødvendig bygging (R138+) kan stoppe nye spillere i Nivå 2, og brukertesten er planlagt uke 5, så den bør testes med buildrequired både på og av.
+
+## 8. Ukesstatus 30. nov 2026 (v2.213)
+- **Gjort siden 23. nov (v2.142 → v2.213, ca. 70 versjoner):** bildetolkning i tre moduser (R179–R183, R190–R192: tenk, kritikk, asynkron tolkning, fangstprotokoll, sticky «ferdig»- og feilbanner), flere verktøy i JUSTER (høyde, navn, lys, liste, LAND; R171–R177, R184–R187), ryddede innstillinger (Topp 10, Favoritter, grupper; R188, R189, R193), roller i byggeren (R157), live-vekt med figur og maur (R49b, R49c), skannet rom fra GLB (R194, R195), og fjær og trinse med vindebro i Byggeskolen (R51). Tester-køen (`tlm_feedback`, `status = 'ny'`) er tom.
+- **Retning:** størstedelen av uka gikk til foto/skann-sporet (F20), som i denne listen står i C (etter lansering). Lanseringskjernen (A: F1, F3, F4, F6, F7) har fått lite ny tid siden 23. nov.
+- **Neste i rekkefølge (A først):** R27 (spilletest av kamera/styring/kanthjelp, venter på Rune), R141 og R142 (nødvendig bygging og sikkerhetsnett for nivå 7–9), deretter B (F9 lyd, F10 belønning). R169 (LiDAR inne i spillet) er langt fram.
+- **Lanseringskrav:** (1) 30 fps på iPhone 12+: fortsatt bare målt i simulert miljø, ikke på ekte telefon (åpen). (2) Tre nye spillere gjennom nivå 1 uten hjelp: ikke gjort, planlagt uke 5 (21.–27. des). (3) Android (F16): ikke gjort.
+- **Beslutninger Rune må ta:** (a) videre tid til foto/skann (C) eller tilbake til lanseringskjernen (A)? (b) hvem er de tre testerne og når spiller de (frist: før 21. des)? (c) har du en Android-enhet å låne før jul?
+- **Risiko:** uke 5 nærmer seg og to av tre lanseringskrav er helt umålt på ekte enheter.
