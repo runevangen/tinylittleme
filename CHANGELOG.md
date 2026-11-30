@@ -1,6 +1,7 @@
 # Endringslogg
 
 Versjonsnummeret (`version.js`, vises øverst til venstre i spillet) økes for hver endring som committes. Nyeste øverst.
+- **2.217** – Veikart (fra Rune): R196 (lyd på nye hendelser og flere varianter) og R197 («hva nå?» etter mål) lagt inn som neste runner-runde. Kun dokumentasjon.
 - **2.216** – R142: sikkerhetsnett på nødvendig bygging (hint etter 3 feil, VIS MEG etter 5), sekvens over bygget og 2 stjerner for runde i Nivå 5–9.
 - **2.215** – R141: Nivå 7–9 (Lekerommet, Stuen, Verkstedet) krever bygging på hovedruta; Ekspert og «bygg nødvendig» av gir dagens brett.
 - **2.214** – Ukentlig gjennomgang 30. nov: ukesstatus og beslutninger lagt i docs/PRIORITERT_BACKLOGG.md (kap. 8). Kun dokumentasjon.
