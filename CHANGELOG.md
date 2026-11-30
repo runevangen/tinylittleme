@@ -1,6 +1,7 @@
 # Endringslogg
 
 Versjonsnummeret (`version.js`, vises øverst til venstre i spillet) økes for hver endring som committes. Nyeste øverst.
+- **2.219** – R196: lyd på nye hendelser (fjær, trinse, live-bygg, hjelp, sekvens, krav, skann) og flere varianter av skritt og landing; `docs/LYD.md` oppdatert.
 - **2.218** – R197: «Hva nå?» etter mål: ett tydelig hovedvalg (NESTE BRETT, PRØV IGJEN FOR FULL SCORE, BYGG BEDRE, BYGGESKOLEN, RETTELSER eller TILBAKE TIL MENYEN), 1–2 mindre valg og en framgangslinje; valg i ⚙ og logget.
 - **2.217** – Veikart (fra Rune): R196 (lyd på nye hendelser og flere varianter) og R197 («hva nå?» etter mål) lagt inn som neste runner-runde. Kun dokumentasjon.
 - **2.216** – R142: sikkerhetsnett på nødvendig bygging (hint etter 3 feil, VIS MEG etter 5), sekvens over bygget og 2 stjerner for runde i Nivå 5–9.

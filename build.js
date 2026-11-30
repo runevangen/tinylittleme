@@ -8,6 +8,7 @@ import {
 } from './build_logic.js';
 import { ZOOM_STEP, gridForScale, anchorRadius, zoomAbout, zoomStep, freeCenter, isDoubleTap, dblTapView, zoomLabel } from './build_zoom.js';   // R44
 import { capacity } from './build_capacity.js';
+import { createSpringSound, createLiveSound, sndLog } from './audio_events_logic.js';   // R196: lyd på fjær, trinse, live-vekt
 import { liveState, liveStep, liveLimit, liveLoad, antStanding, maxLoad, FIG_LOAD, CARRY_LOAD, DEFL_RATE, stiffOf } from './build_live_logic.js';   // R49b: live-vekt i verdenen   // R49a1: «Tåler X»-måler
 import { trussHelp, helpKey } from './build_truss.js';   // R49a2: ledd som kan svinge og slanke deler
 import { createSim2 as createSim, runSim, DT, siteBoxes, siteGoal, siteStart, FIG_R, settledPlaced } from './build_phys.js';
@@ -221,6 +222,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
   const worldTex_shared = (m) => !!m?.userData?.buildTex;   // R117: delte materialer disponeres ikke per del
   function hideWorld(id) { const g = worldMeshes.get(id); if (g) { scene.remove(g); g.traverse?.((o) => { o.geometry?.dispose?.(); if (!worldTex_shared(o.material)) o.material?.dispose?.(); }); worldMeshes.delete(id); } }
   // R49b: live-vekt i verdenen (build_live_logic.js). Av som standard: da gjør ingenting her noe.
+  const spSnd = createSpringSound(), liveSnd = createLiveSound(), spLogged = new Set();   // R196: lyd på fjær, trinse og live-vekt
   const liveSt = new Map();                  // stedets id -> { st, cap, key, parts: Map(del-id -> { boxes, mesh, applied }), still }
   function liveSite(site) {
     let e = liveSt.get(site.id); if (e) return e;
@@ -283,7 +285,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
       const cap = liveLimit(liveCap(site, e), getLiveStiff()), r = liveStep(e.st, wp, standing, cap, dt), brokeIds = r.broke.slice();
       for (const id of e.st.defl.keys()) liveMove(e, id, e.st.defl.get(id));
       liveAntsAnim(site, e, dt, brokeIds);
-      if (antSt.length) { const ml = maxLoad(liveLoad(wp, standing)); e.antPeak = Math.max(e.antPeak || 0, antSt.length); e.antMax = Math.max(e.antMax || 0, ml); e.antGone = 0; if (!e.antLogged) { e.antLogged = true; logEv('bygg', `live-vekt maur: ${antSt.length} maur på ${site.id}, største last ${ml.toFixed(2)} av grensen ${cap.toFixed(2)}`); } }
+      if (antSt.length) { const ml = maxLoad(liveLoad(wp, standing)); e.antPeak = Math.max(e.antPeak || 0, antSt.length); e.antMax = Math.max(e.antMax || 0, ml); e.antGone = 0; if (!e.antLogged) { e.antLogged = true; audio?.blive?.('ants'); logEv('bygg', `live-vekt maur: ${antSt.length} maur på ${site.id}, største last ${ml.toFixed(2)} av grensen ${cap.toFixed(2)}`); } }
       else if (e.antLogged && (e.antGone = (e.antGone || 0) + dt) > 1) { logEv('bygg', `live-vekt maur: ferdig ${site.id}, flest ${e.antPeak} maur, største last ${e.antMax.toFixed(2)}`); e.antLogged = false; e.antPeak = 0; e.antMax = 0; }
       for (const id of r.broke) {
         const q = e.parts.get(id); if (!q) continue;
@@ -293,6 +295,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
         audio?.bbreak?.(); buzz?.([60, 30, 60]); toast(T('build.live.break'));
         logEv('bygg', `live-vekt: brudd ${site.id}/${id}, last ${(liveLoad(wp, standing).get(id) ?? 0).toFixed(2)} over grensen ${cap.toFixed(2)}, maur ${antSt.filter((a) => a.part === id).length}, nedbøyning ${e.st.max.toFixed(2)}`);
       }
+      { const bs = liveSnd.bend(site.id, r.maxDefl); if (bs) { audio?.blive?.(bs.kind, bs.k); logEv('bygg', sndLog('blive', 'bend', bs.k)); } }
       if (r.maxDefl > 0.05 && !e.lastOn) { e.lastOn = true; logEv('bygg', `live-vekt: nedbøyning ${site.id}, største ${r.maxDefl.toFixed(2)} enheter`); } else if (r.maxDefl < 0.01) e.lastOn = false;
     }
   }
@@ -420,13 +423,13 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
     const n = helpFails(active); let ok = false;
     if (sp.kind === 'grid') { ok = applyShowGrid(B, active).ok; if (ok) { sel = null; selLink = null; } } else ok = placeRefFn(active.id);
     if (!ok) { toast(T('bh.none')); return false; }
-    logEv('bygg', helpLog.shown(active.id, n, how)); toast(T('bh.done')); buzz?.(12); resetRunState('vis meg'); labels(); trayRender(); draw(); helpView.sync(); onChange?.(); return true;
+    logEv('bygg', helpLog.shown(active.id, n, how)); audio?.bhelp?.('show'); toast(T('bh.done')); buzz?.(12); resetRunState('vis meg'); labels(); trayRender(); draw(); helpView.sync(); onChange?.(); return true;
   }
   function helpAfterTry(won) {   // etter en ferdig prøve (ikke replay) på det påkrevde stedet
     if (!active || !helpSite(active)) return; const id = active.id;
     if (won) { if (!winSolved) return; helpBook.clear(levelId, id); return; }
     const n = helpBook.add(levelId, id);
-    if (n === HELP.hintAt && !helpLogged.has(id + ':h')) { helpLogged.add(id + ':h'); logEv('bygg', helpLog.hint(id, n)); }
+    if (n === HELP.hintAt && !helpLogged.has(id + ':h')) { helpLogged.add(id + ':h'); logEv('bygg', helpLog.hint(id, n)); audio?.bhelp?.('hint'); }   // R196
     if (n === HELP.showAt && !helpLogged.has(id + ':s')) { helpLogged.add(id + ':s'); logEv('bygg', helpLog.show(id, n)); }
   }
   // R111: låste steder (rutenett-skallet, men stedet er låst): samme skall med kort og GÅ TIL i stedet for den gamle skjermen (buildlock_view.js, buildlock_logic.js)
@@ -1052,6 +1055,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
   }
   // R112: ALL prøvetilstand nullstilles her (sim, opptak, spøkelse, merker, forklaring, resultat, konfetti, toppbelastning, resultatkort); alle veier bruker den
   function resetRunState(why) {
+    spSnd.reset(); spLogged.clear();   // R196
     const stale = staleKeys({ sim, simAcc, simMarks, simDone, simBreaks, simWhy, simHelp, confetti, breakAt, loadMore, winSolved, winOver, replaying, recorder, ghostRec, gPeaks, gSum, gSpeed });
     ({ sim, simAcc, simMarks, simDone, simBreaks, simWhy, simHelp, confetti, breakAt, loadMore, winSolved, winOver, replaying, recorder, ghostRec, gPeaks, gSum, gSpeed } = blankRun());
     root.classList.remove('sim'); bn.reset();
@@ -1111,6 +1115,9 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
  onSolved(active.id); } else if (!replaying && !winOver) { loadMore = nextLoad(lsite(), r.passed); loadAuto = false; const ap = afterPass({ on: getAutoNextLoad(), site: lsite(), passed: r.passed, current: simLoad }); loadCnt = { done: ap.done, total: ap.total }; if (ap.pick) { loadSel.set(active.id, ap.pick); loadAuto = true; } if (ap.next) logEv('bygg', `neste last: ${ap.next}${ap.pick ? ' (valgt automatisk)' : ' (valg beholdt)'} (${ap.done}/${ap.total})`); } } for (let i = 0; i < 46; i++) confetti.push({ u: e.u + (i % 9 - 4) * 0.3, v: e.v + 1 + (i % 5) * 0.2, vx: ((i * 37) % 13 - 6) * 0.4, vy: 5 + (i * 17) % 7, c: ['#ffd23f', '#3df0b0', '#ff6a5a', '#6ab8ff'][i % 4] }); }
       }
       if (sim.state.state !== 'run') { simDone = true; if (!replaying) { bux.onResult(sim.state.state === 'won'); cbx.onResult(sim.state.state === 'won'); trh.onResult(sim.state.state === 'won'); } if (recorder) { recs.set(active.id, recorder.finish(sim.state)); logEv('bygg', `opptak lagret: ${recorder.rec.frames.length} steg`); recorder = null; if (winSolved) submitBest(); } shareSync(); if (!replaying) { const rs = sfor(active, getB(active)); onStat('build_try', { sted: active.id, modus: isGrid(getB(active)) ? 'rutenett' : 'klassisk', resultat: sim.state.state === 'won' ? 'vant' : 'tapte', kostnad: rs.cost, stjerner: rs.stars, deler: rs.parts }); helpAfterTry(sim.state.state === 'won'); } simWhy = sim.state.state === 'lost' ? whyBroke(simBreaks) : null; simHelp = sim.state.state === 'lost' && getTruss() ? helpOf(getB(active)) : null; if (!simWhy && simHelp?.joints.length) { const j = simHelp.joints[0]; simWhy = { key: 'build.why.floppy', kind: 'floppy', id: j.id, u: j.u, v: j.v, t: sim.t }; } if (simWhy) logEv('bygg', `forklaring: ${simWhy.kind} ${simWhy.id}`); peakFinish(); if (!replaying) swp.onResult(sim.state.state === 'won', gPeaks ? [...gPeaks.peaks].map(([id, p]) => ({ id, ...p })) : null, gSum?.first || null); logEv('bygg', `prøve ${sim.state.state === 'won' ? 'klarte det' : 'feilet: ' + sim.state.reason} etter ${sim.t.toFixed(1)} s${simMarks.length ? `, ${simMarks.length} brudd` : ''}`); if (sim.state.state === 'won') toast(simText()); onChange?.(); }
+    }
+    if (sim && !simDone && active && getB(active).links.some((l) => l.kind === 'spring' || l.kind === 'pulley')) {   // R196: fjær strekkes og slipper, trinsen går (lyd)
+      try { for (const x of spSnd.step(sim.pose().links, sim.t)) { audio?.[x.snd]?.(x.kind, x.k); if (spLogged.size < 6 && !spLogged.has(x.snd + x.kind)) { spLogged.add(x.snd + x.kind); logEv('bygg', sndLog(x.snd, x.kind, x.k)); } } } catch { /* lyd skal aldri stoppe prøven */ }
     }
     for (const q of confetti) { q.u += q.vx * dt; q.v += q.vy * dt; q.vy -= 14 * dt; }
     confetti = confetti.filter((q) => q.v > -8);
@@ -1204,11 +1211,13 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
     if (grid.restoreMode()) { view = fitNow(); labels(); }   // R75: sist valgte modus huskes
     bux.reset(); cbx.reset(); trh.reset(); swp.reset(); bn.reset(); buxEnter();   // R92 (R96: cbx)
     logEv('bygg', `inn ${s.id}: ${B.have.length} deler, ${B.placed.length} plassert`);
+    if (helpSite(s)) { audio?.breq?.('open'); logEv('bygg', sndLog('breq', 'open')); }   // R196: nødvendig bygg åpner
     try { onOpen(s.id); } catch { /* R95: hekt for Byggeskolen */ }
     return true;
   }
   function close(why) {
     if (!active) return; const B = getB(active);
+    if (helpSite(active)) audio?.breq?.('close');   // R196
     logEv('bygg', `ut (${why}): ${B.placed.length}/${B.have.length} plassert`);
     if (committed.has(active.id) && committed.get(active.id) !== sigOf(B)) { uncommitWorld(active, 'endret uten ny prøve'); solved.delete(active.id); }   // R26: et endret bygg må prøves på nytt før det står i verden
     resetRunState('ut'); closeModal(); gguide.reset(); tool = null; linkFrom = null;

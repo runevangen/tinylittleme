@@ -22,7 +22,7 @@ Lyd starter etter første tastetrykk eller trykk (nettleserregel). Motoren ligge
 | **Sjekkpunkt / mål** | Myk klokke / liten melodi | |
 
 ## Lydmikser (innstillinger for alle lyder)
-⚙ → **Lyd**: hovedvolum, etterklang for rommet, og **volum for hver enkelt lyd** fra 0 (av) til 200 %. ▶ ved siden av hver lyd spiller den av, så du kan justere uten å spille. Det er 26 kontroller i seks grupper: bevegelse (skritt, landing, tar sats, avspark, fallvind, skrens), pust, klatring (gripe, hive seg opp, rekke ut), ting (ta opp, slippe, dytte, knuses), hendelser (klemt, kar/do, sjekkpunkt, mål) og skritt per underlag (tre, flis, matte, papir, plast, metall, glass, kurv). «Alle 100 %», «Alle av» og «Nullstill lyd» finnes også. Alt huskes i nettleseren. `M` skrur all lyd av og på.
+⚙ → **Lyd**: hovedvolum, etterklang for rommet, og **volum for hver enkelt lyd** fra 0 (av) til 200 %. ▶ ved siden av hver lyd spiller den av, så du kan justere uten å spille. Det er 33 kontroller (R196: sju nye i «Bygging») i seks grupper: bevegelse (skritt, landing, tar sats, avspark, fallvind, skrens), pust, klatring (gripe, hive seg opp, rekke ut), ting (ta opp, slippe, dytte, knuses), hendelser (klemt, kar/do, sjekkpunkt, mål) og skritt per underlag (tre, flis, matte, papir, plast, metall, glass, kurv). «Alle 100 %», «Alle av» og «Nullstill lyd» finnes også. Alt huskes i nettleseren. `M` skrur all lyd av og på.
 
 ## Underlag
 Lydunderlag velges fra brettobjektets materiale: tre, flis og porselen, tekstil og matter (myk), papir og bøker, plast, metall, glass, kurv. Standard er tre.
@@ -102,6 +102,24 @@ Romtonene er laget slik: jevn bakgrunn er filtrert støy (`hum`/`amb`) med nivå
 
 ## Variasjon (R99)
 Alle gjentatte lyder (skritt, landing, slippe/ta ting, grep og alle bygglyder) får per gang en variant fra `makeVariation` (`audio_fx.js`): tonehøyde og styrke varierer ±4,5 % (klemt til 3–6 %), seks varianter, og samme variant velges aldri to ganger på rad. Det gjelder også ved ekte lydfiler (avspillingshastighet og volum). Eksisterende volumstandarder er uendret. `tools/audio_check.cjs` spiller 14 skritt og 10 landinger etter hverandre og sjekker at ingen to naboer er like, at variasjonen er innenfor ±6 %, og at ingen variant klipper eller blir for svak (mot medianen).
+
+## Nye hendelser og varianter per underlag (R196)
+Revisjon av hendelser som kom etter R99 (v2.76). Alle nye lyder er syntetiserte, ligger i mikser-gruppen «Bygging», er svakere enn skritt (topp under skritt, målt i `tools/audio_check.cjs`), varierer (±3–6 %, aldri samme variant to ganger) og logges med `logEv`. Logikken (når lyden skal komme) ligger i `audio_events_logic.js` (ren, testet i `test_audioevents.mjs`), selve lydene i `audio.js`. Gjelder Brobygger og Byggeskolen likt (delt kode i `build.js`).
+| Hendelse | Før | Nå (lyd-id i mikseren) |
+|---|---|---|
+| Fjær strekkes / slipper (R51) | stille | `bspring` (strekk: stigende «sproing», slipp: fallende svinger); kommer når strekket endrer seg raskt, ikke i ro |
+| Trinse, tauet renner (R51) | stille | `bpulley` (tørt «rrrt», høyst ca. 6 per sekund, bare mens tauet beveger seg) |
+| Live-vekt: bygget bøyer seg (R49b) | stille (brudd hadde `bbreak`) | `blive` «bend» (tregt knirk, én gang per bøyning); bruddet er som før `bbreak` |
+| Live-vekt: maur på bygget (R49c) | stille | `blive` «ants» (tre små tikk) første gang maur kommer på bygget |
+| Hint etter 3 feil, VIS MEG (R142) | stille | `bhelp`: hint (to toner), VIS MEG (tre toner) |
+| Sekvensen over bygget (R142) | stille | `bseq`: start (svisj) og slutt (dunk + tone) |
+| Nødvendig bygg åpner og lukker, kortet (R141) | stille | `breq` open / close (bare på stedet som må bygges, og kortet «Ny til bygging?» har `card`) |
+| Skannet rom: TILPASS KOLLISJON, HJELPETRAPP (R194/R195) | stille | `bscan` fit (svisj + to toner) og stairs (tre trinn) |
+Fortsatt uten lyd, bevisst: menyknapper og toasts. Fjær og trinse bruker `battach`-lyden når de settes ut (som tape).
+
+**Varianter per underlag.** `makeVariation` bruker nå en stokket pose med alle seks variantene, per nøkkel. Skritt (`step:<underlag>`), landing (`land:<underlag>`) og slipp (`drop:<underlag>`) har hver sin nøkkel per underlag, så hvert av de åtte underlagene bruker alle seks variantene (minst 3) og aldri samme to ganger på rad, heller ikke over pose-grensen. Det gjelder også ekte lydfiler (avspillingshastighet og volum).
+
+**Målt** (`tools/audio_check.cjs`, rendret offline): alle `e_*`-lydene er uten NaN og klipp, hørbare (RMS over 0,002), og svakere i topp enn skritt på tre; `bhelp`, `bspring`, `bpulley` og `bscan` spilt åtte ganger på rad er aldri samme variant to ganger og aldri identiske; skritt og landing på alle åtte underlag har minst 3 varianter. Hvordan det låter på iPhone testes av Rune.
 
 ## Ekte lyd (valgfritt, ingenting lagt inn ennå)
 `audio_samples.js` lar ekte opptak erstatte syntesen lyd for lyd. Mekanismen:

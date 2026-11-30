@@ -6,23 +6,32 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // ---- variasjon: liten tilfeldig tonehøyde/styrke, aldri samme variant to ganger på rad --------------
 export const VARIANTS = 6;                                 // antall varianter per lyd
 export function makeVariation(rng = Math.random, spread = 0.045) {
-  const last = new Map();
+  const last = new Map(), bags = new Map(), counts = new Map();
   return {
-    // pick(id) → { idx, pitch, gain }: pitch og gain ligger innenfor ±spread (±3–6 %), idx er forskjellig fra forrige
+    // pick(id) → { idx, pitch, gain }: pitch og gain ligger innenfor ±spread (±3–6 %), idx er forskjellig fra forrige.
+    // R196: en stokket pose (alle seks variantene før noen kommer igjen), per id; skritt og landing har egen id per underlag,
+    // så hvert underlag bruker alle seks (minst 3 varianter) og aldri samme to ganger på rad, heller ikke mellom to poser.
     pick(id, s = spread) {
-      let idx = Math.floor(rng() * VARIANTS);
-      if (idx === last.get(id)) idx = (idx + 1 + Math.floor(rng() * (VARIANTS - 1))) % VARIANTS;
-      last.set(id, idx);
+      let bag = bags.get(id);
+      if (!bag || !bag.length) {
+        bag = Array.from({ length: VARIANTS }, (_, i) => i);
+        for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+        if (bag[bag.length - 1] === last.get(id)) [bag[0], bag[bag.length - 1]] = [bag[bag.length - 1], bag[0]];   // første trekk av ny pose er aldri forrige variant
+        bags.set(id, bag);
+      }
+      const idx = bag.pop(); last.set(id, idx);
+      counts.set(id, (counts.get(id) || 0) + 1);
       const t = (idx / (VARIANTS - 1)) * 2 - 1;            // -1 … +1 jevnt fordelt, så to naboer ikke blir like
       const k = clamp(s, 0.03, 0.06);
       const u = (((idx * 5) % VARIANTS) / (VARIANTS - 1)) * 2 - 1;   // annen rekkefølge enn t, så tonehøyde og styrke ikke følger hverandre
       return { idx, pitch: 1 + t * k, gain: 1 + u * k };
     },
     last: (id) => last.get(id),
+    count: (id) => counts.get(id) || 0,
   };
 }
 // lyder som gjentas og får variasjon (kanal-id)
-export const VARY_IDS = new Set(['step', 'land', 'drop', 'pickup', 'grab', 'bplace', 'battach', 'bknot', 'brod', 'bpop', 'bhop']);
+export const VARY_IDS = new Set(['step', 'land', 'drop', 'pickup', 'grab', 'bplace', 'battach', 'bknot', 'brod', 'bpop', 'bhop', 'bspring', 'bpulley', 'blive', 'bhelp', 'bseq', 'breq', 'bscan']);   // R196: nye bygg-lyder varierer også
 export const varyKey = (ch) => (ch.startsWith('step:') ? 'step' : ch);
 export const shouldVary = (ch) => VARY_IDS.has(varyKey(ch));
 

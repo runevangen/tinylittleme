@@ -67,6 +67,13 @@ export const SOUND_LIST = [
   { id: 'bstart', label: 'Bygging: PRØV starter', group: 'Bygging' },
   { id: 'barrive', label: 'Bygging: lasten kommer over', group: 'Bygging' },
   { id: 'bstars', label: 'Bygging: mål og stjerner (melodi)', group: 'Bygging' },
+  { id: 'bspring', label: 'Bygging: fjær (strekk og slipp)', group: 'Bygging' },
+  { id: 'bpulley', label: 'Bygging: trinse (tauet renner)', group: 'Bygging' },
+  { id: 'blive', label: 'Bygging: bygget bøyer seg, maur på bygget', group: 'Bygging' },
+  { id: 'bhelp', label: 'Bygging: hint og VIS MEG', group: 'Bygging' },
+  { id: 'bseq', label: 'Bygging: figuren går over bygget', group: 'Bygging' },
+  { id: 'breq', label: 'Bygging: nødvendig bygg åpner og lukker', group: 'Bygging' },
+  { id: 'bscan', label: 'Skannet rom: TILPASS KOLLISJON og HJELPETRAPP', group: 'Bygging' },
   { id: 'floodwarn', label: 'Stigende vann: varsel før du drukner', group: 'Hendelser' },
   { id: 'checkpoint', label: 'Sjekkpunkt', group: 'Hendelser' },
   { id: 'win', label: 'Mål', group: 'Hendelser' },
@@ -108,10 +115,10 @@ export function createAudio(ctx, opts = {}) {
   let cur = bus;                                              // gjeldende utgang for lyden som lages akkurat nå
   const vary = makeVariation(opts.rng || Math.random), lastVar = {};
   let vr = { pitch: 1, gain: 1 };                             // R99: variasjon for lyden som lages nå (tonehøyde og styrke ±3–6 %, aldri samme variant to ganger)
-  const use = (name, fn) => {
+  const use = (name, fn, vkey = name) => {
     const prev = cur, pv = vr; cur = chan[name] || bus;
-    vr = shouldVary(name) ? vary.pick(varyKey(name)) : { pitch: 1, gain: 1 };
-    if (shouldVary(name)) lastVar[varyKey(name)] = vr;
+    vr = shouldVary(name) ? vary.pick(vkey) : { pitch: 1, gain: 1 };   // R196: egen pose per underlag (vkey = 'step:wood', 'land:tile' …)
+    if (shouldVary(name)) { lastVar[varyKey(name)] = vr; lastVar[vkey] = vr; }
     try { if (opts.samples && opts.samples.play(name, cur, { gain: vr.gain, rate: vr.pitch })) return undefined; return fn(); } finally { cur = prev; vr = pv; }   // R99: ekte lyd i stedet for syntese når den finnes
   };
 
@@ -210,7 +217,7 @@ export function createAudio(ctx, opts = {}) {
     tone({ freq: 62, freq2: 35, gain: 0.5 * (0.2 + i), decay: 0.18 });
     burst({ type: 'lowpass', freq: 400, gain: 0.3 * i, decay: 0.15 });
     if (i > 0.3) { breath('out', 0.5 + 0.5 * i, 0.3, 0.05); bump(0.2 * i); }
-  });
+  }, 'land:' + (STEP[kind] ? kind : 'wood'));
   const roll = () => use('land', () => { burst({ type: 'bandpass', freq: 500, freq2: 1400, gain: 0.16, attack: 0.05, decay: 0.3 }); tone({ freq: 70, freq2: 45, gain: 0.3, decay: 0.12 }); breath('out', 0.7, 0.3, 0.05); tone({ freq: 60, freq2: 40, gain: 0.22, decay: 0.1, delay: 0.32 }); bump(0.15); });   // R39: rulle ved landing: raslende skuring + to dunk
   const grab = () => use('grab', () => { breath('in', 0.6, 0.12); burst({ freq: 1800, q: 0.8, gain: 0.14, decay: 0.05 }); tone({ freq: 140, gain: 0.2, decay: 0.07 }); bump(0.08); });
   const mantle = () => use('mantle', () => { breath('out', 0.9, 0.7); burst({ type: 'lowpass', freq: 900, gain: 0.14, attack: 0.1, decay: 0.55 }); tone({ freq: 80, freq2: 55, gain: 0.28, decay: 0.12, delay: 0.7 }); bump(0.3); });
@@ -238,7 +245,7 @@ export function createAudio(ctx, opts = {}) {
 
   // ---- ting og hendelser ---------------------------------------------------
   const pickup = () => use('pickup', () => burst({ freq: 1800, q: 0.9, gain: 0.16, attack: 0.02, decay: 0.12 }));
-  const drop = (kind) => use('drop', () => { (STEP[kind] || STEP.wood)(0.8, 0); tone({ freq: 80, freq2: 50, gain: 0.3, decay: 0.1 }); });
+  const drop = (kind) => use('drop', () => { (STEP[kind] || STEP.wood)(0.8, 0); tone({ freq: 80, freq2: 50, gain: 0.3, decay: 0.1 }); }, 'drop:' + (STEP[kind] ? kind : 'wood'));
   const shatter = () => use('shatter', () => {
     burst({ type: 'highpass', freq: 3000, gain: 0.4, decay: 0.25 });
     for (let k = 0; k < 7; k++) tone({ freq: rnd(2400, 6200), gain: rnd(0.04, 0.1), decay: rnd(0.05, 0.18), delay: rnd(0, 0.35) });
@@ -295,6 +302,35 @@ export function createAudio(ctx, opts = {}) {
   const bstart = () => use('bstart', () => { tone({ freq: 220, freq2: 440, type: 'triangle', gain: 0.1, decay: 0.16 }); burst({ freq: 1400, q: 1, gain: 0.06, decay: 0.05, delay: 0.1 }); });
   const barrive = () => use('barrive', () => { tone({ freq: 110, freq2: 70, gain: 0.3, decay: 0.12 }); burst({ type: 'lowpass', freq: 500, gain: 0.18, decay: 0.12 }); tone({ freq: 880, type: 'triangle', gain: 0.05, decay: 0.3, delay: 0.05 }); });
   const bstars = (n = 1) => use('bstars', () => { const k = clamp(Math.round(n) || 1, 1, 3); [523, 659, 784, 1047, 1319].slice(0, 2 + k).forEach((f, i) => tone({ freq: f, type: 'triangle', gain: 0.1, decay: 0.4, delay: 0.12 + i * 0.1 })); if (k === 3) burst({ type: 'highpass', freq: 5000, gain: 0.04, decay: 0.4, delay: 0.5 }); });
+
+  // ---- R196: lyd på hendelser etter R99. Alle svakere enn skritt (topp under ca. 0,12), gruppe «Bygging» i mikseren ----
+  const bspring = (kind = 'stretch', k = 0.5) => use('bspring', () => {   // fjær: strekk = stigende «sproing», slipp = fallende svinger
+    const a = clamp(k, 0.15, 1);
+    if (kind === 'release') { tone({ freq: 620, freq2: 230, type: 'triangle', gain: 0.08 * (0.5 + a / 2), attack: 0.003, decay: 0.2 }); tone({ freq: 410, freq2: 330, type: 'sine', gain: 0.05 * a, decay: 0.22, delay: 0.09 }); burst({ type: 'highpass', freq: 3000, gain: 0.03 * a, decay: 0.02 }); }
+    else { tone({ freq: 230, freq2: 230 + 220 * a, type: 'triangle', gain: 0.07 * (0.5 + a / 2), attack: 0.01, decay: 0.2 }); burst({ type: 'bandpass', freq: 1400, q: 3, gain: 0.025 * a, decay: 0.06 }); }
+  });
+  const bpulley = (k = 0.5) => use('bpulley', () => { const a = clamp(k, 0.15, 1); burst({ type: 'bandpass', freq: 1000 + 600 * a, q: 1.6, gain: 0.14 * (0.5 + a / 2), attack: 0.004, decay: 0.07 }); tone({ freq: 300 + 120 * a, type: 'square', gain: 0.03, attack: 0.002, decay: 0.05 }); });   // trinse: tørt «rrrt»
+  const blive = (kind = 'bend', k = 0.5) => use('blive', () => {
+    if (kind === 'ants') [0, 0.07, 0.15].forEach((d, i) => tone({ freq: 1750 + i * 230, type: 'triangle', gain: 0.03, attack: 0.001, decay: 0.03, delay: d }));   // små maurføtter
+    else { const a = clamp(k, 0.2, 1); tone({ freq: 118, freq2: 150 + 40 * a, type: 'sawtooth', gain: 0.04 * (0.5 + a / 2), attack: 0.05, decay: 0.32 }); burst({ type: 'bandpass', freq: 800, q: 2, gain: 0.03 * a, attack: 0.04, decay: 0.2 }); }   // tregt knirk
+  });
+  const bhelp = (kind = 'hint') => use('bhelp', () => {
+    const notes = kind === 'show' ? [523, 659, 784] : [660, 880];
+    notes.forEach((f, i) => { tone({ freq: f, type: 'triangle', gain: 0.07, attack: 0.004, decay: 0.28, delay: i * 0.09 }); tone({ freq: f * 2, gain: 0.015, decay: 0.2, delay: i * 0.09 }); });
+  });
+  const bseq = (kind = 'start') => use('bseq', () => {
+    if (kind === 'done') { tone({ freq: 330, freq2: 220, type: 'triangle', gain: 0.07, decay: 0.2 }); tone({ freq: 880, type: 'triangle', gain: 0.04, decay: 0.3, delay: 0.1 }); }
+    else { burst({ type: 'bandpass', freq: 500, freq2: 1500, q: 1, gain: 0.05, attack: 0.05, decay: 0.2 }); tone({ freq: 440, freq2: 587, type: 'triangle', gain: 0.05, decay: 0.15, delay: 0.1 }); }
+  });
+  const breq = (kind = 'open') => use('breq', () => {
+    if (kind === 'close') { tone({ freq: 620, freq2: 330, type: 'triangle', gain: 0.07, decay: 0.12 }); burst({ type: 'lowpass', freq: 900, freq2: 300, gain: 0.05, decay: 0.12 }); }
+    else if (kind === 'card') { tone({ freq: 523, type: 'triangle', gain: 0.06, decay: 0.2 }); tone({ freq: 784, type: 'triangle', gain: 0.05, decay: 0.3, delay: 0.1 }); }
+    else { tone({ freq: 330, freq2: 660, type: 'triangle', gain: 0.07, decay: 0.12 }); burst({ type: 'lowpass', freq: 300, freq2: 1000, gain: 0.05, decay: 0.12 }); }
+  });
+  const bscan = (kind = 'fit') => use('bscan', () => {
+    if (kind === 'stairs') [0, 0.08, 0.16].forEach((d, i) => { tone({ freq: 150 + i * 60, freq2: 100 + i * 40, gain: 0.1, decay: 0.07, delay: d }); burst({ freq: 900 + i * 300, q: 1.2, gain: 0.05, decay: 0.03, delay: d }); });   // tre trinn
+    else { burst({ type: 'bandpass', freq: 700, freq2: 2600, q: 2, gain: 0.07, attack: 0.02, decay: 0.2 }); tone({ freq: 880, type: 'triangle', gain: 0.06, decay: 0.18, delay: 0.18 }); tone({ freq: 1175, type: 'triangle', gain: 0.05, decay: 0.2, delay: 0.26 }); }   // skann: svisj + to toner
+  });
 
   // ---- romlyd (kommer fra brettets audio.ambience) -------------------------------------
   const drip = (pan = 0) => use('drip', () => {                // én dråpe: kort «plink» med litt tunk og klikk
@@ -374,6 +410,13 @@ export function createAudio(ctx, opts = {}) {
       case 'bstart': bstart(); break;
       case 'barrive': barrive(); break;
       case 'bstars': bstars(3); break;
+      case 'bspring': bspring('stretch', 0.8); bspring('release', 0.8); break;
+      case 'bpulley': bpulley(0.6); bpulley(0.9); break;
+      case 'blive': blive('bend', 0.7); blive('ants'); break;
+      case 'bhelp': bhelp('hint'); bhelp('show'); break;
+      case 'bseq': bseq('start'); bseq('done'); break;
+      case 'breq': breq('open'); breq('close'); break;
+      case 'bscan': bscan('fit'); bscan('stairs'); break;
       case 'clock': clockTick(false); clockTick(true, 0.5); break;
       case 'amb': plink(); knock(); break;
       case 'fridge': hold.fridge = now() + 1.4; setLoop2('fridge', 'fridge', () => loopNoise(160, 1.2, 'lowpass'), 0.06, 160); break;
@@ -394,7 +437,7 @@ export function createAudio(ctx, opts = {}) {
   const apply = () => master.gain.setTargetAtTime(muted ? 0 : volume, now(), 0.03);
   return {
     ctx, out: bus, step, land, roll, breath, tick, bump, windup, jump, grab, mantle, reach, fall, skid, scrape, quietLoops,
-    bplace, brod, battach, bknot, bpop, bstart, barrive, bstars, clockTick, plink, knock, gust, ambEvent, amb,
+    bplace, brod, battach, bknot, bpop, bstart, barrive, bstars, bspring, bpulley, blive, bhelp, bseq, breq, bscan, clockTick, plink, knock, gust, ambEvent, amb,
     pickup, drop, shatter, crush, splash, squash, anthit, spiderhiss, spiderleap, waspbuzz, waspdive, bossroar, bossbump, fanfare, crumb, bcreak, bbreak, bsplash, bhop, floodwarn, checkpoint, win, drip, hum, squeak, honk, creak, boing, toyTick,
     setLevel, setLevels, preview, getLevels: () => ({ ...levels }), sounds: SOUND_LIST,
     resume: () => (ctx.state !== 'running' && ctx.resume && !(opts.hidden && opts.hidden()) ? Promise.resolve(ctx.resume()).catch(() => {}) : Promise.resolve()),
