@@ -1291,7 +1291,7 @@ for (const [t, d] of scanLogQ) logEv(t, d);   // R194: køede meldinger fra skan
 if (hasGates(LEVEL)) { const gb = gatesBudget(LEVEL); logEv('gåte', `${gateViews.count} deler, ${gb.calls} tegnekall, ${gb.tris} trekanter`); }
 let buildSndLogged = false;   // R99: logg første bygglyd
 const buildSnd = (n) => (...a) => { if (!buildSndLogged && audio) { buildSndLogged = true; logEv('lyd', `første bygglyd: ${n}`); } return audio?.[n]?.(...a); };
-const buildAudio = Object.fromEntries(['crumb', 'bcreak', 'bbreak', 'bsplash', 'bhop', 'win', 'bplace', 'brod', 'battach', 'bknot', 'bpop', 'bstart', 'barrive', 'bstars'].map((n) => [n, buildSnd(n)]));
+const buildAudio = Object.fromEntries(['crumb', 'bcreak', 'bbreak', 'bsplash', 'bhop', 'win', 'bplace', 'brod', 'battach', 'bknot', 'bpop', 'bstart', 'barrive', 'bstars', 'bspring', 'bpulley', 'blive', 'bhelp', 'bseq', 'breq', 'bscan'].map((n) => [n, buildSnd(n)]));
 const bld = createBuildMode({ getHelp: () => ({ on: buildHelpOn && needsBuild(LEVEL, buildRequiredOn), site: requiredOf(LEVEL)?.site || null }), getStars2: () => buildStars2, getMissing: () => missingOn, getView25: () => buildView25, getDouble: () => build25d, getCable: () => buildCable, getSpring: () => buildSpring, getPrune: () => buildPrune, onGoLevel: (id) => goLevel(id), onOpen: (id) => schoolOnBuildOpen(id), onClose: () => { schoolV.hide(); seqTryStart(); }, onStagePass: (id, r) => schoolOnPass(id, r), onMenu: () => quitToMenu('bygg'), onStat: (name, data) => { if (name === 'build_try' && data) reqTries.tried(data.sted); sts.track(name, levelId, data); }, menuLabel: () => dft(lang, 'df.menu'), scene, LEVEL, player, $, T, logEv, toast, TOUCH, buzz, audio: buildAudio, getSlow: () => buildSlow, getStrength: () => buildStrength, getWorld: () => buildWorld, getBuildTex: () => buildTex, getTexLow: () => texLow, getSeeHint: () => buildSeeHint, getDbl: () => buildDbl, getFine: () => buildFine, getStress: () => buildStress, getBreakFx: () => buildBreakFx, getLego: () => buildLego, store, levelId, getBudget: () => buildBudget, getBonus: () => buildBonus, getBonusStep: () => buildBonusStep, getLoads: () => buildLoads, getLabFree: () => labFree, getShare: () => buildShare, getGhost: () => buildGhost, getCap: () => buildCap, getTruss: () => buildTruss, getAxial: () => buildAxial, getGrid: () => buildGrid, getGridHint: () => DIF.gridHint, getSquareTip: () => squareTipOn, getGridGuide: () => gridGuide, getGridMax: () => buildGridMax, getGridStress: () => buildGridStress, getGridPeak: () => buildGridPeak, getGridDeck: () => buildGridDeck, getGridGamma: () => buildGridGamma, getGridSlow: () => buildGridSlow, getStage: () => ({ on: gridStage, lock: gridLock, massK: gridMassK, budgetK: gridBudgetK }), getPlayGrid: () => gridPlay, getBuildUx: () => buildUx, getLoupe: () => buildLoupe, getLoupeZoom: () => buildLoupeZoom, getLoupeSize: () => buildLoupeSize, getBuildNext: () => buildNext, getAutoNextLoad: () => autoNextLoad, getPartsStart: () => partsStart, getMirror: () => buildMirror, getSwapSteel: () => buildSwapSteel, getLive: () => buildLive, getLiveStiff: () => buildLiveStiff, getLiveAnts: () => ({ on: buildLiveAnts && antsOn, load: buildLiveAntLoad }), getAnts: () => LEVEL.antList || [], getGhostW: () => buildGhostW, getCard: () => buildCard, getSpan: () => ({ on: buildSpan, expert: difficulty === 'expert', help: helpLevel }), getTruss2: () => ({ mode: buildTruss2, expert: difficulty === 'expert' }), getBuxHelp: () => ({ labels: DIF.gridHint && buildUxLand, suggest: difficulty === 'beginner' && buildUxLand }), getPlayLock: () => gridPlayLock, getVersion: () => VERSION, getCode: () => store.get('tlm.tcode', ''), getCrumbs: () => (crumbsOn ? Math.max(crumbCount(LEVEL), getBest(store)[levelId]?.crumbs || 0) : 0), onSolved: (id) => { if (setGoalFlag(LEVEL, id)) logEv('delmål', `bygget ${id} klart`); if (requiredOf(LEVEL)?.site === id && !reqLogged.has(id)) { reqLogged.add(id); if (needsBuild(LEVEL, buildRequiredOn)) seqPending = id; logEv('bygg', needsBuild(LEVEL, buildRequiredOn) ? solvedLine(reqTries.solved(id)) : `valgfritt bygg ${id}: bestått etter ${reqTries.solved(id)} forsøk`); } }, isPlay: () => mode === 'play', isMenu: () => menuOpen, isBoss: () => bossFighting(), isWon: () => won, isOv: () => ov.active, getSnap: () => buildSnap, setSnap: (v) => { buildSnap = v; store.set('tlm.buildsnap', v); }, allParts: () => buildAll, onChange: () => saveProgress() });   // R24: byggeskjermen (build.js, build_logic.js)
 
 // R130: 3D-laben (grid3d_view.js, grid3d_ctl.js, grid3d_cam.js, grid3d_world.js). Egen skjerm som dekker spillet (3D-verdenen pauses som under byggeskjermen); bestått bygg står i rommet (bare tegnet, ingen kollisjon).
@@ -2412,7 +2412,7 @@ const SETTINGS = [
   // Lydvalg som er lette å finne (hele lydmikseren med alle lydene ligger bak admin)
   fl('breathsound', 'lyd', 'Pustelyd (pust ved anstrengelse)', false, () => breathSound, kp('tlm.breathsound', (v) => { breathSound = v; audio?.setBreath(v); logEv('pustelyd', v ? 'på' : 'av'); })),
   fl('roomtone', 'lyd', 'Romtone (svak lyd i rommet: kjøleskap, klokke, drypp)', true, () => roomTone, kp('tlm.roomtone', (v) => { roomTone = v; logEv('lyd', 'romtone ' + (v ? 'på' : 'av')); })),
-  rg('mix_build', 'lyd', 'Bygging: volum (sette ut, feste, brudd, mål)', 1, 0, 2, 0.05, () => mixGet('bplace'), (v) => mixSet(['bplace', 'battach', 'bknot', 'brod', 'bpop', 'bstart', 'barrive', 'bstars', 'bcreak', 'bbreak', 'bsplash', 'bhop'], v), { pct: true }),
+  rg('mix_build', 'lyd', 'Bygging: volum (sette ut, feste, brudd, mål)', 1, 0, 2, 0.05, () => mixGet('bplace'), (v) => mixSet(['bplace', 'battach', 'bknot', 'brod', 'bpop', 'bstart', 'barrive', 'bstars', 'bcreak', 'bbreak', 'bsplash', 'bhop', 'bspring', 'bpulley', 'blive', 'bhelp', 'bseq', 'breq', 'bscan'], v), { pct: true }),
   fl('realsounds', 'admin', 'Bruk ekte lydfiler (sounds/) når de finnes, ellers syntese', true, () => realSounds, kp('tlm.realsounds', (v) => { realSounds = v; logEv('lyd', 'ekte lydfiler ' + (v ? 'på' : 'av')); })),
   rg('mix_breath', 'lyd', 'Pust: volum (0 = av)', 1, 0, 2, 0.05, () => mixGet('breath'), (v) => mixSet(['breath', 'windup'], v), { pct: true }),
   fl('restbreath', 'lyd', 'Rolig pust også når du står stille', false, () => restBreath, kp('tlm.restbreath', (v) => { restBreath = v; })),
@@ -2707,13 +2707,13 @@ function seqTryStart() {
   const id = seqPending; seqPending = null; if (!id || !bld.inWorld(id)) return;
   const plan = seqPlan((LEVEL.build?.sites || []).find((q) => q.id === id));
   if (!seqShould({ on: buildSeqOn, plan, cinema: CINE.on, play: mode === 'play' && !won && !menuOpen, p: player })) return;
-  seq = seqStart(plan); toast(T('bh.seq')); logEv('bygg', `påkrevd bygg: sekvens start (${id})`);
+  seq = seqStart(plan); audio?.bseq?.('start'); toast(T('bh.seq')); logEv('bygg', `påkrevd bygg: sekvens start (${id})`);
 }
 function seqTick(dt) {
   seqIn = null; if (!seq) return;
   if (mode !== 'play' || won || menuOpen || bld.active) { seq = null; return; }
   const r = seqStep(seq, player, dt, Math.hypot(touch.x, touch.y));
-  if (r.done) { logEv('bygg', helpLog.seq(seq.site, r.why, seq.t)); seq = null; return; }
+  if (r.done) { logEv('bygg', helpLog.seq(seq.site, r.why, seq.t)); audio?.bseq?.('done'); seq = null; return; }
   seqIn = seqAxes(r.dx, r.dz, cam.yaw); if (r.jump) jumpEdge = true;
 }
 function axes() {
@@ -3620,6 +3620,7 @@ function schoolOnBuildOpen(id) {
   if (CINE.on) return;
   if (reqCardShould({ L: LEVEL, level: levelId, on: buildRequiredOn, cinema: CINE.on, seen: store.get(cardKeyOf(levelId), false) })) {   // R138: første gang i et brett med påkrevd bygg: ett kort med én setning
     store.set(cardKeyOf(levelId), true); logEv('bygg', `påkrevd bygg: kort vist (${levelId})`);
+    audio?.breq?.('card');   // R196
     schoolV.showReq({ kind: cardKindOf(levelId), level: levelId, onHow: () => { logEv('bygg', 'påkrevd bygg: kort, SÅ SLIK til Byggeskolen'); openSchool('kort'); }, onOk: () => logEv('bygg', 'påkrevd bygg: kort, forstått') });
     return;
   }
@@ -3662,7 +3663,7 @@ function buildingPick() {
 let roomsV = null;
 const roomsShow = () => roomsAvailable({ on: roomsOn, code: testerCode(), cinema: CINE.on });
 function openRooms() {
-  roomsV = roomsV || createRoomsView({ $, st: store, lang: () => lang, getCode: testerCode, getVersion: () => VERSION, logEv, toast, onPlay: (id) => { unlockAudio(); playFresh(id, difficulty); }, onBack: openPicker, onAdjust: (id) => { unlockAudio(); openLeditorResume(id); } });
+  roomsV = roomsV || createRoomsView({ $, st: store, lang: () => lang, getCode: testerCode, getVersion: () => VERSION, logEv, toast, sfx: (k) => { audio?.bscan?.(k); }, onPlay: (id) => { unlockAudio(); playFresh(id, difficulty); }, onBack: openPicker, onAdjust: (id) => { unlockAudio(); openLeditorResume(id); } });
   roomsV.show();
 }
 let ledV = null;

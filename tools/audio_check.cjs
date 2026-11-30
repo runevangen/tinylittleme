@@ -81,6 +81,9 @@ const base = process.argv[2] || 'http://localhost:8766';
     out.b_stars1 = stats(await render(1.5, (a) => a.bstars(1)), 0, SR * 1.2);
     out.b_stars3 = stats(await render(1.8, (a) => a.bstars(3)), 0, SR * 1.5);
     out.b_creak_low = stats(await render(0.8, (a) => a.bcreak(0.2)), 0, SR * 0.5);
+    // R196: lyd på nye hendelser (fjær, trinse, live-vekt, hint, sekvens, nødvendig bygg, skannet rom)
+    const EV = { e_spring_stretch: [0.6, (a) => a.bspring('stretch', 0.8)], e_spring_release: [0.6, (a) => a.bspring('release', 0.8)], e_pulley: [0.4, (a) => a.bpulley(0.8), 0.12], e_live_bend: [0.8, (a) => a.blive('bend', 0.8)], e_live_ants: [0.5, (a) => a.blive('ants'), 0.25], e_help_hint: [0.7, (a) => a.bhelp('hint')], e_help_show: [0.8, (a) => a.bhelp('show')], e_seq_start: [0.6, (a) => a.bseq('start')], e_seq_done: [0.6, (a) => a.bseq('done')], e_req_open: [0.5, (a) => a.breq('open')], e_req_close: [0.5, (a) => a.breq('close')], e_req_card: [0.7, (a) => a.breq('card')], e_scan_fit: [0.8, (a) => a.bscan('fit')], e_scan_stairs: [0.6, (a) => a.bscan('stairs')] };
+    for (const [k, [secs, fn, win]] of Object.entries(EV)) out[k] = stats(await render(secs, fn), 0, Math.floor(SR * (win || secs)) - 1);   // vindu = lengden på selve lyden, så stillhet etter den ikke drar RMS ned
     out.b_creak_high = stats(await render(0.8, (a) => a.bcreak(1.3)), 0, SR * 0.5);
     out.b_break = stats(await render(0.8, (a) => a.bbreak()), 0, SR * 0.5);
     out.ev_clock = stats(await render(0.4, (a) => a.clockTick(false)), 0, SR * 0.2);
@@ -107,6 +110,18 @@ const base = process.argv[2] || 'http://localhost:8766';
     out.var_steps = { vars: sq.vars, segs: sq.segs };
     const sl = await seq(10, 0.5, (a) => a.land('wood', 14), (a) => { const v = a.lastVar.land; return { idx: v.idx, pitch: v.pitch, gain: v.gain }; });
     out.var_lands = { vars: sl.vars, segs: sl.segs };
+    // R196: to like hendelser på rad er ikke identiske, og hvert underlag bruker minst 3 varianter
+    out.var_ev = {};
+    for (const [k, fn, key] of [['bhelp', (a) => a.bhelp('hint'), 'bhelp'], ['bspring', (a) => a.bspring('stretch', 0.7), 'bspring'], ['bpulley', (a) => a.bpulley(0.7), 'bpulley'], ['bscan', (a) => a.bscan('stairs'), 'bscan']]) {
+      const r = await seq(8, 0.6, (a) => fn(a), (a) => { const v = a.lastVar[key]; return { idx: v.idx, pitch: v.pitch, gain: v.gain }; });
+      out.var_ev[k] = r;
+    }
+    out.var_surf = {};
+    for (const surf of ['wood', 'tile', 'soft', 'paper', 'plastic', 'metal', 'glass', 'wicker']) {
+      const r = await seq(8, 0.3, (a, i) => a.step(surf, 0.8, i % 2 ? 1 : -1), (a) => { const v = a.lastVar['step:' + surf]; return { idx: v.idx, pitch: v.pitch, gain: v.gain }; });
+      const l = await seq(8, 0.5, (a) => a.land(surf, 14), (a) => { const v = a.lastVar['land:' + surf]; return { idx: v.idx, pitch: v.pitch, gain: v.gain }; });
+      out.var_surf[surf] = { step: r, land: l };
+    }
     // mikser: hver lyd kan forhåndsspilles, er stille ved 0 og tydelig sterkere ved 2
     const { SOUND_LIST } = await import('./audio.js');
     out.mixer = {};
@@ -122,8 +137,8 @@ const base = process.argv[2] || 'http://localhost:8766';
   });
   let fail = 0;
   const ok = (cond, msg) => { if (!cond) { fail++; console.log('  FEIL:', msg); } };
-  for (const [k, v] of Object.entries(res)) if (!['mixer', 'room', 'var_steps', 'var_lands'].includes(k)) console.log(k.padEnd(20), JSON.stringify(v));
-  const mx = res.mixer; delete res.mixer; const room = res.room; delete res.room; const vs = res.var_steps, vl = res.var_lands; delete res.var_steps; delete res.var_lands;
+  for (const [k, v] of Object.entries(res)) if (!['mixer', 'room', 'var_steps', 'var_lands', 'var_ev', 'var_surf'].includes(k)) console.log(k.padEnd(20), JSON.stringify(v));
+  const mx = res.mixer; delete res.mixer; const room = res.room; delete res.room; const vs = res.var_steps, vl = res.var_lands; delete res.var_steps; delete res.var_lands; res.var_ev_ = 0; const var_ev = res.var_ev, var_surf = res.var_surf; delete res.var_ev; delete res.var_surf; delete res.var_ev_;
   for (const [k, v] of Object.entries(res)) { ok(!v.nan, k + ' har NaN'); ok(v.peak <= 1.0001, k + ' klipper'); ok(v.peak > 0.001 || ['fall_slow', 'room_off', 'breathing_rest_8s'].includes(k), k + ' er stille'); }
   ok(res.step_tile.centroid > res.step_wood.centroid, 'flis skal låte lysere enn tre');
   ok(res.step_wood.centroid > res.step_soft.centroid, 'tre skal låte lysere enn tekstil');
@@ -155,6 +170,17 @@ const base = process.argv[2] || 'http://localhost:8766';
     ok(rs.every((x) => x > med * 0.4 && x < med * 2.5), `${name}: en variant er for svak/sterk (${rs.map((x) => x.toFixed(3)).join(' ')})`);
     let identical = 0; for (let i = 1; i < v.segs.length; i++) if (v.segs[i].rms === v.segs[i - 1].rms && v.segs[i].centroid === v.segs[i - 1].centroid) identical++;
     ok(identical === 0, `${name}: to påfølgende er identiske`);
+  }
+  // R196: nye hendelser: hørbare, ikke klipp, svakere enn skritt og landing; variasjon aldri lik på rad; minst 3 varianter per underlag
+  for (const k of Object.keys(res).filter((x) => x.startsWith('e_'))) { ok(!res[k].nan, `${k} har NaN`); ok(res[k].rms > 0.002, `${k} er stille eller for svak (${res[k].rms})`); ok(res[k].peak < 0.95, `${k} klipper (${res[k].peak})`); ok(res[k].peak <= res.step_wood.peak, `${k} er sterkere enn skritt (${res[k].peak} mot ${res.step_wood.peak})`); }
+  for (const [k, v] of Object.entries(var_ev || {})) {
+    let same = 0, ident = 0; for (let i = 1; i < v.vars.length; i++) { if (v.vars[i].idx === v.vars[i - 1].idx) same++; if (v.segs[i].rms === v.segs[i - 1].rms && v.segs[i].centroid === v.segs[i - 1].centroid) ident++; }
+    ok(same === 0 && ident === 0, `${k}: to like hendelser på rad (samme variant ${same}, identisk ${ident})`); ok(v.segs.every((x) => !x.nan && x.peak <= 1.0001 && x.rms > 0.0005), `${k}: NaN, klipp eller stille variant`);
+  }
+  for (const [surf, o] of Object.entries(var_surf || {})) for (const [what, v] of [['skritt', o.step], ['landing', o.land]]) {
+    let same = 0; for (let i = 1; i < v.vars.length; i++) if (v.vars[i].idx === v.vars[i - 1].idx) same++;
+    ok(same === 0, `${what} ${surf}: samme variant to ganger på rad`); ok(new Set(v.vars.map((x) => x.idx)).size >= 3, `${what} ${surf}: færre enn 3 varianter`);
+    ok(v.segs.every((x) => !x.nan && x.peak <= 1.0001), `${what} ${surf}: NaN/klipp`);
   }
   console.log('variasjon: skritt-pitch ' + vs.vars.map((x) => x.pitch.toFixed(3)).join(' '));
   for (const [id, m] of Object.entries(mx)) {

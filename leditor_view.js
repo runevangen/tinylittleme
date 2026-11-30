@@ -408,7 +408,7 @@ export function createLeditorView(ctx) {
           S.undo.push(S.scene); S.scene = pick.sc; S.room = pick.room; S.edits++; S.sels = []; S.scanWarn = r.warnings;
           if (S.savedId) { saveRoom(st, { id: S.savedId, name: S.name, level: pick.room.level }); saveRoomScene(st, S.savedId, S.scene); if (S.code) { setRoomCode(st, S.savedId, ''); S.code = ''; } }
           logEv?.('skann', fitLog({ ...r.info, ms: performance.now() - t0 }));
-          adjust(); msg(T('fitDone', r.info.boxesBefore, r.info.boxes, r.info.reachShare == null ? '?' : Math.round(r.info.reachShare * 100)));
+          ctx.sfx?.('fit'); adjust(); msg(T('fitDone', r.info.boxesBefore, r.info.boxes, r.info.reachShare == null ? '?' : Math.round(r.info.reachShare * 100)));
         } catch (e) { busy = false; logEv?.('skann', scanLog('feilet', { err: String(e && e.message || e) })); msg(T('adjFail')); }
       };
       $('ledStairs').onclick = () => {
@@ -416,7 +416,7 @@ export function createLeditorView(ctx) {
         const all = s0.objects.map((o) => o.box), st2 = stairHelper(all, g.box, s0.room);
         if (!st2.length) { msg(T('stairsNone')); return; }
         const have = new Set(s0.objects.map((o) => o.id)); let k = 1; const add = st2.map((o) => { let id = o.id; while (have.has(id)) id = `trapp_${++k}x`; have.add(id); return { ...o, id }; });
-        if (apply({ ...JSON.parse(JSON.stringify(s0)), objects: [...JSON.parse(JSON.stringify(s0.objects)), ...add] }, 'hjelpetrapp')) { logEv?.('skann', `hjelpetrapp: ${add.length} trinn`); msg(T('stairsDone', add.length)); draw(); }
+        if (apply({ ...JSON.parse(JSON.stringify(s0)), objects: [...JSON.parse(JSON.stringify(s0.objects)), ...add] }, 'hjelpetrapp')) { logEv?.('skann', `hjelpetrapp: ${add.length} trinn`); ctx.sfx?.('stairs'); msg(T('stairsDone', add.length)); draw(); }
       };
     }
     renderGoals(); renderSteps(); if (!S.room || !S.room.ok) msg(T('adjBad')); draw();
