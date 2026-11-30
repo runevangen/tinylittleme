@@ -24,6 +24,7 @@ assert.match(build, /spSnd\.step\(sim\.pose\(\)\.links/); assert.match(build, /a
 assert.match(build, /audio\?\.breq\?\.\('open'\)/); assert.match(build, /audio\?\.breq\?\.\('close'\)/); assert.match(build, /audio\?\.blive\?\.\('ants'\)/); assert.match(build, /liveSnd\.bend/);
 assert.match(main, /audio\?\.bseq\?\.\('start'\)/); assert.match(main, /audio\?\.bseq\?\.\('done'\)/); assert.match(main, /audio\?\.breq\?\.\('card'\)/);
 assert.match(rd('leditor_view.js'), /ctx\.sfx\?\.\('fit'\)/); assert.match(rd('leditor_view.js'), /ctx\.sfx\?\.\('stairs'\)/);
+assert.match(rd('main.js'), /createLeditorView\([^\n]*sfx: \(k\) => \{[^\n]*bscan/, 'getLed gir leditor-visningen sfx (bscan)');
 
 // 2. fjær: strekk gir «stretch», slipp gir «release», ingen støy i ro, nedkjøling, brudd stopper lyden
 {

@@ -3663,7 +3663,7 @@ function buildingPick() {
 let roomsV = null;
 const roomsShow = () => roomsAvailable({ on: roomsOn, code: testerCode(), cinema: CINE.on });
 function openRooms() {
-  roomsV = roomsV || createRoomsView({ $, st: store, lang: () => lang, getCode: testerCode, getVersion: () => VERSION, logEv, toast, sfx: (k) => { audio?.bscan?.(k); }, onPlay: (id) => { unlockAudio(); playFresh(id, difficulty); }, onBack: openPicker, onAdjust: (id) => { unlockAudio(); openLeditorResume(id); } });
+  roomsV = roomsV || createRoomsView({ $, st: store, lang: () => lang, getCode: testerCode, getVersion: () => VERSION, logEv, toast, sfx: (k) => { logEv('lyd', `bscan: ${k}`); audio?.bscan?.(k); }, onPlay: (id) => { unlockAudio(); playFresh(id, difficulty); }, onBack: openPicker, onAdjust: (id) => { unlockAudio(); openLeditorResume(id); } });
   roomsV.show();
 }
 let ledV = null;
@@ -3680,7 +3680,7 @@ $('ledBannerOpen').onclick = () => { unlockAudio(); const failed = !store.get('t
 $('ledBannerLater').onclick = () => { ledBannerHidden = true; refreshLedBanner(); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { ledBannerHidden = false; refreshLedBanner(); } });
 setTimeout(refreshLedBanner, 1200); setInterval(refreshLedBanner, 4000);
-const getLed = () => (ledV = ledV || createLeditorView({ $, st: store, lang: () => lang, getCode: testerCode, getVersion: () => VERSION, THREE, getScanOpts: () => ({ cellCm: scanCell, lowCm: scanLow }), getOpts: () => ({ model: ledModel === 'auto' ? '' : ledModel, mode: ledMode === 'auto' ? '' : ledMode }), logEv, toast, onPlay: (id) => { unlockAudio(); playFresh(id, difficulty); }, onBack: openPicker, onMine: openRooms, onDone: () => refreshLedBanner(), onFly: (id) => { unlockAudio(); store.set('tlm.flystart', id); playFresh(id, difficulty); } }));
+const getLed = () => (ledV = ledV || createLeditorView({ $, st: store, lang: () => lang, getCode: testerCode, getVersion: () => VERSION, THREE, getScanOpts: () => ({ cellCm: scanCell, lowCm: scanLow }), getOpts: () => ({ model: ledModel === 'auto' ? '' : ledModel, mode: ledMode === 'auto' ? '' : ledMode }), logEv, toast, sfx: (k) => { logEv('lyd', `bscan: ${k}`); audio?.bscan?.(k); }, onPlay: (id) => { unlockAudio(); playFresh(id, difficulty); }, onBack: openPicker, onMine: openRooms, onDone: () => refreshLedBanner(), onFly: (id) => { unlockAudio(); store.set('tlm.flystart', id); playFresh(id, difficulty); } }));
 function openLeditor() { getLed().show(); }
 function openLeditorResume(id) { getLed().resume(id); }   // R167: det egne brettet åpnes på nytt i editoren (JUSTER, MÅL 1–4, VIS TOLKNING) etter spilling
 function roomsPick(b) {
