@@ -1,6 +1,7 @@
 # Endringslogg
 
 Versjonsnummeret (`version.js`, vises øverst til venstre i spillet) økes for hver endring som committes. Nyeste øverst.
+- **2.212** – R195 (fra Rune): skannet rom trinn 2: finere kollisjon (trinn på møbler, lave ting fjernes), nåbarhetskart og mål bare der figuren kommer, TILPASS KOLLISJON og HJELPETRAPP i JUSTER.
 - **2.211** – Veikart (fra Rune): R195 (skannet rom trinn 2: finere kollisjon og klatring over møbler) og R51 (fjær og trinse, vindebro som eksempel) lagt inn som neste runner-runde. Kun dokumentasjon.
 - **2.210** – R194 (fra Rune): skannet rom (GLB fra Scaniverse/Polycam, LiDAR) som bane, trinn 1: SKANNET ROM (GLB) i LAG BRETT FRA BILDER, voxel til bokser (scan_logic.js), GLB som utseende, lagres lokalt (docs/SKANNING.md).
 - **2.209** – R49c (fra Rune): live-vekt trinn 2, maur som last på bygget (valgfritt, standard av, ⚙ → Bygging): maur som står på et bygg belaster det i tillegg til figuren (build_live_logic.js, SETTINGS «Maur belaster bygg» og admin «vekt per maur»).
