@@ -5,10 +5,13 @@
 import { addLink, linkEnds, topHit, LINK_KINDS } from './build_logic.js';
 import { LAND, orientOf, orientName, landMetrics, createOrientStats, statsAct, statsTurn, statsTry, statsWin } from './buildux_land_logic.js';
 import { shouldShowHand } from './buildux_logic.js';
+import { EXTRA_TOOLS } from './build_spring_logic.js';   // R51: FJÆR og TRINSE (bak valget buildspring)
 
 export const CBX = {
   tools: [ { id: 'tape', icon: '🩹' }, { id: 'hinge', icon: '🔗' }, { id: 'rope', icon: '🪢' }, { id: 'band', icon: '➰' } ],   // festeverktøyene (build_logic LINK_KINDS) med ikon; etiketten er build.tool.*
+  extra: EXTRA_TOOLS,       // R51: fjær og trinse: kommer som 5. og 6. verktøy når valget er på
   touch: 48,                // minste trykkflate (px)
+  touchSix: 44,             // R51: med seks verktøy i liggende kolonne er minste trykkflate 44 px (Apples grense)
   topPort: 58,              // stående: topplinjen tar så mye av byggeområdet (px)
   stackPort: 200,           // stående: bunnstabelen (kostnad 20, delebrett 60, verktøy 52, PRØV 56 og mellomrom) uten sikker kant
   trayH: 60, toolH: 52, goH: 56, costH: 20, gap: 4,
@@ -25,24 +28,24 @@ export const classicSite = ({ on, site, gridOn = false, buxOn = false, buxWanted
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 // stående: topplinje øverst, så byggeområdet (ca. 60–67 % av høyden), nederst kostnadslinje, delebrett, verktøyrad (4 festeverktøy + ↶) og PRØV.
 // liggende: samme sidepaneler som R93 (venstre ← ⋯ ↶; høyre de fire festeverktøyene som en kolonne og PRØV nederst), delebrettet som en rad langs nedre kant, budsjettplate øverst.
-export function classicMetrics({ w, h, insetL = 0, insetR = 0, insetT = 0, insetB = 0 } = {}) {
+export function classicMetrics({ w, h, insetL = 0, insetR = 0, insetT = 0, insetB = 0, tools = 4 } = {}) {
   const sb = Math.max(8, Math.max(0, insetB));
   if (orientOf(w, h) === 'land') {
     const m = landMetrics({ w, h, insetL, insetR, insetT, insetB }), top = m.topPx, bot = CBX.trayLand + 6 + sb;
-    const mt = Math.max(LAND.flagReserve, Math.max(0, insetT) + LAND.flagReserve - 8), room = h - mt - (60 + 12 + sb), step = clamp(Math.floor(room / 4), CBX.touch, 66);
-    return { orient: 'land', pw: m.pw, left: m.left, right: m.right, topPx: top, botPx: bot, toolTop: mt, toolStep: step, btn: Math.max(CBX.touch, Math.min(56, m.pw - 12)), tryW: m.pw - 8,
+    const mt = Math.max(LAND.flagReserve, Math.max(0, insetT) + LAND.flagReserve - 8), room = h - mt - (60 + 12 + sb), minT = tools > 4 ? CBX.touchSix : CBX.touch, step = clamp(Math.floor(room / tools), minT, 66);
+    return { orient: 'land', pw: m.pw, left: m.left, right: m.right, topPx: top, botPx: bot, toolTop: mt, toolStep: step, tools, btn: Math.max(CBX.touch, Math.min(56, m.pw - 12)), tryW: m.pw - 8,
       area: { x0: m.left, x1: w - m.right, w: Math.max(0, w - m.left - m.right), y0: 0, y1: h, h }, areaFrac: Math.max(0, h - top - bot) / h, trayBottom: sb };
   }
   const top = Math.max(CBX.topPort, Math.max(0, insetT) + 54), bot = CBX.stackPort + sb;
   return { orient: 'port', pw: 0, left: 0, right: 0, topPx: top, botPx: bot, area: { x0: 0, x1: w, w, y0: 0, y1: h, h }, areaFrac: Math.max(0, h - top - bot) / h, trayBottom: sb + 2 * CBX.gap + CBX.goH + CBX.toolH };
 }
-export const touchOk = (m) => m.orient !== 'land' || (m.btn >= CBX.touch && m.tryW >= CBX.touch && m.toolStep >= CBX.touch);
+export const touchOk = (m) => m.orient !== 'land' || (m.btn >= CBX.touch && m.tryW >= CBX.touch && m.toolStep >= (m.tools > 4 ? CBX.touchSix : CBX.touch));
 
 // ---------- hvilke handlinger er hvor ----------
 // fixed = faste knapper på skjermen, sheet = i ⋯-arket, near = små handlinger ved valgt del. Mens PRØV går: bare ←, ⋯, SLOW, PAUSE og STOPP.
 export const SHEET_KEYS = ['loads', 'share', 'lab', 'snap', 'rotl', 'rotr', 'fit', 'reset', 'menu'];   // last, KODE/LIM INN/BESTE (+ SE IGJEN), Bygglab-raden, SNAP, rotér, tilpass, NULLSTILL
-export function classicControls({ sim = false, selKind = null } = {}) {
-  const fixed = sim ? ['back', 'more', 'slow', 'pause', 'try'] : ['back', 'more', ...CBX.tools.map((t) => t.id), 'undo', 'try'];
+export function classicControls({ sim = false, selKind = null, spring = false } = {}) {
+  const fixed = sim ? ['back', 'more', 'slow', 'pause', 'try'] : ['back', 'more', ...(spring ? [...CBX.tools, ...CBX.extra] : CBX.tools).map((t) => t.id), 'undo', 'try'];
   const near = sim ? [] : selKind === 'part' ? ['rotl', 'rotr', 'del'] : selKind === 'link' ? ['del'] : [];
   return { fixed, sheet: [...SHEET_KEYS], near, tray: !sim };
 }

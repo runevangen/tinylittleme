@@ -113,7 +113,7 @@ export const SITE_EN = {
 for (let i = 1; i <= 10; i++) SITE_EN[`Sted ${i}/10`] = `Spot ${i}/10`;
 
 export const SOL_EN = {
-  'høykant-planke': 'plank on edge', 'lang planke': 'long plank', 'lang planke i to tau': 'long plank in two ropes', 'lang planke med en kort oppå': 'long plank with a short one on top',
+  'høykant-planke': 'plank on edge', 'lang planke': 'long plank', 'lang planke i to tau': 'long plank in two ropes', 'vindebro: bro på ledd, tau over trinse og lett motvekt': 'drawbridge: hinged bridge, rope over a pulley and a light counterweight', 'lang planke med fjær under': 'long plank with a spring under it', 'lang planke med en kort oppå': 'long plank with a short one on top',
   'linjal': 'ruler', 'linjal med en blyant oppå': 'ruler with a pencil on top', 'skrå lang planke': 'sloped long plank', 'to korte planker, ledd og gummistrikk': 'two short planks, a joint and a rubber band',
   'to korte planker, tape og tau': 'two short planks, tape and rope', 'to lange planker med tape': 'two long planks with tape', 'to linjaler teipet oppå hverandre': 'two rulers taped on top of each other',
   'trapp av seks klosser': 'stairs of six blocks', 'trekant (fagverk)': 'triangle (truss)', 'trekant, høy (sperrer 4 lange, 2 ut)': 'triangle, tall (4 long rafters, 2 out)', 'trekant, lav (sperrer 4 lange, 3 ut)': 'triangle, low (4 long rafters, 3 out)',

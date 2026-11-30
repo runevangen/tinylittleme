@@ -6,7 +6,7 @@
 import { clampZoom } from './build_zoom.js';
 import { tilt25, proj25, unproj25 } from './build_view25.js';   // R137: 2,5D-visning
 import { TOY_TYPES, legoSnap } from './build_toys.js';   // R46: leker som materialer
-import { rodPartType } from './build_materials.js';          // R72: staver i rutenett-modus har egne typer (rod_*)
+import { rodPartType, PULLEY } from './build_materials.js';          // R72: staver i rutenett-modus har egne typer (rod_*)
 import { isChoice, roleCode, roleFromCode, partRole, partCanSwitch, nextRole } from './build_roles.js';   // R157: gulv / bjelke
 
 export const GRID = 0.5;                 // rutenett (enheter)
@@ -24,8 +24,9 @@ export const PART_TYPES = {
   seesaw: { w: 8, h: 0.5, name: 'Vippe', en: 'Seesaw', color: '#3fa89b', pivot: true },   // R30: planke som svinger rundt midten (festet i en liten støtte under midtpunktet)
   ...TOY_TYPES,                                                                          // R46: blyant, linjal, legoklosse, bok, svamp (build_toys.js)
 };
-export const LINK_KINDS = ['tape', 'hinge', 'rope', 'band'];           // R25: tape = stiv, ledd = svinger (R49a2: ekte punktledd), tau = bare i strekk; R49a2: gummistrikk = fjær, strekker seg og trekker seg tilbake
-const ROPELIKE = (k) => k === 'rope' || k === 'band';                   // tau og gummistrikk kan gå over avstand
+export const LINK_KINDS = ['tape', 'hinge', 'rope', 'band', 'spring', 'pulley'];           // R25: tape = stiv, ledd = svinger (R49a2: ekte punktledd), tau = bare i strekk; R49a2: gummistrikk = fjær, strekker seg og trekker seg tilbake
+export const BASE_KINDS = ['tape', 'hinge', 'rope', 'band'];            // R51: festene som alltid finnes; fjær og trinse (egen innstilling) kommer i tillegg
+const ROPELIKE = (k) => k === 'rope' || k === 'band' || k === 'spring' || k === 'pulley';                   // tau og gummistrikk kan gå over avstand
 export const LINK_MAX = 0.75;                                          // tape/ledd: delene må ligge inntil hverandre (avstand mellom kulene)
 export const PR = 0.25;                                                // R25: kule-radius i modellen (alle deler er bygd av kuler)
 export const layout = (t) => {                                         // R25: kulene en del er bygd av (lokale koordinater); fysikken bruker samme oppsett
@@ -130,14 +131,21 @@ export function linkTargets(B, kind, aId) {
     if (!ROPELIKE(kind) && Math.min(...pa.flatMap((x) => partPoints(b).map((y) => Math.hypot(x.u - y.u, x.v - y.v)))) > LINK_MAX) continue;
     parts.push(b.id);
   }
-  return { parts, ground: true };   // underlag: tomt sted (tape/ledd må ligge nær delen, tau og gummi hvor som helst)
+  return { parts, ground: kind !== 'pulley' };   // R51: trinsen går mellom to deler. Underlag: tomt sted (tape/ledd må ligge nær delen, tau og gummi hvor som helst)
 }
 export function addLink(B, kind, aId, bId, groundPt) {
   if (!LINK_KINDS.includes(kind)) return { ok: false, why: 'kind' };
   const a = placedOf(B, aId), b = bId ? placedOf(B, bId) : null;
   if (!a || (bId && !b) || aId === bId) return { ok: false, why: 'part' };
+  if (kind === 'pulley' && !b) return { ok: false, why: 'part' };      // R51: trinsen går mellom to deler
   let la, lb = null, g = null;
-  if (b) {
+  if (kind === 'pulley') {      // R51: hjulet henger fast over midtpunktet mellom delene, litt høyere enn den høyeste; tauet festes i enden av en planke som peker mot hjulet (ellers midt på delen)
+    if (B.links.some((l) => l.kind === 'pulley' && ((l.a === aId && l.b === bId) || (l.a === bId && l.b === aId)))) return { ok: false, why: 'dup' };
+    const pa = partPoints(a), pb = partPoints(b), top = Math.max(...pa.map((q) => q.v), ...pb.map((q) => q.v));
+    g = clampToSite(B.site, (a.u + b.u) / 2, Math.min(B.site.h, top + PULLEY.height));
+    const endNear = (p) => { const t = partType(p.type); if (t.w < t.h * 2) return { x: 0, y: 0 }; const e = [{ x: -t.w / 2, y: 0 }, { x: t.w / 2, y: 0 }]; return e.map((q) => ({ q, d: Math.hypot(toWorldPt(p, q.x, q.y).u - g.u, toWorldPt(p, q.x, q.y).v - g.v) })).sort((x, y) => x.d - y.d)[0].q; };
+    la = endNear(a); lb = endNear(b);
+  } else if (b) {
     if (B.links.some((l) => l.b && ((l.a === aId && l.b === bId) || (l.a === bId && l.b === aId)) && (l.kind === kind))) return { ok: false, why: 'dup' };
     const pa = partPoints(a), pb = partPoints(b); let best = Infinity, ia = 0, ib = 0;
     pa.forEach((x, i) => pb.forEach((y, j) => { const d = Math.hypot(x.u - y.u, x.v - y.v); if (d < best) { best = d; ia = i; ib = j; } }));
@@ -164,7 +172,7 @@ export function topLink(B, u, v, r = 0.6) {
   for (let i = B.links.length - 1; i >= 0; i--) {
     const e = linkEnds(B, B.links[i]); if (!e) continue;
     const mx = (e[0].u + e[1].u) / 2, my = (e[0].v + e[1].v) / 2;
-    if (Math.hypot(u - mx, v - my) <= r || Math.hypot(u - e[0].u, v - e[0].v) <= r * 0.7 || Math.hypot(u - e[1].u, v - e[1].v) <= r * 0.7) return B.links[i];
+    if (Math.hypot(u - mx, v - my) <= r || Math.hypot(u - e[0].u, v - e[0].v) <= r * 0.7 || Math.hypot(u - e[1].u, v - e[1].v) <= r * 0.7 || (B.links[i].kind === 'pulley' && B.links[i].g && Math.hypot(u - B.links[i].g.u, v - B.links[i].g.v) <= r)) return B.links[i];   // R51: trinsen kan også tas på hjulet
   }
   return null;
 }
@@ -193,8 +201,8 @@ export function restore(B, data) {
     .map((p) => { const c = clampToSite(B.site, p.u, p.v); return { id: p.id, type: B.types[p.id], u: c.u, v: c.v, rot: Number.isFinite(p.rot) ? normRot(p.rot) : 0, anchored: false, ...(isChoice(p.role) ? { role: p.role } : {}) }; });
   const ok = (q) => Number.isFinite(q?.x) && Number.isFinite(q?.y);
   B.links = (Array.isArray(data?.links) ? data.links : []).filter((l) => LINK_KINDS.includes(l?.kind) && B.placed.some((p) => p.id === l.a) && ok(l.la)
-    && (l.b ? B.placed.some((p) => p.id === l.b) && ok(l.lb) : Number.isFinite(l.g?.u) && Number.isFinite(l.g?.v)))
-    .map((l) => ({ id: String(l.id), kind: l.kind, a: l.a, la: { x: l.la.x, y: l.la.y }, b: l.b || null, lb: l.b ? { x: l.lb.x, y: l.lb.y } : null, g: l.b ? null : { u: l.g.u, v: l.g.v } }));
+    && (l.b ? B.placed.some((p) => p.id === l.b) && ok(l.lb) && (l.kind !== 'pulley' || (Number.isFinite(l.g?.u) && Number.isFinite(l.g?.v))) : l.kind !== 'pulley' && Number.isFinite(l.g?.u) && Number.isFinite(l.g?.v)))
+    .map((l) => ({ id: String(l.id), kind: l.kind, a: l.a, la: { x: l.la.x, y: l.la.y }, b: l.b || null, lb: l.b ? { x: l.lb.x, y: l.lb.y } : null, g: l.b && l.kind !== 'pulley' ? null : { u: l.g.u, v: l.g.v } }));   // R51: trinsen har både en del b og et hjul (g)
   B.history = []; return B;
 }
 
@@ -257,7 +265,7 @@ const ik = (x, k) => Math.round(x * k);
 export function exportCode(B) {
   const d = serialize(B);
   const placed = d.placed.map((p) => [p.id, ik(p.u, 1000), ik(p.v, 1000), ik(p.rot, 10000), ...(roleCode(p.role) ? [roleCode(p.role)] : [])]);   // R157: femte tall = valgt rolle (1 gulv, 2 bjelke); gamle koder har fire
-  const links = d.links.map((l) => [l.id, CODE_KINDS.indexOf(l.kind), l.a, ik(l.la.x, 1000), ik(l.la.y, 1000), l.b, ...(l.b ? [ik(l.lb.x, 1000), ik(l.lb.y, 1000)] : [ik(l.g.u, 1000), ik(l.g.v, 1000)])]);
+  const links = d.links.map((l) => [l.id, CODE_KINDS.indexOf(l.kind), l.a, ik(l.la.x, 1000), ik(l.la.y, 1000), l.b, ...(l.b ? [ik(l.lb.x, 1000), ik(l.lb.y, 1000)] : [ik(l.g.u, 1000), ik(l.g.v, 1000)]), ...(l.kind === 'pulley' ? [ik(l.g.u, 1000), ik(l.g.v, 1000)] : [])]);   // R51: trinsen har to tall til (hjulet); gamle koder har åtte
   const body = toB64(JSON.stringify([1, B.site.id, placed, links])), code = `${CODE_PREFIX}${body}.${fnv(body)}`;
   return code.length <= CODE_MAX ? code : null;
 }
@@ -291,12 +299,13 @@ export function importCode(code, B) {
   if (missing) return bad('mangler', { missing });
   const links = [], ids = new Set();
   for (const l of j[3]) {
-    if (!Array.isArray(l) || l.length !== 8 || typeof l[0] !== 'string' || !/^[A-Za-z0-9_]{1,12}$/.test(l[0]) || ids.has(l[0])) return bad(Array.isArray(l) && ids.has(l[0]) ? 'verdi' : 'format'); ids.add(l[0]);
+    if (!Array.isArray(l) || (l.length !== 8 && l.length !== 10) || typeof l[0] !== 'string' || !/^[A-Za-z0-9_]{1,12}$/.test(l[0]) || ids.has(l[0])) return bad(Array.isArray(l) && ids.has(l[0]) ? 'verdi' : 'format'); ids.add(l[0]);
     const kind = CODE_KINDS[l[1]]; if (!kind) return bad('verdi');
+    if ((kind === 'pulley') !== (l.length === 10) || (kind === 'pulley' && !l[5])) return bad('verdi');   // R51: trinsen har ti tall og en del b
     if (!seen.has(l[2]) || (l[5] !== null && (typeof l[5] !== 'string' || !seen.has(l[5]) || l[5] === l[2]))) return bad('verdi');
     if (![3, 4, 6, 7].every((i) => num(l[i], 1e6))) return bad('verdi');
     const o = { id: l[0], kind, a: l[2], la: { x: l[3] / 1000, y: l[4] / 1000 }, b: l[5] };
-    if (l[5]) { o.lb = { x: l[6] / 1000, y: l[7] / 1000 }; o.g = null; } else { const gu = l[6] / 1000, gv = l[7] / 1000; if (gu < -S.w / 2 - 1 || gu > S.w / 2 + 1 || gv < -1 || gv > S.h + 1) return bad('verdi'); o.lb = null; o.g = { u: gu, v: gv }; }
+    if (l[5]) { o.lb = { x: l[6] / 1000, y: l[7] / 1000 }; o.g = null; if (kind === 'pulley') { if (![8, 9].every((i) => num(l[i], 1e6))) return bad('verdi'); const gu = l[8] / 1000, gv = l[9] / 1000; if (gu < -S.w / 2 - 1 || gu > S.w / 2 + 1 || gv < -1 || gv > S.h + 1) return bad('verdi'); o.g = { u: gu, v: gv }; } } else { const gu = l[6] / 1000, gv = l[7] / 1000; if (gu < -S.w / 2 - 1 || gu > S.w / 2 + 1 || gv < -1 || gv > S.h + 1) return bad('verdi'); o.lb = null; o.g = { u: gu, v: gv }; }
     links.push(o);
   }
   const T = createBuild(B.site, B.types, B.have); restore(T, { have: B.have, placed, links });

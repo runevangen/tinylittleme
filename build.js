@@ -29,7 +29,7 @@ import { applyBuilt, clearBuilt, liftOut, builtCount, fulcrum, worldMeshDepth } 
 import { trayIds, foundCount, withBonus, goalReached, dropIds, logLine, PB } from './partsbonus_logic.js';   // R120: delene er der fra start
 import { isLab, labSitesOf, labFill, labRegister, labTrayItems, labStepSite, labInfoOf, labNameKey, labTaskKey, labFlagStep, labReachedSave, labReachedLoad, labHome, labFar } from './bygglab_logic.js';   // R67: Bygglab
 import { labCss, labMarkup, labSync, LAB_TOP, LAB_TOP_LAND } from './bygglab_view.js';
-import { parseRod } from './build_materials.js';
+import { parseRod, SPRING, PULLEY } from './build_materials.js';
 import { tagTop, spanOf, spanSite, spanLine, spanArrowTarget, spanGuideShould, KEY_SEEN as SPAN_KEY, SPAN } from './buildspan_logic.js';   // R118: FRA og TIL
 import { createSpanView } from './buildspan_view.js';
 import { createTrussHelp, trhCss, trhMarkup } from './grid_truss_view.js';   // R122: TREKANT, DIAGONAL og ? (forslag i rutenett-bygging)
@@ -60,7 +60,9 @@ import { seriesOf, phaseOf, topNext } from './buildnext_logic.js';
 import { isTap, hitsAt, tapAction, trayPlace, capShown, capWait, createCapStats, TAP } from './build_tap_logic.js';   // R110: trykk på brikke/del, «Tåler» bare der måleren vises
 import { buxSite, budgetOf } from './buildux_logic.js';
 import { touchEvent, hanging, plateTop, createWriteCounter, writeOnce } from './build_touch_logic.js';   // R109: berøringstilstand, tekstplassering, DOM-skrivinger
-import { createClassicUx, cbxCss, cbxMarkup } from './buildux_classic_view.js';   // R96: samme nye skall for klassiske steder (Trapp, Vippe, ...)
+import { createClassicUx, cbxCss, cbxMarkup } from './buildux_classic_view.js';
+import { isExtra, toolAllowed } from './build_spring_logic.js';   // R51: fjær og trinse
+import { drawSpring, drawPulley } from './build_spring_view.js';   // R96: samme nye skall for klassiske steder (Trapp, Vippe, ...)
 import { createPeaks, loadsNow, peakSummary, stressCss as gStressCss, colorCss as gColorCss, widthK as gWidthK, isDanger as gDanger, shown as gShown, pct as gPct } from './grid_stress.js';   // R73: farge etter belastning, «største belastning»
 import { createGhostWorldView } from './buildghostw_view.js';   // R132: spøkelsesbro i verden
 import { ghostWorldVisible, ghostCard, cardCompact, cardMark, cardShow, cardOpacity, GHOST } from './buildghostw_logic.js';
@@ -128,7 +130,7 @@ body.flagscr #bld .bt.top{right:max(46px,calc(env(safe-area-inset-right) + 46px)
 @media (orientation:landscape) and (max-height:520px){#bld .share{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px + 44px)}#bld.hasloads .share{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px + 88px)}#bld.sim .share{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px)}#bld .share button{height:34px}#bld .zoom{flex-direction:column;top:max(56px,calc(env(safe-area-inset-top) + 48px));gap:4px}#bld .zoom button{height:34px;width:48px;font-size:20px}#btnBuild{top:max(56px,calc(env(safe-area-inset-top) + 48px))}#btnBuildSpan{top:max(56px,calc(env(safe-area-inset-top) + 48px));right:250px;max-width:220px}#btnBuildCard{top:max(114px,calc(env(safe-area-inset-top) + 106px));right:12px;width:200px}#bld .tray{height:54px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px)}#bld .tools{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px)}#bld .loads{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px + 44px)}#bld .loads button{height:36px}#bld .tools button{height:34px}#bld .chip{height:40px}#bld button{height:40px}}
 `;
 
-export function createBuildMode({ getStars2 = () => true, getMissing = () => true, getView25 = () => false, getDouble = () => true, getCable = () => true, getPrune = () => true, onGoLevel = () => {}, onMenu, onStat = () => {}, onOpen = () => {}, onClose = () => {}, onStagePass = () => {}, menuLabel = () => 'Avslutt til meny', scene, LEVEL, player, $, T, logEv, toast, isPlay, isMenu, isBoss, isWon, isOv, getSnap, setSnap, allParts, audio, buzz, onChange, TOUCH, getSlow = () => false, getStrength = () => 1, onSolved = () => {}, getWorld = () => true, getBuildTex = () => true, getTexLow = () => false, getSeeHint = () => true, getDbl = () => true, getFine = () => true, getStress = () => true, getBreakFx = () => true, getLego = () => true, store = null, levelId = '', getBudget = () => true, getBonus = () => true, getCrumbs = () => 0, getBonusStep = () => 1, getLoads = () => true, getAutoNextLoad = () => true, getShare = () => true, getGhost = () => true, getCap = () => true, getTruss = () => true, getAxial = () => 1, getVersion = () => '', getCode = () => '', netFetch = undefined, copyText = undefined, getLabFree = () => true, getGrid = () => true, getGridHint = () => true, getSquareTip = () => true, getGridGuide = () => true, getGridMax = () => 6.5, getGridStress = () => true, getGridPeak = () => true, getGridDeck = () => true, getGridGamma = () => 0.5, getGridSlow = () => 0.3, getStage = () => ({ on: false }), getPlayGrid = () => true, getPlayLock = () => true, getBuildUx = () => false, getLoupe = () => true, getLoupeZoom = () => 3, getLoupeSize = () => 100, getBuildNext = () => true, getBuxHelp = () => ({ labels: true, suggest: false }), getSpan = () => ({ on: true, expert: false, help: 'normal' }), getGhostW = () => true, getCard = () => true, getPartsStart = () => true, getMirror = () => true, getTruss2 = () => ({ mode: 'auto', expert: false }), getSwapSteel = () => true, getLive = () => false, getLiveStiff = () => 1, getLiveAnts = () => ({ on: false, load: 0.15 }), getAnts = () => [] }) {
+export function createBuildMode({ getStars2 = () => true, getMissing = () => true, getView25 = () => false, getDouble = () => true, getCable = () => true, getSpring = () => true, getPrune = () => true, onGoLevel = () => {}, onMenu, onStat = () => {}, onOpen = () => {}, onClose = () => {}, onStagePass = () => {}, menuLabel = () => 'Avslutt til meny', scene, LEVEL, player, $, T, logEv, toast, isPlay, isMenu, isBoss, isWon, isOv, getSnap, setSnap, allParts, audio, buzz, onChange, TOUCH, getSlow = () => false, getStrength = () => 1, onSolved = () => {}, getWorld = () => true, getBuildTex = () => true, getTexLow = () => false, getSeeHint = () => true, getDbl = () => true, getFine = () => true, getStress = () => true, getBreakFx = () => true, getLego = () => true, store = null, levelId = '', getBudget = () => true, getBonus = () => true, getCrumbs = () => 0, getBonusStep = () => 1, getLoads = () => true, getAutoNextLoad = () => true, getShare = () => true, getGhost = () => true, getCap = () => true, getTruss = () => true, getAxial = () => 1, getVersion = () => '', getCode = () => '', netFetch = undefined, copyText = undefined, getLabFree = () => true, getGrid = () => true, getGridHint = () => true, getSquareTip = () => true, getGridGuide = () => true, getGridMax = () => 6.5, getGridStress = () => true, getGridPeak = () => true, getGridDeck = () => true, getGridGamma = () => 0.5, getGridSlow = () => 0.3, getStage = () => ({ on: false }), getPlayGrid = () => true, getPlayLock = () => true, getBuildUx = () => false, getLoupe = () => true, getLoupeZoom = () => 3, getLoupeSize = () => 100, getBuildNext = () => true, getBuxHelp = () => ({ labels: true, suggest: false }), getSpan = () => ({ on: true, expert: false, help: 'normal' }), getGhostW = () => true, getCard = () => true, getPartsStart = () => true, getMirror = () => true, getTruss2 = () => ({ mode: 'auto', expert: false }), getSwapSteel = () => true, getLive = () => false, getLiveStiff = () => 1, getLiveAnts = () => ({ on: false, load: 0.15 }), getAnts = () => [] }) {
   initParts(LEVEL);
   const sfor = (s, b) => starsFor(s, b.placed, b.links, getDouble() ? extraOf(b) : undefined);   // R123: kostnad og stjerner inkluderer dobbel bro (planenes kopi og tverrstag)
   const sites = LEVEL.buildSites, parts = LEVEL.buildParts;
@@ -342,7 +344,7 @@ export function createBuildMode({ getStars2 = () => true, getMissing = () => tru
   const ghostCardEl = document.createElement('div'); ghostCardEl.id = 'btnBuildCard'; document.body.appendChild(ghostCardEl);   // R132: oppdragskort ved BYGG-knappen
   const root = document.createElement('div'); root.id = 'bld';
   root.innerHTML = `<canvas></canvas><div class="bt top"><button data-a="menu"></button><button data-a="back"></button><button data-a="undo"></button><button data-a="reset"></button><button data-a="try" class="go"></button></div>
-  ${lab ? labMarkup() : ''}<div class="hint"></div><div class="zoom"><button data-z="in" aria-label="+">+</button><button data-z="out" aria-label="−">−</button><button data-z="fit" aria-label="⤢">⤢</button></div><div class="tools"><button data-t="tape"></button><button data-t="hinge"></button><button data-t="rope"></button><button data-t="band"></button></div><div class="loads"></div><div class="share"><button data-a="mode" class="bmode"></button><button data-a="gguide" class="bguide"></button><button data-s="replay"></button><button data-s="copy"></button><button data-s="paste"></button><button data-s="best"></button></div><div class="modal"><div class="box"><div class="mt"></div><textarea spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><div class="list"></div><div class="mb"><button data-m="use"></button><button data-m="close"></button></div></div></div><div class="tray"></div><div class="bt bot"><button data-a="rotl">↺</button><button data-a="rotr">↻</button><button data-a="snap"></button><button data-a="del"></button></div>${gridMarkup()}${guideMarkup()}${trhMarkup()}${swMarkup()}${buxMarkup()}${cbxMarkup()}${loupeMarkup()}${bnMarkup()}${blkMarkup()}${d25Markup()}${roleMarkup()}`;   // R72: modusknapp og materialvalg (rutenett)
+  ${lab ? labMarkup() : ''}<div class="hint"></div><div class="zoom"><button data-z="in" aria-label="+">+</button><button data-z="out" aria-label="−">−</button><button data-z="fit" aria-label="⤢">⤢</button></div><div class="tools"><button data-t="tape"></button><button data-t="hinge"></button><button data-t="rope"></button><button data-t="band"></button><button data-t="spring"></button><button data-t="pulley"></button></div><div class="loads"></div><div class="share"><button data-a="mode" class="bmode"></button><button data-a="gguide" class="bguide"></button><button data-s="replay"></button><button data-s="copy"></button><button data-s="paste"></button><button data-s="best"></button></div><div class="modal"><div class="box"><div class="mt"></div><textarea spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><div class="list"></div><div class="mb"><button data-m="use"></button><button data-m="close"></button></div></div></div><div class="tray"></div><div class="bt bot"><button data-a="rotl">↺</button><button data-a="rotr">↻</button><button data-a="snap"></button><button data-a="del"></button></div>${gridMarkup()}${guideMarkup()}${trhMarkup()}${swMarkup()}${buxMarkup()}${cbxMarkup()}${loupeMarkup()}${bnMarkup()}${blkMarkup()}${d25Markup()}${roleMarkup()}`;   // R72: modusknapp og materialvalg (rutenett)
   if (lab) root.classList.add('lab');
   document.body.appendChild(root);
   const cv = root.querySelector('canvas'), g2 = cv.getContext('2d'), tray = root.querySelector('.tray'), loadsEl = root.querySelector('.loads'), hintEl = root.querySelector('.hint'), modal = root.querySelector('.modal'), mTitle = modal.querySelector('.mt'), mText = modal.querySelector('textarea'), mList = modal.querySelector('.list'), sBtn = (k) => root.querySelector(`[data-s="${k}"]`);
@@ -380,9 +382,9 @@ export function createBuildMode({ getStars2 = () => true, getMissing = () => tru
   });
   const cbxCtx = {   // R96: samme nye skall for klassiske steder (buildux_classic_view.js, buildux_classic_logic.js): gjenbruker delebrett, festing og fysikk, men med egne knapper og layout
     root, T, toast, logEv, buzz, store: st0, getOn: () => getBuildUx(), getHint: () => getGridHint(), getGuideOn: () => getGridGuide(),
-    gridOn: () => grid.on(), buxOn: () => bux.on(), buxWanted: () => bux.wanted(),
+    gridOn: () => grid.on(), buxOn: () => bux.on(), buxWanted: () => bux.wanted(), getSpring: () => getSpring(),
     site: () => active, getB: () => (active ? getB(active) : null), toWorld: (x, y) => toWorld(view, W, H, x, y), isSim: () => !!sim, height: () => H,
-    getTool: () => tool, setTool: (t) => { if (sim) return; tool = tool === t ? null : t; linkFrom = null; sel = null; selLink = null; labels(); }, getLinkFrom: () => linkFrom, getSel: () => sel, getSelLink: () => selLink, isDragging: () => !!drag,
+    getTool: () => tool, setTool: (t) => { if (sim || !toolAllowed(t, getSpring())) return; tool = tool === t ? null : t; linkFrom = null; sel = null; selLink = null; labels(); }, getLinkFrom: () => linkFrom, getSel: () => sel, getSelLink: () => selLink, isDragging: () => !!drag,
     getSnap: () => getSnap(), getSpeed: () => grid.speed, speed: (k) => { if (active && sim && !simDone) gSpeed = grid.setSpeed(k); },
     fit: () => zoomAct.fit(), cancelDrag: () => { drag = null; gest = null; ptrs.clear(); if (active) trayRender(); },
     act: { back: () => act.back(), undo: () => act.undo(), try: () => act.try(), menu: () => act.menu(), reset: () => act.reset(), snap: () => act.snap(), rotl: () => act.rotl(), rotr: () => act.rotr(), del: () => act.del() },
@@ -454,7 +456,7 @@ export function createBuildMode({ getStars2 = () => true, getMissing = () => tru
   function labels() {
     btn('menu').textContent = T('build.menu'); btn('menu').setAttribute?.('aria-label', menuLabel()); btn('back').textContent = T('build.back'); btn('undo').textContent = T('build.undo'); btn('reset').textContent = T('build.reset'); btn('try').textContent = T('build.try');
     btn('snap').textContent = T(getSnap() ? 'build.snapOn' : 'build.snapOff'); btn('snap').classList.toggle('on', getSnap()); btn('del').textContent = T('build.del');
-    for (const k of LINK_KINDS) { const b = root.querySelector(`[data-t="${k}"]`); b.textContent = T('build.tool.' + k); b.classList.toggle('on', tool === k); }
+    for (const k of LINK_KINDS) { const b = root.querySelector(`[data-t="${k}"]`); b.textContent = T('build.tool.' + k); b.classList.toggle('on', tool === k); if (isExtra(k)) b.style.display = getSpring() ? '' : 'none'; }   // R51: fjær og trinse bak valget
     if (sim) btn('try').textContent = T('build.stop');
     for (const k of ['replay', 'copy', 'paste', 'best']) sBtn(k).textContent = T('build.share.' + k); modal.querySelector('[data-m="use"]').textContent = T('build.share.use'); modal.querySelector('[data-m="close"]').textContent = T('build.share.close'); shareSync();
     enterBtn.dataset.k = ''; setEnter(near); labUI(); grid.sync();
@@ -720,7 +722,7 @@ export function createBuildMode({ getStars2 = () => true, getMissing = () => tru
     ls.forEach((l, i) => { g2.font = `${l.b ? 800 : 600} 12px system-ui`; g2.fillStyle = l.c; g2.fillText(l.t, x0 + 7, y0 + 8 + lh * i + 11, w); });
     g2.textAlign = 'start';
   }
-  const LINK_COL = { tape: '#f3e36b', hinge: '#ffffff', rope: '#c79a5a', band: '#ff7a8a' };
+  const LINK_COL = { tape: '#f3e36b', hinge: '#ffffff', rope: '#c79a5a', band: '#ff7a8a', spring: '#7fe0c0', pulley: '#c79a5a' };
   const ropey = (l) => l.kind === 'rope' || l.kind === 'band';      // tau og gummistrikk er «snorer»: kan gå over avstand
   function drawPivot(c, sx) {            // R30: støtta under dreiepunktet til en vippe (trekant) og selve dreiepunktet
     const q = sx(c.u, c.v), h = Math.max(14, view.scale * 1.6), w = Math.max(9, view.scale * 0.7);
@@ -730,6 +732,8 @@ export function createBuildMode({ getStars2 = () => true, getMissing = () => tru
   function drawLinks(B, sx) {
     for (const l of B.links) {
       const e = linkEnds(B, l); if (!e) continue; const a = sx(e[0].u, e[0].v), b = sx(e[1].u, e[1].v), isSel = selLink === l.id;
+      if (l.kind === 'spring') { drawSpring(g2, a, b, { sel: isSel, scale: view.scale }); continue; }   // R51: fjær som sikksakk
+      if (l.kind === 'pulley' && l.g) { drawPulley(g2, a, sx(l.g.u, l.g.v), b, { sel: isSel, scale: view.scale }); continue; }   // R51: trinse som hjul med tau over
       g2.lineCap = 'round'; g2.strokeStyle = isSel ? '#fff' : '#1a1208'; g2.lineWidth = (l.kind === 'tape' ? 9 : ropey(l) ? 6 : 3) + (isSel ? 4 : 2);
       if (l.kind !== 'hinge') { g2.beginPath(); g2.moveTo(a.x, a.y); if (ropey(l)) g2.quadraticCurveTo((a.x + b.x) / 2, (a.y + b.y) / 2 + 10, b.x, b.y); else g2.lineTo(b.x, b.y); g2.stroke(); }
       g2.strokeStyle = LINK_COL[l.kind]; g2.lineWidth = l.kind === 'tape' ? 6 : ropey(l) ? 3 : 2;
@@ -769,6 +773,8 @@ export function createBuildMode({ getStars2 = () => true, getMissing = () => tru
     }
     for (const l of pose.links) {
       if (l.broken) continue; const a = sx(l.a.u, l.a.v), b = sx(l.b.u, l.b.v);
+      if (l.kind === 'spring') { drawSpring(g2, a, b, { stress: l.stress, scale: sc }); continue; }   // R51
+      if (l.kind === 'pulley' && l.w) { drawPulley(g2, a, sx(l.w.u, l.w.v), b, { stress: l.stress, scale: sc }); continue; }
       g2.lineCap = 'round'; g2.strokeStyle = stressOn ? stressCss(lm.links.get(l.id)) : l.stress > 0.6 ? '#ff6a5a' : LINK_COL[l.kind]; g2.lineWidth = l.kind === 'tape' ? 5 : ropey(l) ? 3 : 2;
       if (l.kind === 'tape' && document.body.classList.contains('cinema')) {   // kinomodus (trailer): tapen tegnes tykkere med mørk kant så den synes
         const col = g2.strokeStyle; g2.beginPath(); g2.moveTo(a.x, a.y); g2.lineTo(b.x, b.y); g2.lineWidth = 13; g2.strokeStyle = '#2a1d10'; g2.stroke(); g2.lineWidth = 8; g2.strokeStyle = col; g2.stroke();
@@ -848,8 +854,8 @@ export function createBuildMode({ getStars2 = () => true, getMissing = () => tru
     if (ta.kind === 'linkFirst') { linkFrom = hit.id; sel = null; selLink = null; buzz?.(6); return; }
     if (ta.kind === 'select') { linkFrom = null; sel = ta.id; selLink = null; buzz?.(6); return; }   // R110: trykk på første del igjen velger den heller enn å avbryte uten å si noe
     const r = addLink(B, tool, linkFrom, hit ? hit.id : null, { u: w.u, v: w.v });
-    if (r.ok) { logEv('bygg', `${tool} ${linkFrom} ${hit ? hit.id : 'underlag'}`); audio?.battach?.(tool); buzz?.(10); selLink = r.link.id; cbx.linked(tool, linkFrom, hit ? hit.id : null); onChange?.(); }
-    else toast(T(r.why === 'dup' ? 'build.link.dup' : 'build.link.far'));
+    if (r.ok) { logEv('bygg', `${tool} ${linkFrom} ${hit ? hit.id : 'underlag'}`); if (isExtra(tool)) logEv('bygg', tool === 'spring' ? `fjær satt ${r.link.id}: ${linkFrom} til ${hit ? hit.id : 'underlag'}, stivhet ${SPRING.K}, demping ${SPRING.damp}` : `trinse satt ${r.link.id}: ${linkFrom} og ${hit.id} over hjul ved ${r.link.g.u.toFixed(1)}/${r.link.g.v.toFixed(1)}, friksjon ${PULLEY.fric}`); audio?.battach?.(tool); buzz?.(10); selLink = r.link.id; cbx.linked(tool, linkFrom, hit ? hit.id : null); onChange?.(); }
+    else toast(T(r.why === 'dup' ? 'build.link.dup' : r.why === 'part' && tool === 'pulley' ? 'build.link.pulley' : 'build.link.far'));
     linkFrom = null;
   }
   function startGesture() {

@@ -10,7 +10,7 @@
 // Delene og koblingene løses i en fast rekkefølge uavhengig av hvilken rekkefølge de ble plassert i (sortert etter geometri), så samme bygg gir alltid samme resultat uansett.
 // Fast tidssteg og fast rekkefølge: samme bygg gir alltid samme resultat (se test_buildphys.mjs).
 import { partType, layout, toWorldPt, PR } from './build_logic.js';
-import { MATERIALS, BAND, materialOf, buckleLoad, tensionCap, crushCap, FRIC_DEFAULT, CRUSH_FILTER, AXIAL_CAL } from './build_materials.js';   // R49a2: materialtabell (inkl. R46-lekene)
+import { MATERIALS, BAND, SPRING, PULLEY, materialOf, buckleLoad, tensionCap, crushCap, FRIC_DEFAULT, CRUSH_FILTER, AXIAL_CAL } from './build_materials.js';   // R49a2: materialtabell (inkl. R46-lekene)
 import { loadParams, driveSpeed, isLoad, DEFAULT_LOAD } from './build_loads.js';   // R48: leker som testlast
 
 const MOM_FILTER = 0.03;                             // R49a1: glatting av momentet per delsteg (demper støt og numerisk støy)
@@ -27,7 +27,7 @@ export const SETTLE = 0.25;              // først en rolig start så overlapp o
 export const MAX_T = 30;                // lengste prøve (s)
 // materialer: tabellen står i build_materials.js (masse, stivhet, bøyekapasitet, E, trykk- og strekkstyrke, sprøhet, demping, friksjon)
 export const MATERIAL = { ...MATERIALS };
-export const LINK_SNAP = { tape: 1000, hinge: 6000, rope: 1100, band: BAND.snap, pivot: 30000 };   // kraft (masse·enhet/s²) som får koblingen til å ryke; en vekt henger med 1440, en kloss med 288, så tau og tape ryker av en hengende vekt, ledd holder
+export const LINK_SNAP = { tape: 1000, hinge: 6000, rope: 1100, band: BAND.snap, spring: SPRING.snap, pulley: PULLEY.snap, pivot: 30000 };   // kraft (masse·enhet/s²) som får koblingen til å ryke; en vekt henger med 1440, en kloss med 288, så tau og tape ryker av en hengende vekt, ledd holder
 const FRICTION = 0.7;
 
 const mat = (t) => MATERIAL[t] || materialOf(t);   // R72: staver (rod_*) har egne materialer
@@ -109,7 +109,7 @@ export function createSim(def, opts = {}) {
   // R30: en vippe har et fast dreiepunkt i midten (ligger som et skjult ledd mot underlaget, så den svinger fritt men faller ikke)
   const pivots = def.placed.filter((p) => partType(p.type).pivot).map((p) => ({ id: p.id + '_dreie', kind: 'pivot', a: p.id, b: null, la: { x: 0, y: 0 }, g: { u: p.u, v: p.v } }));
   const rank = (id) => { const i = bodyOf.get(id); return i === undefined ? -1 : i; };
-  const lkey = (l) => [l.kind === 'tape' ? 0 : l.kind === 'hinge' ? 1 : l.kind === 'rope' ? 2 : l.kind === 'band' ? 4 : 3, rank(l.a), l.b ? rank(l.b) : -1, q6(l.la?.x), q6(l.la?.y), q6(l.lb?.x), q6(l.lb?.y), q6(l.g?.u), q6(l.g?.v)];
+  const lkey = (l) => [l.kind === 'tape' ? 0 : l.kind === 'hinge' ? 1 : l.kind === 'rope' ? 2 : l.kind === 'band' ? 4 : l.kind === 'spring' ? 5 : l.kind === 'pulley' ? 6 : 3, rank(l.a), l.b ? rank(l.b) : -1, q6(l.la?.x), q6(l.la?.y), q6(l.lb?.x), q6(l.lb?.y), q6(l.g?.u), q6(l.g?.v)];
   const linkOrder = (def.links || []).map((l, i) => ({ l, i, k: lkey(l) })).sort((a, b) => { for (let j = 0; j < a.k.length; j++) if (a.k[j] !== b.k[j]) return a.k[j] - b.k[j]; return a.i - b.i; }).map((o) => o.l);
   const origLink = new Map((def.links || []).map((l, i) => [l.id, i]));
   for (const l of [...linkOrder, ...pivots]) {
@@ -121,6 +121,15 @@ export function createSim(def, opts = {}) {
     if (l.kind === 'band') {
       link.pa = nearest(ai, wa.u, wa.v, 1)[0]; link.pb = bi >= 0 ? nearest(bi, wb.u, wb.v, 1)[0] : pin(wb.u, wb.v);
       const c = { a: link.pa, b: link.pb, rest: dist(link.pa, link.pb), k: 1, type: 'band', link, lam: 0 }; cons.push(c); link.cons.push(c);
+    } else if (l.kind === 'spring') {      // R51: fjær: hvilelengde = avstanden ved plassering
+      link.pa = nearest(ai, wa.u, wa.v, 1)[0]; link.pb = bi >= 0 ? nearest(bi, wb.u, wb.v, 1)[0] : pin(wb.u, wb.v);
+      const c = { a: link.pa, b: link.pb, rest: Math.max(0.5, dist(link.pa, link.pb)), k: 1, type: 'spring', link, lam: 0 }; cons.push(c); link.cons.push(c);
+    } else if (l.kind === 'pulley') {      // R51: trinse: ett tau fra del a over et fast hjul (g) til del b; sum av de to lengdene er konstant (ensidig: tauet kan henge slakt)
+      if (bi < 0 || !l.g) continue;
+      const grab = (b, u, v) => (b.kind === 'chain' ? nearest(bodies.indexOf(b), u, v, 3) : [...b.idx]);   // klosser: alle kuler, planker: de tre nærmest festet
+      const A = grab(bodies[ai], wa.u, wa.v), Bq = grab(bodies[bi], wb.u, wb.v); link.pa = A[0]; link.pb = Bq[0]; link.pw = pin(l.g.u, l.g.v);
+      const m1 = mean(A), m2 = mean(Bq), W = P[link.pw];
+      const c = { A, B: Bq, a: link.pa, b: link.pb, w: link.pw, rest: Math.hypot(m1.x - W.x, m1.y - W.y) + Math.hypot(m2.x - W.x, m2.y - W.y) + PULLEY.slack, k: 1, type: 'pulley', link, lam: 0 }; cons.push(c); link.cons.push(c);
     } else if (l.kind === 'rope') {
       link.pa = nearest(ai, wa.u, wa.v, 1)[0]; link.pb = bi >= 0 ? nearest(bi, wb.u, wb.v, 1)[0] : pin(wb.u, wb.v);
       const c = { a: link.pa, b: link.pb, rest: dist(link.pa, link.pb) + 0.3, k: 1, type: 'max', link }; cons.push(c); link.cons.push(c);
@@ -214,10 +223,29 @@ export function createSim(def, opts = {}) {
     const at = 1 / (BAND.K * curH * curH), nl = Math.min(0, c.lam + (-(d - c.rest) - at * c.lam) / (ws + at)), dl = nl - c.lam; c.lam = nl;
     const nx = dx / d, ny = dy / d; a.x += a.w * dl * nx; a.y += a.w * dl * ny; b.x -= b.w * dl * nx; b.y -= b.w * dl * ny;
   }
+  // R51: fjær (XPBD, begge retninger): kraft = K · (lengde − hvile); helt sammenpresset (minFrac · hvile) er en hard stopper
+  function solveSpring(c) {
+    const a = P[c.a], b = P[c.b], dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy), ws = a.w + b.w; if (d < 1e-9 || !ws) return;
+    const at = 1 / (SPRING.K * curH * curH), dl = (-(d - c.rest) - at * c.lam) / (ws + at); c.lam += dl;
+    let nx = dx / d, ny = dy / d; a.x += a.w * dl * nx; a.y += a.w * dl * ny; b.x -= b.w * dl * nx; b.y -= b.w * dl * ny;
+    const lo = c.rest * SPRING.minFrac, d2 = Math.hypot(a.x - b.x, a.y - b.y);
+    if (d2 < lo && d2 > 1e-9) { nx = (a.x - b.x) / d2; ny = (a.y - b.y) / d2; const e = (lo - d2) / ws; a.x += a.w * e * nx; a.y += a.w * e * ny; b.x -= b.w * e * nx; b.y -= b.w * e * ny; }
+  }
+  // R51: trinse: |A−w| + |B−w| ≤ rest, der A og B er middelpunktet av noen kuler i hver del (hele klossen, tre kuler av en planke): da følger hele delen med og tauet strekkes ikke ut. Samme multiplikator på begge sider = lik spenning; w er fast.
+  function mean(S) { let x = 0, y = 0; for (const i of S) { x += P[i].x; y += P[i].y; } return { x: x / S.length, y: y / S.length }; }
+  function wsum(S) { let w = 0; for (const i of S) w += P[i].w; return w / (S.length * S.length); }
+  function solvePulley(c) {
+    const a = mean(c.A), b = mean(c.B), w = P[c.w], ax = a.x - w.x, ay = a.y - w.y, bx = b.x - w.x, by = b.y - w.y, d1 = Math.hypot(ax, ay), d2 = Math.hypot(bx, by), C = d1 + d2 - c.rest;
+    if (C <= 0 || d1 < 1e-9 || d2 < 1e-9) return; const wa = wsum(c.A), wb = wsum(c.B), ws = wa + wb; if (!ws) return; const dl = -C / ws; c.lam += C / ws;
+    for (const i of c.A) { const p = P[i], f = p.w * dl / c.A.length / d1; p.x += f * ax; p.y += f * ay; }
+    for (const i of c.B) { const p = P[i], f = p.w * dl / c.B.length / d2; p.x += f * bx; p.y += f * by; }
+  }
   function solveCon(c) {
     if (c.type === 'pin') return solvePin(c);
     if (c.off) return;
     if (c.type === 'band') return solveBand(c);
+    if (c.type === 'spring') return solveSpring(c);
+    if (c.type === 'pulley') return solvePulley(c);
     const a = P[c.a], b = P[c.b], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d < 1e-9) return;
     if (c.type === 'max' && d <= c.rest) return;
     const ws = a.w + b.w; if (!ws) return;
@@ -245,7 +273,7 @@ export function createSim(def, opts = {}) {
       }
       for (const p of P) if (p.w) for (const bx of boxes) collideBox(p, bx);
     }
-    for (const c of cons) if (c.link) c.f = (c.type === 'pin' ? Math.hypot(c.lx, c.ly) : Math.abs(c.lam)) / (h * h);
+    for (const c of cons) if (c.link) c.f = (c.type === 'pin' ? Math.hypot(c.lx, c.ly) : c.type === 'spring' ? Math.max(0, -c.lam) : Math.abs(c.lam)) / (h * h);   // fjær: bare strekk får den til å ryke
     for (const B of bodies) if (B.kind === 'chain') for (const g of B.groups) { const r = moments(g, h); g.mf += (r.m - g.mf) * MOM_FILTER; g.at = r.at; g.ax = r.ax; }   // R49a1: bøyemoment (glattet)
     for (const B of bodies) {      // R49a2: kraft langs delen (stavene) og knusing av klosser, glattet
       if (B.kind === 'chain') { let c = 0, t = 0; for (const s of B.bars) if (!s.off) { const q = s.lam / (h * h); if (-q > c) c = -q; if (q > t) t = q; } const e = B.groups.length === 1 ? B.groups[0].ax || 0 : 0; B.ex = e; c += Math.max(0, e); t += Math.max(0, -e); B.nc += (c * AXIAL_CAL - B.nc) * CRUSH_FILTER; B.nt += (t * AXIAL_CAL - B.nt) * CRUSH_FILTER; }
@@ -255,6 +283,17 @@ export function createSim(def, opts = {}) {
       const a = P[c.a], b = P[c.b], dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy), ws = a.w + b.w; if (d <= c.rest || !ws) continue;
       const nx = dx / d, ny = dy / d, vr = ((a.x - a.px) - (b.x - b.px)) / h * nx + ((a.y - a.py) - (b.y - b.py)) / h * ny, dv = vr * BAND_DAMP;
       a.px += nx * dv * h * a.w / ws; a.py += ny * dv * h * a.w / ws; b.px -= nx * dv * h * b.w / ws; b.py -= ny * dv * h * b.w / ws;
+    }
+    for (const c of cons) if (c.type === 'spring' && !c.link.broken) {      // R51: fjæren dempes langs lengden (ingen evig svinging)
+      const a = P[c.a], b = P[c.b], dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy), ws = a.w + b.w; if (d < 1e-9 || !ws) continue;
+      const nx = dx / d, ny = dy / d, vr = ((a.x - a.px) - (b.x - b.px)) / h * nx + ((a.y - a.py) - (b.y - b.py)) / h * ny, dv = vr * SPRING.damp;
+      a.px += nx * dv * h * a.w / ws; a.py += ny * dv * h * a.w / ws; b.px -= nx * dv * h * b.w / ws; b.py -= ny * dv * h * b.w / ws;
+    }
+    if (PULLEY.fric > 0) for (const c of cons) if (c.type === 'pulley' && !c.link.broken) {      // R51: liten friksjon over hjulet: demper glidningen (forskjellen i fart langs tauet på de to sidene)
+      const a = mean(c.A), b = mean(c.B), w = P[c.w], ax = a.x - w.x, ay = a.y - w.y, bx = b.x - w.x, by = b.y - w.y, d1 = Math.hypot(ax, ay), d2 = Math.hypot(bx, by); if (d1 + d2 < c.rest - 1e-3 || d1 < 1e-9 || d2 < 1e-9) continue;
+      const n1x = ax / d1, n1y = ay / d1, n2x = bx / d2, n2y = by / d2; let ra = 0, rb = 0;
+      for (const i of c.A) ra += ((P[i].x - P[i].px) * n1x + (P[i].y - P[i].py) * n1y) / h / c.A.length; for (const i of c.B) rb += ((P[i].x - P[i].px) * n2x + (P[i].y - P[i].py) * n2y) / h / c.B.length;
+      const s = (ra - rb) / 2 * PULLEY.fric; for (const i of c.A) { P[i].px += n1x * s * h; P[i].py += n1y * s * h; } for (const i of c.B) { P[i].px -= n2x * s * h; P[i].py -= n2y * s * h; }
     }
     for (const p of P) { if (!p.w) continue; p.vx = calm ? 0 : (p.x - p.px) / h; p.vy = calm ? 0 : (p.y - p.py) / h; const sp = Math.hypot(p.vx, p.vy); if (sp > 60) { p.vx *= 60 / sp; p.vy *= 60 / sp; } const dm = p.d || 0.9995; p.vx *= dm; p.vy *= dm; }
   }
@@ -334,7 +373,7 @@ export function createSim(def, opts = {}) {
     });
     return {
       parts, figure: { u: F.x, v: F.y, r: LD.r, vx: F.vx, vy: F.vy, supported, load: loadId, roll: F.x / LD.r },
-      links: links.filter((l) => !l.hidden).sort((x, y) => x.oi - y.oi).map((l) => ({ id: l.id, kind: l.kind, broken: l.broken, stress: l.stress || 0, a: { u: P[l.pa].x, v: P[l.pa].y }, b: { u: P[l.pb].x, v: P[l.pb].y }, len: l.kind === 'rope' || l.kind === 'band' ? l.cons[0].rest : 0 })),
+      links: links.filter((l) => !l.hidden).sort((x, y) => x.oi - y.oi).map((l) => ({ id: l.id, kind: l.kind, broken: l.broken, stress: l.stress || 0, a: { u: P[l.pa].x, v: P[l.pa].y }, b: { u: P[l.pb].x, v: P[l.pb].y }, len: l.kind === 'rope' || l.kind === 'band' || l.kind === 'spring' || l.kind === 'pulley' ? l.cons[0].rest : 0, ...(l.pw !== undefined ? { w: { u: P[l.pw].x, v: P[l.pw].y } } : {}) })),
     };
   }
   const drain = () => events.splice(0, events.length);

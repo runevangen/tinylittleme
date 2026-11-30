@@ -37,6 +37,11 @@ export const MATERIALS = {
 };
 // gummistrikk: ekte fjær (kraft = K · utstrekning), bare i strekk; ryker ved BAND.snap
 export const BAND = { K: 240, snap: 1500 };
+// R51: fjær (egen kobling `spring`: kraft = K · (lengde − hvile) i begge retninger, helt sammenpresset = stopper) og trinse (egen kobling `pulley`: ett tau over et fast hjul, lik spenning på begge sider, lengden bevares).
+// K og demping er admin-verdier i ⚙ (SETTINGS): `setSpringCfg` setter dem; standardene brukes av alle tester. `minFrac` = minste lengde som andel av hvilelengden (bunner ut), `snap` = strekkraften som får fjæren til å ryke.
+export const SPRING = { K: 800, damp: 0.12, minFrac: 0.35, snap: 2400 };
+export const PULLEY = { fric: 0.02, slack: 0.3, snap: 2600, wheelR: 0.45, height: 3 };   // fric: demping av glidningen over hjulet per delsteg (0 = ingen friksjon); slack: tauet er så mye lengre enn avstanden over hjulet; height: hjulet henger så høyt over det høyeste festet
+export const setSpringCfg = (c = {}) => { if (Number.isFinite(c.K) && c.K > 0) SPRING.K = c.K; if (Number.isFinite(c.damp) && c.damp >= 0) SPRING.damp = Math.min(0.9, c.damp); if (Number.isFinite(c.fric) && c.fric >= 0) PULLEY.fric = Math.min(0.9, c.fric); };
 
 export const materialOf = (t) => MATERIALS[t] || rodMaterial(t) || MATERIALS.block;
 // areal per kule (kjedene har kulene på en linje, tykkelsen er h): tetthet = masse / areal

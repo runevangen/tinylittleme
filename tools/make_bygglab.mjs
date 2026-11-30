@@ -21,6 +21,11 @@ const triangle = (rt = 'plank_s', L = 4, hs = 3) => {   // tre planker og tre le
   return { placed: [P('b', 'plank_l', 0, 0.25), P('rl', rt, -hs / 2, 0.5 + rise / 2, th), P('rr', rt, hs / 2, 0.5 + rise / 2, -th)], links: [hinge('h1', 'b', -hs, 0.25, 'rl', -L / 2, 0), hinge('h2', 'b', hs, 0.25, 'rr', L / 2, 0), hinge('h3', 'rl', L / 2, 0, 'rr', -L / 2, 0)] };
 };
 const tri1 = triangle('plank_s', 4, 3), tri2 = triangle('plank_s', 4, 2);
+// R51: vindebro: en lang planke på et ledd i gapkanten (-4, 0,25) står nesten på høykant (1,3 rad). Et tau fra tuppen går over en fast trinse (hjul i lufta) ned til en lett motvekt (blyant) på den andre sokkelen.
+// Hjulet henger rett over motvekten (blyanten) på den andre sokkelen. Den lette vekten holder ikke broen oppe: broen siger ned og ligger flatt over gapet mens motvekten løftes. En tung vekt (vekt, kloss) holder broen halvveis oppe som en bratt rampe.
+const DRAW = 1.3, drawbridge = (wt = 'pencil') => ({ placed: [{ ...P('br', 'plank_l', +(-4 + 4 * Math.cos(DRAW)).toFixed(3), +(0.25 + 4 * Math.sin(DRAW)).toFixed(3), DRAW), role: 'gulv' }, P('W', wt, 6, wt === 'pencil' ? 0.45 : 0.75)],
+  links: [{ id: 'h1', kind: 'hinge', a: 'br', la: { x: -4, y: 0 }, b: null, lb: null, g: { u: -4, v: 0.25 } }, { id: 'p1', kind: 'pulley', a: 'br', la: { x: 4, y: 0 }, b: 'W', lb: { x: 0, y: 0 }, g: { u: 6, v: 16 } }] });
+const springBridge = { placed: [P('p1', 'plank_l', 0, 0.25)], links: [{ id: 's1', kind: 'spring', a: 'p1', la: { x: 0, y: 0 }, b: null, lb: null, g: { u: 0, v: -3 } }] };   // R51: fjær under broen (hviler i bunnen av kløfta)
 
 // gap (enheter), stigning på neste sokkel (enheter), byggestedets høyde, løsninger. Første løsning = ref.
 const SITES = [
@@ -46,6 +51,8 @@ const SITES = [
     { name: 'to korte planker, tape og tau', placed: [P('a', 'plank_s', -2, 0.25), P('b', 'plank_s', 2, 0.25)], links: [tape('t1', 'a', 2, 0, 'b', -2, 0), gnd('r1', 'rope', 'a', 0, 6)], surfaces: [BRO('@bro', -4, 4, 0.5)] },
     { name: 'to korte planker, ledd og gummistrikk', placed: [P('a', 'plank_s', -2, 0.25), P('b', 'plank_s', 2, 0.25)], links: [hinge('h1', 'a', 2, 0, 'b', -2, 0), gnd('g1', 'band', 'a', -2, 4), gnd('g2', 'band', 'b', 2, 4)], surfaces: [BRO('@bro', -4, 4, 0.5)] },
     { name: 'lang planke i to tau', placed: [P('a', 'plank_l', 0, 0.25)], links: [gnd('r1', 'rope', 'a', -3, 8), gnd('r2', 'rope', 'a', 3, 8)], surfaces: [BRO()] },
+    { name: 'vindebro: bro på ledd, tau over trinse og lett motvekt', ...drawbridge('pencil'), surfaces: [BRO('@bro', -4, 4, 0.5)] },   // R51
+    { name: 'lang planke med fjær under', ...springBridge, surfaces: [BRO('@bro', -4, 4, 0.5)] },   // R51
   ] },
   { key: 'last', gap: 7, h: 12, loads: ['ball', 'car', 'robot'], solutions: [
     { name: 'lang planke', placed: [P('p1', 'plank_l', 0, 0.25)], links: [], surfaces: [BRO()] },

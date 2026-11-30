@@ -2233,6 +2233,120 @@
         "ped_b5"
        ],
        "en": "long plank in two ropes"
+      },
+      {
+       "name": "vindebro: bro på ledd, tau over trinse og lett motvekt",
+       "placed": [
+        {
+         "id": "br",
+         "type": "plank_l",
+         "u": -2.93,
+         "v": 4.104,
+         "rot": 1.3,
+         "role": "gulv"
+        },
+        {
+         "id": "W",
+         "type": "pencil",
+         "u": 6,
+         "v": 0.45,
+         "rot": 0
+        }
+       ],
+       "links": [
+        {
+         "id": "h1",
+         "kind": "hinge",
+         "a": "br",
+         "la": {
+          "x": -4,
+          "y": 0
+         },
+         "b": null,
+         "lb": null,
+         "g": {
+          "u": -4,
+          "v": 0.25
+         }
+        },
+        {
+         "id": "p1",
+         "kind": "pulley",
+         "a": "br",
+         "la": {
+          "x": 4,
+          "y": 0
+         },
+         "b": "W",
+         "lb": {
+          "x": 0,
+          "y": 0
+         },
+         "g": {
+          "u": 6,
+          "v": 16
+         }
+        }
+       ],
+       "surfaces": [
+        {
+         "id": "@bro",
+         "u0": -4,
+         "u1": 4,
+         "top": 0.5
+        }
+       ],
+       "route": [
+        "gulv",
+        "ped_a5",
+        "@bro",
+        "ped_b5"
+       ],
+       "en": "drawbridge: hinged bridge, rope over a pulley and a light counterweight"
+      },
+      {
+       "name": "lang planke med fjær under",
+       "placed": [
+        {
+         "id": "p1",
+         "type": "plank_l",
+         "u": 0,
+         "v": 0.25,
+         "rot": 0
+        }
+       ],
+       "links": [
+        {
+         "id": "s1",
+         "kind": "spring",
+         "a": "p1",
+         "la": {
+          "x": 0,
+          "y": 0
+         },
+         "b": null,
+         "lb": null,
+         "g": {
+          "u": 0,
+          "v": -3
+         }
+        }
+       ],
+       "surfaces": [
+        {
+         "id": "@bro",
+         "u0": -4,
+         "u1": 4,
+         "top": 0.5
+        }
+       ],
+       "route": [
+        "gulv",
+        "ped_a5",
+        "@bro",
+        "ped_b5"
+       ],
+       "en": "long plank with a spring under it"
       }
      ]
     },
