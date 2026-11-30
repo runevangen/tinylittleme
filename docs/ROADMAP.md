@@ -68,10 +68,6 @@ Ferdig når: etter bestått Ball i Lekerom bruker neste PRØV automatisk neste l
 Fra planen `docs/PLAN_BYGG_TIDLIG.md` (godkjent av Rune): bygging tidlig og nødvendig. Les planen først. Krav: (1) etter 3 feilforsøk på et nødvendig bygg: hint («Prøv en trekant her», spøkelsesbro uthevet); etter 5: knappen VIS MEG som legger ut en ferdig løsning (koster ingen stjerner, logges); (2) bygget beholdes i rommet etter bestått og figuren går over i en liten sekvens (kamera følger over bygget); (3) ekstra stjerne for billig eller lett bygg også i Nivå 2–9; (4) `logEv('bygg', 'påkrevd bygg: bestått etter N forsøk')` og `logEv('bygg', 'hjelp: …')`; (5) test og NYTT-rad.
 Ferdig når: ingen spiller kan sette seg fast på et nødvendig bygg, bygget gir en merkbar belønning, og tester og boot er grønne.
 
-### [ ] R141 · Nivå 7–9: bygging blir nødvendig (Lekerommet, Stuen, Verkstedet) (deler R138–R140)
-Fra planen `docs/PLAN_BYGG_TIDLIG.md` (godkjent av Rune): bygging tidlig og nødvendig. Les planen først. Krav: (1) byggestedene i Nivå 7, 8 og 9 blir nødvendige på hovedruta når `buildrequired` er på (gap utvides eller veien rundt fjernes); (2) «den harde veien» beholdes som alternativ i Ekspert og når valget er av; (3) bruk byggepoengene fra Nivå 2–6 i kombinasjon (ball og bil, to materialer); (4) bot og `walk_route` beviser både veien via bygg og at dagens hovedvei er stengt når kravet er på; (5) test og NYTT-rad.
-Ferdig når: Nivå 7–9 krever bygging (unntatt Ekspert og valg av), alle kan vinnes, og tester og boot er grønne.
-
 ### [ ] R169 · Fra Rune (samtale) · LiDAR-skanning av rommet inne i spillet (langt fram i tid)
 Rune vil at LiDAR skal ligge i selve spillet, uten andre apper (ikke Polycam eller Scaniverse), og har bedt om at det settes lenger fram i tid. Ikke start uten at Rune sier fra.
 **Hvorfor det er stort:** Safari på iPhone har ikke tilgang til LiDAR (ingen WebXR med dybde). «Alt i appen» betyr derfor en innebygd iOS-app: spillet pakkes (f.eks. Capacitor/WKWebView) og får en RoomPlan/ARKit-plugin som skanner rommet og gir vegger, dører, vinduer og møbler med mål. Dette mappes til scenen (`docs/scene.schema.json`) og går gjennom `scene2level_core` som i dag (bokser; vegger og dører er tynne bokser).
@@ -84,6 +80,10 @@ Gå gjennom testrapportene fra iPhone (byggeskjerm R24–R26, delmål R23, intro
 Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backloggens «trenger spilletest» er krysset av eller oppdatert.
 
 ## Ferdige punkter
+
+### [x] R141 · Nivå 7–9: bygging blir nødvendig (Lekerommet, Stuen, Verkstedet) (deler R138–R140) (v2.215)
+Fra planen `docs/PLAN_BYGG_TIDLIG.md` (godkjent av Rune): bygging tidlig og nødvendig. Les planen først. Krav: (1) byggestedene i Nivå 7, 8 og 9 blir nødvendige på hovedruta når `buildrequired` er på (gap utvides eller veien rundt fjernes); (2) «den harde veien» beholdes som alternativ i Ekspert og når valget er av; (3) bruk byggepoengene fra Nivå 2–6 i kombinasjon (ball og bil, to materialer); (4) bot og `walk_route` beviser både veien via bygg og at dagens hovedvei er stengt når kravet er på; (5) test og NYTT-rad.
+Ferdig når: Nivå 7–9 krever bygging (unntatt Ekspert og valg av), alle kan vinnes, og tester og boot er grønne.
 
 ### [x] R51 · Fra Rune (samtale) · Dynamiske deler: fjær og trinse (og vindebro som eksempel) (v2.213)
 Bakgrunn: byggefysikken (`build_phys.js`, XPBD, deterministisk) har planker, klosser, tau, tape, ledd (`hinge`), pivot og gummistrikk (`band`, R49a2: ekte fjær i strekk). R51 i `BACKLOG.md` ber om fjær, trinse og stempel/vindebro, «hver for seg testet». Dette er første trinn: gjør fjær og trinse til egne byggedeler, og vis en vindebro som bygges av dem som eksempel. Les `docs/BYGGING_INSPIRASJON.md`, `build_phys.js`, `build_live_logic.js`, delene i `build_data`/`MATERIALS`, og regelen i R101: all bygging skal virke likt i Brobygger og Byggeskolen (delte moduler: `grid_view.js`, `grid_logic.js`, `buildux_*`, `build.js`; `node test_paritet.mjs`). Fysikken skal forbli deterministisk og R49a1/R49a2-resultater (referansebygg, «Tåler X», beste bygg) være uendret.
