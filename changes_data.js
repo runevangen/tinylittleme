@@ -2,7 +2,7 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
-  { id: 'r197-hva-na', version: '2.217', date: '2026-11-30', title: 'Etter mål viser skjermen «Hva nå?»: ett tydelig hovedvalg (NESTE BRETT, PRØV IGJEN FOR FULL SCORE, BYGG BEDRE, BYGGESKOLEN, RETTELSER eller TILBAKE TIL MENYEN), 1–2 mindre valg og en liten framgangslinje.',
+  { id: 'r197-hva-na', version: '2.218', date: '2026-11-30', title: 'Etter mål viser skjermen «Hva nå?»: ett tydelig hovedvalg (NESTE BRETT, PRØV IGJEN FOR FULL SCORE, BYGG BEDRE, BYGGESKOLEN, RETTELSER eller TILBAKE TIL MENYEN), 1–2 mindre valg og en liten framgangslinje.',
     how: 'Spill Nivå 1 · Badet til mål og slipp en smule. Les valgene nederst og framgangslinjen. Trykk PRØV IGJEN FOR FULL SCORE eller NESTE BRETT.', level: 'bad', spot: null },
   { id: 'r142-bygg-hjelp', version: '2.215', date: '2026-11-30', title: 'Sikkerhetsnett på nødvendige bygg: etter 3 mislykkede prøver kommer et hint og spøkelsesbroen lyser sterkere; etter 5 kommer knappen VIS MEG med en ferdig løsning (koster ingen stjerner). Nivå 5–9 har også ekstra stjerner for billig og lett bygg.',
     how: 'Start Nivå 2, trykk BYGG ved lekebøtta og trykk PRØV uten bro fem ganger. Etter tre kommer hintet, etter fem VIS MEG.', level: 'barnerom', spot: null },

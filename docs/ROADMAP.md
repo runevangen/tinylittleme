@@ -77,17 +77,17 @@ Krav: (1) **Revisjon først:** gå gjennom `docs/LYD.md` («Dekning») og finn h
 Ikke med: ekte opptak (mekanismen for `sounds/<id>.ogg` fra R99 finnes), ny musikk, 3D-lyd.
 Ferdig når: alle hendelsene i (1) som manglet har lyd, skritt og landing har minst 3 varianter per underlag, `audio_check` og alle tester og boot er grønne, og `docs/LYD.md` er oppdatert.
 
-### [ ] R197 · Fra Rune (samtale) · «Hva nå?» etter mål (F10 belønning og mestring, bygger på R149)
-Bakgrunn: oppsummeringen forteller hva som manglet for full score (R149, v2.158), og merker, KODE og BESTE finnes (R50). Det mangler at spilleren etter mål ser et tydelig, lite valg av neste steg, slik at ingen blir stående. Les `goals_view.js`, `stars2_*`, oppsummeringsskjermen i `main.js`, og R149.
-Krav: (1) etter mål viser oppsummeringen én tydelig hovedknapp for neste steg og 1–2 mindre valg, valgt ut fra situasjonen: NESTE BRETT (hovedvalg når det finnes), PRØV IGJEN FOR FULL SCORE (når noe manglet, med det som manglet i klartekst), BYGG BEDRE (når bygg ga færre stjerner enn mulig; åpner byggestedet), TILBAKE TIL MENYEN; (2) vises ikke noe valg som ikke gir mening (ingen «neste brett» etter siste brett, i stedet BYGGESKOLEN eller RETTELSER hvis noe er klart); (3) en liten framgangslinje («3 av 9 brett, 14 av 30 stjerner») uten å overdøve; (4) nb og en (R146), mobil først, nevn knappene (TA, HOPP, GREP, ⚙), ikke taster; (5) valg i `SETTINGS` (på som standard) og `logEv('mål', 'hva nå: <valg>')` slik at vi kan se hva spillere velger (F14); (6) gjelder alle brett og Byggeskolen likt (R101); (7) test og NYTT-rad (norsk og engelsk); sjekk visuelt med Playwright `devices['iPhone 14']`.
-Ikke med: nye belønninger eller nye merker, endring av hvordan stjerner regnes.
-Ferdig når: etter mål er det alltid et tydelig neste steg på skjermen, ingen døde ender i siste brett eller Byggeskolen, og tester og boot er grønne.
-
 ### [ ] R27 · Spilletest-runde og justering (venter på brukerens testrapporter)
 Gå gjennom testrapportene fra iPhone (byggeskjerm R24–R26, delmål R23, intro R22, gulvdetaljer R13: flimmer og FPS) og juster verdier: kanthjelp (80 %), sikte-hjelp (bredde 0,7, fart 2), «Spenning» mot «Klassisk», straffenivå. Kan ikke kjøres av agentene uten rapporter; tas i samtale.
 Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backloggens «trenger spilletest» er krysset av eller oppdatert.
 
 ## Ferdige punkter
+
+### [x] R197 · Fra Rune (samtale) · «Hva nå?» etter mål (F10 belønning og mestring, bygger på R149) (v2.218)
+Bakgrunn: oppsummeringen forteller hva som manglet for full score (R149, v2.158), og merker, KODE og BESTE finnes (R50). Det mangler at spilleren etter mål ser et tydelig, lite valg av neste steg, slik at ingen blir stående. Les `goals_view.js`, `stars2_*`, oppsummeringsskjermen i `main.js`, og R149.
+Krav: (1) etter mål viser oppsummeringen én tydelig hovedknapp for neste steg og 1–2 mindre valg, valgt ut fra situasjonen: NESTE BRETT (hovedvalg når det finnes), PRØV IGJEN FOR FULL SCORE (når noe manglet, med det som manglet i klartekst), BYGG BEDRE (når bygg ga færre stjerner enn mulig; åpner byggestedet), TILBAKE TIL MENYEN; (2) vises ikke noe valg som ikke gir mening (ingen «neste brett» etter siste brett, i stedet BYGGESKOLEN eller RETTELSER hvis noe er klart); (3) en liten framgangslinje («3 av 9 brett, 14 av 30 stjerner») uten å overdøve; (4) nb og en (R146), mobil først, nevn knappene (TA, HOPP, GREP, ⚙), ikke taster; (5) valg i `SETTINGS` (på som standard) og `logEv('mål', 'hva nå: <valg>')` slik at vi kan se hva spillere velger (F14); (6) gjelder alle brett og Byggeskolen likt (R101); (7) test og NYTT-rad (norsk og engelsk); sjekk visuelt med Playwright `devices['iPhone 14']`.
+Ikke med: nye belønninger eller nye merker, endring av hvordan stjerner regnes.
+Ferdig når: etter mål er det alltid et tydelig neste steg på skjermen, ingen døde ender i siste brett eller Byggeskolen, og tester og boot er grønne.
 
 ### [x] R142 · Sikkerhetsnett og belønning for nødvendig bygging (deler R138–R141) (v2.216)
 Fra planen `docs/PLAN_BYGG_TIDLIG.md` (godkjent av Rune): bygging tidlig og nødvendig. Les planen først. Krav: (1) etter 3 feilforsøk på et nødvendig bygg: hint («Prøv en trekant her», spøkelsesbro uthevet); etter 5: knappen VIS MEG som legger ut en ferdig løsning (koster ingen stjerner, logges); (2) bygget beholdes i rommet etter bestått og figuren går over i en liten sekvens (kamera følger over bygget); (3) ekstra stjerne for billig eller lett bygg også i Nivå 2–9; (4) `logEv('bygg', 'påkrevd bygg: bestått etter N forsøk')` og `logEv('bygg', 'hjelp: …')`; (5) test og NYTT-rad.
