@@ -19,9 +19,10 @@ import { botSolve } from './tools/bot.mjs';
 import { validateScene } from './tools/validate_scene.mjs';
 import * as BP from './build_phys.js';
 import * as BW from './build_world.js';
+import { applyRequired } from './buildreq_logic.js';   // R141: Nivå 7–9 er vanskelige (påkrevd bygg, test_buildreq4.mjs); denne testen gjelder dagens (lette) brett (valget av)
 
 const lv = (id) => JSON.parse(fs.readFileSync(`levels/${id}.level.json`, 'utf8'));
-const L = lv('verksted'), main = fs.readFileSync('main.js', 'utf8');
+const L0 = lv('verksted'), L = lv('verksted'), main = fs.readFileSync('main.js', 'utf8'); applyRequired(L, false);   // R141: L = dagens (lette) brett, L0 = brettfilen (vanskelig)
 const ux = (x) => x / 5 - 70, uz = (z) => z / 5 - 26;   // cm -> enheter i dette rommet (700 x 260 cm, origo i midten)
 const pl = (id) => L.gates.plates.find((q) => q.id === id), box = (id) => L.boxes.find((b) => b.id === id);
 
@@ -30,7 +31,7 @@ const pl = (id) => L.gates.plates.find((q) => q.id === id), box = (id) => L.boxe
   const sceneBefore = fs.readFileSync('scenes/verksted.scene.json', 'utf8');
   execFileSync('node', ['tools/make_verksted.mjs']); assert.equal(fs.readFileSync('scenes/verksted.scene.json', 'utf8'), sceneBefore, 'scenes/verksted.scene.json er utdatert: kjør node tools/make_verksted.mjs');
   const tmp = fs.mkdtempSync('/tmp/verksted-') + '/l.level.json'; execFileSync('node', ['tools/scene2level.mjs', 'scenes/verksted.scene.json', tmp]);
-  assert.deepEqual(JSON.parse(fs.readFileSync(tmp, 'utf8')), L, 'levels/verksted.level.json er utdatert: kjør node tools/scene2level.mjs scenes/verksted.scene.json levels/verksted.level.json');
+  assert.deepEqual(JSON.parse(fs.readFileSync(tmp, 'utf8')), L0, 'levels/verksted.level.json er utdatert: kjør node tools/scene2level.mjs scenes/verksted.scene.json levels/verksted.level.json');
   const v = validateScene(JSON.parse(sceneBefore)); assert.deepEqual(v.errors, []); assert.deepEqual(v.warns, [], 'scenen validerer uten advarsler');
   assert.equal(L.report.helpers.length, 0, 'ingen hjelpetrinn: rommet er bygd for hånd'); assert.ok(L.report.solvable_by_graph);
 }
@@ -101,10 +102,10 @@ const pl = (id) => L.gates.plates.find((q) => q.id === id), box = (id) => L.boxe
   assert.ok(L.movables.filter((m) => m.kind === 'nut').every((m) => m.weight === 'light' && Math.max(...m.max.map((v, i) => v - m.min[i])) <= 3.4), 'mutrene kan bæres (TA)');
   const broken = JSON.parse(JSON.stringify(L)); broken.movables = broken.movables.filter((m) => m.id !== 'mutter_5'); assert.ok(!weightBalance(broken).solvable, 'uten den femte mutteren går ikke platene opp');
   const from = [ux(380), box('benk_v').max[1], uz(100)];
-  const r = solveGates('levels/verksted.level.json', { from }); assert.ok(r.ok, r.why); assert.deepEqual(r.solved, ['port'], 'boten fordeler mutrene med ekte fysikk og går gjennom porten'); assert.ok(r.log.some((l) => /plate pv trykket/.test(l)) && r.log.some((l) => /plate ph trykket/.test(l)));
+  const r = solveGates(null, { level: L, from }); assert.ok(r.ok, r.why); assert.deepEqual(r.solved, ['port'], 'boten fordeler mutrene med ekte fysikk og går gjennom porten'); assert.ok(r.log.some((l) => /plate pv trykket/.test(l)) && r.log.some((l) => /plate ph trykket/.test(l)));
   assert.ok(!solveGates(null, { level: broken, from }).ok, 'uten den femte mutteren klarer ikke boten gåten');
-  const open = walkRoute('levels/verksted.level.json'); assert.ok(open.ok, open.why);
-  const closed = walkRoute('levels/verksted.level.json', { closedGates: true }); assert.ok(!closed.ok, 'ruta går IKKE med porten lukket: gåten stenger hovedveien på ekte');
+  const open = walkRoute(null, { level: L }); assert.ok(open.ok, open.why);
+  const closed = walkRoute(null, { level: L, closedGates: true }); assert.ok(!closed.ok, 'ruta går IKKE med porten lukket: gåten stenger hovedveien på ekte');
   assert.ok(L.route.some((n) => n.id === 'benk_v') && L.route.some((n) => n.id === 'benk_o') && L.route.some((n) => n.id === 'vegg_o'), 'hovedveien: benken (vest og øst for porten) og verktøyveggen i øst');
   assert.ok(!L.route.some((n) => n.id === 'vegg_v' || n.id === 'hylle_v'), 'verktøyvegg 1 er byggestedets vei, ikke hovedveien');
 }
@@ -116,7 +117,7 @@ const pl = (id) => L.gates.plates.find((q) => q.id === id), box = (id) => L.boxe
   assert.equal(BP.runSim({ site, placed: ref.placed, links }).result, 'won', 'to planker teipet sammen bærer figuren');
   assert.equal(BP.runSim({ site, placed: ref.placed, links: [] }).result, 'lost', 'uten tape holder det ikke');
   assert.equal(BP.runSim({ site, placed: [ref.placed[0]], links: [] }).result, 'lost', 'én lang planke rekker ikke over'); assert.equal(BP.runSim({ site, placed: [], links: [] }).result, 'lost');
-  const bot = botSolve('levels/verksted.level.json'); assert.equal(bot.verdict, 'BESTÅR_STRENG', JSON.stringify(bot.review)); assert.deepEqual(bot.plans.map((p) => p.id), ['ruta', 'bygg:verksted1'], 'boten beviser hovedveien (gåten) og byggesnarveien');
+  const bot = botSolve(null, { level: L }); assert.equal(bot.verdict, 'BESTÅR_STRENG', JSON.stringify(bot.review)); assert.deepEqual(bot.plans.map((p) => p.id), ['ruta', 'bygg:verksted1'], 'boten beviser hovedveien (gåten) og byggesnarveien');
   for (const p of bot.plans) assert.ok(p.streng.ok && p.løs.ok, p.id);
   const route = BW.refRoute(L, site); assert.ok(route && route.some((n) => n.id === 'vegg_v') && !route.some((n) => n.id === 'benk_o'), 'snarveien går forbi hele benkens østre del og porten');
   // porten kan ikke hoppes over fra hylla: avstanden fra kanten til porten er for lang for et hopp

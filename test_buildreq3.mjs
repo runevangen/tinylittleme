@@ -130,8 +130,8 @@ for (const [id, L, S] of [['barnerom2', L5, S5], ['kjokken2', L6, S6]]) {
 }
 // 9) kort per brett (egen tekst og egen «sett»-nøkkel), tekster på norsk og engelsk med knappene (ikke taster)
 {
-  assert.deepEqual(REQ.cardLevels, ['barnerom', 'kjokken', 'bad2', 'barnerom2', 'kjokken2']); assert.equal(cardKeyOf('barnerom'), REQ.cardKey, 'nivå 2 beholder sin nøkkel');
-  assert.equal(new Set(REQ.cardLevels.map(cardKeyOf)).size, 5, 'fem ulike nøkler'); assert.deepEqual(REQ.cardLevels.map(cardKindOf), ['req', 'req', 'req', 'req.truss', 'req.mat']);
+  assert.deepEqual(REQ.cardLevels, ['barnerom', 'kjokken', 'bad2', 'barnerom2', 'kjokken2', 'leke', 'stue', 'verksted']);   // R141: + Nivå 7–9 assert.equal(cardKeyOf('barnerom'), REQ.cardKey, 'nivå 2 beholder sin nøkkel');
+  assert.equal(new Set(REQ.cardLevels.map(cardKeyOf)).size, 8, 'åtte ulike nøkler'); assert.deepEqual(REQ.cardLevels.map(cardKindOf), ['req', 'req', 'req', 'req.truss', 'req.mat', 'req.truss', 'req.mat', 'req.mat']);
   for (const id of ['barnerom2', 'kjokken2']) { const L = id === 'barnerom2' ? L5 : L6; assert.ok(reqCardShould({ L, level: id, on: true })); assert.ok(!reqCardShould({ L, level: id, on: true, seen: true }) && !reqCardShould({ L, level: id, on: false }) && !reqCardShould({ L, level: id, cinema: true })); }
   assert.ok(!reqCardShould({ L: lv('bad'), level: 'bad', on: true }), 'brett uten påkrevd bygg: ingen kort');
   let lang = 'nb'; const { T } = makeT(() => lang);

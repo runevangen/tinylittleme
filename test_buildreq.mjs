@@ -62,7 +62,7 @@ const L = lv('barnerom'), site = L.build.sites[0];
   assert.ok(/Hopp over lekebøtta/.test(B.hints.find((h) => h.id === 'nattbord').text), 'gammel tekst tilbake');
   const w = walkRoute(null, { level: B }); assert.ok(w.ok, `uten påkrevd bygg går ruta uten å bygge: ${w.why}`);
   assert.equal(applyRequired({ boxes: [] }, false), null, 'brett uten påkrevd bygg: ingen endring');
-  for (const id of ['bad', 'leke', 'stue', 'verksted', 'bro']) assert.equal(requiredOf(lv(id)), null, `${id}: ingen påkrevd bygg`);   // R139: Nivå 3 og 4 har det nå (test_buildreq3.mjs)
+  for (const id of ['bad', 'bro']) assert.equal(requiredOf(lv(id)), null, `${id}: ingen påkrevd bygg`);   // R139: Nivå 3 og 4 har det nå (test_buildreq2.mjs), Nivå 7–9 også (test_buildreq4.mjs)
 }
 // 6) Nivå 5 (barnerom2) har fra R140 sitt eget påkrevde bygg (test_buildreq3.mjs); make_variants gir de samme filene, og Nivå 2 er uberørt av det
 {

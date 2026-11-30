@@ -1,6 +1,6 @@
 {
  "name": "Nivå 8: Stuen",
- "rev": 1,
+ "rev": 2,
  "boxes": [
   {
    "type": "floor",
@@ -224,7 +224,7 @@
     -24
    ],
    "max": [
-    7,
+    2,
     8,
     -8
    ],
@@ -243,7 +243,7 @@
     -28
    ],
    "max": [
-    7,
+    2,
     16,
     -24
    ],
@@ -366,63 +366,6 @@
    "color": 4863014,
    "material": "wood",
    "cp": true,
-   "soft": false
-  },
-  {
-   "type": "wood",
-   "min": [
-    50,
-    0,
-    21
-   ],
-   "max": [
-    58,
-    2.4,
-    28
-   ],
-   "id": "hylle_1",
-   "kind": "chest",
-   "color": 11105866,
-   "material": "wood",
-   "cp": false,
-   "soft": false
-  },
-  {
-   "type": "wood",
-   "min": [
-    58,
-    0,
-    21
-   ],
-   "max": [
-    67,
-    4.8,
-    28
-   ],
-   "id": "hylle_2",
-   "kind": "chest",
-   "color": 9198138,
-   "material": "wood",
-   "cp": false,
-   "soft": false
-  },
-  {
-   "type": "wood",
-   "min": [
-    58,
-    0,
-    14
-   ],
-   "max": [
-    67,
-    7.2,
-    21
-   ],
-   "id": "hylle_3",
-   "kind": "chest",
-   "color": 11105866,
-   "material": "wood",
-   "cp": false,
    "soft": false
   },
   {
@@ -784,13 +727,13 @@
   },
   {
    "id": "sofa",
-   "text": "Sofaen\nKlatre på bøkene og opp i sofaen. Gapet til sofabordet er for bredt: trykk BYGG og bygg en bro, eller ta den lange veien.",
+   "text": "Sofaen\nKlatre på bøkene og opp i sofaen. Gapet til sofabordet er for langt å hoppe, og tre gir etter: trykk BYGG, bytt til STÅL, lag trekanter og trykk PRØV.",
    "pos": [
-    -3.8,
+    -6.3,
     8.9,
     -16
    ],
-   "en": "The sofa\nClimb the books and up onto the sofa. The gap to the coffee table is too wide: press BUILD and build a bridge, or take the long way."
+   "en": "The sofa\nClimb the books and up onto the sofa. The gap to the coffee table is too wide to jump, and wood gives way: press BUILD, switch to STEEL, make triangles and press TRY."
   }
  ],
  "hazards": [
@@ -901,93 +844,93 @@
  "collectibles": [
   {
    "id": "smule_1",
-   "x": 52.26,
-   "y": 3.2,
-   "z": 25.26
+   "x": -0.24,
+   "y": 8.8,
+   "z": -22.74
   },
   {
    "id": "smule_2",
-   "x": 64.26,
-   "y": 12.8,
-   "z": 5.76
+   "x": 31.26,
+   "y": 8.8,
+   "z": -7.74
   },
   {
    "id": "smule_3",
-   "x": 64.26,
-   "y": 8,
-   "z": 19.26
+   "x": -12.24,
+   "y": 3.2,
+   "z": 5.76
   },
   {
    "id": "smule_4",
-   "x": 59.76,
-   "y": 15.2,
-   "z": -4.74
+   "x": 44.76,
+   "y": 13.6,
+   "z": -22.74
   },
   {
    "id": "smule_5",
-   "x": 59.76,
-   "y": 10.4,
-   "z": 11.76
+   "x": 19.26,
+   "y": 8.8,
+   "z": -22.74
   },
   {
    "id": "smule_6",
-   "x": 59.76,
-   "y": 5.6,
-   "z": 25.26
+   "x": -13.74,
+   "y": 8.8,
+   "z": -10.74
   },
   {
    "id": "smule_7",
-   "x": 8.76,
-   "y": 0.8,
-   "z": -25.74
-  },
-  {
-   "id": "smule_8",
-   "x": 1.26,
+   "x": 64.26,
    "y": 0.8,
    "z": 25.26
   },
   {
-   "id": "smule_9",
+   "id": "smule_8",
    "x": -64.74,
    "y": 0.8,
    "z": -25.74
   },
   {
-   "id": "smule_10",
-   "x": -27.24,
+   "id": "smule_9",
+   "x": 19.26,
    "y": 0.8,
-   "z": -18.24
+   "z": 25.26
+  },
+  {
+   "id": "smule_10",
+   "x": -36.24,
+   "y": 0.8,
+   "z": -25.74
   }
  ],
  "build": {
   "sites": [
    {
     "id": "stue1",
-    "label": "Gapet mellom sofaen og sofabordet",
-    "x": 10.5,
+    "label": "Gapet mellom sofaen og sofabordet (stål)",
+    "x": 8,
     "y": 8,
     "z": -14,
-    "w": 20,
-    "h": 12,
+    "w": 24,
+    "h": 16,
     "anchors": [
      {
-      "u": -3.5,
+      "u": -6,
       "v": 0
      },
      {
-      "u": 3.5,
+      "u": 6,
       "v": 0
      }
     ],
     "deck": [
      {
-      "u0": -9.5,
-      "u1": -3.5
+      "u0": -11.5,
+      "u1": -6
      },
      {
-      "u0": 3.5,
-      "u1": 9.5
+      "u0": 6,
+      "u1": 11.5
      }
     ],
     "start": {
@@ -998,40 +941,286 @@
      "u": 8,
      "v": 0
     },
-    "loads": [
-     "ball",
-     "car"
-    ],
     "d": 4,
-    "stars": {
-     "three": {
-      "cost": 3,
-      "parts": 2
+    "need": "material",
+    "grid": {
+     "step": 0.4,
+     "stars": {
+      "three": {
+       "cost": 40,
+       "parts": 12
+      },
+      "two": {
+       "cost": 76,
+       "parts": 21
+      }
      },
-     "two": {
-      "cost": 6,
-      "parts": 4
+     "stage": {
+      "loads": [
+       "car",
+       "robot",
+       "figure"
+      ],
+      "massK": 18,
+      "budget": 80
      }
     },
     "ref": {
-     "placed": [
-      {
-       "id": "p1",
-       "type": "plank_l",
-       "u": 0,
-       "v": 0.25,
-       "rot": 0
-      }
-     ],
+     "placed": [],
      "links": [],
-     "surfaces": [
-      {
-       "id": "@bro",
-       "u0": -4,
-       "u1": 4,
-       "top": 0.5
-      }
-     ],
+     "surfaces": [],
+     "grid": {
+      "nodes": [
+       [
+        -4,
+        0
+       ],
+       [
+        -2,
+        0
+       ],
+       [
+        0,
+        0
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        -4,
+        2
+       ],
+       [
+        -2,
+        2
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        4,
+        2
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "steel"
+       ],
+       [
+        2,
+        3,
+        "steel"
+       ],
+       [
+        3,
+        4,
+        "steel"
+       ],
+       [
+        4,
+        5,
+        "steel"
+       ],
+       [
+        5,
+        6,
+        "steel"
+       ],
+       [
+        6,
+        1,
+        "steel"
+       ],
+       [
+        7,
+        8,
+        "steel"
+       ],
+       [
+        8,
+        9,
+        "steel"
+       ],
+       [
+        9,
+        10,
+        "steel"
+       ],
+       [
+        10,
+        11,
+        "steel"
+       ],
+       [
+        0,
+        7,
+        "steel"
+       ],
+       [
+        1,
+        11,
+        "steel"
+       ],
+       [
+        2,
+        7,
+        "steel"
+       ],
+       [
+        3,
+        8,
+        "steel"
+       ],
+       [
+        4,
+        9,
+        "steel"
+       ],
+       [
+        5,
+        10,
+        "steel"
+       ],
+       [
+        6,
+        11,
+        "steel"
+       ],
+       [
+        2,
+        8,
+        "steel"
+       ],
+       [
+        3,
+        9,
+        "steel"
+       ],
+       [
+        9,
+        5,
+        "steel"
+       ],
+       [
+        10,
+        6,
+        "steel"
+       ]
+      ]
+     },
+     "best": {
+      "nodes": [
+       [
+        -4,
+        0
+       ],
+       [
+        -2,
+        0
+       ],
+       [
+        0,
+        0
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        -4,
+        2
+       ],
+       [
+        -2,
+        2
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        4,
+        2
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "steel"
+       ],
+       [
+        2,
+        3,
+        "steel"
+       ],
+       [
+        3,
+        4,
+        "steel"
+       ],
+       [
+        4,
+        5,
+        "steel"
+       ],
+       [
+        5,
+        6,
+        "steel"
+       ],
+       [
+        6,
+        1,
+        "steel"
+       ],
+       [
+        10,
+        11,
+        "steel"
+       ],
+       [
+        1,
+        11,
+        "steel"
+       ],
+       [
+        5,
+        10,
+        "steel"
+       ],
+       [
+        6,
+        11,
+        "wood"
+       ],
+       [
+        10,
+        6,
+        "steel"
+       ]
+      ]
+     },
      "route": [
       "gulv",
       "bok_1",
@@ -1047,7 +1236,7 @@
       "maal"
      ]
     },
-    "en": "The gap between the sofa and the coffee table"
+    "en": "The gap between the sofa and the coffee table (steel)"
    }
   ],
   "parts": [
@@ -1123,6 +1312,577 @@
    }
   ]
  },
+ "required": {
+  "site": "stue1",
+  "expertEasy": true,
+  "easy": {
+   "boxes": {
+    "del": [
+     {
+      "type": "fabric",
+      "min": [
+       -14.6,
+       0,
+       -24
+      ],
+      "max": [
+       2,
+       8,
+       -8
+      ],
+      "id": "sofa",
+      "kind": "sofa",
+      "color": 11748655,
+      "material": "fabric",
+      "cp": true,
+      "soft": false
+     },
+     {
+      "type": "fabric",
+      "min": [
+       -17,
+       0,
+       -28
+      ],
+      "max": [
+       2,
+       16,
+       -24
+      ],
+      "id": "sofa_rygg",
+      "kind": "sofa",
+      "color": 9319460,
+      "material": "fabric",
+      "cp": false,
+      "soft": false
+     }
+    ],
+    "add": [
+     {
+      "type": "fabric",
+      "min": [
+       -14.6,
+       0,
+       -24
+      ],
+      "max": [
+       7,
+       8,
+       -8
+      ],
+      "id": "sofa",
+      "kind": "sofa",
+      "color": 11748655,
+      "material": "fabric",
+      "cp": true,
+      "soft": false
+     },
+     {
+      "type": "fabric",
+      "min": [
+       -17,
+       0,
+       -28
+      ],
+      "max": [
+       7,
+       16,
+       -24
+      ],
+      "id": "sofa_rygg",
+      "kind": "sofa",
+      "color": 9319460,
+      "material": "fabric",
+      "cp": false,
+      "soft": false
+     },
+     {
+      "type": "wood",
+      "min": [
+       50,
+       0,
+       21
+      ],
+      "max": [
+       58,
+       2.4,
+       28
+      ],
+      "id": "hylle_1",
+      "kind": "chest",
+      "color": 11105866,
+      "material": "wood",
+      "cp": false,
+      "soft": false
+     },
+     {
+      "type": "wood",
+      "min": [
+       58,
+       0,
+       21
+      ],
+      "max": [
+       67,
+       4.8,
+       28
+      ],
+      "id": "hylle_2",
+      "kind": "chest",
+      "color": 9198138,
+      "material": "wood",
+      "cp": false,
+      "soft": false
+     },
+     {
+      "type": "wood",
+      "min": [
+       58,
+       0,
+       14
+      ],
+      "max": [
+       67,
+       7.2,
+       21
+      ],
+      "id": "hylle_3",
+      "kind": "chest",
+      "color": 11105866,
+      "material": "wood",
+      "cp": false,
+      "soft": false
+     }
+    ]
+   },
+   "hints": {
+    "del": [
+     {
+      "id": "sofa",
+      "text": "Sofaen\nKlatre på bøkene og opp i sofaen. Gapet til sofabordet er for langt å hoppe, og tre gir etter: trykk BYGG, bytt til STÅL, lag trekanter og trykk PRØV.",
+      "pos": [
+       -6.3,
+       8.9,
+       -16
+      ],
+      "en": "The sofa\nClimb the books and up onto the sofa. The gap to the coffee table is too wide to jump, and wood gives way: press BUILD, switch to STEEL, make triangles and press TRY."
+     }
+    ],
+    "add": [
+     {
+      "id": "sofa",
+      "text": "Sofaen\nKlatre på bøkene og opp i sofaen. Gapet til sofabordet er for bredt: trykk BYGG og bygg en bro, eller ta den lange veien.",
+      "pos": [
+       -3.8,
+       8.9,
+       -16
+      ],
+      "en": "The sofa\nClimb the books and up onto the sofa. The gap to the coffee table is too wide: press BUILD and build a bridge, or take the long way."
+     }
+    ]
+   },
+   "collectibles": {
+    "del": [
+     {
+      "id": "smule_1",
+      "x": -0.24,
+      "y": 8.8,
+      "z": -22.74
+     },
+     {
+      "id": "smule_2",
+      "x": 31.26,
+      "y": 8.8,
+      "z": -7.74
+     },
+     {
+      "id": "smule_3",
+      "x": -12.24,
+      "y": 3.2,
+      "z": 5.76
+     },
+     {
+      "id": "smule_4",
+      "x": 44.76,
+      "y": 13.6,
+      "z": -22.74
+     },
+     {
+      "id": "smule_5",
+      "x": 19.26,
+      "y": 8.8,
+      "z": -22.74
+     },
+     {
+      "id": "smule_6",
+      "x": -13.74,
+      "y": 8.8,
+      "z": -10.74
+     },
+     {
+      "id": "smule_7",
+      "x": 64.26,
+      "y": 0.8,
+      "z": 25.26
+     },
+     {
+      "id": "smule_8",
+      "x": -64.74,
+      "y": 0.8,
+      "z": -25.74
+     },
+     {
+      "id": "smule_9",
+      "x": 19.26,
+      "y": 0.8,
+      "z": 25.26
+     },
+     {
+      "id": "smule_10",
+      "x": -36.24,
+      "y": 0.8,
+      "z": -25.74
+     }
+    ],
+    "add": [
+     {
+      "id": "smule_1",
+      "x": 52.26,
+      "y": 3.2,
+      "z": 25.26
+     },
+     {
+      "id": "smule_2",
+      "x": 64.26,
+      "y": 12.8,
+      "z": 5.76
+     },
+     {
+      "id": "smule_3",
+      "x": 64.26,
+      "y": 8,
+      "z": 19.26
+     },
+     {
+      "id": "smule_4",
+      "x": 59.76,
+      "y": 15.2,
+      "z": -4.74
+     },
+     {
+      "id": "smule_5",
+      "x": 59.76,
+      "y": 10.4,
+      "z": 11.76
+     },
+     {
+      "id": "smule_6",
+      "x": 59.76,
+      "y": 5.6,
+      "z": 25.26
+     },
+     {
+      "id": "smule_7",
+      "x": 8.76,
+      "y": 0.8,
+      "z": -25.74
+     },
+     {
+      "id": "smule_8",
+      "x": 1.26,
+      "y": 0.8,
+      "z": 25.26
+     },
+     {
+      "id": "smule_9",
+      "x": -64.74,
+      "y": 0.8,
+      "z": -25.74
+     },
+     {
+      "id": "smule_10",
+      "x": -27.24,
+      "y": 0.8,
+      "z": -18.24
+     }
+    ]
+   },
+   "build": {
+    "sites": [
+     {
+      "id": "stue1",
+      "label": "Gapet mellom sofaen og sofabordet",
+      "x": 10.5,
+      "y": 8,
+      "z": -14,
+      "w": 20,
+      "h": 12,
+      "anchors": [
+       {
+        "u": -3.5,
+        "v": 0
+       },
+       {
+        "u": 3.5,
+        "v": 0
+       }
+      ],
+      "deck": [
+       {
+        "u0": -9.5,
+        "u1": -3.5
+       },
+       {
+        "u0": 3.5,
+        "u1": 9.5
+       }
+      ],
+      "start": {
+       "u": -8,
+       "v": 0
+      },
+      "goal": {
+       "u": 8,
+       "v": 0
+      },
+      "loads": [
+       "ball",
+       "car"
+      ],
+      "d": 4,
+      "stars": {
+       "three": {
+        "cost": 3,
+        "parts": 2
+       },
+       "two": {
+        "cost": 6,
+        "parts": 4
+       }
+      },
+      "ref": {
+       "placed": [
+        {
+         "id": "p1",
+         "type": "plank_l",
+         "u": 0,
+         "v": 0.25,
+         "rot": 0
+        }
+       ],
+       "links": [],
+       "surfaces": [
+        {
+         "id": "@bro",
+         "u0": -4,
+         "u1": 4,
+         "top": 0.5
+        }
+       ],
+       "route": [
+        "gulv",
+        "bok_1",
+        "bok_2",
+        "bok_3",
+        "sofa",
+        "@bro",
+        "bord",
+        "tv_benk",
+        "hylle_n1",
+        "hylle_n2",
+        "hylle_n3",
+        "maal"
+       ]
+      },
+      "en": "The gap between the sofa and the coffee table"
+     }
+    ],
+    "parts": [
+     {
+      "id": "p1",
+      "type": "plank_l",
+      "x": -7,
+      "y": 0.9,
+      "z": 22
+     },
+     {
+      "id": "p2",
+      "type": "plank_s",
+      "x": 1,
+      "y": 0.9,
+      "z": 22
+     },
+     {
+      "id": "p3",
+      "type": "block",
+      "x": 9,
+      "y": 0.9,
+      "z": 22
+     },
+     {
+      "id": "p4",
+      "type": "weight",
+      "x": -13,
+      "y": 0.9,
+      "z": 24.4
+     },
+     {
+      "id": "p5",
+      "type": "plank_s",
+      "x": -1,
+      "y": 0.9,
+      "z": 24.4
+     },
+     {
+      "id": "p6",
+      "type": "pencil",
+      "x": 13,
+      "y": 0.9,
+      "z": 24.4
+     },
+     {
+      "id": "p7",
+      "type": "lego",
+      "x": 23,
+      "y": 0.9,
+      "z": 24.4
+     },
+     {
+      "id": "p8",
+      "type": "lego",
+      "x": 31,
+      "y": 0.9,
+      "z": 24.4
+     },
+     {
+      "id": "p9",
+      "type": "ruler",
+      "x": 41,
+      "y": 0.9,
+      "z": 24.4
+     },
+     {
+      "id": "p10",
+      "type": "book",
+      "x": 19,
+      "y": 0.9,
+      "z": 22
+     }
+    ]
+   },
+   "goals": [
+    {
+     "id": "smuler",
+     "type": "crumbs",
+     "label": "Samle 6 smuler",
+     "en": "Collect 6 crumbs",
+     "n": 6
+    },
+    {
+     "id": "port",
+     "type": "gate",
+     "label": "Åpne skyvedøren (fjernkontrollen på plata)",
+     "en": "Open the sliding door (remote on the plate)",
+     "door": "d1"
+    },
+    {
+     "id": "bygg",
+     "type": "flag",
+     "label": "Bygg en bro mellom sofaen og bordet (BYGG-knappen)",
+     "en": "Build a bridge from the sofa to the table (BUILD button)",
+     "flag": "stue1"
+    },
+    {
+     "id": "hylla",
+     "type": "reach",
+     "label": "Klatre opp bokhylla",
+     "en": "Climb the bookshelf",
+     "gate": true,
+     "on": "maal",
+     "x0": 58,
+     "x1": 67,
+     "z0": -24,
+     "z1": -14,
+     "top": 19.2
+    }
+   ],
+   "route": [
+    {
+     "id": "gulv",
+     "x0": -67,
+     "x1": 67,
+     "z0": -28,
+     "z1": 28,
+     "top": 0
+    },
+    {
+     "id": "hylle_1",
+     "x0": 50,
+     "x1": 58,
+     "z0": 21,
+     "z1": 28,
+     "top": 2.4
+    },
+    {
+     "id": "hylle_2",
+     "x0": 58,
+     "x1": 67,
+     "z0": 21,
+     "z1": 28,
+     "top": 4.8
+    },
+    {
+     "id": "hylle_3",
+     "x0": 58,
+     "x1": 67,
+     "z0": 14,
+     "z1": 21,
+     "top": 7.2
+    },
+    {
+     "id": "hylle_4",
+     "x0": 58,
+     "x1": 67,
+     "z0": 7,
+     "z1": 14,
+     "top": 9.6
+    },
+    {
+     "id": "hylle_5",
+     "x0": 58,
+     "x1": 67,
+     "z0": 0,
+     "z1": 7,
+     "top": 12
+    },
+    {
+     "id": "hylle_6",
+     "x0": 58,
+     "x1": 67,
+     "z0": -7,
+     "z1": 0,
+     "top": 14.4
+    },
+    {
+     "id": "hylle_7",
+     "x0": 58,
+     "x1": 67,
+     "z0": -14,
+     "z1": -7,
+     "top": 16.8
+    },
+    {
+     "id": "maal",
+     "x0": 58,
+     "x1": 67,
+     "z0": -24,
+     "z1": -14,
+     "top": 19.2
+    }
+   ]
+  },
+  "note": "R141: gapet mellom sofaen og sofabordet er 60 cm og bare en bro av trekanter i stål bærer bil, robot og figur. `easyPatch` = dagens Nivå 8 (gapet 35 cm og bokhylletrinnene) når valget buildrequired er av og på Ekspert."
+ },
  "gates": {
   "plates": [
    {
@@ -1180,8 +1940,8 @@
   {
    "id": "bygg",
    "type": "flag",
-   "label": "Bygg en bro mellom sofaen og bordet (BYGG-knappen)",
-   "en": "Build a bridge from the sofa to the table (BUILD button)",
+   "label": "Bygg en bro i stål mellom sofaen og bordet (BYGG-knappen)",
+   "en": "Build a steel bridge from the sofa to the table (BUILD button)",
    "flag": "stue1"
   },
   {
@@ -1209,60 +1969,76 @@
    "top": 0
   },
   {
-   "id": "hylle_1",
-   "x0": 50,
-   "x1": 58,
-   "z0": 21,
-   "z1": 28,
+   "id": "bok_1",
+   "x0": -13.4,
+   "x1": -5.4,
+   "z0": 2,
+   "z1": 8,
    "top": 2.4
   },
   {
-   "id": "hylle_2",
-   "x0": 58,
-   "x1": 67,
-   "z0": 21,
-   "z1": 28,
+   "id": "bok_2",
+   "x0": -13.4,
+   "x1": -5.4,
+   "z0": -3,
+   "z1": 2,
    "top": 4.8
   },
   {
-   "id": "hylle_3",
-   "x0": 58,
-   "x1": 67,
-   "z0": 14,
-   "z1": 21,
+   "id": "bok_3",
+   "x0": -13.4,
+   "x1": -5.4,
+   "z0": -8,
+   "z1": -3,
    "top": 7.2
   },
   {
-   "id": "hylle_4",
-   "x0": 58,
-   "x1": 67,
-   "z0": 7,
-   "z1": 14,
-   "top": 9.6
+   "id": "sofa",
+   "x0": -14.6,
+   "x1": 2,
+   "z0": -24,
+   "z1": -8,
+   "top": 8
   },
   {
-   "id": "hylle_5",
-   "x0": 58,
-   "x1": 67,
-   "z0": 0,
-   "z1": 7,
-   "top": 12
+   "id": "bord",
+   "x0": 14,
+   "x1": 33,
+   "z0": -24,
+   "z1": -6,
+   "top": 8
   },
   {
-   "id": "hylle_6",
-   "x0": 58,
-   "x1": 67,
-   "z0": -7,
-   "z1": 0,
-   "top": 14.4
+   "id": "tv_benk",
+   "x0": 33,
+   "x1": 43,
+   "z0": -24,
+   "z1": -6,
+   "top": 10.4
   },
   {
-   "id": "hylle_7",
-   "x0": 58,
-   "x1": 67,
-   "z0": -14,
-   "z1": -7,
-   "top": 16.8
+   "id": "hylle_n1",
+   "x0": 43,
+   "x1": 48,
+   "z0": -24,
+   "z1": -6,
+   "top": 12.8
+  },
+  {
+   "id": "hylle_n2",
+   "x0": 48,
+   "x1": 53,
+   "z0": -24,
+   "z1": -6,
+   "top": 15.2
+  },
+  {
+   "id": "hylle_n3",
+   "x0": 53,
+   "x1": 58,
+   "z0": -24,
+   "z1": -6,
+   "top": 17.6
   },
   {
    "id": "maal",
@@ -1321,7 +2097,8 @@
   "solvable_by_graph": true,
   "helpers": [],
   "nodes": 27,
-  "reachable": 26
+  "reachable": 26,
+  "hard_solvable_by_graph": false
  },
  "nameEn": "Level 8: The living room"
 }

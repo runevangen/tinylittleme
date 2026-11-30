@@ -32,7 +32,7 @@ import { initPuzzles, resetPuzzles, restorePuzzles, stepPuzzles, puzzleOpenIds, 
 import { buildPuzzleViews } from './puzzle_view.js';
 import { GATE, initGates, resetGates, restoreGates, gatesSave, stepGates, nearSwitch, toggleSwitch, doorById, hasGates, gatesBudget } from './plates_logic.js';   // R60: trykkplate, dør, vindebro og bryter
 import { buildGateViews } from './plates_view.js';
-import { REQ, cardKeyOf, requiredOf, needsBuild, applyRequired, safeResume, reqCardShould, createTryCounter, solvedLine, cardKindOf } from './buildreq_logic.js';   // R138: påkrevd bygg i Nivå 2; R139: Nivå 3 (trapp) og 4 (vippe)
+import { REQ, cardKeyOf, requiredOf, needsBuild, applyRequired, reqEffective, safeResume, reqCardShould, createTryCounter, solvedLine, cardKindOf } from './buildreq_logic.js';   // R138: påkrevd bygg i Nivå 2; R139: Nivå 3 (trapp) og 4 (vippe)
 import { SCHOOL, schoolProgress, schoolRead, schoolMark, schoolCardShould, schoolDoneShould, schoolUrl } from './byggeskole_logic.js';   // R95: Byggeskolen i menyen
 import { createSchoolView, schoolMenuHtml } from './byggeskole_view.js';
 import { BYGGING, buildingCards, movedNoticeShould } from './bygging_logic.js';   // R133: BYGGESKOLE og 3D-LAB ligger under VELG BRETT → BYGGING
@@ -203,7 +203,8 @@ else if (levelId && levelId !== 'soverom') {
 }
 if (!LEVEL) { LEVEL = (await import('./level.js')).LEVEL; levelId = 'soverom'; }
 document.body.classList.toggle('myroom', isRoomId(levelId)); document.body.classList.toggle('ledback', isRoomId(levelId) && !!loadRoomScene(store, levelId));   // R187: REDIGER og MINE BRETT direkte i eget brett   // R174: eget brett (fra bilder eller delt): stor FLY-knapp
-let buildRequiredOn = store.get('tlm.buildrequired', true);   // R138: påkrevd bygg (⚙ → Admin). Av = brettet som før, bygging er bare en snarvei
+const buildRequiredPref = store.get('tlm.buildrequired', true);   // R138: påkrevd bygg (⚙ → Admin). Av = brettet som før, bygging er bare en snarvei
+let buildRequiredOn = reqEffective(LEVEL, buildRequiredPref, normDiff(store.get('tlm.difficulty', DEFAULT_DIFF)));   // R141: Nivå 7–9 er det dagens brett (den harde veien) på Ekspert
 applyRequired(LEVEL, buildRequiredOn);
 const reqTries = createTryCounter(), reqLogged = new Set();
 const lab3dVisit = levelParam === SCHOOL.levelId && new URLSearchParams(location.search).get('lab3d') === '1';   // R130: åpnet fra 3D-LAB i menyen
@@ -1377,6 +1378,7 @@ function failAt(why = 'fall') {
 }
 addEventListener('pagehide', saveProgress);
 for (const n of storeNotes) logEv('lagring', n);
+if (requiredOf(LEVEL)?.expertEasy) logEv('bygg', `påkrevd bygg: ${buildRequiredOn ? 'på' : (buildRequiredPref ? 'av på Ekspert (den harde veien)' : 'av (valget)')} (${levelId})`);   // R141: Nivå 7–9: hvilket brett som er lastet (påkrevd bygg, eller den harde veien på Ekspert og når valget er av)
 if (resumed) logEv('gjenopptatt');
 logEv('grade', gradeMode + (gfxLow ? ' (enkel: ingen kantlys/fyll/filter)' : ''));   // R1: hvilken gradering som kjører (rapporten)
 if (resumed) setTimeout(() => toast(T('toast.resumed')), 1500);
@@ -2193,7 +2195,7 @@ const SETTINGS = [
   rg('build3dwind', 'admin', '3D-oppdrag (R131): styrke på sidevinden i oppdraget «Bred bro i sidevind» (1 = vanlig; mer = hardere vind)', 1, 0.5, 1.5, 0.05, () => build3dWind, kp('tlm.build3dwind', (v) => { build3dWind = v; }), { digits: 2 }),
   rg('build3dslow', 'admin', '3D-lab (R130): tempo i SLOW under prøven (1 = vanlig fart)', 0.3, 0.1, 0.8, 0.05, () => build3dSlow, kp('tlm.build3dslow', (v) => { build3dSlow = v; }), { digits: 2 }),
   rg('build3dpick', 'admin', '3D-lab (R130): trykkradius for knuter (piksler; større = lettere å treffe med tykk finger)', 26, 14, 48, 2, () => build3dPick, kp('tlm.build3dpick', (v) => { build3dPick = v; })),
-  fl('buildrequired', 'admin', 'Påkrevd bygg (R138–R140, laster siden på nytt): Nivå 2 · Barnerommet (bro, 35 cm), Nivå 3 (trapp av klosser), Nivå 4 (vippe), Nivå 5 (trekanter over lekebøtta, 40 cm) og Nivå 6 (stål mellom overskapet og kjøleskapet, 60 cm) har et gap som er for langt å hoppe, så du må bygge med BYGG. Av = som før (bygging er bare en snarvei)', true, () => buildRequiredOn, (v) => { if (v === buildRequiredOn) return; store.set('tlm.buildrequired', v); logEv('bygg', `påkrevd bygg ${v ? 'på' : 'av'} (valg)`); setTimeout(() => location.reload(), 150); }),
+  fl('buildrequired', 'admin', 'Påkrevd bygg (R138–R141, laster siden på nytt): Nivå 2 · Barnerommet (bro, 35 cm), Nivå 3 (trapp av klosser), Nivå 4 (vippe), Nivå 5 (trekanter over lekebøtta, 40 cm) og Nivå 6 (stål mellom overskapet og kjøleskapet, 60 cm) har et gap som er for langt å hoppe, så du må bygge med BYGG. Nivå 7 · Lekerommet (trekanter, 40 cm), Nivå 8 · Stuen (stål, 60 cm) og Nivå 9 · Verkstedet (stål, 80 cm) krever bygging på Nybegynner og Medium; på Ekspert beholdes den harde veien (dagens brett). Av = som før (bygging er bare en snarvei)', true, () => buildRequiredPref, (v) => { if (v === buildRequiredPref) return; store.set('tlm.buildrequired', v); logEv('bygg', `påkrevd bygg ${v ? 'på' : 'av'} (valg)`); setTimeout(() => location.reload(), 150); }),
   fl('buildview25', 'spill', '2,5D-visning i byggeskjermen (R137): byggeflaten vises med et lett skråkamera og dybde (staver med tykkelse, kuler i knutene, tykk veiplate, skygge). Du tegner og trykker nøyaktig som før; bare utseendet endres. Av = dagens flate tegning', true, () => buildView25, kp('tlm.buildview25', (v) => { buildView25 = v; logEv('bygg', `visning 2,5D ${v ? 'på' : 'av'} (valg)`); })),
   fl('build25d', 'spill', 'Dobbel bro (2,5D, R123): i Rutenett kan du trykke ⋯ → DOBBEL BRO for å kopiere bygget til et parallelt plan med tverrstag (smal, middels eller bred; X-form eller rett). Broen blir bred og står som to fagverk med dekk mellom i rommet, og tåler vind fra siden (Byggeskolen: Bred bro; Kjøkkenbroen: valgfritt delmål). Kostnaden teller mot budsjettet. Av = ingen knapp og alle bygg er som før', true, () => build25d, kp('tlm.build25d', (v) => { build25d = v; logEv('bygg', `dobbel bro (2,5D) ${v ? 'på' : 'av'}`); })),
   fl('showlogo', 'spill', 'Logo (R134): «Liten på stor kloss» på hovedmenyen og på lasteskjermen når spillet starter. Skru av for å sammenligne med bare tekst (gjelder fra neste gang menyen vises og neste oppstart)', true, () => showLogo, kp('tlm.showlogo', (v) => { showLogo = v; logEv('logo', v ? 'logo på' : 'logo av'); })),
@@ -3534,6 +3536,7 @@ function newGame(diff = difficulty) {
 // «Velg brett» og «Spill igjen»: spill et brett fra start på valgt vanskelighet uten å slette annen fremgang
 function playFresh(id, diff) {
   logEv('velg brett', `${id} på ${diff}`); store.set('tlm.difficulty', normDiff(diff)); store.set('tlm.level', id);
+  if (id === levelId && requiredOf(LEVEL)?.expertEasy && reqEffective(LEVEL, buildRequiredPref, normDiff(diff)) !== buildRequiredOn) { saveProgress(); location.search = `?level=${id}&fresh=1`; return; }   // R141: Ekspert har et annet brett i Nivå 7–9 (den harde veien): last på nytt
   if (id === levelId) { applyDifficulty(diff, { why: 'velg brett' }); restartAll(); hideStart(); resumed = false; showIntro(); return; }
   saveProgress(); location.search = `?level=${id}&fresh=1`;
 }
@@ -3607,6 +3610,7 @@ function schoolOnBuildOpen(id) {
     schoolV.showFagverk({ onTry: () => { store.set('tlm.fagverkcard.seen', 'tried'); logEv('byggeskole', 'fagverk-kort: til Byggeskolen'); openSchool('fagverk'); }, onSkip: () => logEv('byggeskole', 'fagverk-kort: hoppet over') });
     return;
   }
+  if (needsBuild(LEVEL, buildRequiredOn)) return;   // R141: Nivå 7–9 med påkrevd bygg har allerede sitt eget kort over (ikke «Ny til bygging?» to ganger)
   const state = schoolRead(store);
   if (!schoolCardShould({ level: levelId, difficulty, on: schoolCardOn, cinema: CINE.on, state, prog: schoolProg() })) return;
   schoolMark(store, { card: 'skipped' });   // vises bare én gang, uansett hva spilleren gjør

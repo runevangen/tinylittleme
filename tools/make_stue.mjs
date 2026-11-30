@@ -3,6 +3,8 @@
 // Byggestedet (gapet på 35 cm mellom sofaen og sofabordet) har samme mål som i lekerommet og kjøkkenbroen (R30/R31), så referansebygget (en lang planke) bærer.
 import fs from 'node:fs';
 import { autoCrumbs } from './place_crumbs.mjs';
+import { scenePatch } from './scene_patch.mjs';
+import { gridSite } from './req_sites.mjs';
 
 const box = (id, kind, material, color, b, extra = {}) => ({ id, kind, material, color, box: b, confidence: 1, photos: [], ...extra });
 const deco = (id, kind, material, color, b, extra = {}) => box(id, kind, material, color, b, { decor: true, ...extra });
@@ -68,5 +70,23 @@ const s = {
   },
 };
 s.collectibles = autoCrumbs(s);
+// ---------- R141: Nivå 8 får nødvendig bygg. Scenen over er dagens (lette) brett; her gjøres den om til det vanskelige. `required.easyPatch` gir dagens brett tilbake (valget buildrequired av, og Ekspert). ----------
+// Sofaen er 25 cm kortere, så gapet til sofabordet er 60 cm og bare en bro av trekanter i STÅL bærer bil, robot og figur (samme oppdrag som Hyllebroen). De tre laveste trinnene i bokhylla langs østveggen er borte.
+{
+  const easy = JSON.parse(JSON.stringify(s)), get = (id) => s.objects.find((x) => x.id === id), del = (...ids) => { for (const id of ids) { const i = s.objects.findIndex((x) => x.id === id); if (i < 0) throw new Error(id); s.objects.splice(i, 1); } };
+  s.name = 'Nivå 8: Stuen'; s.rev = 2;
+  get('sofa').box = [262, 345, 0, 40, 20, 100]; get('sofa_rygg').box = [250, 345, 0, 80, 0, 20];
+  get('sofa').help = 'Sofaen\nKlatre på bøkene og opp i sofaen. Gapet til sofabordet er for langt å hoppe, og tre gir etter: trykk BYGG, bytt til STÅL, lag trekanter og trykk PRØV.';
+  del('hylle_1', 'hylle_2', 'hylle_3');
+  s.source.note += ' R141: gapet mellom sofaen og sofabordet er 60 cm og bare en stålbro av trekanter bærer; de laveste trinnene i bokhylla er borte når bygging er påkrevd (required.easyPatch gir dem tilbake).';
+  s.goals = [{ id: 'smuler', type: 'crumbs', n: 6, label: 'Samle 6 smuler', en: 'Collect 6 crumbs' },
+    { id: 'port', type: 'gate', door: 'd1', label: 'Åpne skyvedøren (fjernkontrollen på plata)', en: 'Open the sliding door (remote on the plate)' },
+    { id: 'bygg', type: 'flag', flag: 'stue1', label: 'Bygg en bro i stål mellom sofaen og bordet (BYGG-knappen)', en: 'Build a steel bridge from the sofa to the table (BUILD button)' },
+    { id: 'hylla', type: 'reach', on: 'maal', gate: true, label: 'Klatre opp bokhylla', en: 'Climb the bookshelf' }];
+  s.build.sites = [gridSite({ id: 'stue1', label: 'Gapet mellom sofaen og sofabordet (stål)', at: [375, 70], y: 40, gapCm: 60, loads: ['car', 'robot', 'figure'], need: 'material', route: easy.build.sites[0].ref.route })];
+  s.required = { site: 'stue1', expertEasy: true, note: 'R141: gapet mellom sofaen og sofabordet er 60 cm og bare en bro av trekanter i stål bærer bil, robot og figur. `easyPatch` = dagens Nivå 8 (gapet 35 cm og bokhylletrinnene) når valget buildrequired er av og på Ekspert.',
+    routeDrop: ['hylle_1', 'hylle_2', 'hylle_3', 'hylle_4', 'hylle_5', 'hylle_6', 'hylle_7', 'maal'], routeAdd: ['bok_1', 'bok_2', 'bok_3', 'sofa', 'bord', 'tv_benk', 'hylle_n1', 'hylle_n2', 'hylle_n3', 'maal'] , easyPatch: scenePatch(s, easy) };
+  s.collectibles = autoCrumbs(s); s.required.easyPatch = scenePatch(s, easy);   // smulene regnes i det vanskelige brettet (ruta over bygget); det lette har sine egne
+}
 fs.writeFileSync(new URL('../scenes/stue.scene.json', import.meta.url), JSON.stringify(s, null, 2) + '\n');
 console.log('skrev scenes/stue.scene.json');

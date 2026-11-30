@@ -14,7 +14,7 @@ const lvE = (id) => { const L = lv(id); applyRequired(L, false); return L; };
 for (const id of ['bad', 'barnerom', 'kjokken']) assert.equal(lv(id).shortcuts, undefined, `${id}: grunnrommene har ingen genvei`);
 const tools = new Set();
 for (const id of ['bad2', 'barnerom2', 'kjokken2', 'leke']) {
-  const L = id === 'barnerom2' ? lvE(id) : lv(id), list = shortcutsOf(L); assert.ok(list.length >= 1, `${id}: minst én verktøy-gåte`);
+  const L = id === 'barnerom2' || id === 'leke' ? lvE(id) : lv(id), list = shortcutsOf(L); assert.ok(list.length >= 1, `${id}: minst én verktøy-gåte`);
   for (const sc of list) {
     tools.add(sc.tool); assert.ok(TOOLS.includes(sc.tool), `${id}: kjent verktøy`);
     const item = L.movables.find((m) => m.id === sc.item); assert.ok(item && item.tool === sc.tool && KINDS[item.kind], `${id}: flaska finnes som verktøy`);

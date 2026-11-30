@@ -3,7 +3,7 @@
   "units": "cm",
   "frame": "Origo i nordvestre hjørne. x øst, z sør, y opp.",
   "validate": true,
-  "rev": 1,
+  "rev": 2,
   "source": {
     "photos": 0,
     "views": [],
@@ -13,7 +13,7 @@
       "tårnet 160 cm"
     ],
     "uncertainty": "Ingen: rommet er tegnet for spillet.",
-    "note": "Nivå 7 (R31). Lekerommet: gulv og tak er legoplater (knotter). Den harde veien går langs gulvet og opp den smale trappa til høyre; byggestedet (bro over gapet) og hårgelé-trappa er snarveier."
+    "note": "Nivå 7 (R31). Lekerommet: gulv og tak er legoplater (knotter). Den harde veien går langs gulvet og opp den smale trappa til høyre; byggestedet (bro over gapet) og hårgelé-trappa er snarveier. R141: gapet er 40 cm og bare en trekantbro bærer; trappa langs østveggen og hårgelé-trappa er borte når bygging er påkrevd (required.easyPatch gir dem tilbake)."
   },
   "room": {
     "width": 600,
@@ -110,7 +110,7 @@
       "color": "#3a78d8",
       "box": [
         180,
-        260,
+        255,
         0,
         40,
         40,
@@ -119,7 +119,7 @@
       "confidence": 1,
       "photos": [],
       "cp": true,
-      "help": "Gapet\nHer mangler broen. Trykk BYGG, bygg en bro over gapet, eller ta den lange veien langs gulvet."
+      "help": "Gapet\nGapet er for langt å hoppe, og én planke holder ikke. Trykk BYGG ved kanten, lag en stiv bro av trekanter og trykk PRØV."
     },
     {
       "id": "tarn",
@@ -169,54 +169,6 @@
       "confidence": 1,
       "photos": [],
       "cp": true
-    },
-    {
-      "id": "r1",
-      "kind": "legoblock",
-      "material": "plastic",
-      "color": "#3a78d8",
-      "box": [
-        515,
-        600,
-        0,
-        15,
-        265,
-        300
-      ],
-      "confidence": 1,
-      "photos": []
-    },
-    {
-      "id": "r2",
-      "kind": "legoblock",
-      "material": "plastic",
-      "color": "#3fae5a",
-      "box": [
-        545,
-        600,
-        0,
-        31,
-        230,
-        265
-      ],
-      "confidence": 1,
-      "photos": []
-    },
-    {
-      "id": "r3",
-      "kind": "legoblock",
-      "material": "plastic",
-      "color": "#f08a2c",
-      "box": [
-        545,
-        600,
-        0,
-        47,
-        195,
-        230
-      ],
-      "confidence": 1,
-      "photos": []
     },
     {
       "id": "r4",
@@ -316,78 +268,6 @@
       "confidence": 1,
       "photos": [],
       "cp": true
-    },
-    {
-      "id": "hargele_leke",
-      "kind": "gel_bottle",
-      "material": "plastic",
-      "color": "#8fd8ee",
-      "box": [
-        338,
-        342,
-        0,
-        10,
-        270,
-        274
-      ],
-      "confidence": 1,
-      "photos": [],
-      "movable": "light",
-      "tool": "gel",
-      "help": "Hårgelé\nTa flaska (TA), bær den til det høye trinnet og trykk SMØR. Legg den fra deg (SLIPP) og klatre i gelen (GREP). Våt i 20 s: sklir."
-    },
-    {
-      "id": "gele_leke_trinn_1",
-      "kind": "legoblock",
-      "material": "plastic",
-      "color": "#f6c52b",
-      "box": [
-        485,
-        505,
-        0,
-        27,
-        125,
-        160
-      ],
-      "confidence": 1,
-      "photos": [],
-      "shortcut": true,
-      "help": "Høyt trinn\nFor høyt å hoppe på. Smør hårgelé på trinnet (TA med flaska), klatre opp og gå trappa langs veggen. Den lange veien går fortsatt."
-    },
-    {
-      "id": "gele_leke_trinn_2",
-      "kind": "legoblock",
-      "material": "plastic",
-      "color": "#f08a2c",
-      "box": [
-        505,
-        525,
-        0,
-        45,
-        125,
-        160
-      ],
-      "confidence": 1,
-      "photos": [],
-      "shortcut": true
-    },
-    {
-      "id": "gele_leke_trinn_3",
-      "kind": "legoblock",
-      "material": "plastic",
-      "color": "#e8453c",
-      "box": [
-        525,
-        545,
-        0,
-        63,
-        125,
-        160
-      ],
-      "confidence": 1,
-      "photos": [],
-      "shortcut": true,
-      "cp": true
     }
   ],
   "look": {
@@ -480,119 +360,245 @@
       "id": "bygg",
       "type": "flag",
       "flag": "leke1",
-      "label": "Bygg en bro over gapet (BYGG-knappen)",
-      "en": "Build a bridge over the gap (BUILD button)"
+      "label": "Bygg en bro av trekanter over gapet (BYGG-knappen)",
+      "en": "Build a bridge of triangles over the gap (BUILD button)"
     },
     {
       "id": "tarn",
       "type": "reach",
-      "on": "r4",
+      "on": "n2",
       "gate": true,
-      "also": [
-        "gele_leke_trinn_3",
-        "r5"
-      ],
-      "label": "Klatre trappa langs veggen",
-      "en": "Climb the stairs along the wall"
-    }
-  ],
-  "shortcuts": [
-    {
-      "id": "gele_leke",
-      "tool": "gel",
-      "item": "hargele_leke",
-      "label": "Smør hårgelé og klatre trappa opp langs veggen",
-      "en": "Smear hair gel and climb the stairs along the wall",
-      "stand": [
-        480.5,
-        142.5
-      ],
-      "face": [
-        1,
-        0
-      ],
-      "steps": [
-        "gele_leke_trinn_1",
-        "gele_leke_trinn_2",
-        "gele_leke_trinn_3"
-      ],
-      "join": "r5"
+      "label": "Klatre klosstrappa langs veggen",
+      "en": "Climb the block stairs along the wall"
     }
   ],
   "build": {
     "sites": [
       {
         "id": "leke1",
-        "label": "Gapet mellom platta og tårnet",
+        "label": "Gapet mellom platta og tårnet (trekanter)",
         "at": [
-          277.5,
+          275,
           70
         ],
         "y": 40,
         "w": 100,
-        "h": 60,
+        "h": 70,
         "d": 20,
-        "stars": {
-          "three": {
-            "cost": 3,
-            "parts": 2
-          },
-          "two": {
-            "cost": 6,
-            "parts": 4
-          }
-        },
         "anchors": [
           [
-            -17.5,
+            -20,
             0
           ],
           [
-            17.5,
+            20,
             0
           ]
         ],
         "deck": [
           [
             -47.5,
-            -17.5
+            -20
           ],
           [
-            17.5,
+            20,
             47.5
           ]
         ],
         "start": [
-          -40,
+          -30,
           0
         ],
         "goal": [
-          40,
+          30,
           0
         ],
-        "loads": [
-          "ball",
-          "car"
-        ],
+        "grid": {
+          "step": 10,
+          "stars": {
+            "three": {
+              "cost": 19,
+              "parts": 8
+            },
+            "two": {
+              "cost": 26,
+              "parts": 13
+            }
+          },
+          "stage": {
+            "loads": [
+              "ball",
+              "car"
+            ],
+            "massK": 28,
+            "budget": 30
+          }
+        },
+        "need": "truss",
         "ref": {
-          "placed": [
-            {
-              "id": "p1",
-              "type": "plank_l",
-              "u": 0,
-              "v": 0.25,
-              "rot": 0
-            }
-          ],
+          "placed": [],
           "links": [],
-          "surfaces": [
-            {
-              "id": "@bro",
-              "u0": -4,
-              "u1": 4,
-              "top": 0.5
-            }
-          ],
+          "surfaces": [],
+          "grid": {
+            "nodes": [
+              [
+                -2,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                -2,
+                2
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "steel"
+              ],
+              [
+                2,
+                3,
+                "steel"
+              ],
+              [
+                3,
+                4,
+                "steel"
+              ],
+              [
+                4,
+                1,
+                "steel"
+              ],
+              [
+                5,
+                6,
+                "wood"
+              ],
+              [
+                6,
+                7,
+                "wood"
+              ],
+              [
+                0,
+                5,
+                "wood"
+              ],
+              [
+                1,
+                7,
+                "wood"
+              ],
+              [
+                2,
+                5,
+                "rope"
+              ],
+              [
+                3,
+                6,
+                "rope"
+              ],
+              [
+                4,
+                7,
+                "rope"
+              ],
+              [
+                5,
+                3,
+                "wood"
+              ],
+              [
+                7,
+                3,
+                "wood"
+              ]
+            ]
+          },
+          "best": {
+            "nodes": [
+              [
+                -2,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                -2,
+                2
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                2,
+                2
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "steel"
+              ],
+              [
+                2,
+                3,
+                "steel"
+              ],
+              [
+                3,
+                4,
+                "steel"
+              ],
+              [
+                4,
+                1,
+                "steel"
+              ],
+              [
+                1,
+                7,
+                "wood"
+              ],
+              [
+                4,
+                7,
+                "rope"
+              ],
+              [
+                7,
+                3,
+                "wood"
+              ]
+            ]
+          },
           "route": [
             "gulv",
             "k1",
@@ -707,65 +713,65 @@
   "collectibles": [
     {
       "id": "smule_1",
-      "on": "r1",
+      "on": "tarn",
       "at": [
-        521.3,
-        288.8
+        303.8,
+        93.8
       ]
     },
     {
       "id": "smule_2",
-      "on": "r4",
+      "on": "n1",
       "at": [
-        588.8,
-        183.8
-      ]
-    },
-    {
-      "id": "smule_3",
-      "on": "r2",
-      "at": [
-        588.8,
-        251.3
-      ]
-    },
-    {
-      "id": "smule_4",
-      "on": "r5",
-      "at": [
-        551.3,
-        131.3
-      ]
-    },
-    {
-      "id": "smule_5",
-      "on": "maal",
-      "at": [
-        551.3,
+        431.3,
         11.3
       ]
     },
     {
-      "id": "smule_6",
-      "on": "r3",
+      "id": "smule_3",
+      "on": "k3",
       "at": [
-        551.3,
-        213.8
+        161.3,
+        48.8
+      ]
+    },
+    {
+      "id": "smule_4",
+      "on": "t2",
+      "at": [
+        401.3,
+        93.8
+      ]
+    },
+    {
+      "id": "smule_5",
+      "on": "k1",
+      "at": [
+        78.8,
+        48.8
+      ]
+    },
+    {
+      "id": "smule_6",
+      "on": "n2",
+      "at": [
+        513.8,
+        11.3
       ]
     },
     {
       "id": "smule_7",
       "on": "gulv",
       "at": [
-        296.3,
-        26.3
+        551.3,
+        288.8
       ]
     },
     {
       "id": "smule_8",
       "on": "gulv",
       "at": [
-        236.3,
+        183.8,
         288.8
       ]
     },
@@ -773,17 +779,520 @@
       "id": "smule_9",
       "on": "gulv",
       "at": [
-        378.8,
-        183.8
+        371.3,
+        258.8
       ]
     },
     {
       "id": "smule_10",
       "on": "gulv",
       "at": [
-        56.3,
+        11.3,
         288.8
       ]
     }
-  ]
+  ],
+  "required": {
+    "site": "leke1",
+    "expertEasy": true,
+    "note": "R141: gapet mellom platta og tårnet er 40 cm og bare en bro av trekanter bærer ball og bil. `easyPatch` = dagens Nivå 7 (gapet 35 cm, trappa langs østveggen og hårgelé-trappa) når valget buildrequired er av og på Ekspert.",
+    "routeDrop": [
+      "r1",
+      "r2",
+      "r3",
+      "r4",
+      "r5",
+      "maal"
+    ],
+    "routeAdd": [
+      "k1",
+      "k2",
+      "k3",
+      "platta",
+      "tarn",
+      "t1",
+      "t2",
+      "m1",
+      "n1",
+      "n2",
+      "maal"
+    ],
+    "easyPatch": {
+      "objects": {
+        "set": {
+          "platta": {
+            "box": [
+              180,
+              260,
+              0,
+              40,
+              40,
+              100
+            ],
+            "help": "Gapet\nHer mangler broen. Trykk BYGG, bygg en bro over gapet, eller ta den lange veien langs gulvet."
+          }
+        },
+        "add": [
+          {
+            "id": "r1",
+            "kind": "legoblock",
+            "material": "plastic",
+            "color": "#3a78d8",
+            "box": [
+              515,
+              600,
+              0,
+              15,
+              265,
+              300
+            ],
+            "confidence": 1,
+            "photos": []
+          },
+          {
+            "id": "r2",
+            "kind": "legoblock",
+            "material": "plastic",
+            "color": "#3fae5a",
+            "box": [
+              545,
+              600,
+              0,
+              31,
+              230,
+              265
+            ],
+            "confidence": 1,
+            "photos": []
+          },
+          {
+            "id": "r3",
+            "kind": "legoblock",
+            "material": "plastic",
+            "color": "#f08a2c",
+            "box": [
+              545,
+              600,
+              0,
+              47,
+              195,
+              230
+            ],
+            "confidence": 1,
+            "photos": []
+          },
+          {
+            "id": "hargele_leke",
+            "kind": "gel_bottle",
+            "material": "plastic",
+            "color": "#8fd8ee",
+            "box": [
+              338,
+              342,
+              0,
+              10,
+              270,
+              274
+            ],
+            "confidence": 1,
+            "photos": [],
+            "movable": "light",
+            "tool": "gel",
+            "help": "Hårgelé\nTa flaska (TA), bær den til det høye trinnet og trykk SMØR. Legg den fra deg (SLIPP) og klatre i gelen (GREP). Våt i 20 s: sklir."
+          },
+          {
+            "id": "gele_leke_trinn_1",
+            "kind": "legoblock",
+            "material": "plastic",
+            "color": "#f6c52b",
+            "box": [
+              485,
+              505,
+              0,
+              27,
+              125,
+              160
+            ],
+            "confidence": 1,
+            "photos": [],
+            "shortcut": true,
+            "help": "Høyt trinn\nFor høyt å hoppe på. Smør hårgelé på trinnet (TA med flaska), klatre opp og gå trappa langs veggen. Den lange veien går fortsatt."
+          },
+          {
+            "id": "gele_leke_trinn_2",
+            "kind": "legoblock",
+            "material": "plastic",
+            "color": "#f08a2c",
+            "box": [
+              505,
+              525,
+              0,
+              45,
+              125,
+              160
+            ],
+            "confidence": 1,
+            "photos": [],
+            "shortcut": true
+          },
+          {
+            "id": "gele_leke_trinn_3",
+            "kind": "legoblock",
+            "material": "plastic",
+            "color": "#e8453c",
+            "box": [
+              525,
+              545,
+              0,
+              63,
+              125,
+              160
+            ],
+            "confidence": 1,
+            "photos": [],
+            "shortcut": true,
+            "cp": true
+          }
+        ]
+      },
+      "top": {
+        "source": {
+          "photos": 0,
+          "views": [],
+          "interpreted_by": "Oppdiktet rom (ikke fra bilder), laget for nivå 7 (R31): lekerom med legoknotter som gulv og tak.",
+          "scale_anchors": [
+            "legoklosser 10 cm per lag",
+            "tårnet 160 cm"
+          ],
+          "uncertainty": "Ingen: rommet er tegnet for spillet.",
+          "note": "Nivå 7 (R31). Lekerommet: gulv og tak er legoplater (knotter). Den harde veien går langs gulvet og opp den smale trappa til høyre; byggestedet (bro over gapet) og hårgelé-trappa er snarveier."
+        },
+        "goals": [
+          {
+            "id": "smuler",
+            "type": "crumbs",
+            "n": 6,
+            "label": "Samle 6 smuler",
+            "en": "Collect 6 crumbs"
+          },
+          {
+            "id": "soldat",
+            "type": "stomp",
+            "n": 1,
+            "label": "Knus en tinnsoldat",
+            "en": "Squash a tin soldier"
+          },
+          {
+            "id": "bygg",
+            "type": "flag",
+            "flag": "leke1",
+            "label": "Bygg en bro over gapet (BYGG-knappen)",
+            "en": "Build a bridge over the gap (BUILD button)"
+          },
+          {
+            "id": "tarn",
+            "type": "reach",
+            "on": "r4",
+            "gate": true,
+            "also": [
+              "gele_leke_trinn_3",
+              "r5"
+            ],
+            "label": "Klatre trappa langs veggen",
+            "en": "Climb the stairs along the wall"
+          }
+        ],
+        "build": {
+          "sites": [
+            {
+              "id": "leke1",
+              "label": "Gapet mellom platta og tårnet",
+              "at": [
+                277.5,
+                70
+              ],
+              "y": 40,
+              "w": 100,
+              "h": 60,
+              "d": 20,
+              "stars": {
+                "three": {
+                  "cost": 3,
+                  "parts": 2
+                },
+                "two": {
+                  "cost": 6,
+                  "parts": 4
+                }
+              },
+              "anchors": [
+                [
+                  -17.5,
+                  0
+                ],
+                [
+                  17.5,
+                  0
+                ]
+              ],
+              "deck": [
+                [
+                  -47.5,
+                  -17.5
+                ],
+                [
+                  17.5,
+                  47.5
+                ]
+              ],
+              "start": [
+                -40,
+                0
+              ],
+              "goal": [
+                40,
+                0
+              ],
+              "loads": [
+                "ball",
+                "car"
+              ],
+              "ref": {
+                "placed": [
+                  {
+                    "id": "p1",
+                    "type": "plank_l",
+                    "u": 0,
+                    "v": 0.25,
+                    "rot": 0
+                  }
+                ],
+                "links": [],
+                "surfaces": [
+                  {
+                    "id": "@bro",
+                    "u0": -4,
+                    "u1": 4,
+                    "top": 0.5
+                  }
+                ],
+                "route": [
+                  "gulv",
+                  "k1",
+                  "k2",
+                  "k3",
+                  "platta",
+                  "@bro",
+                  "tarn",
+                  "t1",
+                  "t2",
+                  "m1",
+                  "n1",
+                  "n2",
+                  "maal"
+                ]
+              }
+            }
+          ],
+          "parts": [
+            {
+              "id": "p1",
+              "type": "plank_l",
+              "on": "gulv",
+              "at": [
+                300,
+                170
+              ]
+            },
+            {
+              "id": "p2",
+              "type": "plank_s",
+              "on": "k1",
+              "at": [
+                80,
+                80
+              ]
+            },
+            {
+              "id": "p3",
+              "type": "block",
+              "on": "gulv",
+              "at": [
+                120,
+                215
+              ]
+            },
+            {
+              "id": "p4",
+              "type": "weight",
+              "on": "gulv",
+              "at": [
+                200,
+                215
+              ]
+            },
+            {
+              "id": "p5",
+              "type": "plank_s",
+              "on": "platta",
+              "at": [
+                220,
+                80
+              ]
+            },
+            {
+              "id": "p6",
+              "type": "pencil",
+              "on": "gulv",
+              "at": [
+                260,
+                235
+              ]
+            },
+            {
+              "id": "p7",
+              "type": "lego",
+              "on": "gulv",
+              "at": [
+                150,
+                235
+              ]
+            },
+            {
+              "id": "p8",
+              "type": "lego",
+              "on": "gulv",
+              "at": [
+                175,
+                235
+              ]
+            },
+            {
+              "id": "p9",
+              "type": "ruler",
+              "on": "gulv",
+              "at": [
+                60,
+                235
+              ]
+            },
+            {
+              "id": "p10",
+              "type": "book",
+              "on": "gulv",
+              "at": [
+                330,
+                235
+              ]
+            }
+          ]
+        },
+        "collectibles": [
+          {
+            "id": "smule_1",
+            "on": "r1",
+            "at": [
+              521.3,
+              288.8
+            ]
+          },
+          {
+            "id": "smule_2",
+            "on": "r4",
+            "at": [
+              588.8,
+              183.8
+            ]
+          },
+          {
+            "id": "smule_3",
+            "on": "r2",
+            "at": [
+              588.8,
+              251.3
+            ]
+          },
+          {
+            "id": "smule_4",
+            "on": "r5",
+            "at": [
+              551.3,
+              131.3
+            ]
+          },
+          {
+            "id": "smule_5",
+            "on": "maal",
+            "at": [
+              551.3,
+              11.3
+            ]
+          },
+          {
+            "id": "smule_6",
+            "on": "r3",
+            "at": [
+              551.3,
+              213.8
+            ]
+          },
+          {
+            "id": "smule_7",
+            "on": "gulv",
+            "at": [
+              296.3,
+              26.3
+            ]
+          },
+          {
+            "id": "smule_8",
+            "on": "gulv",
+            "at": [
+              236.3,
+              288.8
+            ]
+          },
+          {
+            "id": "smule_9",
+            "on": "gulv",
+            "at": [
+              378.8,
+              183.8
+            ]
+          },
+          {
+            "id": "smule_10",
+            "on": "gulv",
+            "at": [
+              56.3,
+              288.8
+            ]
+          }
+        ],
+        "shortcuts": [
+          {
+            "id": "gele_leke",
+            "tool": "gel",
+            "item": "hargele_leke",
+            "label": "Smør hårgelé og klatre trappa opp langs veggen",
+            "en": "Smear hair gel and climb the stairs along the wall",
+            "stand": [
+              480.5,
+              142.5
+            ],
+            "face": [
+              1,
+              0
+            ],
+            "steps": [
+              "gele_leke_trinn_1",
+              "gele_leke_trinn_2",
+              "gele_leke_trinn_3"
+            ],
+            "join": "r5"
+          }
+        ]
+      }
+    }
+  }
 }

@@ -2,6 +2,12 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r141-bygg-nivaa9', version: '2.214', date: '2026-11-30', title: 'Nivå 9 · Verkstedet: gapet over porten er 80 cm, og bare en bro av trekanter i stål bærer robot, bil og figur. Verktøyveggen øst for porten er borte. På Ekspert er det dagens brett.',
+    how: 'Start Nivå 9 på Medium, klatre verktøykassa og fillen opp på benken og verktøyveggen til hylla. Trykk BYGG, velg STÅL, lag trekanter og trykk PRØV.', level: 'verksted', spot: null },
+  { id: 'r141-bygg-nivaa8', version: '2.214', date: '2026-11-30', title: 'Nivå 8 · Stuen: gapet mellom sofaen og sofabordet er 60 cm, og bare en stålbro av trekanter bærer. De laveste trinnene i bokhylla er borte. På Ekspert er det dagens brett.',
+    how: 'Start Nivå 8 på Medium, åpne skyvedøren og gå opp i sofaen. Trykk BYGG, velg STÅL, lag trekanter og trykk PRØV.', level: 'stue', spot: null },
+  { id: 'r141-bygg-nivaa7', version: '2.214', date: '2026-11-30', title: 'Nivå 7 · Lekerommet: gapet mellom platta og tårnet er 40 cm, og bare en bro av trekanter bærer ball og bil. Trappa langs østveggen og hårgelé-trappa er borte. På Ekspert er det dagens brett.',
+    how: 'Start Nivå 7 på Medium og gå opp på platta. Trykk BYGG, trykk TREKANT og lag en stiv bro, og trykk PRØV.', level: 'leke', spot: null },
   { id: 'r51-fjaer-og-trinse', version: '2.212', date: '2026-11-30', title: 'Fjær og trinse i klassisk bygging, og en vindebro i Byggeskolen: FJÆR skyver og trekker, TRINSE er et tau over et hjul så en motvekt løfter en last.',
     how: 'Trykk VELG BRETT → BYGGESKOLE og gå til sted 5 (◀ ▶), trykk BYGG. Trykk FJÆR eller TRINSE, trykk første del og så den andre. Trykk PRØV og se vindebroen: en lett motvekt får broen ned.', level: 'bygglab', spot: null },
   { id: 'r195-skannet-rom-klatring', version: '2.212', date: '2026-11-30', title: 'Skannet rom: møbler får trinn så figuren kan hoppe opp på sofaen, tepper blokkerer ikke, og for høye flater gir en advarsel. TILPASS KOLLISJON og HJELPETRAPP i JUSTER.',

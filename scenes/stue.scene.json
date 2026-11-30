@@ -3,7 +3,7 @@
   "units": "cm",
   "frame": "Origo i nordvestre hjørne. x øst, z sør, y opp.",
   "validate": true,
-  "rev": 1,
+  "rev": 2,
   "source": {
     "photos": 0,
     "views": [],
@@ -14,7 +14,7 @@
       "bokhyllen 96 cm"
     ],
     "uncertainty": "Ingen: rommet er tegnet for spillet.",
-    "note": "Nivå 8 (R62). Vest: teppet, fjernkontrollen og trykkplata foran skyvedøren. Øst: sofa med puter, sofabord, TV-benk og bokhyllen som klatrevei. Den harde veien går langs gulvet og opp bokhylla; byggestedet (bro mellom sofa og sofabord) er snarveien."
+    "note": "Nivå 8 (R62). Vest: teppet, fjernkontrollen og trykkplata foran skyvedøren. Øst: sofa med puter, sofabord, TV-benk og bokhyllen som klatrevei. Den harde veien går langs gulvet og opp bokhylla; byggestedet (bro mellom sofa og sofabord) er snarveien. R141: gapet mellom sofaen og sofabordet er 60 cm og bare en stålbro av trekanter bærer; de laveste trinnene i bokhylla er borte når bygging er påkrevd (required.easyPatch gir dem tilbake)."
   },
   "room": {
     "fdetMax": 115,
@@ -301,7 +301,7 @@
       "color": "#b3452f",
       "box": [
         262,
-        370,
+        345,
         0,
         40,
         20,
@@ -310,7 +310,7 @@
       "confidence": 1,
       "photos": [],
       "cp": true,
-      "help": "Sofaen\nKlatre på bøkene og opp i sofaen. Gapet til sofabordet er for bredt: trykk BYGG og bygg en bro, eller ta den lange veien."
+      "help": "Sofaen\nKlatre på bøkene og opp i sofaen. Gapet til sofabordet er for langt å hoppe, og tre gir etter: trykk BYGG, bytt til STÅL, lag trekanter og trykk PRØV."
     },
     {
       "id": "sofa_rygg",
@@ -319,7 +319,7 @@
       "color": "#8e3424",
       "box": [
         250,
-        370,
+        345,
         0,
         80,
         0,
@@ -461,54 +461,6 @@
       "confidence": 1,
       "photos": [],
       "decor": true
-    },
-    {
-      "id": "hylle_1",
-      "kind": "chest",
-      "material": "wood",
-      "color": "#a9764a",
-      "box": [
-        585,
-        625,
-        0,
-        12,
-        245,
-        280
-      ],
-      "confidence": 1,
-      "photos": []
-    },
-    {
-      "id": "hylle_2",
-      "kind": "chest",
-      "material": "wood",
-      "color": "#8c5a3a",
-      "box": [
-        625,
-        670,
-        0,
-        24,
-        245,
-        280
-      ],
-      "confidence": 1,
-      "photos": []
-    },
-    {
-      "id": "hylle_3",
-      "kind": "chest",
-      "material": "wood",
-      "color": "#a9764a",
-      "box": [
-        625,
-        670,
-        0,
-        36,
-        210,
-        245
-      ],
-      "confidence": 1,
-      "photos": []
     },
     {
       "id": "hylle_4",
@@ -766,8 +718,8 @@
       "id": "bygg",
       "type": "flag",
       "flag": "stue1",
-      "label": "Bygg en bro mellom sofaen og bordet (BYGG-knappen)",
-      "en": "Build a bridge from the sofa to the table (BUILD button)"
+      "label": "Bygg en bro i stål mellom sofaen og bordet (BYGG-knappen)",
+      "en": "Build a steel bridge from the sofa to the table (BUILD button)"
     },
     {
       "id": "hylla",
@@ -821,43 +773,33 @@
     "sites": [
       {
         "id": "stue1",
-        "label": "Gapet mellom sofaen og sofabordet",
+        "label": "Gapet mellom sofaen og sofabordet (stål)",
         "at": [
-          387.5,
+          375,
           70
         ],
         "y": 40,
-        "w": 100,
-        "h": 60,
+        "w": 120,
+        "h": 80,
         "d": 20,
-        "stars": {
-          "three": {
-            "cost": 3,
-            "parts": 2
-          },
-          "two": {
-            "cost": 6,
-            "parts": 4
-          }
-        },
         "anchors": [
           [
-            -17.5,
+            -30,
             0
           ],
           [
-            17.5,
+            30,
             0
           ]
         ],
         "deck": [
           [
-            -47.5,
-            -17.5
+            -57.5,
+            -30
           ],
           [
-            17.5,
-            47.5
+            30,
+            57.5
           ]
         ],
         "start": [
@@ -868,29 +810,285 @@
           40,
           0
         ],
-        "loads": [
-          "ball",
-          "car"
-        ],
+        "grid": {
+          "step": 2,
+          "stars": {
+            "three": {
+              "cost": 40,
+              "parts": 12
+            },
+            "two": {
+              "cost": 76,
+              "parts": 21
+            }
+          },
+          "stage": {
+            "loads": [
+              "car",
+              "robot",
+              "figure"
+            ],
+            "massK": 18,
+            "budget": 80
+          }
+        },
+        "need": "material",
         "ref": {
-          "placed": [
-            {
-              "id": "p1",
-              "type": "plank_l",
-              "u": 0,
-              "v": 0.25,
-              "rot": 0
-            }
-          ],
+          "placed": [],
           "links": [],
-          "surfaces": [
-            {
-              "id": "@bro",
-              "u0": -4,
-              "u1": 4,
-              "top": 0.5
-            }
-          ],
+          "surfaces": [],
+          "grid": {
+            "nodes": [
+              [
+                -4,
+                0
+              ],
+              [
+                -2,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                -4,
+                2
+              ],
+              [
+                -2,
+                2
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                4,
+                2
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "steel"
+              ],
+              [
+                2,
+                3,
+                "steel"
+              ],
+              [
+                3,
+                4,
+                "steel"
+              ],
+              [
+                4,
+                5,
+                "steel"
+              ],
+              [
+                5,
+                6,
+                "steel"
+              ],
+              [
+                6,
+                1,
+                "steel"
+              ],
+              [
+                7,
+                8,
+                "steel"
+              ],
+              [
+                8,
+                9,
+                "steel"
+              ],
+              [
+                9,
+                10,
+                "steel"
+              ],
+              [
+                10,
+                11,
+                "steel"
+              ],
+              [
+                0,
+                7,
+                "steel"
+              ],
+              [
+                1,
+                11,
+                "steel"
+              ],
+              [
+                2,
+                7,
+                "steel"
+              ],
+              [
+                3,
+                8,
+                "steel"
+              ],
+              [
+                4,
+                9,
+                "steel"
+              ],
+              [
+                5,
+                10,
+                "steel"
+              ],
+              [
+                6,
+                11,
+                "steel"
+              ],
+              [
+                2,
+                8,
+                "steel"
+              ],
+              [
+                3,
+                9,
+                "steel"
+              ],
+              [
+                9,
+                5,
+                "steel"
+              ],
+              [
+                10,
+                6,
+                "steel"
+              ]
+            ]
+          },
+          "best": {
+            "nodes": [
+              [
+                -4,
+                0
+              ],
+              [
+                -2,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                -4,
+                2
+              ],
+              [
+                -2,
+                2
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                4,
+                2
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "steel"
+              ],
+              [
+                2,
+                3,
+                "steel"
+              ],
+              [
+                3,
+                4,
+                "steel"
+              ],
+              [
+                4,
+                5,
+                "steel"
+              ],
+              [
+                5,
+                6,
+                "steel"
+              ],
+              [
+                6,
+                1,
+                "steel"
+              ],
+              [
+                10,
+                11,
+                "steel"
+              ],
+              [
+                1,
+                11,
+                "steel"
+              ],
+              [
+                5,
+                10,
+                "steel"
+              ],
+              [
+                6,
+                11,
+                "wood"
+              ],
+              [
+                10,
+                6,
+                "steel"
+              ]
+            ]
+          },
           "route": [
             "gulv",
             "bok_1",
@@ -1004,70 +1202,62 @@
   "collectibles": [
     {
       "id": "smule_1",
-      "on": "hylle_1",
+      "on": "sofa",
       "at": [
-        596.3,
-        266.3
+        333.8,
+        26.3
       ]
     },
     {
       "id": "smule_2",
-      "on": "hylle_5",
+      "on": "bord",
       "at": [
-        656.3,
-        168.8
+        491.3,
+        101.3
       ]
     },
     {
       "id": "smule_3",
-      "on": "hylle_3",
+      "on": "bok_1",
       "at": [
-        656.3,
-        236.3
+        273.8,
+        168.8
       ]
     },
     {
       "id": "smule_4",
-      "on": "hylle_6",
+      "on": "hylle_n1",
       "at": [
-        633.8,
-        116.3
+        558.8,
+        26.3
       ]
     },
     {
       "id": "smule_5",
-      "on": "hylle_4",
+      "on": "bord",
       "at": [
-        633.8,
-        198.8
+        431.3,
+        26.3
       ]
     },
     {
       "id": "smule_6",
-      "on": "hylle_2",
+      "on": "sofa",
       "at": [
-        633.8,
-        266.3
+        266.3,
+        86.3
       ]
     },
     {
       "id": "smule_7",
       "on": "gulv",
       "at": [
-        378.8,
-        11.3
-      ]
-    },
-    {
-      "id": "smule_8",
-      "on": "gulv",
-      "at": [
-        341.3,
+        656.3,
         266.3
       ]
     },
     {
-      "id": "smule_9",
+      "id": "smule_8",
       "on": "gulv",
       "at": [
         11.3,
@@ -1075,12 +1265,435 @@
       ]
     },
     {
+      "id": "smule_9",
+      "on": "gulv",
+      "at": [
+        431.3,
+        266.3
+      ]
+    },
+    {
       "id": "smule_10",
       "on": "gulv",
       "at": [
-        198.8,
-        48.8
+        153.8,
+        11.3
       ]
     }
-  ]
+  ],
+  "required": {
+    "site": "stue1",
+    "expertEasy": true,
+    "note": "R141: gapet mellom sofaen og sofabordet er 60 cm og bare en bro av trekanter i stål bærer bil, robot og figur. `easyPatch` = dagens Nivå 8 (gapet 35 cm og bokhylletrinnene) når valget buildrequired er av og på Ekspert.",
+    "routeDrop": [
+      "hylle_1",
+      "hylle_2",
+      "hylle_3",
+      "hylle_4",
+      "hylle_5",
+      "hylle_6",
+      "hylle_7",
+      "maal"
+    ],
+    "routeAdd": [
+      "bok_1",
+      "bok_2",
+      "bok_3",
+      "sofa",
+      "bord",
+      "tv_benk",
+      "hylle_n1",
+      "hylle_n2",
+      "hylle_n3",
+      "maal"
+    ],
+    "easyPatch": {
+      "objects": {
+        "set": {
+          "sofa": {
+            "box": [
+              262,
+              370,
+              0,
+              40,
+              20,
+              100
+            ],
+            "help": "Sofaen\nKlatre på bøkene og opp i sofaen. Gapet til sofabordet er for bredt: trykk BYGG og bygg en bro, eller ta den lange veien."
+          },
+          "sofa_rygg": {
+            "box": [
+              250,
+              370,
+              0,
+              80,
+              0,
+              20
+            ]
+          }
+        },
+        "add": [
+          {
+            "id": "hylle_1",
+            "kind": "chest",
+            "material": "wood",
+            "color": "#a9764a",
+            "box": [
+              585,
+              625,
+              0,
+              12,
+              245,
+              280
+            ],
+            "confidence": 1,
+            "photos": []
+          },
+          {
+            "id": "hylle_2",
+            "kind": "chest",
+            "material": "wood",
+            "color": "#8c5a3a",
+            "box": [
+              625,
+              670,
+              0,
+              24,
+              245,
+              280
+            ],
+            "confidence": 1,
+            "photos": []
+          },
+          {
+            "id": "hylle_3",
+            "kind": "chest",
+            "material": "wood",
+            "color": "#a9764a",
+            "box": [
+              625,
+              670,
+              0,
+              36,
+              210,
+              245
+            ],
+            "confidence": 1,
+            "photos": []
+          }
+        ]
+      },
+      "top": {
+        "source": {
+          "photos": 0,
+          "views": [],
+          "interpreted_by": "Oppdiktet rom (ikke fra bilder), laget for nivå 8 (R62): stue i barneskala.",
+          "scale_anchors": [
+            "sofaen 40 cm høy i setet",
+            "sofabordet 40 cm",
+            "bokhyllen 96 cm"
+          ],
+          "uncertainty": "Ingen: rommet er tegnet for spillet.",
+          "note": "Nivå 8 (R62). Vest: teppet, fjernkontrollen og trykkplata foran skyvedøren. Øst: sofa med puter, sofabord, TV-benk og bokhyllen som klatrevei. Den harde veien går langs gulvet og opp bokhylla; byggestedet (bro mellom sofa og sofabord) er snarveien."
+        },
+        "goals": [
+          {
+            "id": "smuler",
+            "type": "crumbs",
+            "n": 6,
+            "label": "Samle 6 smuler",
+            "en": "Collect 6 crumbs"
+          },
+          {
+            "id": "port",
+            "type": "gate",
+            "door": "d1",
+            "label": "Åpne skyvedøren (fjernkontrollen på plata)",
+            "en": "Open the sliding door (remote on the plate)"
+          },
+          {
+            "id": "bygg",
+            "type": "flag",
+            "flag": "stue1",
+            "label": "Bygg en bro mellom sofaen og bordet (BYGG-knappen)",
+            "en": "Build a bridge from the sofa to the table (BUILD button)"
+          },
+          {
+            "id": "hylla",
+            "type": "reach",
+            "on": "maal",
+            "gate": true,
+            "label": "Klatre opp bokhylla",
+            "en": "Climb the bookshelf"
+          }
+        ],
+        "build": {
+          "sites": [
+            {
+              "id": "stue1",
+              "label": "Gapet mellom sofaen og sofabordet",
+              "at": [
+                387.5,
+                70
+              ],
+              "y": 40,
+              "w": 100,
+              "h": 60,
+              "d": 20,
+              "stars": {
+                "three": {
+                  "cost": 3,
+                  "parts": 2
+                },
+                "two": {
+                  "cost": 6,
+                  "parts": 4
+                }
+              },
+              "anchors": [
+                [
+                  -17.5,
+                  0
+                ],
+                [
+                  17.5,
+                  0
+                ]
+              ],
+              "deck": [
+                [
+                  -47.5,
+                  -17.5
+                ],
+                [
+                  17.5,
+                  47.5
+                ]
+              ],
+              "start": [
+                -40,
+                0
+              ],
+              "goal": [
+                40,
+                0
+              ],
+              "loads": [
+                "ball",
+                "car"
+              ],
+              "ref": {
+                "placed": [
+                  {
+                    "id": "p1",
+                    "type": "plank_l",
+                    "u": 0,
+                    "v": 0.25,
+                    "rot": 0
+                  }
+                ],
+                "links": [],
+                "surfaces": [
+                  {
+                    "id": "@bro",
+                    "u0": -4,
+                    "u1": 4,
+                    "top": 0.5
+                  }
+                ],
+                "route": [
+                  "gulv",
+                  "bok_1",
+                  "bok_2",
+                  "bok_3",
+                  "sofa",
+                  "@bro",
+                  "bord",
+                  "tv_benk",
+                  "hylle_n1",
+                  "hylle_n2",
+                  "hylle_n3",
+                  "maal"
+                ]
+              }
+            }
+          ],
+          "parts": [
+            {
+              "id": "p1",
+              "type": "plank_l",
+              "on": "gulv",
+              "at": [
+                300,
+                250
+              ]
+            },
+            {
+              "id": "p2",
+              "type": "plank_s",
+              "on": "gulv",
+              "at": [
+                340,
+                250
+              ]
+            },
+            {
+              "id": "p3",
+              "type": "block",
+              "on": "gulv",
+              "at": [
+                380,
+                250
+              ]
+            },
+            {
+              "id": "p4",
+              "type": "weight",
+              "on": "gulv",
+              "at": [
+                270,
+                262
+              ]
+            },
+            {
+              "id": "p5",
+              "type": "plank_s",
+              "on": "gulv",
+              "at": [
+                330,
+                262
+              ]
+            },
+            {
+              "id": "p6",
+              "type": "pencil",
+              "on": "gulv",
+              "at": [
+                400,
+                262
+              ]
+            },
+            {
+              "id": "p7",
+              "type": "lego",
+              "on": "gulv",
+              "at": [
+                450,
+                262
+              ]
+            },
+            {
+              "id": "p8",
+              "type": "lego",
+              "on": "gulv",
+              "at": [
+                490,
+                262
+              ]
+            },
+            {
+              "id": "p9",
+              "type": "ruler",
+              "on": "gulv",
+              "at": [
+                540,
+                262
+              ]
+            },
+            {
+              "id": "p10",
+              "type": "book",
+              "on": "gulv",
+              "at": [
+                430,
+                250
+              ]
+            }
+          ]
+        },
+        "collectibles": [
+          {
+            "id": "smule_1",
+            "on": "hylle_1",
+            "at": [
+              596.3,
+              266.3
+            ]
+          },
+          {
+            "id": "smule_2",
+            "on": "hylle_5",
+            "at": [
+              656.3,
+              168.8
+            ]
+          },
+          {
+            "id": "smule_3",
+            "on": "hylle_3",
+            "at": [
+              656.3,
+              236.3
+            ]
+          },
+          {
+            "id": "smule_4",
+            "on": "hylle_6",
+            "at": [
+              633.8,
+              116.3
+            ]
+          },
+          {
+            "id": "smule_5",
+            "on": "hylle_4",
+            "at": [
+              633.8,
+              198.8
+            ]
+          },
+          {
+            "id": "smule_6",
+            "on": "hylle_2",
+            "at": [
+              633.8,
+              266.3
+            ]
+          },
+          {
+            "id": "smule_7",
+            "on": "gulv",
+            "at": [
+              378.8,
+              11.3
+            ]
+          },
+          {
+            "id": "smule_8",
+            "on": "gulv",
+            "at": [
+              341.3,
+              266.3
+            ]
+          },
+          {
+            "id": "smule_9",
+            "on": "gulv",
+            "at": [
+              11.3,
+              11.3
+            ]
+          },
+          {
+            "id": "smule_10",
+            "on": "gulv",
+            "at": [
+              198.8,
+              48.8
+            ]
+          }
+        ]
+      }
+    }
+  }
 }

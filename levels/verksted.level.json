@@ -1,6 +1,6 @@
 {
  "name": "Nivå 9: Verkstedet",
- "rev": 1,
+ "rev": 2,
  "boxes": [
   {
    "type": "floor",
@@ -265,7 +265,7 @@
   {
    "type": "metal",
    "min": [
-    30.5,
+    37.5,
     19.2,
     -26
    ],
@@ -303,34 +303,12 @@
   {
    "type": "metal",
    "min": [
-    58,
-    11.2,
-    -14
-   ],
-   "max": [
-    70,
-    21.2,
-    -13.2
-   ],
-   "id": "vegg_o",
-   "kind": "towel_hang",
-   "color": 6258344,
-   "material": "metal",
-   "cp": false,
-   "soft": false,
-   "grip": true,
-   "onto": "hylle_o2",
-   "gripDrain": -0.2
-  },
-  {
-   "type": "metal",
-   "min": [
-    35,
+    39,
     21.2,
     -24
    ],
    "max": [
-    42,
+    46,
     24.4,
     -16
    ],
@@ -517,23 +495,13 @@
   },
   {
    "id": "vegg_v",
-   "text": "Verktøyvegg\nHullbrett med knagger: hold GREP mot veggen og klatre opp på hylla. Her kan du bygge en bro til neste hylle.",
+   "text": "Verktøyvegg\nHullbrett med knagger: hold GREP mot veggen og klatre opp på hylla. Gapet til neste hylle er 80 cm: trykk BYGG, bytt til STÅL, lag trekanter og trykk PRØV.",
    "pos": [
     18.5,
     22.1,
     -13.6
    ],
-   "en": "Tool wall\nPegboard with hooks: hold GRAB towards the wall and climb up onto the shelf. Here you can build a bridge to the next shelf."
-  },
-  {
-   "id": "vegg_o",
-   "text": "Verktøyvegg\nHold GREP mot hullbrettet og klatre opp på hylla. Gå så tilbake langs hylla: målet er verktøykassa øverst.",
-   "pos": [
-    64,
-    22.1,
-    -13.6
-   ],
-   "en": "Tool wall\nHold GRAB towards the pegboard and climb up onto the shelf. Then walk back along the shelf: the goal is the toolbox at the top."
+   "en": "Tool wall\nPegboard with hooks: hold GRAB towards the wall and climb up onto the shelf. The gap to the next shelf is 80 cm: press BUILD, switch to STEEL, make triangles and press TRY."
   }
  ],
  "hazards": [],
@@ -615,61 +583,61 @@
  "collectibles": [
   {
    "id": "smule_1",
-   "x": -7.74,
-   "y": 7.2,
-   "z": 7.76
+   "x": -3.24,
+   "y": 12,
+   "z": 12.26
   },
   {
    "id": "smule_2",
-   "x": 67.26,
-   "y": 12,
-   "z": 12.26
-  },
-  {
-   "id": "smule_3",
-   "x": 29.76,
-   "y": 12,
-   "z": 12.26
-  },
-  {
-   "id": "smule_4",
    "x": 7.26,
    "y": 12,
    "z": -23.74
   },
   {
-   "id": "smule_5",
-   "x": 67.26,
-   "y": 22,
-   "z": -23.74
-  },
-  {
-   "id": "smule_6",
+   "id": "smule_3",
    "x": -30.24,
    "y": 4.4,
    "z": -4.24
   },
   {
+   "id": "smule_4",
+   "x": -9.24,
+   "y": 7.2,
+   "z": -10.24
+  },
+  {
+   "id": "smule_5",
+   "x": 19.26,
+   "y": 22,
+   "z": -16.24
+  },
+  {
+   "id": "smule_6",
+   "x": -18.24,
+   "y": 7.2,
+   "z": 7.76
+  },
+  {
    "id": "smule_7",
-   "x": -52.74,
+   "x": 67.26,
    "y": 0.8,
-   "z": -23.74
+   "z": 22.76
   },
   {
    "id": "smule_8",
-   "x": -40.74,
+   "x": 29.76,
    "y": 0.8,
    "z": 22.76
   },
   {
    "id": "smule_9",
-   "x": -15.24,
+   "x": -52.74,
    "y": 0.8,
    "z": -23.74
   },
   {
    "id": "smule_10",
-   "x": 11.76,
+   "x": -42.24,
    "y": 0.8,
    "z": 22.76
   }
@@ -678,83 +646,417 @@
   "sites": [
    {
     "id": "verksted1",
-    "label": "Gapet over porten",
-    "x": 26,
+    "label": "Gapet over porten (stål)",
+    "x": 29.5,
     "y": 21.2,
     "z": -20,
-    "w": 24,
-    "h": 12,
+    "w": 28,
+    "h": 16,
     "anchors": [
      {
-      "u": -4.5,
+      "u": -8,
       "v": 0
      },
      {
-      "u": 4.5,
+      "u": 8,
       "v": 0
      }
     ],
     "deck": [
      {
-      "u0": -10.5,
-      "u1": -4.5
+      "u0": -13.5,
+      "u1": -8
      },
      {
-      "u0": 4.5,
-      "u1": 10.5
+      "u0": 8,
+      "u1": 13.5
      }
     ],
     "start": {
-     "u": -9,
+     "u": -10,
      "v": 0
     },
     "goal": {
-     "u": 9,
+     "u": 10,
      "v": 0
     },
     "d": 4,
-    "ref": {
-     "placed": [
-      {
-       "id": "p1",
-       "type": "plank_l",
-       "u": -2,
-       "v": 0.25,
-       "rot": 0
+    "need": "material",
+    "grid": {
+     "step": 0.4,
+     "stars": {
+      "three": {
+       "cost": 50,
+       "parts": 17
       },
-      {
-       "id": "p2",
-       "type": "plank_l",
-       "u": 2,
-       "v": 0.75,
-       "rot": 0
+      "two": {
+       "cost": 104,
+       "parts": 29
       }
-     ],
-     "links": [
-      {
-       "id": "k1",
-       "kind": "tape",
-       "a": "p2",
-       "la": {
-        "x": -2,
-        "y": -0.25
-       },
-       "b": "p1",
-       "lb": {
-        "x": 2,
-        "y": 0.25
-       }
-      }
-     ],
-     "surfaces": [
-      {
-       "id": "@bro",
-       "u0": -6,
-       "u1": 6,
-       "top": 0.58,
-       "tol": 0.26
-      }
-     ],
+     },
+     "stage": {
+      "loads": [
+       "robot",
+       "car",
+       "figure"
+      ],
+      "massK": 11,
+      "budget": 110
+     }
+    },
+    "ref": {
+     "placed": [],
+     "links": [],
+     "surfaces": [],
+     "grid": {
+      "nodes": [
+       [
+        -6,
+        0
+       ],
+       [
+        -4,
+        0
+       ],
+       [
+        -2,
+        0
+       ],
+       [
+        0,
+        0
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        6,
+        0
+       ],
+       [
+        -6,
+        2
+       ],
+       [
+        -4,
+        2
+       ],
+       [
+        -2,
+        2
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        4,
+        2
+       ],
+       [
+        6,
+        2
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "steel"
+       ],
+       [
+        2,
+        3,
+        "steel"
+       ],
+       [
+        3,
+        4,
+        "steel"
+       ],
+       [
+        4,
+        5,
+        "steel"
+       ],
+       [
+        5,
+        6,
+        "steel"
+       ],
+       [
+        6,
+        7,
+        "steel"
+       ],
+       [
+        7,
+        8,
+        "steel"
+       ],
+       [
+        8,
+        1,
+        "steel"
+       ],
+       [
+        9,
+        10,
+        "steel"
+       ],
+       [
+        10,
+        11,
+        "steel"
+       ],
+       [
+        11,
+        12,
+        "steel"
+       ],
+       [
+        12,
+        13,
+        "steel"
+       ],
+       [
+        13,
+        14,
+        "steel"
+       ],
+       [
+        14,
+        15,
+        "steel"
+       ],
+       [
+        0,
+        9,
+        "steel"
+       ],
+       [
+        1,
+        15,
+        "steel"
+       ],
+       [
+        2,
+        9,
+        "steel"
+       ],
+       [
+        3,
+        10,
+        "steel"
+       ],
+       [
+        4,
+        11,
+        "steel"
+       ],
+       [
+        5,
+        12,
+        "steel"
+       ],
+       [
+        6,
+        13,
+        "steel"
+       ],
+       [
+        7,
+        14,
+        "steel"
+       ],
+       [
+        8,
+        15,
+        "steel"
+       ],
+       [
+        2,
+        10,
+        "steel"
+       ],
+       [
+        3,
+        11,
+        "steel"
+       ],
+       [
+        4,
+        12,
+        "steel"
+       ],
+       [
+        12,
+        6,
+        "steel"
+       ],
+       [
+        13,
+        7,
+        "steel"
+       ],
+       [
+        14,
+        8,
+        "steel"
+       ]
+      ]
+     },
+     "best": {
+      "nodes": [
+       [
+        -6,
+        0
+       ],
+       [
+        -4,
+        0
+       ],
+       [
+        -2,
+        0
+       ],
+       [
+        0,
+        0
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        6,
+        0
+       ],
+       [
+        -6,
+        2
+       ],
+       [
+        -4,
+        2
+       ],
+       [
+        -2,
+        2
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        2,
+        2
+       ],
+       [
+        4,
+        2
+       ],
+       [
+        6,
+        2
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "steel"
+       ],
+       [
+        2,
+        3,
+        "steel"
+       ],
+       [
+        3,
+        4,
+        "steel"
+       ],
+       [
+        4,
+        5,
+        "steel"
+       ],
+       [
+        5,
+        6,
+        "steel"
+       ],
+       [
+        6,
+        7,
+        "steel"
+       ],
+       [
+        7,
+        8,
+        "steel"
+       ],
+       [
+        8,
+        1,
+        "steel"
+       ],
+       [
+        13,
+        14,
+        "steel"
+       ],
+       [
+        14,
+        15,
+        "steel"
+       ],
+       [
+        1,
+        15,
+        "steel"
+       ],
+       [
+        6,
+        13,
+        "wood"
+       ],
+       [
+        7,
+        14,
+        "wood"
+       ],
+       [
+        8,
+        15,
+        "wood"
+       ],
+       [
+        13,
+        7,
+        "steel"
+       ],
+       [
+        14,
+        8,
+        "wood"
+       ]
+      ]
+     },
      "route": [
       "gulv",
       "kasse_1",
@@ -768,7 +1070,7 @@
       "maal"
      ]
     },
-    "en": "The gap over the gate"
+    "en": "The gap over the gate (steel)"
    }
   ],
   "parts": [
@@ -829,6 +1131,560 @@
     "z": 20
    }
   ]
+ },
+ "required": {
+  "site": "verksted1",
+  "expertEasy": true,
+  "easy": {
+   "boxes": {
+    "del": [
+     {
+      "type": "metal",
+      "min": [
+       37.5,
+       19.2,
+       -26
+      ],
+      "max": [
+       46,
+       21.2,
+       -14
+      ],
+      "id": "hylle_o",
+      "kind": "shelf",
+      "color": 11450047,
+      "material": "metal",
+      "cp": false,
+      "soft": false
+     },
+     {
+      "type": "metal",
+      "min": [
+       39,
+       21.2,
+       -24
+      ],
+      "max": [
+       46,
+       24.4,
+       -16
+      ],
+      "id": "maal",
+      "kind": "toolbox",
+      "color": 3116885,
+      "material": "metal",
+      "cp": true,
+      "soft": false
+     }
+    ],
+    "add": [
+     {
+      "type": "metal",
+      "min": [
+       30.5,
+       19.2,
+       -26
+      ],
+      "max": [
+       46,
+       21.2,
+       -14
+      ],
+      "id": "hylle_o",
+      "kind": "shelf",
+      "color": 11450047,
+      "material": "metal",
+      "cp": false,
+      "soft": false
+     },
+     {
+      "type": "metal",
+      "min": [
+       35,
+       21.2,
+       -24
+      ],
+      "max": [
+       42,
+       24.4,
+       -16
+      ],
+      "id": "maal",
+      "kind": "toolbox",
+      "color": 3116885,
+      "material": "metal",
+      "cp": true,
+      "soft": false
+     },
+     {
+      "type": "metal",
+      "min": [
+       58,
+       11.2,
+       -14
+      ],
+      "max": [
+       70,
+       21.2,
+       -13.2
+      ],
+      "id": "vegg_o",
+      "kind": "towel_hang",
+      "color": 6258344,
+      "material": "metal",
+      "cp": false,
+      "soft": false,
+      "grip": true,
+      "onto": "hylle_o2",
+      "gripDrain": -0.2
+     }
+    ]
+   },
+   "hints": {
+    "del": [
+     {
+      "id": "vegg_v",
+      "text": "Verktøyvegg\nHullbrett med knagger: hold GREP mot veggen og klatre opp på hylla. Gapet til neste hylle er 80 cm: trykk BYGG, bytt til STÅL, lag trekanter og trykk PRØV.",
+      "pos": [
+       18.5,
+       22.1,
+       -13.6
+      ],
+      "en": "Tool wall\nPegboard with hooks: hold GRAB towards the wall and climb up onto the shelf. The gap to the next shelf is 80 cm: press BUILD, switch to STEEL, make triangles and press TRY."
+     }
+    ],
+    "add": [
+     {
+      "id": "vegg_v",
+      "text": "Verktøyvegg\nHullbrett med knagger: hold GREP mot veggen og klatre opp på hylla. Her kan du bygge en bro til neste hylle.",
+      "pos": [
+       18.5,
+       22.1,
+       -13.6
+      ],
+      "en": "Tool wall\nPegboard with hooks: hold GRAB towards the wall and climb up onto the shelf. Here you can build a bridge to the next shelf."
+     },
+     {
+      "id": "vegg_o",
+      "text": "Verktøyvegg\nHold GREP mot hullbrettet og klatre opp på hylla. Gå så tilbake langs hylla: målet er verktøykassa øverst.",
+      "pos": [
+       64,
+       22.1,
+       -13.6
+      ],
+      "en": "Tool wall\nHold GRAB towards the pegboard and climb up onto the shelf. Then walk back along the shelf: the goal is the toolbox at the top."
+     }
+    ]
+   },
+   "collectibles": {
+    "del": [
+     {
+      "id": "smule_1",
+      "x": -3.24,
+      "y": 12,
+      "z": 12.26
+     },
+     {
+      "id": "smule_2",
+      "x": 7.26,
+      "y": 12,
+      "z": -23.74
+     },
+     {
+      "id": "smule_3",
+      "x": -30.24,
+      "y": 4.4,
+      "z": -4.24
+     },
+     {
+      "id": "smule_4",
+      "x": -9.24,
+      "y": 7.2,
+      "z": -10.24
+     },
+     {
+      "id": "smule_5",
+      "x": 19.26,
+      "y": 22,
+      "z": -16.24
+     },
+     {
+      "id": "smule_6",
+      "x": -18.24,
+      "y": 7.2,
+      "z": 7.76
+     },
+     {
+      "id": "smule_7",
+      "x": 67.26,
+      "y": 0.8,
+      "z": 22.76
+     },
+     {
+      "id": "smule_8",
+      "x": 29.76,
+      "y": 0.8,
+      "z": 22.76
+     },
+     {
+      "id": "smule_9",
+      "x": -52.74,
+      "y": 0.8,
+      "z": -23.74
+     },
+     {
+      "id": "smule_10",
+      "x": -42.24,
+      "y": 0.8,
+      "z": 22.76
+     }
+    ],
+    "add": [
+     {
+      "id": "smule_1",
+      "x": -7.74,
+      "y": 7.2,
+      "z": 7.76
+     },
+     {
+      "id": "smule_2",
+      "x": 67.26,
+      "y": 12,
+      "z": 12.26
+     },
+     {
+      "id": "smule_3",
+      "x": 29.76,
+      "y": 12,
+      "z": 12.26
+     },
+     {
+      "id": "smule_4",
+      "x": 7.26,
+      "y": 12,
+      "z": -23.74
+     },
+     {
+      "id": "smule_5",
+      "x": 67.26,
+      "y": 22,
+      "z": -23.74
+     },
+     {
+      "id": "smule_6",
+      "x": -30.24,
+      "y": 4.4,
+      "z": -4.24
+     },
+     {
+      "id": "smule_7",
+      "x": -52.74,
+      "y": 0.8,
+      "z": -23.74
+     },
+     {
+      "id": "smule_8",
+      "x": -40.74,
+      "y": 0.8,
+      "z": 22.76
+     },
+     {
+      "id": "smule_9",
+      "x": -15.24,
+      "y": 0.8,
+      "z": -23.74
+     },
+     {
+      "id": "smule_10",
+      "x": 11.76,
+      "y": 0.8,
+      "z": 22.76
+     }
+    ]
+   },
+   "build": {
+    "sites": [
+     {
+      "id": "verksted1",
+      "label": "Gapet over porten",
+      "x": 26,
+      "y": 21.2,
+      "z": -20,
+      "w": 24,
+      "h": 12,
+      "anchors": [
+       {
+        "u": -4.5,
+        "v": 0
+       },
+       {
+        "u": 4.5,
+        "v": 0
+       }
+      ],
+      "deck": [
+       {
+        "u0": -10.5,
+        "u1": -4.5
+       },
+       {
+        "u0": 4.5,
+        "u1": 10.5
+       }
+      ],
+      "start": {
+       "u": -9,
+       "v": 0
+      },
+      "goal": {
+       "u": 9,
+       "v": 0
+      },
+      "d": 4,
+      "ref": {
+       "placed": [
+        {
+         "id": "p1",
+         "type": "plank_l",
+         "u": -2,
+         "v": 0.25,
+         "rot": 0
+        },
+        {
+         "id": "p2",
+         "type": "plank_l",
+         "u": 2,
+         "v": 0.75,
+         "rot": 0
+        }
+       ],
+       "links": [
+        {
+         "id": "k1",
+         "kind": "tape",
+         "a": "p2",
+         "la": {
+          "x": -2,
+          "y": -0.25
+         },
+         "b": "p1",
+         "lb": {
+          "x": 2,
+          "y": 0.25
+         }
+        }
+       ],
+       "surfaces": [
+        {
+         "id": "@bro",
+         "u0": -6,
+         "u1": 6,
+         "top": 0.58,
+         "tol": 0.26
+        }
+       ],
+       "route": [
+        "gulv",
+        "kasse_1",
+        "verktoykasse",
+        "fille",
+        "benk_v",
+        "vegg_v",
+        "hylle_v",
+        "@bro",
+        "hylle_o",
+        "maal"
+       ]
+      },
+      "en": "The gap over the gate"
+     }
+    ],
+    "parts": [
+     {
+      "id": "p1",
+      "type": "plank_l",
+      "x": 5.6,
+      "y": 12.1,
+      "z": -22
+     },
+     {
+      "id": "p2",
+      "type": "plank_l",
+      "x": 5.6,
+      "y": 12.1,
+      "z": -18
+     },
+     {
+      "id": "p3",
+      "type": "plank_s",
+      "x": 9,
+      "y": 12.1,
+      "z": -22
+     },
+     {
+      "id": "p4",
+      "type": "ruler",
+      "x": 9,
+      "y": 12.1,
+      "z": -18
+     },
+     {
+      "id": "p5",
+      "type": "pencil",
+      "x": 12.4,
+      "y": 12.1,
+      "z": -18
+     },
+     {
+      "id": "p6",
+      "type": "weight",
+      "x": -16,
+      "y": 7.3,
+      "z": -6
+     },
+     {
+      "id": "p7",
+      "type": "block",
+      "x": -11,
+      "y": 7.3,
+      "z": -6
+     },
+     {
+      "id": "p8",
+      "type": "lego",
+      "x": -40,
+      "y": 0.9,
+      "z": 20
+     }
+    ]
+   },
+   "goals": [
+    {
+     "id": "smuler",
+     "type": "crumbs",
+     "label": "Samle 6 smuler",
+     "en": "Collect 6 crumbs",
+     "n": 6
+    },
+    {
+     "id": "port",
+     "type": "gate",
+     "label": "Åpne porten (begge platene samtidig)",
+     "en": "Open the gate (both plates at once)",
+     "door": "port"
+    },
+    {
+     "id": "bygg",
+     "type": "flag",
+     "label": "Bygg en teipet bro over porten (BYGG-knappen)",
+     "en": "Build a taped bridge over the gate (BUILD button)",
+     "flag": "verksted1"
+    },
+    {
+     "id": "vegg",
+     "type": "reach",
+     "label": "Klatre verktøyveggen",
+     "en": "Climb the tool wall",
+     "gate": true,
+     "on": "hylle_o",
+     "x0": 30.5,
+     "x1": 46,
+     "z0": -26,
+     "z1": -14,
+     "top": 21.2
+    }
+   ],
+   "route": [
+    {
+     "id": "gulv",
+     "x0": -70,
+     "x1": 70,
+     "z0": -26,
+     "z1": 26,
+     "top": 0
+    },
+    {
+     "id": "kasse_1",
+     "x0": -32,
+     "x1": -21,
+     "z0": -6,
+     "z1": 9,
+     "top": 3.6
+    },
+    {
+     "id": "verktoykasse",
+     "x0": -21,
+     "x1": -5.6,
+     "z0": -12,
+     "z1": 10,
+     "top": 6.4
+    },
+    {
+     "id": "fille",
+     "x0": -5.6,
+     "x1": -4.8,
+     "z0": -4,
+     "z1": 4,
+     "top": 6.4,
+     "grip": true
+    },
+    {
+     "id": "benk_v",
+     "x0": -4.8,
+     "x1": 32,
+     "z0": -26,
+     "z1": 14,
+     "top": 11.2
+    },
+    {
+     "id": "benk_o",
+     "x0": 32,
+     "x1": 70,
+     "z0": -26,
+     "z1": 14,
+     "top": 11.2
+    },
+    {
+     "id": "vegg_o",
+     "x0": 58,
+     "x1": 70,
+     "z0": -14,
+     "z1": -13.2,
+     "top": 11.2,
+     "grip": true
+    },
+    {
+     "id": "hylle_o2",
+     "x0": 46,
+     "x1": 70,
+     "z0": -26,
+     "z1": -14,
+     "top": 21.2
+    },
+    {
+     "id": "hylle_o",
+     "x0": 30.5,
+     "x1": 46,
+     "z0": -26,
+     "z1": -14,
+     "top": 21.2
+    },
+    {
+     "id": "maal",
+     "x0": 35,
+     "x1": 42,
+     "z0": -24,
+     "z1": -16,
+     "top": 24.4
+    }
+   ],
+   "goal": [
+    38.4,
+    24.4,
+    -20
+   ]
+  },
+  "note": "R141: gapet over porten er 80 cm og bare en bro av trekanter i stål bærer robot, bil og figur. `easyPatch` = dagens Nivå 9 (gapet 45 cm, verktøyveggen øst for porten, vektgåten som vei) når valget buildrequired er av og på Ekspert."
  },
  "gates": {
   "plates": [
@@ -898,18 +1754,18 @@
   {
    "id": "bygg",
    "type": "flag",
-   "label": "Bygg en teipet bro over porten (BYGG-knappen)",
-   "en": "Build a taped bridge over the gate (BUILD button)",
+   "label": "Bygg en bro i stål over gapet (BYGG-knappen)",
+   "en": "Build a steel bridge over the gap (BUILD button)",
    "flag": "verksted1"
   },
   {
    "id": "vegg",
    "type": "reach",
-   "label": "Klatre verktøyveggen",
-   "en": "Climb the tool wall",
+   "label": "Klatre verktøyveggen og kom over",
+   "en": "Climb the tool wall and get across",
    "gate": true,
    "on": "hylle_o",
-   "x0": 30.5,
+   "x0": 37.5,
    "x1": 46,
    "z0": -26,
    "z1": -14,
@@ -960,33 +1816,16 @@
    "top": 11.2
   },
   {
-   "id": "benk_o",
-   "x0": 32,
-   "x1": 70,
-   "z0": -26,
-   "z1": 14,
-   "top": 11.2
-  },
-  {
-   "id": "vegg_o",
-   "x0": 58,
-   "x1": 70,
-   "z0": -14,
-   "z1": -13.2,
-   "top": 11.2,
-   "grip": true
-  },
-  {
-   "id": "hylle_o2",
-   "x0": 46,
-   "x1": 70,
+   "id": "hylle_v",
+   "x0": 15.5,
+   "x1": 21.5,
    "z0": -26,
    "z1": -14,
    "top": 21.2
   },
   {
    "id": "hylle_o",
-   "x0": 30.5,
+   "x0": 37.5,
    "x1": 46,
    "z0": -26,
    "z1": -14,
@@ -994,8 +1833,8 @@
   },
   {
    "id": "maal",
-   "x0": 35,
-   "x1": 42,
+   "x0": 39,
+   "x1": 46,
    "z0": -24,
    "z1": -16,
    "top": 24.4
@@ -1007,7 +1846,7 @@
   4
  ],
  "goal": [
-  38.4,
+  42.4,
   24.4,
   -20
  ],
@@ -1048,7 +1887,8 @@
   "solvable_by_graph": true,
   "helpers": [],
   "nodes": 12,
-  "reachable": 12
+  "reachable": 12,
+  "hard_solvable_by_graph": false
  },
  "nameEn": "Level 9: The workshop"
 }

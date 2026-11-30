@@ -16,7 +16,8 @@ import fs from 'node:fs';
 import * as BB from './build_budget.js';
 import * as BL from './build_logic.js';
 import * as RW from './rewards.js';
-const lv = (n) => JSON.parse(fs.readFileSync(`./levels/${n}.level.json`, 'utf8'));
+import { applyRequired } from './buildreq_logic.js';   // R141: Nivå 7–9 er vanskelige (påkrevd bygg); disse testene gjelder dagens (lette) brett (valget av)
+const lv = (n) => { const L = JSON.parse(fs.readFileSync(`./levels/${n}.level.json`, 'utf8')); if (['leke', 'stue', 'verksted'].includes(n)) applyRequired(L, false); return L; };   // R141: dagens (lette) brett
 const mkStore = () => { const m = new Map(); return { get: (k, d) => (m.has(k) ? JSON.parse(m.get(k)) : d), set: (k, v) => m.set(k, JSON.stringify(v)) }; };
 
 // 1. kostnadstabellen dekker alle deler og koblinger

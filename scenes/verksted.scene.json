@@ -3,7 +3,7 @@
   "units": "cm",
   "frame": "Origo i nordvestre hjørne. x øst, z sør, y opp.",
   "validate": true,
-  "rev": 1,
+  "rev": 2,
   "source": {
     "photos": 0,
     "views": [],
@@ -14,7 +14,7 @@
       "mutter 8 cm"
     ],
     "uncertainty": "Ingen: rommet er tegnet for spillet.",
-    "note": "Nivå 9 (R63). Glatt olje på gulvet og på verktøykassa; fille og verktøyvegg å klatre i; vektgåte med to plater og en port; tape-bro som snarvei."
+    "note": "Nivå 9 (R63). Glatt olje på gulvet og på verktøykassa; fille og verktøyvegg å klatre i; vektgåte med to plater og en port; tape-bro som snarvei. R141: gapet over porten er 80 cm og bare en stålbro av trekanter bærer; verktøyveggen øst for porten er borte når bygging er påkrevd (required.easyPatch gir den tilbake)."
   },
   "room": {
     "width": 700,
@@ -39,7 +39,7 @@
     "z": 150
   },
   "goal": {
-    "x": 542,
+    "x": 562,
     "y": 122,
     "z": 30,
     "on": "maal",
@@ -319,7 +319,7 @@
       "grip": true,
       "onto": "hylle_v",
       "grip_drain": -0.2,
-      "help": "Verktøyvegg\nHullbrett med knagger: hold GREP mot veggen og klatre opp på hylla. Her kan du bygge en bro til neste hylle."
+      "help": "Verktøyvegg\nHullbrett med knagger: hold GREP mot veggen og klatre opp på hylla. Gapet til neste hylle er 80 cm: trykk BYGG, bytt til STÅL, lag trekanter og trykk PRØV."
     },
     {
       "id": "hylle_o",
@@ -327,7 +327,7 @@
       "material": "metal",
       "color": "#aeb6bf",
       "box": [
-        502.5,
+        537.5,
         580,
         96,
         106,
@@ -354,33 +354,13 @@
       "photos": []
     },
     {
-      "id": "vegg_o",
-      "kind": "towel_hang",
-      "material": "metal",
-      "color": "#5f7ea8",
-      "box": [
-        640,
-        700,
-        56,
-        106,
-        60,
-        64
-      ],
-      "confidence": 1,
-      "photos": [],
-      "grip": true,
-      "onto": "hylle_o2",
-      "grip_drain": -0.2,
-      "help": "Verktøyvegg\nHold GREP mot hullbrettet og klatre opp på hylla. Gå så tilbake langs hylla: målet er verktøykassa øverst."
-    },
-    {
       "id": "maal",
       "kind": "toolbox",
       "material": "metal",
       "color": "#2f8f55",
       "box": [
-        525,
-        560,
+        545,
+        580,
         106,
         122,
         10,
@@ -516,101 +496,435 @@
       "id": "bygg",
       "type": "flag",
       "flag": "verksted1",
-      "label": "Bygg en teipet bro over porten (BYGG-knappen)",
-      "en": "Build a taped bridge over the gate (BUILD button)"
+      "label": "Bygg en bro i stål over gapet (BYGG-knappen)",
+      "en": "Build a steel bridge over the gap (BUILD button)"
     },
     {
       "id": "vegg",
       "type": "reach",
       "on": "hylle_o",
       "gate": true,
-      "label": "Klatre verktøyveggen",
-      "en": "Climb the tool wall"
+      "label": "Klatre verktøyveggen og kom over",
+      "en": "Climb the tool wall and get across"
     }
   ],
   "build": {
     "sites": [
       {
         "id": "verksted1",
-        "label": "Gapet over porten",
+        "label": "Gapet over porten (stål)",
         "at": [
-          480,
+          497.5,
           30
         ],
         "y": 106,
-        "w": 120,
-        "h": 60,
+        "w": 140,
+        "h": 80,
         "d": 20,
         "anchors": [
           [
-            -22.5,
+            -40,
             0
           ],
           [
-            22.5,
+            40,
             0
           ]
         ],
         "deck": [
           [
-            -52.5,
-            -22.5
+            -67.5,
+            -40
           ],
           [
-            22.5,
-            52.5
+            40,
+            67.5
           ]
         ],
         "start": [
-          -45,
+          -50,
           0
         ],
         "goal": [
-          45,
+          50,
           0
         ],
-        "ref": {
-          "placed": [
-            {
-              "id": "p1",
-              "type": "plank_l",
-              "u": -2,
-              "v": 0.25,
-              "rot": 0
+        "grid": {
+          "step": 2,
+          "stars": {
+            "three": {
+              "cost": 50,
+              "parts": 17
             },
-            {
-              "id": "p2",
-              "type": "plank_l",
-              "u": 2,
-              "v": 0.75,
-              "rot": 0
+            "two": {
+              "cost": 104,
+              "parts": 29
             }
-          ],
-          "links": [
-            {
-              "id": "k1",
-              "kind": "tape",
-              "a": "p2",
-              "la": {
-                "x": -2,
-                "y": -0.25
-              },
-              "b": "p1",
-              "lb": {
-                "x": 2,
-                "y": 0.25
-              }
-            }
-          ],
-          "surfaces": [
-            {
-              "id": "@bro",
-              "u0": -6,
-              "u1": 6,
-              "top": 0.58,
-              "tol": 0.26
-            }
-          ],
+          },
+          "stage": {
+            "loads": [
+              "robot",
+              "car",
+              "figure"
+            ],
+            "massK": 11,
+            "budget": 110
+          }
+        },
+        "need": "material",
+        "ref": {
+          "placed": [],
+          "links": [],
+          "surfaces": [],
+          "grid": {
+            "nodes": [
+              [
+                -6,
+                0
+              ],
+              [
+                -4,
+                0
+              ],
+              [
+                -2,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                6,
+                0
+              ],
+              [
+                -6,
+                2
+              ],
+              [
+                -4,
+                2
+              ],
+              [
+                -2,
+                2
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                6,
+                2
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "steel"
+              ],
+              [
+                2,
+                3,
+                "steel"
+              ],
+              [
+                3,
+                4,
+                "steel"
+              ],
+              [
+                4,
+                5,
+                "steel"
+              ],
+              [
+                5,
+                6,
+                "steel"
+              ],
+              [
+                6,
+                7,
+                "steel"
+              ],
+              [
+                7,
+                8,
+                "steel"
+              ],
+              [
+                8,
+                1,
+                "steel"
+              ],
+              [
+                9,
+                10,
+                "steel"
+              ],
+              [
+                10,
+                11,
+                "steel"
+              ],
+              [
+                11,
+                12,
+                "steel"
+              ],
+              [
+                12,
+                13,
+                "steel"
+              ],
+              [
+                13,
+                14,
+                "steel"
+              ],
+              [
+                14,
+                15,
+                "steel"
+              ],
+              [
+                0,
+                9,
+                "steel"
+              ],
+              [
+                1,
+                15,
+                "steel"
+              ],
+              [
+                2,
+                9,
+                "steel"
+              ],
+              [
+                3,
+                10,
+                "steel"
+              ],
+              [
+                4,
+                11,
+                "steel"
+              ],
+              [
+                5,
+                12,
+                "steel"
+              ],
+              [
+                6,
+                13,
+                "steel"
+              ],
+              [
+                7,
+                14,
+                "steel"
+              ],
+              [
+                8,
+                15,
+                "steel"
+              ],
+              [
+                2,
+                10,
+                "steel"
+              ],
+              [
+                3,
+                11,
+                "steel"
+              ],
+              [
+                4,
+                12,
+                "steel"
+              ],
+              [
+                12,
+                6,
+                "steel"
+              ],
+              [
+                13,
+                7,
+                "steel"
+              ],
+              [
+                14,
+                8,
+                "steel"
+              ]
+            ]
+          },
+          "best": {
+            "nodes": [
+              [
+                -6,
+                0
+              ],
+              [
+                -4,
+                0
+              ],
+              [
+                -2,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                2,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                6,
+                0
+              ],
+              [
+                -6,
+                2
+              ],
+              [
+                -4,
+                2
+              ],
+              [
+                -2,
+                2
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                4,
+                2
+              ],
+              [
+                6,
+                2
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "steel"
+              ],
+              [
+                2,
+                3,
+                "steel"
+              ],
+              [
+                3,
+                4,
+                "steel"
+              ],
+              [
+                4,
+                5,
+                "steel"
+              ],
+              [
+                5,
+                6,
+                "steel"
+              ],
+              [
+                6,
+                7,
+                "steel"
+              ],
+              [
+                7,
+                8,
+                "steel"
+              ],
+              [
+                8,
+                1,
+                "steel"
+              ],
+              [
+                13,
+                14,
+                "steel"
+              ],
+              [
+                14,
+                15,
+                "steel"
+              ],
+              [
+                1,
+                15,
+                "steel"
+              ],
+              [
+                6,
+                13,
+                "wood"
+              ],
+              [
+                7,
+                14,
+                "wood"
+              ],
+              [
+                8,
+                15,
+                "wood"
+              ],
+              [
+                13,
+                7,
+                "steel"
+              ],
+              [
+                14,
+                8,
+                "wood"
+              ]
+            ]
+          },
           "route": [
             "gulv",
             "kasse_1",
@@ -704,30 +1018,14 @@
   "collectibles": [
     {
       "id": "smule_1",
-      "on": "verktoykasse",
+      "on": "benk_v",
       "at": [
-        311.3,
-        168.8
+        333.8,
+        191.3
       ]
     },
     {
       "id": "smule_2",
-      "on": "benk_o",
-      "at": [
-        686.3,
-        191.3
-      ]
-    },
-    {
-      "id": "smule_3",
-      "on": "benk_v",
-      "at": [
-        498.8,
-        191.3
-      ]
-    },
-    {
-      "id": "smule_4",
       "on": "benk_v",
       "at": [
         386.3,
@@ -735,15 +1033,7 @@
       ]
     },
     {
-      "id": "smule_5",
-      "on": "hylle_o2",
-      "at": [
-        686.3,
-        11.3
-      ]
-    },
-    {
-      "id": "smule_6",
+      "id": "smule_3",
       "on": "kasse_1",
       "at": [
         198.8,
@@ -751,18 +1041,42 @@
       ]
     },
     {
+      "id": "smule_4",
+      "on": "verktoykasse",
+      "at": [
+        303.8,
+        78.8
+      ]
+    },
+    {
+      "id": "smule_5",
+      "on": "hylle_v",
+      "at": [
+        446.3,
+        48.8
+      ]
+    },
+    {
+      "id": "smule_6",
+      "on": "verktoykasse",
+      "at": [
+        258.8,
+        168.8
+      ]
+    },
+    {
       "id": "smule_7",
       "on": "gulv",
       "at": [
-        86.3,
-        11.3
+        686.3,
+        243.8
       ]
     },
     {
       "id": "smule_8",
       "on": "gulv",
       "at": [
-        146.3,
+        498.8,
         243.8
       ]
     },
@@ -770,7 +1084,7 @@
       "id": "smule_9",
       "on": "gulv",
       "at": [
-        273.8,
+        86.3,
         11.3
       ]
     },
@@ -778,9 +1092,384 @@
       "id": "smule_10",
       "on": "gulv",
       "at": [
-        408.8,
+        138.8,
         243.8
       ]
     }
-  ]
+  ],
+  "required": {
+    "site": "verksted1",
+    "expertEasy": true,
+    "note": "R141: gapet over porten er 80 cm og bare en bro av trekanter i stål bærer robot, bil og figur. `easyPatch` = dagens Nivå 9 (gapet 45 cm, verktøyveggen øst for porten, vektgåten som vei) når valget buildrequired er av og på Ekspert.",
+    "routeDrop": [
+      "benk_o",
+      "vegg_o",
+      "hylle_o2",
+      "hylle_o",
+      "maal"
+    ],
+    "routeAdd": [
+      "hylle_v",
+      "hylle_o",
+      "maal"
+    ],
+    "easyPatch": {
+      "objects": {
+        "set": {
+          "vegg_v": {
+            "help": "Verktøyvegg\nHullbrett med knagger: hold GREP mot veggen og klatre opp på hylla. Her kan du bygge en bro til neste hylle."
+          },
+          "hylle_o": {
+            "box": [
+              502.5,
+              580,
+              96,
+              106,
+              0,
+              60
+            ]
+          },
+          "maal": {
+            "box": [
+              525,
+              560,
+              106,
+              122,
+              10,
+              50
+            ]
+          }
+        },
+        "add": [
+          {
+            "id": "vegg_o",
+            "kind": "towel_hang",
+            "material": "metal",
+            "color": "#5f7ea8",
+            "box": [
+              640,
+              700,
+              56,
+              106,
+              60,
+              64
+            ],
+            "confidence": 1,
+            "photos": [],
+            "grip": true,
+            "onto": "hylle_o2",
+            "grip_drain": -0.2,
+            "help": "Verktøyvegg\nHold GREP mot hullbrettet og klatre opp på hylla. Gå så tilbake langs hylla: målet er verktøykassa øverst."
+          }
+        ]
+      },
+      "top": {
+        "source": {
+          "photos": 0,
+          "views": [],
+          "interpreted_by": "Oppdiktet rom (ikke fra bilder), laget for nivå 9 (R63): verksted/garasje i barneskala.",
+          "scale_anchors": [
+            "arbeidsbenk 76 cm",
+            "verktøykasse 36 cm",
+            "mutter 8 cm"
+          ],
+          "uncertainty": "Ingen: rommet er tegnet for spillet.",
+          "note": "Nivå 9 (R63). Glatt olje på gulvet og på verktøykassa; fille og verktøyvegg å klatre i; vektgåte med to plater og en port; tape-bro som snarvei."
+        },
+        "goal": {
+          "x": 542,
+          "y": 122,
+          "z": 30,
+          "on": "maal",
+          "note": "Motgift-bit i verktøykassa øverst på hylla til høyre."
+        },
+        "goals": [
+          {
+            "id": "smuler",
+            "type": "crumbs",
+            "n": 6,
+            "label": "Samle 6 smuler",
+            "en": "Collect 6 crumbs"
+          },
+          {
+            "id": "port",
+            "type": "gate",
+            "door": "port",
+            "label": "Åpne porten (begge platene samtidig)",
+            "en": "Open the gate (both plates at once)"
+          },
+          {
+            "id": "bygg",
+            "type": "flag",
+            "flag": "verksted1",
+            "label": "Bygg en teipet bro over porten (BYGG-knappen)",
+            "en": "Build a taped bridge over the gate (BUILD button)"
+          },
+          {
+            "id": "vegg",
+            "type": "reach",
+            "on": "hylle_o",
+            "gate": true,
+            "label": "Klatre verktøyveggen",
+            "en": "Climb the tool wall"
+          }
+        ],
+        "build": {
+          "sites": [
+            {
+              "id": "verksted1",
+              "label": "Gapet over porten",
+              "at": [
+                480,
+                30
+              ],
+              "y": 106,
+              "w": 120,
+              "h": 60,
+              "d": 20,
+              "anchors": [
+                [
+                  -22.5,
+                  0
+                ],
+                [
+                  22.5,
+                  0
+                ]
+              ],
+              "deck": [
+                [
+                  -52.5,
+                  -22.5
+                ],
+                [
+                  22.5,
+                  52.5
+                ]
+              ],
+              "start": [
+                -45,
+                0
+              ],
+              "goal": [
+                45,
+                0
+              ],
+              "ref": {
+                "placed": [
+                  {
+                    "id": "p1",
+                    "type": "plank_l",
+                    "u": -2,
+                    "v": 0.25,
+                    "rot": 0
+                  },
+                  {
+                    "id": "p2",
+                    "type": "plank_l",
+                    "u": 2,
+                    "v": 0.75,
+                    "rot": 0
+                  }
+                ],
+                "links": [
+                  {
+                    "id": "k1",
+                    "kind": "tape",
+                    "a": "p2",
+                    "la": {
+                      "x": -2,
+                      "y": -0.25
+                    },
+                    "b": "p1",
+                    "lb": {
+                      "x": 2,
+                      "y": 0.25
+                    }
+                  }
+                ],
+                "surfaces": [
+                  {
+                    "id": "@bro",
+                    "u0": -6,
+                    "u1": 6,
+                    "top": 0.58,
+                    "tol": 0.26
+                  }
+                ],
+                "route": [
+                  "gulv",
+                  "kasse_1",
+                  "verktoykasse",
+                  "fille",
+                  "benk_v",
+                  "vegg_v",
+                  "hylle_v",
+                  "@bro",
+                  "hylle_o",
+                  "maal"
+                ]
+              }
+            }
+          ],
+          "parts": [
+            {
+              "id": "p1",
+              "type": "plank_l",
+              "on": "benk_v",
+              "at": [
+                378,
+                20
+              ]
+            },
+            {
+              "id": "p2",
+              "type": "plank_l",
+              "on": "benk_v",
+              "at": [
+                378,
+                40
+              ]
+            },
+            {
+              "id": "p3",
+              "type": "plank_s",
+              "on": "benk_v",
+              "at": [
+                395,
+                20
+              ]
+            },
+            {
+              "id": "p4",
+              "type": "ruler",
+              "on": "benk_v",
+              "at": [
+                395,
+                40
+              ]
+            },
+            {
+              "id": "p5",
+              "type": "pencil",
+              "on": "benk_v",
+              "at": [
+                412,
+                40
+              ]
+            },
+            {
+              "id": "p6",
+              "type": "weight",
+              "on": "verktoykasse",
+              "at": [
+                270,
+                100
+              ]
+            },
+            {
+              "id": "p7",
+              "type": "block",
+              "on": "verktoykasse",
+              "at": [
+                295,
+                100
+              ]
+            },
+            {
+              "id": "p8",
+              "type": "lego",
+              "on": "gulv",
+              "at": [
+                150,
+                230
+              ]
+            }
+          ]
+        },
+        "collectibles": [
+          {
+            "id": "smule_1",
+            "on": "verktoykasse",
+            "at": [
+              311.3,
+              168.8
+            ]
+          },
+          {
+            "id": "smule_2",
+            "on": "benk_o",
+            "at": [
+              686.3,
+              191.3
+            ]
+          },
+          {
+            "id": "smule_3",
+            "on": "benk_v",
+            "at": [
+              498.8,
+              191.3
+            ]
+          },
+          {
+            "id": "smule_4",
+            "on": "benk_v",
+            "at": [
+              386.3,
+              11.3
+            ]
+          },
+          {
+            "id": "smule_5",
+            "on": "hylle_o2",
+            "at": [
+              686.3,
+              11.3
+            ]
+          },
+          {
+            "id": "smule_6",
+            "on": "kasse_1",
+            "at": [
+              198.8,
+              108.8
+            ]
+          },
+          {
+            "id": "smule_7",
+            "on": "gulv",
+            "at": [
+              86.3,
+              11.3
+            ]
+          },
+          {
+            "id": "smule_8",
+            "on": "gulv",
+            "at": [
+              146.3,
+              243.8
+            ]
+          },
+          {
+            "id": "smule_9",
+            "on": "gulv",
+            "at": [
+              273.8,
+              11.3
+            ]
+          },
+          {
+            "id": "smule_10",
+            "on": "gulv",
+            "at": [
+              408.8,
+              243.8
+            ]
+          }
+        ]
+      }
+    }
+  }
 }

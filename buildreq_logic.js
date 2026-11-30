@@ -4,14 +4,16 @@
 // R139: Nivå 3 (kjokken: trapp av klosser, `kjokk1`) og Nivå 4 (bad2: vippe, `bad1`) bruker samme mekanikk. Brettet bærer `required = { site, beyond?, easy? }`:
 //   easy   = det som skiller det lette brettet (dagens, valget av) fra det vanskelige (tools/scene2level.mjs, tools/scene_patch.mjs): lister av ting som fjernet/lagt til, alt annet erstattet
 //   beyond = { x0?, y0 } (enheter): står figuren bortenfor dette uten bygd bro, settes den ved gapet (safeResume)
-export const REQ = { site: 'barn1', cardKey: 'tlm.reqcard', cardLevels: ['barnerom', 'kjokken', 'bad2', 'barnerom2', 'kjokken2'] };
+export const REQ = { site: 'barn1', cardKey: 'tlm.reqcard', cardLevels: ['barnerom', 'kjokken', 'bad2', 'barnerom2', 'kjokken2', 'leke', 'stue', 'verksted'] };
 export const cardKeyOf = (level) => (level === 'barnerom' ? REQ.cardKey : `${REQ.cardKey}.${level}`);   // «Ny til bygging?» vises én gang per brett (hvert brett har en ny type bygg)
 // R140: Nivå 5 (trekanter, fagverk) og Nivå 6 (materialer, stål) har hvert sitt kort (egen tekst, `kind`)
-export const REQ_CARDS = { barnerom: { kind: 'req' }, barnerom2: { kind: 'req.truss' }, kjokken2: { kind: 'req.mat' } };
+export const REQ_CARDS = { barnerom: { kind: 'req' }, barnerom2: { kind: 'req.truss' }, kjokken2: { kind: 'req.mat' }, leke: { kind: 'req.truss' }, stue: { kind: 'req.mat' }, verksted: { kind: 'req.mat' } };   // R141: Nivå 7–9 (trekanter, stål, stål)
 export const cardKindOf = (level) => (REQ_CARDS[level] || REQ_CARDS.barnerom).kind;
 export const EASY_SETS = ['boxes', 'hints', 'decor', 'holds', 'movables', 'collectibles', 'hazards', 'ants'];
 
 export const requiredOf = (L) => (L && L.required && typeof L.required.site === 'string' ? L.required : null);
+// R141: Nivå 7–9 (`required.expertEasy`): på Ekspert beholdes den harde veien (dagens brett) som alternativ, så kravet er av der; ellers følger det valget buildrequired
+export const reqEffective = (L, pref = true, diff = '') => !!pref && !(requiredOf(L)?.expertEasy && diff === 'expert');
 export const needsBuild = (L, on = true) => !!on && !!requiredOf(L) && !L.required.eased;
 
 // legg den lette plasseringen tilbake (valget er av). Idempotent. Returnerer 'hard' (uendret), 'easy' (lettet) eller null (brettet har ingen påkrevd bygg).

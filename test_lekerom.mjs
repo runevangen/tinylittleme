@@ -13,16 +13,17 @@ import { checkGoals, GOAL } from './goals.js';
 import { walkRoute, walkShortcut } from './tools/walk_route.mjs';
 import { shortcutsOf } from './shortcut.js';
 import * as BW from './build_world.js';
+import { applyRequired } from './buildreq_logic.js';   // R141: Nivå 7–9 er vanskelige (påkrevd bygg, test_buildreq4.mjs); denne testen gjelder dagens (lette) brett (valget av)
 
 const lv = (id) => JSON.parse(fs.readFileSync(`levels/${id}.level.json`, 'utf8'));
-const L = lv('leke');
+const L0 = lv('leke'), L = lv('leke'); applyRequired(L, false);   // R141: L = dagens (lette) brett, L0 = brettfilen (vanskelig)
 
 // 1) scenen og brettet er laget av verktøyene (ingen håndredigering): kjør dem på nytt og få det samme
 {
   const sceneBefore = fs.readFileSync('scenes/leke.scene.json', 'utf8');
   execFileSync('node', ['tools/make_leke.mjs']); assert.equal(fs.readFileSync('scenes/leke.scene.json', 'utf8'), sceneBefore, 'scenes/leke.scene.json er utdatert: kjør node tools/make_leke.mjs');
   const tmp = fs.mkdtempSync('/tmp/leke-') + '/l.level.json'; execFileSync('node', ['tools/scene2level.mjs', 'scenes/leke.scene.json', tmp]);
-  assert.deepEqual(JSON.parse(fs.readFileSync(tmp, 'utf8')), L, 'levels/leke.level.json er utdatert: kjør node tools/scene2level.mjs scenes/leke.scene.json levels/leke.level.json');
+  assert.deepEqual(JSON.parse(fs.readFileSync(tmp, 'utf8')), L0, 'levels/leke.level.json er utdatert: kjør node tools/scene2level.mjs scenes/leke.scene.json levels/leke.level.json');
 }
 
 // 2) nivå 7 i nivålista (main.js), story, intro, tekster
@@ -40,10 +41,10 @@ const L = lv('leke');
 
 // 3) brettet: rute, delmål, byggested, verktøy-gåte, ingen hjelpetrinn
 {
-  assert.equal(L.report.helpers.length, 0); const w = walkRoute('levels/leke.level.json'); assert.ok(w.ok, w.why);
+  assert.equal(L.report.helpers.length, 0); const w = walkRoute(null, { level: L }); assert.ok(w.ok, w.why);
   assert.deepEqual(checkGoals(L, { levelId: 'leke' }), []); assert.ok(L.goals.length >= GOAL.minPerLevel && L.goals.length <= GOAL.maxPerLevel && L.goals.length >= 2);
   assert.ok(L.goals.some((g) => g.type === 'flag') && L.goals.some((g) => g.type === 'crumbs') && L.goals.some((g) => g.type === 'stomp') && L.goals.some((g) => g.gate), 'delmål: bygg, smuler, knus, en som låser målet');
-  const sc = shortcutsOf(L); assert.equal(sc.length, 1, 'én verktøy-gåte'); const ws = walkShortcut('levels/leke.level.json', sc[0]); assert.ok(ws.ok, ws.why); assert.ok(!ws.noTool.ok && ws.withTool.secs < ws.plain.secs);
+  const sc = shortcutsOf(L); assert.equal(sc.length, 1, 'én verktøy-gåte'); const ws = walkShortcut(null, sc[0], { level: L }); assert.ok(ws.ok, ws.why); assert.ok(!ws.noTool.ok && ws.withTool.secs < ws.plain.secs);
   assert.equal(L.build.sites.length, 1); assert.ok(BW.refRoute(L, L.build.sites[0]), 'byggestedet har en rute til målet');
   assert.ok(L.collectibles.length >= 6, 'nok smuler til delmålet');
   // egen fiende: tinnsoldater (skin soldier), og de går fritt (test_scene sjekker banen)

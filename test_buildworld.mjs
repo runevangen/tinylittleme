@@ -7,8 +7,9 @@ import * as BW from './build_world.js';
 import * as BP from './build_phys.js';
 import * as BL from './build_logic.js';
 import { P, newPlayer, step, applyPreset, initBodies } from './physics.js';
+import { applyRequired } from './buildreq_logic.js';   // R141: Nivå 7–9 er vanskelige (påkrevd bygg); disse testene gjelder dagens (lette) brett (valget av)
 
-const lv = (id) => JSON.parse(fs.readFileSync(`levels/${id}.level.json`, 'utf8'));
+const lv = (id) => { const L = JSON.parse(fs.readFileSync(`levels/${id}.level.json`, 'utf8')); if (['leke', 'stue', 'verksted'].includes(id)) applyRequired(L, false); return L; };   // R141: dagens (lette) brett for Nivå 7–9
 // 1) enkle deler: en rett planke = én boks i riktig høyde; en rotert planke blir en rampe av skiver som stiger jevnt
 {
   const site = { id: 's', x: 10, y: 2, z: -3, w: 20, h: 10 };
@@ -56,7 +57,7 @@ for (const id of ['bro', 'trapp', 'vippe', 'kjokkenbro', 'trapp2', 'vippe2', 'le
   const sim = BP.runSim({ site, placed: site.ref.placed, links: site.ref.links }); assert.equal(sim.result, 'won', `${id}: referansebygget består PRØV (${sim.reason})`); assert.equal(sim.breaks.length, 0);
   assert.equal(BP.runSim({ site, placed: [], links: [] }).result, 'lost', `${id}: uten bygg består ikke prøven`);
   const gl = (L.goals || []).find((g) => g.type === 'flag'); assert.ok(gl && gl.flag === site.id, `${id}: bygg-delmålet er koblet til byggestedet`); assert.ok(!gl.gate && !gl.req, `${id}: bygging er valgfritt`);
-  const alt = walkRoute(`levels/${id}.level.json`); assert.ok(alt.ok, `${id}: målet kan nås uten å bygge (den harde veien): ${alt.why}`);
+  const alt = walkRoute(null, { level: L }); assert.ok(alt.ok, `${id}: målet kan nås uten å bygge (den harde veien): ${alt.why}`);
   const route = BW.refRoute(L, site); assert.ok(route, `${id}: ruta via bygget finnes`);
   const built = walkRoute(null, { level: L, route, extraBoxes: BW.buildSolids(site, BP.settledPlaced({ site, placed: site.ref.placed, links: site.ref.links })) }); assert.ok(built.ok, `${id}: ruta via det ferdige bygget går: ${built.why}`);
   const len = (r) => { let q = [L.start[0], L.start[2]], t = 0; for (const n of r.slice(1)) { const c = [(n.x0 + n.x1) / 2, (n.z0 + n.z1) / 2]; t += Math.hypot(c[0] - q[0], c[1] - q[1]); q = c; } return t; };

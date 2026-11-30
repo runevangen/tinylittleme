@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { GHOST, ghostKind, ghostSlabs, ghostBuffers, ghostWorldVisible, ghostCard, loadsText, loadIds, cardCompact, cardMark } from './buildghostw_logic.js';
 import { spanOf, SPAN } from './buildspan_logic.js';
 import { makeT, DICT_KEYS } from './i18n.js';
+import { applyRequired } from './buildreq_logic.js';
 
 const T = makeT(() => 'nb').T, Te = makeT(() => 'en').T;
 const sitesOf = (f) => JSON.parse(fs.readFileSync(`levels/${f}`, 'utf8')).build?.sites || [];
@@ -46,7 +47,8 @@ assert.ok(!V({ expert: true, help: 'none' })); assert.ok(V({ expert: true, help:
 
 // oppdragskort: setning med last, gap/høyde og knappenavn
 const cb = ghostCard(by('bro.level.json', 'bro1'), T); assert.equal(cb.kind, 'bridge'); assert.match(cb.full, /^Bygg en bro så figuren kommer over gapet \(35 cm\)\.$/); assert.equal(cb.tap, 'Trykk BYGG.'); assert.equal(cb.title, 'OPPDRAG');
-const cl = ghostCard(by('leke.level.json', 'leke1'), T); assert.match(cl.full, /tennisballen og leke-bilen/); assert.equal(cl.icon, '🎾🚗');
+const clL = JSON.parse(fs.readFileSync('levels/leke.level.json', 'utf8')); applyRequired(clL, false);   // R141: dagens (lette) Nivå 7 har klassisk sted med last (ball og bil)
+const cl = ghostCard(clL.build.sites[0], T); assert.match(cl.full, /tennisballen og leke-bilen/); assert.equal(cl.icon, '🎾🚗');
 const c6 = ghostCard(by('bygglab.level.json', 'lab6'), T); assert.match(c6.full, /tennisballen, leke-bilen og roboten/);
 const ct = ghostCard(by('trapp.level.json', 'trapp1'), T); assert.match(ct.full, /^Bygg en trapp så figuren kommer opp på hylla \(30 cm opp\)\.$/);
 const cv = ghostCard(by('vippe.level.json', 'vippe1'), T); assert.match(cv.full, /planke over gapet \(33 cm\).*10 cm høyere/);

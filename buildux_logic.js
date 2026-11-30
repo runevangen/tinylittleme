@@ -7,6 +7,7 @@ import { starThresholds } from './build_budget.js';
 
 export const BUX = {
   levels: { bro: ['bro1'], kjokkenbro: ['kjokken1'], badebro: ['bad1'], bro2: ['hylle2'], kjokkenbro2: ['kjk2'], barnerom2: ['barn2'], kjokken2: ['kjk6'] },   // vanlige brett: byggestedene som får skjermen
+  needLevels: ['leke', 'stue', 'verksted'],                        // R141: brett der det påkrevde stedet (site.need) får skjermen
   labKeys: ['bro', 'fagverk', 'bred'],                            // Bygglab: stedene «bro», «fagverk» og «bred» (lab.key, R123)
   snapPx: 30,        // fingeren snapper til en knute innen så mange px
   pointPx: 34,       // ... og til et rutenettpunkt innen så mange px (eller 0,62 rute, det som er størst)
@@ -24,6 +25,7 @@ export const BUX_MAT_IDS = BUX.mats.map((m) => m.id);
 export function buxSite({ levelId, site }) {
   if (!site || !siteHasGrid(site)) return false;
   if (site.lab) return BUX.labKeys.includes(site.lab.key);
+  if (BUX.needLevels.includes(levelId) && site.need) return true;   // R141: Nivå 7–9 med påkrevd bygg (rutenett-sted med `need`); dagens (lette) steder i de samme brettene er klassiske
   return !!(BUX.levels[levelId] || []).includes(site.id);
 }
 // stedet kan få skjermen selv om rutenett ennå ikke er lagt til (vanlige brett får `grid` ved oppstart, se grid_play.js)

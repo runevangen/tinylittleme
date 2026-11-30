@@ -3,6 +3,8 @@
 // Geometrien til byggestedet (gapet på 35 cm mellom «platta» og «tarn») er den samme som i kjokkenbro (R30), så referansebygget (en lang planke) bærer.
 import fs from 'node:fs';
 import { autoCrumbs } from './place_crumbs.mjs';
+import { scenePatch } from './scene_patch.mjs';
+import { gridSite } from './req_sites.mjs';
 
 const lego = (id, color, box, extra = {}) => ({ id, kind: 'legoblock', material: 'plastic', color, box, confidence: 1, photos: [], ...extra });
 const RED = '#e8453c', YEL = '#f6c52b', GRN = '#3fae5a', BLU = '#3a78d8', ORA = '#f08a2c', WHT = '#ece8dc';
@@ -53,5 +55,22 @@ const s = {
   },
 };
 s.collectibles = autoCrumbs(s);
+// ---------- R141: Nivå 7 får nødvendig bygg. Scenen over er dagens (lette) brett; her gjøres den om til det vanskelige. `required.easyPatch` gir dagens brett tilbake (valget buildrequired av, og Ekspert). ----------
+// Gapet er 40 cm (platta er 5 cm kortere) og bare en bro av trekanter bærer ball og bil (samme oppdrag som Badebroen). Trappa langs østveggen (r1–r3) og hårgelé-trappa er borte, så det finnes ingen vei uten bygg.
+{
+  const easy = JSON.parse(JSON.stringify(s)), get = (id) => s.objects.find((x) => x.id === id), del = (...ids) => { for (const id of ids) { const i = s.objects.findIndex((x) => x.id === id); if (i < 0) throw new Error(id); s.objects.splice(i, 1); } };
+  s.name = 'Nivå 7: Lekerommet'; s.rev = 2;
+  get('platta').box = [180, 255, 0, 40, 40, 100]; get('platta').help = 'Gapet\nGapet er for langt å hoppe, og én planke holder ikke. Trykk BYGG ved kanten, lag en stiv bro av trekanter og trykk PRØV.';
+  del('r1', 'r2', 'r3', 'hargele_leke', 'gele_leke_trinn_1', 'gele_leke_trinn_2', 'gele_leke_trinn_3'); delete s.shortcuts;
+  s.source.note += ' R141: gapet er 40 cm og bare en trekantbro bærer; trappa langs østveggen og hårgelé-trappa er borte når bygging er påkrevd (required.easyPatch gir dem tilbake).';
+  s.goals = [{ id: 'smuler', type: 'crumbs', n: 6, label: 'Samle 6 smuler', en: 'Collect 6 crumbs' },
+    { id: 'soldat', type: 'stomp', n: 1, label: 'Knus en tinnsoldat', en: 'Squash a tin soldier' },
+    { id: 'bygg', type: 'flag', flag: 'leke1', label: 'Bygg en bro av trekanter over gapet (BYGG-knappen)', en: 'Build a bridge of triangles over the gap (BUILD button)' },
+    { id: 'tarn', type: 'reach', on: 'n2', gate: true, label: 'Klatre klosstrappa langs veggen', en: 'Climb the block stairs along the wall' }];
+  s.build.sites = [gridSite({ id: 'leke1', label: 'Gapet mellom platta og tårnet (trekanter)', at: [275, 70], y: 40, gapCm: 40, loads: ['ball', 'car'], need: 'truss', route: easy.build.sites[0].ref.route })];
+  s.required = { site: 'leke1', expertEasy: true, note: 'R141: gapet mellom platta og tårnet er 40 cm og bare en bro av trekanter bærer ball og bil. `easyPatch` = dagens Nivå 7 (gapet 35 cm, trappa langs østveggen og hårgelé-trappa) når valget buildrequired er av og på Ekspert.',
+    routeDrop: ['r1', 'r2', 'r3', 'r4', 'r5', 'maal'], routeAdd: ['k1', 'k2', 'k3', 'platta', 'tarn', 't1', 't2', 'm1', 'n1', 'n2', 'maal'], easyPatch: scenePatch(s, easy) };
+  s.collectibles = autoCrumbs(s); s.required.easyPatch = scenePatch(s, easy);   // smulene regnes i det vanskelige brettet (ruta over bygget); det lette har sine egne
+}
 fs.writeFileSync(new URL('../scenes/leke.scene.json', import.meta.url), JSON.stringify(s, null, 2) + '\n');
 console.log('skrev scenes/leke.scene.json');

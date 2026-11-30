@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import * as BP from './build_phys.js';
 import * as CP from './build_capacity.js';
 import * as BL from './build_logic.js';
+import { applyRequired } from './buildreq_logic.js';   // R141: Nivå 7–9 er vanskelige (påkrevd bygg); disse testene gjelder dagens (lette) brett (valget av)
 const P = (id, type, u, v, rot = 0) => ({ id, type, u, v, rot });
 const wide = { id: 'w', w: 13, h: 8, deck: [{ u0: -9.5, u1: -3.5 }, { u0: 3.5, u1: 9.5 }] };            // gap 7 enheter
 const pier = { id: 'p', w: 13, h: 8, deck: [{ u0: -9.5, u1: -3.5 }, { u0: -0.5, u1: 0.5 }, { u0: 3.5, u1: 9.5 }] };   // med en støtte (pilar) midt i gapet
@@ -66,7 +67,8 @@ assert.equal(cap(wide, [P('a', 'plank_s', 0, 0)]).n, 0, 'en planke som ikke når
 }
 // 7) referansebyggene i brettene er fortsatt gyldige løsninger (bro, trapp, kjøkkenbro, vippe, leke), også med målt tåleevne > 0 der det er en planke
 for (const id of ['bro', 'trapp', 'kjokkenbro', 'vippe', 'leke', 'stue', 'verksted']) {
-  const L = JSON.parse(fs.readFileSync(`levels/${id}.level.json`, 'utf8')), site = L.build.sites[0], loads = site.loads || [undefined];
+  const L = JSON.parse(fs.readFileSync(`levels/${id}.level.json`, 'utf8')); if (['leke', 'stue', 'verksted'].includes(id)) applyRequired(L, false);   // R141: dagens (lette) brett; de vanskelige er bevist i test_buildreq4.mjs
+  const site = L.build.sites[0], loads = site.loads || [undefined];
   for (const ld of loads) { const r = BP.runSim({ site, placed: site.ref.placed, links: site.ref.links || [] }, ld ? { load: ld } : {}); assert.equal(r.result, 'won', `${id} ${ld || ''}: referansebygget klarer prøven (${r.reason})`); assert.equal(r.breaks.length + r.linkBreaks.length, 0, `${id}: ingenting brekker`); }
   const c = CP.capacity({ site, placed: site.ref.placed, links: site.ref.links || [] }); assert.ok(c.n >= 0 && c.n <= CP.CAP_MAX);
 }

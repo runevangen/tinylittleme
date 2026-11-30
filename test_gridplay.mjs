@@ -5,17 +5,18 @@
 import fs from 'node:fs';
 import { register } from 'node:module';
 import assert from 'node:assert/strict';
+import { applyRequired } from './buildreq_logic.js';   // R141: Nivå 7–9 er vanskelige (påkrevd bygg); disse testene gjelder dagens (lette) brett (valget av)
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify(new URL('./lib/three.module.min.js', import.meta.url).href)},shortCircuit:true}; return n(s,c); }`));
 const BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), BB = await import('./build_budget.js'), BW = await import('./build_world.js'), P = await import('./grid_play.js'), I18 = await import('./i18n.js'), BOT = await import('./tools/bot.mjs');
-const lvl = (n) => JSON.parse(fs.readFileSync(new URL(`./levels/${n}.level.json`, import.meta.url), 'utf8'));
+const lvl = (n) => { const L = JSON.parse(fs.readFileSync(new URL(`./levels/${n}.level.json`, import.meta.url), 'utf8')); if (['leke', 'stue', 'verksted'].includes(n)) applyRequired(L, false); return L; };   // R141: dagens (lette) brett for Nivå 7–9
 const NAMES = ['bro', 'kjokkenbro', 'kontroll', 'leke', 'stue', 'trapp', 'verksted', 'vippe'], GRID_IDS = ['bro1', 'kjokken1', 'leke1', 'stue1'];
 
 // ---------- 1) hvilke steder får rutenett ----------
 {
   const got = [];
   for (const n of NAMES) {
-    const raw = fs.readFileSync(new URL(`./levels/${n}.level.json`, import.meta.url), 'utf8'); assert.ok(!/"grid"/.test(raw), `${n}: brettfilen er uendret (ingen grid-felt)`);
-    const L = JSON.parse(raw), ids = P.ensurePlayGrid(L.build.sites); for (const id of ids) got.push(`${n}:${id}`);
+    const raw = fs.readFileSync(new URL(`./levels/${n}.level.json`, import.meta.url), 'utf8'); if (!['leke', 'stue', 'verksted'].includes(n)) assert.ok(!/"grid"/.test(raw), `${n}: brettfilen er uendret (ingen grid-felt)`);   // R141: Nivå 7–9 har rutenett-bygg i den vanskelige filen (påkrevd), det lette brettet er uten
+    const L = lvl(n), ids = P.ensurePlayGrid(L.build.sites); for (const id of ids) got.push(`${n}:${id}`);
     for (const s of L.build.sites) { assert.equal(G.siteHasGrid(s), ids.includes(s.id), `${n}/${s.id}`); if (G.siteHasGrid(s)) { assert.ok(P.isPlaySite(s) && G.deckPoints(s), 'kjøredekk og to ankre'); assert.equal(G.gridStep(s), 7 / 4, 'trinnet er gapet delt i fire'); } }
   }
   assert.deepEqual(got, ['bro:bro1', 'kjokkenbro:kjokken1', 'leke:leke1', 'stue:stue1'], 'bare steder med to ankre og dekk, bevist med kjent løsning');

@@ -89,7 +89,7 @@ for (const C of CASES) {
   const names = ['bad2', 'barnerom2', 'kjokken2'], before = names.map((n) => rd(`scenes/${n}.scene.json`));
   execFileSync('node', ['tools/make_variants.mjs'], { stdio: 'pipe' }); names.forEach((n, i) => assert.equal(rd(`scenes/${n}.scene.json`), before[i], `${n}: scenen er utdatert, kjør node tools/make_variants.mjs`));
   for (const n of ['kjokken2', 'barnerom2']) { const L = lv(n); assert.deepEqual(toLevel(sc(n)), L, `${n}: brettet er laget av scenen`); }   // R140: har nå påkrevd bygg (test_buildreq3.mjs)
-  for (const id of ['bad', 'bad2x', 'leke', 'stue', 'verksted', 'bro']) if (fs.existsSync(`levels/${id}.level.json`)) assert.equal(requiredOf(lv(id)), null, `${id}: ingen påkrevd bygg`);
+  for (const id of ['bad', 'bad2x', 'bro']) if (fs.existsSync(`levels/${id}.level.json`)) assert.equal(requiredOf(lv(id)), null, `${id}: ingen påkrevd bygg`);
   const ps = scenePatch(sc('bad2'), applyEasyPatch(sc('bad2'), sc('bad2').required.easyPatch)); assert.ok(ps.objects, 'scenePatch gir en patch tilbake');
   assert.deepEqual(levelEasy(lv('bad2'), lv('bad2')), {}, 'ingen forskjell mellom like brett'); assert.ok(Object.keys(lv('bad2').required.easy).includes('boxes') && Object.keys(lv('kjokken').required.easy).includes('goals'));
 }

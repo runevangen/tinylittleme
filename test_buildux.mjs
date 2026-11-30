@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import { register } from 'node:module';
 import assert from 'node:assert/strict';
+import { applyRequired } from './buildreq_logic.js';
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify(new URL('./lib/three.module.min.js', import.meta.url).href)},shortCircuit:true}; return n(s,c); }`));
 const X = await import('./buildux_logic.js'), BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BM = await import('./build_materials.js'), P = await import('./grid_play.js'), I18 = await import('./i18n.js');
 const lvl = (n) => JSON.parse(fs.readFileSync(new URL(`./levels/${n}.level.json`, import.meta.url), 'utf8'));
@@ -15,7 +16,8 @@ const mk = (n, sid) => { const L = lvl(n); P.ensurePlayGrid(L.build.sites); cons
   assert.ok(!X.buxSite({ levelId: 'kjokkenbro', site: bro.site }) && !X.buxSite({ levelId: 'bro', site: null }), 'riktig brett og sted');
   const yes = lab.filter((s) => X.buxSite({ levelId: 'bygglab', site: s })).map((s) => s.lab.key);
   assert.deepEqual(yes, ['bro', 'fagverk', 'bred'], 'Bygglab: bare «bro», «fagverk» og «bred»');
-  for (const n of ['leke', 'stue', 'trapp', 'vippe', 'verksted', 'kontroll']) { const L = lvl(n); P.ensurePlayGrid(L.build.sites); assert.ok(L.build.sites.every((s) => !X.buxSite({ levelId: n, site: s })), n + ' får ikke skjermen'); }
+  for (const n of ['leke', 'stue', 'trapp', 'vippe', 'verksted', 'kontroll']) { const L = lvl(n); if (['leke', 'stue', 'verksted'].includes(n)) applyRequired(L, false); P.ensurePlayGrid(L.build.sites); assert.ok(L.build.sites.every((s) => !X.buxSite({ levelId: n, site: s })), n + ' får ikke skjermen'); }   // R141: dagens (lette) Nivå 7–9 er klassiske
+  for (const n of ['leke', 'stue', 'verksted']) { const L = lvl(n); P.ensurePlayGrid(L.build.sites); assert.ok(L.build.sites.every((s) => X.buxSite({ levelId: n, site: s })), n + ': det påkrevde (vanskelige) stedet får skjermen (R141)'); }
   assert.equal(X.buxWanted({ on: false, levelId: 'bro', site: bro.site }), false, 'valget av: aldri'); assert.equal(X.buxWanted({ on: true, levelId: 'bro', site: bro.site }), true);
 }
 

@@ -6,6 +6,7 @@ import * as CP from './build_capacity.js';
 import * as BM from './build_materials.js';
 import * as BL from './build_logic.js';
 import * as TR from './build_truss.js';
+import { applyRequired } from './buildreq_logic.js';   // R141: Nivå 7–9 er vanskelige (påkrevd bygg); disse testene gjelder dagens (lette) brett
 const P = (id, type, u, v, rot = 0) => ({ id, type, u, v, rot });
 const hinge = (id, a, ax, ay, b, bx, by) => ({ id, kind: 'hinge', a, la: { x: ax, y: ay }, b, lb: { x: bx, y: by } });
 const gpin = (id, a, ax, ay, u, v) => ({ id, kind: 'hinge', a, la: { x: ax, y: ay }, b: null, lb: null, g: { u, v } });
@@ -108,9 +109,10 @@ const deflection = (d, k) => { const L = loadOn(d, k); return runHold({ ...L, n:
   for (const d of [a, b, loadOn(triangle('pencil', 5, 3.5), 2, 'weight')]) { const r1 = BP.runSim({ site, placed: d.placed, links: d.links }), r2 = BP.runSim({ site, placed: d.placed, links: d.links }); assert.equal(JSON.stringify(r1), JSON.stringify(r2), 'identisk prøve');
     const s1 = BP.createSim({ site, placed: d.placed, links: d.links }), s2 = BP.createSim({ site, placed: [...d.placed].reverse(), links: [...d.links].reverse() }); for (let i = 0; i < 200; i++) { s1.step(); s2.step(); } assert.equal(JSON.stringify(s1.axial().map((x) => [x.id, +x.nc.toFixed(4), +x.nt.toFixed(4)]).sort()), JSON.stringify(s2.axial().map((x) => [x.id, +x.nc.toFixed(4), +x.nt.toFixed(4)]).sort()), 'samme krefter uansett rekkefølge'); }
 }
+const easyLv = (L) => { applyRequired(L, false); return L; };   // R141: dagens (lette) brett for Nivå 7–9 (valget buildrequired av)
 // g) alle referansebygg i brettene vinner fortsatt, og målingen «Tåler» fungerer; ingen nivå er endret (walk_route er uendret)
 for (const id of ['bro', 'trapp', 'kjokkenbro', 'vippe', 'leke', 'stue', 'verksted']) {
-  const L = JSON.parse(fs.readFileSync(`levels/${id}.level.json`, 'utf8')), st = L.build.sites[0];
+  const L = ['leke', 'stue', 'verksted'].includes(id) ? easyLv(JSON.parse(fs.readFileSync(`levels/${id}.level.json`, 'utf8'))) : JSON.parse(fs.readFileSync(`levels/${id}.level.json`, 'utf8')), st = L.build.sites[0];
   for (const ld of st.loads || [undefined]) { const r = BP.runSim({ site: st, placed: st.ref.placed, links: st.ref.links || [] }, ld ? { load: ld } : {}); assert.equal(r.result, 'won', `${id} ${ld || ''}: referansebygget klarer prøven`); assert.equal(r.breaks.length + r.linkBreaks.length, 0, `${id}: ingen brudd`); }
 }
 // h) tid per steg for et fagverk (3 planker, 3 ledd, last): ikke mer enn ca. 1,5× et vanlig bygg uten ledd (rå maskintid varierer, så grensen er romslig; tallet skrives ut)

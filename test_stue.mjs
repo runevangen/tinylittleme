@@ -16,9 +16,10 @@ import { themeFor, THEMES } from './music.js';
 import { gradeTint } from './grade.js';
 import { validateScene } from './tools/validate_scene.mjs';
 import { KINDS } from './kinds.js';
+import { applyRequired } from './buildreq_logic.js';   // R141: Nivå 7–9 er vanskelige (påkrevd bygg, test_buildreq4.mjs); denne testen gjelder dagens (lette) brett (valget av)
 
 const lv = (id) => JSON.parse(fs.readFileSync(`levels/${id}.level.json`, 'utf8'));
-const L = lv('stue'), scene = JSON.parse(fs.readFileSync('scenes/stue.scene.json', 'utf8'));
+const L0 = lv('stue'), L = lv('stue'), scene = JSON.parse(fs.readFileSync('scenes/stue.scene.json', 'utf8')); applyRequired(L, false);   // R141: L = dagens (lette) brett, L0 = brettfilen (vanskelig)
 
 // 1) scene og brett er à jour med generatoren, og scenen er gyldig
 {
@@ -27,7 +28,7 @@ const L = lv('stue'), scene = JSON.parse(fs.readFileSync('scenes/stue.scene.json
   execFileSync('node', ['tools/make_stue.mjs'], { stdio: 'pipe' });
   assert.equal(fs.readFileSync('scenes/stue.scene.json', 'utf8'), before, 'scenes/stue.scene.json er laget av tools/make_stue.mjs (kjør verktøyet på nytt)');
   const out = '/tmp/stue_check.level.json'; execFileSync('node', ['tools/scene2level.mjs', 'scenes/stue.scene.json', out], { stdio: 'pipe' });
-  assert.deepEqual(JSON.parse(fs.readFileSync(out, 'utf8')), L, 'levels/stue.level.json er laget av scenen (kjør scene2level på nytt)');
+  assert.deepEqual(JSON.parse(fs.readFileSync(out, 'utf8')), L0, 'levels/stue.level.json er laget av scenen (kjør scene2level på nytt)');
   fs.rmSync(out);
 }
 
@@ -62,11 +63,11 @@ const L = lv('stue'), scene = JSON.parse(fs.readFileSync('scenes/stue.scene.json
 
 // 4) den harde veien: walk_route (hovedveien) går; og døra: uten løsning står den i veien, boten løser gåten med fjernkontrollen
 {
-  const w = walkRoute('levels/stue.level.json'); assert.ok(w.ok, w.why);
+  const w = walkRoute(null, { level: L }); assert.ok(w.ok, w.why);
   const closed = JSON.parse(JSON.stringify(L)); initGates(closed); const d = doorById(closed, 'd1'); assert.ok(closed.boxes.includes(d.box), 'lukket skyvedør er en fast boks fra start');
   assert.ok(d.min[2] <= closed.room.z0 + 0.01 && d.max[2] >= closed.room.z1 - 0.01 && d.max[1] >= 50, 'døra går fra vegg til vegg og til taket: ingen vei rundt eller over');
-  const closedWalk = walkRoute('levels/stue.level.json', { closedGates: true }); assert.ok(!closedWalk.ok, 'med døra lukket kommer du ikke til målet');
-  const g = solveGates('levels/stue.level.json'); assert.ok(g.ok, g.why); assert.deepEqual(g.solved, ['d1']);
+  const closedWalk = walkRoute(null, { level: L, closedGates: true }); assert.ok(!closedWalk.ok, 'med døra lukket kommer du ikke til målet');
+  const g = solveGates(null, { level: L }); assert.ok(g.ok, g.why); assert.deepEqual(g.solved, ['d1']);
   assert.ok(g.log.some((l) => /tok (fjernkontroll|bok_lys)/.test(l)), 'boten bærer en lett ting til plata');
 }
 

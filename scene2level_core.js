@@ -478,7 +478,7 @@ if (easyLevel) {   // R139: vanskelig brett (bygget må til) med ruta over de fa
   const drop = new Set(reqCfg.routeDrop || []), add = (reqCfg.routeAdd || []).map((id) => { const b = boxes.find((q) => q.id === id); if (!b) throw new Error(`required.routeAdd: fant ikke ${id}`); const n = fromBox(b); return { id: n.id, x0: round(n.x0), x1: round(n.x1), z0: round(n.z0), z1: round(n.z1), top: round(n.top) }; });
   level.route = [...easyLevel.route.filter((n) => !drop.has(n.id)).map((n) => { const b = !n.grip && n.id !== 'gulv' && boxes.find((q) => q.id === n.id); if (!b) return n; const m = fromBox(b); return { ...n, x0: round(m.x0), x1: round(m.x1), z0: round(m.z0), z1: round(m.z1), top: round(m.top) }; }), ...add];
   level.report = { ...easyLevel.report, hard_solvable_by_graph: solvable };
-  level.required = { site: reqCfg.site, ...(reqCfg.beyond ? { beyond: { ...(reqCfg.beyond.x ? { x0: ux(reqCfg.beyond.x) } : {}), y0: uy(reqCfg.beyond.y) } } : {}), easy: opts.levelEasy(level, easyLevel), ...(reqCfg.note ? { note: reqCfg.note } : {}) };
+  level.required = { site: reqCfg.site, ...(reqCfg.expertEasy ? { expertEasy: true } : {}), ...(reqCfg.beyond ? { beyond: { ...(reqCfg.beyond.x ? { x0: ux(reqCfg.beyond.x) } : {}), y0: uy(reqCfg.beyond.y) } } : {}), easy: opts.levelEasy(level, easyLevel), ...(reqCfg.note ? { note: reqCfg.note } : {}) };
 }
 return { level, solvable, helpers, boxes, hazards, holds, decor, movables, noValidate: scene.validate === false, ...(autoGoalUsed ? { autoGoal: autoGoalUsed } : {}) };
 }
