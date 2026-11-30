@@ -64,10 +64,6 @@ Fra Rune (rapport v2.135, Nivå 7 · Lekerom, byggeskjermen `leke1`, merket «St
 Krav: (1) når en last er bestått og stedet har flere laster som ikke er bestått, velger PRØV IGJEN (og NESTE PRØV) automatisk neste ubestått last i rekkefølge; ved feil beholdes samme last; (2) resultatkortet sier hvilken last som kommer («Neste last: Kloss») og teller (1/2, 2/2); spilleren kan fortsatt velge last selv (valg for hånd overstyrer og huskes til neste bestått); (3) når alle laster er bestått, vises stedet som ferdig (som i dag) og PRØV IGJEN bruker siste valgte last; (4) lasten som velges automatisk logges med `logEv('bygg', 'neste last: …')`; (5) valg `autonextload` i ⚙ → Spill (standard på); (6) test (node, uten DOM der det går) og NYTT-rad; sjekk i Playwright `devices['iPhone 14']` på Lekerom (`leke1`) og et Byggeskole-sted med to laster, stående.
 Ferdig når: etter bestått Ball i Lekerom bruker neste PRØV automatisk neste last, kortet viser det, valg for hånd virker, og tester og boot er grønne.
 
-### [ ] R142 · Sikkerhetsnett og belønning for nødvendig bygging (deler R138–R141)
-Fra planen `docs/PLAN_BYGG_TIDLIG.md` (godkjent av Rune): bygging tidlig og nødvendig. Les planen først. Krav: (1) etter 3 feilforsøk på et nødvendig bygg: hint («Prøv en trekant her», spøkelsesbro uthevet); etter 5: knappen VIS MEG som legger ut en ferdig løsning (koster ingen stjerner, logges); (2) bygget beholdes i rommet etter bestått og figuren går over i en liten sekvens (kamera følger over bygget); (3) ekstra stjerne for billig eller lett bygg også i Nivå 2–9; (4) `logEv('bygg', 'påkrevd bygg: bestått etter N forsøk')` og `logEv('bygg', 'hjelp: …')`; (5) test og NYTT-rad.
-Ferdig når: ingen spiller kan sette seg fast på et nødvendig bygg, bygget gir en merkbar belønning, og tester og boot er grønne.
-
 ### [ ] R169 · Fra Rune (samtale) · LiDAR-skanning av rommet inne i spillet (langt fram i tid)
 Rune vil at LiDAR skal ligge i selve spillet, uten andre apper (ikke Polycam eller Scaniverse), og har bedt om at det settes lenger fram i tid. Ikke start uten at Rune sier fra.
 **Hvorfor det er stort:** Safari på iPhone har ikke tilgang til LiDAR (ingen WebXR med dybde). «Alt i appen» betyr derfor en innebygd iOS-app: spillet pakkes (f.eks. Capacitor/WKWebView) og får en RoomPlan/ARKit-plugin som skanner rommet og gir vegger, dører, vinduer og møbler med mål. Dette mappes til scenen (`docs/scene.schema.json`) og går gjennom `scene2level_core` som i dag (bokser; vegger og dører er tynne bokser).
@@ -80,6 +76,10 @@ Gå gjennom testrapportene fra iPhone (byggeskjerm R24–R26, delmål R23, intro
 Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backloggens «trenger spilletest» er krysset av eller oppdatert.
 
 ## Ferdige punkter
+
+### [x] R142 · Sikkerhetsnett og belønning for nødvendig bygging (deler R138–R141) (v2.216)
+Fra planen `docs/PLAN_BYGG_TIDLIG.md` (godkjent av Rune): bygging tidlig og nødvendig. Les planen først. Krav: (1) etter 3 feilforsøk på et nødvendig bygg: hint («Prøv en trekant her», spøkelsesbro uthevet); etter 5: knappen VIS MEG som legger ut en ferdig løsning (koster ingen stjerner, logges); (2) bygget beholdes i rommet etter bestått og figuren går over i en liten sekvens (kamera følger over bygget); (3) ekstra stjerne for billig eller lett bygg også i Nivå 2–9; (4) `logEv('bygg', 'påkrevd bygg: bestått etter N forsøk')` og `logEv('bygg', 'hjelp: …')`; (5) test og NYTT-rad.
+Ferdig når: ingen spiller kan sette seg fast på et nødvendig bygg, bygget gir en merkbar belønning, og tester og boot er grønne.
 
 ### [x] R141 · Nivå 7–9: bygging blir nødvendig (Lekerommet, Stuen, Verkstedet) (deler R138–R140) (v2.215)
 Fra planen `docs/PLAN_BYGG_TIDLIG.md` (godkjent av Rune): bygging tidlig og nødvendig. Les planen først. Krav: (1) byggestedene i Nivå 7, 8 og 9 blir nødvendige på hovedruta når `buildrequired` er på (gap utvides eller veien rundt fjernes); (2) «den harde veien» beholdes som alternativ i Ekspert og når valget er av; (3) bruk byggepoengene fra Nivå 2–6 i kombinasjon (ball og bil, to materialer); (4) bot og `walk_route` beviser både veien via bygg og at dagens hovedvei er stengt når kravet er på; (5) test og NYTT-rad.
