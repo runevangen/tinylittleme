@@ -16,7 +16,7 @@ const CSS = `#start.rml{justify-content:flex-start;overflow-y:auto;-webkit-overf
 #start .ledlist{display:flex;flex-wrap:wrap;gap:6px;width:min(340px,88vw);max-height:30vh;overflow-y:auto;-webkit-overflow-scrolling:touch}#start .ledlist button{padding:6px 10px;border-radius:14px;border:1px solid #ffffff44;background:#1d2433;color:#fff;font:600 13px system-ui}#start .ledlist button.on{background:#e8833a;color:#1d2433;border-color:#e8833a}
 #start .ledth{display:flex;gap:6px;flex-wrap:wrap;width:min(340px,88vw)}#start .ledth div{position:relative;width:76px;height:76px;border-radius:8px;overflow:hidden;background:#0b1226}
 #start .ledth img{width:100%;height:100%;object-fit:cover}#start .ledth button{position:absolute;right:2px;bottom:2px;border:0;border-radius:6px;background:#000b;color:#fff;font:700 11px system-ui;padding:6px 8px;min-height:30px}
-#start .ledmsg{min-height:20px;max-width:min(340px,88vw);font:600 14px/1.3 system-ui;color:#ffd9a0;text-align:center}
+#start .ledmsg{flex-shrink:0;min-height:20px;max-width:min(340px,88vw);font:600 14px/1.3 system-ui;color:#ffd9a0;text-align:center}
 #start .ledin{width:min(320px,84vw);box-sizing:border-box;font:700 17px system-ui;text-align:center;padding:12px;border-radius:10px;border:2px solid #ffffff55;background:#0b1226;color:#fff}
 #start canvas.ledmap{position:static;inset:auto;display:block;width:min(340px,88vw);border-radius:10px;background:#0b1226;touch-action:manipulation}
 #start .ledmeas{display:flex;flex-direction:column;gap:4px;font-size:13px;opacity:.9;flex:1;min-width:0}#start .ledmeas .ledin{width:100%;box-sizing:border-box;text-align:center}
