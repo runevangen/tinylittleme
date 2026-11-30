@@ -41,7 +41,8 @@ import { createRoomsView, roomsBtnHtml } from './rooms_view.js';
 import { rtx as roomTx } from './rooms_text.js';
 import { ledAvailable, lastRoom, stepLight, lightLabel, sceneToRoom as ledSceneToRoom, saveRoom as ledSaveRoom } from './leditor_logic.js';   // R152: LAG BRETT FRA BILDER (leditor_logic.js, leditor_view.js, leditor_text.js)
 import { createLeditorView, ledBtnHtml } from './leditor_view.js';
-import { loadScanVisual } from './scan_view.js';   // R194: skannet rom (GLB): utseendet; logikk i scan_logic.js
+import { loadScanVisual } from './scan_view.js';
+import { detailCell, detailOf } from './scan_logic.js';   // R195: kollisjonsdetalj (grov/normal/fin) ↔ rutestørrelse   // R194: skannet rom (GLB): utseendet; logikk i scan_logic.js
 import { ltx as ledTx, lerr as ledErr } from './leditor_text.js';
 import { thingName } from './kindnames.js';   // R175: navnelapper (norsk/engelsk) over ting i egne brett
 import { createLab3dView } from './grid3d_view.js';   // R130: 3D-laben (egen skjerm: bygg fritt i tre dimensjoner)
@@ -275,7 +276,7 @@ let gatesOn = store.get('tlm.gates', true), gateCamOn = store.get('tlm.gatecam',
 let puzzlesOn = store.get('tlm.puzzles', true), puzCamOn = store.get('tlm.puzcam', true), bridgeGuide = null;   // nøkkel og lås (R7)
 let introSweepOn = store.get('tlm.introsweep', true), introMarkOn = store.get('tlm.intromark', true), introHintOn = store.get('tlm.introhint', true);   // R22: start-lesbarhet (intro.js, intro_view.js)
 let ledOn = store.get('tlm.ledon', true);
-let scanShow = store.get('tlm.scanshow', true), scanCell = store.get('tlm.scancell', 8);   // R194: skannet rom (GLB): vis GLB-en som utseende, og cellestørrelse (cm) på kollisjonsboksene
+let scanShow = store.get('tlm.scanshow', true), scanCell = store.get('tlm.scancell', 8), scanLow = store.get('tlm.scanlow', 6);   // R194: skannet rom (GLB): vis GLB-en som utseende, og cellestørrelse (cm) på kollisjonsboksene
 let ledModel = store.get('tlm.ledmodel', 'auto'), ledMode = store.get('tlm.ledmode', 'auto');   // R179: bildetolkning: modell og modus per kall (admin). auto = tjenestens standard.   // R152: LAG BRETT FRA BILDER i VELG BRETT (bare med tester-kode)
 let roomsOn = store.get('tlm.roomson', true);   // R153: MINE BRETT i VELG BRETT (bare med tester-kode)
 let repliesOn = store.get('tlm.replies', true);   // svar og tellere fra Claude i ⚑-boksen (R36)
@@ -2243,6 +2244,8 @@ const SETTINGS = [
   sl('ledmodel', 'admin', 'Bildetolkning: modell (test)', 'auto', [['auto', 'Standard (fra databasen)'], ['claude-sonnet-4-5', 'Sonnet 4.5'], ['claude-sonnet-5-5', 'Sonnet 5.5'], ['claude-opus-5-5', 'Opus 5.5'], ['claude-fable-5-2', 'Fable 5.2']], () => ledModel, kp('tlm.ledmodel', (v) => { ledModel = v; logEv('leveleditor', `modell: ${v}`); })),
   sl('ledmode', 'admin', 'Bildetolkning: modus (test)', 'auto', [['auto', 'Standard (fra databasen)'], ['direkte', 'Direkte (ett kall, raskest)'], ['tenk', 'Tenk først (analyse, så scene)'], ['tenk_kritikk', 'Tenk først + kritikkrunde (tre kall)']], () => ledMode, kp('tlm.ledmode', (v) => { ledMode = v; logEv('leveleditor', `modus: ${v}`); })),
   fl('scanshow', 'test', 'Skannet rom (GLB): vis skanningen som utseende (av = bare de grove kollisjonsboksene)', true, () => scanShow, kp('tlm.scanshow', (v) => { scanShow = v; logEv('skann', v ? 'utseende på' : 'utseende av'); })),
+  sl('scandetail', 'test', 'Skannet rom (GLB): kollisjonsdetalj (grov 12 cm, normal 8 cm, fin 5 cm). Gjelder neste skanning og TILPASS KOLLISJON i JUSTER', 'normal', [['grov', 'Grov (12 cm)'], ['normal', 'Normal (8 cm)'], ['fin', 'Fin (5 cm)']], () => detailOf(scanCell), (v) => { scanCell = detailCell(v); store.set('tlm.scancell', scanCell); logEv('skann', `detalj ${v} (celle ${scanCell} cm)`); }),
+  rg('scanlow', 'test', 'Skannet rom (GLB): fjern lave ting fra kollisjon (cm). Tepper, kabler og lister under denne høyden blir bare utseende. 0 = ingenting fjernes', 6, 0, 20, 1, () => scanLow, kp('tlm.scanlow', (v) => { scanLow = v; logEv('skann', `fjern lave ting ${v} cm`); }), { digits: 0 }),
   rg('scancell', 'admin', 'Skannet rom (GLB): rutestørrelse for kollisjonsboksene (cm). Fin 5, normal 8, grov 12; gjelder neste skanning', 8, 5, 12, 1, () => scanCell, kp('tlm.scancell', (v) => { scanCell = v; logEv('skann', `celle ${v} cm`); }), { digits: 0 }),
   fl('ledon', 'test', ledTx('nb', 'setting'), true, () => ledOn, kp('tlm.ledon', (v) => { ledOn = v; logEv('leveleditor', v ? 'på' : 'av'); })),
   fl('replies', 'test', 'Vis svar og tellere fra Claude (⚑-boksen)', true, () => repliesOn, kp('tlm.replies', (v) => { repliesOn = v; if (v) refreshInbox(false); else renderInbox(); })),
@@ -3644,7 +3647,7 @@ $('ledBannerOpen').onclick = () => { unlockAudio(); const failed = !store.get('t
 $('ledBannerLater').onclick = () => { ledBannerHidden = true; refreshLedBanner(); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { ledBannerHidden = false; refreshLedBanner(); } });
 setTimeout(refreshLedBanner, 1200); setInterval(refreshLedBanner, 4000);
-const getLed = () => (ledV = ledV || createLeditorView({ $, st: store, lang: () => lang, getCode: testerCode, getVersion: () => VERSION, THREE, getScanOpts: () => ({ cellCm: scanCell }), getOpts: () => ({ model: ledModel === 'auto' ? '' : ledModel, mode: ledMode === 'auto' ? '' : ledMode }), logEv, toast, onPlay: (id) => { unlockAudio(); playFresh(id, difficulty); }, onBack: openPicker, onMine: openRooms, onDone: () => refreshLedBanner(), onFly: (id) => { unlockAudio(); store.set('tlm.flystart', id); playFresh(id, difficulty); } }));
+const getLed = () => (ledV = ledV || createLeditorView({ $, st: store, lang: () => lang, getCode: testerCode, getVersion: () => VERSION, THREE, getScanOpts: () => ({ cellCm: scanCell, lowCm: scanLow }), getOpts: () => ({ model: ledModel === 'auto' ? '' : ledModel, mode: ledMode === 'auto' ? '' : ledMode }), logEv, toast, onPlay: (id) => { unlockAudio(); playFresh(id, difficulty); }, onBack: openPicker, onMine: openRooms, onDone: () => refreshLedBanner(), onFly: (id) => { unlockAudio(); store.set('tlm.flystart', id); playFresh(id, difficulty); } }));
 function openLeditor() { getLed().show(); }
 function openLeditorResume(id) { getLed().resume(id); }   // R167: det egne brettet åpnes på nytt i editoren (JUSTER, MÅL 1–4, VIS TOLKNING) etter spilling
 function roomsPick(b) {

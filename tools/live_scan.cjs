@@ -26,6 +26,14 @@ let errs = [];
   await pg.setInputFiles('#scFile', { name: 'Stua_mi.glb', mimeType: 'model/gltf-binary', buffer: glb });
   await pg.waitForSelector('#ledPlay', { timeout: 90000 }); await pg.screenshot({ path: `${out}/scan_result.png`, fullPage: true });
   console.log('resultat:', (await pg.textContent('#start .ledbox')).replace(/\s+/g, ' '), '|', await pg.inputValue('#ledName'));
+  // R195: advarsel om flater figuren ikke kommer opp på (bordplata 70 cm), JUSTER → TILPASS KOLLISJON (fin detalj via ⚙-valget) og HJELPETRAPP
+  { const t = await pg.textContent('#ledMsg'); console.log('melding:', t); if (!/kommer du ikke opp/.test(t)) errs.push('mangler advarsel om for høy flate: ' + t); }
+  await pg.click('#ledAdj', { noWaitAfter: true }); await pg.waitForSelector('#ledFit'); await pg.evaluate(() => { try { localStorage.setItem('tlm.scancell', '5'); } catch {} });
+  await pg.screenshot({ path: `${out}/scan_adjust.png`, fullPage: true });
+  await pg.click('#ledFit', { noWaitAfter: true }); await pg.waitForFunction(() => /Kollisjonen er tilpasset/.test(document.getElementById('ledMsg').textContent), null, { timeout: 120000 }); console.log('tilpass:', await pg.textContent('#ledMsg'));
+  await pg.screenshot({ path: `${out}/scan_fit.png`, fullPage: true });
+  await pg.click('#ledStairs', { noWaitAfter: true }); await pg.waitForFunction(() => /hjelpetrapp|hjelpetrapp med/.test(document.getElementById('ledMsg').textContent), null, { timeout: 30000 }).catch(() => errs.push('HJELPETRAPP ga ingen melding')); console.log('trapp:', await pg.textContent('#ledMsg'));
+  await pg.click('#ledUndo'); await pg.click('#ledDone', { noWaitAfter: true }); await pg.waitForSelector('#ledPlay');
   const stored = await pg.evaluate(() => new Promise((ok) => { const r = indexedDB.open('tlm-scan', 1); r.onsuccess = () => { const q = r.result.transaction('glb').objectStore('glb').count(); q.onsuccess = () => ok(q.result); }; r.onerror = () => ok(-1); })); console.log('GLB i IndexedDB:', stored); if (stored !== 1) errs.push('GLB ble ikke lagret lokalt');
   const net = []; pg.on('request', (r) => { if (!r.url().startsWith(`http://localhost:${port}`) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) net.push(r.url()); });
   await pg.click('#ledPlay', { noWaitAfter: true }); await pg.waitForFunction(() => window.__game && window.__game.LEVEL && location.search.includes('mine-'), null, { timeout: 400000 }).catch(async (e) => { await pg.screenshot({ path: `${out}/scan_fail.png` }); console.log('url', pg.url(), 'feil', errs.slice(0, 5), '\nkonsoll', all.slice(-12).join('\n  ')); console.log('evlog', await pg.evaluate(() => (localStorage.getItem('tlm.evlog') || '').slice(-600))); throw e; });

@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r195-skannet-rom-klatring', version: '2.211', date: '2026-11-30', title: 'Skannet rom: møbler får trinn så figuren kan hoppe opp på sofaen, tepper blokkerer ikke, og for høye flater gir en advarsel. TILPASS KOLLISJON og HJELPETRAPP i JUSTER.',
+    how: 'Lag et brett fra en skanning (VELG BRETT → LAG BRETT FRA BILDER → SKANNET ROM (GLB)). Trykk SPILL og hopp opp på sofaen via trinnene. Trykk JUSTER → TILPASS KOLLISJON etter å ha valgt detalj i ⚙ → Test.', level: '', spot: null },
   { id: 'r194-skannet-rom', version: '2.210', date: '2026-11-28', title: 'Skannet rom (LiDAR, GLB) som bane: last inn en 3D-skanning av et rom og spill og fly i den.',
     how: 'Trykk VELG BRETT → LAG BRETT FRA BILDER → SKANNET ROM (GLB) og velg en GLB-fil fra Filer. Trykk SPILL eller FLY RUNDT. Trykk JUSTER for å flytte mål.', level: '', spot: null },
   { id: 'r49c-live-vekt-maur', version: '2.209', date: '2026-11-25', title: 'Maur kan belaste bygget (valgfritt, standard av): med live-vekt på bøyer et bygg seg mer når maur går på det, og kan briste av mange maur og figuren.',

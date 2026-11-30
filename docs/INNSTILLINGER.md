@@ -165,5 +165,7 @@ Skjult som standard. Slå på ved å trykke 7 ganger raskt på «Innstillinger»
 
 ## Skannet rom (GLB) (R194)
 - **Skannet rom: vis skanningen som utseende** (⚙ → Test, `tlm.scanshow`, standard på): GLB-en tegnes som utseende i brett laget fra en skanning; av = bare de grove kollisjonsboksene (grå klosser) tegnes. Logger `logEv('skann', …)`.
+- **Skannet rom: kollisjonsdetalj** (⚙ → Test, `scandetail`: grov 12 cm / normal 8 cm / fin 5 cm, standard normal; R195): setter rutestørrelsen (`tlm.scancell`) og gjelder neste skanning og TILPASS KOLLISJON i JUSTER. Finere detalj gir flere og mindre trinn, men flere bokser (taket på 450 holdes: grovere celle ved behov).
+- **Skannet rom: fjern lave ting** (⚙ → Test, `scanlow`, 0–20 cm, standard 6; `tlm.scanlow`; R195): tepper, kabler og lister som ligger under denne høyden fjernes fra kollisjon (de vises bare). 0 = ingenting fjernes.
 - **Skannet rom: rutestørrelse for kollisjonsboksene** (⚙ → Admin, `tlm.scancell`, 5–12 cm, standard 8): gjelder neste skanning. Valget FIN/NORMAL/GROV på skannskjermen har samme verdi.
 - Inngang: VELG BRETT → LAG BRETT FRA BILDER → SKANNET ROM (GLB). `?scan=<sti>.glb` laster en GLB som ligger i repoet (GitHub Pages er offentlig!). Se `docs/SKANNING.md`. Moduler: `scan_logic.js` (ren), `scan_view.js` (IndexedDB og utseende), `lib/GLTFLoader.js`. Test: `test_scan.mjs`, `tools/live_scan.cjs`.

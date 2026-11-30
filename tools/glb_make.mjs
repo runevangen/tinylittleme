@@ -11,7 +11,8 @@ export function makeMesh() {
   const box = (x0, x1, y0, y1, z0, z1) => { const { v, f } = boxTris(x0, x1, y0, y1, z0, z1); for (const q of f) quad(v[q[0]], v[q[1]], v[q[2]], v[q[3]]); };
   return { pos, idx, col, quad, box, color: (c) => { cur = c; } };
 }
-export function roomMesh({ ox = 10, oz = -3, fy = 0.31, w = 4, d = 5, h = 2.5 } = {}) {
+// R195: rug = tykt teppe (toppen 7 cm) midt i rommet; table = 'legs' (bord på ben, 70 cm), 'low' (massivt, 15 cm), 'high' (massivt skrivebord, 110 cm) eller 'none'; sofa = false utelater sofaen.
+export function roomMesh({ ox = 10, oz = -3, fy = 0.31, w = 4, d = 5, h = 2.5, rug = false, table = 'legs', sofa = true } = {}) {
   const m = makeMesh(), X = (x) => ox + x, Z = (z) => oz + z, Y = (y) => fy + y;
   m.color([0.55, 0.38, 0.22]);
   m.quad([X(0), Y(0), Z(0)], [X(0), Y(0), Z(d)], [X(w), Y(0), Z(d)], [X(w), Y(0), Z(0)]);          // gulv
@@ -22,11 +23,17 @@ export function roomMesh({ ox = 10, oz = -3, fy = 0.31, w = 4, d = 5, h = 2.5 } 
   m.quad([X(0), Y(0), Z(0)], [X(0), Y(h), Z(0)], [X(0), Y(h), Z(d)], [X(0), Y(0), Z(d)]);
   m.quad([X(w), Y(0), Z(0)], [X(w), Y(0), Z(d)], [X(w), Y(h), Z(d)], [X(w), Y(h), Z(0)]);
   m.color([0.2, 0.45, 0.8]);
-  m.box(X(1.4), X(2.6), Y(0.7), Y(0.74), Z(3.2), Z(4.0));                                          // bordplate (70 cm høyt)
-  for (const [lx, lz] of [[1.45, 3.25], [2.5, 3.25], [1.45, 3.9], [2.5, 3.9]]) m.box(X(lx), X(lx + 0.05), Y(0), Y(0.7), Z(lz), Z(lz + 0.05));
-  m.color([0.8, 0.25, 0.2]);
-  m.box(X(0.2), X(2.2), Y(0), Y(0.42), Z(0.3), Z(1.2));                                            // sofa (setehøyde 42 cm)
-  m.box(X(0.2), X(2.2), Y(0.42), Y(0.85), Z(0.3), Z(0.5));                                         // rygg
+  if (table === 'legs') {
+    m.box(X(1.4), X(2.6), Y(0.7), Y(0.74), Z(3.2), Z(4.0));                                          // bordplate (70 cm høyt)
+    for (const [lx, lz] of [[1.45, 3.25], [2.5, 3.25], [1.45, 3.9], [2.5, 3.9]]) m.box(X(lx), X(lx + 0.05), Y(0), Y(0.7), Z(lz), Z(lz + 0.05));
+  } else if (table === 'low') m.box(X(1.4), X(2.6), Y(0), Y(0.15), Z(3.2), Z(4.0));                  // lavt, massivt bord (15 cm)
+  else if (table === 'high') m.box(X(1.4), X(2.6), Y(0), Y(1.1), Z(3.2), Z(4.0));                    // for høyt, massivt (110 cm)
+  if (rug) { m.color([0.7, 0.3, 0.3]); m.box(X(1.2), X(3.4), Y(0.03), Y(0.07), Z(1.8), Z(3.0)); }     // teppe (4 cm tykt, toppen 7 cm)
+  if (sofa) {
+    m.color([0.8, 0.25, 0.2]);
+    m.box(X(0.2), X(2.2), Y(0), Y(0.42), Z(0.3), Z(1.2));                                            // sofa (setehøyde 42 cm)
+    m.box(X(0.2), X(2.2), Y(0.42), Y(0.85), Z(0.3), Z(0.5));                                         // rygg
+  }
   // støy: én trekant langt under gulvet og én flytende
   m.quad([X(3), Y(-1.5), Z(2)], [X(3.1), Y(-1.5), Z(2)], [X(3.1), Y(-1.4), Z(2)], [X(3), Y(-1.4), Z(2)]);
   return { pos: m.pos, idx: m.idx, col: m.col };

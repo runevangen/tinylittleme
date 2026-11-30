@@ -5,8 +5,8 @@ import { LED, photoCountOk, fitDim, splitDataUrl, imageFits, lowerQuality, callT
 import { shareRoom, setRoomCode, safeName, listRooms, fmtWhen } from './rooms_logic.js';
 import { thingName } from './kindnames.js';
 import { ltx, lerr, lverdict, lsub } from './leditor_text.js';
-import { SCAN, scanToScene, fileCheck, withGoal, scanInfo, newScanId, scanLog } from './scan_logic.js';   // R194: skannet rom (GLB)
-import { saveGlb, parseGlbScene, extractTris } from './scan_view.js';
+import { SCAN, scanToScene, fileCheck, withGoal, scanInfo, newScanId, scanLog, fitLog, stairHelper } from './scan_logic.js';   // R194: skannet rom (GLB)
+import { saveGlb, loadGlb, parseGlbScene, extractTris } from './scan_view.js';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const CSS = `#start.rml{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-top:max(26px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}
 #start .ledbox{width:min(340px,88vw);background:#ffffff14;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;text-align:left;font:500 14px/1.35 system-ui}
@@ -104,6 +104,20 @@ export function createLeditorView(ctx) {
     $('scFile').onchange = async (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; if (busy) return; const chk = fileCheck(f.size); if (chk) { logEv?.('skann', scanLog('avvist', { bytes: f.size, err: chk })); msg(lerr(L(), chk)); return; } msg(T('scanReading')); runScan(await f.arrayBuffer(), f.name); };
     $('ledBack').onclick = show;
   }
+  // første mål (høyest først, bare de figuren kan nå) som gir et brett som kan vinnes uten for mange hjelpeobjekter; ellers det første som blir et brett
+  function pickRoom(r, name, info) {
+    let pick = null, fallback = null;
+    const cands = r.goals.length ? r.goals : r.unreachable || [];
+    for (const g of cands.slice(0, 6)) {
+      const sc = withGoal(r.scene, g); sc.scan = info; const room = sceneToRoom(sc, name, { auto: false });
+      if (!room.ok) continue; if (!fallback) fallback = { sc, room };
+      if (canPlay(room)) { pick = { sc, room }; break; }
+    }
+    if (!pick) pick = fallback;
+    if (!pick) { const sc = JSON.parse(JSON.stringify(r.scene)); sc.scan = info; const room = sceneToRoom(sc, name); pick = { sc: room.scene || sc, room }; }
+    return pick;
+  }
+  const warnText = (w) => (w && w.length ? ' ' + T(w[0].key === 'noreach' ? 'scanNoReach' : 'scanUnreach', w[0].tops[0]) : '');   // R195: advarsel om flater figuren ikke kommer opp på
   const paint = () => new Promise((ok) => setTimeout(ok, 30));   // la skjermen male meldingen før tungt arbeid
   async function runScan(buf, fname) {
     if (busy) return; busy = true; const t0 = performance.now(), bytes = buf.byteLength, cellCm = S.scanCell || SCAN.cellCm;
@@ -118,20 +132,13 @@ export function createLeditorView(ctx) {
       const r = scanToScene(ex.mesh, { cellCm, name }); if (!r.ok) return fail(r.reason, { tris: r.tris });
       msg(T('scanChecking')); await paint();
       const id = newScanId(), info = scanInfo(id, r.transform, r.info.heightCm);
-      // første mål (høyest først) som gir et brett som kan vinnes uten for mange hjelpeobjekter; ellers det første som blir et brett
-      let pick = null, fallback = null;
-      for (const g of r.goals.slice(0, 6)) {
-        const sc = withGoal(r.scene, g); sc.scan = info; const room = sceneToRoom(sc, name, { auto: false });
-        if (!room.ok) continue; if (!fallback) fallback = { sc, room };
-        if (canPlay(room)) { pick = { sc, room }; break; }
-      }
-      if (!pick) pick = fallback;
-      if (!pick) { const sc = JSON.parse(JSON.stringify(r.scene)); sc.scan = info; const room = sceneToRoom(sc, name); pick = { sc: room.scene || sc, room }; }
+      const pick = pickRoom(r, name, info);
       const stored = await saveGlb(id, buf);
-      S = fresh(); S.name = name; S.scene = pick.sc; S.room = pick.room; S.usage = { cost_usd: 0, ms: Math.round(performance.now() - t0) }; busy = false;
+      S = fresh(); S.name = name; S.scene = pick.sc; S.room = pick.room; S.usage = { cost_usd: 0, ms: Math.round(performance.now() - t0) }; S.scanWarn = r.warnings; busy = false;
       logEv?.('skann', scanLog(`ferdig${stored ? '' : ' (GLB ikke lagret)'}${pick.room.ok ? (pick.room.solvable ? ', kan vinnes' : ', ingen vei') : ': ' + pick.room.reason}`, { bytes, tris: r.info.tris, boxes: r.info.boxes, cellCm: r.info.cellCm, ms: performance.now() - t0 }) + (r.info.truncated ? `, kuttet ${r.info.truncated}` : ''));
+      logEv?.('skann', fitLog({ ...r.info, ms: performance.now() - t0 }));
       if (!pick.room.ok) { failed(pick.room.reason); return; }
-      result(stored ? T('scanDone') : T('scanNoStore'));
+      result((stored ? T('scanDone') : T('scanNoStore')) + warnText(r.warnings));
     } catch (e) { fail('feil', { err: String(e && e.message || e) }); }
   }
   // ?scan=<sti>: en GLB som ligger i repoet (offentlig på GitHub Pages) lastes inn som om den var valgt fra Filer
@@ -305,6 +312,7 @@ export function createLeditorView(ctx) {
       + `<p class="tag" style="margin-bottom:0">${esc(T('stepH'))}</p><div class="ledrow" id="ledSteps">${STEPS.map((v) => `<button class="mbtn sec" data-s="${v}">${v}</button>`).join('')}</div>`
       + `<div class="ledarrows"><span></span><button class="mbtn sec" data-d="0,-1">▲</button><span></span><button class="mbtn sec" data-d="-1,0">◀</button><button class="mbtn sec" id="ledDel" style="font-size:13px">${esc(T('del'))}</button><button class="mbtn sec" data-d="1,0">▶</button><span></span><button class="mbtn sec" data-d="0,1">▼</button><span></span></div>`
       + `<p class="tag">${esc(T('goalH'))}</p><div class="ledrow" id="ledGoals"></div>`
+      + (S.scene && S.scene.scan ? `<p class="tag" id="ledFitTag" style="margin-bottom:0">${esc(T('fitH'))}</p><div class="ledrow"><button class="mbtn sec" id="ledFit">${esc(T('fitBtn'))}</button><button class="mbtn sec" id="ledStairs">${esc(T('stairsBtn'))}</button></div>` : '')
       + `<p class="tag" id="ledLightV"></p><div class="ledrow"><button class="mbtn sec" id="ledDark">${esc(T('lightDown'))}</button><button class="mbtn sec" id="ledBright">${esc(T('lightUp'))}</button></div>`
       + `<div class="ledmsg" id="ledMsg"></div><div class="ledrow"><button class="mbtn sec" id="ledUndo">${esc(T('undo'))}</button><button class="mbtn" id="ledDone">${esc(T('done'))}</button></div><button class="mbtn sec" id="ledAdjBack">${esc(T('back'))}</button>`;
     const cv = $('ledMap'), R = sc().room, W = 340, Hh = Math.round(W * R.depth / R.width); cv.width = W * 2; cv.height = Hh * 2; cv.style.height = `${Hh}px`; cv.style.touchAction = 'none';   // dra på kartet skal ikke rulle siden
@@ -388,6 +396,29 @@ export function createLeditorView(ctx) {
     $('ledUndo').onclick = () => { const p = S.undo.pop(); if (!p) return; S.scene = p; S.room = sceneToRoom(p, S.name); S.edits = Math.max(0, S.edits - 1); if (S.savedId && S.room.ok) { saveRoom(st, { id: S.savedId, name: S.name, level: S.room.level }); saveRoomScene(st, S.savedId, S.scene); } S.sels = []; msg(verdictText()); draw(); };
     $('ledDone').onclick = () => { if (S.room && S.room.ok) result(); else { logEv?.('leveleditor', `ferdig uten brett: ${S.room ? S.room.reason : '?'}`); failed(S.room ? S.room.reason : 'scene'); } };
     $('ledAdjBack').onclick = backToMenu;
+    if ($('ledFit')) {   // R195: TILPASS KOLLISJON kjører oppdelingen på nytt med valgene (detalj, lave ting) fra den lagrede GLB-en; HJELPETRAPP legger trinn opp mot målet
+      $('ledFit').onclick = async () => {
+        if (busy) return; busy = true; msg(T('fitWorking')); await paint(); const t0 = performance.now();
+        try {
+          const buf = await loadGlb(S.scene.scan.id); if (!buf) { busy = false; msg(T('fitNoGlb')); return; }
+          const gl = await parseGlbScene(buf), ex = extractTris(gl.scene); if (!ex.ok) { busy = false; msg(lerr(L(), ex.reason)); return; }
+          const o = ctx.getScanOpts?.() || {}, r = scanToScene(ex.mesh, { cellCm: +o.cellCm || SCAN.cellCm, lowCm: Number.isFinite(+o.lowCm) ? +o.lowCm : SCAN.lowCm, name: S.name }); if (!r.ok) { busy = false; msg(lerr(L(), r.reason)); return; }
+          const pick = pickRoom(r, S.name, S.scene.scan); busy = false;
+          if (!pick.room.ok) { msg(T('adjFail')); return; }
+          S.undo.push(S.scene); S.scene = pick.sc; S.room = pick.room; S.edits++; S.sels = []; S.scanWarn = r.warnings;
+          if (S.savedId) { saveRoom(st, { id: S.savedId, name: S.name, level: pick.room.level }); saveRoomScene(st, S.savedId, S.scene); if (S.code) { setRoomCode(st, S.savedId, ''); S.code = ''; } }
+          logEv?.('skann', fitLog({ ...r.info, ms: performance.now() - t0 }));
+          adjust(); msg(T('fitDone', r.info.boxesBefore, r.info.boxes, r.info.reachShare == null ? '?' : Math.round(r.info.reachShare * 100)));
+        } catch (e) { busy = false; logEv?.('skann', scanLog('feilet', { err: String(e && e.message || e) })); msg(T('adjFail')); }
+      };
+      $('ledStairs').onclick = () => {
+        const s0 = sc(), g = s0.goal && (s0.objects || []).find((o) => o.id === s0.goal.on); if (!g) { msg(T('stairsNone')); return; }
+        const all = s0.objects.map((o) => o.box), st2 = stairHelper(all, g.box, s0.room);
+        if (!st2.length) { msg(T('stairsNone')); return; }
+        const have = new Set(s0.objects.map((o) => o.id)); let k = 1; const add = st2.map((o) => { let id = o.id; while (have.has(id)) id = `trapp_${++k}x`; have.add(id); return { ...o, id }; });
+        if (apply({ ...JSON.parse(JSON.stringify(s0)), objects: [...JSON.parse(JSON.stringify(s0.objects)), ...add] }, 'hjelpetrapp')) { logEv?.('skann', `hjelpetrapp: ${add.length} trinn`); msg(T('stairsDone', add.length)); draw(); }
+      };
+    }
     renderGoals(); renderSteps(); if (!S.room || !S.room.ok) msg(T('adjBad')); draw();
   }
   // R167: åpner et eget brett på nytt i editoren (resultatskjermen med SPILL, JUSTER, SJEKK, DEL, VIS TOLKNING). Tolkningen er lagret på telefonen, aldri bilder.
