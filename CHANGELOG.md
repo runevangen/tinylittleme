@@ -1,6 +1,7 @@
 # Endringslogg
 
 Versjonsnummeret (`version.js`, vises øverst til venstre i spillet) økes for hver endring som committes. Nyeste øverst.
+- **2.224** – R201: MALER, ferdige maler du trykker inn i bygging (enkel bro, fjærbro, vindebro, vippe; fagverksbro, billig og høy bro i rutenett).
 - **2.223** – R200: guidet plassering i bygging (lysende festepunkter, store treffsoner, magnet og forhåndsvisning etter byggehjelp).
 - **2.222** – R199: færre delknapper om gangen og byggehjelp i tre trinn (Nybegynner/Medium/Ekspert) som følger vanskelighetsgraden.
 - **2.221** – R198: forklaring av byggedelene (kort med animasjon ved valg, lang trykk, PRØV forklarer hvorfor noe ikke virket).
