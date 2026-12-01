@@ -1,6 +1,7 @@
 # Endringslogg
 
 Versjonsnummeret (`version.js`, vises øverst til venstre i spillet) økes for hver endring som committes. Nyeste øverst.
+- **2.223** – R200: guidet plassering i bygging (lysende festepunkter, store treffsoner, magnet og forhåndsvisning etter byggehjelp).
 - **2.222** – R199: færre delknapper om gangen og byggehjelp i tre trinn (Nybegynner/Medium/Ekspert) som følger vanskelighetsgraden.
 - **2.221** – R198: forklaring av byggedelene (kort med animasjon ved valg, lang trykk, PRØV forklarer hvorfor noe ikke virket).
 - **2.220** – Veikart (fra tester Rune): R198–R201, bygging lettere å forstå og treffe: forklaring og «se den virke» (R198), færre valg om gangen og hjelp etter vanskelighetsgrad (R199), guidet plassering og større treffsoner (R200), ferdige maler (R201). Kun dokumentasjon.
