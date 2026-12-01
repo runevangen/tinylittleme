@@ -83,17 +83,17 @@ Krav: (1) når en del er valgt, lyser stedene den kan festes til opp (pulserende
 Ikke med: nye deler eller endring av fysikk.
 Ferdig når: en tommel treffer festepunktene på iPhone uten å zoome, plasserte deler havner der forhåndsvisningen viste, og tester og boot er grønne.
 
-### [ ] R199 · Fra tester: Rune · Bygging: færre valg om gangen og hjelp som følger vanskelighetsgraden (deler R198–R201, etter R198)
-Bakgrunn: tester Rune (v2.219): seks delknapper på en gang (TAPE, LEDD, TAU, GUMMI, FJÆR, TRINSE) gjør det vanskelig å forstå forskjellen. Hjelpen skal også kunne justeres med vanskelighetsgraden. Les `main.js` (`helpLevel`, `difficulty`, `DIF`, `buildHelpOn`, `getBuxHelp`), `buildux_classic_view.js` og `docs/BYGGE_UX.md`.
-Krav: (1) delknappene vises bare for delene brettet faktisk trenger først (for eksempel TAPE alene i de første brettene), og resten låses opp etter hvert som brettene krever dem eller via en liten «FLERE DELER»-knapp; (2) en felles `helpLevel` for bygging i tre trinn knyttet til vanskelighetsgraden (Nybegynner = mye hjelp, Medium = noe, Ekspert = ingen), med en egen innstilling i `SETTINGS` (⚙ → Bygging og Byggeskolen → «Byggehjelp») som kan overstyre graden per spiller; (3) hjelpenivået styrer hva R198 (forklaring), R200 (lysende festepunkter) og R201 (maler) viser, slik at de tre bruker samme regel; (4) eksisterende spillere som allerede har valgt noe beholder valget (migrering som R84); (5) `logEv('bygg', 'hjelp: <nivå>')`; (6) gjelder Brobygger og Byggeskolen likt (R101, `test_paritet.mjs`); (7) test (hvilke knapper vises på hvilket brett og nivå, hjelpenivået følger vanskelighetsgraden, overstyring virker), NYTT-rad (norsk og engelsk).
-Ikke med: endring av brettenes krav eller deler, og ingen endring av poeng.
-Ferdig når: første byggebrett viser bare det spilleren trenger, flere deler kan åpnes uten tastatur (med knappene), hjelpenivået styrer R198/R200/R201, og tester og boot er grønne.
-
 ### [ ] R27 · Spilletest-runde og justering (venter på brukerens testrapporter)
 Gå gjennom testrapportene fra iPhone (byggeskjerm R24–R26, delmål R23, intro R22, gulvdetaljer R13: flimmer og FPS) og juster verdier: kanthjelp (80 %), sikte-hjelp (bredde 0,7, fart 2), «Spenning» mot «Klassisk», straffenivå. Kan ikke kjøres av agentene uten rapporter; tas i samtale.
 Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backloggens «trenger spilletest» er krysset av eller oppdatert.
 
 ## Ferdige punkter
+
+### [x] R199 · Fra tester: Rune · Bygging: færre valg om gangen og hjelp som følger vanskelighetsgraden (deler R198–R201, etter R198) (v2.222)
+Bakgrunn: tester Rune (v2.219): seks delknapper på en gang (TAPE, LEDD, TAU, GUMMI, FJÆR, TRINSE) gjør det vanskelig å forstå forskjellen. Hjelpen skal også kunne justeres med vanskelighetsgraden. Les `main.js` (`helpLevel`, `difficulty`, `DIF`, `buildHelpOn`, `getBuxHelp`), `buildux_classic_view.js` og `docs/BYGGE_UX.md`.
+Krav: (1) delknappene vises bare for delene brettet faktisk trenger først (for eksempel TAPE alene i de første brettene), og resten låses opp etter hvert som brettene krever dem eller via en liten «FLERE DELER»-knapp; (2) en felles `helpLevel` for bygging i tre trinn knyttet til vanskelighetsgraden (Nybegynner = mye hjelp, Medium = noe, Ekspert = ingen), med en egen innstilling i `SETTINGS` (⚙ → Bygging og Byggeskolen → «Byggehjelp») som kan overstyre graden per spiller; (3) hjelpenivået styrer hva R198 (forklaring), R200 (lysende festepunkter) og R201 (maler) viser, slik at de tre bruker samme regel; (4) eksisterende spillere som allerede har valgt noe beholder valget (migrering som R84); (5) `logEv('bygg', 'hjelp: <nivå>')`; (6) gjelder Brobygger og Byggeskolen likt (R101, `test_paritet.mjs`); (7) test (hvilke knapper vises på hvilket brett og nivå, hjelpenivået følger vanskelighetsgraden, overstyring virker), NYTT-rad (norsk og engelsk).
+Ikke med: endring av brettenes krav eller deler, og ingen endring av poeng.
+Ferdig når: første byggebrett viser bare det spilleren trenger, flere deler kan åpnes uten tastatur (med knappene), hjelpenivået styrer R198/R200/R201, og tester og boot er grønne.
 
 ### [x] R198 · Fra tester: Rune · Bygging: forstå delene (forklaring og «se den virke» før du plasserer) (deler R198–R201) (v2.221)
 Bakgrunn: tester Rune (v2.219, klassisk byggeskjerm, skjermbilde med TAPE/LEDD/TAU/GUMMI/FJÆR/TRINSE): «vanskelig å forstå forskjellen på forskjellige ting, og funksjonen på ting». Dette er første trinn og kommer før de andre. Les `buildux_classic_view.js`, `build.js`, `build_data`/`MATERIALS`, `build_phys.js` (lenketyper `tape`, `hinge`, `rope`, `band`, `pivot`, fjær og trinse fra R51), `docs/BYGGE_UX.md` og `i18n.js`/`changes_text.js` (tekster på norsk og engelsk).
