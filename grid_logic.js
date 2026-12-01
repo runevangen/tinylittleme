@@ -255,12 +255,13 @@ export const gUndo = (B) => { const ok = undo(B); if (ok && B.rg) derive(B); ret
 
 // ---------- treff (skjermbasert margin gjør at fingeren treffer, se R70) ----------
 export const NODE_HIT_PX = 24, ROD_HIT_PX = 18;
-export function hitNode(G, u, v, scale, px = NODE_HIT_PX) {
+export const HIT = { node: NODE_HIT_PX, rod: ROD_HIT_PX, near: 28, tapRod: 14 };   // R200: treffsonene i skjermpiksler; build.js setter dem etter hjelpenivået (Ekspert = disse verdiene)
+export function hitNode(G, u, v, scale, px = HIT.node) {
   let best = null, bd = px / Math.max(1, scale);
   for (const n of G.nodes) { const d = Math.hypot(n.u - u, n.v - v); if (d <= bd) { bd = d; best = n; } }
   return best;
 }
-export function hitRod(G, u, v, scale, px = ROD_HIT_PX) {
+export function hitRod(G, u, v, scale, px = HIT.rod) {
   let best = null, bd = px / Math.max(1, scale);
   for (const r of G.rods) {
     const a = nodeOf(G, r.a), b = nodeOf(G, r.b); if (!a || !b) continue;

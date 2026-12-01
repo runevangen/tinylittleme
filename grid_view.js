@@ -8,7 +8,7 @@ import { shouldTipMode, showHelpBtn, shouldRestoreMode, getMode, setModeMem, KEY
 import { applyExample, hasExample } from './grid_example.js';   // R73
 import { darken, BEAM_NARROW } from './build_roles_view.js';   // R157: bjelker tegnes mørkere og smalere
 import { GRIDOPT, rodRoles } from './grid_logic.js';
-import { allowedMats, gridAnchors, roadLevel, isGrid, setMode, isDeckRod, gridStep, siteHasGrid, latticePoints, nearestPoint, nodeOf, rodOf, nodeAt, rodLen, hitNode, hitRod, gAddNode, gAddRod, gAddRodTo, gRemoveNode, gRemoveRod, gMoveNode, canMoveTo, maxLenOf } from './grid_logic.js';
+import { allowedMats, gridAnchors, roadLevel, isGrid, setMode, isDeckRod, gridStep, siteHasGrid, latticePoints, nearestPoint, nodeOf, rodOf, nodeAt, rodLen, hitNode, hitRod, HIT, NODE_HIT_PX, gAddNode, gAddRod, gAddRodTo, gRemoveNode, gRemoveRod, gMoveNode, canMoveTo, maxLenOf } from './grid_logic.js';
 
 export const GRID_PX = 44;   // minste avstand (px) mellom rutenettpunkter i standardvisningen
 export const gridCss = () => `
@@ -106,7 +106,7 @@ export function createGridUI(ctx) {
   const fail = (r) => toast(T('grid.err.' + (r.why || 'same'), { n: COMMA(maxLenOf(B())) }));
 
   // ---- trykk ----
-  function pickNode(x, y) { const w = ctx.toWorld(x, y); return hitNode(G(), w.u, w.v, scale()); }
+  function pickNode(x, y) { const w = ctx.toWorld(x, y); return hitNode(G(), w.u, w.v, scale(), Math.min(HIT.node, Math.max(NODE_HIT_PX, 0.5 * gridStep(site()) * scale()))); }
   function down(e, x, y) {
     cursor = null; const n = pickNode(x, y), w = ctx.toWorld(x, y);
     const p = nearestPoint(site(), w.u, w.v); if (p) cursor = { u: p.u, v: p.v, down: true, t0: ctx.now() };
@@ -145,8 +145,8 @@ export function createGridUI(ctx) {
   }
   // trykk på et sted uten knute (build.js kaller denne når fingeren slippes uten å ha panorert)
   function tapPoint(x, y) {
-    const w = ctx.toWorld(x, y), sc = scale(), near = nearestPoint(site(), w.u, w.v, Math.max(0.62 * gridStep(site()), 28 / sc)), pxTo = (p) => Math.hypot(p.u - w.u, p.v - w.v) * sc;
-    const rod = hitRod(G(), w.u, w.v, sc, 14);
+    const w = ctx.toWorld(x, y), sc = scale(), near = nearestPoint(site(), w.u, w.v, Math.max(0.62 * gridStep(site()), Math.min(HIT.near, Math.max(28, 0.5 * gridStep(site()) * sc)) / sc)), pxTo = (p) => Math.hypot(p.u - w.u, p.v - w.v) * sc;
+    const rod = hitRod(G(), w.u, w.v, sc, HIT.tapRod);
     if (rod && (!near || pxTo(near) > 18)) { selRod = rod.id; selNode = null; buzz?.(5); return; }
     if (!near) { clearSel(); return; }
     const ex = nodeAt(G(), near.u, near.v);

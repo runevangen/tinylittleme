@@ -4,6 +4,7 @@
 import { GRID_MAT, GRID_MATS, rodPrice } from './build_materials.js';
 import { nearestPoint, nodeAt, nodeOf, rodOf, rodCheck, hitNode, hitRod, gridStep, maxLenOf, siteHasGrid } from './grid_logic.js';
 import { starThresholds } from './build_budget.js';
+import { pickEnd } from './buildguide_logic.js';   // R200: ved to like nære knuter vinner den som gir en fornuftig stav
 
 export const BUX = {
   levels: { bro: ['bro1'], kjokkenbro: ['kjokken1'], badebro: ['bad1'], bro2: ['hylle2'], kjokkenbro2: ['kjk2'], barnerom2: ['barn2'], kjokken2: ['kjk6'] },   // vanlige brett: byggestedene som får skjermen
@@ -14,6 +15,7 @@ export const BUX = {
   grabPx: 28,        // grep en knute (dra fra den) innen så mange px
   tapPx: 14,         // trykk (uten å dra): knuten må være så nær, ellers velges staven fingeren ligger på
   dragPx: 10,        // så langt (px) må fingeren dras før det regnes som dra
+  rodPx: 16,         // R200: hjelpenivået (buildguide_logic.js) setter snapPx, pointPx, grabPx og rodPx; disse er Ekspert (dagens verdier)
   bubblePx: 52,      // slette-boblen: trykkflate (px, minst 48)
   handKey: 'tlm.buxhand', handSecs: 2.6,
   mats: [ { id: 'wood', icon: '🪵', strength: 2 }, { id: 'steel', icon: '🔩', strength: 3 }, { id: 'rope', icon: '🪢', strength: 1 } ],   // styrkeikon: ▮▮▯ (tau holder bare strekk: 1)
@@ -34,9 +36,14 @@ export const buxWanted = ({ on, levelId, site }) => !!on && buxSite({ levelId, s
 // ---------- snapping ----------
 // u,v = fingerens posisjon i brettets enheter; scale = px per enhet; from = id til knuten staven starter i (hopper over den selv).
 // → { kind: 'node', node, u, v } | { kind: 'point', u, v } | null (ingenting nær)
+// R200: en stor treffsone (hjelpenivået) skal aldri være større enn halve avstanden mellom to rutenettpunkter: ellers ville et trykk på et tomt punkt treffe nabo-knuten.
+// Under dette tallet gjelder dagens verdi (def), så trange rutenett oppfører seg som før.
+export const capZone = (px, def, stepPx) => Math.min(px, Math.max(def, 0.5 * (stepPx || 0)));
 export function resolveTarget(site, G, u, v, scale, from = null, opt = {}) {
-  const sp = opt.snapPx ?? BUX.snapPx, pp = opt.pointPx ?? BUX.pointPx;
-  const near = hitNode({ ...G, nodes: G.nodes.filter((n) => n.id !== from) }, u, v, scale, sp);
+  const stPx = gridStep(site) * Math.max(1, scale), sp = capZone(opt.snapPx ?? BUX.snapPx, 30, stPx), pp = capZone(opt.pointPx ?? BUX.pointPx, 34, stPx);
+  const sc = Math.max(1, scale), linked = (id) => !!from && G.rods.some((r) => (r.a === from && r.b === id) || (r.b === from && r.a === id));
+  const cs = []; for (const n of G.nodes) { if (n.id === from) continue; const d = Math.hypot(n.u - u, n.v - v) * sc; if (d <= sp) cs.push({ id: n.id, n, d, linked: linked(n.id) }); }
+  const pk = pickEnd(cs), near = pk && pk.n;   // R200: nærmeste knute innen sonen (magnet); like nære: en som ikke alt har stav til startknuten
   if (near) return { kind: 'node', node: near, u: near.u, v: near.v };
   const p = nearestPoint(site, u, v, Math.max(0.62 * gridStep(site), pp / Math.max(1, scale)));
   if (!p) return null;
@@ -86,7 +93,7 @@ export const bubbleHit = (bubble, x, y) => !!bubble && Math.hypot(x - bubble.x, 
 
 // ---------- hva et trykk treffer (knute, stav, tomt) ----------
 // nodePx: hvor nær en knute fingeren må være (grep: stor; trykk: liten, ellers kan en kort stav aldri velges midt på); rodPx: hvor nær en stav
-export function pickAt(G, u, v, scale, { nodePx = BUX.grabPx, rodPx = 16 } = {}) {
+export function pickAt(G, u, v, scale, { nodePx = BUX.grabPx, rodPx = BUX.rodPx } = {}) {
   const n = hitNode(G, u, v, scale, nodePx); if (n) return { kind: 'node', node: n };
   const r = hitRod(G, u, v, scale, rodPx); if (r) return { kind: 'rod', rod: r };
   return { kind: 'empty' };
@@ -125,4 +132,12 @@ export function handPath(site, G) {
   const an = G?.nodes.filter((n) => n.fixed) || []; if (!an.length) return null;
   const a = an.slice().sort((x, y) => x.u - y.u)[0], st = gridStep(site), b = { u: a.u + st, v: a.v + st };
   const p = nearestPoint(site, b.u, b.v); return p ? { a: { u: a.u, v: a.v }, b: { u: p.u, v: p.v } } : null;
+}
+
+// R200: sett treffsonene (px) etter hjelpenivået. spec = guideSpec(...) fra buildguide_logic.js. Ekspert gir tilbake dagens verdier.
+export const BUX_DEFAULT = { snapPx: 30, pointPx: 34, grabPx: 28, rodPx: 16 };
+export function applyZones(spec) {
+  const s = spec || {}, big = Math.max(0, (s.snapPx || 30) - 30);
+  BUX.snapPx = Math.max(BUX_DEFAULT.snapPx, s.snapPx || 0); BUX.pointPx = BUX_DEFAULT.pointPx + big; BUX.grabPx = Math.max(BUX_DEFAULT.grabPx, s.grabPx || 0); BUX.rodPx = Math.max(BUX_DEFAULT.rodPx, s.rodPx || 0);
+  return BUX;
 }

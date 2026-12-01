@@ -146,6 +146,9 @@ const DICT = {
     'build.why.spring': 'Fjæren ble strukket for langt og røk. Bruk en lettere vekt eller to fjærer. Trykk STOPP og prøv igjen.',
     'build.why.pulley': 'Trinsetauet røk. Motvekten er for tung eller falt for fort. Bruk en lettere vekt. Trykk STOPP og prøv igjen.',
     'build.tool.spring': 'FJÆR', 'build.tool.pulley': 'TRINSE', 'build.link.pulley': 'TRINSE går mellom to deler: trykk første del, så den andre.',
+    // R200: guidet plassering
+    'bg.here': 'fest her', 'bg.cant': 'kan ikke festes her: {why}', 'bg.why.tray': 'delen er over delebrettet (slipp for å ta den tilbake)', 'bg.why.out': 'utenfor stedet',
+    'bg.r.far': 'for lang stav', 'bg.r.short': 'for kort stav', 'bg.r.dup': 'det er alt en stav der', 'bg.r.over': 'går gjennom en annen knute', 'bg.r.max': 'for mange staver', 'bg.r.fixed': 'ankeret står fast', 'bg.r.taken': 'det står en knute der', 'bg.r.same': 'samme punkt', 'bg.r.out': 'utenfor stedet', 'bg.r.mat': 'ukjent materiale',
     // R199: færre delknapper om gangen
     'bl.more': 'FLERE DELER', 'bl.moreAria': 'FLERE DELER: vis alle festedelene (TAPE, LEDD, TAU, GUMMI, FJÆR, TRINSE)',
     // R198: forklaring av delene
@@ -484,6 +487,9 @@ const DICT = {
     'build.why.spring': 'The spring was stretched too far and snapped. Use a lighter weight or two springs. Press STOP and try again.',
     'build.why.pulley': 'The pulley rope snapped. The counterweight is too heavy or fell too fast. Use a lighter weight. Press STOP and try again.',
     'build.tool.spring': 'SPRING', 'build.tool.pulley': 'PULLEY', 'build.link.pulley': 'PULLEY goes between two parts: tap the first part, then the other.',
+    // R200: guided placement
+    'bg.here': 'attach here', 'bg.cant': "can't attach here: {why}", 'bg.why.tray': 'the part is over the tray (let go to take it back)', 'bg.why.out': 'outside the spot',
+    'bg.r.far': 'rod too long', 'bg.r.short': 'rod too short', 'bg.r.dup': 'there is already a rod there', 'bg.r.over': 'passes through another joint', 'bg.r.max': 'too many rods', 'bg.r.fixed': 'the anchor stays put', 'bg.r.taken': 'a joint is already there', 'bg.r.same': 'same point', 'bg.r.out': 'outside the spot', 'bg.r.mat': 'unknown material',
     // R199: fewer part buttons at a time
     'bl.more': 'MORE PARTS', 'bl.moreAria': 'MORE PARTS: show all the fastening parts (TAPE, HINGE, ROPE, RUBBER, SPRING, PULLEY)',
     // R198: forklaring av delene

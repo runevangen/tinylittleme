@@ -2,8 +2,10 @@
 // Skjermen: topplinje (← · stedsnavn med n/N og stjerner · ⋯), byggeområdet (ca. 70 % av høyden), og nederst budsjettlinje, tre runde materialvalg, ↶ og én stor PRØV (STOPP under prøven, med SLOW og PAUSE).
 // Alt annet ligger i ⋯-arket (last, KODE/LIM INN/BESTE, ◀ ▶ og NULLSTILL i Bygglab, tilpass, rutenett av/på). De gamle knappene flyttes ikke eller endres: de skjules med CSS mens skjermen er på.
 // Bygging: trykk et tomt punkt = knute; dra fra en knute = stav med spøkelsesstav (snapper, viser lengde og pris, grønn/rød); dra en VALGT knute = flytt; trykk stav/knute = ✕-boble som sletter.
-import { BUX, resolveTarget, ghostOf, deletable, bubbleAnchor, pickAt, dragMeaning, budgetOf, COMMA, matInfo, strengthBars, createTimer, timerOpen, timerRod, timerTry, timerWin, shouldShowHand, handAt, handPath, buxSite } from './buildux_logic.js';
-import { nearestPoint, nodeOf, nodeAt, gAddNode, gAddRod, gAddRodTo, gridStep, maxLenOf, rodOf, rodLen } from './grid_logic.js';
+import { BUX, resolveTarget, ghostOf, deletable, bubbleAnchor, pickAt, dragMeaning, budgetOf, COMMA, matInfo, strengthBars, createTimer, timerOpen, timerRod, timerTry, timerWin, shouldShowHand, handAt, handPath, buxSite, applyZones, capZone } from './buildux_logic.js';
+import { drawGlow } from './buildguide_view.js';   // R200: lysende festepunkter og forhåndsvisning (delt med klassisk skjerm)
+import { guideLine } from './buildguide_logic.js';
+import { rodCheck, nearestPoint, nodeOf, nodeAt, gAddNode, gAddRod, gAddRodTo, gridStep, maxLenOf, rodOf, rodLen } from './grid_logic.js';
 import { starText } from './build_budget.js';
 import { isDoubleTap } from './build_zoom.js';
 import { GRID_MAT, rodPrice } from './build_materials.js';
@@ -84,7 +86,7 @@ export function createBuildUx(ctx) {
   const { root, T, toast, logEv, buzz, audio, grid } = ctx;
   const q = (s) => root.querySelector(s);
   const timer = createTimer(); let timerSite = null;
-  let st = null, ghost = null, tgt = null, lastTap = null, hand = null, handSeen = false, lastSig = '', opened = false, armed = null;   // armed: knuten som kan flyttes (valgt ved å trykke på en eksisterende knute)
+  let glow = [], lastKey = '', st = null, ghost = null, tgt = null, lastTap = null, hand = null, handSeen = false, lastSig = '', opened = false, armed = null;   // armed: knuten som kan flyttes (valgt ved å trykke på en eksisterende knute)
   const wall = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
   const site = () => ctx.site(), B = () => ctx.getB(), G = () => B()?.rg, scale = () => ctx.view().scale;
   const wanted = () => !!ctx.getOn() && !!site() && buxSite({ levelId: ctx.levelId, site: site() });
@@ -158,13 +160,20 @@ export function createBuildUx(ctx) {
     g2.fillStyle = 'rgba(14,20,36,.92)'; g2.beginPath(); g2.roundRect ? g2.roundRect(x - w / 2, y - 14, w, 24, 8) : g2.rect(x - w / 2, y - 14, w, 24); g2.fill();
     g2.strokeStyle = color; g2.lineWidth = 2; g2.stroke(); g2.fillStyle = '#fff'; g2.fillText(text, x, y + 3); g2.textAlign = 'start';
   };
+  const gspec = () => (ctx.getGuide ? ctx.getGuide() : { on: false, glow: 'off' });
   function ghostText(g) {
+    if (!g.ok && g.why && gspec().on) return T('bg.cant', { why: T('bg.r.' + g.why) });   // R200: «kan ikke festes her: <kort grunn>»
     if (!g.ok && g.why && g.why !== 'out') return T('grid.err.' + g.why, { n: COMMA(maxLenOf(B())) });
     return T('grid.rodInfo', { mat: T('grid.mat.' + g.mat), len: COMMA(g.len), cost: g.cost });
   }
   function draw(sx, tNow, g2) {
     if (!on()) return;
     updateBubble(sx); land.draw(sx, tNow, g2); mir.draw(sx, tNow, g2); mir.place(sx);
+    const gs = gspec();
+    if (st && st.kind === 'node' && st.moved && gs.glow !== 'off' && glow.length) {   // R200: stedene staven kan festes til lyser opp (og dempes ellers)
+      const near = ghost && ghost.show && ghost.ok && tgt && tgt.kind === 'node' ? tgt.node.id : null;
+      drawGlow(g2, glow.map((n) => { const p = sx(n.u, n.v); return { x: p.x, y: p.y, near: n.id === near }; }), tNow, gs, { W: ctx.width(), H: ctx.height ? ctx.height() : 0, label: near ? T('bg.here') : '', zone: 0 });
+    }
     if (ghost && ghost.show) {
       const pa = sx(ghost.a.u, ghost.a.v), pb = sx(ghost.b.u, ghost.b.v), m = GRID_MAT[ghost.mat], w = Math.max(5, m.h * scale()), ok = ghost.ok, col = ok ? '#3df0b0' : '#ff6a5a';
       g2.save(); g2.lineCap = 'round'; g2.globalAlpha = ok ? 0.85 : 0.5;
@@ -206,8 +215,9 @@ export function createBuildUx(ctx) {
   // ---- berøring ----
   const W = (x, y) => ctx.toWorld(x, y);
   function down(e, x, y) {
+    applyZones(gspec()); glow = []; lastKey = '';   // R200: treffsonene følger hjelpenivået
     endHand('avbrutt av berøring'); if (mir.pasting()) { if (mir.down(e, x, y)) { st = { kind: 'paste', pid: e.pointerId }; return true; } }
-    const w = W(x, y), p = pickAt(G(), w.u, w.v, scale());
+    const w = W(x, y), p = pickAt(G(), w.u, w.v, scale(), { nodePx: capZone(BUX.grabPx, 28, gridStep(site()) * scale()), rodPx: BUX.rodPx });
     if (p.kind === 'node') {
       const n = p.node;
       if (dragMeaning(n, armed && armed === grid.selNode ? armed : null) === 'move') { const was = { u: n.u, v: n.v }; st = { kind: 'move', id: n.id, pid: e.pointerId, was }; grid.down(e, x, y); return true; }
@@ -223,7 +233,7 @@ export function createBuildUx(ctx) {
     if (st.kind === 'paste') return mir.move(e);
     const r = ctx.loc(e); st.x = r.x; st.y = r.y;
     if (!st.moved && Math.hypot(r.x - st.x0, r.y - st.y0) > BUX.dragPx) { st.moved = true; armed = null; grid.select(st.id, null); }
-    if (st.moved) { const w = W(r.x, r.y); tgt = resolveTarget(site(), G(), w.u, w.v, scale(), st.id); ghost = ghostOf(B(), st.id, tgt, mat()); }
+    if (st.moved) { const w = W(r.x, r.y); tgt = resolveTarget(site(), G(), w.u, w.v, scale(), st.id); ghost = ghostOf(B(), st.id, tgt, mat()); if (gspec().glow !== 'off') { if (!glow.length) glow = G().nodes.filter((n) => n.id !== st.id && rodCheck(G(), st.id, n.id, maxLenOf(B())).ok); const key = tgt && tgt.kind === 'node' && ghost.ok ? 'node ' + tgt.node.id : ''; if (key !== lastKey) { lastKey = key; if (key) logEv('bygg', guideLine('fanget', key)); } } }
     return true;
   }
   function up(e) {
@@ -235,21 +245,21 @@ export function createBuildUx(ctx) {
       const n2 = nodeOf(G(), s.id); if (n && n2 && (Math.abs(n2.u - had.u) > 1e-6 || Math.abs(n2.v - had.v) > 1e-6)) { land.act(); logEv('byggux', `flytt knute ${s.id}`); }
       return true;
     }
-    const g = ghost, t = tgt; ghost = null; tgt = null;
+    const g = ghost, t = tgt; ghost = null; tgt = null; glow = [];
     if (!s.moved) {
       const w = W(s.x0, s.y0), p = pickAt(G(), w.u, w.v, scale(), { nodePx: BUX.tapPx });   // kort stav: midt på staven er den, ikke knuten, som er trykket
       if (p.kind === 'rod') { armed = null; grid.select(null, p.rod.id); buzz?.(5); logEv('byggux', `valgte stav ${p.rod.id}`); return true; }
       grid.select(s.id, null); armed = s.id; buzz?.(5); return true;   // trykk på en eksisterende knute: valgt, og kan nå flyttes
     }   // trykk på en eksisterende knute: valgt, og kan nå flyttes
     if (g && g.show && g.ok) { commit(s.id, t); return true; }
-    if (g && g.show) { toast(T('grid.err.' + (g.why || 'same'), { n: COMMA(maxLenOf(B())) })); buzz?.(12); }
+    if (g && g.show) { toast(gspec().on ? T('bg.cant', { why: T('bg.r.' + (g.why || 'same')) }) : T('grid.err.' + (g.why || 'same'), { n: COMMA(maxLenOf(B())) })); buzz?.(12); if (gspec().on) logEv('bygg', guideLine('ikke festet', g.why || 'same')); }
     logEv('byggux', `spøkelsesstav avbrutt (${g && g.show ? g.why : 'ingen mål'})`); grid.select(null, null);
     return true;
   }
   function cancel() {
     if (st && st.kind === 'node' && st.moved) logEv('byggux', 'spøkelsesstav avbrutt (to fingre)');
     if (st && st.kind === 'paste') mir.cancelDrag();
-    if (st && st.kind === 'move') grid.cancel(); st = null; ghost = null; tgt = null;
+    if (st && st.kind === 'move') grid.cancel(); st = null; ghost = null; tgt = null; glow = [];
   }
   function commit(fromId, t) {
     const b = B(), m = mat(), r = t.kind === 'node' ? gAddRod(b, fromId, t.node.id, m) : gAddRodTo(b, fromId, t.u, t.v, m);

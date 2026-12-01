@@ -65,7 +65,10 @@ import { createClassicUx, cbxCss, cbxMarkup } from './buildux_classic_view.js';
 import { isExtra, toolAllowed } from './build_spring_logic.js';   // R51: fjær og trinse
 import { drawSpring, drawPulley } from './build_spring_view.js';   // R96: samme nye skall for klassiske steder (Trapp, Vippe, ...)
 import { createPeaks, loadsNow, peakSummary, stressCss as gStressCss, colorCss as gColorCss, widthK as gWidthK, isDanger as gDanger, shown as gShown, pct as gPct } from './grid_stress.js';   // R73: farge etter belastning, «største belastning»
-import { createBuildHelp, bhCss } from './buildhelp_view.js';   // R142: hint og VIS MEG etter feilforsøk på et påkrevd bygg
+import { createBuildHelp, bhCss } from './buildhelp_view.js';
+import { HIT } from './grid_logic.js';
+import { guideSpec, snapRadius, previewOf, anchorsNear, guideLine } from './buildguide_logic.js';   // R200: guidet plassering (festepunkter som lyser, store treffsoner, forhåndsvisning)
+import { drawGlow, drawPreview } from './buildguide_view.js';   // R142: hint og VIS MEG etter feilforsøk på et påkrevd bygg
 import { HELP, helpLevel, createFailBook, hintKey, showSpecOf, applyShowGrid, logLines as helpLog } from './buildhelp_logic.js';
 import { createGhostWorldView } from './buildghostw_view.js';   // R132: spøkelsesbro i verden
 import { ghostWorldVisible, ghostCard, cardCompact, cardMark, cardShow, cardOpacity, GHOST } from './buildghostw_logic.js';
@@ -133,7 +136,7 @@ body.flagscr #bld .bt.top{right:max(46px,calc(env(safe-area-inset-right) + 46px)
 @media (orientation:landscape) and (max-height:520px){#bld .share{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px + 44px)}#bld.hasloads .share{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px + 88px)}#bld.sim .share{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px)}#bld .share button{height:34px}#bld .zoom{flex-direction:column;top:max(56px,calc(env(safe-area-inset-top) + 48px));gap:4px}#bld .zoom button{height:34px;width:48px;font-size:20px}#btnBuild{top:max(56px,calc(env(safe-area-inset-top) + 48px))}#btnBuildSpan{top:max(56px,calc(env(safe-area-inset-top) + 48px));right:250px;max-width:220px}#btnBuildCard{top:max(114px,calc(env(safe-area-inset-top) + 106px));right:12px;width:200px}#bld .tray{height:54px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px)}#bld .tools{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px)}#bld .loads{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px + 44px)}#bld .loads button{height:36px}#bld .tools button{height:34px}#bld .chip{height:40px}#bld button{height:40px}}
 `;
 
-export function createBuildMode({ getHelp = () => ({ on: false, site: null }), getStars2 = () => true, getMissing = () => true, getView25 = () => false, getDouble = () => true, getCable = () => true, getSpring = () => true, getInfoMode = () => 'full', getHelpLevel = () => 'some', getHelpSetting = () => 'auto', getPrune = () => true, onGoLevel = () => {}, onMenu, onStat = () => {}, onOpen = () => {}, onClose = () => {}, onStagePass = () => {}, menuLabel = () => 'Avslutt til meny', scene, LEVEL, player, $, T, logEv, toast, isPlay, isMenu, isBoss, isWon, isOv, getSnap, setSnap, allParts, audio, buzz, onChange, TOUCH, getSlow = () => false, getStrength = () => 1, onSolved = () => {}, getWorld = () => true, getBuildTex = () => true, getTexLow = () => false, getSeeHint = () => true, getDbl = () => true, getFine = () => true, getStress = () => true, getBreakFx = () => true, getLego = () => true, store = null, levelId = '', getBudget = () => true, getBonus = () => true, getCrumbs = () => 0, getBonusStep = () => 1, getLoads = () => true, getAutoNextLoad = () => true, getShare = () => true, getGhost = () => true, getCap = () => true, getTruss = () => true, getAxial = () => 1, getVersion = () => '', getCode = () => '', netFetch = undefined, copyText = undefined, getLabFree = () => true, getGrid = () => true, getGridHint = () => true, getSquareTip = () => true, getGridGuide = () => true, getGridMax = () => 6.5, getGridStress = () => true, getGridPeak = () => true, getGridDeck = () => true, getGridGamma = () => 0.5, getGridSlow = () => 0.3, getStage = () => ({ on: false }), getPlayGrid = () => true, getPlayLock = () => true, getBuildUx = () => false, getLoupe = () => true, getLoupeZoom = () => 3, getLoupeSize = () => 100, getBuildNext = () => true, getBuxHelp = () => ({ labels: true, suggest: false }), getSpan = () => ({ on: true, expert: false, help: 'normal' }), getGhostW = () => true, getCard = () => true, getPartsStart = () => true, getMirror = () => true, getTruss2 = () => ({ mode: 'auto', expert: false }), getSwapSteel = () => true, getLive = () => false, getLiveStiff = () => 1, getLiveAnts = () => ({ on: false, load: 0.15 }), getAnts = () => [] }) {
+export function createBuildMode({ getHelp = () => ({ on: false, site: null }), getStars2 = () => true, getMissing = () => true, getView25 = () => false, getDouble = () => true, getCable = () => true, getSpring = () => true, getInfoMode = () => 'full', getHelpLevel = () => 'some', getHelpSetting = () => 'auto', getGuide = () => true, getPrune = () => true, onGoLevel = () => {}, onMenu, onStat = () => {}, onOpen = () => {}, onClose = () => {}, onStagePass = () => {}, menuLabel = () => 'Avslutt til meny', scene, LEVEL, player, $, T, logEv, toast, isPlay, isMenu, isBoss, isWon, isOv, getSnap, setSnap, allParts, audio, buzz, onChange, TOUCH, getSlow = () => false, getStrength = () => 1, onSolved = () => {}, getWorld = () => true, getBuildTex = () => true, getTexLow = () => false, getSeeHint = () => true, getDbl = () => true, getFine = () => true, getStress = () => true, getBreakFx = () => true, getLego = () => true, store = null, levelId = '', getBudget = () => true, getBonus = () => true, getCrumbs = () => 0, getBonusStep = () => 1, getLoads = () => true, getAutoNextLoad = () => true, getShare = () => true, getGhost = () => true, getCap = () => true, getTruss = () => true, getAxial = () => 1, getVersion = () => '', getCode = () => '', netFetch = undefined, copyText = undefined, getLabFree = () => true, getGrid = () => true, getGridHint = () => true, getSquareTip = () => true, getGridGuide = () => true, getGridMax = () => 6.5, getGridStress = () => true, getGridPeak = () => true, getGridDeck = () => true, getGridGamma = () => 0.5, getGridSlow = () => 0.3, getStage = () => ({ on: false }), getPlayGrid = () => true, getPlayLock = () => true, getBuildUx = () => false, getLoupe = () => true, getLoupeZoom = () => 3, getLoupeSize = () => 100, getBuildNext = () => true, getBuxHelp = () => ({ labels: true, suggest: false }), getSpan = () => ({ on: true, expert: false, help: 'normal' }), getGhostW = () => true, getCard = () => true, getPartsStart = () => true, getMirror = () => true, getTruss2 = () => ({ mode: 'auto', expert: false }), getSwapSteel = () => true, getLive = () => false, getLiveStiff = () => 1, getLiveAnts = () => ({ on: false, load: 0.15 }), getAnts = () => [] }) {
   initParts(LEVEL);
   const sfor = (s, b) => starsFor(s, b.placed, b.links, getDouble() ? extraOf(b) : undefined);   // R123: kostnad og stjerner inkluderer dobbel bro (planenes kopi og tverrstag)
   const sites = LEVEL.buildSites, parts = LEVEL.buildParts;
@@ -365,7 +368,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
   });
   const loupe = createLoupe({ root, cv, T, logEv, getOn: () => getLoupe(), getZoom: () => getLoupeZoom(), getSizePct: () => getLoupeSize?.(), dpr });   // R106
   const buxCtx = {   // R92: forenklet byggeskjerm (buildux_view.js, buildux_logic.js): bruker rutenett-koden over, men egne knapper og direkte bygging
-    root, T, toast, logEv, buzz, audio, grid, levelId, store: st0, onChange, getOn: () => getBuildUx(), getMirror: () => getMirror(), getHelp: () => getBuxHelp(), getCrumbs: () => getCrumbs(), budgetNow: () => { const g = stageNow(); return g ? g.budget : undefined; }, getHint: () => getGridHint(), squareTip: () => !!active && squareTipNow(getB(active)), getGuideOn: () => getGridGuide(), getDbl: () => getDbl(), getDouble: () => getDouble(), openDouble: () => d25.open(), hasDouble: () => !!active && hasDouble(getB(active)),
+    root, T, toast, logEv, buzz, audio, grid, levelId, store: st0, onChange, getOn: () => getBuildUx(), getGuide: () => gspec(), height: () => H, getMirror: () => getMirror(), getHelp: () => getBuxHelp(), getCrumbs: () => getCrumbs(), budgetNow: () => { const g = stageNow(); return g ? g.budget : undefined; }, getHint: () => getGridHint(), squareTip: () => !!active && squareTipNow(getB(active)), getGuideOn: () => getGridGuide(), getDbl: () => getDbl(), getDouble: () => getDouble(), openDouble: () => d25.open(), hasDouble: () => !!active && hasDouble(getB(active)),
     site: () => active, getB: () => (active ? getB(active) : null), view: () => view, toWorld: (x, y) => toWorld(view, W, H, x, y), loc: (e) => loc(e), isSim: () => !!sim, width: () => W, topY: () => TOPPX(), trayRender: () => trayRender(),
     startPan: (e, x, y) => { sel = null; gest = { kind: 'pan', x, y, cu: view.cu, cv: view.cv, t: e.timeStamp || performance.now(), tn: performance.now(), moved: false }; capture(e); },
     fit: () => zoomAct.fit(), speed: (k) => { if (active && sim && grid.on() && !simDone) gSpeed = grid.setSpeed(k); },
@@ -534,7 +537,10 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
     return { ...v, scale: sc, cu: -(sd.l - sd.r) / (2 * sc), cv: Math.min(active.h / 2, Math.max(0.5, free / 2 - 1.2)), oy: (TOPPX() - BOTPX()) / 2 };
   };
   const curGrid = () => gridForScale(view.scale, getFine());
-  const syncSnap = (B) => { B.grid = curGrid(); B.snapR = anchorRadius(view.scale); B.lego = getLego(); };   // plassering er alltid et tall i enheter: samme verdi uansett zoom, bare rutenettets trinn følger zoomen
+  const gspec = () => guideSpec(getHelpLevel(), !!TOUCH, getGuide());   // R200: sonene og lyset følger byggehjelpen (R199) og innstillingen «Lysende festepunkter»
+  const snapRn = () => snapRadius(view.scale, gspec());   // fangradius i enheter: samme tall i forhåndsvisning, glass og plassering
+  let gKey = '';   // R200: siste fangede festepunkt (logges bare når det skifter)
+  const syncSnap = (B) => { B.grid = curGrid(); B.snapR = snapRn(); B.lego = getLego(); };   // plassering er alltid et tall i enheter: samme verdi uansett zoom, bare rutenettets trinn følger zoomen
   const zoomTarget = () => { const B = getB(active), id = drag?.id || sel, p = id && (drag && drag.id === id ? drag.part : B.placed.find((z) => z.id === id)); return p ? { u: p.u, v: p.v } : null; };
   function setView(nv, why, x, y) {
     const old = view.scale; view = nv;
@@ -558,7 +564,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
   let flagPinned = false;   // R145
   const goalFlagPlan = (S, sx, t25) => { const gl = siteGoal(S); return flagPlan(sx(gl.u, gl.v), W, H, view.scale, t25 ? depthVec(FLAGV.depthTop) : undefined); };   // R145: delt av tegningen og lupa-avstanden
   function drawBoard() {
-    if (!active) return; size(); const d = dpr(), B = getB(active), S = active; const t25 = !!getView25(); setTilt25(t25); if (t25 !== lastTilt25) { if (lastTilt25 != null) logEv('bygg', `visning 2,5D ${t25 ? 'på' : 'av'}`); lastTilt25 = t25; } bux.frame(); cbx.frame(); bn.frame(); blk.frame(); trh.frame(); swp.frame();
+    if (!active) return; size(); const d = dpr(), B = getB(active), S = active; Object.assign(HIT, gspec().hit); /* R200: treffsonene følger hjelpenivået */ const t25 = !!getView25(); setTilt25(t25); if (t25 !== lastTilt25) { if (lastTilt25 != null) logEv('bygg', `visning 2,5D ${t25 ? 'på' : 'av'}`); lastTilt25 = t25; } bux.frame(); cbx.frame(); bn.frame(); blk.frame(); trh.frame(); swp.frame();
     g2.setTransform(d, 0, 0, d, 0, 0); g2.clearRect(0, 0, W, H);
     const sx = (u, v) => toScreen(view, W, H, u, v);
     if (t25) plate25(g2, [sx(-S.w / 2, S.h), sx(S.w / 2, S.h), sx(S.w / 2, 0), sx(-S.w / 2, 0)]);   // R137: rolig underlag
@@ -614,7 +620,11 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
     if (!drag) drawHelp(helpOf(B), sx);
     cbx.draw(sx, tNow, g2);   // R96: første del markert, spøkelseslinje, hånd-hjelp, verktøylinje ved valgt del
     // snapforhåndsvisning
-    if (drag && drag.part && getSnap()) { const s = snapPoint(S, drag.part.u, drag.part.v, { snap: true, grid: curGrid(), snapR: anchorRadius(view.scale) }), p = sx(s.u, s.v); g2.beginPath(); g2.arc(p.x, p.y, s.anchored ? 12 : 4, 0, 7); g2.strokeStyle = s.anchored ? '#3df0b0' : '#ffffff99'; g2.lineWidth = 2; g2.stroke(); }
+    if (drag && drag.part && getSnap()) {
+      const gs = gspec();
+      if (gs.glow === 'off') { const s = snapPoint(S, drag.part.u, drag.part.v, { snap: true, grid: curGrid(), snapR: snapRn() }), p = sx(s.u, s.v); g2.beginPath(); g2.arc(p.x, p.y, s.anchored ? 12 : 4, 0, 7); g2.strokeStyle = s.anchored ? '#3df0b0' : '#ffffff99'; g2.lineWidth = 2; g2.stroke(); }   // Ekspert: som før R200
+      else guideDraw(S, sx, gs);
+    }
     // dra-til-brettet-sone
     if (drag && drag.part) { const r = tray.getBoundingClientRect(); if (drag.y > r.top) { g2.fillStyle = 'rgba(255,80,80,.18)'; g2.fillRect(0, r.top, W, r.height); } }
     drawBudget(B);
@@ -657,6 +667,21 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
     for (const g of w.gaps) drawGap(g2, sx(g.u0, vAt(g.u0)), sx(g.u1, vAt(g.u1)), T('role.gap'));
   }
 
+  // ---- R200: guidet plassering: festepunktene lyser mens en del dras, den nærmeste fanger fingeren, og forhåndsvisningen viser hvor delen havner ----
+  function guideDraw(S, sx, gs) {
+    const tr = tray.getBoundingClientRect(), over = drag.y > tr.top, an = anchorsNear(S, drag.part.u, drag.part.v, view.scale, gs), near = an[0] && an[0].inZone ? an[0] : null;
+    const pv = previewOf(S, drag.part.u, drag.part.v, { scale: view.scale, spec: gs, snap: true, grid: curGrid(), overTray: over }), land = sx(pv.u, pv.v);
+    const key = pv.anchored && near ? 'festepunkt ' + near.i : ''; if (key !== gKey) { gKey = key; if (key) logEv('bygg', guideLine('fanget', key)); }
+    if (!over) drawGlow(g2, an.map((a) => { const p = sx(a.u, a.v); return { x: p.x, y: p.y, near: !!near && a.i === near.i }; }), tNow, gs, { W, H, label: near ? T('bg.here') : '', zone: near ? Math.min(gs.snapPx, snapRn() * view.scale) : 0 });
+    drawPreview(g2, { x: drag.x, y: drag.y }, land, { ok: pv.ok, anchored: pv.anchored, msg: pv.ok ? '' : T('bg.cant', { why: T(WHY_T[pv.why] || 'bg.why.out') }), W });
+  }
+  const WHY_T = { tray: 'bg.why.tray', out: 'bg.why.out' };
+  function guideDrop(S, over) {   // R200: logg når en del slippes der den ikke kan festes
+    if (!drag || !drag.part || !getSnap() || gspec().glow === 'off') return;
+    const pv = previewOf(S, drag.part.u, drag.part.v, { scale: view.scale, spec: gspec(), snap: true, grid: curGrid(), overTray: over }); gKey = '';
+    if (!pv.ok && pv.why === 'out') { logEv('bygg', guideLine('ikke festet', 'utenfor stedet')); toast(T('bg.cant', { why: T('bg.why.out') })); }
+  }
+
   // ---- R106: hjørneglass: hva fingeren gjør akkurat nå (info) og hvor glasset kan stå (layout). Gjenbrukte objekter: ingen allokering per bilde ----
   const LI = { placing: false, fingers: 0, x: 0, y: 0, tx: null, ty: null, ok: true, text: '', kind: '' }, LT = { x: 0, y: 0, tu: null, tv: null, ok: true, text: '', kind: '' };
   const LAY = { W: 0, H: 0, top: 0, bottom: 0, insetL: 0, insetR: 0, sim: false, avoid: [{ x: 0, y: 0, w: 0, h: 0 }] }, LAV = LAY.avoid;
@@ -669,7 +694,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
         const tr = tray.getBoundingClientRect();
         if (!(drag.y > tr.top - root.getBoundingClientRect().top)) {
           ok = true; LI.x = drag.x; LI.y = drag.y; LI.kind = 'del';
-          let s = null; if (getSnap()) { s = snapPoint(active, drag.part.u, drag.part.v, { snap: true, grid: curGrid(), snapR: anchorRadius(view.scale) }); const q = toScreen(view, W, H, s.u, s.v); LI.tx = q.x; LI.ty = q.y; }
+          let s = null; if (getSnap()) { s = snapPoint(active, drag.part.u, drag.part.v, { snap: true, grid: curGrid(), snapR: snapRn() }); const q = toScreen(view, W, H, s.u, s.v); LI.tx = q.x; LI.ty = q.y; }
           LI.text = partLine(T, s, s ? s.u : drag.part.u, s ? s.v : drag.part.v);
         }
       } else if (grid.on()) {
@@ -926,6 +951,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
       const ex = B.placed.find((p) => p.id === drag.id), tapped = isTap(drag.x0, drag.y0, drag.x, drag.y);
       if (drag.fromTray && !ex && tapped && !sim) { trayTap(B, drag.id); drag = null; trayRender(); return; }   // R110: kort trykk på brikke i delebrettet legger delen ut og velger den
       if (drag.tapLink && ex && Math.hypot(drag.x - drag.x0, drag.y - drag.y0) < 10) { const w0 = drag.tapLink; drag = null; if (tool) linkTap(B, ex, w0); trayRender(); return; }   // R70: trykk med verktøy = koble
+      guideDrop(active, over);
       if (over) { if (ex) { remove(B, drag.id); logEv('bygg', `tilbake i brettet ${drag.id}`); cbx.act('tilbake i brettet'); onChange?.(); } sel = null; }
       else {
         const moved = ex ? !tapped && Math.hypot(drag.part.u - drag.before.u, drag.part.v - drag.before.v) > 0.05 : true;
@@ -1287,6 +1313,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
       for (const s of sites) if (solved.has(s.id) && getB(s).placed.length) commitWorld(s, 'fortsett');   // R26: bygget gjenopprettes i verdenen
     },
     resetAll() { if (passClear(st0, levelId)) logEv('bygg', 'oppdrag nullstilt (start på nytt)'); gPassCache = null; if (lab) { lab.reached.clear(); lab.moved = false; } for (const s of sites) uncommitWorld(s, 'start på nytt'); for (const q of parts) q.got = false; builds.clear(); solved.clear(); passedL.clear(); loadSel.clear(); recs.clear(); resetRunState('start på nytt'); winRes = null; lastBonusKey = ''; lastCrumbs = -1; },
+    siteInfo: () => (active ? { id: active.id, w: active.w, h: active.h, anchors: siteAnchors(active) } : null), gridNodes: () => (active && getB(active).rg ? getB(active).rg.nodes.map((n) => ({ id: n.id, u: n.u, v: n.v, fixed: !!n.fixed })) : []),   // R200: til tester på mobil (Playwright)
     screenPos: (u, v) => (active && view ? toScreen(view, W, H, u, v) : null),   // til tester på mobil (Playwright)
     starsMap, bonusOpen, get lastResult() { return winRes; }, get round2() { return winR2; }, get cap() { return capRes; },
     live: { state: (id) => { const e = liveSt.get(id); return e ? { cap: e.cap, defl: [...e.st.defl], broken: [...e.st.broken], max: e.st.max, part: e.part || null } : null; } },   // R49b: til tester
