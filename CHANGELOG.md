@@ -1,6 +1,7 @@
 # Endringslogg
 
 Versjonsnummeret (`version.js`, vises øverst til venstre i spillet) økes for hver endring som committes. Nyeste øverst.
+- **2.221** – R198: forklaring av byggedelene (kort med animasjon ved valg, lang trykk, PRØV forklarer hvorfor noe ikke virket).
 - **2.220** – Veikart (fra tester Rune): R198–R201, bygging lettere å forstå og treffe: forklaring og «se den virke» (R198), færre valg om gangen og hjelp etter vanskelighetsgrad (R199), guidet plassering og større treffsoner (R200), ferdige maler (R201). Kun dokumentasjon.
 - **2.219** – R196: lyd på nye hendelser (fjær, trinse, live-bygg, hjelp, sekvens, krav, skann) og flere varianter av skritt og landing; `docs/LYD.md` oppdatert.
 - **2.218** – R197: «Hva nå?» etter mål: ett tydelig hovedvalg (NESTE BRETT, PRØV IGJEN FOR FULL SCORE, BYGG BEDRE, BYGGESKOLEN, RETTELSER eller TILBAKE TIL MENYEN), 1–2 mindre valg og en framgangslinje; valg i ⚙ og logget.
