@@ -56,7 +56,7 @@ for (const k of ['rope', 'band', 'spring']) {
 // 6) hekter og filer
 const idx = fs.readFileSync('index.html', 'utf8'), main = fs.readFileSync('main.js', 'utf8'), cv = fs.readFileSync('buildux_classic_view.js', 'utf8'), bj = fs.readFileSync('build.js', 'utf8'), iv = fs.readFileSync('buildinfo_view.js', 'utf8');
 for (const f of ['buildinfo_logic', 'buildinfo_view']) assert.ok(idx.includes(`'${f}'`), `${f} i files`);
-assert.match(main, /sl\('buildinfo', 'spill'/); assert.match(main, /logEv\('bygg', `forklaring:/); assert.match(main, /getInfoMode: \(\) => buildInfo/);
+assert.match(main, /sl\('buildinfo', 'spill'/); assert.match(main, /logEv\('bygg', `forklaring:/); assert.match(main, /getInfoMode: \(\) => effectiveInfo\(buildInfo,/);
 assert.match(cv, /pinfo\.show\(t\.id, 'valgt'\)/); assert.match(cv, /pinfo\.swallowClick\(\)/); assert.match(cv, /pinfo\.done\(\)/); assert.match(cv, /\$\{infoMarkup\(\)\}/); assert.match(cv, /\$\{infoCss\(\)\}/);
 assert.match(bj, /cbx\.feedRun\(sim\.pose\(\)\.links\)/); assert.match(bj, /getInfoMode: \(\) => getInfoMode\(\)/);
 assert.match(iv, /logEv\('bygg', logForklart/); assert.match(iv, /logEv\('bygg', logUse/); assert.ok(I.HOLD_MS >= 300 && I.HOLD_MS <= 700, 'lang trykk 0,3–0,7 s');

@@ -8,6 +8,7 @@ import { selRowKind, selRowPlace } from './build_touch_logic.js';
 import { corners, linkEnds } from './build_logic.js';
 import { starText, starThresholds } from './build_budget.js';
 import { infoCss, infoMarkup, createPartInfo } from './buildinfo_view.js';   // R198: forklaring av delene
+import { siteNeeds, visibleKinds, hiddenKinds, unlockFor, unlockedRead, rightCount, helpLine, moreLine, unlockLine } from './buildlevel_logic.js';   // R199: færre delknapper og felles byggehjelp
 
 const SAFE_T = 'max(8px,env(safe-area-inset-top))';
 export const cbxCss = () => `
@@ -88,6 +89,9 @@ body.building #qbtn{z-index:30!important;pointer-events:auto!important}   /* R10
 #bld.cbx.cxland .cbx .cxtool:nth-of-type(3){top:calc(var(--cxmt,52px) + 2 * var(--cxst,60px))}
 #bld.cbx.cxland .cbx .cxtool:nth-of-type(4){top:calc(var(--cxmt,52px) + 3 * var(--cxst,60px))}
 #bld.cbx.cxland .cbx .cxtool:nth-of-type(5){top:calc(var(--cxmt,52px) + 4 * var(--cxst,60px))}
+#bld .cbx .cxtool.cxmp{border-style:dashed;border-color:#ffffff99;display:none}
+#bld .cbx .cxtool.cxmp.show{display:flex}
+#bld .cbx .cxtool.cxmp .cxl{font-size:9px;letter-spacing:0}
 #bld.cbx.cxland .cbx .cxtool:nth-of-type(6){right:auto;left:calc(env(safe-area-inset-left) + (var(--cxpw,80px) - 64px)/2);top:calc(50% + 30px)}
 #bld.cbx.cxland.cxsix .cbx .cxtool .cxl{font-size:10px}
 #bld.cbx.cxsix:not(.cxland) .cbx .cxtools{gap:4px;padding:0 6px}
@@ -114,8 +118,9 @@ body.building #qbtn{z-index:30!important;pointer-events:auto!important}   /* R10
 #bld.cbx.cxland .cxsheet .cxclose{position:sticky;bottom:0;min-height:48px;box-shadow:0 -8px 8px #17203a}
 @media (orientation:landscape) and (max-height:340px){#bld.cbx.cxland{--cxb:48px}}
 ${infoCss()}`;
-export const cbxMarkup = () => `<div class="cbx"><div class="cxtop"><button data-cx="back" class="cxback" type="button"></button><div class="cxname"><b></b><i></i></div><button data-cx="more" class="cxmore" type="button">⋯</button></div><div class="cxplate"><span class="cxps"></span><span class="cxpc"></span><span class="cxpbar"><i></i></span></div>${infoMarkup()}<div class="cxtools">${[...CBX.tools, ...CBX.extra].map((t) => `<button data-cx="${t.id}" class="cxtool${CBX.extra.includes(t) ? ' cxx' : ''}" type="button"><span class="cxi">${t.icon}</span><span class="cxl"></span></button>`).join('')}<button data-cx="undo" class="cxundo" aria-label="↶" type="button">↶</button></div><div class="cxgo"><button data-cx="slow" class="cxsp" type="button"></button><button data-cx="pause" class="cxsp" type="button"></button><button data-cx="try" class="try" type="button"></button></div><div class="cxsel"><button data-cx="rotl" type="button">↺</button><button data-cx="rotr" type="button">↻</button><button data-cx="del" type="button">✕</button></div></div><div class="cxrail l"></div><div class="cxrail r"></div><div class="cxprobe"></div><div class="cxsheet"><div class="card"><h3 class="cxst"></h3><div class="cxsec cxloads"><small></small></div><div class="cxsec cxshare"><small></small></div><div class="cxsec cxlab"><small></small></div><div class="cxsec"><div class="cxgrid"><button data-cx="srotl" type="button"></button><button data-cx="srotr" type="button"></button><button data-cx="snap" type="button"></button><button data-cx="fit" type="button"></button><button data-cx="reset" class="cxreset" type="button"></button><button data-cx="menu" type="button"></button></div></div><button data-cx="close" class="cxclose" type="button"></button></div></div>`;
+export const cbxMarkup = () => `<div class="cbx"><div class="cxtop"><button data-cx="back" class="cxback" type="button"></button><div class="cxname"><b></b><i></i></div><button data-cx="more" class="cxmore" type="button">⋯</button></div><div class="cxplate"><span class="cxps"></span><span class="cxpc"></span><span class="cxpbar"><i></i></span></div>${infoMarkup()}<div class="cxtools">${[...CBX.tools, ...CBX.extra].map((t) => `<button data-cx="${t.id}" class="cxtool${CBX.extra.includes(t) ? ' cxx' : ''}" type="button"><span class="cxi">${t.icon}</span><span class="cxl"></span></button>`).join('')}<button data-cx="moreparts" class="cxtool cxmp" type="button"><span class="cxi">＋</span><span class="cxl"></span></button><button data-cx="undo" class="cxundo" aria-label="↶" type="button">↶</button></div><div class="cxgo"><button data-cx="slow" class="cxsp" type="button"></button><button data-cx="pause" class="cxsp" type="button"></button><button data-cx="try" class="try" type="button"></button></div><div class="cxsel"><button data-cx="rotl" type="button">↺</button><button data-cx="rotr" type="button">↻</button><button data-cx="del" type="button">✕</button></div></div><div class="cxrail l"></div><div class="cxrail r"></div><div class="cxprobe"></div><div class="cxsheet"><div class="card"><h3 class="cxst"></h3><div class="cxsec cxloads"><small></small></div><div class="cxsec cxshare"><small></small></div><div class="cxsec cxlab"><small></small></div><div class="cxsec"><div class="cxgrid"><button data-cx="srotl" type="button"></button><button data-cx="srotr" type="button"></button><button data-cx="snap" type="button"></button><button data-cx="fit" type="button"></button><button data-cx="reset" class="cxreset" type="button"></button><button data-cx="menu" type="button"></button></div></div><button data-cx="close" class="cxclose" type="button"></button></div></div>`;
 
+const BL_KEY = 'tlm.buildtools', BL_ALL_KEY = 'tlm.buildtoolsall';   // R199: åpnede deler og «alle deler åpnet» (per spiller)
 export function createClassicUx(ctx) {
   const { root, T, toast, logEv, buzz } = ctx;
   const q = (s) => { try { return root.querySelector(s); } catch { return null; } };
@@ -124,13 +129,18 @@ export function createClassicUx(ctx) {
   const stats = createCStats(orientOf(innerWidth, innerHeight), wall());
   let opened = false, lastO = null, sig = '', lastSig = '', insets = { t: 0, r: 0, b: 0, l: 0 }, insetsRead = false, attached = false, ptr = null, ghost = null, hand = null, handSeen = false, barSig = '', cur = null, bound = false;
   const site = () => ctx.site(), B = () => ctx.getB(), springOn = () => !!ctx.getSpring?.();
+  // R199: hvilke delknapper vises? Byggehjelpen (Nybegynner/Medium/Ekspert) og stedets behov avgjør; FLERE DELER åpner resten (lagres per spiller)
+  const level = () => ctx.getHelpLevel?.() || 'some', allowedKind = (k) => k === 'spring' || k === 'pulley' ? springOn() : true;
+  const allOpen = () => !!get(BL_ALL_KEY, false), unlockedNow = () => unlockedRead(get(BL_KEY, []));
+  const shownKinds = () => visibleKinds({ level: level(), needs: siteNeeds(site(), B()), unlocked: unlockedNow(), all: allOpen(), allowed: allowedKind });
+  let helpSig = '', siteSeen = null;
   const on = () => classicSite({ on: ctx.getOn(), site: site(), gridOn: ctx.gridOn(), buxOn: ctx.buxOn(), buxWanted: ctx.buxWanted() });
   const isLand = () => orientOf(innerWidth, innerHeight) === 'land';
   const readInsets = () => {
     insetsRead = true;
     try { const p = q('.cxprobe'); if (!p || typeof getComputedStyle !== 'function') return; const c = getComputedStyle(p), n = (v) => Math.max(0, parseFloat(v) || 0); insets = { t: n(c.paddingTop), r: n(c.paddingRight), b: n(c.paddingBottom), l: n(c.paddingLeft) }; } catch { /* ok */ }
   };
-  const metrics = () => { if (!insetsRead) readInsets(); return classicMetrics({ w: innerWidth, h: innerHeight, insetL: insets.l, insetR: insets.r, insetT: insets.t, insetB: insets.b, tools: springOn() ? 5 : 4 }); };   // liggende: fem i høyre kolonne, TRINSE i venstre kolonne (se CSS)
+  const metrics = () => { if (!insetsRead) readInsets(); return classicMetrics({ w: innerWidth, h: innerHeight, insetL: insets.l, insetR: insets.r, insetT: insets.t, insetB: insets.b, tools: Math.max(4, rightCount(shownKinds(), hiddenKinds(shownKinds(), allowedKind).length > 0)) }); };   // liggende: fem i høyre kolonne, TRINSE i venstre kolonne (se CSS)
   const pinfo = createPartInfo({ root, T, logEv, getMode: () => ctx.getInfoMode?.(), getSpring: () => springOn(), isSim: () => ctx.isSim() });   // R198
   const handDone = () => !!get(CBX.handKey, 0);
 
@@ -161,7 +171,7 @@ export function createClassicUx(ctx) {
       ctx.cancelDrag?.(); ctx.fit?.();
     }
     root.classList.toggle('cxland', o === 'land');
-    const m = metrics(), s = `${m.orient}|${m.pw}|${m.left}|${m.right}|${insets.t}|${insets.b}|${innerHeight}`;
+    const m = metrics(), s = `${m.orient}|${m.pw}|${m.left}|${m.right}|${insets.t}|${insets.b}|${innerHeight}|${m.tools}`;
     if (s !== sig) {
       sig = s; cur = m;
       try {
@@ -177,7 +187,7 @@ export function createClassicUx(ctx) {
 
   // ---- tekster og knapper (bare når noe er endret) ----
   function labelsNow(info) {
-    const sg = [info.sim, info.done, info.speed, info.cost, info.parts, info.stars, info.on, info.tool, info.canUndo, info.name, info.nOf?.n, info.snap, info.hasSel, ctx.lang?.(), isLand() ? 'L' : 'P', info.budgetShown, info.over, Math.round(info.ratio * 100)].join('|');
+    const sg = [info.sim, info.done, info.speed, info.cost, info.parts, info.stars, info.on, info.tool, info.canUndo, info.name, info.nOf?.n, info.snap, info.hasSel, ctx.lang?.(), isLand() ? 'L' : 'P', info.budgetShown, info.over, Math.round(info.ratio * 100), shownKinds().join(','), level()].join('|');
     if (sg === lastSig) return; lastSig = sg;
     q('.cxback').setAttribute('aria-label', T('build.back')); q('.cxback').textContent = '←'; q('.cxmore').setAttribute('aria-label', T('bux.more'));
     q('.cxname b').textContent = info.nOf ? T('bux.site', { name: info.name, n: info.nOf.n, of: info.nOf.of }) : info.name;
@@ -185,11 +195,16 @@ export function createClassicUx(ctx) {
     const partsT = info.parts === 1 ? T('build.partOne') : T('build.partsN', { n: info.parts });
     q('.cxpc').textContent = info.budgetShown ? `${T('build.cost', { n: info.cost })} · ${partsT}` : partsT;
     q('.cxplate').classList.toggle('over', !!info.over); q('.cxpbar i').style.width = Math.round(100 * info.ratio) + '%';
-    root.classList.toggle('cxsix', springOn());   // R51: seks verktøy i stedet for fire
+    const shown = shownKinds(), hid = hiddenKinds(shown, allowedKind), moreOn = hid.length > 0;
+    root.classList.toggle('cxsix', shown.length + (moreOn ? 1 : 0) > 4);   // R51: seks verktøy i stedet for fire (R199: bare så mange som vises)
+    let slot = 0;
     for (const t of [...CBX.tools, ...CBX.extra]) {
-      const b = q(`[data-cx="${t.id}"]`); if (!b) continue; const on2 = info.tool === t.id; if (CBX.extra.includes(t)) b.style.display = springOn() ? '' : 'none';
+      const b = q(`[data-cx="${t.id}"]`); if (!b) continue; const on2 = info.tool === t.id; b.style.display = shown.includes(t.id) ? '' : 'none';
+      b.style.top = isLand() && shown.includes(t.id) && t.id !== 'pulley' ? `calc(var(--cxmt,52px) + ${slot++} * var(--cxst,60px))` : '';   // liggende: tett kolonne uten hull for skjulte deler
       b.querySelector('.cxl').textContent = T('build.tool.' + t.id); b.classList.toggle('on', on2); b.setAttribute('aria-pressed', on2 ? 'true' : 'false'); b.setAttribute('aria-label', T('build.tool.' + t.id));
     }
+    const mp = q('[data-cx="moreparts"]'); if (mp) { mp.classList.toggle('show', moreOn); mp.style.top = isLand() && moreOn ? `calc(var(--cxmt,52px) + ${slot} * var(--cxst,60px))` : ''; mp.querySelector('.cxl').textContent = T('bl.more'); mp.setAttribute('aria-label', T('bl.moreAria')); }
+    if (info.tool && !shown.includes(info.tool)) ctx.setTool?.(info.tool);   // valgt del som ikke lenger vises (nivået endret): slå av
     const u = q('.cxundo'); u.disabled = !info.canUndo; u.setAttribute('aria-label', T('build.undo'));
     const tr = q('.cxgo .try'); tr.innerHTML = `<span class="cxi2">${info.sim ? '■' : '▶'}</span> <span class="cxt">${T(info.sim ? 'build.stop' : 'build.try')}</span>`; tr.setAttribute('aria-label', T(info.sim ? 'build.stop' : 'build.try'));
     for (const k of ['slow', 'pause']) { const b = q(`.cxgo [data-cx="${k}"]`); b.textContent = k === 'pause' ? T(info.speed === 'pause' ? 'grid.resume' : 'grid.pause') : T('grid.slow'); b.classList.toggle('on', info.speed === k); b.disabled = !!info.done; b.setAttribute('aria-pressed', info.speed === k ? 'true' : 'false'); }
@@ -261,8 +276,19 @@ export function createClassicUx(ctx) {
 
   // ---- hint, tilstand fra build.js hver tegning ----
   const hint = () => { if (!on() || ctx.isSim()) return ''; const k = stepKey(toolStep({ tool: ctx.getTool(), linkFrom: ctx.getLinkFrom() })); return k ? T(k) : ''; };
+  // R199: nytt sted åpner delene det trenger (lagres), og nivået logges når det endres
+  function helpTick() {
+    const sid = site()?.id || null, lv = level(), hs = `${lv}|${ctx.getHelpSetting?.() || 'auto'}`;
+    if (hs !== helpSig) { helpSig = hs; logEv('bygg', helpLine(lv, ctx.getHelpSetting?.() || 'auto')); invalidate(); }
+    if (sid && sid !== siteSeen) {
+      siteSeen = sid; const u = unlockFor(unlockedNow(), siteNeeds(site(), B()));
+      if (u.added.length) { set(BL_KEY, u.list); logEv('bygg', unlockLine(u.added, sid)); }
+      invalidate();
+    }
+  }
   function frame() {
     if (!layout()) return;
+    helpTick();
     if (!ctx.isSim()) pinfo.useHide(); if (pinfo.kind && !ctx.getTool() && !pinfo.timed) pinfo.hide();
     const b = B(), info = ctx.info(), th = starThresholds(site()), ratio = th.two.cost > 0 ? Math.min(1, info.cost / th.two.cost) : 0;
     labelsNow({ ...info, ratio, over: info.cost > th.two.cost, budgetShown: info.budgetShown, canUndo: !!b.history.length, tool: ctx.getTool(), snap: ctx.getSnap(), hasSel: !!ctx.getSel(), speed: ctx.getSpeed() });
@@ -285,6 +311,7 @@ export function createClassicUx(ctx) {
     snap: () => ctx.act.snap(), slow: () => ctx.speed('slow'), pause: () => ctx.speed('pause'),
     rotl: () => ctx.act.rotl(), rotr: () => ctx.act.rotr(), del: () => ctx.act.del(), srotl: () => { ctx.act.rotl(); sheet(false); }, srotr: () => { ctx.act.rotr(); sheet(false); },
   };
+  actions.moreparts = () => { set(BL_ALL_KEY, true); logEv('bygg', moreLine(shownKinds())); buzz?.(5); };   // R199: FLERE DELER åpner resten
   for (const t of [...CBX.tools, ...CBX.extra]) actions[t.id] = () => { ctx.setTool(t.id); if (ctx.getTool() === t.id) pinfo.show(t.id, 'valgt'); else pinfo.hide(); logEv('byggux', `modus klassisk: verktøy ${ctx.getTool() || 'av'}`); buzz?.(5); };
   // R109: ↺ ↻ ✕ virker på slipp (ikke bare klikk): iOS kan svelge klikket rett etter et dra. Klikket som følger svelges så handlingen ikke gjøres to ganger.
   let fired = { k: '', t: 0 }, downK = '';
@@ -309,7 +336,7 @@ export function createClassicUx(ctx) {
       const b = e.target.closest?.('button'); if (b && (b.dataset.s === 'copy' || b.dataset.s === 'paste' || b.dataset.s === 'best' || b.dataset.s === 'replay' || b.dataset.lb === 'site' || b.dataset.lb === 'all' || b.dataset.lb === 'prev' || b.dataset.lb === 'next')) setTimeout(() => sheet(false), 0);
     });
   }
-  const reset = () => { pinfo.reset(); sheet(false); ptr = null; ghost = null; hand = null; barSig = ''; if (attached) { detach(); attached = false; } opened = false; invalidate(); };
+  const reset = () => { siteSeen = null; helpSig = ''; pinfo.reset(); sheet(false); ptr = null; ghost = null; hand = null; barSig = ''; if (attached) { detach(); attached = false; } opened = false; invalidate(); };
   const topPx = () => metrics().topPx, botPx = () => metrics().botPx, insetsNow = () => { const m = metrics(); return m.orient === 'land' ? { l: m.left, r: m.right } : { l: 0, r: 0 }; };
   return {
     on, layout, frame, draw, point, pinfo, feedRun: (links) => { if (on()) pinfo.feed(links); }, touch, hint, act, linked, onTry, onResult, reset, sheet, invalidate, topPx, botPx, insets: insetsNow, metrics, isLand,
