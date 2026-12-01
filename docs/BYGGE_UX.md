@@ -83,3 +83,6 @@ Søket ga lite om grensesnitt i detalj, men mønsteret er konsekvent. Det som f�
 - Hvordan **tape, ledd og gummi** (klassisk) passer inn hvis klassisk beholdes. De er en annen type festing enn staver.
 - Hvordan **last og figur** velges uten en rad med fire knapper (i dag er det mange nivåer som bruker ulike laster).
 - **Hvordan vi måler at det ble bedre:** tid til første bro, antall som gir opp, ✗ i NYTT/RETTELSER.
+
+## R198: forstå delene (forklaring)
+`buildinfo_logic.js` (farger, former, setninger, animasjon som ren funksjon, bruk per ledd) og `buildinfo_view.js` (kort, lang trykk, PRØV-linjer) hektes inn i den klassiske byggeskjermen (`buildux_classic_view.js`), som Brobygger og Byggeskolen deler. ⚙ → Forklaring av byggedelene (`buildinfo`): Nybegynner (alt), Medium (kort uten animasjon ved lang trykk), Ekspert (ingenting); R199 skal senere styre dette fra felles hjelpenivå. Logg: `forklart: <del>`, `forklaring: <nivå>`, `prøve: <del> bar/ikke brukt`. Test: `node test_buildinfo.mjs`, `tools/live_buildinfo.cjs`.
