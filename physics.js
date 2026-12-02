@@ -99,6 +99,7 @@ export const P = {
   edgeGuard: false,  // true: går du forsiktig (stikken under guardMax), stopper du ved kanten i stedet for å gå utfor
   guardMax: 0.7,     // stikke-utslag (0..1) som regnes som «forsiktig»
   edgeDrop: 0.6,     // fall større enn dette regnes som en kant
+  bridgeK: 1,        // R203: fartsfaktor når figuren står på en bygd del (groundBox.built); 1 = som på gulvet (valget broFart)
   autoJump: false,   // true: løper du (stikken over autoJumpMin) mot en kant med en flate på andre siden, hopper du av deg selv
   autoJumpMin: 0.85, autoJumpDown: 2.0,   // minste stikke-utslag, og hvor mye lavere landingsflaten kan ligge
   // stabilisering i lufta (v0.65): av som standard her; spillet slår dem på etter innstillingene
@@ -766,7 +767,8 @@ function sub(p, inp, dt, L) {
   if (inp.grabPressed && L.zips?.length && tryZip(p, L)) return;
 
   let handled = false;
-  const cf = P.carefulOn && p.onGround ? carefulFactor(wl, P.guardMax) : 1;   // R39: lett stikke = sakte gange
+  const cf = P.carefulOn && p.onGround ? carefulFactor(wl, P.guardMax) : 1;
+  const bk = p.onGround && p.groundBox?.built ? P.bridgeK : 1;   // R203: broFart (sakte/vanlig/rask) gjelder bare på bygde deler   // R39: lett stikke = sakte gange
   if (P.gaitMode && p.onGround && !p.groundBox?.slick && p.lock <= 0) {
     // Gange med skritt: fart bare langs blikkretningen, kroppen snur gradvis, skrittet fullføres før du stopper.
     handled = true;
@@ -781,7 +783,7 @@ function sub(p, inp, dt, L) {
       const fa2 = fa + Math.max(-rate * dt, Math.min(rate * dt, diff));
       p.fx = Math.sin(fa2); p.fz = Math.cos(fa2);
       const aligned = Math.abs(diff) < 0.9 || Math.abs(s) > 1.2;   // snu først hvis du står stille og input er langt fra blikket
-      const speedCap = P.speed * cf * carryK(p) * (inp.walk ? P.walkFactor : 1) * (p.recover > 0 ? P.landSlow : 1) * (p.windup > 0 ? 0.6 : 1);
+      const speedCap = P.speed * cf * bk * carryK(p) * (inp.walk ? P.walkFactor : 1) * (p.recover > 0 ? P.landSlow : 1) * (p.windup > 0 ? 0.6 : 1);
       target = aligned ? speedCap * Math.min(1, wl) * Math.max(0, Math.cos(diff)) : 0;
     }
     p.skid = hasIn && s > 1.8 && Math.abs(diff) > 1.8;
@@ -809,7 +811,7 @@ function sub(p, inp, dt, L) {
       else if (p.groundBox?.slick) a = P.slickAccel;
       else if (wl < 0.1) a = P.decel;
       else a = rev ? P.turnDecel : P.accel;
-      let sp = P.speed * cf * carryK(p) * (inp.walk ? P.walkFactor : 1) * (p.recover > 0 ? P.landSlow : 1) * (p.windup > 0 ? 0.6 : 1);
+      let sp = P.speed * cf * bk * carryK(p) * (inp.walk ? P.walkFactor : 1) * (p.recover > 0 ? P.landSlow : 1) * (p.windup > 0 ? 0.6 : 1);
       if (P.gaitMode && !p.onGround) sp = Math.max(P.speed * P.jumpBoost, speed0);   // løpehopp: behold farten i lufta
       const tx = wx * sp, tz = wz * sp, dx = tx - p.vx, dz = tz - p.vz, dl = Math.hypot(dx, dz), m = a * dt;
       if (dl <= m) { p.vx = tx; p.vz = tz; } else { p.vx += dx / dl * m; p.vz += dz / dl * m; }   // som vektor: gir buer, ikke akse-hopp
