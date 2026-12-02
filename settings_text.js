@@ -201,6 +201,8 @@ export const SETTING_TEXT = {
   voice: ['Stemme (figuren snakker)', 'Voice (the character talks)'],
   voicevol: ['Stemmevolum', 'Voice volume'],
   breathsound: ['Pustelyd (pust ved anstrengelse)', 'Breathing sound (breathing when you strain)'],
+  spotifymix: ['Spotify i bakgrunnen: spillets lyd blander seg med andre apper (slå av hvis Spotify stopper)', 'Spotify in the background: the game sound mixes with other apps (turn off if Spotify stops)'],
+  musicduck: ['Demp spillets musikk når Spotify spiller (setter musikkvolumet lavt)', 'Lower the game music while Spotify plays (sets the music volume low)'],
   roomtone: ['Romtone (svak lyd i rommet: kjøleskap, klokke, drypp)', 'Room tone (a faint sound in the room: fridge, clock, dripping)'],
   mix_build: ['Bygging: volum (sette ut, feste, brudd, mål)', 'Building: volume (placing, attaching, breaking, goal)'],
   mix_breath: ['Pust: volum (0 = av)', 'Breath: volume (0 = off)'],

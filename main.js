@@ -130,6 +130,7 @@ import { climbFeel, CF } from './climbfeel.js';   // R58: klatring som ser leven
 import { FIN, rollProgress } from './finpuss.js';   // R39: finpuss av Prince (kant-shimmy, rulle, forsiktig gange, tyngre tau)
 import { classify as landClass, impactAt, markerStyle, windBoost, fovTarget, approach, landingEvent } from './landing.js';
 import { Relay, inCore, CAM_SLOP, yawDelta, pitchDelta, shouldHintDrag } from './camdrag.js';
+import { applyAudioSession, mixLabel, duckOn, duckOff } from './audiosession_logic.js';   // R204: Spotify i bakgrunnen (lyd-økt «ambient»)
 import { fovForAspect, effectiveFov, fovChosen, migrateCalm, camLine } from './camcalm_logic.js';
 import { followYaw, impactSpeed, landingClass, bossFrame, bossCamStep, angleDiff, anchorLook, shiftLookX, BOSS_HERO_X, BOSS_HERO_Y } from './camera_util.js';
 import { createShadowCull, createShadowPacer, movedBy, planWarm, chunkByKey, runSteps, transmissiveItems, SHADOW, TEX_MAX, ANT_Q, antQ } from './perf2_logic.js';   // R94: teksturtak, skyggeutvalg og -tempo, maurdetalj, oppstart i små steg
@@ -230,10 +231,13 @@ const SUN = LEVEL.sun || [28, 60, -24];
 let audio = null, music = null, musicMood = 'calm';
 let soundMuted = store.get('tlm.muted', false);
 function primeVoice() { try { if (hasTTS) speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(' '), { volume: 0 })); } catch { /* ok */ } }
+let sessionMix = store.get('tlm.spotifymix', true);   // R204
+function applySession(log) { const r = applyAudioSession(navigator, sessionMix); if (log) logEv('lyd', `blande: ${mixLabel(sessionMix)} (${r})`); return r; }
 function unlockAudio(e) {
   if (CINE.on) return;   // R68: ingen lyd i kinomodus
   if (!e || ['pointerdown', 'keydown', 'touchend'].includes(e.type)) primeVoice();      // (de nye hendelsene touchstart/pointerup/click gjelder bare lydmotoren)
   if (!audio) {
+    applySession();   // R204: be om «ambient» før lyden startes (blander med Spotify)
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       const actx = new Ctx();
@@ -2419,6 +2423,11 @@ const SETTINGS = [
   rg('vol', 'lyd', 'Hovedvolum', 0.7, 0, 1, 0.05, () => store.get('tlm.vol', 0.7), kp('tlm.vol', (v) => audio?.setVolume(v)), { pct: true }),
   fl('sound', 'lyd', 'Lyd på', true, () => !soundMuted, (v) => { if (v === soundMuted) toggleSound(); }),
   fl('music', 'lyd', 'Musikk (spiller etter første trykk)', true, () => store.get('tlm.music', true), kp('tlm.music', (v) => { music?.setOn(v); logEv('musikk', v ? 'på' : 'av'); })),
+  fl('spotifymix', 'lyd', 'Spotify i bakgrunnen: spillets lyd blander seg med andre apper (av = som før)', true, () => sessionMix, kp('tlm.spotifymix', (v) => { sessionMix = v; applySession(true); })),
+  fl('musicduck', 'lyd', 'Demp spillets musikk når Spotify spiller (setter musikkvolumet lavt; av = tilbake til forrige volum)', false, () => store.get('tlm.musicduck', false), (v) => {
+    const r = v ? duckOn(store.get('tlm.musicvol', 0.2), store.get('tlm.musicvolprev', null)) : duckOff(store.get('tlm.musicvol', 0.2), store.get('tlm.musicvolprev', null));
+    store.set('tlm.musicduck', v); store.set('tlm.musicvol', r.vol); store.set('tlm.musicvolprev', r.prev); music?.setVolume(r.vol); logEv('lyd', 'demp musikk: ' + (v ? 'på' : 'av'));
+  }),
   rg('musicvol', 'lyd', 'Musikk: volum', 0.2, 0, 1, 0.05, () => store.get('tlm.musicvol', 0.2), kp('tlm.musicvol', (v) => music?.setVolume(v)), { pct: true }),
   ...(hasTTS ? [
     fl('voice', 'lyd', 'Stemme (figuren snakker)', true, () => voiceOn, kp('tlm.voice', (v) => { voiceOn = v; if (v) { primeVoice(); say('checkpoint', true); } })),
@@ -3787,6 +3796,7 @@ if (startWanted) showStart(); else { statsLevelStart(); showIntro(); }
 if (!startWanted && isRoomId(levelId) && store.get('tlm.flystart', null) === levelId) { store.set('tlm.flystart', null); setTimeout(() => { if (mode === 'play') setMode('fly'); }, 1500); }   // R174: «FLY RUNDT» fra editoren åpner brettet i flymodus
 
 applyLang();
+applySession(true);   // R204: lyd-økt ved oppstart (rapporten viser «blande: på|av»)
 logEv('plattform', `${platform.kind} (auto: ${platform.auto}, coarse=${platform.coarse}, fine=${platform.fine}, hover=${platform.hover}, touch=${platform.touchPoints})`);
 if (!TOUCH && !store.get('tlm.pcseen2', false)) { store.set('tlm.pcseen2', true); setTimeout(() => toast(T('toast.pcHelp')), 2500); }
 // v0.97: forvarming. three kompilerer shadere og laster opp teksturer først når noe kommer i syne, som gir et plutselig «stopp» (100-300 ms) første gang du ser nytt område eller en effekt. Gjør alt på forhånd, mens introskjermen vises
