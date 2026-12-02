@@ -77,13 +77,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
-### [x] R209 · Fra tester: Rune · Stue: figuren går ovenpå teppet (v2.235): teppet er lagt som tynne lag (maks 0,05, topp 0,08). Test: `test_teppe.mjs`.
+### [x] R210 · Fra tester: Rune · Stue går lettere (v2.236): figurens minste deler kaster ikke egen skygge (valg «Figurens skygge» i ⚙ Admin). Test: `test_r210.mjs`. Ekte fps prøves på iPhone.
 
-### [ ] R210 · Fra tester: Rune · Stue går tungt (ca. 25 fps) på iPhone
-Bakgrunn: tester Rune (v2.233, iPhone, testrapport i Stue): snitt for stue 25 fps (verste bilde 192 ms) og lignende lavt for bad2 (28) og barnerom2 (25); i den samme rapporten er scenen 168 tegnekall og ca. 21 000 trekanter, 6 lys (1 med skygge). Uklart om det er nytt etter veggdetalj (R205) og romform (R206) eller gammelt. Les `perf_budget.js`, `perf2_logic.js`, `test_perf.mjs`, `test_perf2.mjs`, `docs/` om grafikk, og R205/R206 i CHANGELOG.
-Krav: (1) finn hva som koster mest i Stue (tegnekall, trekanter, skygge, teksturer) med de eksisterende målingene; sammenlign med v2.231 (før R205/R206) ved å skru `veggdetalj` av/lett/full og se forskjell; (2) rett den største enkeltkostnaden uten å endre utseende nevneverdig (for eksempel flere sammenslåtte meshes, færre tegnekall, billigere skygge) eller sett standardverdien lavere for iPhone; (3) en test som feiler hvis Stue går over budsjett i `perf_budget.js`; (4) `logEv('grafikk', …)` ved automatisk senking; (5) NYTT-rad (norsk og engelsk); (6) rapporter i commit-teksten før og etter (tegnekall, trekanter).
-Ikke med: nytt utseende, ny lysmotor.
-Ferdig når: Stue har målt lavere belastning enn før, og tester og boot er grønne. Ekte fps testes av Rune på iPhone.
+### [x] R209 · Fra tester: Rune · Stue: figuren går ovenpå teppet (v2.235): teppet er lagt som tynne lag (maks 0,05, topp 0,08). Test: `test_teppe.mjs`.
 
 ### [ ] R208 · Fra tester: Rune · Rom: lys og kantskygge som gir form (deler R205–R208, etter R207)
 Bakgrunn: tester Rune (v2.227): «enkelte rom ser litt boksete ut og vegger er litt sterile». Siste trinn i et løp (R205–R208), måles hver runde. Les `softlight.js`/`softlight_logic.js`, `atmos.js`/`atmos_logic.js`, `perf_budget.js`, `perf2_logic.js`, `docs/` om grafikk og R205–R207 sine resultater (hva som er brukt av budsjett).

@@ -1,0 +1,39 @@
+{
+ "stue_for": {
+  "calls": 171,
+  "tris": 22492,
+  "meshes": 390,
+  "lights": 6,
+  "shadowLights": 1,
+  "texMB": 9.6,
+  "shadowOff": {
+   "casters": 148,
+   "calls": 86,
+   "tris": 14366
+  },
+  "shadowOn": {
+   "casters": 92,
+   "calls": 80,
+   "tris": 13266
+  }
+ },
+ "stue_etter": {
+  "calls": 188,
+  "tris": 22492,
+  "meshes": 407,
+  "lights": 6,
+  "shadowLights": 1,
+  "texMB": 9.6,
+  "shadowOff": {
+   "casters": 119,
+   "calls": 57,
+   "tris": 9016
+  },
+  "shadowOn": {
+   "casters": 63,
+   "calls": 51,
+   "tris": 7916
+  }
+ },
+ "_note": "R210: perf_rank.cjs (SwiftShader, iPhone 14, startposisjonen). for = v2.234, etter = figurens smådeler (<0,12 enheter) kaster ikke skygge (heroshadow=lett). Statiske tall, ikke iPhone-fps."
+}

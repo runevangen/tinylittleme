@@ -26,6 +26,8 @@ export const ROOM_CAPS = {
   bygglab: { calls: 147, tris: 14700, texMB: 11 },
 };
 // R206: romform (room_shape.js) er ett tegnekall og under 200 trekanter per rom: tak for kall +2 i Barnerommet, Stuen og Verkstedet (målt 192 og 153 mot 191 og 153 før)
+// R210: tak for skyggepasset i Stue (målt med figurens smådeler uten skygge: 51 kall, 7916 trekanter; før 80 kall, 13266 trekanter). Kall i hovedpasset + skyggepasset samlet: målt 239 (før 251).
+export const SHADOW_CAPS = { stue: { calls: 55, tris: 8600, total: 245 } };
 export const roomCaps = (id) => ROOM_CAPS[id] || {};
 
 // R21: minnebudsjett (MB) for teksturer og geometrier; iPhone 8-klassen; målt i full kvalitet: 41 MB (bad) og 66 MB (kjokken2), med små teksturer 7 og 10 MB. Over det logges en advarsel.
