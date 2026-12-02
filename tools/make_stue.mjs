@@ -18,9 +18,9 @@ const s = {
   windows: [{ wall: 'N', z: 320, y: 150, w: 150, h: 90 }, { wall: 'N', z: 90, y: 150, w: 100, h: 90 }],
   hazards: [{ id: 'kabelfelle', type: 'pit', box: [500, 595, 0, 4, 114, 128], message: 'Kabelfelle! Du floket deg i TV-ledningen' }],
   objects: [
-    // teppet i vest er en hel verden: lesbare soner (rød ramme, gul stripe, blå midte), bare utseende
-    deco('teppe', 'rug', 'fabric', '#b2402f', [10, 195, 0, 0.5, 70, 260]), deco('teppe_stripe', 'rug', 'fabric', '#f0c45a', [20, 185, 0.5, 0.9, 82, 248]), deco('teppe_midt', 'rug', 'fabric', '#2f5f9e', [45, 160, 0.9, 1.3, 110, 220]),
-    deco('teppe_ring', 'rug', 'fabric', '#f4e8cc', [75, 130, 1.3, 1.7, 140, 190]),
+    // teppet i vest er en hel verden: lesbare soner (rød ramme, gul stripe, blå midte), bare utseende. R209: tynne lag (maks 0,05 enheter hver, topp maks 0,08) så figuren går ovenpå, ikke under
+    deco('teppe', 'rug', 'fabric', '#b2402f', [10, 195, 0, 0.15, 70, 260]), deco('teppe_stripe', 'rug', 'fabric', '#f0c45a', [20, 185, 0.07, 0.22, 82, 248]), deco('teppe_midt', 'rug', 'fabric', '#2f5f9e', [45, 160, 0.14, 0.29, 110, 220]),
+    deco('teppe_ring', 'rug', 'fabric', '#f4e8cc', [75, 130, 0.21, 0.36, 140, 190]),
     // leker på teppet (vanlige leke-kinds fra R2/R18): en varebil, en vippehest og bokstavklosser, utenfor gangveiene
     box('lekebil', 'toycar', 'plastic', '#e8453c', [25, 60, 0, 14, 88, 106]), box('vippehest', 'rockinghorse', 'wood', '#c9a46a', [28, 52, 0, 16, 250, 260]), box('bokstav_a', 'letterblock', 'plastic', '#f6c52b', [130, 142, 0, 12, 70, 82]), box('bokstav_b', 'letterblock', 'plastic', '#3fae5a', [146, 158, 0, 12, 70, 82]),
     // fjernkontrollen og en bok: lette ting som kan bæres (TA) til plata
