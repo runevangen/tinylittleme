@@ -239,7 +239,7 @@ export function makeLook({ aniso = 4, low = false, texMax = 512 } = {}) {
       if (!o.isMesh || o.userData.noDetail) return;
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
         if (!m || !m.isMeshStandardMaterial || m.transparent || m.userData.detailed || m.emissiveIntensity > 0 && m.emissive?.getHex()) continue;
-        m.userData.detailed = true; const prev = m.onBeforeCompile;
+        m.userData.detailed = true; const prev = m.onBeforeCompile, pkey = m.userData.wallDecor && m.customProgramCacheKey ? m.customProgramCacheKey() : '';   // R205: veggdetaljer har egen utvidelse og nøkkel
         m.onBeforeCompile = (sh, rd) => {
           prev?.call(m, sh, rd);
           sh.uniforms.uDetail = { value: detailTex }; sh.uniforms.uGrain = detailU.uGrain; sh.uniforms.uRough = detailU.uRough; sh.uniforms.uOn = detailU.uOn;
@@ -251,7 +251,7 @@ export function makeLook({ aniso = 4, low = false, texMax = 512 } = {}) {
               + '  float dA = dTri(vDwp, dW, 0.35), dB = dTri(vDwp, dW, 1.9);\n  dG = (dA - 0.5) * 0.7 + (dB - 0.5) * 0.6;\n  diffuseColor.rgb *= 1.0 + dG * uGrain * 2.0; }')
             .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = clamp(roughnessFactor * (1.0 - dG * uRough * 1.6), 0.04, 1.0);');
         };
-        m.customProgramCacheKey = () => 'detail2'; m.needsUpdate = true;
+        m.customProgramCacheKey = () => 'detail2' + pkey; m.needsUpdate = true;
       }
     });
   };

@@ -1,6 +1,7 @@
 # Endringslogg
 
 Versjonsnummeret (`version.js`, vises øverst til venstre i spillet) økes for hver endring som committes. Nyeste øverst.
+- **2.232** – R205: veggdetaljer (mønster, flekker og lister på vegger uten ny geometri), valg «Veggdetaljer» i ⚙ Grafikk (av, lett, full).
 - **2.231** – R204: Spotify i bakgrunnen: spillet ber iPhone blande lyden med andre apper (`audioSession`), valg «Spotify i bakgrunnen» og «Demp spillets musikk» i ⚙.
 - **2.230** – R203: nytt valg «Fart over bygde bruer» (sakte, vanlig, rask) i ⚙; full løpefart over bygde bruer (Brobygger og Byggeskolen).
 - **2.229** – R202: «vis meg hvordan» i bygging: eksempel første gang en fest velges, steg-linje, valg buildhow (Brobygger og Byggeskolen).

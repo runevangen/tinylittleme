@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r205-veggdetaljer', version: '2.232', date: '2026-12-02', title: 'Veggene har mer liv: lett mønster, flekker og lister uten ekstra tung grafikk. Nytt valg «Veggdetaljer» i ⚙ Grafikk (av, lett, full).',
+    how: 'Start Nivå 1 · Badet og se på veggene. Trykk ⚙ → Grafikk og bytt «Veggdetaljer» mellom av og full.', level: 'bad', spot: null },
   { id: 'r204-spotify-bakgrunn', version: '2.231', date: '2026-12-02', title: 'Spotify i bakgrunnen: spillet ber iPhone om å blande lyden med andre apper (valget står på som standard), og et eget valg demper spillets musikk. Sendt som valg, ikke prøvd på ekte iPhone ennå.',
     how: 'Start Spotify, åpne spillet og trykk for å få lyd. Hvis Spotify stopper: trykk ⚙ → Lyd og stemme og slå av «Spotify i bakgrunnen». Trykk «Demp spillets musikk» for å høre Spotify bedre.', level: '', spot: null },
   { id: 'r203-brofart', version: '2.230', date: '2026-12-02', title: 'Nytt valg «Fart over bygde bruer» i ⚙ (sakte, vanlig, rask): du kan løpe i full fart over en bygd bro. Vanlig er like fort som på gulvet, rask er raskere, sakte er rolig.',
