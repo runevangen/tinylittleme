@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r203-brofart', version: '2.229', date: '2026-12-02', title: 'Nytt valg «Fart over bygde bruer» i ⚙ (sakte, vanlig, rask): du kan løpe i full fart over en bygd bro. Vanlig er like fort som på gulvet, rask er raskere, sakte er rolig.',
+    how: 'Start Nivå 2, bygg broen med BYGG og PRØV, trykk TILBAKE. Åpne ⚙ → Bygging og Byggeskolen og velg «Fart over bygde bruer»: rask. Løp over broen med stikka. Prøv også et Bygglab-sted. Ekte følelse prøves på iPhone.', level: 'barnerom', spot: null },
   { id: 'r201-maler', version: '2.224', date: '2026-12-01', title: 'MALER i byggeskjermen: ferdige maler (enkel bro, fjærbro, vindebro, vippe, og fagverksbro, billig og høy bro i rutenett) som du legger inn med ett trykk og kan justere. ANGRE tar malen bort i ett trinn.',
     how: 'Start Nivå 2 og trykk BYGG. Trykk MALER og velg «enkel bro». Trykk PRØV, eller ANGRE for å fjerne den.', level: 'barnerom', spot: null },
   { id: 'r197-hva-na', version: '2.218', date: '2026-11-30', title: 'Etter mål viser skjermen «Hva nå?»: ett tydelig hovedvalg (NESTE BRETT, PRØV IGJEN FOR FULL SCORE, BYGG BEDRE, BYGGESKOLEN, RETTELSER eller TILBAKE TIL MENYEN), 1–2 mindre valg og en liten framgangslinje.',
