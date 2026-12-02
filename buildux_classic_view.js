@@ -141,7 +141,7 @@ export function createClassicUx(ctx) {
     try { const p = q('.cxprobe'); if (!p || typeof getComputedStyle !== 'function') return; const c = getComputedStyle(p), n = (v) => Math.max(0, parseFloat(v) || 0); insets = { t: n(c.paddingTop), r: n(c.paddingRight), b: n(c.paddingBottom), l: n(c.paddingLeft) }; } catch { /* ok */ }
   };
   const metrics = () => { if (!insetsRead) readInsets(); return classicMetrics({ w: innerWidth, h: innerHeight, insetL: insets.l, insetR: insets.r, insetT: insets.t, insetB: insets.b, tools: Math.max(4, rightCount(shownKinds(), hiddenKinds(shownKinds(), allowedKind).length > 0)) }); };   // liggende: fem i høyre kolonne, TRINSE i venstre kolonne (se CSS)
-  const pinfo = createPartInfo({ root, T, logEv, getMode: () => ctx.getInfoMode?.(), getSpring: () => springOn(), isSim: () => ctx.isSim() });   // R198
+  const pinfo = createPartInfo({ root, T, logEv, getMode: () => ctx.getInfoMode?.(), getSpring: () => springOn(), isSim: () => ctx.isSim(), onHold: (k) => !!ctx.onHold?.(k), holdAlso: (k) => !!ctx.holdAlso?.(k) });   // R198 (R202: lang trykk kan hente fram eksempelet)
   const handDone = () => !!get(CBX.handKey, 0);
 
   // ---- ark med de sjeldne tingene: de gamle beholderne (last, deling, Bygglab-rad) flyttes dit mens skjermen er på ----
@@ -234,7 +234,7 @@ export function createClassicUx(ctx) {
   };
   function draw(sx, tNow, g2) {
     if (!on()) return;
-    updateBar(); pinfo.tick(tNow);
+    updateBar(); pinfo.tick(tNow); ctx.howDraw?.(g2, sx, tNow);   // R202: neste riktige sted lyser
     const b = B(), tool = ctx.getTool(), from = ctx.getLinkFrom(), step = toolStep({ tool, linkFrom: from });
     ghost = null;
     if (step === 'pick2' && b) {
@@ -275,7 +275,7 @@ export function createClassicUx(ctx) {
   function touch() { endHand('avbrutt av berøring'); }
 
   // ---- hint, tilstand fra build.js hver tegning ----
-  const hint = () => { if (!on() || ctx.isSim()) return ''; const k = stepKey(toolStep({ tool: ctx.getTool(), linkFrom: ctx.getLinkFrom() })); return k ? T(k) : ''; };
+  const hint = () => { if (!on() || ctx.isSim()) return ''; if (ctx.howSteps?.()) return '';   /* R202: steg-linjen (buildhow_view.js) sier det samme */ const k = stepKey(toolStep({ tool: ctx.getTool(), linkFrom: ctx.getLinkFrom() })); return k ? T(k) : ''; };
   // R199: nytt sted åpner delene det trenger (lagres), og nivået logges når det endres
   function helpTick() {
     const sid = site()?.id || null, lv = level(), hs = `${lv}|${ctx.getHelpSetting?.() || 'auto'}`;
@@ -312,7 +312,8 @@ export function createClassicUx(ctx) {
     rotl: () => ctx.act.rotl(), rotr: () => ctx.act.rotr(), del: () => ctx.act.del(), srotl: () => { ctx.act.rotl(); sheet(false); }, srotr: () => { ctx.act.rotr(); sheet(false); },
   };
   actions.moreparts = () => { set(BL_ALL_KEY, true); logEv('bygg', moreLine(shownKinds())); buzz?.(5); };   // R199: FLERE DELER åpner resten
-  for (const t of [...CBX.tools, ...CBX.extra]) actions[t.id] = () => { ctx.setTool(t.id); if (ctx.getTool() === t.id) pinfo.show(t.id, 'valgt'); else pinfo.hide(); logEv('byggux', `modus klassisk: verktøy ${ctx.getTool() || 'av'}`); buzz?.(5); };
+  for (const t of [...CBX.tools, ...CBX.extra]) actions[t.id] = () => { ctx.setTool(t.id); if (ctx.getTool() === t.id) { if (ctx.onPick?.(t.id)) pinfo.hide(); else pinfo.show(t.id, 'valgt'); } else pinfo.hide();   // R202: første gang vises eksempelet i stedet for kortet
+    logEv('byggux', `modus klassisk: verktøy ${ctx.getTool() || 'av'}`); buzz?.(5); };
   // R109: ↺ ↻ ✕ virker på slipp (ikke bare klikk): iOS kan svelge klikket rett etter et dra. Klikket som følger svelges så handlingen ikke gjøres to ganger.
   let fired = { k: '', t: 0 }, downK = '';
   root.addEventListener('click', (e) => {

@@ -323,7 +323,7 @@ export function createBuildUx(ctx) {
     if (mir.pasting()) return mir.hint();
     if (grid.selRod) return T('bux.hint.rod'); if (grid.selNode && deletable(G(), grid.selNode, null)) return armed === grid.selNode ? T('bux.hint.node') : T('bux.hint.new');
     if (ctx.squareTip?.()) return T('bux.hint.square');   // R119: firkant uten diagonal
-    if (!G().rods.some((r) => !r.deck) && ctx.getHint()) return T('bux.hint.start');
+    if (!G().rods.some((r) => !r.deck) && ctx.getHint() && !ctx.howOn?.()) return T('bux.hint.start');   // R202: steg-linjen sier det samme når den er på
     return '';
   }
   // PRØV og resultat: tid til første bro (logg)

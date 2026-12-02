@@ -26,6 +26,21 @@ ${INFO_KINDS.map((k) => `#bld .cbx .cxtool[data-cx="${k}"]{--pc:${PART_INFO[k].c
 `;
 export const infoMarkup = () => `<div class="cxinfo" role="status" aria-live="polite"><canvas width="240" height="120"></canvas><div class="cxit"><b></b><span></span></div></div><div class="cxuse" role="status" aria-live="polite"></div>`;
 
+// tegner primitivene fra buildinfo_logic.js (rect, circ, line, zig) og buildhow_logic.js (ring, finger) i rommet AW × AH
+export function drawPrims(g, list) {
+  for (const s of list) {
+    if (s.k === 'rect') { g.fillStyle = s.c; g.fillRect(s.x, s.y, s.w, s.h); }
+    else if (s.k === 'circ') { g.beginPath(); g.arc(s.x, s.y, s.r, 0, 7); g.fillStyle = s.c; g.fill(); }
+    else if (s.k === 'ring') { g.beginPath(); g.arc(s.x, s.y, s.r, 0, 7); g.strokeStyle = s.c; g.lineWidth = 2; g.stroke(); }
+    else if (s.k === 'finger') { g.beginPath(); g.arc(s.x, s.y + 4, s.down ? 5 : 4, 0, 7); g.fillStyle = '#ffe9c8'; g.fill(); g.strokeStyle = '#7a5a30'; g.lineWidth = 1; g.stroke(); g.fillStyle = '#ffe9c8'; g.fillRect(s.x - 3, s.y + 6, 6, 12); }
+    else if (s.k === 'line' || s.k === 'zig') {
+      g.strokeStyle = s.c; g.lineWidth = s.w; g.setLineDash(s.dash || []); g.beginPath(); g.moveTo(s.x1, s.y1);
+      if (s.k === 'zig') { const n = s.n, dx = (s.x2 - s.x1) / (n + 1), dy = (s.y2 - s.y1) / (n + 1); for (let i = 1; i <= n; i++) g.lineTo(s.x1 + dx * i, s.y1 + dy * i + (i % 2 ? -s.amp : s.amp)); }
+      g.lineTo(s.x2, s.y2); g.stroke(); g.setLineDash([]);
+    }
+  }
+}
+
 export function createPartInfo(ctx) {
   const { root, T, logEv } = ctx;
   const q = (s) => { try { return root.querySelector(s); } catch { return null; } };
@@ -51,20 +66,12 @@ export function createPartInfo(ctx) {
     if (!infoAnim(mode()) || tNow - lastDraw < 0.04) return; lastDraw = tNow;
     const cv = q('.cxinfo canvas'), g = cv?.getContext?.('2d'); if (!g) return;
     g.setTransform(cv.width / AW, 0, 0, cv.height / AH, 0, 0); g.clearRect(0, 0, AW, AH); g.lineCap = 'round'; g.lineJoin = 'round';
-    for (const s of animScene(kind, tNow)) {
-      if (s.k === 'rect') { g.fillStyle = s.c; g.fillRect(s.x, s.y, s.w, s.h); }
-      else if (s.k === 'circ') { g.beginPath(); g.arc(s.x, s.y, s.r, 0, 7); g.fillStyle = s.c; g.fill(); }
-      else if (s.k === 'line' || s.k === 'zig') {
-        g.strokeStyle = s.c; g.lineWidth = s.w; g.setLineDash(s.dash || []); g.beginPath(); g.moveTo(s.x1, s.y1);
-        if (s.k === 'zig') { const n = s.n, dx = (s.x2 - s.x1) / (n + 1), dy = (s.y2 - s.y1) / (n + 1); for (let i = 1; i <= n; i++) g.lineTo(s.x1 + dx * i, s.y1 + dy * i + (i % 2 ? -s.amp : s.amp)); }
-        g.lineTo(s.x2, s.y2); g.stroke(); g.setLineDash([]);
-      }
-    }
+    drawPrims(g, animScene(kind, tNow));
   }
   // lang trykk på en delknapp (uten tastatur): forklaringen vises, og klikket som følger svelges så verktøyet ikke velges
   function onDown(e) {
-    const b = e.target.closest?.('.cxtool'), k = b?.dataset?.cx; if (!k || !allowed(k) || !infoHold(mode()) || ctx.isSim?.()) return;
-    holdK = k; clearTimeout(holdT); holdT = setTimeout(() => { holdT = null; if (show(k, 'hold')) holdAt = now(); }, HOLD_MS);
+    const b = e.target.closest?.('.cxtool'), k = b?.dataset?.cx; if (!k || !allowed(k) || !(infoHold(mode()) || ctx.holdAlso?.(k)) || ctx.isSim?.()) return;
+    holdK = k; clearTimeout(holdT); holdT = setTimeout(() => { holdT = null; if (ctx.onHold?.(k)) { hide(); holdAt = now(); return; } if (show(k, 'hold')) holdAt = now(); }, HOLD_MS);   // R202: på nivået Nybegynner henter lang trykk fram eksempelet i stedet
   }
   const clearHold = () => { clearTimeout(holdT); holdT = null; };
   function bind() {
