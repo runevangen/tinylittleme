@@ -93,7 +93,7 @@ Krav: (1) svak varm/kald fargeforskjell mellom sider av rommet (fra vindu mot sk
 Ikke med: ekte sanntidsskygger, flere lyskilder, ny lysmotor.
 Ferdig når: rommene har mer dybde og mindre flat vegg, valget finnes i ⚙, målt fps er innenfor budsjettet på iPhone-format, og tester og boot er grønne.
 
-### [ ] R207 · Fra tester: Rune · Rom: ting på veggene (bilder, hyller, klokke, gardiner) (deler R205–R208, etter R206)
+### [x] R207 · Fra tester: Rune · Rom: ting på veggene (bilder, hyller, klokke, gardiner) (deler R205–R208, etter R206) (v2.239)
 Bakgrunn: tester Rune (v2.227): «vegger er litt sterile». Tredje trinn. Les `solid_decor_logic.js`, `floordetail.js`/`floordetail_logic.js`, `rooms_logic.js`, `kindnames.js` og `docs/NIVAER.md`, `docs/VISJON_PROMPT.md` (lister er tynne striper, dekker aldri hele flaten).
 Krav: (1) små veggting som ren pynt (ikke samling og ikke hinder for ruten): innrammede bilder, speil, klokke, plakat, knagger, små hyller, gardin ved vindu; sammen med de mest brukte vegger i hvert rom, 2–6 pr. rom etter størrelse; (2) lages av få, enkle former (maks noen få trekanter, delt materiale, instansiert der det finnes); (3) plasseres deterministisk fra brett-id (samme sted hver gang), aldri foran dører, vinduer, grep eller mål, og aldri slik at `walk_route` eller kollisjon endres; (4) valg i ⚙ (`SETTINGS`, gruppe «Grafikk», `veggting`: av, få, mange; standard få); (5) `logEv('grafikk', 'veggting: <verdi>')`; (6) test at ingenting blokkerer rute, at plassering er stabil, og måling av fps mot budsjett; (7) NYTT-rad (norsk og engelsk) og Playwright `devices['iPhone 14']` i minst tre rom; kjør `node tools/walk_route.mjs` på alle berørte brett.
 Ikke med: ting spilleren kan plukke opp, endring av hva som er hinder.

@@ -1,6 +1,7 @@
 # Endringslogg
 
 Versjonsnummeret (`version.js`, vises øverst til venstre i spillet) økes for hver endring som committes. Nyeste øverst.
+- **2.239** – R207: små veggting som pynt i rommene (bilder, speil, klokke, hyller, gardin); ny innstilling «veggting». Ny test `test_wallthings.mjs`.
 - **2.238** – R211: figuren koster mindre i tunge rom (LOD for telefon, sammenslåing av smådeler). Ny test `test_r211.mjs`.
 - **2.237** – Veikart: R211 (andre fps-runde for figuren i tunge rom). Ingen kodeendring.
 - **2.236** – R210: Stue går lettere: figurens minste deler (knapper, lommer, spenner) kaster ikke egen skygge (ca. 40 % billigere figurskygge), valg «Figurens skygge» i ⚙ Admin. Ny test `test_r210.mjs`.
