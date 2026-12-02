@@ -87,7 +87,7 @@ Krav: (1) få ned figurens tegnekall og trekanter i hovedpasset uten at den ser 
 Ikke med: ny figur, nytt utseende, ny lysmotor. Skal ikke gjøre R207/R208 sitt budsjett verre.
 Ferdig når: figurens kostnad er målt lavere enn i v2.236 i de tre rommene, og tester og boot er grønne. Ekte fps testes av Rune på iPhone.
 
-### [ ] R208 · Fra tester: Rune · Rom: lys og kantskygge som gir form (deler R205–R208, etter R207)
+### [x] R208 · Fra tester: Rune · Rom: lys og kantskygge som gir form (deler R205–R208, etter R207) (v2.240)
 Bakgrunn: tester Rune (v2.227): «enkelte rom ser litt boksete ut og vegger er litt sterile». Siste trinn i et løp (R205–R208), måles hver runde. Les `softlight.js`/`softlight_logic.js`, `atmos.js`/`atmos_logic.js`, `perf_budget.js`, `perf2_logic.js`, `docs/` om grafikk og R205–R207 sine resultater (hva som er brukt av budsjett).
 Krav: (1) svak varm/kald fargeforskjell mellom sider av rommet (fra vindu mot skygge) uten flere lyskilder enn i dag; (2) mørkere kant der vegg møter gulv og tak (billig, i shader eller forhåndsbakt, ikke skyggekart); (3) små variasjoner i lysstyrke på store veggflater (mer enn én flat farge, ingen synlig gjentakelse); (4) alt kan skrus av/på i ⚙ (SETTINGS, gruppe «Grafikk», `romlys`: av, lett, full; standard lett) og følger grafikkvalget (lav/medium/høy); (5) `logEv('grafikk', 'romlys: <verdi>')`; (6) måling før og etter med `test_perf.mjs`/`test_perf2.mjs`; nye grenser i `perf_budget.js` bare hvis målt og begrunnet; (7) test, NYTT-rad (norsk og engelsk) og Playwright `devices['iPhone 14']` i minst tre ulike rom (skjermbilde før/etter lagres ikke i repoet).
 Ikke med: ekte sanntidsskygger, flere lyskilder, ny lysmotor.
