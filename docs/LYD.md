@@ -139,3 +139,6 @@ Fortsatt uten lyd, bevisst: menyknapper og toasts. Fjær og trinse bruker `batta
 
 ## Tester (R99)
 `test_audiofx.mjs` (variasjon, romtoner per brett og at brettfilene stemmer med tabellen, planlegger uten overlapp, livssyklus, ekte lyd med falsk fetch), og `tools/audio_check.cjs` (offline-rendring: ingen NaN, ingen klipping, rimelig styrke per bygglyd, romtoner og enkelthendelser under skritt, variasjon).
+
+## Spotify i bakgrunnen (R204)
+`audiosession_logic.js` setter `navigator.audioSession.type` til `ambient` (blander med Spotify og andre apper) når lyden startes (første trykk, i `unlockAudio` før `AudioContext` opprettes) og når valget endres; av gir `auto` (som før). Nettlesere uten API får ingen feil. ⚙ → Lyd og stemme: «Spotify i bakgrunnen» (standard på) og «Demp spillets musikk» (setter musikkvolumet lavt, husker forrige). Volum for lyd, stemme og effekter røres ikke. Spotify kan ikke oppdages i nettleseren. Må prøves på iPhone: stopper Spotify likevel, slå av valget. Bakgrunnslyd med låst skjerm støttes ikke.
