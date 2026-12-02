@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r206-romform', version: '2.233', date: '2026-12-02', title: 'Tre rom er mindre boksete: takbjelker, lavere tak, avfasede hjørner og en nisje i Stuen, Verkstedet og Barnerommet (bare pynt). Nytt valg «Romform» i ⚙ Grafikk.',
+    how: 'Start Nivå 8 · Stuen og se opp mot taket og i hjørnene. Trykk ⚙ → Grafikk og slå «Romform» av og på.', level: 'stue', spot: null },
   { id: 'r205-veggdetaljer', version: '2.232', date: '2026-12-02', title: 'Veggene har mer liv: lett mønster, flekker og lister uten ekstra tung grafikk. Nytt valg «Veggdetaljer» i ⚙ Grafikk (av, lett, full).',
     how: 'Start Nivå 1 · Badet og se på veggene. Trykk ⚙ → Grafikk og bytt «Veggdetaljer» mellom av og full.', level: 'bad', spot: null },
   { id: 'r204-spotify-bakgrunn', version: '2.231', date: '2026-12-02', title: 'Spotify i bakgrunnen: spillet ber iPhone om å blande lyden med andre apper (valget står på som standard), og et eget valg demper spillets musikk. Sendt som valg, ikke prøvd på ekte iPhone ennå.',
