@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r210-stue-lett', version: '2.235', date: '2026-12-02', title: 'Stuen går lettere: figurens aller minste deler (knapper, lommer, spenner) kaster ikke egen skygge, så skyggen tegnes ca. 40 % billigere. Utseendet er det samme. Nytt valg i ⚙ Admin. Ekte fps prøves på iPhone.',
+    how: 'Start Nivå 8 · Stuen og løp rundt. Trykk ⚙ → Admin → «Figurens skygge» og bytt mellom Lett og Full: figurens skygge ser lik ut, men Lett går jevnere. Si fra om det fortsatt hakker.', level: 'stue', spot: null },
   { id: 'r206-romform', version: '2.233', date: '2026-12-02', title: 'Tre rom er mindre boksete: takbjelker, lavere tak, avfasede hjørner og en nisje i Stuen, Verkstedet og Barnerommet (bare pynt). Nytt valg «Romform» i ⚙ Grafikk.',
     how: 'Start Nivå 8 · Stuen og se opp mot taket og i hjørnene. Trykk ⚙ → Grafikk og slå «Romform» av og på.', level: 'stue', spot: null },
   { id: 'r205-veggdetaljer', version: '2.232', date: '2026-12-02', title: 'Veggene har mer liv: lett mønster, flekker og lister uten ekstra tung grafikk. Nytt valg «Veggdetaljer» i ⚙ Grafikk (av, lett, full).',

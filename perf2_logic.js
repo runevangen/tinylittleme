@@ -32,6 +32,26 @@ export function sphereOf(mesh, out = { x: 0, y: 0, z: 0, r: 0 }) {
 // Skal en kaster tegnes i skyggepasset? Innenfor radius (kanten av kulen teller) og stor nok til å synes.
 export const wantsShadow = (s, focus, radius = SHADOW.radius, minSize = SHADOW.minSize) => !!s && s.r * 2 >= minSize && Math.hypot(s.x - focus.x, s.y - focus.y, s.z - focus.z) - s.r <= radius;
 
+// R210: figurens skygge. Figuren har ca. 57 kastere (ca. 10 000 trekanter) og er over 70 % av skyggepasset i Stue. Små deler (knapper, lommer, fingre, spenner, tau)
+// gir ingen synlig skygge i kartet, så de slås av som kastere (utseendet i bildet er uendret). `lett` = under minDia (verdens­diameter) kaster ikke; `full` = som før.
+export const HERO_SHADOW = { def: 'lett', modes: ['full', 'lett'], minDia: 0.12 };
+export const heroShadowNorm = (v) => (HERO_SHADOW.modes.includes(v) ? v : HERO_SHADOW.def);
+const SH_WAS = new WeakMap();   // ikke userData: det stopper sammenslåingen av meshes (perf_budget.blocked)
+export function heroShadowLod(root, mode = HERO_SHADOW.def, minDia = HERO_SHADOW.minDia) {
+  let cut = 0, tris = 0, kept = 0, keptTris = 0; const tmp = { x: 0, y: 0, z: 0, r: 0 };
+  root.updateWorldMatrix(true, true);
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    if (!SH_WAS.has(o)) SH_WAS.set(o, !!o.castShadow);   // originalt valg huskes, så `full` kan gjenopprette
+    const g = o.geometry, t = g ? (g.index ? g.index.count : g.attributes.position.count) / 3 : 0;
+    const was = SH_WAS.get(o), sp = was && mode === 'lett' ? sphereOf(o, tmp) : null;
+    const small = !!sp && sp.r * 2 < minDia;
+    o.castShadow = was && !small;
+    if (small) { cut++; tris += t; } else if (o.castShadow) { kept++; keptTris += t; }
+  });
+  return { cut, tris, kept, keptTris };
+}
+
 // Skyggekasterne i scenen: hvert mesh som kaster skygge huskes (originalt valg), og castShadow slås av/på etter nærhet og størrelse.
 // castShadow på meshen er ikke en del av shaderens nøkkel, så det kompilerer ingenting på nytt. keep(mesh) = alltid med (figuren, maur, ting som beveger seg).
 export function createShadowCull({ radius = SHADOW.radius, minSize = SHADOW.minSize } = {}) {
