@@ -132,6 +132,7 @@ export const SETTING_TEXT = {
   rays: ['Lysstråler fra vinduet (detaljert grafikk)', 'Light rays from the window (detailed graphics)'],
   ao: ['Mørkere hjørner og kontaktskygger (detaljert grafikk)', 'Darker corners and contact shadows (detailed graphics)'],
   softlight: ['Myke skygger og lysflekk: mørke hjørner og under møbler, varm flekk fra vinduet (detaljert grafikk, ikke Lav profil)', 'Soft shadows and light patch: dark corners and under furniture, a warm patch from the window (detailed graphics, not Low profile)'],
+  romform: ['Romform: takbjelker, lavere tak, avfasede hjørner og en nisje i Stuen, Verkstedet og Barnerommet (bare pynt; detaljert grafikk)', 'Room shape: ceiling beams, a lowered ceiling, angled corners and a niche in the Living room, Workshop and Kids room (decoration only; detailed graphics)'],
   walldetail: ['Veggdetaljer: mønster (tapet, striper, panel, fliselinjer, tre), flekker og lister på veggene (detaljert grafikk; Full er sterkere)', 'Wall details: pattern (wallpaper, stripes, panelling, tile lines, wood), stains and trim on the walls (detailed graphics; Full is stronger)'],
   floordetail: ['Gulvdetaljer: blyantstumper, perler, flekker og skitt i fugene for målestokk (detaljert grafikk)', 'Floor details: pencil stubs, beads, stains and dirt in the joints for scale (detailed graphics)'],
   beadsolid: ['Perler på gulvet er solide: du stoppes av dem og kan stå på dem (detaljert grafikk)', 'Beads on the floor are solid: they stop you and you can stand on them (detailed graphics)'],

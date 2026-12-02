@@ -8,14 +8,14 @@ export const BUDGET = { calls: 220, tris: 60000, lights: 7 };   // 7 lys: hjelml
 // R85 → R94: tak per rom (nivå 1–9 og byggebrettene), satt 8 % over målingen i docs/ytelse_etter.json (tools/perf_rank.cjs, hovedpasset ved startposisjonen, full kvalitet, standardinnstillinger). Over taket logges en advarsel (logEv 'budsjett') og test_ytelse.mjs/test_perf2.mjs feiler. texMB teller hvert bilde én gang (delte kilder, se memStats): det er det som ligger på GPU-en. R94 satte teksturtaket for gulvet til 512 (se TEX_MAX i perf2_logic.js); R85-tallene (74 MB osv.) telte klonede teksturer flere ganger. Se docs/YTELSE.md.
 export const ROOM_CAPS = {
   bad: { calls: 220, tris: 29400, texMB: 10 },
-  barnerom: { calls: 150, tris: 20100, texMB: 11 },
+  barnerom: { calls: 152, tris: 20100, texMB: 11 },
   kjokken: { calls: 188, tris: 21700, texMB: 7 },
   bad2: { calls: 275, tris: 40300, texMB: 10 },
   barnerom2: { calls: 155, tris: 19900, texMB: 11 },
   kjokken2: { calls: 225, tris: 23500, texMB: 8 },
   leke: { calls: 142, tris: 31000, texMB: 3 },
-  stue: { calls: 191, tris: 25300, texMB: 11 },
-  verksted: { calls: 153, tris: 20800, texMB: 6 },
+  stue: { calls: 193, tris: 25300, texMB: 11 },
+  verksted: { calls: 155, tris: 20800, texMB: 6 },
   bro: { calls: 145, tris: 17600, texMB: 10 },
   trapp: { calls: 151, tris: 16100, texMB: 10 },
   vippe: { calls: 150, tris: 17400, texMB: 10 },
@@ -25,6 +25,7 @@ export const ROOM_CAPS = {
   kjokkenbro2: { calls: 150, tris: 17500, texMB: 6 },   // R124: målt 139 kall, 16124 trekanter, 5,8 MB (som kjokkenbro + en lav hylle)
   bygglab: { calls: 147, tris: 14700, texMB: 11 },
 };
+// R206: romform (room_shape.js) er ett tegnekall og under 200 trekanter per rom: tak for kall +2 i Barnerommet, Stuen og Verkstedet (målt 192 og 153 mot 191 og 153 før)
 export const roomCaps = (id) => ROOM_CAPS[id] || {};
 
 // R21: minnebudsjett (MB) for teksturer og geometrier; iPhone 8-klassen; målt i full kvalitet: 41 MB (bad) og 66 MB (kjokken2), med små teksturer 7 og 10 MB. Over det logges en advarsel.
