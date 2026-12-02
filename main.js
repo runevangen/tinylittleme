@@ -98,6 +98,8 @@ import { CRUMB, initCollect, resetCollect, stepCollect, crumbCount, crumbTotal, 
 import { makeLook } from './look.js';
 import { makeAtmos } from './atmos.js';
 import { makeFloorDetail } from './floordetail.js';
+import { makeWallDecor } from './wall_decor.js';
+import { normLevel as wdNorm, effectiveLevel as wdEff, logLine as wdLog, WD_STEPS } from './wall_decor_logic.js';
 import { createDecorSolid } from './solid_decor_logic.js';   // R91: solid dekor (glass på hylla …)
 import { makeLekerom, buildSoldier } from './lekerom_view.js';   // R31: lekerommet (nivå 7): legoknotter på gulv og tak, tinnsoldat
 import { isSoldier } from './lekerom_logic.js';
@@ -372,6 +374,7 @@ let warmSpread = store.get('tlm.warmspread', true);   // R94: forvarmingen i sm�
 const heroQ = +store.get('tlm.herodetail', 0.6) || 0.6;   // R85: figurens tessellering (1 = full, 0,6 = standard: ca. 40 % færre trekanter i figuren; laster siden på nytt)
 const fdDens = +store.get('tlm.fdens', 1) || 1;   // R13: gulvdetaljer (floordetail.js): blyanter, perler, flekker, fugeskitt; tetthet etter rom og kvalitet (halvert med Lav profil «På», tom med Enkel grafikk)
 let floorDetailOn = store.get('tlm.floordetail', true);
+let wallDetail = wdNorm(store.get('tlm.walldetail', 'light'));   // R205: veggdetaljer (wall_decor.js): av / lett / full; Enkel grafikk = av
 let pencilSolidOn = store.get('tlm.pencilsolid', true);   // R90: blyanter og viskelær på gulvet er solide
 let decorSolidOn = store.get('tlm.decorsolid', true);   // R91: dekor som glass og krukker på hyller har kollisjon
 let beadSolidOn = store.get('tlm.beadsolid', true);   // R37: perlene i gulvdetaljene er solide små kuler (kan stås på/glis av)
@@ -468,6 +471,7 @@ setTexLow(texLow);
 setDrawerCue(store.get('tlm.drawercue', true) !== false);   // R55: tydelige skuffer (drawers.js), leses før brettet bygges
 setAntDetail(antQv);
 const look = makeLook({ aniso: maxAniso, low: texLow, texMax });
+const wdec = gfxLow ? null : makeWallDecor({ THREE, levelId, room: LEVEL.room, levelName, floorY: Math.max(0, ...LEVEL.boxes.filter((b) => b.type === 'floor').map((b) => b.max[1])), gfxLow, lowOn: lowMode === 'on', level: wallDetail });   // R205: mønster, flekker og lister på veggene (bare fargen, ingen ny geometri)
 const gradeMode = store.get('tlm.grade', 'film');   // R1: Toy Story-lys (film) eller opprinnelig lys (off); lys i grade.js
 const grade = applyGrade({ renderer, scene, sun, canvas, look: LEVEL.look, mode: gradeMode, low: gfxLow, filterOn: store.get('tlm.gradefilter', true) !== false });
 const bigBox = (b, lim = 120) => Array.isArray(b.min) && Array.isArray(b.max) && Math.max(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]) > lim;   // store flater: dempet clearcoat, ellers hvite glansflekker
@@ -647,6 +651,7 @@ for (const b of LEVEL.boxes) {
   } else if (woodKinds.has(b.material || b.type)) {
     eachMap(mat, (t) => t.repeat.set(Math.max(1, Math.max(sx, sz) / 8), Math.max(1, sy / 8)));
   } else if (b.type === 'wall') {
+    if (wdec && !scanVis) wdec.apply(mat);
     eachMap(mat, (t) => (tiled ? t.repeat.set(Math.max(sx, sz) / 4, Math.max(1, sy / 4)) : t.repeat.set(Math.max(sx, sz) / 10, 8)));
   }
   const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
@@ -2304,7 +2309,8 @@ const SETTINGS = [
     fl('ao', 'spill', 'Mørkere hjørner og kontaktskygger (Detaljert grafikk)', true, () => aoOn, kp('tlm.ao', (v) => { aoOn = v; logEv('hjorner', v ? 'på' : 'av'); })),
     fl('softlight', 'spill', 'Myke skygger og lysflekk: mørke hjørner og under møbler, varm flekk fra vinduet (Detaljert grafikk, ikke Lav profil)', true, () => softOn, kp('tlm.softlight', (v) => { softOn = v; logEv('myke skygger', v ? 'på' : 'av'); })),
     fl('furniture', 'admin', 'Møbler med ekte form (sofa, seng, skrivebord, bord, hylle, lampe, puff, koffert); gjelder etter ny lasting av brettet', true, () => furnitureShapes, kp('tlm.furniture', (v) => { furnitureShapes = v; setFurnitureOn(v); logEv('møbler', v ? 'ekte form på (laster brettet på nytt for å se det)' : 'ekte form av'); })),
-    fl('floordetail', 'spill', 'Gulvdetaljer: blyantstumper, perler, flekker og skitt i fugene for målestokk (Detaljert grafikk)', true, () => floorDetailOn, kp('tlm.floordetail', (v) => { floorDetailOn = v; logEv('gulvdetaljer', v ? 'på' : 'av'); })),
+    sl('walldetail', 'spill', 'Veggdetaljer: mønster (tapet, striper, panel, fliselinjer, tre), flekker og lister på veggene (Detaljert grafikk; Full er sterkere)', 'light', WD_STEPS, () => wallDetail, kp('tlm.walldetail', (v) => { wallDetail = wdNorm(v); if (wdec) wdec.setLevel(wallDetail, { lowOn }); logEv('grafikk', wdLog(wdec ? wdec.level : 'off')); })),
+  fl('floordetail', 'spill', 'Gulvdetaljer: blyantstumper, perler, flekker og skitt i fugene for målestokk (Detaljert grafikk)', true, () => floorDetailOn, kp('tlm.floordetail', (v) => { floorDetailOn = v; logEv('gulvdetaljer', v ? 'på' : 'av'); })),
     fl('beadsolid', 'spill', 'Perler på gulvet er solide: du stoppes av dem og kan stå på dem (Detaljert grafikk)', true, () => beadSolidOn, kp('tlm.beadsolid', (v) => { beadSolidOn = v; logEv('perler', v ? 'solide' : 'gjennomtrengelige'); })),
     fl('decorsolid', 'admin', 'Dekor på hyller og lignende (glass, krydderbokser) er solid: du stoppes av dem, kan hoppe over og stå på dem', true, () => decorSolidOn, kp('tlm.decorsolid', (v) => { decorSolidOn = v; logEv('dekor', v ? 'solid' : 'gjennomtrengelig'); })),
     fl('pencilsolid', 'admin', 'Blyanter og viskelær på gulvet er solide: du stoppes av dem, kan hoppe over og stå på dem (Detaljert grafikk)', true, () => pencilSolidOn, kp('tlm.pencilsolid', (v) => { pencilSolidOn = v; logEv('gulvdetaljer', v ? 'blyanter solide' : 'blyanter gjennomtrengelige'); })),
@@ -3180,6 +3186,7 @@ if (variant.active) logEv('stemning', `${variant.mood} + ${variant.twist}`);
 if (isRound2(levelId)) logEv('bygg', `runde 2: ${levelId} åpnet (${round2On ? 'valget på' : 'valget av, åpnet direkte'})`);   // R125
 const atmos = gfxLow || scanVis ? null : makeAtmos({ scene, LEVEL, floorY: Math.max(0, ...LEVEL.boxes.filter((b) => b.type === 'floor').map((b) => b.max[1])), sun: SUN, look, name: levelName || LEVEL.name || 'x' });   // R4: lysstråler, mørke hjørner, småting (atmos.js)
 const fdet = gfxLow || scanVis ? null : makeFloorDetail({ scene, LEVEL, floorY: Math.max(0, ...LEVEL.boxes.filter((b) => b.type === 'floor').map((b) => b.max[1])), quality: lowMode === 'on' ? 'mid' : 'high', density: fdDens, name: levelName || LEVEL.name || 'x' });
+logEv('grafikk', wdLog(wdec ? wdec.level : 'off'));   // R205
 if (fdet) logEv('gulvdetaljer', `${fdet.count} stk, ${fdet.beads.length} perler, ${fdet.pencils.length} blyant-/viskelærbokser`);
 const dsolid = createDecorSolid(LEVEL); logEv('dekor', `${dsolid.count} solide bokser`);   // R91: boksene legges i LEVEL.boxes av dsolid.set() hver ramme (billig når ingenting endres)
 const leke = gfxLow || scanVis ? null : makeLekerom({ scene, LEVEL, floorY: Math.max(0, ...LEVEL.boxes.filter((b) => b.type === 'floor').map((b) => b.max[1])), quality: lowMode === 'on' ? 'mid' : 'high', density: legoDens });   // R31: legoknotter (2 tegnekall, ikke slått sammen)
@@ -3231,7 +3238,8 @@ function shadowStats() {
   return { casters, calls, tris: Math.round(tris), cull: { ...shCull.stats, on: shCull.on }, pace: { drawn: shPacer.drawn, skipped: shPacer.skipped } };
 }
 let perfFrames = 0, perfPending = true, perfLine = '';
-function applyLowProfile(on) {                       // slår av skygge-kart, støv, korn, lysstråler og ekstra lys; kommer tilbake når den slås av
+function applyLowProfile(on) {
+  if (wdec) { const was = wdec.level; if (wdec.setLevel(wallDetail, { lowOn: on }) !== was) logEv('grafikk', wdLog(wdec.level)); }   // R205: Lav profil gir høyst lett                       // slår av skygge-kart, støv, korn, lysstråler og ekstra lys; kommer tilbake når den slås av
   if (on && !texLow) { const r = shrinkSceneTextures(scene, (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }); logEv('teksturer', `krympet ${r.n} teksturer midt i spillet (−${r.savedMB.toFixed(1)} MB)`); }
   lowOn = on; setSunShadowLow(sun, on, SHADOW_NORMAL); shPacer.force(); grade.setLow(on); look.setDetail(!on); glow.intensity = on ? 0 : 30;        // lysets antall, skygge-på/av og skyggetype endres ikke (ville tvunget alle shadere til å kompileres på nytt midt i spillet, R35)
   perfPending = true; perfFrames = 0; logEv('lav profil', on ? 'på (ingen skygge-kart, støv, korn, lysstråler eller ekstra lys)' : 'av');
