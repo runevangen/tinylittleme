@@ -1,6 +1,7 @@
 # Endringslogg
 
 Versjonsnummeret (`version.js`, vises øverst til venstre i spillet) økes for hver endring som committes. Nyeste øverst.
+- **2.228** – Veikart: R205–R208 lagt til (rom: veggdetaljer, romform, veggting og lys, målt hver runde; fra tester Rune). Ingen kodeendring.
 - **2.227** – Veikart: R204 lagt til (Spotify i bakgrunnen, lyd som blander seg; fra tester Rune). Ingen kodeendring.
 - **2.226** – Veikart: R203 lagt til (hurtig kjøring over bruer, valget broFart i ⚙; fra tester Rune). Ingen kodeendring.
 - **2.225** – Veikart: R202 lagt til (bygging: «vis meg hvordan», eksempel første gang og steg-for-steg når en fest velges; fra tester Rune). Ingen kodeendring.
