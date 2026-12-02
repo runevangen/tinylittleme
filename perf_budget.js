@@ -28,6 +28,8 @@ export const ROOM_CAPS = {
 // R206: romform (room_shape.js) er ett tegnekall og under 200 trekanter per rom: tak for kall +2 i Barnerommet, Stuen og Verkstedet (målt 192 og 153 mot 191 og 153 før)
 // R210: tak for skyggepasset i Stue (målt med figurens smådeler uten skygge: 51 kall, 7916 trekanter; før 80 kall, 13266 trekanter). Kall i hovedpasset + skyggepasset samlet: målt 239 (før 251).
 export const SHADOW_CAPS = { stue: { calls: 55, tris: 8600, total: 245 } };
+// R211: figurens kostnad (hero.js, heroQ 0,6, sammenslått som i main.js; test_r211.mjs). Målt: 71 kall og 7298 trekanter i lavt LOD-trinn (telefon), 10934 trekanter i høyt; R210 hadde 88 kall. Tak ca. 5 % over.
+export const HERO_CAPS = { calls: 75, trisHigh: 11500, trisLow: 7700, shadowCalls: 30 };
 export const roomCaps = (id) => ROOM_CAPS[id] || {};
 
 // R21: minnebudsjett (MB) for teksturer og geometrier; iPhone 8-klassen; målt i full kvalitet: 41 MB (bad) og 66 MB (kjokken2), med små teksturer 7 og 10 MB. Over det logges en advarsel.
@@ -133,7 +135,7 @@ function mergeable(o) {
 // opts.keep: Set med noder som beveger seg eller styres av koden (ledd, ansiktsdeler, deler som skjules): de og alt under en kept gruppe røres ikke her (slås sammen for seg i sin egen gruppe, se mergeRigid).
 // Returnerer { before, after } (antall meshes under roten, kept grupper medregnet ikke).
 export function mergeStatic(THREE, root, opts = {}) {
-  const cell = opts.cell || 0, keep = opts.keep || null, vcolor = !!opts.vcolor, protect = opts.protect || null;   // vcolor (R85): meshes som bare er ulike i farge slås sammen med fargen i hjørnepunktene
+  const foldTris = opts.foldTris || 0, cell = opts.cell || 0, keep = opts.keep || null, vcolor = !!opts.vcolor, protect = opts.protect || null;   // vcolor (R85): meshes som bare er ulike i farge slås sammen med fargen i hjørnepunktene
   if (blocked(root)) { let n = 0; root.traverse((x) => { if (x.isMesh) n++; }); return { before: n, after: n }; }
   root.updateMatrixWorld(true);
   const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
@@ -148,9 +150,9 @@ export function mergeStatic(THREE, root, opts = {}) {
           const prot = protect && protect.has(c.material), vc = vcolor && !prot && colorBakeable(c.material), sig = prot ? 'P' + c.material.uuid : matSig(c.material, vc);   // protect: materialer som koden endrer fargen på senere (skjerf, sekk) blir egne grupper
           if (!sigMat.has(sig)) sigMat.set(sig, c.material);
           const rel = new THREE.Matrix4().multiplyMatrices(inv, c.matrixWorld);
-          let key = `${sig}#${+c.castShadow}${+c.receiveShadow}#${c.renderOrder}`;
-          if (cell) { const e = rel.elements; key += `#${Math.floor(e[12] / cell)},${Math.floor(e[13] / cell)},${Math.floor(e[14] / cell)}`; }
-          if (!buckets.has(key)) buckets.set(key, { sig, list: [] });
+          let key = `${sig}#${+c.castShadow}${+c.receiveShadow}#${c.renderOrder}`, base = `${sig}#${+c.receiveShadow}#${c.renderOrder}`;
+          if (cell) { const e = rel.elements, cs = `#${Math.floor(e[12] / cell)},${Math.floor(e[13] / cell)},${Math.floor(e[14] / cell)}`; key += cs; base += cs; }
+          if (!buckets.has(key)) buckets.set(key, { sig, base, cast: !!c.castShadow, list: [] });
           buckets.get(key).list.push({ o: c, rel });
         }
       }
@@ -158,6 +160,11 @@ export function mergeStatic(THREE, root, opts = {}) {
     }
   };
   visit(root);
+  if (foldTris) {   // R211: små grupper uten skygge (ellers egne tegnekall) slås inn i gruppen med samme materiale som kaster skygge, hvis de har høyst foldTris trekanter (skyggepasset får høyst så mange trekanter ekstra per sammenslåing)
+    const tr = (b) => { let t = 0; for (const { o } of b.list) { const g = o.geometry; t += (g.index ? g.index.count : g.attributes.position.count) / 3; } return t; };
+    const cast = new Map(); for (const [k, b] of buckets) if (b.cast) cast.set(b.base, k);
+    for (const [k, b] of [...buckets]) if (!b.cast && cast.has(b.base) && tr(b) <= foldTris) { buckets.get(cast.get(b.base)).list.push(...b.list); buckets.delete(k); }
+  }
   let after = before;
   const v = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3();
   for (const { sig, list } of buckets.values()) {

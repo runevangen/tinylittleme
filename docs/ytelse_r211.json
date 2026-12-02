@@ -1,0 +1,99 @@
+{
+ "stue_for": {
+  "calls": 188,
+  "tris": 22492,
+  "meshes": 407,
+  "texMB": 9.6,
+  "shadowOff": {
+   "casters": 119,
+   "calls": 57,
+   "tris": 9016
+  },
+  "shadowOn": {
+   "casters": 63,
+   "calls": 51,
+   "tris": 7916
+  }
+ },
+ "stue_etter": {
+  "calls": 171,
+  "tris": 18928,
+  "meshes": 390,
+  "texMB": 9.6,
+  "shadowOff": {
+   "casters": 119,
+   "calls": 57,
+   "tris": 8058
+  },
+  "shadowOn": {
+   "casters": 63,
+   "calls": 51,
+   "tris": 6958
+  }
+ },
+ "bad2_for": {
+  "calls": 262,
+  "tris": 36656,
+  "meshes": 528,
+  "texMB": 9.6,
+  "shadowOff": {
+   "casters": 256,
+   "calls": 112,
+   "tris": 20824
+  },
+  "shadowOn": {
+   "casters": 158,
+   "calls": 72,
+   "tris": 12664
+  }
+ },
+ "bad2_etter": {
+  "calls": 245,
+  "tris": 33092,
+  "meshes": 511,
+  "texMB": 9.6,
+  "shadowOff": {
+   "casters": 256,
+   "calls": 112,
+   "tris": 19866
+  },
+  "shadowOn": {
+   "casters": 158,
+   "calls": 72,
+   "tris": 11706
+  }
+ },
+ "barnerom2_for": {
+  "calls": 175,
+  "tris": 23652,
+  "meshes": 511,
+  "texMB": 10.1,
+  "shadowOff": {
+   "casters": 220,
+   "calls": 61,
+   "tris": 14748
+  },
+  "shadowOn": {
+   "casters": 131,
+   "calls": 43,
+   "tris": 10804
+  }
+ },
+ "barnerom2_etter": {
+  "calls": 160,
+  "tris": 21176,
+  "meshes": 494,
+  "texMB": 10.1,
+  "shadowOff": {
+   "casters": 220,
+   "calls": 61,
+   "tris": 13790
+  },
+  "shadowOn": {
+   "casters": 131,
+   "calls": 43,
+   "tris": 9846
+  }
+ },
+ "_note": "R211: perf_rank.cjs --nowarm (SwiftShader, iPhone 14, startposisjonen). for = v2.237 (HEAD før R211), etter = lavt figur-LOD (herolod auto på telefon) + foldTris. Statiske tall, ikke iPhone-fps."
+}

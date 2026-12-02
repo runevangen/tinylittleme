@@ -9,13 +9,14 @@ export const RIG_S = 1.07;   // figuren tegnes litt større enn animasjonsrommet
 export function buildHero(look = {}) {
   const root = new THREE.Group();
   const rig = new THREE.Group(); rig.scale.setScalar(RIG_S); root.add(rig);
-  const Q = Math.max(0.3, Math.min(1, look.heroQ ?? 1));   // R85: tessellering (1 = full, lavere = færre trekanter; figuren er liten på skjermen så de fleste ser ingen forskjell)
-  const sg = (n, lo = 5) => (Q >= 1 ? n : Math.max(lo, Math.round(n * Q)));
+  const LOW = !!look.heroLow;   // R211: lavt LOD-trinn (liten skjerm): lavere gulv for antall segmenter, så smådeler (fingre, ringer, snører) får færre trekanter; silhuetten i hode, kropp og hjelm er fortsatt rund
+  const Q = Math.max(0.3, Math.min(1, look.heroQ ?? 1)) * (LOW ? 0.8 : 1);   // R85: tessellering (1 = full, lavere = færre trekanter; figuren er liten på skjermen så de fleste ser ingen forskjell)
+  const sg = (n, lo = 5) => (Q >= 1 ? n : Math.max(LOW ? Math.max(3, Math.round(lo * 0.6)) : lo, Math.round(n * Q)));
   const tor = (a, b, rs, ts, arc = Math.PI * 2) => new THREE.TorusGeometry(a, b, sg(rs, 4), sg(ts, 8), arc);
   const cyl = (rt, rb, h, rad, hs = 1, open = false, t0 = 0, tl = Math.PI * 2) => new THREE.CylinderGeometry(rt, rb, h, sg(rad, 8), hs, open, t0, tl);
   const cap = (r, l, cs, rad) => new THREE.CapsuleGeometry(r, l, sg(cs, 2), sg(rad, 6));
   const sphg = (r, ws, hs, ...rest) => new THREE.SphereGeometry(r, sg(ws, 6), sg(hs, 4), ...rest);
-  const rbox = (w, h, d, rc, bv) => roundedBoxGeo(w, h, d, rc, bv, Q < 1);
+  const rbox = (w, h, d, rc, bv) => roundedBoxGeo(w, h, d, rc, bv, LOW ? 2 : Q < 1);
   const nm = (t, x, y, k = 0.6) => (t ? { normalMap: look.rep(t, x, y), normalScale: new THREE.Vector2(k, k) } : {});
   const mat = (color, rough = 0.75, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, ...extra });
   const M = {

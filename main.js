@@ -137,7 +137,7 @@ import { Relay, inCore, CAM_SLOP, yawDelta, pitchDelta, shouldHintDrag } from '.
 import { applyAudioSession, mixLabel, duckOn, duckOff } from './audiosession_logic.js';   // R204: Spotify i bakgrunnen (lyd-økt «ambient»)
 import { fovForAspect, effectiveFov, fovChosen, migrateCalm, camLine } from './camcalm_logic.js';
 import { followYaw, impactSpeed, landingClass, bossFrame, bossCamStep, angleDiff, anchorLook, shiftLookX, BOSS_HERO_X, BOSS_HERO_Y } from './camera_util.js';
-import { createShadowCull, createShadowPacer, movedBy, planWarm, chunkByKey, runSteps, transmissiveItems, SHADOW, TEX_MAX, ANT_Q, antQ, HERO_SHADOW, heroShadowNorm, heroShadowLod } from './perf2_logic.js';   // R94: teksturtak, skyggeutvalg og -tempo, maurdetalj, oppstart i små steg
+import { createShadowCull, createShadowPacer, movedBy, planWarm, chunkByKey, runSteps, transmissiveItems, SHADOW, TEX_MAX, ANT_Q, antQ, HERO_SHADOW, heroShadowNorm, heroShadowLod, HERO_LOD, heroLodNorm, heroLodPick } from './perf2_logic.js';   // R94: teksturtak, skyggeutvalg og -tempo, maurdetalj, oppstart i små steg
 import { programCount, programKeys, warmRender, warmFades, setSunShadowLow, createShaderWatch } from './shaderwarm.js';   // R35: forvarming av alle shadervarianter, Lav profil uten ny kompilering
 import { shrinkSceneTextures, mergeStatic, mergeRigid, refsIn, movingNodes, sceneStats, overBudget, statsLine, createLowProfile, memLine, memOver, roomCaps, BUDGET, MEM_BUDGET } from './perf_budget.js';   // R15: tegnekall-budsjett, sammenslåing av statiske meshes, Lav profil
 import { GRIDOPT } from './grid_logic.js';
@@ -381,6 +381,7 @@ const antQv = antQ(store.get('tlm.antdetail', ANT_Q.def));   // R94: maurenes te
 let heroShadow = heroShadowNorm(store.get('tlm.heroshadow', HERO_SHADOW.def));   // R210: figurens små deler kaster ikke skygge (full / lett)
 let shCullOn = store.get('tlm.shcull', true), shRadius = +store.get('tlm.shradius', SHADOW.radius) || SHADOW.radius, shEvery = Math.max(1, Math.min(4, +store.get('tlm.shevery', SHADOW.every) || SHADOW.every));   // R94: skyggekasterne begrenses til nærhet og størrelse; kartet tegnes sjeldnere når alt står stille
 let warmSpread = store.get('tlm.warmspread', true);   // R94: forvarmingen i små steg (ett per bilde)
+let heroLodMode = heroLodNorm(store.get('tlm.herolod', HERO_LOD.def));   // R211: LOD for figuren etter skjermstørrelse (auto / høy / lav); laster siden på nytt
 const heroQ = +store.get('tlm.herodetail', 0.6) || 0.6;   // R85: figurens tessellering (1 = full, 0,6 = standard: ca. 40 % færre trekanter i figuren; laster siden på nytt)
 const fdDens = +store.get('tlm.fdens', 1) || 1;   // R13: gulvdetaljer (floordetail.js): blyanter, perler, flekker, fugeskitt; tetthet etter rom og kvalitet (halvert med Lav profil «På», tom med Enkel grafikk)
 let floorDetailOn = store.get('tlm.floordetail', true);
@@ -805,6 +806,7 @@ const flagV = buildFlag(scene, { low: gfxLow }), goalRing = buildGoalRing(scene,
 // ---------- figur ----------
 if (!gfxLow) look.detailize(scene);                                   // fint korn på alle flater i brettet (v0.76)
 look.heroQ = heroQ;   // R85: tessellering av figuren (SETTINGS «herodetail»)
+const heroLow = heroLodPick(heroLodMode, { w: window.innerWidth, h: window.innerHeight, lowProfile: lowMode === 'on', gfxLow }); look.heroLow = heroLow;   // R211: lavt LOD-trinn for figuren på små skjermer
 const hero = buildHero(look);
 scene.add(hero.root);
 const heroShadowInfo = heroShadowLod(hero.root, heroShadow);   // R210: små deler av figuren kaster ikke skygge (logges ved skyggeutvalget under)
@@ -2341,6 +2343,7 @@ const SETTINGS = [
     sl('shevery', 'admin', 'Skygger: skyggekartet tegnes på nytt hvert n-te bilde når alt står stille (1 = hvert bilde)', String(SHADOW.every), [['1', 'Hvert bilde'], ['2', 'Hvert 2.'], ['3', 'Hvert 3. (standard)'], ['4', 'Hvert 4.']], () => String(shEvery), (v) => { shEvery = +v; store.set('tlm.shevery', +v); logEv('ytelse', `skyggetempo 1/${v}`); shPacer.force(); }),
     fl('warmspread', 'admin', 'Forvarming i små steg (ett per bilde) i stedet for ett langt stopp under oppstart', true, () => warmSpread, (v) => { warmSpread = v; store.set('tlm.warmspread', v); }),
     sl('heroshadow', 'admin', 'Figurens skygge: små deler (knapper, lommer, fingre) kaster ikke skygge, så skyggekartet tegner mindre (laster siden på nytt)', HERO_SHADOW.def, [['lett', 'Lett (standard)'], ['full', 'Full']], () => heroShadow, (v) => { if (v === heroShadow) return; store.set('tlm.heroshadow', heroShadowNorm(v)); logEv('grafikk', `figurskygge valgt: ${v}`); setTimeout(() => location.reload(), 150); }),
+    sl('herolod', 'grafikk', 'Figurens detaljer etter skjermstørrelse: Auto = færre trekanter på telefon (figuren er bare 100–150 px høy), Høy = alltid full tessellering, Lav = alltid færre (laster siden på nytt)', HERO_LOD.def, [['auto', 'Auto (standard)'], ['hoy', 'Høy'], ['lav', 'Lav']], () => heroLodMode, (v) => { if (v === heroLodMode) return; store.set('tlm.herolod', heroLodNorm(v)); logEv('grafikk', `figurlod valgt: ${v}`); setTimeout(() => location.reload(), 150); }),
     sl('herodetail', 'admin', 'Figuren: detaljnivå på formene (laster siden på nytt). Lavere = færre trekanter og jevnere bilde på eldre telefoner', '0.6', [['0.4', 'Lav'], ['0.6', 'Normal'], ['0.8', 'Høy'], ['1', 'Full']], () => String(heroQ), (v) => { if (+v === +heroQ) return; store.set('tlm.herodetail', +v); logEv('ytelse', `figurdetalj ${v}`); setTimeout(() => location.reload(), 150); }),
     sl('fdens', 'admin', 'Gulvdetaljer: tetthet (laster siden på nytt)', '1', [['0.5', 'Få'], ['1', 'Vanlig'], ['1.6', 'Mange']], () => String(fdDens), (v) => { if (+v === +fdDens) return; store.set('tlm.fdens', +v); logEv('gulvdetaljer', `tetthet ${v}`); setTimeout(() => location.reload(), 150); }),
     fl('clutter', 'spill', 'Småting på gulv og hyller: smuler, knapper, hår (Detaljert grafikk)', true, () => clutterOn, kp('tlm.clutter', (v) => { clutterOn = v; logEv('smating', v ? 'på' : 'av'); }))]),
@@ -3223,7 +3226,7 @@ const perfMerge = { before: 0, after: 0 };
 {
   const roots = new Set(); for (const e of fadeEntries) for (const o of e.obj) if (!o.isMesh) roots.add(o);   // ting med flere deler: hver for seg (utoning virker fortsatt per ting)
   for (const r of roots) { const m = mergeStatic(THREE, r, { vcolor: true }); perfMerge.before += m.before; perfMerge.after += m.after; }
-  { const m = mergeRigid(THREE, hero.root, refsIn(hero), { vcolor: true, protect: new Set([hero.M.scarf, hero.M.pack]) }); perfMerge.before += m.before; perfMerge.after += m.after; }      // figuren: deler som følger samme ledd slås sammen (ledd og ansiktsdeler som koden styrer røres ikke)
+  { const m = mergeRigid(THREE, hero.root, refsIn(hero), { vcolor: true, foldTris: heroShadow === 'lett' ? HERO_LOD.foldTris : 0, protect: new Set([hero.M.scarf, hero.M.pack]) }); perfMerge.before += m.before; perfMerge.after += m.after; }      // figuren: deler som følger samme ledd slås sammen (ledd og ansiktsdeler som koden styrer røres ikke)
   for (const am of antMeshes) {                                                                                           // maur: finn hva som beveger seg ved å kjøre animasjonen i noen stillinger
     try {
       const T = [{}, { carry: false, crouchK: 0.8, mode: 'leap' }, { crouchK: 0.3, mode: 'crouch' }, { crouchK: 1, mode: 'roll', y: 3 }, { mode: 'plunge', y: 2, shake: 1 }];   // R19: også rulle- og stup-stilling
@@ -3241,6 +3244,8 @@ const shCull = createShadowCull({ radius: shRadius }), shPacer = createShadowPac
   const n = shCull.collect(scene, (o) => { for (let q = o; q; q = q.parent) if (dyn.has(q)) return true; return false; });
   renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;   // skyggekartet tegnes bare når shPacer sier det
   logEv('grafikk', `figurskygge: ${heroShadow}, ${heroShadowInfo.cut} smådeler uten skygge (${Math.round(heroShadowInfo.tris)} trekanter), ${heroShadowInfo.kept} kastere (${Math.round(heroShadowInfo.keptTris)} trekanter)`);   // R210
+  const heroMesh = { calls: 0, tris: 0 }; hero.root.traverse((o) => { if (o.isMesh && o.visible) { heroMesh.calls++; const g = o.geometry; heroMesh.tris += Math.round((g.index ? g.index.count : g.attributes.position.count) / 3); } });
+  logEv('grafikk', `figurlod: ${heroLow ? 'lav' : 'høy'} (valg ${heroLodMode}, skjerm ${window.innerWidth}x${window.innerHeight}), ${heroMesh.calls} tegnekall og ${heroMesh.tris} trekanter i figuren`);   // R211
   logEv('ytelse', `skyggekastere: ${n} (radius ${shRadius}, tempo 1/${shEvery} når stille, ${shCullOn ? 'utvalg på' : 'utvalg av'})`);
 }
 const bodySum = () => { let s = 0; for (const b of LEVEL.bodies || []) s += b.min[0] + b.min[1] * 1.3 + b.min[2] * 1.7; return s; };   // leker som flytter seg (dytt, kast, fall) holder skyggen i full takt

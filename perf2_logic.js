@@ -37,6 +37,15 @@ export const wantsShadow = (s, focus, radius = SHADOW.radius, minSize = SHADOW.m
 export const HERO_SHADOW = { def: 'lett', modes: ['full', 'lett'], minDia: 0.12 };
 export const heroShadowNorm = (v) => (HERO_SHADOW.modes.includes(v) ? v : HERO_SHADOW.def);
 const SH_WAS = new WeakMap();   // ikke userData: det stopper sammenslåingen av meshes (perf_budget.blocked)
+// R211: LOD for figuren etter skjermstørrelse. «lav» = lavere segmentgulv i hero.js (look.heroLow, ca. 33 % færre trekanter i figuren); «hoy» = som før (R85-nivået).
+// auto: lav på små skjermer (kortsiden under 600 css-px, altså telefon: figuren er ca. 100–150 px høy) og med Lav profil «På»; høy på større skjermer.
+export const HERO_LOD = { def: 'auto', modes: ['auto', 'hoy', 'lav'], phoneSide: 600, foldTris: 300 };
+export const heroLodNorm = (v) => (HERO_LOD.modes.includes(v) ? v : HERO_LOD.def);
+export function heroLodPick(mode, { w = 1000, h = 1000, lowProfile = false, gfxLow = false } = {}) {
+  const m = heroLodNorm(mode);
+  if (m === 'lav') return true; if (m === 'hoy') return false;
+  return !!(gfxLow || lowProfile || Math.min(w, h) < HERO_LOD.phoneSide);
+}
 export function heroShadowLod(root, mode = HERO_SHADOW.def, minDia = HERO_SHADOW.minDia) {
   let cut = 0, tris = 0, kept = 0, keptTris = 0; const tmp = { x: 0, y: 0, z: 0, r: 0 };
   root.updateWorldMatrix(true, true);

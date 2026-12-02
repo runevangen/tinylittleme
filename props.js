@@ -26,8 +26,8 @@ function ellipsePath(path, rx, rz, n = 40) {
   return path;
 }
 // ekstrudert form stående på y=0 med høyde h og avrundede kanter (bv)
-function extrudeUp(shape, h, bv, lo = false) {   // lo (R85): færre segmenter for små deler (figuren)
-  const g = new THREE.ExtrudeGeometry(shape, { depth: Math.max(0.01, h - 2 * bv), bevelEnabled: bv > 0, bevelThickness: bv, bevelSize: bv, bevelSegments: lo ? 2 : 3, curveSegments: lo ? 4 : 10 });
+function extrudeUp(shape, h, bv, lo = false) {   // lo (R85): færre segmenter for små deler (figuren); lo === 2 (R211): lavt LOD-trinn
+  const g = new THREE.ExtrudeGeometry(shape, { depth: Math.max(0.01, h - 2 * bv), bevelEnabled: bv > 0, bevelThickness: bv, bevelSize: bv, bevelSegments: lo === 2 ? 1 : lo ? 2 : 3, curveSegments: lo === 2 ? 2 : lo ? 4 : 10 });
   g.rotateX(-Math.PI / 2); g.translate(0, bv, 0);
   return g;
 }
