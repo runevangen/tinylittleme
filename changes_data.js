@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r218-planke-bjelke', version: '2.251', date: '2026-12-03', title: 'Varsel før PRØV når en bratt planke har rollen BJELKE (figuren går gjennom den): velg GULV eller RAMPE. Nytt valg «Rampevarsel» i ⚙.',
+    how: 'Åpne Kjøkken i Byggeskolen, sett planken skrått og la rollen stå som BJELKE, trykk PRØV. Les varselet og bytt rolle til RAMPE.', level: 'kjokken', spot: null },
   { id: 'r217-fps-runde', version: '2.249', date: '2026-12-03', title: 'Fps-runde (⚙ Admin): måler fps i rommet ved lav, middels og høy oppløsning (og valgfritt med skygge av og færre lys), og logger første bilder etter start. Til å finne ut hvorfor Stue går tregt.',
     how: 'Åpne ⚙ → Admin og trykk FPS-RUNDE. Stå stille i rommet i ca. 1 minutt til tabellen kommer. Trykk KOPIER eller send rapporten med ⚑.', level: 'stue', spot: null },
   { id: 'r216-flytt-maal', version: '2.247', date: '2026-12-03', title: 'JUSTER i bretteditoren: målet kan flyttes ved å dra gullringen på kartet, eller velg MÅL og trykk SETT MÅL HER. Ugyldig sted gir en kort forklaring.',

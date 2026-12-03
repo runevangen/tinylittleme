@@ -1,6 +1,7 @@
 # Endringslogg
 
 Versjonsnummeret (`version.js`, vises øverst til venstre i spillet) økes for hver endring som committes. Nyeste øverst.
+- **2.251** – R218 integrert: varsel før PRØV når en bratt planke er rollen BJELKE (figuren går gjennom; velg GULV eller RAMPE), valg `buildrampwarn`, regresjonstest `test_buildramp.mjs`. Rettet også tom `version.js` fra v2.250.
 - **2.250** – NYTT-rad for R217 (Fps-runde) og R218 skrevet i veikartet (planke: figuren går gjennom, fra tester Rune). Ingen kodeendring.
 - **2.249** – R217 integrert: Fps-runde i ⚙ Admin (fps per oppløsning, A/B skygge og lys, startprøve for første bilder) for å avgjøre om Stue, Barnerom 2 og Bad 2 er GPU-bundet. Test i `test_fpsrun.mjs`.
 - **2.248** – R217 skrevet i veikartet (fps-A/B i Stue, Barnerom 2 og Bad 2, fra gjennomgangen). Ingen kodeendring.
