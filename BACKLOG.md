@@ -115,3 +115,6 @@ Rune bestemte å **ikke** bygge dette nå (dagens oppførsel beholdes), men å l
 - [ ] **R27 Spilletest-runde:** venter på testrapporter fra iPhone.
 - [ ] Portere fysikk til Unity/Godot (`physics.js` er uten DOM).
 - [ ] Flerspiller (langt frem).
+
+### [ ] Fra tester: Rune · Kontroller og ting «under rommet» er vanskelige å bruke (v2.245, bretteditoren)
+Rune (rapport v2.245): det er vanskelig å bruke ting som ligger under rommet; vi bør se på hva av kontrollene som bør og kan vises sammen med rommet. Idé, ikke feil. Trenger sparring: hvilke kontroller (JUSTER, MÅL, SLETT, ANGRE) skal ligge oppå kartet i stedet for under det, og hvordan unngår vi å dekke rommet på liten skjerm?

@@ -1,6 +1,7 @@
 # Endringslogg
 
 Versjonsnummeret (`version.js`, vises øverst til venstre i spillet) økes for hver endring som committes. Nyeste øverst.
+- **2.246** – Fra tester (Rune): R216 skrevet i veikartet (flytte målet i JUSTER); idé om kontroller under rommet lagt i BACKLOG. Ingen kodeendring.
 - **2.245** – R215: målblikk (hold GREP stille over to sekunder: kameraet ser rolig mot neste mål og tilbake; hjelper bare å se; valg «maalblikk» i ⚙ Kamera). Ny modul `goalglance_logic.js`, test `test_goalglance.mjs`.
 - **2.244** – R214: tydeligere fallhøyde (mørkere dyp under deg, vindsus og rolig kant på høye kanter; valg «Fallhøyde» i ⚙ Grafikk). Nye moduler `fallheight.js`, `fallheight_logic.js`, test `test_fallhoyde.mjs`.
 - **2.243** – R212: smuler og merker oppe (minst 6–7 av 10 per rom ligger over 2 enheter, høyst 3 på gulvet; alle nås med vanlig hopp og klatring). Brettene er laget på nytt med `place_crumbs`/`make_variants`.
