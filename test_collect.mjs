@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { CRUMB, initCollect, resetCollect, stepCollect, crumbCount, crumbTotal, collectedIds, restoreCollected, crumbReachable } from './collect.js';
 import { freeAt, initBodies } from './physics.js';
+import { UP_TOP, UP_MIN, FLOOR_MAX } from './tools/place_crumbs.mjs';
 
 // --- logikk ---
 {
@@ -47,6 +48,11 @@ import { freeAt, initBodies } from './physics.js';
       assert.ok(Math.hypot(c.x - L.start[0], c.z - L.start[2]) > 3, `${tag}: for nær start`);
     }
     assert.ok(cs.some((c) => c.y < 1) && cs.some((c) => c.y > 2), `${id}: smulene bør ligge både på gulvet og høyere opp`);
+    // R212: det meste ligger oppe (over 2 enheter), færre fritt på gulvet; antallet minker ikke
+    const up = cs.filter((c) => c.y > UP_TOP).length, fl = cs.filter((c) => c.y < 1).length;
+    assert.ok(up >= Math.ceil(cs.length / 2) && up >= UP_MIN - 1, `${id}: minst halvparten av smulene skal ligge over ${UP_TOP} (har ${up} av ${cs.length})`);
+    assert.ok(fl <= FLOOR_MAX + 1, `${id}: høyst ${FLOOR_MAX + 1} smuler på gulvet (har ${fl})`);
+    assert.ok(cs.length >= 10, `${id}: antallet smuler skal ikke minke (har ${cs.length})`);
   }
 }
 console.log('smule-tester grønne');

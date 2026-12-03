@@ -76,12 +76,6 @@ Krav: (1) dybde som viser hvor langt det er ned: kantskygge/mørkere gulv under 
 Ikke med: skade ved fall, ny fysikk, ekte skyggekart.
 Ferdig når: det er tydelig å se og høre hvor høyt du står, valget finnes i ⚙, fps er innenfor budsjett, og tester og boot er grønne.
 
-### [ ] R212 · Fra tester: Rune · Smuler og merker oppe (samling som del av klatringen)
-Bakgrunn: tester Rune (v2.240): liker å gå på hyller, vinduskarmer og skap; å samle ting (smuler, merker) føles mindre morsomt. Første av fire grep (R212–R215). Les `docs/NIVAER.md`, `markrank`/`test_markrank.mjs` (rangering av steder, maks 3 per sted), `collect`-logikken (`test_collect.mjs`), `levels/*.level.json`, `tools/walk_route.mjs`, `tools/make_variants.mjs`.
-Krav: (1) flytt eller legg flere av smulene og merkene opp på hyller, karmer og skap i de ni grunnrommene (bad, barnerom, kjokken, stue, verksted, bad2, barnerom2, kjokken2, leke): minst halvparten av samlingene skal ligge over 2 enheter, og færre ligger fritt på gulvet; (2) hvert sted må kunne nås med vanlig hopp og klatring: `node tools/walk_route.mjs levels/<navn>.level.json` for hvert endret brett (og nivå 4–6 med `node tools/make_variants.mjs`); ingen nye hjelpetrinn; (3) ingen samling bak vegg, under møbler eller på steder du ikke kommer fra; (4) antall smuler og merker i hvert brett skal ikke minke, ruta og målene skal ikke endres; (5) `logEv('smule', …)` uendret; (6) test som sjekker at samlinger ligger over grensen og er nåbare; `npm test` (nivåene sjekkes der); (7) NYTT-rad (norsk og engelsk); Playwright `devices['iPhone 14']` i minst to rom.
-Ikke med: ny type samling, nye brett, endring av hva som er hinder.
-Ferdig når: det meste av samlingen ligger oppe, alle brett kan gås, og tester og boot er grønne.
-
 ### [ ] R169 · Fra Rune (samtale) · LiDAR-skanning av rommet inne i spillet (langt fram i tid)
 Rune vil at LiDAR skal ligge i selve spillet, uten andre apper (ikke Polycam eller Scaniverse), og har bedt om at det settes lenger fram i tid. Ikke start uten at Rune sier fra.
 **Hvorfor det er stort:** Safari på iPhone har ikke tilgang til LiDAR (ingen WebXR med dybde). «Alt i appen» betyr derfor en innebygd iOS-app: spillet pakkes (f.eks. Capacitor/WKWebView) og får en RoomPlan/ARKit-plugin som skanner rommet og gir vegger, dører, vinduer og møbler med mål. Dette mappes til scenen (`docs/scene.schema.json`) og går gjennom `scene2level_core` som i dag (bokser; vegger og dører er tynne bokser).
@@ -94,6 +88,12 @@ Gå gjennom testrapportene fra iPhone (byggeskjerm R24–R26, delmål R23, intro
 Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backloggens «trenger spilletest» er krysset av eller oppdatert.
 
 ## Ferdige punkter
+
+### [x] R212 · Fra tester: Rune · Smuler og merker oppe (samling som del av klatringen) (v2.243)
+Bakgrunn: tester Rune (v2.240): liker å gå på hyller, vinduskarmer og skap; å samle ting (smuler, merker) føles mindre morsomt. Første av fire grep (R212–R215). Les `docs/NIVAER.md`, `markrank`/`test_markrank.mjs` (rangering av steder, maks 3 per sted), `collect`-logikken (`test_collect.mjs`), `levels/*.level.json`, `tools/walk_route.mjs`, `tools/make_variants.mjs`.
+Krav: (1) flytt eller legg flere av smulene og merkene opp på hyller, karmer og skap i de ni grunnrommene (bad, barnerom, kjokken, stue, verksted, bad2, barnerom2, kjokken2, leke): minst halvparten av samlingene skal ligge over 2 enheter, og færre ligger fritt på gulvet; (2) hvert sted må kunne nås med vanlig hopp og klatring: `node tools/walk_route.mjs levels/<navn>.level.json` for hvert endret brett (og nivå 4–6 med `node tools/make_variants.mjs`); ingen nye hjelpetrinn; (3) ingen samling bak vegg, under møbler eller på steder du ikke kommer fra; (4) antall smuler og merker i hvert brett skal ikke minke, ruta og målene skal ikke endres; (5) `logEv('smule', …)` uendret; (6) test som sjekker at samlinger ligger over grensen og er nåbare; `npm test` (nivåene sjekkes der); (7) NYTT-rad (norsk og engelsk); Playwright `devices['iPhone 14']` i minst to rom.
+Ikke med: ny type samling, nye brett, endring av hva som er hinder.
+Ferdig når: det meste av samlingen ligger oppe, alle brett kan gås, og tester og boot er grønne.
 
 ### [x] R213 · Fra tester: Rune · Utsiktskamera (v2.242): står du stille høyt oppe, trekker kameraet rolig ut og opp; valg «Utsikt» i ⚙ Kamera (av, lett, full). Test: `test_viewcam.mjs`.
 

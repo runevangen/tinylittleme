@@ -9,7 +9,9 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const U = 5, N = 10, STEP = 1.5, R = 0.7, CLEAR_H = 2.0, MAX_PER_SURFACE = 2, LIFT_FLOOR = 0;
+const U = 5, N = 10, STEP = 1.0, R = 0.7, CLEAR_H = 2.0, MAX_PER_SURFACE = 3, LIFT_FLOOR = 0;
+// R212: samlingene skal helst ligge oppe: høyst FLOOR_MAX på gulvet, og minst UP_MIN over UP_TOP (nivåenheter, se test_collect.mjs).
+export const UP_TOP = 2, UP_MIN = 7, FLOOR_MAX = 3;
 
 export function crumbsFromLevel(L, scene) {
   const solids = L.boxes.filter((b) => b.type !== 'floor' && b.type !== 'wall');
@@ -60,8 +62,8 @@ export function crumbsFromLevel(L, scene) {
       if (!best) break; chosen.push(best); perSurf.set(best.surf, (perSurf.get(best.surf) || 0) + 1);
     }
   };
-  const high = cands.filter((c) => c.surf !== 'gulv'), floor = cands.filter((c) => c.surf === 'gulv');
-  pick(high, Math.min(6, N - 3)); pick(floor, N - chosen.length); pick(high, N - chosen.length);
+  const high = cands.filter((c) => c.surf !== 'gulv'), floor = cands.filter((c) => c.surf === 'gulv'), tall = high.filter((c) => c.top > UP_TOP);
+  pick(tall, UP_MIN); pick(high, N - FLOOR_MAX - chosen.length); pick(floor, N - chosen.length); pick(high, N - chosen.length);
   const cx0 = scene.room.width / 2, cz0 = scene.room.depth / 2;
   return chosen.map((c, i) => ({ id: `smule_${i + 1}`, on: c.on, at: [+(c.x * U + cx0).toFixed(1), +(c.z * U + cz0).toFixed(1)] }));
 }
