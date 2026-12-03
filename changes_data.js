@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r215-maalblikk', version: '2.245', date: '2026-12-03', title: 'Se målet fra hyllen: hold GREP stille i to sekunder, så ser kameraet rolig mot neste mål og tilbake. Hjelper bare å se, ikke å hoppe. Nytt valg «Målblikk» i ⚙ Kamera (av på Ekspert).',
+    how: 'Start Nivå 8 · Stuen, stå stille og hold GREP i to sekunder. Slipp GREP eller beveg stikka: kameraet går tilbake. Trykk ⚙ → Kamera og slå «Målblikk» av.', level: 'stue', spot: null },
   { id: 'r214-fallhoyde', version: '2.244', date: '2026-12-03', title: 'Du ser og hører hvor høyt du står: mørkere dyp under deg, vindsus og en rolig kant ytterst på høye kanter. Nytt valg «Fallhøyde» i ⚙ Grafikk.',
     how: 'Hopp opp på en høy hylle i Nivå 8 · Stuen og se ned. Gå helt ut til kanten. Trykk ⚙ → Grafikk og bytt «Fallhøyde» mellom av og full.', level: 'stue', spot: null },
   { id: 'r212-smuler-oppe', version: '2.243', date: '2026-12-03', title: 'Smulene ligger oppe: minst 6 av 10 i hvert rom ligger på hyller, karmer og skap, og færre på gulvet. Alle kan nås med vanlig hopp og klatring.',

@@ -33,6 +33,7 @@ const ROWS = {
   minimap:       [true, true, false],                // minikart og oversikt-knapp
   questLine:     [true, true, false],                // R98: oppdragslinje («ikon + neste mål») under toppbåndet (⚙ → Spill → Oppdragslinje kan overstyre; Ekspert får den ved trykk på ⋯ eller mål-ikonet)
   subgoalText:   [true, true, false],                // delmåltekst i toppbåndet og delmål-panelet
+  goalGlance:    [true, true, false],                // R215: målblikk (hold GREP stille: kameraet ser mot neste mål og tilbake)
   gridHint:      [true, true, false],                // R72: rutenett-bygging: lang hjelpetekst («trykk to punkter for en stav»); ellers kort tekst
   hintBubbles:   [true, true, false],                // løse hint-bobler (tastaturhjelpen H, «trykk for å gå videre»)
 };
