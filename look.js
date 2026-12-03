@@ -239,7 +239,7 @@ export function makeLook({ aniso = 4, low = false, texMax = 512 } = {}) {
       if (!o.isMesh || o.userData.noDetail) return;
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
         if (!m || !m.isMeshStandardMaterial || m.transparent || m.userData.detailed || m.emissiveIntensity > 0 && m.emissive?.getHex()) continue;
-        m.userData.detailed = true; const prev = m.onBeforeCompile, pkey = (m.userData.wallDecor || m.userData.roomLight) && m.customProgramCacheKey ? m.customProgramCacheKey() : '';   // R205: veggdetaljer har egen utvidelse og nøkkel
+        m.userData.detailed = true; const prev = m.onBeforeCompile, pkey = (m.userData.wallDecor || m.userData.roomLight || m.userData.fallHeight) && m.customProgramCacheKey ? m.customProgramCacheKey() : '';   // R205: veggdetaljer har egen utvidelse og nøkkel
         m.onBeforeCompile = (sh, rd) => {
           prev?.call(m, sh, rd);
           sh.uniforms.uDetail = { value: detailTex }; sh.uniforms.uGrain = detailU.uGrain; sh.uniforms.uRough = detailU.uRough; sh.uniforms.uOn = detailU.uOn;

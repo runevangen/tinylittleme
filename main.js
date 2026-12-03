@@ -102,6 +102,8 @@ import { makeAtmos } from './atmos.js';
 import { makeFloorDetail } from './floordetail.js';
 import { makeWallDecor } from './wall_decor.js';
 import { makeRoomLight } from './room_light.js';
+import { makeFallHeight } from './fallheight.js';
+import { normLevel as fhNorm, logLine as fhLog, FH_STEPS } from './fallheight_logic.js';   // R214: tydeligere fallhøyde (dybde, vindsus, kantvignett)
 import { normLevel as rlNorm, logLine as rlLog, RL_STEPS } from './room_light_logic.js';   // R208: romlys (varm/kald side, mørkere kanter, rolige lysvariasjoner; bare fargen)
 import { normLevel as wdNorm, effectiveLevel as wdEff, logLine as wdLog, WD_STEPS } from './wall_decor_logic.js';
 import { makeRoomShape } from './room_shape.js';
@@ -392,6 +394,7 @@ const fdDens = +store.get('tlm.fdens', 1) || 1;   // R13: gulvdetaljer (floordet
 let floorDetailOn = store.get('tlm.floordetail', true);
 let roomShapeOn = rsNorm(store.get('tlm.romform', true));   // R206: romform (room_shape.js): på / av; Enkel grafikk = av
 let wallThings = wtNorm(store.get('tlm.veggting', 'few'));   // R207: ting på veggene (wall_things.js): av / få / mange; Enkel grafikk = av
+let fallHeight = fhNorm(store.get('tlm.fallhoyde', 'light'));   // R214: fallhøyde (fallheight.js): av / lett / full; Enkel grafikk = av
 let roomLight = rlNorm(store.get('tlm.romlys', 'light'));   // R208: romlys (room_light.js): av / lett / full; Enkel grafikk = av
 let wallDetail = wdNorm(store.get('tlm.walldetail', 'light'));   // R205: veggdetaljer (wall_decor.js): av / lett / full; Enkel grafikk = av
 let pencilSolidOn = store.get('tlm.pencilsolid', true);   // R90: blyanter og viskelær på gulvet er solide
@@ -491,6 +494,7 @@ setDrawerCue(store.get('tlm.drawercue', true) !== false);   // R55: tydelige sku
 setAntDetail(antQv);
 const look = makeLook({ aniso: maxAniso, low: texLow, texMax });
 const rlight = gfxLow ? null : makeRoomLight({ THREE, levelId, room: LEVEL.room, windows: LEVEL.windows, sun: SUN, floorY: Math.max(0, ...LEVEL.boxes.filter((b) => b.type === 'floor').map((b) => b.max[1])), gfxLow, lowOn: lowMode === 'on', level: roomLight });   // R208: varm/kald side, mørkere kanter og lysvariasjon på vegg, gulv og tak (bare fargen, ingen ny geometri)
+const fhd = gfxLow ? null : makeFallHeight({ THREE, floorY: Math.max(0, ...LEVEL.boxes.filter((b) => b.type === 'floor').map((b) => b.max[1])), boxes: LEVEL.boxes, gfxLow, lowOn: lowMode === 'on', level: fallHeight });   // R214: mørkere/kaldere dyp under deg, vindsus og kantvignett (bare farge og ett DOM-element)
 const wdec = gfxLow ? null : makeWallDecor({ THREE, levelId, room: LEVEL.room, levelName, floorY: Math.max(0, ...LEVEL.boxes.filter((b) => b.type === 'floor').map((b) => b.max[1])), gfxLow, lowOn: lowMode === 'on', level: wallDetail });   // R205: mønster, flekker og lister på veggene (bare fargen, ingen ny geometri)
 const gradeMode = store.get('tlm.grade', 'film');   // R1: Toy Story-lys (film) eller opprinnelig lys (off); lys i grade.js
 const grade = applyGrade({ renderer, scene, sun, canvas, look: LEVEL.look, mode: gradeMode, low: gfxLow, filterOn: store.get('tlm.gradefilter', true) !== false });
@@ -665,6 +669,7 @@ for (const b of LEVEL.boxes) {
   const tiled = b.material === 'tile';
   if (b.type === 'floor') {
     if (rlight && !scanVis) rlight.apply(mat);   // R208
+    if (fhd && !scanVis) fhd.apply(mat);   // R214
     const rep = tiled ? 4 : 18;
     eachMap(mat, (t) => { t.repeat.set(sx / rep, sz / rep); if (tiled) { t.center.set(0.5, 0.5); t.rotation = room.floor?.diagonal ? Math.PI / 4 : 0; } });
   } else if ((b.material || b.type) === 'woodpanel') {
@@ -674,6 +679,7 @@ for (const b of LEVEL.boxes) {
   } else if (b.type === 'wall') {
     if (wdec && !scanVis) wdec.apply(mat);
     if (rlight && !scanVis) rlight.apply(mat);   // R208
+    if (fhd && !scanVis) fhd.apply(mat);   // R214
     eachMap(mat, (t) => (tiled ? t.repeat.set(Math.max(sx, sz) / 4, Math.max(1, sy / 4)) : t.repeat.set(Math.max(sx, sz) / 10, 8)));
   }
   const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
@@ -704,6 +710,7 @@ for (const b of LEVEL.boxes) {
     : std({ color: 0xf5f1e8, roughness: 1 });
   eachMap(ceilMat, (t) => t.repeat.set(w / 9.6, d / 9.6));
   if (rlight && !scanVis) rlight.apply(ceilMat);   // R208
+  if (fhd && !scanVis) fhd.apply(ceilMat);   // R214
   if (!scanVis) {                                              // mørkere inn mot veggene, der gulv og vegg møtes
     const fy = Math.max(0, ...LEVEL.boxes.filter((b) => b.type === 'floor').map((b) => b.max[1])) + 0.02, sw = Math.min(4, Math.min(w, d) * 0.12);
     for (const [len, x, z, rz] of [[w, ox, room.z0 + sw / 2, 0], [w, ox, room.z1 - sw / 2, Math.PI], [d, room.x0 + sw / 2, oz, Math.PI / 2], [d, room.x1 - sw / 2, oz, -Math.PI / 2]]) {
@@ -2341,6 +2348,7 @@ const SETTINGS = [
     fl('romform', 'spill', 'Romform: takbjelker, lavere tak, avfasede hjørner og en nisje i Stuen, Verkstedet og Barnerommet (bare pynt; Detaljert grafikk)', true, () => roomShapeOn, kp('tlm.romform', (v) => { roomShapeOn = rsNorm(v); if (rshape) rshape.setOn(roomShapeOn); logEv('grafikk', rshape ? `${rsLog(rshape.key)} (${roomShapeOn ? 'på' : 'av'})` : `romform: ${roomShapeOn ? 'på' : 'av'} (ingen i dette rommet)`); })),
     sl('veggting', 'spill', 'Ting på veggene: innrammede bilder, speil, klokke, plakat, knagger, små hyller og gardiner (bare pynt; Detaljert grafikk; Mange gir flere)', 'few', WT_STEPS, () => wallThings, kp('tlm.veggting', (v) => { wallThings = wtNorm(v); if (wthings) wthings.setLevel(wallThings, { lowOn }); logEv('grafikk', wtLog(wthings ? wthings.level : 'off', wthings ? wthings.count : 0)); })),
     sl('romlys', 'spill', 'Romlys: svak varm/kald side (fra vinduet mot skyggen), mørkere kanter mot gulv, tak og hjørner og rolige lysvariasjoner på veggene (bare utseende; Detaljert grafikk; Full er sterkere)', 'light', RL_STEPS, () => roomLight, kp('tlm.romlys', (v) => { roomLight = rlNorm(v); if (rlight) rlight.setLevel(roomLight, { lowOn }); logEv('grafikk', rlLog(rlight ? rlight.level : 'off')); })),
+    sl('fallhoyde', 'spill', 'Fallhøyde: mørkere og kaldere dyp under deg, lett vindsus og en rolig mørk kant når du står helt ytterst på en høy kant (bare utseende og lyd; Detaljert grafikk; Lett er den rolige varianten, Full er tydeligere)', 'light', FH_STEPS, () => fallHeight, kp('tlm.fallhoyde', (v) => { fallHeight = fhNorm(v); if (fhd) fhd.setLevel(fallHeight, { lowOn }); logEv('grafikk', fhLog(fhd ? fhd.level : 'off')); })),
     sl('walldetail', 'spill', 'Veggdetaljer: mønster (tapet, striper, panel, fliselinjer, tre), flekker og lister på veggene (Detaljert grafikk; Full er sterkere)', 'light', WD_STEPS, () => wallDetail, kp('tlm.walldetail', (v) => { wallDetail = wdNorm(v); if (wdec) wdec.setLevel(wallDetail, { lowOn }); logEv('grafikk', wdLog(wdec ? wdec.level : 'off')); })),
   fl('floordetail', 'spill', 'Gulvdetaljer: blyantstumper, perler, flekker og skitt i fugene for målestokk (Detaljert grafikk)', true, () => floorDetailOn, kp('tlm.floordetail', (v) => { floorDetailOn = v; logEv('gulvdetaljer', v ? 'på' : 'av'); })),
     fl('beadsolid', 'spill', 'Perler på gulvet er solide: du stoppes av dem og kan stå på dem (Detaljert grafikk)', true, () => beadSolidOn, kp('tlm.beadsolid', (v) => { beadSolidOn = v; logEv('perler', v ? 'solide' : 'gjennomtrengelige'); })),
@@ -3229,6 +3237,7 @@ const atmos = gfxLow || scanVis ? null : makeAtmos({ scene, LEVEL, floorY: Math.
 const fdet = gfxLow || scanVis ? null : makeFloorDetail({ scene, LEVEL, floorY: Math.max(0, ...LEVEL.boxes.filter((b) => b.type === 'floor').map((b) => b.max[1])), quality: lowMode === 'on' ? 'mid' : 'high', density: fdDens, name: levelName || LEVEL.name || 'x' });
 logEv('grafikk', wdLog(wdec ? wdec.level : 'off'));   // R205
 logEv('grafikk', rlLog(rlight ? rlight.level : 'off'));   // R208
+logEv('grafikk', fhLog(fhd ? fhd.level : 'off'));   // R214
 const rshape = gfxLow || scanVis || isRoomId(levelId) ? null : makeRoomShape({ THREE, scene, levelId, room: LEVEL.room, on: roomShapeOn, gfxLow });   // R206: bjelker, lavere tak, avfasede hjørner og nisje (bare tegning, ingen kollisjon); bare ved første innlasting av brettet
 const wthings = gfxLow || scanVis || isRoomId(levelId) ? null : makeWallThings({ THREE, scene, levelId, level: LEVEL, gfxLow, lowOn: lowMode === 'on', setting: wallThings });   // R207: pynt på veggene (bare tegning, ingen kollisjon); skjules når veggen toner ut
 const wallFadeEntry = {}; if (wthings) for (const e of fadeEntries) { const b = e.boxes.length === 1 && e.boxes[0].type === 'wall' ? e.boxes[0] : null, R = LEVEL.room; if (!b) continue; const w = b.max[2] <= R.z0 + 0.01 ? 'N' : b.min[2] >= R.z1 - 0.01 ? 'S' : b.max[0] <= R.x0 + 0.01 ? 'W' : b.min[0] >= R.x1 - 0.01 ? 'E' : null; if (w) wallFadeEntry[w] = e; }
@@ -3288,10 +3297,14 @@ function shadowStats() {
   return { casters, calls, tris: Math.round(tris), cull: { ...shCull.stats, on: shCull.on }, pace: { drawn: shPacer.drawn, skipped: shPacer.skipped } };
 }
 let perfFrames = 0, perfPending = true, perfLine = '';
+let fhEdgeOn = false, fhEdgeAt = -99;
+const logFh = (fr) => { const on = fr.edge > 0.6; if (on !== fhEdgeOn) { fhEdgeOn = on; if (on && performance.now() - fhEdgeAt > 20000) { fhEdgeAt = performance.now(); logEv('grafikk', fhLog(fhd.level) + ' (kant, høy kant)'); } } };   // R214: kantvignetten logges (høyst hvert 20. s)
+const fhLow = (on) => { if (fhd) { const was = fhd.level; if (fhd.setLevel(fallHeight, { lowOn: on }) !== was) logEv('grafikk', fhLog(fhd.level)); } };   // R214: Lav profil gir høyst lett
 const rlLow = (on) => { if (rlight) { const was = rlight.level; if (rlight.setLevel(roomLight, { lowOn: on }) !== was) logEv('grafikk', rlLog(rlight.level)); } };   // R208: Lav profil gir høyst lett
 function applyLowProfile(on) {
   if (wthings) { const was = wthings.level; if (wthings.setLevel(wallThings, { lowOn: on }) !== was) logEv('grafikk', wtLog(wthings.level, wthings.count)); }   // R207: Lav profil gir høyst få
   rlLow(on);   // R208
+  fhLow(on);   // R214
   if (wdec) { const was = wdec.level; if (wdec.setLevel(wallDetail, { lowOn: on }) !== was) logEv('grafikk', wdLog(wdec.level)); }   // R205: Lav profil gir høyst lett                       // slår av skygge-kart, støv, korn, lysstråler og ekstra lys; kommer tilbake når den slås av
   if (on && !texLow) { const r = shrinkSceneTextures(scene, (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }); logEv('teksturer', `krympet ${r.n} teksturer midt i spillet (−${r.savedMB.toFixed(1)} MB)`); }
   lowOn = on; setSunShadowLow(sun, on, SHADOW_NORMAL); shPacer.force(); grade.setLow(on); look.setDetail(!on); glow.intensity = on ? 0 : 30;        // lysets antall, skygge-på/av og skyggetype endres ikke (ville tvunget alle shadere til å kompileres på nytt midt i spillet, R35)
@@ -3462,6 +3475,7 @@ function render(now, dt) {
     if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); } }
   { const xh = $('xhair'); if (xh) xh.style.display = viewMode === 'shoulder' && xhairOn && mode === 'play' ? 'block' : 'none'; }
   if (dust) { dust.points.visible = dustOn && !lowOn && mode !== 'plan'; if (dust.points.visible) dust.update(now / 1000, camera.position.x, camera.position.y, camera.position.z); }
+  if (fhd) { const fr = fhd.update({ x: player.x, y: player.y, z: player.z, standing: !!player.onGround, play: mode === 'play' && !CINE.on }, dt); audio?.hwind?.(fr.wind); logFh(fr); }   // R214: dybde, vindsus og kantvignett
   variant.update(now / 1000, dt, player, mode);
   if (soft) soft.update(softOn, lowOn, gfxLow);
   if (dsolid.set(decorSolidOn) && dsolid.count) logEv('dekor', decorSolidOn ? `${dsolid.count} bokser på` : 'bokser av');   // R91
@@ -3934,5 +3948,5 @@ window.__fadeCount = () => fadeEntries.filter((e) => e.t > 0.5).length;
 window.__fadeIds = () => fadeEntries.filter((e) => e.t > 0.01).map((e) => e.boxes.map((b) => b.id).join('+') + ':' + e.t.toFixed(2));
 const cine = createCinema({ state: CINE, rng: cineRnd || { reseed() {} }, camera, canvas: renderer.domElement, cam, player, update, render, bld, settings: () => SETTINGS, logEv, onFollow: (h) => { cineH = h; }, snapCam: () => { camFocusY = null; }, isPlay: () => mode === 'play' && !won && !menuOpen && !ov.active, levelId: () => levelId, version: VERSION, THREE, scene, hero, onHeroScale: (k) => { cineHS = k; } });   // R68: kinomodus (cinema_view.js)
 if (CINE.on) bld.showMarks(false);   // de gule rammene rundt byggesteder skjules (gripMarks skjules i render())
-window.__game = { render: (n, d) => render(n, d), vc: () => ({ st: vcSt, x: vcX, level: viewLevel }), rlight, rshape, wthings, lab3d: lab3dV, fr: { log: frLog, stat: frStat, hints: frHints, blind: frBlind, view: frV, active: frAct }, cine, diff: { get: () => difficulty, set: (v) => applyDifficulty(v, { carry: true, why: 'test' }), profile: () => DIF, count: helpVisibleCount, quit: quitToMenu, start: showStart, key: () => progKey, tb }, markPlan: () => markPlan, mv, markers: { goalInfo: () => goalInfo, goalDir: () => goalDir }, way: { v: wayV, s: wayS, quest: () => questNow(nextTarget()), tap: (src = 'linje') => { questTapUntil = performance.now() + WAY.tapMs; logEv('maalvei', src === 'ikon' ? 'trykk på mål-ikonet' : 'trykk på oppdragslinjen'); } }, guide: { v: guideV, showMe, stall, aimOf: guideAimOf, nextTarget, tick: (dt) => { showMeFrame(dt); stepCamAnim(dt); } }, shw, fadeAll: (on) => { for (const e of fadeEntries) { setFadeMats(e, on); if (on) for (const c of e.clone.values()) for (const mt of [].concat(c)) mt.opacity = fadeOp; } return fadeEntries.length; }, programCount: () => programCount(renderer), setGoalFlag: (f) => setGoalFlag(LEVEL, f), mv, ov, bld, doSave, variant, renderer, scene, perfStats: () => ({ ...sceneStats(renderer, scene), low: lowOn, merged: perfMerge, shadow: shadowStats(), warm: warmInfo, warmProg }), shCull, shPacer, sun, setLow: (v) => { lowMode = v; lowP.decide(null, 9, 1, v); if ((v === 'on') !== lowOn) applyLowProfile(v === 'on'); }, react, footSm, antMeshes, camera, goalArrow, goalArrowG, say, setMood, touch, get audio() { return audio; }, get music() { return music; }, get evLog() { return evLog; }, unlockAudio, player, LEVEL, P, save, stats, setMode, cam, planCam, restartAll, update, poseHero, animateHero, hero, tick: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); } };   // tick: kjør spillogikk raskt (testing)
+window.__game = { fhd, render: (n, d) => render(n, d), vc: () => ({ st: vcSt, x: vcX, level: viewLevel }), rlight, rshape, wthings, lab3d: lab3dV, fr: { log: frLog, stat: frStat, hints: frHints, blind: frBlind, view: frV, active: frAct }, cine, diff: { get: () => difficulty, set: (v) => applyDifficulty(v, { carry: true, why: 'test' }), profile: () => DIF, count: helpVisibleCount, quit: quitToMenu, start: showStart, key: () => progKey, tb }, markPlan: () => markPlan, mv, markers: { goalInfo: () => goalInfo, goalDir: () => goalDir }, way: { v: wayV, s: wayS, quest: () => questNow(nextTarget()), tap: (src = 'linje') => { questTapUntil = performance.now() + WAY.tapMs; logEv('maalvei', src === 'ikon' ? 'trykk på mål-ikonet' : 'trykk på oppdragslinjen'); } }, guide: { v: guideV, showMe, stall, aimOf: guideAimOf, nextTarget, tick: (dt) => { showMeFrame(dt); stepCamAnim(dt); } }, shw, fadeAll: (on) => { for (const e of fadeEntries) { setFadeMats(e, on); if (on) for (const c of e.clone.values()) for (const mt of [].concat(c)) mt.opacity = fadeOp; } return fadeEntries.length; }, programCount: () => programCount(renderer), setGoalFlag: (f) => setGoalFlag(LEVEL, f), mv, ov, bld, doSave, variant, renderer, scene, perfStats: () => ({ ...sceneStats(renderer, scene), low: lowOn, merged: perfMerge, shadow: shadowStats(), warm: warmInfo, warmProg }), shCull, shPacer, sun, setLow: (v) => { lowMode = v; lowP.decide(null, 9, 1, v); if ((v === 'on') !== lowOn) applyLowProfile(v === 'on'); }, react, footSm, antMeshes, camera, goalArrow, goalArrowG, say, setMood, touch, get audio() { return audio; }, get music() { return music; }, get evLog() { return evLog; }, unlockAudio, player, LEVEL, P, save, stats, setMode, cam, planCam, restartAll, update, poseHero, animateHero, hero, tick: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); } };   // tick: kjør spillogikk raskt (testing)
 window.__game.verView = verView;   // R77: test-hekte

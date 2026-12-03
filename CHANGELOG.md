@@ -1,6 +1,7 @@
 # Endringslogg
 
 Versjonsnummeret (`version.js`, vises øverst til venstre i spillet) økes for hver endring som committes. Nyeste øverst.
+- **2.244** – R214: tydeligere fallhøyde (mørkere dyp under deg, vindsus og rolig kant på høye kanter; valg «Fallhøyde» i ⚙ Grafikk). Nye moduler `fallheight.js`, `fallheight_logic.js`, test `test_fallhoyde.mjs`.
 - **2.243** – R212: smuler og merker oppe (minst 6–7 av 10 per rom ligger over 2 enheter, høyst 3 på gulvet; alle nås med vanlig hopp og klatring). Brettene er laget på nytt med `place_crumbs`/`make_variants`.
 - **2.242** – R213: utsiktskamera (kameraet trekker ut og opp når du står stille høyt oppe; valg «Utsikt» i ⚙ Kamera). Ny test `test_viewcam.mjs`.
 - **2.241** – Veikart: R212–R215 fra samtalen om høyde (samling oppe, utsiktskamera, tydeligere fallhøyde, se målet fra hyllen). Ingen kodeendring.

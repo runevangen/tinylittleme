@@ -70,12 +70,6 @@ Krav: (1) et kort blikk fra der du står som viser neste mål eller neste kant: 
 Ikke med: auto-hopp, ny rute-hjelp, nytt grensesnitt.
 Ferdig når: fra en hylle kan spilleren se hvor målet er med ett grep, uten at hoppet blir lettere, og tester og boot er grønne.
 
-### [ ] R214 · Fra tester: Rune · Tydeligere fallhøyde
-Bakgrunn: tester Rune (v2.240): liker følelsen av høyde og å se ned. Andre av fire grep (R212–R215). Les `softlight.js`, R208 (romlys og kantskygge), `audio_fx.js`/`audio_events` (lyd), `docs/YTELSE.md`, `perf_budget.js`.
-Krav: (1) dybde som viser hvor langt det er ned: kantskygge/mørkere gulv under høye flater, svak dybdetåke mot gulvet sett fra høyden (billig, i shader eller forhåndsbakt, ikke skyggekart); (2) lett vindlyd/fallsus som øker med fallhøyden; (3) en rolig kant-effekt (svak vignett eller kamera som dypper) når du står helt ytterst på en høy kant, bare sett fra høyde over 2 enheter; (4) valg i ⚙ (`SETTINGS`, gruppe «Grafikk», `fallhoyde`: av, lett, full; standard lett; av på lav grafikk; rolig variant for dem som blir uvel); (5) `logEv('grafikk', 'fallhoyde: <verdi>')`; (6) måling før/etter med `test_perf.mjs`/`test_perf2.mjs`, innenfor budsjettet i `perf_budget.js`; (7) NYTT-rad (norsk og engelsk); Playwright `devices['iPhone 14']` fra en høy hylle i to rom.
-Ikke med: skade ved fall, ny fysikk, ekte skyggekart.
-Ferdig når: det er tydelig å se og høre hvor høyt du står, valget finnes i ⚙, fps er innenfor budsjett, og tester og boot er grønne.
-
 ### [ ] R169 · Fra Rune (samtale) · LiDAR-skanning av rommet inne i spillet (langt fram i tid)
 Rune vil at LiDAR skal ligge i selve spillet, uten andre apper (ikke Polycam eller Scaniverse), og har bedt om at det settes lenger fram i tid. Ikke start uten at Rune sier fra.
 **Hvorfor det er stort:** Safari på iPhone har ikke tilgang til LiDAR (ingen WebXR med dybde). «Alt i appen» betyr derfor en innebygd iOS-app: spillet pakkes (f.eks. Capacitor/WKWebView) og får en RoomPlan/ARKit-plugin som skanner rommet og gir vegger, dører, vinduer og møbler med mål. Dette mappes til scenen (`docs/scene.schema.json`) og går gjennom `scene2level_core` som i dag (bokser; vegger og dører er tynne bokser).
@@ -95,6 +89,7 @@ Krav: (1) flytt eller legg flere av smulene og merkene opp på hyller, karmer og
 Ikke med: ny type samling, nye brett, endring av hva som er hinder.
 Ferdig når: det meste av samlingen ligger oppe, alle brett kan gås, og tester og boot er grønne.
 
+### [x] R214 · Fra tester: Rune · Tydeligere fallhøyde (v2.244): mørkere dyp under deg, vindsus og rolig kant på høye kanter; valg «Fallhøyde» i ⚙ Grafikk. Test: `test_fallhoyde.mjs`.
 ### [x] R213 · Fra tester: Rune · Utsiktskamera (v2.242): står du stille høyt oppe, trekker kameraet rolig ut og opp; valg «Utsikt» i ⚙ Kamera (av, lett, full). Test: `test_viewcam.mjs`.
 
 ### [x] R210 · Fra tester: Rune · Stue går lettere (v2.236): figurens minste deler kaster ikke egen skygge (valg «Figurens skygge» i ⚙ Admin). Test: `test_r210.mjs`. Ekte fps prøves på iPhone.

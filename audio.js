@@ -234,12 +234,13 @@ export function createAudio(ctx, opts = {}) {
   const hold = {};                                            // forhåndsvisning holder en kontinuerlig lyd på en stund
   function setLoop(name, make, level, freq) {
     if (now() < (hold[name] || 0)) return;
-    const l = loops[name] || (loops[name] = use(name === 'wind' ? 'fall' : name, make));
+    const l = loops[name] || (loops[name] = use(name === 'wind' || name === 'hwind' ? 'fall' : name, make));
     const t = now();
     l.g.gain.setTargetAtTime(level, t, 0.06);
     if (freq) l.f.frequency.setTargetAtTime(freq, t, 0.08);
   }
   const fall = (speed, k = 1) => setLoop('wind', () => loopNoise(500, 0.7, 'bandpass'), clamp((speed - 5) / 18, 0, 1) * 0.22 * k, 350 + speed * 45 * (1 + 0.3 * (k - 1)));   // k (R28): faktor på vinden mot fallterskelen
+  const hwind = (level) => setLoop('hwind', () => loopNoise(260, 0.5, 'lowpass'), clamp(level, 0, 1) * 0.05, 200 + clamp(level, 0, 1) * 280);   // R214: lett vindsus som vokser med høyden (egen løkke, ikke fallvinden)
   const skid = (level) => setLoop('skid', () => loopNoise(2400, 8, 'bandpass'), clamp(level, 0, 1) * 0.1, 2000 + level * 700);
   const scrape = (level) => setLoop('scrape', () => loopNoise(700, 1, 'lowpass'), clamp(level, 0, 1) * 0.25, 500 + level * 500);
 
@@ -436,7 +437,7 @@ export function createAudio(ctx, opts = {}) {
   // ---- styring -------------------------------------------------------------
   const apply = () => master.gain.setTargetAtTime(muted ? 0 : volume, now(), 0.03);
   return {
-    ctx, out: bus, step, land, roll, breath, tick, bump, windup, jump, grab, mantle, reach, fall, skid, scrape, quietLoops,
+    ctx, out: bus, step, land, roll, breath, tick, bump, windup, jump, grab, mantle, reach, fall, hwind, skid, scrape, quietLoops,
     bplace, brod, battach, bknot, bpop, bstart, barrive, bstars, bspring, bpulley, blive, bhelp, bseq, breq, bscan, clockTick, plink, knock, gust, ambEvent, amb,
     pickup, drop, shatter, crush, splash, squash, anthit, spiderhiss, spiderleap, waspbuzz, waspdive, bossroar, bossbump, fanfare, crumb, bcreak, bbreak, bsplash, bhop, floodwarn, checkpoint, win, drip, hum, squeak, honk, creak, boing, toyTick,
     setLevel, setLevels, preview, getLevels: () => ({ ...levels }), sounds: SOUND_LIST,

@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r214-fallhoyde', version: '2.244', date: '2026-12-03', title: 'Du ser og hører hvor høyt du står: mørkere dyp under deg, vindsus og en rolig kant ytterst på høye kanter. Nytt valg «Fallhøyde» i ⚙ Grafikk.',
+    how: 'Hopp opp på en høy hylle i Nivå 8 · Stuen og se ned. Gå helt ut til kanten. Trykk ⚙ → Grafikk og bytt «Fallhøyde» mellom av og full.', level: 'stue', spot: null },
   { id: 'r212-smuler-oppe', version: '2.243', date: '2026-12-03', title: 'Smulene ligger oppe: minst 6 av 10 i hvert rom ligger på hyller, karmer og skap, og færre på gulvet. Alle kan nås med vanlig hopp og klatring.',
     how: 'Start Nivå 1 · Badet. Klatre opp på vaskekurven og videre til medisinskapet og se etter smuler på hyllene.', level: 'bad', spot: { x: 8.8, y: 38.8, z: 4.3 } },
   { id: 'r213-utsikt', version: '2.242', date: '2026-12-03', title: 'Utsiktskamera: står du stille høyt oppe (hylle, karm, skap), trekker kameraet rolig ut og opp så du ser rommet under deg. Det går tilbake når du beveger deg. Nytt valg «Utsikt» i ⚙ Kamera (av, lett, full).',
