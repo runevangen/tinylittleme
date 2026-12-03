@@ -64,12 +64,6 @@ Fra Rune (rapport v2.135, Nivå 7 · Lekerom, byggeskjermen `leke1`, merket «St
 Krav: (1) når en last er bestått og stedet har flere laster som ikke er bestått, velger PRØV IGJEN (og NESTE PRØV) automatisk neste ubestått last i rekkefølge; ved feil beholdes samme last; (2) resultatkortet sier hvilken last som kommer («Neste last: Kloss») og teller (1/2, 2/2); spilleren kan fortsatt velge last selv (valg for hånd overstyrer og huskes til neste bestått); (3) når alle laster er bestått, vises stedet som ferdig (som i dag) og PRØV IGJEN bruker siste valgte last; (4) lasten som velges automatisk logges med `logEv('bygg', 'neste last: …')`; (5) valg `autonextload` i ⚙ → Spill (standard på); (6) test (node, uten DOM der det går) og NYTT-rad; sjekk i Playwright `devices['iPhone 14']` på Lekerom (`leke1`) og et Byggeskole-sted med to laster, stående.
 Ferdig når: etter bestått Ball i Lekerom bruker neste PRØV automatisk neste last, kortet viser det, valg for hånd virker, og tester og boot er grønne.
 
-### [ ] R215 · Fra tester: Rune · Se målet fra hyllen (etter R213)
-Bakgrunn: tester Rune (v2.240): liker spenningen i å treffe neste hopp og å se målet for å planlegge ruten. Tredje av fire grep fra samtalen om høyde (R212–R215). Les `camera.js`/kameralogikken (R213 sine resultater), `markers.js`, målpeilingen (`maalvei` i hendelseslogg), `docs/STYRING.md`, `docs/KLATREHJELP.md`.
-Krav: (1) et kort blikk fra der du står som viser neste mål eller neste kant: GREP holdt stille over to sekunder eller en liten knapp i HUD (velg det som passer med styringen; mobil først, tekst nevner knappene), kameraet panorerer rolig mot målet og tilbake; (2) hjelper bare å se, ikke å hoppe: ingen auto-sikting, ingen endring av hopprekkevidde; (3) av på Ekspert, på på Nybegynner/Medium (følger vanskelighet, se `docs/INNSTILLINGER.md`); valg i ⚙ (`SETTINGS`, gruppe «Kamera», `maalblikk`: av, på; standard på); (4) `logEv('kamera', 'maalblikk: <hendelse>')`; (5) NYTT-rad (norsk og engelsk); Playwright `devices['iPhone 14']` i to rom; tester grønne.
-Ikke med: auto-hopp, ny rute-hjelp, nytt grensesnitt.
-Ferdig når: fra en hylle kan spilleren se hvor målet er med ett grep, uten at hoppet blir lettere, og tester og boot er grønne.
-
 ### [ ] R169 · Fra Rune (samtale) · LiDAR-skanning av rommet inne i spillet (langt fram i tid)
 Rune vil at LiDAR skal ligge i selve spillet, uten andre apper (ikke Polycam eller Scaniverse), og har bedt om at det settes lenger fram i tid. Ikke start uten at Rune sier fra.
 **Hvorfor det er stort:** Safari på iPhone har ikke tilgang til LiDAR (ingen WebXR med dybde). «Alt i appen» betyr derfor en innebygd iOS-app: spillet pakkes (f.eks. Capacitor/WKWebView) og får en RoomPlan/ARKit-plugin som skanner rommet og gir vegger, dører, vinduer og møbler med mål. Dette mappes til scenen (`docs/scene.schema.json`) og går gjennom `scene2level_core` som i dag (bokser; vegger og dører er tynne bokser).
@@ -82,6 +76,12 @@ Gå gjennom testrapportene fra iPhone (byggeskjerm R24–R26, delmål R23, intro
 Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backloggens «trenger spilletest» er krysset av eller oppdatert.
 
 ## Ferdige punkter
+
+### [x] R215 · Fra tester: Rune · Se målet fra hyllen (etter R213) (v2.245)
+Bakgrunn: tester Rune (v2.240): liker spenningen i å treffe neste hopp og å se målet for å planlegge ruten. Tredje av fire grep fra samtalen om høyde (R212–R215). Les `camera.js`/kameralogikken (R213 sine resultater), `markers.js`, målpeilingen (`maalvei` i hendelseslogg), `docs/STYRING.md`, `docs/KLATREHJELP.md`.
+Krav: (1) et kort blikk fra der du står som viser neste mål eller neste kant: GREP holdt stille over to sekunder eller en liten knapp i HUD (velg det som passer med styringen; mobil først, tekst nevner knappene), kameraet panorerer rolig mot målet og tilbake; (2) hjelper bare å se, ikke å hoppe: ingen auto-sikting, ingen endring av hopprekkevidde; (3) av på Ekspert, på på Nybegynner/Medium (følger vanskelighet, se `docs/INNSTILLINGER.md`); valg i ⚙ (`SETTINGS`, gruppe «Kamera», `maalblikk`: av, på; standard på); (4) `logEv('kamera', 'maalblikk: <hendelse>')`; (5) NYTT-rad (norsk og engelsk); Playwright `devices['iPhone 14']` i to rom; tester grønne.
+Ikke med: auto-hopp, ny rute-hjelp, nytt grensesnitt.
+Ferdig når: fra en hylle kan spilleren se hvor målet er med ett grep, uten at hoppet blir lettere, og tester og boot er grønne.
 
 ### [x] R212 · Fra tester: Rune · Smuler og merker oppe (samling som del av klatringen) (v2.243)
 Bakgrunn: tester Rune (v2.240): liker å gå på hyller, vinduskarmer og skap; å samle ting (smuler, merker) føles mindre morsomt. Første av fire grep (R212–R215). Les `docs/NIVAER.md`, `markrank`/`test_markrank.mjs` (rangering av steder, maks 3 per sted), `collect`-logikken (`test_collect.mjs`), `levels/*.level.json`, `tools/walk_route.mjs`, `tools/make_variants.mjs`.
