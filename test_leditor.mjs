@@ -235,4 +235,18 @@ assert.doesNotMatch(view, /localStorage\.setItem\([^)]*(data|url)/, 'bilder lagr
   assert.match(v, /FAIL_KEY/); assert.match(v, /function openFail/); assert.match(mj, /tlm\.led\.fail/); assert.match(fs.readFileSync('index.html', 'utf8'), /#ledBanner\.fail/);
   const { ltx } = await import('./leditor_text.js'); for (const lg of ['nb', 'en']) { assert.match(ltx(lg, 'bannerFail', 'x'), /x/); assert.ok(ltx(lg, 'bannerRetry').length > 3); }
 }
+// R216: flytt målet selv (dra gullringen / SETT MÅL HER)
+{
+  const { moveGoalTo, goalSpotOf, goalCandidates: gc, thingsOf: tf, sceneToRoom: s2r } = await import('./leditor_logic.js');
+  const { ltx } = await import('./leditor_text.js');
+  const base = JSON.parse(fs.readFileSync('scenes/bad.scene.json', 'utf8')), c = gc(base, 4).find((q) => q.id !== base.goal.on && moveGoalTo(base, q.x, q.z).ok);
+  assert.ok(c, 'et annet forslag finnes');
+  const r = moveGoalTo(base, c.x, c.z); assert.equal(r.ok, true, 'målet kan flyttes til et lovlig forslag'); assert.equal(r.scene.goal.on, c.id); assert.equal(s2r(r.scene, undefined, { auto: false }).ok, true, 'gyldig brett etter flytting');
+  assert.notDeepEqual(r.scene.goal, base.goal); assert.equal(base.goal.on === c.id, false, 'originalen er urørt');
+  assert.equal(moveGoalTo(base, -50, -50).why, 'none', 'utenfor/gulv: ingen flate'); assert.equal(moveGoalTo(base, base.goal.x, base.goal.z).why, 'same');
+  const sp = goalSpotOf(base, tf(base).find((t) => t.ids.includes(c.id)).key); assert.ok(sp && Number.isFinite(sp.x));
+  const fl = { ...base, objects: [...base.objects, { id: 'tdoor', kind: 'door', box: [0, 40, 0, 200, 0, 5] }] }; assert.equal(moveGoalTo(fl, 20, 2).ok, false, 'dør godtas ikke');
+  for (const lg of ['nb', 'en']) { const w = ltx(lg, 'goalWhy'); for (const k of ['none', 'floor', 'bad', 'same', 'unreach', 'scene']) assert.ok(w[k].length > 5, k + lg); assert.ok(ltx(lg, 'goalHere').length > 5); assert.match(ltx(lg, 'adjIntro'), /GOAL|MÅL/); }
+  const v = fs.readFileSync('leditor_view.js', 'utf8'); assert.match(v, /ledSetGoal/); assert.match(v, /putGoal/);
+}
 console.log('test_leditor: ok');

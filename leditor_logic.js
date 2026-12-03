@@ -218,6 +218,28 @@ export function goalCandidates(scene, n = 4) {
   if (!out.length) { const g = autoGoal(scene); if (g) out.push({ id: g.on, x: g.scene.goal.x, z: g.scene.goal.z, scene: g.scene }); }
   return out;
 }
+// R216: flytt målet selv. Målet står på den høyeste lovlige flata under punktet (x, z, cm). Lovlig = ikke dør/liste/vindu osv., ikke gulvet,
+// og brettet kan vinnes (figuren kan nå det). Gir { ok:true, scene, on } eller { ok:false, why: 'none' | 'floor' | 'bad' | 'same' | 'unreach' | 'scene' }.
+export const GOAL_BAD_KINDS = ['door', 'taklist', 'fotlist', 'listverk', 'gerikt', 'sill', 'mirror', 'light_box', 'wall_cabinet', 'tv', 'knob', 'faucet', 'window'];
+export function moveGoalTo(scene, x, z) {
+  if (!scene || !Array.isArray(scene.objects) || !Number.isFinite(+x) || !Number.isFinite(+z)) return { ok: false, why: 'none' };
+  const hit = scene.objects.filter((o) => Array.isArray(o.box) && o.box.length === 6 && x >= o.box[0] && x <= o.box[1] && z >= o.box[4] && z <= o.box[5]).sort((a, b) => b.box[3] - a.box[3]);
+  if (!hit.length) return { ok: false, why: 'none' };
+  const o = hit[0]; if (o.box[3] < 5) return { ok: false, why: 'floor' };
+  if (scene.goal && scene.goal.on === o.id && Math.hypot((scene.goal.x || 0) - x, (scene.goal.z || 0) - z) < 3) return { ok: false, why: 'same' };
+  if (GOAL_BAD_KINDS.includes(o.kind) || o.decor || o.movable) return { ok: false, why: 'bad' };
+  const s = clone(scene); s.goal = { ...(scene.goal || {}), x: +(+x).toFixed(1), y: o.box[3], z: +(+z).toFixed(1), on: o.id };
+  const room = sceneToRoom(s, undefined, { auto: false });
+  if (!room.ok) return { ok: false, why: 'scene' };
+  if (!room.solvable) return { ok: false, why: 'unreach' };
+  return { ok: true, scene: s, on: o.id };
+}
+// Midt på den høyeste flata i en ting (til SETT MÅL HER): { x, z } eller null
+export function goalSpotOf(scene, key) {
+  const t = thingsOf(scene).find((q) => q.key === key); if (!t) return null;
+  const os = scene.objects.filter((o) => t.ids.includes(o.id) && Array.isArray(o.box)).sort((a, b) => b.box[3] - a.box[3]); if (!os.length) return null;
+  const b = os[0].box; return { x: (b[0] + b[1]) / 2, z: (b[4] + b[5]) / 2 };
+}
 // Kort oppsummering av tolkningen til feilloggen (tall og former, aldri bilder, aldri fritekst fra bildene)
 export function summarizeScene(scene) {
   try {
