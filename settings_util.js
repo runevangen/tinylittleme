@@ -53,6 +53,7 @@ export function formatReport(info) {
   if (info.camera) L.push(`Kamera: ${info.camera}`);
   if (info.metrics) L.push(`Kamera og styring: ${info.metrics}`);
   if (info.perf) L.push(`Scene: ${info.perf}`);
+  if (info.fpsRun) L.push(`Fps-runde (R217):\n${info.fpsRun}`);
   L.push(`Figuren: (${info.pos.join(', ')}) · ${info.state}${info.target ? ` · neste: ${info.target}` : ''}`);
   L.push(`Lagret ${info.stats.saves} · tilbake ${info.stats.respawns} · knust ${info.stats.broken} · nullstilt ${info.stats.resets} · hard landing ${info.stats.hard}${info.stats.flew ? ' · FLYMODUS BRUKT' : ''}`);
   L.push('');

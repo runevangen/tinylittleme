@@ -103,6 +103,8 @@ import { makeFloorDetail } from './floordetail.js';
 import { makeWallDecor } from './wall_decor.js';
 import { makeRoomLight } from './room_light.js';
 import { makeFallHeight } from './fallheight.js';
+import { FPSRUN, normSec as frunNormSec, planRun, createRunner, createStartProbe, tableText as frunTable, logLine as frunLog, saveRun as frunSaveRun, reportText as frunReport, pickLightsOff, kindOfLight } from './fpsrun_logic.js';
+import { makeFpsRunView } from './fpsrun_view.js';   // R217: Fps-runde (⚙ → Admin): 15 s per oppløsning, A/B skygge og lys, og startprøve for 349 ms-hakket
 import { normLevel as fhNorm, logLine as fhLog, FH_STEPS } from './fallheight_logic.js';   // R214: tydeligere fallhøyde (dybde, vindsus, kantvignett)
 import { normLevel as rlNorm, logLine as rlLog, RL_STEPS } from './room_light_logic.js';   // R208: romlys (varm/kald side, mørkere kanter, rolige lysvariasjoner; bare fargen)
 import { normLevel as wdNorm, effectiveLevel as wdEff, logLine as wdLog, WD_STEPS } from './wall_decor_logic.js';
@@ -405,6 +407,11 @@ const legoDens = +store.get('tlm.legodens', 1) || 1; let legoOn = store.get('tlm
 const lowP = createLowProfile(); let lowOn = false;
 let autoQ = resQ === 'auto', qSteps = 0, basePr = 1, qToasted = false;
 const perf = { n: 0, sum: 0, worst: 0, win: 0, winN: 0 };
+// R217: Fps-runde (av som standard) og startprøve (tid til første bilde, første 10 bilder)
+let frunAb = store.get('tlm.fpsrunab', FPSRUN.abDefault) !== false, frunSec = frunNormSec(store.get('tlm.fpsrunsec', FPSRUN.sec));
+const frun = createRunner(), startProbe = createStartProbe(), bootT0 = performance.now(); let frunSaved = null;
+const frunTxt = (k) => ({ stop: lang === 'en' ? 'STOP' : 'STOPP', copy: lang === 'en' ? 'COPY' : 'KOPIER', close: lang === 'en' ? 'CLOSE' : 'LUKK', note: lang === 'en' ? 'The table is included in the report (⚙ → Test → Share report).' : 'Tabellen følger med i rapporten (⚙ → Test → Del rapport).' })[k];
+const frunView = makeFpsRunView({ onStop: () => frunStop('stoppet'), onCopy: (t) => { try { navigator.clipboard.writeText(t).then(() => toast(lang === 'en' ? 'Copied' : 'Kopiert'), () => toast(lang === 'en' ? 'Could not copy' : 'Kunne ikke kopiere')); } catch (e) { toast(lang === 'en' ? 'Could not copy' : 'Kunne ikke kopiere'); } }, text: frunTxt });
 const fpsRooms = (() => { const o = store.get('tlm.fpsrooms', {}); return o && typeof o === 'object' ? o : {}; })();   // R85: { rom: { n, sum } } på tvers av økter
 const fpsRoomsLine = () => { const r = Object.entries(fpsRooms).filter(([, v]) => v && v.n > 60).map(([k, v]) => `${k} ${(1000 * v.n / v.sum).toFixed(0)}`); return r.length ? ` · snitt per rom: ${r.join(', ')}` : ''; };
 // R88: anonym statistikk (bare tilfeldig id, versjon, enhetsklasse og spillhendelser; kan slås av i ⚙ → PERSONVERN). Se docs/STATISTIKK.md.
@@ -2368,6 +2375,8 @@ const SETTINGS = [
     fl('warmspread', 'admin', 'Forvarming i små steg (ett per bilde) i stedet for ett langt stopp under oppstart', true, () => warmSpread, (v) => { warmSpread = v; store.set('tlm.warmspread', v); }),
     sl('heroshadow', 'admin', 'Figurens skygge: små deler (knapper, lommer, fingre) kaster ikke skygge, så skyggekartet tegner mindre (laster siden på nytt)', HERO_SHADOW.def, [['lett', 'Lett (standard)'], ['full', 'Full']], () => heroShadow, (v) => { if (v === heroShadow) return; store.set('tlm.heroshadow', heroShadowNorm(v)); logEv('grafikk', `figurskygge valgt: ${v}`); setTimeout(() => location.reload(), 150); }),
     sl('herolod', 'grafikk', 'Figurens detaljer etter skjermstørrelse: Auto = færre trekanter på telefon (figuren er bare 100–150 px høy), Høy = alltid full tessellering, Lav = alltid færre (laster siden på nytt)', HERO_LOD.def, [['auto', 'Auto (standard)'], ['hoy', 'Høy'], ['lav', 'Lav']], () => heroLodMode, (v) => { if (v === heroLodMode) return; store.set('tlm.herolod', heroLodNorm(v)); logEv('grafikk', `figurlod valgt: ${v}`); setTimeout(() => location.reload(), 150); }),
+    fl('fpsrunab', 'admin', 'Fps-runde: også A/B med skygge av og færre lys (bare for måling; trinnet «høy» gjentas med skygge av og med 4 lys)', FPSRUN.abDefault, () => frunAb, (v) => { frunAb = v; store.set('tlm.fpsrunab', v); }),
+    sl('fpsrunsec', 'admin', 'Fps-runde: sekunder per trinn', String(FPSRUN.sec), FPSRUN.secOptions.map((n) => [String(n), `${n} s${n === FPSRUN.sec ? ' (standard)' : ''}`]), () => String(frunSec), (v) => { frunSec = frunNormSec(v); store.set('tlm.fpsrunsec', frunSec); }),
     sl('herodetail', 'admin', 'Figuren: detaljnivå på formene (laster siden på nytt). Lavere = færre trekanter og jevnere bilde på eldre telefoner', '0.6', [['0.4', 'Lav'], ['0.6', 'Normal'], ['0.8', 'Høy'], ['1', 'Full']], () => String(heroQ), (v) => { if (+v === +heroQ) return; store.set('tlm.herodetail', +v); logEv('ytelse', `figurdetalj ${v}`); setTimeout(() => location.reload(), 150); }),
     sl('fdens', 'admin', 'Gulvdetaljer: tetthet (laster siden på nytt)', '1', [['0.5', 'Få'], ['1', 'Vanlig'], ['1.6', 'Mange']], () => String(fdDens), (v) => { if (+v === +fdDens) return; store.set('tlm.fdens', +v); logEv('gulvdetaljer', `tetthet ${v}`); setTimeout(() => location.reload(), 150); }),
     fl('clutter', 'spill', 'Småting på gulv og hyller: smuler, knapper, hår (Detaljert grafikk)', true, () => clutterOn, kp('tlm.clutter', (v) => { clutterOn = v; logEv('smating', v ? 'på' : 'av'); }))]),
@@ -2606,6 +2615,7 @@ function buildReportInfo() {
     buildCode: (() => { try { const c = bld.exportText?.(); return c && c.length <= 1500 ? c : ''; } catch (e) { return ''; } })(),   // R103: byggekoden følger rapporten når byggeskjermen er oppe, så bygget kan gjenskapes
     where: currentScreen().label, screen: `${innerWidth}×${innerHeight} @${devicePixelRatio}x`, touch: TOUCH, platform: `${TOUCH ? 'mobil' : 'PC'} (${platform.pref === 'auto' ? 'automatisk' : 'valgt'}; berøring ${platform.coarse ? 'hovedpeker' : 'nei'}, mus ${platform.fine ? 'ja' : 'nei'}, berøringspunkter ${platform.touchPoints})`, preset: PRESETS[presetName].label, clock: Math.round(clock), points: points(),
     perf: perfLine + ' · shadere ' + shw.line(),
+    fpsRun: [startProbe.done ? startProbe.line() : '', frunReport(store.get(FPSRUN.storeKey, {}))].filter(Boolean).join('\n'),   // R217
     fps: (perf.n ? `${levelId}: ${(1000 * perf.n / perf.sum).toFixed(0)} fps snitt, verste bilde ${Math.round(perf.worst)} ms, oppløsning ${renderer.getPixelRatio().toFixed(2)}×` : 'fps ukjent') + fpsRoomsLine(),   // R85: snitt per rom (lagret i nettleseren) så rapporten viser hvilke rom som er trege
     pos: [player.x, player.y, player.z].map((v) => +v.toFixed(1)), state: player.state, target: t.final ? 'målet' : t.label, stats: { ...stats },
     changed: changedSettings(SETTINGS.filter((d) => d.group !== 'admin' || true).map((d) => ({ id: d.id, label: d.label, def: d.def, get: d.get }))),
@@ -2656,7 +2666,7 @@ function buildPanel() {
       <div class="row"><button id="bResetAll">${T('tp.resetAll')}</button></div>
       <small>${T('tp.note')}</small>`;
     if (g === 'lyd') extra = `<div class="row"><button id="bHearBreath">${T('tp.hearBreath')}</button><button id="bHearStep">${T('tp.hearStep')}</button><button id="bHearJump">${T('tp.hearJump')}</button></div><small id="voiceNote"></small>`;
-    if (g === 'admin') extra = `<div class="row"><button id="bWipeAll">${sv(lang, 'sv.allBtn')}</button></div><div class="row"><button id="pPlan">Plan</button><button id="pFly">Fly (ugyldig resultat)</button></div>
+    if (g === 'admin') extra = `<div class="row"><button id="bWipeAll">${sv(lang, 'sv.allBtn')}</button></div><div class="row"><button id="bFpsRun">${lang === 'en' ? 'FPS ROUND (measure this room)' : 'FPS-RUNDE (mål dette rommet)'}</button></div><div class="row"><button id="pPlan">Plan</button><button id="pFly">Fly (ugyldig resultat)</button></div>
       <details><summary>${T('mix.title')}</summary><label>${T('mix.reverb')} <span id="v_rev"></span></label><input type="range" id="s_rev" min="0" max="0.8" step="0.02">${mixerHtml()}
         <div class="row"><button id="mixAll100">${T('mix.all100')}</button><button id="mixAllOff">${T('mix.allOff')}</button><button id="mixReset">${T('mix.reset')}</button></div></details>
       ${helperCount ? `<label class="chk"><input type="checkbox" id="chkHelpers"> Merk ${helperCount} hjelpeobjekter (lagt inn av brettlageren)</label><small>${(LEVEL.report?.helpers || []).map((h) => `${h.id}: ${h.size_cm.join('×')} cm, topp ${h.top_cm} cm ved (${h.at_cm.join(', ')})`).join('<br>')}</small>` : ''}
@@ -2757,6 +2767,7 @@ function buildPanel() {
   if ($('voiceNote')) $('voiceNote').textContent = hasTTS ? (ttsVoice ? `Stemme: ${ttsVoice.name} (${ttsVoice.lang}). Lyden kommer fra telefonen.` : 'Fant ingen norsk stemme på denne enheten: da vises bare snakkebobler.') : '';
   // admin
   if (adminOn) {
+    $('bFpsRun').onclick = () => frunStart();
     $('pPlan').onclick = () => { setMode('plan'); $('panel').classList.add('hide'); }; $('pFly').onclick = () => { setMode('fly'); $('panel').classList.add('hide'); };
     wireMixer();
     if ($('chkHelpers')) { $('chkHelpers').checked = helperMarks.visible; $('chkHelpers').onchange = (e) => { helperMarks.visible = e.target.checked; }; }
@@ -3926,6 +3937,36 @@ function warmUpSpread() {
 }
 let warmInfo = null; const warmProg = { i: 0, n: 0 };
 requestAnimationFrame(() => setTimeout(warmSpread ? warmUpSpread : warmUp, 50));
+// R217: Fps-runden. Trinnene bytter oppløsning, sola sin skyggekasting og antall lys (bare for måling) og setter alt tilbake når den er ferdig eller stoppet.
+function frunApply(step) {
+  if (!frunSaved) frunSaved = { pr: renderer.getPixelRatio(), shadow: sun.castShadow, off: [] };
+  for (const l of frunSaved.off) l.visible = true; frunSaved.off = [];
+  renderer.setPixelRatio(step.pr); renderer.setSize(innerWidth, innerHeight, false);
+  sun.castShadow = step.shadow && frunSaved.shadow;
+  if (step.lights !== 'alle') { const ls = []; scene.traverse((o) => { if (o.isLight) ls.push(o); }); const idx = pickLightsOff(ls.map((o) => ({ kind: kindOfLight(o), visible: o.visible, intensity: o.intensity, sun: o === sun })), step.lights); for (const i of idx) { ls[i].visible = false; frunSaved.off.push(ls[i]); } }
+  logEv('ytelse', `fps-runde ${levelId}: trinn ${frun.index + 1}/${frun.steps.length} ${step.label}${frunSaved.off.length ? ` (${frunSaved.off.length} lys av)` : ''}`);
+}
+function frunRestore() { if (!frunSaved) return; for (const l of frunSaved.off) l.visible = true; sun.castShadow = frunSaved.shadow; renderer.setPixelRatio(frunSaved.pr); renderer.setSize(innerWidth, innerHeight, false); frunSaved = null; }
+function frunStart() {
+  if (frun.active) return;
+  if (mode !== 'play' || menuOpen || bld.active || lab3dV.active) { toast(lang === 'en' ? 'Start the FPS round while playing in a room' : 'Start fps-runden mens du spiller i et rom'); return; }
+  $('panel').classList.add('hide'); frunView.hideCard();
+  const plan = planRun({ basePr, ab: frunAb, sec: frunSec }); frun.start(plan);
+  logEv('ytelse', `fps-runde ${levelId}: start, ${plan.length} trinn à ${frunSec} s (${frunAb ? 'med' : 'uten'} A/B), full oppløsning ${basePr.toFixed(2)}×, ${renderer.info.render.calls} kall nå`);
+  frunApply(frun.step); frunView.showBar(); toast(lang === 'en' ? 'FPS round: stand still, about ' + Math.round(frun.left) + ' s' : 'Fps-runde: stå stille, ca. ' + Math.round(frun.left) + ' s', true);
+}
+function frunStop(why) {
+  const res = frun.results.slice(); frun.stop(); frunRestore(); frunView.hideBar();
+  logEv('ytelse', `fps-runde ${levelId}: ${why}${res.length ? `, ${res.length} trinn ferdige` : ''}`);
+  if (res.length) { store.set(FPSRUN.storeKey, frunSaveRun(store.get(FPSRUN.storeKey, {}), levelId, res, VERSION)); frunView.showCard(frunTable(levelId, res, { version: VERSION }), lang === 'en' ? 'FPS round' : 'Fps-runde'); }
+}
+function frunFrame(raw) {
+  if (!frun.active) return;
+  if (mode !== 'play' || menuOpen || ov.active || bld.active || lab3dV.active) return;   // bare bilder der spillet kjører teller
+  const r = frun.feed(raw, { calls: renderer.info.render.calls, tris: renderer.info.render.triangles });
+  frunView.setBar(`${lang === 'en' ? 'FPS round' : 'Fps-runde'} ${frun.index + 1}/${frun.steps.length} · ${Math.ceil(frun.left)} s`);
+  if (r.event) { logEv('ytelse', frunLog(levelId, r.result)); if (r.event === 'step') frunApply(r.step); else frunStop('ferdig'); }
+}
 let lastHitch = -99, shwN = 0;
 let last = performance.now();
 function frame(now) {
@@ -3936,11 +3977,13 @@ function frame(now) {
     logEv('hakk', `${Math.round(raw)} ms${near ? ' etter: ' + near : ''} · ${renderer.info.programs?.length ?? '?'} shadere, ${renderer.info.render.calls} tegnekall`);
   }
   if ((++shwN & 15) === 0) { const ev = shw.tick(); if (ev) { const near = evLog.filter((e) => e.c >= clock - 1.5 && e.type !== 'hakk' && e.type !== 'shadere').slice(-3).map((e) => e.type).join(', '); logEv('shadere', `${ev.from} til ${ev.to} (start ${ev.base})${ev.keys && ev.keys.length ? ' nye: ' + ev.keys.join(' ') : ''}${near ? ' etter: ' + near : ''}`); logEv('ytelse', `nytt shaderprogram etter forvarming: ${ev.to - ev.from} (${ev.keys && ev.keys.length ? ev.keys.join(' ') : 'ukjent'})${near ? ' etter: ' + near : ''}`); } }   // R35: hver ny shader etter forvarmingen logges med det som skjedde like før
+  if (!startProbe.done) { startProbe.markLoad(now - bootT0); if (startProbe.feed(raw)) logEv('ytelse', `${levelId}: ${startProbe.line()} (side ${Math.round(now)} ms etter navigasjonsstart)`); }   // R217
+  frunFrame(raw);
   if (raw > 0 && raw < 2000) { perf.n++; perf.sum += raw; perf.worst = Math.max(perf.worst, raw); perf.win += raw; perf.winN++; if (perf.win > 500) { if (fpsOn) $('fps').textContent = `${Math.round(1000 * perf.winN / perf.win)} fps${renderer.getPixelRatio() < basePr - 0.01 ? ' · ' + renderer.getPixelRatio().toFixed(2) + '×' : ''}`; perf.win = perf.winN = 0; } }
   { const fr = fpsW.push(raw); if (fr && mode === 'play' && !menuOpen && fr.low && (fr.lowRuns === 1 || fr.lowRuns % 10 === 0)) logEv('lav fps', `${fr.fps.toFixed(0)} fps, verste ${Math.round(fr.worst)} ms`);
-    if (mode === 'play' && !menuOpen) autoQC.feed(raw);
-    const dq = fr && mode === 'play' && !menuOpen ? autoQC.decide(fr, renderer.getPixelRatio(), autoQ, basePr) : null;
-    { const lp = fr && mode === 'play' && !menuOpen ? lowP.decide(fr, renderer.getPixelRatio(), 1, lowMode, autoQC.warm) : null; if (lp !== null) { applyLowProfile(lp); if (lp && lowMode === 'auto') toast(T('toast.lowProfile'), true); } }
+    if (mode === 'play' && !menuOpen && !frun.active) autoQC.feed(raw);
+    const dq = fr && mode === 'play' && !menuOpen && !frun.active ? autoQC.decide(fr, renderer.getPixelRatio(), autoQ, basePr) : null;
+    { const lp = fr && mode === 'play' && !menuOpen && !frun.active ? lowP.decide(fr, renderer.getPixelRatio(), 1, lowMode, autoQC.warm) : null; if (lp !== null) { applyLowProfile(lp); if (lp && lowMode === 'auto') toast(T('toast.lowProfile'), true); } }
     if (dq) { const pr = renderer.getPixelRatio(); renderer.setPixelRatio(dq.pr); renderer.setSize(innerWidth, innerHeight, false); qSteps++; logEv(dq.dir === 'down' ? 'kvalitet ned' : 'kvalitet opp', `oppløsning ${pr.toFixed(2)}× til ${dq.pr.toFixed(2)}× (${fr.fps.toFixed(0)} fps)`); logEv('ytelse', `${levelId}: oppløsning ${dq.dir === 'down' ? 'ned' : 'opp'} ${pr.toFixed(2)}× til ${dq.pr.toFixed(2)}× · ${fr.fps.toFixed(0)} fps, verste ${Math.round(fr.worst)} ms · ${renderer.info.render.calls} tegnekall, ${renderer.info.render.triangles} trekanter`); if (dq.dir === 'down' && !qToasted) { qToasted = true; toast('Lavere oppløsning for jevnere bilde. ⚙ → Test → Oppløsning styrer det', true); } } }   // én melding per økt, nede ved kanten så den ikke dekker målpilen; resten logges bare
   if (!window.__paused && !menuOpen && !ov.active && !bld.active && !lab3dV.active) update(dt);   // R20: spillet venter mens oversikten vises
   showMeFrame(dt); stepCamAnim(dt); compassFrame(now); floodFrame(now, dt);
@@ -3955,5 +3998,5 @@ window.__fadeCount = () => fadeEntries.filter((e) => e.t > 0.5).length;
 window.__fadeIds = () => fadeEntries.filter((e) => e.t > 0.01).map((e) => e.boxes.map((b) => b.id).join('+') + ':' + e.t.toFixed(2));
 const cine = createCinema({ state: CINE, rng: cineRnd || { reseed() {} }, camera, canvas: renderer.domElement, cam, player, update, render, bld, settings: () => SETTINGS, logEv, onFollow: (h) => { cineH = h; }, snapCam: () => { camFocusY = null; }, isPlay: () => mode === 'play' && !won && !menuOpen && !ov.active, levelId: () => levelId, version: VERSION, THREE, scene, hero, onHeroScale: (k) => { cineHS = k; } });   // R68: kinomodus (cinema_view.js)
 if (CINE.on) bld.showMarks(false);   // de gule rammene rundt byggesteder skjules (gripMarks skjules i render())
-window.__game = { gg: () => ({ st: ggSt, on: ggOn(glanceSet, DIF.goalGlance) }), fhd, render: (n, d) => render(n, d), vc: () => ({ st: vcSt, x: vcX, level: viewLevel }), rlight, rshape, wthings, lab3d: lab3dV, fr: { log: frLog, stat: frStat, hints: frHints, blind: frBlind, view: frV, active: frAct }, cine, diff: { get: () => difficulty, set: (v) => applyDifficulty(v, { carry: true, why: 'test' }), profile: () => DIF, count: helpVisibleCount, quit: quitToMenu, start: showStart, key: () => progKey, tb }, markPlan: () => markPlan, mv, markers: { goalInfo: () => goalInfo, goalDir: () => goalDir }, way: { v: wayV, s: wayS, quest: () => questNow(nextTarget()), tap: (src = 'linje') => { questTapUntil = performance.now() + WAY.tapMs; logEv('maalvei', src === 'ikon' ? 'trykk på mål-ikonet' : 'trykk på oppdragslinjen'); } }, guide: { v: guideV, showMe, stall, aimOf: guideAimOf, nextTarget, tick: (dt) => { showMeFrame(dt); stepCamAnim(dt); } }, shw, fadeAll: (on) => { for (const e of fadeEntries) { setFadeMats(e, on); if (on) for (const c of e.clone.values()) for (const mt of [].concat(c)) mt.opacity = fadeOp; } return fadeEntries.length; }, programCount: () => programCount(renderer), setGoalFlag: (f) => setGoalFlag(LEVEL, f), mv, ov, bld, doSave, variant, renderer, scene, perfStats: () => ({ ...sceneStats(renderer, scene), low: lowOn, merged: perfMerge, shadow: shadowStats(), warm: warmInfo, warmProg }), shCull, shPacer, sun, setLow: (v) => { lowMode = v; lowP.decide(null, 9, 1, v); if ((v === 'on') !== lowOn) applyLowProfile(v === 'on'); }, react, footSm, antMeshes, camera, goalArrow, goalArrowG, say, setMood, touch, get audio() { return audio; }, get music() { return music; }, get evLog() { return evLog; }, unlockAudio, player, LEVEL, P, save, stats, setMode, cam, planCam, restartAll, update, poseHero, animateHero, hero, tick: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); } };   // tick: kjør spillogikk raskt (testing)
+window.__game = { frun: { runner: frun, start: frunStart, stop: frunStop, view: frunView, probe: startProbe }, gg: () => ({ st: ggSt, on: ggOn(glanceSet, DIF.goalGlance) }), fhd, render: (n, d) => render(n, d), vc: () => ({ st: vcSt, x: vcX, level: viewLevel }), rlight, rshape, wthings, lab3d: lab3dV, fr: { log: frLog, stat: frStat, hints: frHints, blind: frBlind, view: frV, active: frAct }, cine, diff: { get: () => difficulty, set: (v) => applyDifficulty(v, { carry: true, why: 'test' }), profile: () => DIF, count: helpVisibleCount, quit: quitToMenu, start: showStart, key: () => progKey, tb }, markPlan: () => markPlan, mv, markers: { goalInfo: () => goalInfo, goalDir: () => goalDir }, way: { v: wayV, s: wayS, quest: () => questNow(nextTarget()), tap: (src = 'linje') => { questTapUntil = performance.now() + WAY.tapMs; logEv('maalvei', src === 'ikon' ? 'trykk på mål-ikonet' : 'trykk på oppdragslinjen'); } }, guide: { v: guideV, showMe, stall, aimOf: guideAimOf, nextTarget, tick: (dt) => { showMeFrame(dt); stepCamAnim(dt); } }, shw, fadeAll: (on) => { for (const e of fadeEntries) { setFadeMats(e, on); if (on) for (const c of e.clone.values()) for (const mt of [].concat(c)) mt.opacity = fadeOp; } return fadeEntries.length; }, programCount: () => programCount(renderer), setGoalFlag: (f) => setGoalFlag(LEVEL, f), mv, ov, bld, doSave, variant, renderer, scene, perfStats: () => ({ ...sceneStats(renderer, scene), low: lowOn, merged: perfMerge, shadow: shadowStats(), warm: warmInfo, warmProg }), shCull, shPacer, sun, setLow: (v) => { lowMode = v; lowP.decide(null, 9, 1, v); if ((v === 'on') !== lowOn) applyLowProfile(v === 'on'); }, react, footSm, antMeshes, camera, goalArrow, goalArrowG, say, setMood, touch, get audio() { return audio; }, get music() { return music; }, get evLog() { return evLog; }, unlockAudio, player, LEVEL, P, save, stats, setMode, cam, planCam, restartAll, update, poseHero, animateHero, hero, tick: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); } };   // tick: kjør spillogikk raskt (testing)
 window.__game.verView = verView;   // R77: test-hekte

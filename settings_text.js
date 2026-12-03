@@ -223,6 +223,8 @@ export const SETTING_TEXT = {
   preset: ['Styringsstil', 'Control style'],
   qbtn: ['Vis vurderingsknappen ⚑ på skjermen', 'Show the rating button ⚑ on the screen'],
   fps: ['Vis bilder per sekund (FPS)', 'Show frames per second (FPS)'],
+  fpsrunab: ['Fps-runde: også A/B med skygge av og færre lys (bare for måling; trinnet «høy» gjentas med skygge av og med 4 lys)', 'FPS round: also A/B with shadow off and fewer lights (measuring only; the "high" step is repeated with shadow off and with 4 lights)'],
+  fpsrunsec: ['Fps-runde: sekunder per trinn', 'FPS round: seconds per step'],
 };
 
 // Gruppenavn og faste tekster i ⚙-panelet (id → [norsk, engelsk])
