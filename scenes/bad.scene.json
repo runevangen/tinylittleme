@@ -1957,80 +1957,80 @@
       "id": "smule_1",
       "on": "kurv_knagg",
       "at": [
-        161.3,
-        146.3
+        162.5,
+        147.5
       ]
     },
     {
       "id": "smule_2",
-      "on": "kurv_knagg",
+      "on": "knagg_hylle",
       "at": [
-        146.3,
-        176.3
+        157.5,
+        182.5
       ]
     },
     {
       "id": "smule_3",
-      "on": "medisinskap",
+      "on": "kurv_knagg",
       "at": [
-        176.3,
-        146.3
+        147.5,
+        162.5
       ]
     },
     {
       "id": "smule_4",
-      "on": "gulv",
+      "on": "medisinskap",
       "at": [
-        11.3,
-        71.3
+        177.5,
+        177.5
       ]
     },
     {
       "id": "smule_5",
-      "on": "gulv",
+      "on": "kurv_knagg",
       "at": [
-        48.8,
-        153.8
+        147.5,
+        147.5
       ]
     },
     {
       "id": "smule_6",
-      "on": "gulv",
+      "on": "knagg_hylle",
       "at": [
-        71.3,
-        93.8
+        157.5,
+        172.5
       ]
     },
     {
       "id": "smule_7",
-      "on": "gulv",
+      "on": "knagg_hylle",
       "at": [
-        131.3,
-        168.8
+        157.5,
+        177.5
       ]
     },
     {
       "id": "smule_8",
       "on": "gulv",
       "at": [
-        48.8,
-        236.3
+        7.5,
+        67.5
       ]
     },
     {
       "id": "smule_9",
       "on": "gulv",
       "at": [
-        153.8,
-        236.3
+        67.5,
+        137.5
       ]
     },
     {
       "id": "smule_10",
       "on": "gulv",
       "at": [
-        11.3,
-        123.8
+        167.5,
+        242.5
       ]
     }
   ],

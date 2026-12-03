@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r212-smuler-oppe', version: '2.241', date: '2026-12-03', title: 'Smulene ligger oppe: minst 6 av 10 i hvert rom ligger på hyller, karmer og skap, og færre på gulvet. Alle kan nås med vanlig hopp og klatring.',
+    how: 'Start Nivå 1 · Badet. Klatre opp på vaskekurven og videre til medisinskapet og se etter smuler på hyllene.', level: 'bad', spot: { x: 8.8, y: 38.8, z: 4.3 } },
   { id: 'r208-romlys', version: '2.240', date: '2026-12-02', title: 'Rommene har mer dybde: svak varm side mot vinduet og kald i skyggen, mørkere kanter mot gulv, tak og hjørner, og rolige lysvariasjoner på veggene. Nytt valg «Romlys» i ⚙ Grafikk (av, lett, full).',
     how: 'Start Nivå 8 · Stuen og se på veggene og hjørnene. Trykk ⚙ → Grafikk og bytt «Romlys» mellom av og full.', level: 'stue', spot: null },
   { id: 'r210-stue-lett', version: '2.236', date: '2026-12-02', title: 'Stuen går lettere: figurens aller minste deler (knapper, lommer, spenner) kaster ikke egen skygge, så skyggen tegnes ca. 40 % billigere. Utseendet er det samme. Nytt valg i ⚙ Admin. Ekte fps prøves på iPhone.',
