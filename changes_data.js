@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r214-fallhoyde', version: '2.241', date: '2026-12-03', title: 'Du ser og hører hvor høyt du står: mørkere dyp under deg, vindsus og en rolig kant ytterst på høye kanter. Nytt valg «Fallhøyde» i ⚙ Grafikk.',
+    how: 'Hopp opp på en høy hylle i Nivå 8 · Stuen og se ned. Gå helt ut til kanten. Trykk ⚙ → Grafikk og bytt «Fallhøyde» mellom av og full.', level: 'stue', spot: null },
   { id: 'r208-romlys', version: '2.240', date: '2026-12-02', title: 'Rommene har mer dybde: svak varm side mot vinduet og kald i skyggen, mørkere kanter mot gulv, tak og hjørner, og rolige lysvariasjoner på veggene. Nytt valg «Romlys» i ⚙ Grafikk (av, lett, full).',
     how: 'Start Nivå 8 · Stuen og se på veggene og hjørnene. Trykk ⚙ → Grafikk og bytt «Romlys» mellom av og full.', level: 'stue', spot: null },
   { id: 'r210-stue-lett', version: '2.236', date: '2026-12-02', title: 'Stuen går lettere: figurens aller minste deler (knapper, lommer, spenner) kaster ikke egen skygge, så skyggen tegnes ca. 40 % billigere. Utseendet er det samme. Nytt valg i ⚙ Admin. Ekte fps prøves på iPhone.',
