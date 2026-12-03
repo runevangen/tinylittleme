@@ -62,3 +62,7 @@ Nettsøket ga bare delvis og tynt materiale, og ingenting om World of Goo eller 
 ## Fra Rune (2026-12-03): Bridge Constructor, skjermbilder
 To skjermbilder (nivå 11 «very hard» og et bygg med rutenett, stjerner, KOSTNAD, lyspære-hint, angre og avspilling). Rune liker at byggeskjelettet er **gule stenger med runde noder** tegnet ovenpå en **realistisk bro** (fagverk av stål) i en ekte scene. Tatt inn som R219. Ikke valgt (foreløpig): trekanthjelp for fagverk, å koble punkter node til node (vi har det), og å gjøre stjerner/kostnad/hint mer lik originalen.
 
+## Fra Rune (2026-12-03): flere Bridge Constructor-skjermbilder, og andre spill (søk)
+Rune valgte fra to nye skjermbilder: **broen bøyer seg synlig under last** (R220) og **faste hjørneknapper** for zoom, rutenett, angre og start (R221). Ikke valgt: budsjett-skilt øverst og kjøretøy som last (kan tas senere).
+Andre spill (tynt grunnlag, nettsøk): Poly Bridge har **stress-visning** per del (en mod skiller strekk og trykk med egne farger og kan pause etter første brudd), og over budsjett gir ikke full uttelling; Pontifex 2 anbefaler jevn stress (omtrent samme maksimum i alle bjelker); Bridge Constructor har tre lastnivåer (bil, lastebil, tankbil); Bridge Constructor Playground har 30 brett uten budsjett eller tid; Bridge Builder Adventure får kritikk for at senere brett mest er ramper; Tiki Tower 2 bygger mens du spiller. Mulige lån: strekk/trykk-farger i PRØV, hint om jevn stress etter bestått prøve, lastnivåer som leker, sandkassemodus uten pris.
+

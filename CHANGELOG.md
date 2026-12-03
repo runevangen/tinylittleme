@@ -1,6 +1,7 @@
 # Endringslogg
 
 Versjonsnummeret (`version.js`, vises øverst til venstre i spillet) økes for hver endring som committes. Nyeste øverst.
+- **2.254** – R220 (broen bøyer seg synlig under last) og R221 (faste hjørneknapper i byggeskjermen) skrevet i veikartet; flere brobygger-eksempler i BYGGING_INSPIRASJON.md. Ingen kodeendring.
 - **2.253** – R219 integrert: «Byggestil» i ⚙ (Skjelett + bro, Bare bro, Bare skjelett) i byggeskjermen, delt av Brobygger og Byggeskolen; ny test `test_buildstyle.mjs`. Rettet også tom `version.js` fra v2.252.
 - **2.252** – R219 skrevet i veikartet (gule stenger over ekte bro-grafikk, inspirasjon Bridge Constructor); notat i BYGGING_INSPIRASJON.md. Ingen kodeendring.
 - **2.251** – R218 integrert: varsel før PRØV når en bratt planke er rollen BJELKE (figuren går gjennom; velg GULV eller RAMPE), valg `buildrampwarn`, regresjonstest `test_buildramp.mjs`. Rettet også tom `version.js` fra v2.250.
