@@ -1,6 +1,7 @@
 # Endringslogg
 
 Versjonsnummeret (`version.js`, vises øverst til venstre i spillet) økes for hver endring som committes. Nyeste øverst.
+- **2.250** – NYTT-rad for R217 (Fps-runde) og R218 skrevet i veikartet (planke: figuren går gjennom, fra tester Rune). Ingen kodeendring.
 - **2.249** – R217 integrert: Fps-runde i ⚙ Admin (fps per oppløsning, A/B skygge og lys, startprøve for første bilder) for å avgjøre om Stue, Barnerom 2 og Bad 2 er GPU-bundet. Test i `test_fpsrun.mjs`.
 - **2.248** – R217 skrevet i veikartet (fps-A/B i Stue, Barnerom 2 og Bad 2, fra gjennomgangen). Ingen kodeendring.
 - **2.247** – R216 (fra tester: Rune): flytt målet i JUSTER (bretteditoren): dra gullringen på kartet, eller velg en flate og trykk «SETT MÅL HER»; ulovlig sted gir kort forklaring; ett ANGRE-steg og ny sjekk. Test i `test_leditor.mjs`.

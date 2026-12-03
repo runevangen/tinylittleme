@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r217-fps-runde', version: '2.249', date: '2026-12-03', title: 'Fps-runde (⚙ Admin): måler fps i rommet ved lav, middels og høy oppløsning (og valgfritt med skygge av og færre lys), og logger første bilder etter start. Til å finne ut hvorfor Stue går tregt.',
+    how: 'Åpne ⚙ → Admin og trykk FPS-RUNDE. Stå stille i rommet i ca. 1 minutt til tabellen kommer. Trykk KOPIER eller send rapporten med ⚑.', level: 'stue', spot: null },
   { id: 'r216-flytt-maal', version: '2.247', date: '2026-12-03', title: 'JUSTER i bretteditoren: målet kan flyttes ved å dra gullringen på kartet, eller velg MÅL og trykk SETT MÅL HER. Ugyldig sted gir en kort forklaring.',
     how: 'Åpne et brett fra bilde, trykk JUSTER. Dra gullringen til et nytt sted, eller trykk SETT MÅL HER. Trykk ANGRE for å ta det tilbake.', level: '', spot: null },
   { id: 'r215-maalblikk', version: '2.245', date: '2026-12-03', title: 'Se målet fra hyllen: hold GREP stille i to sekunder, så ser kameraet rolig mot neste mål og tilbake. Hjelper bare å se, ikke å hoppe. Nytt valg «Målblikk» i ⚙ Kamera (av på Ekspert).',
