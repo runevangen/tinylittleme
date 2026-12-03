@@ -58,3 +58,7 @@ Nettsøket ga bare delvis og tynt materiale, og ingenting om World of Goo eller 
 - [Hardcore Gamer: Review Poly Bridge](https://hardcoregamer.com/reviews/review-poly-bridge/215737/) og [Cubed3](https://www.cubed3.com/games/reviews/pc/poly-bridge) (fiasko og forbedring)
 - [Common Sense Education: Bridge Constructor](https://www.commonsense.org/education/reviews/bridge-constructor) (savnet forklaring)
 - [Game Geeker: beste fysikk-konstruksjonsspill](https://gamegeeker.com/editors-picks/best-physics-construction-puzzle-games?market=FR)
+
+## Fra Rune (2026-12-03): Bridge Constructor, skjermbilder
+To skjermbilder (nivå 11 «very hard» og et bygg med rutenett, stjerner, KOSTNAD, lyspære-hint, angre og avspilling). Rune liker at byggeskjelettet er **gule stenger med runde noder** tegnet ovenpå en **realistisk bro** (fagverk av stål) i en ekte scene. Tatt inn som R219. Ikke valgt (foreløpig): trekanthjelp for fagverk, å koble punkter node til node (vi har det), og å gjøre stjerner/kostnad/hint mer lik originalen.
+
