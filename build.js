@@ -78,7 +78,7 @@ import { createGhostWorldView } from './buildghostw_view.js';   // R132: spøkel
 import { ghostWorldVisible, ghostCard, cardCompact, cardMark, cardShow, cardOpacity, GHOST } from './buildghostw_logic.js';
 import { squareTipShould } from './badebro_logic.js';   // R119: firkant uten diagonal
 import { stageScaled, stageSite, stageOf, hasStage, overBudget, stagesOf, stagePrev, stageLocked, stageLockText, stageLines, passRead, passRecord, passClear } from './grid_stage.js';   // R74: rutenett-oppdrag: mål, budsjett, tung last, låsing
-import { ROLEOPT, ROLE_FLOOR, ROLE_BEAM, partRole, partCanSwitch, classicDef, roleLine, roleWarnings } from './build_roles.js';   // R157: roller (gulv / bjelke / tau)
+import { ROLEOPT, ROLE_FLOOR, ROLE_BEAM, partRole, partCanSwitch, classicDef, roleLine, roleWarnings, classicRamps } from './build_roles.js';   // R157: roller (gulv / bjelke / tau)
 import { createRoleUI, roleCss, roleMarkup, darken, darkenInt, narrowQuad, drawFloorEdge, drawGap, BEAM_NARROW } from './build_roles_view.js';
 import { setRole } from './build_logic.js';
 import { meshBounds as partBounds } from './build_world.js';
@@ -669,6 +669,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
     toast(T('role.set.' + r.role)); buzz?.(8); audio?.bpop?.(); trayRender(); onChange?.(); return true;
   }
   // gulvdelenes utstrekning bortover, og hullene mellom start og mål (bufret per bygg: regnes bare om når noe er endret)
+  let simRamp = false;   // R218: den pågående prøven har en bratt planke som er BJELKE (figuren går gjennom): hint-linjen sier det og nevner GULV
   let simPass = new Set();   // delene lasten går forbi i prøven som kjører
   let roleWarnKey = '', roleWarnRes = { none: false, gaps: [] };
   function roleWarn(B, S = B.site) {
@@ -1075,7 +1076,8 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
   function startSim() {
     if (blk.on()) return false;   // R111: ingen PRØV mens stedet er låst
     const B = getB(active); if (!B.placed.length) { toast(T('build.tryEmpty')); return false; }
-    if (ROLEOPT.pass) { const rw = roleWarn(B, active); if (rw.none) { toast(T('role.none')); buzz?.(12); logEv('bygg', `prøv stoppet ${active.id}: ingen gulvdel (${roleLine(roleStats(B))})`); return false; } if (rw.gaps.length) { toast(T('role.gapHint')); logEv('bygg', `varsel før prøven ${active.id}: ${rw.gaps.length} hull i gulvet, lengste ${Math.max(...rw.gaps.map((g) => g.len)).toFixed(1)}`); } }   // R157: varsler før prøven
+    if (ROLEOPT.pass) { const rw = roleWarn(B, active); if (rw.none) { toast(T('role.none')); buzz?.(12); logEv('bygg', `prøv stoppet ${active.id}: ingen gulvdel (${roleLine(roleStats(B))})`); return false; } const ramps = !isGrid(B) ? classicRamps(B.placed) : []; simRamp = ramps.length > 0; if (ramps.length) logEv('bygg', `varsel før prøven ${active.id}: bratt planke uten valgt rolle (figuren går gjennom): ${ramps.join(', ')}`);   // R218
+      if (rw.gaps.length) { toast(T('role.gapHint')); logEv('bygg', `varsel før prøven ${active.id}: ${rw.gaps.length} hull i gulvet, lengste ${Math.max(...rw.gaps.map((g) => g.len)).toFixed(1)}`); } else if (ramps.length) buzz?.(8); } else simRamp = false;   // R157: varsler før prøven; R218: bratt planke
     const so = { strength: getStrength(), load: curLoad(), axial: getAxial(), ...(stageNow() ? { massK: stageNow().massK } : {}) };
     resetRunState('ny prøve'); let gdef = null; if (isGrid(B)) { const a = gridSimDefAuto(B); gdef = a.def; if (a.passed && !startSim.logged) { startSim.logged = true; logEv('bygg', 'lasten kjører bare på veien: støttestaver stopper den ikke'); } }
     const lay = isGrid(B) && getDouble() ? layersOf(B) : null, wind = isGrid(B) && getDouble() ? windFor(B, stageNow()) : 0; if (lay) gdef = { ...gdef, layers: lay };   // R123: to-lags bygg og sidekraft (build_phys.js createSim2)
@@ -1089,7 +1091,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
   function simText() {   // R48: teksten nevner lasten som prøves (testfiguren har egne, eldre tekster)
     const L = simLoad !== DEFAULT_LOAD, st = sim.state, nm = loadThe(simLoad);
     if (replaying && !simDone) return T('build.hintReplay');
-    if (!simDone) return L ? T('build.hintRunL', { name: nm }) : T('build.hintRun');
+    if (!simDone) return simRamp ? T('role.rampHint') : L ? T('build.hintRunL', { name: nm }) : T('build.hintRun');
     if (st.state === 'won' && winOver && winRes) return T('gstage.over', { cost: winRes.cost, budget: stageNow()?.budget ?? 0 });
     if (st.state === 'won') return loadMore ? T(loadAuto ? 'build.wonMoreAuto' : 'build.wonMore', { name: nm, next: loadThe(loadMore) }) : getBudget() && winRes ? wonText() : L ? T('build.wonL', { name: nm }) : T('build.won');
     if (st.state === 'lost' && st.reason === 'wind') return T('d25.lostWind');   // R123: sidevind veltet bygget

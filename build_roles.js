@@ -14,7 +14,7 @@ export const ROLE_CHOICES = [ROLE_FLOOR, ROLE_BEAM];            // det spilleren
 export const ROLE_MAX_TILT = Math.PI / 6;                       // flatere enn 30° = gulv, brattere = bjelke
 export const ROLE_GAP = 2.4;                                    // hopplengden (enheter): lengre gap mellom gulvdeler markeres før prøven
 // pass: ⚙ → Admin `buildgridpass` (R108). Av = hele ordningen er av: alle deler er faste som før. gap: ⚙ → Admin `buildrolegap`.
-export const ROLEOPT = { pass: true, gap: ROLE_GAP };
+export const ROLEOPT = { pass: true, gap: ROLE_GAP, ramp: true };   // ramp (R218): varsel før prøven om bratte planker som figuren går gjennom
 
 export const isChoice = (r) => r === ROLE_FLOOR || r === ROLE_BEAM;
 export const roleCode = (r) => (isChoice(r) ? ROLE_CHOICES.indexOf(r) + 1 : 0);      // til delekodene: 0 = ikke valgt
@@ -42,6 +42,13 @@ export function classicDef(site, placed, links) {
   return { site, placed: (placed || []).map((p) => ({ id: p.id, type: p.type, u: p.u, v: p.v, rot: p.rot })), links: links || [], ...(pass.length ? { loadPass: pass } : {}) };
 }
 export const classicSkip = (placed) => { const pass = classicPass(placed); return pass.length ? new Set(pass) : null; };
+
+// R218: en planke som ligger på skrå (brattere enn 30°) og har fått rollen BJELKE av seg selv, stopper ikke figuren: den går rett gjennom.
+// Det er riktig for en støttestav, men feil for en rampe (Rune: «går igjennom planke», Kjøkken `kjokk1`). Finn dem så spilleren kan få beskjed før PRØV.
+// list: [{ id, type, tilt (rad), chosen }]. Bare planker med automatisk rolle og helning fra 30° til 70° (nesten loddrette staver er ikke ramper).
+export const RAMP_MAX_TILT = Math.PI * 70 / 180;
+export const rampBeams = (list) => (list || []).filter((q) => q && isPlank(q.type) && !q.chosen && q.tilt > ROLE_MAX_TILT + 2e-3 && q.tilt <= RAMP_MAX_TILT).map((q) => q.id);
+export const classicRamps = (placed) => (ROLEOPT.pass && ROLEOPT.ramp ? rampBeams((placed || []).map((p) => ({ id: p.id, type: p.type, tilt: tiltOf(p.rot), chosen: isChoice(p.role) }))) : []);
 
 // ---------- tall til rapport og logg ----------
 // roles: liste av { role, chosen }
