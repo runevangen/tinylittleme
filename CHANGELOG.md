@@ -1,6 +1,7 @@
 # Endringslogg
 
 Versjonsnummeret (`version.js`, vises øverst til venstre i spillet) økes for hver endring som committes. Nyeste øverst.
+- **2.247** – R216 (fra tester: Rune): flytt målet i JUSTER (bretteditoren): dra gullringen på kartet, eller velg en flate og trykk «SETT MÅL HER»; ulovlig sted gir kort forklaring; ett ANGRE-steg og ny sjekk. Test i `test_leditor.mjs`.
 - **2.246** – Fra tester (Rune): R216 skrevet i veikartet (flytte målet i JUSTER); idé om kontroller under rommet lagt i BACKLOG. Ingen kodeendring.
 - **2.245** – R215: målblikk (hold GREP stille over to sekunder: kameraet ser rolig mot neste mål og tilbake; hjelper bare å se; valg «maalblikk» i ⚙ Kamera). Ny modul `goalglance_logic.js`, test `test_goalglance.mjs`.
 - **2.244** – R214: tydeligere fallhøyde (mørkere dyp under deg, vindsus og rolig kant på høye kanter; valg «Fallhøyde» i ⚙ Grafikk). Nye moduler `fallheight.js`, `fallheight_logic.js`, test `test_fallhoyde.mjs`.

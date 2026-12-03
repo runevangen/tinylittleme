@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r216-flytt-maal', version: '2.247', date: '2026-12-03', title: 'JUSTER i bretteditoren: målet kan flyttes ved å dra gullringen på kartet, eller velg MÅL og trykk SETT MÅL HER. Ugyldig sted gir en kort forklaring.',
+    how: 'Åpne et brett fra bilde, trykk JUSTER. Dra gullringen til et nytt sted, eller trykk SETT MÅL HER. Trykk ANGRE for å ta det tilbake.', level: '', spot: null },
   { id: 'r215-maalblikk', version: '2.245', date: '2026-12-03', title: 'Se målet fra hyllen: hold GREP stille i to sekunder, så ser kameraet rolig mot neste mål og tilbake. Hjelper bare å se, ikke å hoppe. Nytt valg «Målblikk» i ⚙ Kamera (av på Ekspert).',
     how: 'Start Nivå 8 · Stuen, stå stille og hold GREP i to sekunder. Slipp GREP eller beveg stikka: kameraet går tilbake. Trykk ⚙ → Kamera og slå «Målblikk» av.', level: 'stue', spot: null },
   { id: 'r214-fallhoyde', version: '2.244', date: '2026-12-03', title: 'Du ser og hører hvor høyt du står: mørkere dyp under deg, vindsus og en rolig kant ytterst på høye kanter. Nytt valg «Fallhøyde» i ⚙ Grafikk.',
