@@ -8,6 +8,8 @@ import { shouldTipMode, showHelpBtn, shouldRestoreMode, getMode, setModeMem, KEY
 import { applyExample, hasExample } from './grid_example.js';   // R73
 import { darken, BEAM_NARROW } from './build_roles_view.js';   // R157: bjelker tegnes mørkere og smalere
 import { GRIDOPT, rodRoles } from './grid_logic.js';
+import { styleParts, skelNodeRadius, nodeFill } from './buildstyle_logic.js';   // R219: Byggestil
+import { drawRealRod, drawSkelLine } from './buildstyle_view.js';
 import { allowedMats, gridAnchors, roadLevel, isGrid, setMode, isDeckRod, gridStep, siteHasGrid, latticePoints, nearestPoint, nodeOf, rodOf, nodeAt, rodLen, hitNode, hitRod, HIT, NODE_HIT_PX, gAddNode, gAddRod, gAddRodTo, gRemoveNode, gRemoveRod, gMoveNode, canMoveTo, maxLenOf } from './grid_logic.js';
 
 export const GRID_PX = 44;   // minste avstand (px) mellom rutenettpunkter i standardvisningen
@@ -172,7 +174,7 @@ export function createGridUI(ctx) {
     return { u: n.u, v: n.v, ok: true };
   };
   function draw(sx, tNow, g2) {
-    const S = site(), Gd = G(), sc = scale(), t25 = !!ctx.getTilt?.();
+    const S = site(), Gd = G(), sc = scale(), t25 = !!ctx.getTilt?.(), sp = styleParts(ctx.getStyle ? ctx.getStyle() : 'bridge', ctx.isSim()), skelOnly = sp.skel && !sp.real;   // R219
     // rutenettpunkter (små prikker)
     g2.fillStyle = 'rgba(255,255,255,.28)'; g2.beginPath();
     if (dots) for (const p of latticePoints(S)) { const q = sx(p.u, p.v); g2.moveTo(q.x + 2.5, q.y); g2.arc(q.x, q.y, 2.5, 0, 7); }
@@ -205,12 +207,19 @@ export function createGridUI(ctx) {
       }
       const cab = r.mat === 'cable', cx = (pa.x + pb.x) / 2, cy = (pa.y + pb.y) / 2 + (cab ? CABLE_SAG * 2 * Math.hypot(pb.x - pa.x, pb.y - pa.y) : 0);   // R127: kabel henger litt ned (kvadratisk kurve; bare tegning, fysikken er en rett strekkbinding)
       const seg = () => { g2.beginPath(); g2.moveTo(pa.x, pa.y); if (cab) g2.quadraticCurveTo(cx, cy, pb.x, pb.y); else g2.lineTo(pb.x, pb.y); };
+      if (skelOnly) continue;   // R219: bare skjelett: stavene tegnes som gule linjer etterpå
       if (t25) rodDepth25(g2, pa, pb, w, mcol, seg);   // R137: tykkelse og skygge (samme linje som før)
+      if (sp.real && !cab) { drawRealRod(g2, pa, pb, w, r.mat, mcol, isSel); continue; }   // R219: ekte materialtegning (skjelettet legges over etterpå)
       g2.strokeStyle = isSel ? '#ffffff' : '#1a1208'; g2.lineWidth = w + (isSel ? 6 : beam ? 3 : 4); seg(); g2.stroke();
       g2.strokeStyle = mcol; g2.lineWidth = w; seg(); g2.stroke();
       if (cab) { g2.setLineDash([2, 5]); g2.strokeStyle = '#5b6672'; g2.lineWidth = Math.max(1, w * 0.4); seg(); g2.stroke(); g2.setLineDash([]); }
       if (r.mat === 'steel') { g2.strokeStyle = beam ? 'rgba(255,255,255,.3)' : 'rgba(255,255,255,.55)'; g2.lineWidth = Math.max(1.5, w * 0.25); const oy = beam ? 0 : w * 0.18; g2.beginPath(); g2.moveTo(pa.x, pa.y - oy); g2.lineTo(pb.x, pb.y - oy); g2.stroke(); }   // R157: bjelker har ingen lys kant på oversiden (glansen ligger midt i)
       if (r.mat === 'rope') { g2.setLineDash([4, 4]); g2.strokeStyle = '#6b4a1a'; g2.lineWidth = Math.max(1.5, w * 0.5); g2.beginPath(); g2.moveTo(pa.x, pa.y); g2.lineTo(pb.x, pb.y); g2.stroke(); g2.setLineDash([]); }
+    }
+    if (sp.skel) for (const r of Gd.rods) {   // R219: tynn gul skjelettlinje over hver stav (veibanen har sin egen stripe); valgt stav lyser sterkere
+      if (onRoad(r)) continue; const a = p2.get(r.a), b = p2.get(r.b); if (!a || !b) continue; const pa = sx(a.u, a.v), pb = sx(b.u, b.v);
+      if (r.mat === 'cable') { const cx = (pa.x + pb.x) / 2, cy = (pa.y + pb.y) / 2 + CABLE_SAG * 2 * Math.hypot(pb.x - pa.x, pb.y - pa.y); drawSkelLine(g2, pa, pb, selRod === r.id, skelOnly, () => { g2.beginPath(); g2.moveTo(pa.x, pa.y); g2.quadraticCurveTo(cx, cy, pb.x, pb.y); }); }
+      else drawSkelLine(g2, pa, pb, selRod === r.id, skelOnly);
     }
     if (Gd.dbl && (ctx.getDouble ? ctx.getDouble() : true)) {   // R123: dobbel bro: planet bak vises svakt, litt forskjøvet, med stiplede tverrstag fra hver knute
       const off = Math.max(14, Math.min(24, sc * 0.5)); g2.save(); g2.lineCap = 'round'; g2.globalAlpha = 0.55; g2.strokeStyle = '#9fd0ff'; g2.lineWidth = 4;
@@ -221,9 +230,9 @@ export function createGridUI(ctx) {
     { const dr = Gd.rods.filter((r) => r.deck); if (dr.length) { const m = dr[Math.floor(dr.length / 2)], a = p2.get(m.a), b = p2.get(m.b); if (a && b) { const q = sx((a.u + b.u) / 2, (a.v + b.v) / 2); tag(g2, T('grid.deckLabel'), q.x, q.y + 20); } } }
     // knuter
     for (const n of Gd.nodes) {
-      const p = p2.get(n.id), q = sx(p.u, p.v), isSel = selNode === n.id, rr = n.fixed ? 8 : 7;
+      const p = p2.get(n.id), q = sx(p.u, p.v), isSel = selNode === n.id, rr = sp.skel ? skelNodeRadius(n.fixed, isSel, skelOnly) : n.fixed ? 8 : 7;
       if (isSel) { g2.beginPath(); g2.arc(q.x, q.y, 13 + 2 * Math.sin(tNow * 6), 0, 7); g2.strokeStyle = '#ffd23f'; g2.lineWidth = 3; g2.stroke(); }
-      const nf = !p.ok ? '#ff6a5a' : n.fixed ? '#3df0b0' : n.deck ? '#cfd8ff' : '#ffffff';
+      const nf = sp.skel ? nodeFill(n, p.ok, isSel) : !p.ok ? '#ff6a5a' : n.fixed ? '#3df0b0' : n.deck ? '#cfd8ff' : '#ffffff';   // R219: gule noder i skjelettvisningen
       if (t25) nodeBall25(g2, q.x, q.y, rr, nf);   // R137: kule
       else { g2.beginPath(); g2.arc(q.x, q.y, rr, 0, 7); g2.fillStyle = nf; g2.fill(); g2.strokeStyle = '#0b1020'; g2.lineWidth = 2; g2.stroke(); }
     }
