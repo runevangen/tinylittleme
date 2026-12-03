@@ -1,6 +1,7 @@
 # Endringslogg
 
 Versjonsnummeret (`version.js`, vises øverst til venstre i spillet) økes for hver endring som committes. Nyeste øverst.
+- **2.241** – Veikart: R212–R215 fra samtalen om høyde (samling oppe, utsiktskamera, tydeligere fallhøyde, se målet fra hyllen). Ingen kodeendring.
 - **2.240** – R208: romlys (varm/kald side, mørkere kanter mot gulv og tak, rolige lysvariasjoner); shader, ingen ekstra tegnekall. Ny test `test_roomlight.mjs`.
 - **2.239** – R207: små veggting som pynt i rommene (bilder, speil, klokke, hyller, gardin); ny innstilling «veggting». Ny test `test_wallthings.mjs`.
 - **2.238** – R211: figuren koster mindre i tunge rom (LOD for telefon, sammenslåing av smådeler). Ny test `test_r211.mjs`.
