@@ -1,6 +1,7 @@
 # Endringslogg
 
 Versjonsnummeret (`version.js`, vises øverst til venstre i spillet) økes for hver endring som committes. Nyeste øverst.
+- **2.260** – R223 skrevet i veikartet (Spotify fades ut når et brett starter, fra tester Rune). Ingen kodeendring.
 - **2.259** – R222: stripet flimmer på slutten av spøkelsesbroen (z-fighting mot kanten på nattbord/krakk i Barnerom); polygonOffset på endeflaten, delt av alle byggesteder (Brobygger og Byggeskolen).
 - **2.258** – R222 skrevet i veikartet (grafisk feil på slutten av brua i Barnerom, fra tester Rune). Ingen kodeendring.
 - **2.257** – R221: faste hjørneknapper i byggeskjermen (zoom +/−, rutenett, angre, PRØV), delt for Brobygger og Byggeskolen; valg i ⚙ Bygging.
