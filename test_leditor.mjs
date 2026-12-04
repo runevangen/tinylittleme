@@ -250,3 +250,23 @@ assert.doesNotMatch(view, /localStorage\.setItem\([^)]*(data|url)/, 'bilder lagr
   const v = fs.readFileSync('leditor_view.js', 'utf8'); assert.match(v, /ledSetGoal/); assert.match(v, /putGoal/);
 }
 console.log('test_leditor: ok');
+
+// R224: treffflate for gullringen regnes i skjerm-piksler (minst 44 px bred), uansett kartstørrelse
+{
+  const { goalHit } = await import('./leditor_logic.js');
+  const g = { x: 100, z: 100 };
+  assert.ok(goalHit(g, { x: 100, z: 100 }, 1), 'midt i ringen treffer');
+  assert.ok(goalHit(g, { x: 100 + 25, z: 100 }, 1), '25 px unna treffer (fingerbredde)');
+  assert.ok(!goalHit(g, { x: 100 + 40, z: 100 }, 1), '40 px unna treffer ikke');
+  assert.ok(goalHit(g, { x: 110, z: 100 }, 2.5), 'stort kart: 10 cm × 2,5 = 25 px treffer');
+  assert.ok(!goalHit(g, { x: 110, z: 100 }, 4), '10 cm × 4 = 40 px treffer ikke');
+  assert.ok(goalHit(g, { x: 100 + 25 / 0.5, z: 100 }, 0.5), 'lite kart (0,5 px/cm): 50 cm = 25 px treffer');
+  assert.ok(!goalHit(null, { x: 1, z: 1 }, 1) && !goalHit(g, { x: 1, z: 1 }, 0), 'ugyldig inn gir ikke treff');
+  console.log('✓ R224 goalHit');
+}
+{
+  const src = fs.readFileSync(new URL('./leditor_view.js', import.meta.url), 'utf8');
+  const m = src.match(/canvas\.ledmap\{[^}]*\}/);
+  assert.ok(m && /touch-action:\s*none/.test(m[0]), 'R224: kartet må ha touch-action:none (ellers starter drag siderulling og pointercancel)');
+  console.log('✓ R224 touch-action:none på kartet');
+}
