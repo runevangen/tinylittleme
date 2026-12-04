@@ -234,6 +234,11 @@ export function moveGoalTo(scene, x, z) {
   if (!room.solvable) return { ok: false, why: 'unreach' };
   return { ok: true, scene: s, on: o.id };
 }
+// R224: treffer fingeren gullringen? Avstanden regnes i skjerm-piksler (cm × pxPerCm), så treffflaten er minst 44 px uansett kartstørrelse
+export function goalHit(goal, p, pxPerCm, radiusPx = 30) {
+  if (!goal || !p || !Number.isFinite(pxPerCm) || pxPerCm <= 0) return false;
+  return Math.hypot(goal.x - p.x, goal.z - p.z) * pxPerCm <= radiusPx;
+}
 // Midt på den høyeste flata i en ting (til SETT MÅL HER): { x, z } eller null
 export function goalSpotOf(scene, key) {
   const t = thingsOf(scene).find((q) => q.key === key); if (!t) return null;
