@@ -1,6 +1,7 @@
 # Endringslogg
 
 Versjonsnummeret (`version.js`, vises øverst til venstre i spillet) økes for hver endring som committes. Nyeste øverst.
+- **2.262** – R224 (målet i JUSTER lar seg fortsatt ikke flytte på iPhone) og R225 (avkryssing av rettelser fra ⚑-boksen) skrevet i veikartet; spørsmål om MÅL-knappene i BACKLOG (fra tester Rune). Ingen kodeendring.
 - **2.261** – R223: Spotify fades ikke ut ved brettstart (audioSession ambient på nytt etter resume og brettstart, tale av som standard med eget valg i ⚙ Lyd).
 - **2.260** – R223 skrevet i veikartet (Spotify fades ut når et brett starter, fra tester Rune). Ingen kodeendring.
 - **2.259** – R222: stripet flimmer på slutten av spøkelsesbroen (z-fighting mot kanten på nattbord/krakk i Barnerom); polygonOffset på endeflaten, delt av alle byggesteder (Brobygger og Byggeskolen).
