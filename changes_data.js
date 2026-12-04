@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r221-hjornknapper', version: '2.257', date: '2026-12-04', title: 'Faste runde knapper i hjørnene av byggeskjermen: zoom + og −, rutenett, angre og PRØV. Nytt valg i ⚙ Bygging for å slå dem av.',
+    how: 'Åpne Hyllebroen eller et Bygglab-sted. Bruk knappene nede i hjørnene til å zoome, vise rutenett, angre og prøve.', level: 'bro', spot: null },
   { id: 'r220-boyning', version: '2.256', date: '2026-12-04', title: 'Broen bøyer seg synlig under last i PRØV og i verden. Den mest belastede stangen farges grønn, gul, rød og merkes «Svakest her». Nytt valg «Bøyning» i ⚙ Bygging (1× = som før, 2× = standard).',
     how: 'Åpne Hyllebroen og bygg en svak bro. Trykk PRØV og se dekket bøye seg og «Svakest her». Åpne ⚙ og endre Bøyning.', level: 'bro', spot: null },
   { id: 'r219-byggestil', version: '2.253', date: '2026-12-03', title: 'Byggestil: stavene tegnes som ekte materiale med gul skjelettlinje og gule noder over. Nytt valg «Byggestil» i ⚙ (Skjelett + bro, Bare bro, Bare skjelett). Under PRØV vises bare den ekte broen.',

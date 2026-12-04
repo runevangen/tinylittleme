@@ -1,6 +1,7 @@
 # Endringslogg
 
 Versjonsnummeret (`version.js`, vises øverst til venstre i spillet) økes for hver endring som committes. Nyeste øverst.
+- **2.257** – R221: faste hjørneknapper i byggeskjermen (zoom +/−, rutenett, angre, PRØV), delt for Brobygger og Byggeskolen; valg i ⚙ Bygging.
 - **2.256** – R220: broen bøyer seg synlig under last i PRØV og verden (justerbar forsterkning), svakeste stang farges og merkes «Svakest her» (delt for Brobygger og Byggeskolen).
 - **2.255** – Rettet: spillet startet ikke i v2.254 (`version.js` ble tom ved en feil under oppdateringen av versjonsnummeret). Ingen annen endring.
 - **2.254** – R220 (broen bøyer seg synlig under last) og R221 (faste hjørneknapper i byggeskjermen) skrevet i veikartet; flere brobygger-eksempler i BYGGING_INSPIRASJON.md. Ingen kodeendring.
