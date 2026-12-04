@@ -2,7 +2,7 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
-  { id: 'r225-flagg-sjekket', version: '2.262', date: '2026-12-04', title: 'Rettede saker kan hakes av (SJEKKET) og angres rett i ⚑-boksen, med GÅ DIT til brettet. Tallet i RETTELSER stemmer.',
+  { id: 'r225-flagg-sjekket', version: '2.263', date: '2026-12-04', title: 'Rettede saker kan hakes av (SJEKKET) og angres rett i ⚑-boksen, med GÅ DIT til brettet. Tallet i RETTELSER stemmer.',
     how: 'Trykk ⚑ (når du har fått svar). Trykk SJEKKET under en rettelse, og trykk igjen for å angre. Se tallet i RETTELSER på hovedmenyen.', level: '', spot: null },
   { id: 'r223-spotify-stemme', version: '2.260', date: '2026-12-04', title: 'Spotify skal ikke fades ut når et brett starter: lydøkta settes til «ambient» på nytt ved brettstart og etter resume, og tale er av som standard. Nytt valg «Stemme (kan dempe Spotify)» i ⚙ Lyd.',
     how: 'Start Spotify, åpne et brett og se at musikken fortsetter. Vil du ha stemmen, slå på «Stemme (kan dempe Spotify)» i ⚙ Lyd.', level: '', spot: null },
