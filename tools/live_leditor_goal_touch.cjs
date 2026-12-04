@@ -28,6 +28,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   const xy = async (x, z) => { await pg.locator('#ledMap').scrollIntoViewIfNeeded(); const bx = await pg.locator('#ledMap').boundingBox(); return { x: bx.x + (x / R.width) * bx.width, y: bx.y + (z / R.depth) * bx.height }; };
   const stored = () => pg.evaluate(() => JSON.parse(localStorage.getItem('tlm.roomscene.mine-abc123')).goal);
   const intro = await pg.textContent('p.tag'); check('introen nevner gullringen og SETT MÅL HER', /gullring/i.test(intro) && /SETT MÅL HER/.test(intro), intro);
+  { const ta = await pg.evaluate(() => getComputedStyle(document.getElementById('ledMap')).touchAction); check('kartet har touch-action: none', ta === 'none', ta); }
   check('knappen SETT MÅL HER finnes', !!(await pg.$('#ledSetGoal')));
   await pg.screenshot({ path: `${out}/led_goal_touch_0.png`, fullPage: true });
   // 1) dra gullringen til et lovlig sted

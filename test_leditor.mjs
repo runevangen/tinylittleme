@@ -264,3 +264,9 @@ console.log('test_leditor: ok');
   assert.ok(!goalHit(null, { x: 1, z: 1 }, 1) && !goalHit(g, { x: 1, z: 1 }, 0), 'ugyldig inn gir ikke treff');
   console.log('✓ R224 goalHit');
 }
+{
+  const src = fs.readFileSync(new URL('./leditor_view.js', import.meta.url), 'utf8');
+  const m = src.match(/canvas\.ledmap\{[^}]*\}/);
+  assert.ok(m && /touch-action:\s*none/.test(m[0]), 'R224: kartet må ha touch-action:none (ellers starter drag siderulling og pointercancel)');
+  console.log('✓ R224 touch-action:none på kartet');
+}
