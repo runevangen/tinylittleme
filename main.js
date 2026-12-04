@@ -14,6 +14,7 @@ import { fetchChangeChecks, checkChange } from './feedback_send.js';
 import { parseChangeChecks, pendingChecks } from './changes_logic.js';
 import { menuVisible, buttonLabel, uncheckedCount, parseGo, safePlacement, goUrl } from './fixes_logic.js';   // R80: Rettelser-menyen (fixes_logic.js, fixes_view.js)
 import { showFixes } from './fixes_view.js';
+import { UNDO_KEY, applyUndone, toggleCheck, boxHtml, cleanIds } from './flag_fixes.js';   // R225: SJEKKET i ⚑-boksen
 import { shortDevice, noteWanted, NOTE_KEY } from './privacy_logic.js';   // R87: personvern (privacy_logic.js, privacy_view.js)
 import { createPrivacy } from './privacy_view.js';
 import { createStats, createRoomAgg, hasBackData, routeShare, fpsOf, screenClass, deviceClass, sendBlocked, STATS } from './stats_logic.js';   // R88: anonym statistikk (stats_logic.js, stats_net.js)
@@ -2548,6 +2549,8 @@ const marks = [];
   const qtext = () => { const el = $('qtext'), v = el.value.trim(); el.value = ''; return v; };
   pop.addEventListener('click', (e) => {
     e.stopPropagation(); const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.fxck) { toggleInboxFix(b.dataset.fxck); return; }
+    if (b.dataset.fxgo) { const r = (inbox?.replies || []).find((x) => x.id === b.dataset.fxgo); if (r && r.level) { logEv('svar', `gå dit ${r.level} fra ⚑`); saveProgress(); location.href = goUrl(location.href, r); } return; }
     if (b.dataset.tag) { tag = b.dataset.tag; store.set('tlm.qtag', tag); draw(); return; }
     if (b.dataset.savecode) { const c = $('qcode'), v = cleanCode(c ? c.value : ''); if (!validCode(v)) { toast(T('fq.badCode')); return; } store.set('tlm.tcode', v); c.value = ''; toast(T('fq.codeSaved', { v })); logEv('kode', 'tester-kode lagret'); draw(); return; }
     if (b.dataset.send) { const c = $('qcode'); if (c && c.value.trim()) { store.set('tlm.tcode', cleanCode(c.value)); c.value = ''; } const tx = qtext(); sendToClaude(tx ? `${tag}: ${tx}` : '').then((r) => { if (r === 'ok') pop.classList.add('hide'); draw(); }); return; }
@@ -2585,9 +2588,17 @@ function renderInbox() {
   const unread = inbox ? inbox.replies.filter((r) => r.fresh).length : 0;
   btn.classList.toggle('hasreply', repliesOn && unread > 0);
   if (!repliesOn || !inbox) { el.style.display = 'none'; el.innerHTML = ''; return; }
-  const lines = statsLines(inbox, lang), rs = inbox.replies.slice(0, 3);
+  const lines = statsLines(inbox, lang);
   el.style.display = 'block';
-  el.innerHTML = lines.map((l) => `<div class="qs1">${escH(l)}</div>`).join('') + rs.map((r) => `<div class="qrep${r.fresh ? ' new' : ''}">✉ ${r.version ? 'v' + escH(r.version) + ': ' : ''}${escH(r.message)}</div>`).join('');
+  el.innerHTML = lines.map((l) => `<div class="qs1">${escH(l)}</div>`).join('') + boxHtml(inbox.replies, T, (id) => levelLabel0(id));   // R225: avkrysning + GÅ DIT
+}
+const levelLabel0 = (id) => { const l = LEVELS.find((x) => x.id === id); return l ? (l.short || l.label || l.id) : ''; };
+async function toggleInboxFix(id) {   // R225: samme lagring som RETTELSER (checkReply); ANGRE er lokal siden serveren bare tar ok/fail
+  if (!inbox) return;
+  const undone = cleanIds(store.get(UNDO_KEY, [])), before = inbox.replies;
+  const t = toggleCheck(before, id, undone); inbox.replies = t.list; fixList = t.list; store.set(UNDO_KEY, t.undone);
+  logEv('svar', `${t.send ? 'sjekket' : 'angret'} i ⚑-boksen`); renderInbox(); fixesBtnRefresh();
+  if (t.send) { let ok = false; try { ok = await checkReply(testerCode(), id, 'ok', ''); } catch { ok = false; } if (!ok) { inbox.replies = before; fixList = before; store.set(UNDO_KEY, undone); renderInbox(); fixesBtnRefresh(); toast(fxText(lang).noNet); } }
 }
 async function refreshInbox(opened) {
   const code = store.get('tlm.tcode', '');
@@ -2595,7 +2606,7 @@ async function refreshInbox(opened) {
   const got = await fetchInbox(code); if (!got) return;
   const seen = new Set((inbox?.replies || []).filter((r) => !r.fresh && r.read).map((r) => r.id));
   got.replies.forEach((r) => { r.fresh = !r.read && !seen.has(r.id); });
-  inbox = got; renderInbox();
+  got.replies = applyUndone(got.replies, store.get(UNDO_KEY, [])); inbox = got; fixList = got.replies; renderInbox(); fixesBtnRefresh();
   const fresh = inbox.replies.filter((r) => r.fresh);
   if (fresh.length && !inboxToast && !opened) { inboxToast = true; bandSay('reply', PRIO.reply, `✉ ${T('fb.reply', { msg: fresh[0].message })}`, 9, 'reply'); logEv('svar', `${fresh.length} nytt`); }
   if (fresh.length && opened) { markRead(code, fresh.map((r) => r.id)); fresh.forEach((r) => { r.read = true; }); $('qbtn').classList.remove('hasreply'); }

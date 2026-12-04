@@ -45,3 +45,27 @@ assert.match(main, /pointerdown[^\n]*#qbtn, #pFlag, #topband[^\n]*true\)/, 'lukk
 assert.match(build, /body\.flagscr #bld \.bt\.top\{right:/, 'plass til ⚑ i byggeskjermens øverste rad');
 assert.match(build, /tagName === 'INPUT'/, 'skriving i ⚑-boksen trigger ikke byggetaster');
 console.log('flag ok');
+
+// R225: SJEKKET i ⚑-boksen (flag_fixes.js), samme tilstand og tall som RETTELSER
+{
+  const { toggleCheck, applyUndone, boxRows, boxHtml, cleanIds } = await import('./flag_fixes.js');
+  const { uncheckedCount, stateOf } = await import('./fixes_logic.js');
+  const L = [{ id: 'a', at: '2026-01-01T10:00:00Z', message: 'A', version: '2.1', level: 'barnerom' }, { id: 'b', at: '2026-02-01T10:00:00Z', message: 'B <x>' }, { id: 'c', at: '2026-03-01T10:00:00Z', message: 'C', check: 'ok' }];
+  assert.equal(uncheckedCount(L), 2);
+  let t = toggleCheck(L, 'a', []);
+  assert.equal(t.send, 'ok'); assert.equal(stateOf(t.list[0]), 'ok'); assert.equal(uncheckedCount(t.list), 1, 'tallet synker'); assert.equal(uncheckedCount(L), 2, 'original uendret');
+  const t2 = toggleCheck(t.list, 'a', t.undone);
+  assert.equal(t2.send, null); assert.equal(stateOf(t2.list[0]), 'ikke'); assert.equal(uncheckedCount(t2.list), 2, 'angre gir samme tall'); assert.deepEqual(t2.undone, ['a']);
+  assert.deepEqual(toggleCheck(t2.list, 'a', t2.undone).undone, [], 'ny avkryssing fjerner angre-merket');
+  assert.equal(stateOf(applyUndone([{ id: 'a', check: 'ok' }, { id: 'z', check: 'ok' }], ['a'])[0]), 'ikke', 'server-ok overstyres av lokal angring');
+  assert.equal(stateOf(applyUndone([{ id: 'z', check: 'ok' }], ['a'])[0]), 'ok');
+  assert.deepEqual(cleanIds('x'), []); assert.equal(toggleCheck(L, 'finnes-ikke', []).send, null);
+  assert.deepEqual(boxRows(L).map((r) => r.id), ['b', 'a', 'c'], 'ikke sjekkede først');
+  const T = (k, v) => ({ 'fx.box': `${v?.n} å sjekke`, 'fx.go': 'GÅ DIT', 'fx.checked': 'SJEKKET', 'fx.checkedUndo': 'SJEKKET · ANGRE' }[k] || k);
+  const h = boxHtml(L, T, (x) => x);
+  assert.ok(h.includes('data-fxck="a"') && h.includes('data-fxgo="a"') && !h.includes('data-fxgo="b"'), 'GÅ DIT bare med brett');
+  assert.ok(h.includes('B &lt;x&gt;') && h.includes('SJEKKET · ANGRE') && h.includes('2 å sjekke'));
+  const src = fs.readFileSync('./main.js', 'utf8'); assert.ok(src.includes("data.fxck") === false && src.includes('b.dataset.fxck') && src.includes('toggleInboxFix') && src.includes("from './flag_fixes.js'"), 'hektene i main.js');
+  for (const k of ['fx.box', 'fx.go', 'fx.checked', 'fx.checkedUndo']) assert.ok(fs.readFileSync('./i18n.js', 'utf8').split(`'${k}'`).length >= 3, `${k} på norsk og engelsk`);
+}
+console.log('R225 ok');
