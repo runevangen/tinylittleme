@@ -8,7 +8,7 @@ const nd = (o) => { o.userData.noDetail = true; o.castShadow = false; o.receiveS
 
 export function createGhostWorldView({ scene, sites, getOn = () => true }) {
   const lineMat = new THREE.LineDashedMaterial({ vertexColors: true, dashSize: GHOST.dash, gapSize: GHOST.gap, transparent: true, opacity: GHOST.lineOp[1], depthWrite: false, fog: false });
-  const fillMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: GHOST.fillOp[0], depthWrite: false, side: THREE.DoubleSide, fog: false });
+  const fillMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: GHOST.fillOp[0], depthWrite: false, side: THREE.DoubleSide, fog: false, polygonOffset: true, polygonOffsetFactor: GHOST.polyOffset.factor, polygonOffsetUnits: GHOST.polyOffset.units });
   const items = sites.map((s) => {
     const b = ghostBuffers(s), g = new THREE.Group(); g.visible = false; g.name = 'ghostWorld:' + s.id;
     const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(b.tri, 3)); fg.setAttribute('color', new THREE.Float32BufferAttribute(b.triCol, 3));

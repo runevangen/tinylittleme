@@ -12,6 +12,8 @@ export const GHOST = {
   depthDefault: 4,    // dybde (z) når stedet ikke sier noe (site.d)
   key: 'tlm.ghostseen',   // steder der spilleren har trykket BYGG minst én gang (kortet krymper)
   fillOp: [0.34, 0.54], lineOp: [0.9, 1], dash: 0.7, gap: 0.5,
+  // R222: endeflatene ligger i samme plan som kanten på nattbord/krakk (z-fighting: stripete flimmer på slutten av brua). Flaten trekkes litt mot kameraet (polygonOffset), så den vinner over kanten.
+  polyOffset: { factor: -2, units: -4 },
   wire: false,        // R143: 1 px kantlinjer tegnes ikke i verdenen (ble til løse, tynne streker på iPhone); omrisset er den gjennomsiktige flaten
 
 };

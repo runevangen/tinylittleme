@@ -30,6 +30,9 @@ for (const { f, s } of all) {
   const gr = b.lineCol[0], yl = b.lineCol[b.lineCol.length - 2]; assert.ok(b.lineCol.length >= 6 && gr >= 0 && yl >= 0);
 }
 // bro: ett dekk fra kant til kant, flatt; trapp: trinn stiger jevnt opp til TIL-høyden; vippe: skrå planke fra lav til høy
+// R222: endeflatene er i samme plan som kanten på støtten (nattbord/krakk): flaten må ha polygonOffset mot kameraet
+assert.ok(GHOST.polyOffset.factor < 0 && GHOST.polyOffset.units < 0, 'R222 polygonOffset trekker spøkelset foran kanten');
+{ const sp = spanOf(by('barnerom.level.json', 'barn1')), s1 = by('barnerom.level.json', 'barn1'); assert.ok(Math.abs(s1.x + sp.from.u - (-2.6)) < 1e-6 && Math.abs(s1.x + sp.to.u - 4.4) < 1e-6, 'R222 barn1: ender FRA/TIL ligger på kantene (samme plan som nattbord/krakk)'); }
 const bro = ghostSlabs(by('bro.level.json', 'bro1')); assert.equal(bro.slabs.length, 1); assert.equal(bro.slabs[0][2][1], 0); assert.equal(bro.slabs[0][2][0], 3.5);
 const tr = ghostSlabs(by('trapp.level.json', 'trapp1')); assert.ok(tr.slabs.length >= 2); const tops = tr.slabs.map((q) => q[2][1]); assert.deepEqual(tops, [...tops].sort((a, b) => a - b)); assert.equal(tops[tops.length - 1], 6); assert.equal(tr.slabs[tr.slabs.length - 1][2][0], spanOf(by('trapp.level.json', 'trapp1')).to.u);
 const vi = ghostSlabs(by('vippe.level.json', 'vippe1')); assert.equal(vi.slabs.length, 1); assert.ok(vi.slabs[0][2][1] > vi.slabs[0][3][1], 'planken stiger fra FRA mot TIL (oppe-høyre over oppe-venstre)');
