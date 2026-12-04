@@ -23,7 +23,7 @@ export const antLoadOf = (v) => (Number.isFinite(+v) && +v > 0 ? Math.min(ANT_LO
 // solids: [{ part, min: [x,y,z], max: [x,y,z] }] (delens nåværende bokser, altså med nedbøyning). Bare gående maur teller (ikke veps, edderkopp,
 // skapninger), levende, og høyst `max` stykker. En maur teller på den øverste flaten under føttene (toleranse som figuren, pluss full nedbøyning).
 // Gir [{ part, load, ant }] som kan legges rett i `standing` til liveLoad/liveStep. Ingen maur gir tom liste.
-export function antStanding(ants, solids, perAnt = ANT_LOAD, tol = LIVE_TOP_TOL, max = ANT_MAX) {
+export function antStanding(ants, solids, perAnt = ANT_LOAD, tol = LIVE_TOP_TOL, max = ANT_MAX, defl = DEFL_MAX) {   // R220: defl = største nedbøyning (med forsterkning)
   const out = [], w = antLoadOf(perAnt);
   for (const a of ants || []) {
     if (out.length >= max) break;
@@ -31,7 +31,7 @@ export function antStanding(ants, solids, perAnt = ANT_LOAD, tol = LIVE_TOP_TOL,
     let best = null, bt = -Infinity;
     for (const s of solids || []) {
       if (a.x < s.min[0] || a.x > s.max[0] || a.z < s.min[2] || a.z > s.max[2]) continue;
-      const d = a.y - s.max[1]; if (d < -tol || d > DEFL_MAX + tol) continue;
+      const d = a.y - s.max[1]; if (d < -tol || d > defl + tol) continue;
       if (s.max[1] > bt) { bt = s.max[1]; best = s.part; }
     }
     if (best != null) out.push({ part: best, load: w, ant: a });
@@ -99,7 +99,8 @@ export function liveStep(st, placed, standing, cap, dt, opts = {}) {
     if (st.broken.has(p.id)) continue;
     const l = loads.get(p.id) || 0;
     if (breaks(l, cap)) { st.broken.add(p.id); st.defl.delete(p.id); broke.push(p.id); continue; }
-    const target = deflection(l, cap, p), cur = st.defl.get(p.id) || 0, nxt = opts.snap ? target : approach(cur, target, dt);
+    const kk = opts.k > 1 ? opts.k : 1;   // R220: forsterket nedbøyning i verdenen (boksene og meshen følger samme tall, så figuren står på det som tegnes)
+    const target = deflection(l, cap, p) * kk, cur = st.defl.get(p.id) || 0, nxt = opts.snap ? target : approach(cur, target, dt, DEFL_RATE * kk);
     if (nxt > 1e-5 || cur > 1e-5) st.defl.set(p.id, nxt < 1e-5 ? 0 : nxt);
     if (nxt > st.max) st.max = nxt;
   }

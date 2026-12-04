@@ -8,8 +8,9 @@ import {
 } from './build_logic.js';
 import { ZOOM_STEP, gridForScale, anchorRadius, zoomAbout, zoomStep, freeCenter, isDoubleTap, dblTapView, zoomLabel } from './build_zoom.js';   // R44
 import { capacity } from './build_capacity.js';
+import { bendOf, captureRest, bendPose, weakest, showWeak, weakCss, BEND_DEF } from './build_bend_logic.js';   // R220: synlig bøyning og «Svakest her»
 import { createSpringSound, createLiveSound, sndLog } from './audio_events_logic.js';   // R196: lyd på fjær, trinse, live-vekt
-import { liveState, liveStep, liveLimit, liveLoad, antStanding, maxLoad, FIG_LOAD, CARRY_LOAD, DEFL_RATE, stiffOf } from './build_live_logic.js';   // R49b: live-vekt i verdenen   // R49a1: «Tåler X»-måler
+import { liveState, liveStep, liveLimit, liveLoad, antStanding, maxLoad, FIG_LOAD, CARRY_LOAD, DEFL_RATE, DEFL_MAX, stiffOf } from './build_live_logic.js';   // R49b: live-vekt i verdenen   // R49a1: «Tåler X»-måler
 import { trussHelp, helpKey } from './build_truss.js';   // R49a2: ledd som kan svinge og slanke deler
 import { createSim2 as createSim, runSim, DT, siteBoxes, siteGoal, siteStart, FIG_R, settledPlaced } from './build_phys.js';
 import { stressCss, tint, loadMap, whyBroke, breakTempo, ringAt } from './build_stress.js';   // R45: lesbar svikt
@@ -140,7 +141,7 @@ body.flagscr #bld .bt.top{right:max(46px,calc(env(safe-area-inset-right) + 46px)
 @media (orientation:landscape) and (max-height:520px){#bld .share{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px + 44px)}#bld.hasloads .share{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px + 88px)}#bld.sim .share{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px)}#bld .share button{height:34px}#bld .zoom{flex-direction:column;top:max(56px,calc(env(safe-area-inset-top) + 48px));gap:4px}#bld .zoom button{height:34px;width:48px;font-size:20px}#btnBuild{top:max(56px,calc(env(safe-area-inset-top) + 48px))}#btnBuildSpan{top:max(56px,calc(env(safe-area-inset-top) + 48px));right:250px;max-width:220px}#btnBuildCard{top:max(114px,calc(env(safe-area-inset-top) + 106px));right:12px;width:200px}#bld .tray{height:54px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px)}#bld .tools{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px)}#bld .loads{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px + 44px)}#bld .loads button{height:36px}#bld .tools button{height:34px}#bld .chip{height:40px}#bld button{height:40px}}
 `;
 
-export function createBuildMode({ getHelp = () => ({ on: false, site: null }), getStars2 = () => true, getMissing = () => true, getView25 = () => false, getDouble = () => true, getCable = () => true, getSpring = () => true, getInfoMode = () => 'full', getHow = () => 'steps', getHelpLevel = () => 'some', getHelpSetting = () => 'auto', getGuide = () => true, getTpl = () => true, getPrune = () => true, onGoLevel = () => {}, onMenu, onStat = () => {}, onOpen = () => {}, onClose = () => {}, onStagePass = () => {}, menuLabel = () => 'Avslutt til meny', scene, LEVEL, player, $, T, logEv, toast, isPlay, isMenu, isBoss, isWon, isOv, getSnap, setSnap, allParts, audio, buzz, onChange, TOUCH, getSlow = () => false, getStrength = () => 1, onSolved = () => {}, getWorld = () => true, getBuildTex = () => true, getTexLow = () => false, getSeeHint = () => true, getDbl = () => true, getFine = () => true, getStress = () => true, getBreakFx = () => true, getLego = () => true, store = null, levelId = '', getBudget = () => true, getBonus = () => true, getCrumbs = () => 0, getBonusStep = () => 1, getLoads = () => true, getAutoNextLoad = () => true, getShare = () => true, getGhost = () => true, getCap = () => true, getTruss = () => true, getAxial = () => 1, getVersion = () => '', getCode = () => '', netFetch = undefined, copyText = undefined, getLabFree = () => true, getGrid = () => true, getGridHint = () => true, getSquareTip = () => true, getGridGuide = () => true, getGridMax = () => 6.5, getGridStress = () => true, getGridPeak = () => true, getGridDeck = () => true, getGridGamma = () => 0.5, getGridSlow = () => 0.3, getStage = () => ({ on: false }), getPlayGrid = () => true, getPlayLock = () => true, getBuildUx = () => false, getLoupe = () => true, getLoupeZoom = () => 3, getLoupeSize = () => 100, getBuildNext = () => true, getBuxHelp = () => ({ labels: true, suggest: false }), getSpan = () => ({ on: true, expert: false, help: 'normal' }), getGhostW = () => true, getCard = () => true, getPartsStart = () => true, getMirror = () => true, getTruss2 = () => ({ mode: 'auto', expert: false }), getSwapSteel = () => true, getLive = () => false, getLiveStiff = () => 1, getLiveAnts = () => ({ on: false, load: 0.15 }), getAnts = () => [], getBuildStyle = () => 'both' }) {
+export function createBuildMode({ getHelp = () => ({ on: false, site: null }), getStars2 = () => true, getMissing = () => true, getView25 = () => false, getDouble = () => true, getCable = () => true, getSpring = () => true, getInfoMode = () => 'full', getHow = () => 'steps', getHelpLevel = () => 'some', getHelpSetting = () => 'auto', getGuide = () => true, getTpl = () => true, getPrune = () => true, onGoLevel = () => {}, onMenu, onStat = () => {}, onOpen = () => {}, onClose = () => {}, onStagePass = () => {}, menuLabel = () => 'Avslutt til meny', scene, LEVEL, player, $, T, logEv, toast, isPlay, isMenu, isBoss, isWon, isOv, getSnap, setSnap, allParts, audio, buzz, onChange, TOUCH, getSlow = () => false, getStrength = () => 1, onSolved = () => {}, getWorld = () => true, getBuildTex = () => true, getTexLow = () => false, getSeeHint = () => true, getDbl = () => true, getFine = () => true, getStress = () => true, getBreakFx = () => true, getLego = () => true, store = null, levelId = '', getBudget = () => true, getBonus = () => true, getCrumbs = () => 0, getBonusStep = () => 1, getLoads = () => true, getAutoNextLoad = () => true, getShare = () => true, getGhost = () => true, getCap = () => true, getTruss = () => true, getAxial = () => 1, getVersion = () => '', getCode = () => '', netFetch = undefined, copyText = undefined, getLabFree = () => true, getGrid = () => true, getGridHint = () => true, getSquareTip = () => true, getGridGuide = () => true, getGridMax = () => 6.5, getGridStress = () => true, getGridPeak = () => true, getGridDeck = () => true, getGridGamma = () => 0.5, getGridSlow = () => 0.3, getStage = () => ({ on: false }), getPlayGrid = () => true, getPlayLock = () => true, getBuildUx = () => false, getLoupe = () => true, getLoupeZoom = () => 3, getLoupeSize = () => 100, getBuildNext = () => true, getBuxHelp = () => ({ labels: true, suggest: false }), getSpan = () => ({ on: true, expert: false, help: 'normal' }), getGhostW = () => true, getCard = () => true, getPartsStart = () => true, getMirror = () => true, getTruss2 = () => ({ mode: 'auto', expert: false }), getSwapSteel = () => true, getLive = () => false, getLiveStiff = () => 1, getLiveAnts = () => ({ on: false, load: 0.15 }), getAnts = () => [], getBuildStyle = () => 'both', getBend = () => 2 }) {
   initParts(LEVEL);
   const sfor = (s, b) => starsFor(s, b.placed, b.links, getDouble() ? extraOf(b) : undefined);   // R123: kostnad og stjerner inkluderer dobbel bro (planenes kopi og tverrstag)
   const sites = LEVEL.buildSites, parts = LEVEL.buildParts;
@@ -158,6 +159,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
   const TOPPX = () => cbx.on() ? cbx.topPx() : bux.on() ? bux.topPx() : (innerHeight <= 520 ? 100 : 130) + (lab ? (innerHeight <= 520 ? LAB_TOP_LAND : LAB_TOP) : 0), BOTPX = () => cbx.on() ? cbx.botPx() : bux.on() ? bux.botPx() : (grid.on() ? (innerHeight <= 520 ? 96 : 124) : (innerHeight <= 520 ? 110 : 160)) + (active && loadList().length > 1 ? (innerHeight <= 520 ? 40 : 48) : 0) + (active ? (innerHeight <= 520 ? 40 : 46) : 0);   // R50: delingsrad over lastknappene
   let active = null, view = null, sel = null, selLink = null, tool = null, linkFrom = null, drag = null, W = 0, H = 0, hint = '';
   let lastTap = null, zoomMsg = '', zoomMsgT = 0;   // R44: dobbelttrykk og zoom-melding
+  let bendSim = null, bendRest = null, weakSeen = false;   // R220: hvilestilling for forsterket bøyning, og om «svakest» er logget i denne prøven
   let gPeaks = null, gSum = null, gSpeed = 'play';   // R73: topp per stav, «største belastning» etter prøven, tempo (SLOW/PAUSE)
   let loadMore = null, loadAuto = false, loadCnt = { done: 0, total: 0 }, simLoad = DEFAULT_LOAD, sim = null, simAcc = 0, simMarks = [], simDone = false, simT0 = 0, confetti = [], simBreaks = [], simWhy = null, simHelp = null, breakAt = -9;   // R25: PRØV
   const solved = new Set(); let seeShown = false;
@@ -199,7 +201,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
   const sigOf = (B) => JSON.stringify(serialize(B).placed) + (isGrid(B) && B.rg.dbl ? JSON.stringify(B.rg.dbl) : '');   // R123: dobbel bro hører med til signaturen
   let btex = null;   // R117: delte teksturer/materialer for bygde deler (lages første gang de trengs)
   const worldTex = () => btex || (btex = createBuildTex(THREE, { make: (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, low: !!getTexLow?.() }));
-  function showWorld(site) {                 // tegn bygget i verdenen (nedbøyning er bare faket: delene står i designposen)
+  function showWorld(site) {                 // tegn bygget i verdenen (delene står i designposen; nedbøyningen under last kommer fra liveUpdate, R49b/R220)
     liveRestore(site); hideWorld(site.id); const g = new THREE.Group(), hd = worldMeshDepth(site), tx = getBuildTex?.() !== false ? worldTex() : null;   // R112: litt smalere enn sokkelen (ingen z-fighting)
     const dress = (m) => { if (tx) { m.castShadow = true; m.receiveShadow = true; } return m; };   // R117: som møblene (skyggebudsjettet i main.js begrenser kasterne)
     const D = worldDbl.get(site.id), WR = worldRoles.get(site.id);
@@ -229,6 +231,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
   const worldTex_shared = (m) => !!m?.userData?.buildTex;   // R117: delte materialer disponeres ikke per del
   function hideWorld(id) { const g = worldMeshes.get(id); if (g) { scene.remove(g); g.traverse?.((o) => { o.geometry?.dispose?.(); if (!worldTex_shared(o.material)) o.material?.dispose?.(); }); worldMeshes.delete(id); } }
   // R49b: live-vekt i verdenen (build_live_logic.js). Av som standard: da gjør ingenting her noe.
+  const bendK = () => bendOf(getBend?.() ?? BEND_DEF);   // R220: forsterkning av nedbøyning (1 = som før)
   const spSnd = createSpringSound(), liveSnd = createLiveSound(), spLogged = new Set();   // R196: lyd på fjær, trinse og live-vekt
   const liveSt = new Map();                  // stedets id -> { st, cap, key, parts: Map(del-id -> { boxes, mesh, applied }), still }
   function liveSite(site) {
@@ -259,7 +262,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
   function liveAnts(site, e, dt, cfg) {
     const ants = getAnts() || [], solids = [];
     for (const [id, q] of e.parts) if (!e.st.broken.has(id)) for (const b of q.boxes) solids.push({ part: id, min: b.min, max: b.max });
-    const st = cfg ? antStanding(ants, solids, cfg.load) : [];
+    const st = cfg ? antStanding(ants, solids, cfg.load, undefined, undefined, DEFL_MAX * bendK()) : [];
     for (const t of ants) if (t.livePart && e.parts.has(t.livePart)) t.livePart = null;
     for (const s of st) s.ant.livePart = s.part;
     return st;
@@ -289,7 +292,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
       if (e.still > 0 && e.part) standing.push({ part: e.part, u: player.x - site.x, v: player.y - site.y, load: FIG_LOAD + (player.carry ? CARRY_LOAD : 0) });
       const antSt = antsOn ? liveAnts(site, e, dt, antCfg) : []; for (const a of antSt) standing.push({ part: a.part, u: 0, v: 0, load: a.load });
       if (!standing.length && !e.st.defl.size && !(getAnts() || []).some((t) => t.liveY || t.liveFall)) continue;
-      const cap = liveLimit(liveCap(site, e), getLiveStiff()), r = liveStep(e.st, wp, standing, cap, dt), brokeIds = r.broke.slice();
+      const cap = liveLimit(liveCap(site, e), getLiveStiff()), r = liveStep(e.st, wp, standing, cap, dt, { k: bendK() }), brokeIds = r.broke.slice();
       for (const id of e.st.defl.keys()) liveMove(e, id, e.st.defl.get(id));
       liveAntsAnim(site, e, dt, brokeIds);
       if (antSt.length) { const ml = maxLoad(liveLoad(wp, standing)); e.antPeak = Math.max(e.antPeak || 0, antSt.length); e.antMax = Math.max(e.antMax || 0, ml); e.antGone = 0; if (!e.antLogged) { e.antLogged = true; audio?.blive?.('ants'); logEv('bygg', `live-vekt maur: ${antSt.length} maur på ${site.id}, største last ${ml.toFixed(2)} av grensen ${cap.toFixed(2)}`); } }
@@ -302,7 +305,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
         audio?.bbreak?.(); buzz?.([60, 30, 60]); toast(T('build.live.break'));
         logEv('bygg', `live-vekt: brudd ${site.id}/${id}, last ${(liveLoad(wp, standing).get(id) ?? 0).toFixed(2)} over grensen ${cap.toFixed(2)}, maur ${antSt.filter((a) => a.part === id).length}, nedbøyning ${e.st.max.toFixed(2)}`);
       }
-      { const bs = liveSnd.bend(site.id, r.maxDefl); if (bs) { audio?.blive?.(bs.kind, bs.k); logEv('bygg', sndLog('blive', 'bend', bs.k)); } }
+      { const bs = liveSnd.bend(site.id, r.maxDefl / bendK()); if (bs) { audio?.blive?.(bs.kind, bs.k); logEv('bygg', sndLog('blive', 'bend', bs.k)); } }
       if (r.maxDefl > 0.05 && !e.lastOn) { e.lastOn = true; logEv('bygg', `live-vekt: nedbøyning ${site.id}, største ${r.maxDefl.toFixed(2)} enheter`); } else if (r.maxDefl < 0.01) e.lastOn = false;
     }
   }
@@ -817,10 +820,18 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
   }
   const mixCol = (hex, k) => { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return `rgb(${Math.round(r + (230 - r) * k)},${Math.round(g * (1 - k * 0.8))},${Math.round(b * (1 - k * 0.8))})`; };
   function drawSim(S, sx) {
-    const pose = sim.pose(), sc = view.scale, stressOn = getStress(), lm = loadMap(pose);
+    const rawPose = sim.pose(), bk = bendK();
+    if (bendSim !== sim) { bendSim = sim; bendRest = captureRest(rawPose); weakSeen = false; if (bk > 1) logEv('bygg', `bøyning forsterket ${bk}× i prøven`); }
+    const pose = bendPose(rawPose, bendRest, bk), sc = view.scale, stressOn = getStress(), lm = loadMap(pose);   // R220: tegnet bøyning = hvile + forsterkning × virkelig forskyvning (fysikken er uendret)
     const gOn = !!gPeaks && !replaying && getGridStress() && isGrid(getB(active)), gamma = getGridGamma(), gLive = gOn && !simDone && sim.axial ? loadsNow(sim.axial()) : null;   // R73: farge etter belastning i rutenett-modus (nå under prøven, toppen etter)
     const gR = (id) => (gOn ? (simDone ? gPeaks.peaks.get(id) : gLive?.get(id)) : null);
     if (ghostVisible({ ghostRec, replaying, simDone, sim, on: getGhost() })) drawGhost(g2, ghostPose(ghostRec, Math.round(sim.t / DT)), sx, sc);   // R50: forrige prøve som spøkelse
+    const wk = !simDone && !replaying ? weakest(gLive || (sim.axial ? loadsNow(sim.axial()) : null)) : null, wkOn = showWeak(wk);   // R220: mest belastede stang under prøven
+    if (wkOn) {
+      const wp = pose.parts.find((q) => q.id === wk.id);
+      if (wp?.segs) { const wt = partType(wp.type), col = weakCss(wk.r); g2.save(); g2.lineCap = 'round'; g2.lineJoin = 'round'; g2.globalAlpha = 0.85; g2.strokeStyle = col; g2.lineWidth = wt.h * view.scale + 12; for (const seg of wp.segs) { if (!seg.length) continue; g2.beginPath(); seg.forEach((q, i) => { const c = sx(q.u, q.v); if (i) g2.lineTo(c.x, c.y); else g2.moveTo(c.x, c.y); }); if (seg.length === 1) { const c = sx(seg[0].u, seg[0].v); g2.lineTo(c.x + 0.1, c.y); } g2.stroke(); } g2.restore(); }
+      if (!weakSeen) { weakSeen = true; logEv('bygg', `svakest her: ${wk.id}, belastning ${Math.round(Math.min(1, wk.r) * 100)} %`); }
+    }
     for (const p of pose.parts) {
       const t = partType(p.type);
       if (t.pivot) { const m = p.pts[(p.pts.length - 1) / 2]; drawPivot({ u: m.u, v: m.v }, sx); }
@@ -867,6 +878,10 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
     if (gSum && simDone && getGridPeak()) {   // R73: «største belastning»: staven som brakk først, ellers den som var nærmest brudd
       const hl = gSum.first || gSum.top, pr = hl && pose.parts.find((p) => p.id === hl.id);
       if (pr) { const m = pr.pts[pr.pts.length >> 1], q = sx(m.u, m.v), txt = peakLine(); g2.font = '800 12px system-ui'; const w = Math.min(W - 16, g2.measureText(txt).width + 14), x0 = Math.max(8, Math.min(W - 8 - w, q.x - w / 2)), y0 = Math.max(TOPPX(), q.y - 46); g2.fillStyle = 'rgba(14,20,36,.9)'; g2.beginPath(); g2.roundRect ? g2.roundRect(x0, y0, w, 22, 8) : g2.rect(x0, y0, w, 22); g2.fill(); g2.strokeStyle = gSum.first ? '#ff6a5a' : '#ffd23f'; g2.lineWidth = 2; g2.stroke(); g2.fillStyle = '#ffe9a8'; g2.textAlign = 'center'; g2.fillText(txt, x0 + w / 2, y0 + 15, w - 8); g2.textAlign = 'start'; g2.beginPath(); g2.arc(q.x, q.y, 16, 0, 7); g2.strokeStyle = gSum.first ? '#ff6a5a' : '#ffd23f'; g2.lineWidth = 3; g2.stroke(); }
+    }
+    if (wkOn) {   // R220: «Svakest her» ved den mest belastede staven
+      const wp = pose.parts.find((q) => q.id === wk.id), m = wp?.segs?.length ? wp.segs.flat()[wp.segs.flat().length >> 1] : null;
+      if (m) { const q = sx(m.u, m.v), txt = T('build.weak'), col = weakCss(wk.r); g2.font = '800 12px system-ui'; const w = Math.min(W - 16, g2.measureText(txt).width + 18), x0 = Math.max(8, Math.min(W - 8 - w, q.x - w / 2)), y0 = Math.max(TOPPX(), q.y - 44); g2.fillStyle = 'rgba(14,20,36,.92)'; g2.beginPath(); g2.roundRect ? g2.roundRect(x0, y0, w, 22, 8) : g2.rect(x0, y0, w, 22); g2.fill(); g2.strokeStyle = col; g2.lineWidth = 2; g2.stroke(); g2.fillStyle = '#fff'; g2.textAlign = 'center'; g2.fillText(txt, x0 + w / 2, y0 + 15, w - 8); g2.textAlign = 'start'; g2.beginPath(); g2.moveTo(q.x - 5, y0 + 22); g2.lineTo(q.x + 5, y0 + 22); g2.lineTo(q.x, y0 + 30); g2.closePath(); g2.fillStyle = col; g2.fill(); }
     }
     for (const q of confetti) { const p = sx(q.u, q.v); g2.fillStyle = q.c; g2.fillRect(p.x, p.y, 5, 8); }
     const st = sim.state;

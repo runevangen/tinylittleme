@@ -44,7 +44,7 @@ assert.ok(buildSolids(site, placed).every((b) => !('live' in b)));
 const bsrc = fs.readFileSync('build.js', 'utf8'), msrc = fs.readFileSync('main.js', 'utf8');
 assert.match(bsrc, /const on = !!getLive\(\) && !!playing/, 'live-løkka kjører bare når valget er på');
 assert.match(bsrc, /getLive = \(\) => false/, 'standard i build.js er av');
-assert.match(msrc, /tlm\.buildlive', false/, 'standard i main.js er av');
+assert.match(msrc, /tlm\.buildlive', true/, 'standard i main.js er på (R220: broen skal bøye seg i verdenen)');
 assert.match(msrc, /buildlivestiff', 'admin'/, 'stivhet er admin');
 assert.match(fs.readFileSync('index.html', 'utf8'), /'build_live_logic'/, 'modulen ligger i files');
 // R49c: maur som last
