@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r223-spotify-stemme', version: '2.260', date: '2026-12-04', title: 'Spotify skal ikke fades ut når et brett starter: lydøkta settes til «ambient» på nytt ved brettstart og etter resume, og tale er av som standard. Nytt valg «Stemme (kan dempe Spotify)» i ⚙ Lyd.',
+    how: 'Start Spotify, åpne et brett og se at musikken fortsetter. Vil du ha stemmen, slå på «Stemme (kan dempe Spotify)» i ⚙ Lyd.', level: '', spot: null },
   { id: 'r222-broende-flimmer', version: '2.259', date: '2026-12-04', title: 'Rettet: stripet flimmer på slutten av spøkelsesbroen ved kanten (Barnerom, Kjøkken, Bygglab).',
     how: 'Åpne Barnerom, gå til kanten før lekebøtta og se på enden av spøkelsesbroen. Den skal være jevn, uten striper.', level: 'barnerom', spot: {x: -5.7, y: 12.4, z: -18.5} },
   { id: 'r221-hjornknapper', version: '2.257', date: '2026-12-04', title: 'Faste runde knapper i hjørnene av byggeskjermen: zoom + og −, rutenett, angre og PRØV. Nytt valg i ⚙ Bygging for å slå dem av.',

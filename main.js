@@ -144,7 +144,7 @@ import { climbFeel, CF } from './climbfeel.js';   // R58: klatring som ser leven
 import { FIN, rollProgress } from './finpuss.js';   // R39: finpuss av Prince (kant-shimmy, rulle, forsiktig gange, tyngre tau)
 import { classify as landClass, impactAt, markerStyle, windBoost, fovTarget, approach, landingEvent } from './landing.js';
 import { Relay, inCore, CAM_SLOP, yawDelta, pitchDelta, shouldHintDrag } from './camdrag.js';
-import { applyAudioSession, mixLabel, duckOn, duckOff } from './audiosession_logic.js';   // R204: Spotify i bakgrunnen (lyd-økt «ambient»)
+import { speechAllowed, sessionNow, applyAudioSession, mixLabel, duckOn, duckOff } from './audiosession_logic.js';   // R204: Spotify i bakgrunnen (lyd-økt «ambient»)
 import { stepView as vcStep, viewExtra as vcExtra, newState as vcNew, normLevel as vcNorm, logLine as vcLog, VC_STEPS } from './viewcam_logic.js';   // R213: utsiktskamera (rommet under deg når du står høyt og stille)
 import { stepGlance as ggStep, glanceYaw as ggYaw, newState as ggNew, logLine as ggLog, glanceOn as ggOn } from './goalglance_logic.js';   // R215: målblikk (hold GREP stille: kameraet ser mot målet og tilbake)
 import { fovForAspect, effectiveFov, fovChosen, migrateCalm, camLine } from './camcalm_logic.js';
@@ -246,9 +246,11 @@ const SUN = LEVEL.sun || [28, 60, -24];
 // Web Audio kan først startes etter en brukerhandling (nettleserregel), så den opprettes ved første tastetrykk/trykk.
 let audio = null, music = null, musicMood = 'calm';
 let soundMuted = store.get('tlm.muted', false);
-function primeVoice() { try { if (hasTTS) speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(' '), { volume: 0 })); } catch { /* ok */ } }
+function primeVoice() { try { if (hasTTS && speechOk()) speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(' '), { volume: 0 })); } catch { /* ok */ } }
 let sessionMix = store.get('tlm.spotifymix', true);   // R204
-function applySession(log) { const r = applyAudioSession(navigator, sessionMix); if (log) logEv('lyd', `blande: ${mixLabel(sessionMix)} (${r})`); return r; }
+let voiceSpeech = store.get('tlm.voicespeech', false);   // R223: «Stemme (kan dempe Spotify)»
+const speechOk = () => speechAllowed(sessionMix, voiceSpeech);
+function applySession(log, why) { const r = applyAudioSession(navigator, sessionMix); if (log) logEv('lyd', `blande: ${mixLabel(sessionMix)} (${r}${why ? ', ' + why : ''}), økt nå: ${sessionNow(navigator)}, tale: ${speechOk() ? 'på' : 'av'}`); return r; }
 function unlockAudio(e) {
   if (CINE.on) return;   // R68: ingen lyd i kinomodus
   if (!e || ['pointerdown', 'keydown', 'touchend'].includes(e.type)) primeVoice();      // (de nye hendelsene touchstart/pointerup/click gjelder bare lydmotoren)
@@ -259,11 +261,12 @@ function unlockAudio(e) {
       const actx = new Ctx();
       audio = createAudio(actx, { samples: createSampleBank(actx, { version: VERSION, enabled: () => realSounds }), hidden: () => document.hidden, volume: store.get('tlm.vol', 0.7), reverb: store.get('tlm.reverb', null) ?? LEVEL.audio?.reverb ?? 0.12, levels: store.get('tlm.mix2', {}), breath: breathSound });
       audio.setMuted(soundMuted); logEv('lyd', `låst opp (${actx.state})`);
+      try { actx.addEventListener('statechange', () => { if (actx.state === 'running') applySession(true, 'etter resume'); }); } catch { /* ok */ }   // R223: iOS kan sette økta tilbake til «auto» når lydkonteksten starter/gjenopptas
       music = createMusic(audio.ctx, audio.out, { theme: themeFor(LEVEL), volume: store.get('tlm.musicvol', 0.2), on: store.get('tlm.music', true) });   // R5: musikk starter etter første trykk
       music.setMood(musicMood); music.start();
     } catch { audio = null; music = null; }
   }
-  audio?.resume();
+  audio?.resume(); applySession();   // R223: sett «ambient» på nytt etter hver resume
 }
 for (const ev of ['pointerdown', 'pointerup', 'keydown', 'click']) addEventListener(ev, unlockAudio);
 addEventListener('touchstart', unlockAudio, { passive: true }); addEventListener('touchend', unlockAudio, { passive: true });   // iPhone låser opp lyden først når fingeren løftes (touchend/pointerup/click): prøv ved alle
@@ -282,8 +285,8 @@ addEventListener('touchstart', unlockAudio, { passive: true }); addEventListener
   }, 400);
 }
 // iPhone stopper lyden (suspended/interrupted) ved lås eller fanebytte: ta den opp igjen når fanen er synlig, og ved neste trykk (unlockAudio)
-document.addEventListener('visibilitychange', () => { if (!audio) return; const a = lifecycle({ unlocked: true, hidden: document.hidden, state: audio.ctx.state }); if (a === 'suspend') audio.suspend(); else if (a === 'resume') audio.resume(); });   // R99: stille i bakgrunnen
-addEventListener('pageshow', () => audio?.resume());
+document.addEventListener('visibilitychange', () => { if (!audio) return; const a = lifecycle({ unlocked: true, hidden: document.hidden, state: audio.ctx.state }); if (a === 'suspend') audio.suspend(); else if (a === 'resume') { audio.resume(); applySession(); } });   // R99: stille i bakgrunnen
+addEventListener('pageshow', () => { audio?.resume(); applySession(); });
 // valgfri kamerafølging: kameraet dreier seg langsomt bak figuren når den går (av etter at du selv har dratt i kameraet)
 migrateCalm((k, d) => store.get(k, d), (k, v) => store.set(k, v));   // R54: følging av som standard (én gang, også for gammel lagret verdi)
 let autoCam = store.get('tlm.follow', false), lastDrag = -99;
@@ -1185,7 +1188,7 @@ let voiceOn = store.get('tlm.voice', true), bubblesOn = store.get('tlm.bubbles',
 function pickVoice() { const vs = hasTTS ? speechSynthesis.getVoices() : []; ttsVoice = lang === 'en' ? (vs.find((v) => /^en/i.test(v.lang)) || null) : vs.find((v) => /^nb/i.test(v.lang)) || vs.find((v) => /^no/i.test(v.lang)) || vs.find((v) => /^nn/i.test(v.lang)) || null; }
 if (hasTTS) { pickVoice(); speechSynthesis.addEventListener?.('voiceschanged', pickVoice); }
 function speakTTS(text) {
-  if (!hasTTS || !voiceOn || soundMuted || !ttsVoice) return;                       // uten norsk stemme: bare snakkebobler
+  if (!hasTTS || !voiceOn || soundMuted || !ttsVoice || !speechOk()) return;                       // uten norsk stemme: bare snakkebobler
   try {
     const u = new SpeechSynthesisUtterance(text); u.voice = ttsVoice; u.lang = ttsVoice.lang; u.pitch = 1.9; u.rate = 1.12; u.volume = voiceVol;
     if (speechSynthesis.speaking) speechSynthesis.cancel();
@@ -2140,7 +2143,7 @@ function wireMixer() {
     el.oninput = () => setOne(sd.id, +el.value);
   }
   document.querySelectorAll('[data-play]').forEach((btn) => {
-    btn.onclick = () => { unlockAudio(); Promise.resolve(audio?.resume()).then(() => audio?.preview(btn.dataset.play)); };
+    btn.onclick = () => { unlockAudio(); Promise.resolve(audio?.resume()).then(() => { applySession(); audio?.preview(btn.dataset.play); }); };
   });
   $('mixAll100').onclick = () => SOUND_LIST.forEach((sd) => setOne(sd.id, 1));
   $('mixAllOff').onclick = () => SOUND_LIST.forEach((sd) => setOne(sd.id, 0));
@@ -2491,6 +2494,7 @@ const SETTINGS = [
   rg('musicvol', 'lyd', 'Musikk: volum', 0.2, 0, 1, 0.05, () => store.get('tlm.musicvol', 0.2), kp('tlm.musicvol', (v) => music?.setVolume(v)), { pct: true }),
   ...(hasTTS ? [
     fl('voice', 'lyd', 'Stemme (figuren snakker)', true, () => voiceOn, kp('tlm.voice', (v) => { voiceOn = v; if (v) { primeVoice(); say('checkpoint', true); } })),
+    fl('voicespeech', 'lyd', 'Stemme (kan dempe Spotify)', false, () => voiceSpeech, kp('tlm.voicespeech', (v) => { voiceSpeech = v; logEv('lyd', 'stemme kan dempe Spotify: ' + (v ? 'på' : 'av')); if (v && voiceOn) primeVoice(); })),
     rg('voicevol', 'lyd', 'Stemmevolum', 0.9, 0.2, 1, 0.1, () => voiceVol, kp('tlm.voicevol', (v) => { voiceVol = v; })),
   ] : []),
   // Lydvalg som er lette å finne (hele lydmikseren med alle lydene ligger bak admin)
@@ -2772,7 +2776,7 @@ function buildPanel() {
   }
   confirmed($('bResetAll'), 'Alt til standard', 0, () => { resetAllSettings(); logEv('alt til standard'); buildPanel(); applyUiFlags(); toast(T('toast.allDefault')); });
   // lyd
-  for (const [id, snd] of [['bHearBreath', 'breath'], ['bHearStep', 'step:wood'], ['bHearJump', 'jump']]) $(id).onclick = () => { unlockAudio(); Promise.resolve(audio?.resume()).then(() => audio?.preview(snd)); };
+  for (const [id, snd] of [['bHearBreath', 'breath'], ['bHearStep', 'step:wood'], ['bHearJump', 'jump']]) $(id).onclick = () => { unlockAudio(); Promise.resolve(audio?.resume()).then(() => { applySession(); audio?.preview(snd); }); };
   if ($('voiceNote')) $('voiceNote').textContent = hasTTS ? (ttsVoice ? `Stemme: ${ttsVoice.name} (${ttsVoice.lang}). Lyden kommer fra telefonen.` : 'Fant ingen norsk stemme på denne enheten: da vises bare snakkebobler.') : '';
   // admin
   if (adminOn) {
@@ -3886,7 +3890,7 @@ if (startWanted) showStart(); else { statsLevelStart(); showIntro(); }
 if (!startWanted && isRoomId(levelId) && store.get('tlm.flystart', null) === levelId) { store.set('tlm.flystart', null); setTimeout(() => { if (mode === 'play') setMode('fly'); }, 1500); }   // R174: «FLY RUNDT» fra editoren åpner brettet i flymodus
 
 applyLang();
-applySession(true);   // R204: lyd-økt ved oppstart (rapporten viser «blande: på|av»)
+applySession(true, 'brettstart ' + levelId);   // R204/R223: lyd-økt ved oppstart (rapporten viser «blande: på|av»)
 logEv('plattform', `${platform.kind} (auto: ${platform.auto}, coarse=${platform.coarse}, fine=${platform.fine}, hover=${platform.hover}, touch=${platform.touchPoints})`);
 if (!TOUCH && !store.get('tlm.pcseen2', false)) { store.set('tlm.pcseen2', true); setTimeout(() => toast(T('toast.pcHelp')), 2500); }
 // v0.97: forvarming. three kompilerer shadere og laster opp teksturer først når noe kommer i syne, som gir et plutselig «stopp» (100-300 ms) første gang du ser nytt område eller en effekt. Gjør alt på forhånd, mens introskjermen vises

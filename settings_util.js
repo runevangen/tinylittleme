@@ -119,7 +119,7 @@ export const LAYOUT = {
     { sub: 'Skulderkamera', ids: ['shdist', 'shoff', 'shside', 'xhair'] }],
   grafikk: ['gfx', 'grade', 'gradefilter', 'softlight', 'ao', 'rays', 'dust', 'floordetail', 'walldetail', 'veggting', 'romform', 'romlys', 'fallhoyde', 'clutter', 'resq', 'texsmall', 'lowprofile', 'herolod', 'fps'],
   hjelp: ['difficulty', 'tband', 'tbsize', 'guide', 'goalarrow', 'shortcuthint', 'compassmode', 'beacon', 'minimap', 'markers', 'markrank', 'drawercue', 'griphi', 'failhint', 'bubbles', 'hudtech', 'puzcam', 'gatecam', 'questline', 'waypeek', 'slickhint', 'keyhelp', 'stuehint', 'floodwarn', 'landwarn', { sub: 'Nivåstart', ids: ['introsweep', 'intromark', 'introhint'] }],
-  lyd: ['sound', 'vol', 'music', 'musicvol', 'spotifymix', 'musicduck', 'voice', 'voicevol', { sub: 'Pust og lydnivåer', ids: ['restbreath', 'mix_breath', 'mix_steps', 'mix_move', 'mix_things', 'mix_toys', 'mix_room'] }],
+  lyd: ['sound', 'vol', 'music', 'musicvol', 'spotifymix', 'musicduck', 'voice', 'voicespeech', 'voicevol', { sub: 'Pust og lydnivåer', ids: ['restbreath', 'mix_breath', 'mix_steps', 'mix_move', 'mix_things', 'mix_toys', 'mix_room'] }],
   test: ['qbtn', 'stats', 'replies'],
 };
 export const layoutIds = () => Object.values(LAYOUT).flatMap((l) => l.flatMap((e) => (typeof e === 'string' ? [e] : e.ids)));

@@ -1,7 +1,7 @@
 // R204: Spotify i bakgrunnen (audioSession ambient) og demp musikk. Kjøres i node.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { applyAudioSession, sessionType, mixLabel, duckOn, duckOff, DUCK_VOL } from './audiosession_logic.js';
+import { speechAllowed, sessionNow, applyAudioSession, sessionType, mixLabel, duckOn, duckOff, DUCK_VOL } from './audiosession_logic.js';
 import { LAYOUT } from './settings_util.js';
 import { SETTING_TEXT } from './settings_text.js';
 const rd = (f) => fs.readFileSync(f, 'utf8');
@@ -33,6 +33,26 @@ assert.ok(!/audio\.ctx|audio\?\.ctx|new Ctx/.test(sess), 'applySession rører ik
 const unl = main.slice(main.indexOf('function unlockAudio'), main.indexOf("for (const ev of ['pointerdown'"));
 assert.ok(unl.indexOf('applySession()') > 0 && unl.indexOf('applySession()') < unl.indexOf('new Ctx()'), 'økta settes før AudioContext opprettes');
 assert.ok(!/^[^/\n]*\bnew (window\.)?(webkit)?AudioContext/m.test(main.replace(/\/\/.*$/gm, '').replace(/const Ctx[^\n]*/, '')), 'ingen AudioContext utenom unlockAudio');
+// R223: tale og økt etter resume/brettstart
+assert.equal(speechAllowed(true, false), false); assert.equal(speechAllowed(true, true), true); assert.equal(speechAllowed(false, false), true);
+assert.equal(sessionNow({ audioSession: { type: 'ambient' } }), 'ambient'); assert.equal(sessionNow({}), 'ikke støttet');
+assert.match(main, /fl\('voicespeech', 'lyd',[^\n]*, false,/, 'voicespeech av som standard');
+assert.ok(LAYOUT.lyd.includes('voicespeech') && SETTING_TEXT.voicespeech?.length >= 2);
+assert.match(main, /if \(!hasTTS \|\| !voiceOn \|\| soundMuted \|\| !ttsVoice \|\| !speechOk\(\)\) return/, 'speakTTS sjekker speechOk');
+assert.match(main, /function primeVoice\(\) \{ try \{ if \(hasTTS && speechOk\(\)\)/, 'primeVoice sjekker speechOk');
+assert.match(main, /statechange[^\n]*applySession\(true, 'etter resume'\)/, 'økta settes etter resume');
+assert.match(main, /applySession\(true, 'brettstart/, 'økta settes og logges ved brettstart');
+assert.match(main, /audio\?\.resume\(\); applySession\(\);/);
+// stubbet speechSynthesis: kjør speakTTS-logikken som i main.js og se at den ikke kalles med mix på og valget av
+{
+  const calls = []; const ss = { speaking: false, speak: (u) => calls.push(u), cancel() {} };
+  const nav2 = { audioSession: { type: 'auto' } };
+  const speak = (mix, opt) => { if (!speechAllowed(mix, opt)) return; ss.speak({}); };
+  applyAudioSession(nav2, true); assert.equal(nav2.audioSession.type, 'ambient');
+  speak(true, false); assert.equal(calls.length, 0, 'ingen tale som standard med Spotify-blanding');
+  speak(true, true); assert.equal(calls.length, 1); speak(false, false); assert.equal(calls.length, 2);
+  nav2.audioSession.type = 'auto'; applyAudioSession(nav2, true); assert.equal(sessionNow(nav2), 'ambient', 'tilbake til ambient etter at iOS har satt auto');
+}
 // modulen er lastet
 assert.match(rd('index.html'), /'audiosession_logic'/);
 console.log('test_audiosession: ok');

@@ -210,6 +210,7 @@ export const SETTING_TEXT = {
   music: ['Musikk (spiller etter første trykk)', 'Music (starts after the first tap)'],
   musicvol: ['Musikk: volum', 'Music: volume'],
   voice: ['Stemme (figuren snakker)', 'Voice (the character talks)'],
+  voicespeech: ['Stemme (kan dempe Spotify): figuren sier replikkene høyt. Av = bare snakkebobler, slik at Spotify spiller uforstyrret', 'Voice (can mute Spotify): the character speaks out loud. Off = speech bubbles only, so Spotify keeps playing'],
   voicevol: ['Stemmevolum', 'Voice volume'],
   breathsound: ['Pustelyd (pust ved anstrengelse)', 'Breathing sound (breathing when you strain)'],
   spotifymix: ['Spotify i bakgrunnen: spillets lyd blander seg med andre apper (slå av hvis Spotify stopper)', 'Spotify in the background: the game sound mixes with other apps (turn off if Spotify stops)'],

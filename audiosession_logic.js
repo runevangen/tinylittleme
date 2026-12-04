@@ -22,3 +22,7 @@ export function duckOn(cur, prev) {
   return { vol: Math.min(c, DUCK_VOL), prev: c };
 }
 export function duckOff(cur, prev) { return { vol: prev == null ? clamp(cur, 0.2) : clamp(prev, 0.2), prev: null }; }
+// R223: tale (speechSynthesis) kan dempe Spotify på iPhone uavhengig av audioSession. Med «Spotify i bakgrunnen» på er tale bare lov når «Stemme (kan dempe Spotify)» er slått på (av som standard). Uten blanding er alt som før.
+export const speechAllowed = (mix, speechOpt) => !mix || !!speechOpt;
+// Verdien økta faktisk har nå (leses tilbake fra nettleseren), til logg.
+export function sessionNow(nav) { try { const s = nav && nav.audioSession; return s && typeof s === 'object' ? String(s.type) : 'ikke støttet'; } catch { return 'ikke støttet'; } }
