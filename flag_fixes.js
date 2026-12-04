@@ -8,6 +8,9 @@ export const BOX_MAX = 4;
 
 export const cleanIds = (v) => (Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === 'string' && x).slice(-100))] : []);
 
+// Ny avkryssing (også fra RETTELSER) opphever en lokal ANGRE.
+export const dropUndone = (ids, id) => cleanIds(ids).filter((x) => x !== id);
+
 // Serverrader der brukeren har angret en ✓ lokalt, regnes som ikke sjekket.
 export const applyUndone = (list, ids) => {
   const s = new Set(cleanIds(ids));

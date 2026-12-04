@@ -14,7 +14,7 @@ import { fetchChangeChecks, checkChange } from './feedback_send.js';
 import { parseChangeChecks, pendingChecks } from './changes_logic.js';
 import { menuVisible, buttonLabel, uncheckedCount, parseGo, safePlacement, goUrl } from './fixes_logic.js';   // R80: Rettelser-menyen (fixes_logic.js, fixes_view.js)
 import { showFixes } from './fixes_view.js';
-import { UNDO_KEY, applyUndone, toggleCheck, boxHtml, cleanIds } from './flag_fixes.js';   // R225: SJEKKET i ⚑-boksen
+import { UNDO_KEY, applyUndone, dropUndone, toggleCheck, boxHtml, cleanIds } from './flag_fixes.js';   // R225: SJEKKET i ⚑-boksen
 import { shortDevice, noteWanted, NOTE_KEY } from './privacy_logic.js';   // R87: personvern (privacy_logic.js, privacy_view.js)
 import { createPrivacy } from './privacy_view.js';
 import { createStats, createRoomAgg, hasBackData, routeShare, fpsOf, screenClass, deviceClass, sendBlocked, STATS } from './stats_logic.js';   // R88: anonym statistikk (stats_logic.js, stats_net.js)
@@ -3726,11 +3726,11 @@ function quitGame() {
 // R80: Rettelser-menyen. fixList huskes i økta så tallet på knappen står der med en gang; hentes på nytt hver gang startskjermen vises.
 let fixList = [];
 const testerCode = () => store.get('tlm.tcode', '');
-async function fetchFixes() { const code = testerCode(); if (!validCode(code)) return null; const got = await fetchInbox(code); if (got) fixList = got.replies; return got ? fixList : null; }
+async function fetchFixes() { const code = testerCode(); if (!validCode(code)) return null; const got = await fetchInbox(code); if (got) fixList = applyUndone(got.replies, store.get(UNDO_KEY, [])); return got ? fixList : null; }   // R225: lokal ANGRE gjelder også her
 function fixesBtnRefresh() { const b = $('mFix'); if (b) b.textContent = buttonLabel(uncheckedCount(fixList)); }
 function openFixes() {
   const el = $('start');
-  showFixes(el, { lang: () => lang, list: fixList, version: VERSION, levels: LEVELS, logEv, refresh: fetchFixes, check: (id, res, note) => checkReply(testerCode(), id, res, note), onChange: (l) => { fixList = l; },
+  showFixes(el, { lang: () => lang, list: fixList, version: VERSION, levels: LEVELS, logEv, refresh: fetchFixes, check: (id, res, note) => { store.set(UNDO_KEY, dropUndone(store.get(UNDO_KEY, []), id)); return checkReply(testerCode(), id, res, note); }, onChange: (l) => { fixList = l; if (inbox) { inbox.replies = l; renderInbox(); } },
     goTo: (fix) => { saveProgress(); location.href = goUrl(location.href, fix); }, update: async () => { await verView.check({ force: true, why: 'rettelser' }); await verView.update(); }, onBack: () => showStart() });
 }
 // R83: NYTT-menyen. Avkryssinger lagres alltid lokalt (localStorage) og sendes til serveren når tester-kode og nett finnes; aldri feil uten nett.

@@ -66,6 +66,18 @@ console.log('flag ok');
   assert.ok(h.includes('data-fxck="a"') && h.includes('data-fxgo="a"') && !h.includes('data-fxgo="b"'), 'GÅ DIT bare med brett');
   assert.ok(h.includes('B &lt;x&gt;') && h.includes('SJEKKET · ANGRE') && h.includes('2 å sjekke'));
   const src = fs.readFileSync('./main.js', 'utf8'); assert.ok(src.includes("data.fxck") === false && src.includes('b.dataset.fxck') && src.includes('toggleInboxFix') && src.includes("from './flag_fixes.js'"), 'hektene i main.js');
+  // sjekk -> angre -> hent på nytt -> sjekk i RETTELSER (samspill fetchFixes/refreshInbox/UNDO_KEY)
+  {
+    const { dropUndone } = await import('./flag_fixes.js');
+    const server = [{ id: 'a', message: 'A' }, { id: 'b', message: 'B' }]; let undone = [];
+    let box = toggleCheck(server, 'a', undone); undone = box.undone; server[0] = { ...server[0], check: 'ok' };   // sjekk: serveren får ok
+    box = toggleCheck(box.list, 'a', undone); undone = box.undone;                                                // angre: bare lokalt
+    assert.equal(uncheckedCount(box.list), 2);
+    assert.equal(uncheckedCount(applyUndone(server, undone)), 2, 'meny (fetchFixes) og boks (refreshInbox) viser samme tall etter angre');
+    undone = dropUndone(undone, 'a');                                                                               // sjekk i RETTELSER
+    assert.equal(uncheckedCount(applyUndone(server, undone)), 1, 'sjekk i RETTELSER vinner over gammel angre');
+  }
+  assert.ok(/fixList = applyUndone\(got\.replies/.test(src) && src.includes('dropUndone(store.get(UNDO_KEY'), 'fetchFixes bruker applyUndone, RETTELSER fjerner angre');
   for (const k of ['fx.box', 'fx.go', 'fx.checked', 'fx.checkedUndo']) assert.ok(fs.readFileSync('./i18n.js', 'utf8').split(`'${k}'`).length >= 3, `${k} på norsk og engelsk`);
 }
 console.log('R225 ok');
