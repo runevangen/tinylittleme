@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.279** – R232 integrert: ⚑-boksen får faner MELD og RETTELSER (veikartet: ferdig).
 - **2.278** – R232 (fra tester Rune): ⚑-boksen for full, to faner MELD og RETTELSER, i veikartet.
 - **2.277** – R231: byggeskjermen mot synlig viewport, trykkdiagnose og Trykkjustering (Admin); flyttet til ferdige punkter.
 - **2.276** – R231 (fra tester Rune): trykk treffer for lavt i byggeskjermen, i veikartet.
