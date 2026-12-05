@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r231-trykk-byggeskjerm', version: '2.276', date: '2026-12-05', title: 'Byggeskjermen følger det synlige skjermområdet, logger om trykk lander for lavt, og har Trykkjustering i ⚙ Admin.',
+    how: 'Åpne Byggeskolen, bygg og trykk noen ganger på knappene. Er trykket fortsatt forskjøvet: trykk ⚑ og send testrapporten. Du kan også stille Trykkjustering i ⚙ Admin (f.eks. −42).', level: 'bygglab', spot: null },
   { id: 'r230-ryddigere-byggeskjerm', version: '2.274', date: '2026-12-05', title: 'Ryddigere byggeskjerm: FRA- og TIL-merkene er borte, og «Største belastning» ligger bak en liten (i)-knapp i stedet for midt over broen.',
     how: 'Åpne Byggeskolen → Bro, bygg og trykk PRØV. Se at FRA/TIL er borte. Trykk (i) for å se største belastning, trykk igjen for å lukke.', level: 'bygglab', spot: null },
   { id: 'r229-glatte-flater', version: '2.272', date: '2026-12-05', title: 'Glatte flater (olje) har nå en tydelig lilla markering med dråpesymbol, og GREP mot dem gir varselet «Glatt – kan ikke gripes». Valg i ⚙ Hjelp.',

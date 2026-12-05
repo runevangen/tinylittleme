@@ -21,6 +21,7 @@ Panelet har et **søkefelt** øverst (skjuler rader som ikke treffer og åpner g
 | **Admin** (skjult) | Alle hoppverdier og mekanikk-verdier, lydmikser og etterklang, Plan/Fly, hjelpeobjekter, byggestyrke m.m. |
 
 ## Admin
+- **Trykkjustering i byggeskjermen (R231, fra Rune)** (⚙ → Admin, `tlm.buildtapadj`, standard 0 px; `build_viewport_logic.js`, `build_viewport_view.js`, hekter i `build.js`): flytter treffpunktet for berøring loddrett (negativ = opp, f.eks. −42) i byggeskjermen, Brobygger og Byggeskolen likt. Byggeskjermen plasseres også mot synlig viewport (`visualViewport`), og trykk som lander inntil 70 px under en knapp logges `bygg: trykk-forskyvning dy=…` og summeres i testrapporten («Bygg (trykk)»).
 Skjult som standard. Slå på ved å trykke 7 ganger raskt på «Innstillinger»-tittelen, eller åpne siden med `?admin=1` (`?admin=0` slår av). Valget huskes. Dette er **skjuling, ikke sikkerhet**: alt ligger i nettleseren. Skal admin låses på ordentlig, må det til en tjener.
 
 ## Testing
