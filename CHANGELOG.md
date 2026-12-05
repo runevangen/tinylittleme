@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.271** – R229 (tydelig markering av glatte flater) i veikartet.
 - **2.270** – R228: målforslagene MÅL 1–4 i JUSTER er tydelige, trykkbare merker på kartet med forklaring.
 - **2.269** – R228 (tydelige målforslag på kartet i JUSTER) i veikartet.
 - **2.268** – Regel i CLAUDE.md: brubygging testes i Byggeskolen, ut til brettene først når Rune ber om det.
