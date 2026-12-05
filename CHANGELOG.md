@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.280** – NYTT-rad for R232.
 - **2.279** – R232 integrert: ⚑-boksen får faner MELD og RETTELSER (veikartet: ferdig).
 - **2.278** – R232 (fra tester Rune): ⚑-boksen for full, to faner MELD og RETTELSER, i veikartet.
 - **2.277** – R231: byggeskjermen mot synlig viewport, trykkdiagnose og Trykkjustering (Admin); flyttet til ferdige punkter.
