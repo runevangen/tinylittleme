@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.269** – R228 (tydelige målforslag på kartet i JUSTER) i veikartet.
 - **2.268** – Regel i CLAUDE.md: brubygging testes i Byggeskolen, ut til brettene først når Rune ber om det.
 - **2.267** – R226: Byggeskolen har nyeste byggeskjerm på alle ti steder; strammere paritetstest; regelen «Byggeskolen først».
 - **2.266** – R226 (Byggeskolen skal ha siste design og byggemåte) i veikartet.

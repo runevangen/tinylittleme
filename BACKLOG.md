@@ -119,6 +119,6 @@ Rune bestemte å **ikke** bygge dette nå (dagens oppførsel beholdes), men å l
 ### [ ] Fra tester: Rune · Kontroller og ting «under rommet» er vanskelige å bruke (v2.245, bretteditoren)
 Rune (rapport v2.245): det er vanskelig å bruke ting som ligger under rommet; vi bør se på hva av kontrollene som bør og kan vises sammen med rommet. Idé, ikke feil. Trenger sparring: hvilke kontroller (JUSTER, MÅL, SLETT, ANGRE) skal ligge oppå kartet i stedet for under det, og hvordan unngår vi å dekke rommet på liten skjerm?
 
-### [ ] Fra tester: Rune · Hva skjer når jeg trykker på MÅL 1, MÅL 2 osv.? (v2.259, Bygg · Vippe)
+### [x] Fra tester: Rune · Hva skjer når jeg trykker på MÅL 1 (forklart 5. des; R228), MÅL 2 osv.? (v2.259, Bygg · Vippe)
 Rune spør (rapport v2.259, byggeskjermen Vippe): hva skjer når man trykker MÅL 1, MÅL 2 osv.? Idé/spørsmål, ikke feil. Tolkning: knappene er uklare for en som ikke har lest teksten. Følger R224 (flytte målet i JUSTER): når den er ute, vurder en kort forklaring eller et navn som sier hva de gjør («Foreslått mål 1»), og om de skal vises i byggeskjermen i det hele tatt.
 
