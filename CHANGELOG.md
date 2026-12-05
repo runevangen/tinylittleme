@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.266** – R226 (Byggeskolen skal ha siste design og byggemåte) i veikartet.
 - **2.265** – NYTT-rad for R224 (flytt mål med berøring).
 Versjonsnummeret (`version.js`, vises øverst til venstre i spillet) økes for hver endring som committes. Nyeste øverst.
 - **2.264** – R224: målet i JUSTER kan flyttes med berøring (treffflate 44 px, `touch-action: none` på kartet, beskjed ved avvist sted, berøringstest).
