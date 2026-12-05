@@ -41,6 +41,7 @@ export const P = {
   w: 0.6,
   h: 1.0,
   accel: 60,
+  slickNoGrab: true,  // R229: REKK UT (GREP) snapper ikke til glatte flater (slick); settes av valget «Glatte flater: tydelig markering»
   slickAccel: 5,     // fart-endring på glatt underlag (fliser): du sklir
   maxFall: -30,
   cutVy: 4,          // slipper du hopp-knappen tidlig kappes farten til dette
@@ -623,7 +624,7 @@ export function findReachTarget(p, L, extra = 0) {
   const pa = ax === 0 ? p.x : p.z, po = ax === 0 ? p.z : p.x;
   let best = null;
   for (const b of L.boxes) {
-    if (b.carried || b === p.carry || b.dyn || b.type === 'floor') continue;
+    if (b.carried || b === p.carry || b.dyn || b.type === 'floor' || (b.slick && P.slickNoGrab)) continue;   // R229: glatte flater kan ikke gripes med REKK UT
     if (po < b.min[o] - 0.05 || po > b.max[o] + 0.05) continue;
     const gap = ((sgn > 0 ? b.min[ax] : b.max[ax]) - pa) * sgn - HW;
     if (gap < 0.02 || gap > P.reachSnap + extra) continue;           // allerede inntil (da finnes vanlig treff), eller for langt unna

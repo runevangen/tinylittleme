@@ -2,6 +2,7 @@
 // Logikken (trygg sone, kantplassering) ligger i readable.js; her er DOM og three. Kobles inn fra main.js med createMarkerView().
 import * as THREE from 'three';
 import { inflate, inAny, edgePoint, placeMarker, ungrippableAhead, shelfIds, figureRect, pickArrowDistance } from './readable.js';
+import { SLICKMARK } from './slickmark_logic.js';
 import { MARK, angOff, markerStyle } from './markers_rank.js';
 
 // alt som ligger over spillbildet og ikke skal skjule en markør (bare det som faktisk vises)
@@ -12,7 +13,7 @@ function spriteTex(draw, size = 96) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-export function createMarkerView({ scene, camera, LEVEL, player, P, $, isPlay, isOn, logEv, getRank = () => null }) {   // R66: getRank() gir markørplanen (markers_rank.js) eller null (gammel oppførsel)
+export function createMarkerView({ scene, camera, LEVEL, player, P, $, isPlay, isOn, logEv, getRank = () => null, slickMark = () => true }) {   // R66: getRank() gir markørplanen (markers_rank.js) eller null (gammel oppførsel)
   const vw = () => innerWidth, vh = () => innerHeight;
   const _v = new THREE.Vector3();
 
@@ -133,12 +134,22 @@ export function createMarkerView({ scene, camera, LEVEL, player, P, $, isPlay, i
       for (const o of [-n, 0, n]) { g.beginPath(); g.moveTo(o + n * 0.1, n); g.lineTo(o + n * 0.34, n); g.lineTo(o + n * 0.9, 0); g.lineTo(o + n * 0.66, 0); g.closePath(); g.fill(); }
       g.fillStyle = 'rgba(210,245,255,.75)'; g.beginPath(); g.moveTo(n * 0.5, n); g.lineTo(n * 0.62, n); g.lineTo(n * 1.1, 0); g.lineTo(n * 0.98, 0); g.closePath(); g.fill();
     }, 128);
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    // R229: tydelig negativ markering: lilla skimmer (ikke oransje grep, ikke teal hylle) med et symbol i tillegg til fargen: en dråpe med skråstrek («glatt, ikke grip»)
+    const tex2 = spriteTex((g, n) => {
+      g.clearRect(0, 0, n, n); g.fillStyle = 'rgba(120,70,200,.5)'; g.fillRect(0, 0, n, n);
+      g.fillStyle = 'rgba(225,205,255,.9)';
+      for (const o of [-n, 0, n]) { g.beginPath(); g.moveTo(o + n * 0.1, n); g.lineTo(o + n * 0.26, n); g.lineTo(o + n * 0.82, 0); g.lineTo(o + n * 0.66, 0); g.closePath(); g.fill(); }
+      const cx = n * 0.5, cy = n * 0.54;
+      g.lineWidth = n * 0.07; g.strokeStyle = '#fff'; g.fillStyle = '#4a2a8c';
+      g.beginPath(); g.moveTo(cx, cy - n * 0.3); g.bezierCurveTo(cx + n * 0.3, cy - n * 0.02, cx + n * 0.24, cy + n * 0.26, cx, cy + n * 0.26); g.bezierCurveTo(cx - n * 0.24, cy + n * 0.26, cx - n * 0.3, cy - n * 0.02, cx, cy - n * 0.3); g.closePath(); g.fill(); g.stroke();
+      g.strokeStyle = '#fff'; g.lineWidth = n * 0.1; g.beginPath(); g.moveTo(cx - n * 0.3, cy + n * 0.3); g.lineTo(cx + n * 0.3, cy - n * 0.34); g.stroke();
+    }, 128);
+    tex.wrapS = tex.wrapT = tex2.wrapS = tex2.wrapT = THREE.RepeatWrapping;
     for (const b of LEVEL.boxes) {
       if (!b.slick || b.dyn) continue;
-      const sx = b.max[0] - b.min[0], sz = b.max[2] - b.min[2], t = tex.clone(); t.needsUpdate = true; t.repeat.set(Math.max(1, sx / 3), Math.max(1, sz / 3));
+      const sx = b.max[0] - b.min[0], sz = b.max[2] - b.min[2], t = tex.clone(), t2 = tex2.clone(); t.needsUpdate = t2.needsUpdate = true; t.repeat.set(Math.max(1, sx / 3), Math.max(1, sz / 3)); t2.repeat.set(Math.max(1, sx / 3), Math.max(1, sz / 3));
       const big = sx * sz > 16;                                                // stort glatt gulv (hele rommet): bare en glans rundt figuren, ikke striper over alt
-      const mat = new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, fog: false });
+      const mat = new THREE.MeshBasicMaterial({ map: t2, transparent: true, opacity: 0.0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, fog: false });
       if (big) {
         mat.onBeforeCompile = (sh) => {
           sh.uniforms.uC = slickCenter;
@@ -146,11 +157,14 @@ export function createMarkerView({ scene, camera, LEVEL, player, P, $, isPlay, i
           sh.fragmentShader = 'varying vec3 vWp;\nuniform vec3 uC;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'diffuseColor.a *= 0.55 * (1.0 - smoothstep(1.3, 3.2, distance(vWp.xz, uC.xz)));\n#include <opaque_fragment>');
         };
       }
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(sx, sz), mat);
-      m.rotation.x = -Math.PI / 2; m.position.set((b.min[0] + b.max[0]) / 2, b.max[1] + 0.02, (b.min[2] + b.max[2]) / 2); m.renderOrder = 2; m.visible = false; scene.add(m);
+      // flekker og kasser: en litt for stor boks i samme materiale, så markeringen også sees fra siden (ett tegnekall, som før). Stort gulv: bare en flate.
+      const sy = b.max[1] - b.min[1], m = big ? new THREE.Mesh(new THREE.PlaneGeometry(sx, sz), mat) : new THREE.Mesh(new THREE.BoxGeometry(sx + 0.04, sy + 0.04, sz + 0.04), mat);
+      if (big) { m.rotation.x = -Math.PI / 2; m.position.set((b.min[0] + b.max[0]) / 2, b.max[1] + 0.02, (b.min[2] + b.max[2]) / 2); }
+      else m.position.set((b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2 + 0.02, (b.min[2] + b.max[2]) / 2);
+      m.renderOrder = 2; m.visible = false; scene.add(m);
       const y = b.max[1] + 0.03, pts = [[b.min[0], y, b.min[2]], [b.max[0], y, b.min[2]], [b.max[0], y, b.max[2]], [b.min[0], y, b.max[2]]].map((q) => new THREE.Vector3(...q));
-      const edgeLine = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xbfeaff, transparent: true, opacity: 0.95, depthWrite: false })); edgeLine.renderOrder = 3; edgeLine.visible = false; scene.add(edgeLine);
-      edgeLine.userData.big = big; slicks.push(Object.assign(m, { userData: { tex: t, edgeLine, big } }));
+      const edgeLine = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: SLICKMARK.edge, transparent: true, opacity: 0.95, depthWrite: false })); edgeLine.renderOrder = 3; edgeLine.visible = false; scene.add(edgeLine);
+      edgeLine.userData.big = big; slicks.push(Object.assign(m, { userData: { tex: t, tex2: t2, edgeLine, big } }));
     } }
 
   // ✕: DOM-element (alltid øverst) lagt på skjermpunktet for flaten du hopper mot, flyttet ut av figuren og knappene
@@ -165,7 +179,7 @@ export function createMarkerView({ scene, camera, LEVEL, player, P, $, isPlay, i
     const on = isOn() && isPlay();
     for (const l of shelves) l.visible = on;
     slickCenter.value.set(player.x, player.y, player.z);
-    for (const m of slicks) { m.visible = on; m.material.opacity = on ? 0.95 : 0; m.userData.edgeLine.visible = on && !m.userData.big; m.userData.tex.offset.x = (now / 4000) % 1; }
+    for (const m of slicks) { m.visible = on; m.material.opacity = on ? 0.95 : 0; m.userData.edgeLine.visible = on && !m.userData.big; const mk = slickMark(), tx = mk ? m.userData.tex2 : m.userData.tex; if (m.material.map !== tx) { m.material.map = tx; m.material.needsUpdate = true; } tx.offset.x = (now / 4000) % 1; }
     const rk = on ? getRank() : null;                                           // R66: plan med budsjett (null = alle grep i nærheten som før)
     if (rk?.on) {
       const placed = [], stalledMs = rk.stalledMs || 0;

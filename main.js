@@ -88,6 +88,7 @@ import { createStorageView } from './storage_view.js';
 import { screenOf, floatOn } from './flag_logic.js';   // R71: ⚑ på alle skjermer
 import { createTopBand } from './topband_view.js';   // R53: dynamisk toppbånd
 import { PRIO } from './topband_logic.js';
+import { slickGrabNear, createSlickWarn } from './slickmark_logic.js';   // R229: «Glatt – kan ikke gripes»
 import { createSlickTracker, nextLevelOf, isLastLevel } from './workshop_logic.js';   // R63: verkstedet: glatte flater og nivårekkefølge
 import { introKey, shouldShowIntro, finishData, winHTML, showCard, heroSVG, totals, endHTML } from './story.js';
 import { firstTarget, reachedFirst, createSweep, sweepPose } from './intro.js';
@@ -304,6 +305,8 @@ let showMapBtn = store.get('tlm.showmapbtn2', false), showCenter = store.get('tl
    stickDead = store.get('tlm.stickdead', 0.22), btnScale = store.get('tlm.btnscale', 1);
 let keyHelpOn = store.get('tlm.keyhelp', false);   // tastehjelp-kortet (PC) er skjult som standard: det forvirret ved start (fra tester: Rune)
 let stueHintOn = store.get('tlm.stuehint', true); const stueSeen = new Set();   // R62: Stuen: hint om fjernkontrollen, plata og broen
+let slickMarkOn = store.get('tlm.slickmark', true);   // R229: lilla markering av glatte flater + «Glatt – kan ikke gripes»
+P.slickNoGrab = slickMarkOn;
 let slickHintOn = store.get('tlm.slickhint', true);   // glatte flater (R63): hint første gang du sklir
 P.slickAccel = +store.get('tlm.slickaccel', P.slickAccel) || P.slickAccel;
 let gatesOn = store.get('tlm.gates', true), gateCamOn = store.get('tlm.gatecam', true);   // gåteverktøy (R60)
@@ -1718,7 +1721,7 @@ function introBegin() {            // kalles ved friskt nivåstart (etter fortel
   if (introSweepOn && DIF.introSweep && mode === 'play') { menuOpen = true; keys.clear(); touch.x = touch.y = 0; touch.jump = touch.grab = touch.carry = false; introSweep = createSweep(); introV.showSweep(() => { introSweep?.skip(); }); }
   else introEnd(false);
 }
-const mv = createMarkerView({ scene, camera, LEVEL, player, P, $, isPlay: () => mode === 'play' && !won, isOn: () => markersOn, logEv, getRank: () => markPlan });   // R14: markører som holder seg unna knappene (readable.js, readable_view.js)
+const mv = createMarkerView({ scene, camera, LEVEL, player, P, $, isPlay: () => mode === 'play' && !won, isOn: () => markersOn, logEv, getRank: () => markPlan, slickMark: () => slickMarkOn });   // R14: markører som holder seg unna knappene (readable.js, readable_view.js)
 const ov = createOverview({ scene, camera, LEVEL, player, mv, $, getYaw: () => cam.yaw, getSave: () => save.pos, getSaves: () => stats.saves, crumbsOn: () => crumbsOn, miniOn: () => (miniOn ?? !gfxLow) && DIF.minimap, isPlay: () => mode === 'play', isMenu: () => menuOpen, isBoss: () => bossFighting(), isWon: () => won, logEv, toast, getSpans: () => (buildSpan && bld.enabled ? spanMapDots(bld.spanSites()) : []) });   // R20: minikart (R118: byggesteder som spenn) og oversikt (overview.js, overview_logic.js)
 let compKey = '', compShowUntil = 0, compIdleSince = 0;
 const bossFighting = () => bossOn && !!LEVEL.bossS && !LEVEL.bossS.gone && ['windup', 'charge', 'stunned', 'hit', 'tired'].includes(LEVEL.bossS.mode);   // under sjefkamp: skjul NESTE-pillen så varsel og tekst får plass
@@ -2201,6 +2204,7 @@ const SETTINGS = [
   rg('gatehero', 'admin', 'Gåteverktøy: figurens vekt på plater (1 = for lett til de fleste plater, 3 = klarer plater alene)', 1, 0.5, 6, 0.5, () => GATE.hero, kp('tlm.gatehero', (v) => { GATE.hero = v; }), { digits: 1 }),
   rg('gateneed', 'admin', 'Gåteverktøy: terskel på alle plater (gange, 1 = som i brettet)', 1, 0.25, 3, 0.25, () => GATE.needScale, kp('tlm.gateneed', (v) => { GATE.needScale = v; }), { digits: 2 }),
   rg('gatedur', 'admin', 'Gåteverktøy: hvor lenge dører og broer bruker på å åpne (sekunder)', 1.4, 0.4, 5, 0.2, () => GATE.dur, kp('tlm.gatedur', (v) => { GATE.dur = v; }), { digits: 1 }),
+  fl('slickmark', 'hjelp', 'Glatte flater: tydelig lilla markering med dråpesymbol (også på sidene) og varsel «Glatt – kan ikke gripes» når GREP ikke tar tak', true, () => slickMarkOn, kp('tlm.slickmark', (v) => { slickMarkOn = v; P.slickNoGrab = v; logEv('glatt', v ? 'markering på' : 'markering av'); })),
   fl('slickhint', 'hjelp', 'Glatte flater: hint første gang du sklir på olje eller såpe (rød ✕ og glansstriper viser dem alltid)', true, () => slickHintOn, kp('tlm.slickhint', (v) => { slickHintOn = v; logEv('glatt', v ? 'hint på' : 'hint av'); })),
   rg('slickaccel', 'admin', 'Glatte flater: hvor raskt du skifter fart på olje og såpe (5 = sklir mye, 34 = som vanlig gulv)', 5, 2, 34, 1, () => P.slickAccel, kp('tlm.slickaccel', (v) => { P.slickAccel = v; logEv('glatt', `grep ${v}`); }), { digits: 0 }),
   fl('puzcam', 'hjelp', 'Gåter: kort kamerasveip mot broen når den åpnes', true, () => puzCamOn, kp('tlm.puzcam', (v) => { puzCamOn = v; })),
@@ -2884,6 +2888,7 @@ function puzzleEvent(ev) {
 const gateName = (o) => (lang === 'en' && o?.en) || o?.label || o?.id || '';
 // glatte flater (R63): oljeflekken og det oljede verktøykasse-lokket; logges og gir ett hint første gang
 const slickTrack = LEVEL.boxes.some((b) => b.slick && b.type !== 'wall') ? createSlickTracker() : null;
+const slickWarn = createSlickWarn();
 function slickEvent(ev) {
   if (ev.type === 'glir') {
     logEv('glatt', `glir på ${ev.id} (${ev.speed} enh/s)`); cue('sklir'); if (!store.get('tlm.seen.slick', false) && slickHintOn) { store.set('tlm.seen.slick', true); tip(T('slick.hint', { grab: TOUCH ? T('btn.grab') : 'Shift', jump: TOUCH ? T('btn.jump') : 'Mellomrom' })); }
@@ -3072,6 +3077,10 @@ function update(dt) {
   if (carryEdge && gatesOn && mode === 'play' && !won && !player.carry) {          // R60: TA ved en bryter slår den (hvis ikke en ting er nærmere)
     const sw = nearSwitch(LEVEL, player), t0 = findCarryTarget(player, LEVEL);
     if (sw && !t0) { carryEdge = false; gateEvent(toggleSwitch(LEVEL, sw.id)); }
+  }
+  if (grabEdge && slickMarkOn && mode === 'play' && !won && (player.state === 'ground' || player.state === 'air') && !findReachTarget(player, LEVEL)) {   // R229: GREP mot en glatt flate: varsel, og armen rekkes ikke ut
+    const sw = slickWarn.press(performance.now() / 1000, slickGrabNear(player, LEVEL, { HW: P.w / 2, H: P.h }));
+    if (sw) { grabEdge = false; if (sw.show) { tip(T('slick.nograb', { grab: TOUCH ? T('btn.grab') : 'Shift' })); logEv('glatt', `kan ikke gripes: ${sw.id}`); } }
   }
   const inp = {
     mx: rx * ix + fx * iz, mz: rz * ix + fz * iz,
