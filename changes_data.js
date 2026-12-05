@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r230-ryddigere-byggeskjerm', version: '2.274', date: '2026-12-05', title: 'Ryddigere byggeskjerm: FRA- og TIL-merkene er borte, og «Største belastning» ligger bak en liten (i)-knapp i stedet for midt over broen.',
+    how: 'Åpne Byggeskolen → Bro, bygg og trykk PRØV. Se at FRA/TIL er borte. Trykk (i) for å se største belastning, trykk igjen for å lukke.', level: 'bygglab', spot: null },
   { id: 'r229-glatte-flater', version: '2.272', date: '2026-12-05', title: 'Glatte flater (olje) har nå en tydelig lilla markering med dråpesymbol, og GREP mot dem gir varselet «Glatt – kan ikke gripes». Valg i ⚙ Hjelp.',
     how: 'Åpne Nivå 9 · Verkstedet og se på oljeflekkene. Gå nær en og trykk GREP: du får varselet. Slå markeringen av i ⚙ Hjelp.', level: 'verksted', spot: null },
   { id: 'r228-maalforslag-tydelige', version: '2.270', date: '2026-12-05', title: 'JUSTER: målforslagene MÅL 1–4 er nå tydelige nummererte merker på kartet i egen farge. Trykk et merke for å flytte flagget dit.',
