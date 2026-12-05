@@ -74,6 +74,8 @@ Siste rom, 700 × 260 cm (`tools/make_verksted.mjs` → `scenes/verksted.scene.j
 
 ### Byggeskole (R95, Bygglab i menyen)
 Bygglab heter i menyen **BYGGESKOLE**: valgfri, men anbefalt (ingen sperre foran byggebrettene). Kortet BYGGESKOLE i VELG BRETT → BYGGING (nederst; ikke lenger på hovedmenyen, R133) åpner `?level=bygglab&skole=1` direkte i byggeskjermen; `skole=1` gjør at skolen ikke blir «sist spilte brett». Merkelappen er ANBEFALT til ett sted er bestått, så «✓ n/10». Første gang byggeskjermen åpnes i `bro`, `trapp`, `vippe`, `kjokkenbro`, `leke` eller `stue` (ikke Ekspert, ikke etter at skolen er åpnet, bare én gang per enhet) kommer kortet «Ny til bygging?» med PRØV SKOLEN / HOPP OVER. Alle ti bestått gir kortet «Byggeskolen er klar» og byggehjelmen i Lekerommet. Logikk i `byggeskole_logic.js`, visning i `byggeskole_view.js`, lagring `tlm.skole`, fremdrift fra `tlm.gstage` (bestått-lista).
+**Nyeste byggeskjerm (R226):** alle ti steder bruker samme forenklede byggeskjerm som Hyllebroen (hjørneknapper, Byggestil, bøyning, «Svakest her», hint). Unntak står i `BUX.labExceptions` (`buildux_logic.js`) med begrunnelse og må dokumenteres her; per nå er det ingen unntak. Alle byggeendringer sjekkes i et Bygglab-sted.
+
 Hvert sted har én oppgave som lærer ett poeng (oppgavetekst `lab.task.<nøkkel>` i `i18n.js`; kjent løsning, budsjett og stjerner testes i `test_gridstage.mjs` og `test_bygglab.mjs`):
 - `bro` (1): første bro over et gap av staver/planker; billigere bro gir flere stjerner.
 - `trapp` (2): bygg oppover: trapp av klosser eller en skråstilt rampe.

@@ -9,7 +9,7 @@ import { pickEnd } from './buildguide_logic.js';   // R200: ved to like nære kn
 export const BUX = {
   levels: { bro: ['bro1'], kjokkenbro: ['kjokken1'], badebro: ['bad1'], bro2: ['hylle2'], kjokkenbro2: ['kjk2'], barnerom2: ['barn2'], kjokken2: ['kjk6'] },   // vanlige brett: byggestedene som får skjermen
   needLevels: ['leke', 'stue', 'verksted'],                        // R141: brett der det påkrevde stedet (site.need) får skjermen
-  labKeys: ['bro', 'fagverk', 'bred'],                            // Bygglab: stedene «bro», «fagverk» og «bred» (lab.key, R123)
+  labExceptions: {},                                              // R226: Bygglab-steder (lab.key) som IKKE får den nye skjermen, med begrunnelse (testen krever en tekst per unntak). Tom: alle ti steder har den
   snapPx: 30,        // fingeren snapper til en knute innen så mange px
   pointPx: 34,       // ... og til et rutenettpunkt innen så mange px (eller 0,62 rute, det som er størst)
   grabPx: 28,        // grep en knute (dra fra den) innen så mange px
@@ -26,7 +26,7 @@ export const BUX_MAT_IDS = BUX.mats.map((m) => m.id);
 // skal dette stedet ha den forenklede skjermen (når valget er på)?
 export function buxSite({ levelId, site }) {
   if (!site || !siteHasGrid(site)) return false;
-  if (site.lab) return BUX.labKeys.includes(site.lab.key);
+  if (site.lab) return !BUX.labExceptions[site.lab.key];   // R226: Byggeskolen har alltid den nyeste skjermen (som Hyllebroen)
   if (BUX.needLevels.includes(levelId) && site.need) return true;   // R141: Nivå 7–9 med påkrevd bygg (rutenett-sted med `need`); dagens (lette) steder i de samme brettene er klassiske
   return !!(BUX.levels[levelId] || []).includes(site.id);
 }
