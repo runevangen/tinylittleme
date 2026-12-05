@@ -81,3 +81,24 @@ console.log('flag ok');
   for (const k of ['fx.box', 'fx.go', 'fx.checked', 'fx.checkedUndo']) assert.ok(fs.readFileSync('./i18n.js', 'utf8').split(`'${k}'`).length >= 3, `${k} på norsk og engelsk`);
 }
 console.log('R225 ok');
+
+// R232: faner MELD / RETTELSER i ⚑-boksen
+{
+  const { startTab, validTab, fixCounts, tabsHtml, maxBoxHeight, FLAG_TABS } = await import('./flag_tabs_logic.js');
+  assert.deepEqual(FLAG_TABS, ['meld', 'fix']);
+  assert.equal(startTab(''), 'meld'); assert.equal(startTab(undefined), 'meld'); assert.equal(startTab('fix'), 'fix'); assert.equal(validTab('x'), 'meld');
+  const L = [{ id: 'a' }, { id: 'b', check: 'ok' }, { id: 'c', fresh: true }];
+  assert.deepEqual(fixCounts(L), { unchecked: 2, unread: 1 }); assert.deepEqual(fixCounts(L, false), { unchecked: 0, unread: 0 }); assert.deepEqual(fixCounts(null), { unchecked: 0, unread: 0 });
+  const T = (k, v) => ({ 'fq.tab.meld': 'MELD', 'fq.tab.fix': 'RETTELSER', 'fq.tab.unread': `${v?.n} nye` }[k] || k);
+  const h = tabsHtml('meld', { unchecked: 2, unread: 1 }, T);
+  assert.ok(h.includes('data-qtab="meld"') && h.includes('RETTELSER 2') && h.includes('class="qbadge"') && /class="on"[^>]*>MELD/.test(h) === false || h.includes('class="on">MELD'), 'faner med tall og merke');
+  assert.ok(!tabsHtml('fix', { unchecked: 0, unread: 0 }, T).includes('qbadge') && tabsHtml('fix', { unchecked: 0, unread: 0 }, T).includes('>RETTELSER<'), 'ingen merke/tall når 0');
+  assert.equal(maxBoxHeight(844, 54), 675); assert.ok(maxBoxHeight(390, 54) <= 390 * 0.8 && maxBoxHeight(100, 90) >= 160, 'liggende og minimum');
+  const src = fs.readFileSync('./main.js', 'utf8'), idx2 = fs.readFileSync('./index.html', 'utf8');
+  assert.ok(src.includes("from './flag_tabs_logic.js'") && src.includes('data-tab') === false || src.includes('b.dataset.qtab'), 'hektene i main.js');
+  assert.ok(src.includes('id="qpmeld"') && src.includes('id="qpfix"') && src.includes('visualViewport'), 'to paneler og synlig skjerm');
+  assert.ok(idx2.includes("'flag_tabs_logic'") && /#qpop \.qtabs button\{flex:1;min-height:44px/.test(idx2) && idx2.includes('#qpop .qpane{'), 'modul i files og 44 px faner med eget rullefelt');
+  const i18n = fs.readFileSync('./i18n.js', 'utf8'); assert.equal((i18n.match(/'fq\.tab\.fix'/g) || []).length, 2, 'norsk og engelsk');
+  assert.ok(src.includes("logEv('flagg', `fane ${qtab}`)"), 'logg');
+  console.log('flag tabs ok');
+}

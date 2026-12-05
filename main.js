@@ -14,6 +14,7 @@ import { fetchChangeChecks, checkChange } from './feedback_send.js';
 import { parseChangeChecks, pendingChecks } from './changes_logic.js';
 import { menuVisible, buttonLabel, uncheckedCount, parseGo, safePlacement, goUrl } from './fixes_logic.js';   // R80: Rettelser-menyen (fixes_logic.js, fixes_view.js)
 import { showFixes } from './fixes_view.js';
+import { FLAG_TABS, startTab, validTab, fixCounts, tabsHtml, maxBoxHeight } from './flag_tabs_logic.js';   // R232: faner MELD / RETTELSER i ⚑-boksen
 import { UNDO_KEY, applyUndone, dropUndone, toggleCheck, boxHtml, cleanIds } from './flag_fixes.js';   // R225: SJEKKET i ⚑-boksen
 import { shortDevice, noteWanted, NOTE_KEY } from './privacy_logic.js';   // R87: personvern (privacy_logic.js, privacy_view.js)
 import { createPrivacy } from './privacy_view.js';
@@ -2544,18 +2545,29 @@ const priv = createPrivacy({ T, logEv, stats: { get: () => statsOn, set: (v) => 
 const syncStatsBtn = () => priv.sync?.();
 const syncPrivNotes = () => document.querySelectorAll('.privnote').forEach((n) => { n.style.display = noteWanted(store, privNoteOn) ? '' : 'none'; });
 const addPrivNote = (host, from) => { if (host) { priv.note(host, from); syncPrivNotes(); } };
-const marks = [];
+const qEsc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const marks = []; let qtabRefresh = () => {}, openFlagTab = () => {};   // R232
 // rask vurdering mens du spiller: ⚑ → velg tema → 👍 / 😐 / 😫 (havner i testrapporten med posisjon og innstillinger)
 {
-  let tag = store.get('tlm.qtag', 'Styring'); const pop = $('qpop'), tags = ['Styring', 'Kamera', 'Hopp', 'Gange', 'Annet'];
-  const qpopHtml = () => `<div id="qinbox"></div><input type="text" id="qtext" placeholder="${T('fq.ph')}" enterkeyhint="send" autocomplete="off"><div class="qa"><button data-mark="1" class="qm">${T('fq.mark')}</button><button data-backlog="1" class="qb">${T('fq.backlog')}</button></div><div class="qt">${tags.map((t) => `<button data-tag="${t}">${T('fq.tag.' + t)}</button>`).join('')}</div><div class="qr"><button data-r="bra">${T('fq.r.bra')}</button><button data-r="ok">${T('fq.r.ok')}</button><button data-r="vanskelig">${T('fq.r.vanskelig')}</button></div><small>${T('fq.opt')}</small><input type="text" id="qcode" placeholder="${T('fq.codePh')}" autocomplete="off" autocapitalize="off" spellcheck="false"><button data-savecode="1" class="qk" id="qsave">${T('fq.saveCode')}</button><button data-send="1" class="qs">${T('fq.send')}</button><button data-copy="1" class="qc">${T('fq.copy')}</button><div id="qprivhost"></div>`;
-  qpopRebuild = () => { const txt = $('qtext')?.value || ''; pop.innerHTML = qpopHtml(); addPrivNote($('qprivhost'), '⚑'); if ($('qtext')) $('qtext').value = txt; draw(); renderInbox(); };
+  let tag = store.get('tlm.qtag', 'Styring'); let qtab = 'meld'; const pop = $('qpop'), tags = ['Styring', 'Kamera', 'Hopp', 'Gange', 'Annet'];
+  const qpopHtml = () => `${tabsHtml(qtab, flagCounts(), T, qEsc)}<div class="qpane" id="qpmeld"><input type="text" id="qtext" placeholder="${T('fq.ph')}" enterkeyhint="send" autocomplete="off"><div class="qa"><button data-mark="1" class="qm">${T('fq.mark')}</button><button data-backlog="1" class="qb">${T('fq.backlog')}</button></div><div class="qt">${tags.map((t) => `<button data-tag="${t}">${T('fq.tag.' + t)}</button>`).join('')}</div><div class="qr"><button data-r="bra">${T('fq.r.bra')}</button><button data-r="ok">${T('fq.r.ok')}</button><button data-r="vanskelig">${T('fq.r.vanskelig')}</button></div><small>${T('fq.opt')}</small><input type="text" id="qcode" placeholder="${T('fq.codePh')}" autocomplete="off" autocapitalize="off" spellcheck="false"><button data-savecode="1" class="qk" id="qsave">${T('fq.saveCode')}</button><button data-send="1" class="qs">${T('fq.send')}</button><button data-copy="1" class="qc">${T('fq.copy')}</button><div id="qprivhost"></div></div><div class="qpane" id="qpfix"><div id="qinbox"></div></div>`;
+  qpopRebuild = () => { const txt = $('qtext')?.value || ''; pop.innerHTML = qpopHtml(); pop.dataset.tab = qtab; addPrivNote($('qprivhost'), '⚑'); if ($('qtext')) $('qtext').value = txt; draw(); renderInbox(); sizeBox(); };
+  // R232: faner. Boksen åpner på MELD; RETTELSER har eget rullefelt; høyden følger synlig skjerm (visualViewport).
+  function sizeBox() { const vv = window.visualViewport, h = vv ? vv.height : innerHeight, top = pop.getBoundingClientRect().top - (vv ? vv.offsetTop : 0); pop.style.maxHeight = maxBoxHeight(h, top) + 'px'; }
+  function applyTab(log) {
+    pop.dataset.tab = qtab; const row = pop.querySelector('.qtabs'); if (row) row.outerHTML = tabsHtml(qtab, flagCounts(), T, qEsc);
+    if (log) logEv('flagg', `fane ${qtab}`); sizeBox();
+  }
+  qtabRefresh = () => { const row = pop.querySelector('.qtabs'); if (row) row.outerHTML = tabsHtml(qtab, flagCounts(), T, qEsc); };
+  openFlagTab = (from) => { qtab = startTab(from); pop.classList.remove('hide'); applyTab(true); };
+  addEventListener('resize', () => { if (!pop.classList.contains('hide')) sizeBox(); }); window.visualViewport?.addEventListener('resize', () => { if (!pop.classList.contains('hide')) sizeBox(); });
   const draw = () => { syncPrivNotes(); const qc = $('qcode'); if (qc) qc.style.display = validCode(store.get('tlm.tcode', '')) ? 'none' : 'block'; const qk = $('qsave'); if (qk) qk.style.display = qc ? qc.style.display : 'none'; const cb = pop.querySelector('.qc'); if (cb) { const n = unsent('MARKERT') + unsent('BACKLOGG'); cb.textContent = n ? T('fq.copyN', { n }) : T('fq.copy'); } pop.querySelectorAll('[data-tag]').forEach((b) => b.classList.toggle('on', b.dataset.tag === tag)); };
-  pop.innerHTML = qpopHtml();
+  pop.innerHTML = qpopHtml(); pop.dataset.tab = qtab;
   addPrivNote($('qprivhost'), '⚑');
   const qtext = () => { const el = $('qtext'), v = el.value.trim(); el.value = ''; return v; };
   pop.addEventListener('click', (e) => {
     e.stopPropagation(); const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.qtab) { const t = validTab(b.dataset.qtab); if (t !== qtab) { qtab = t; applyTab(true); } return; }
     if (b.dataset.fxck) { toggleInboxFix(b.dataset.fxck); return; }
     if (b.dataset.fxgo) { const r = (inbox?.replies || []).find((x) => x.id === b.dataset.fxgo); if (r && r.level) { logEv('svar', `gå dit ${r.level} fra ⚑`); saveProgress(); location.href = goUrl(location.href, r); } return; }
     if (b.dataset.tag) { tag = b.dataset.tag; store.set('tlm.qtag', tag); draw(); return; }
@@ -2567,7 +2579,7 @@ const marks = [];
     if (b.dataset.r) { const tx = qtext(); logEv('vurdering', `${b.dataset.r} · ${tag}${tx ? ' · ' + tx : ''}`); pop.classList.add('hide'); toast(T('fq.thanks', { r: b.textContent, tag: T('fq.tag.' + tag) })); }
   });
   pop.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'qtext') { e.preventDefault(); pop.querySelector('[data-mark]').click(); } });
-  $('qbtn').addEventListener('click', (e) => { e.stopPropagation(); pop.classList.toggle('hide'); logEv('flagg', `${pop.classList.contains('hide') ? 'lukket' : 'åpnet'} på ${currentScreen().id}`); draw(); if (!pop.classList.contains('hide')) refreshInbox(true); if (!pop.classList.contains('hide')) setTimeout(() => $('qtext').focus(), 30); });
+  $('qbtn').addEventListener('click', (e) => { e.stopPropagation(); pop.classList.toggle('hide'); logEv('flagg', `${pop.classList.contains('hide') ? 'lukket' : 'åpnet'} på ${currentScreen().id}`); if (!pop.classList.contains('hide')) { qtab = startTab(''); applyTab(false); } draw(); if (!pop.classList.contains('hide')) refreshInbox(true); if (!pop.classList.contains('hide')) setTimeout(() => $('qtext').focus(), 30); });
   document.addEventListener('pointerdown', (e) => { if (!pop.classList.contains('hide') && !pop.contains(e.target) && !e.target.closest?.('#qbtn, #pFlag, #topband')) pop.classList.add('hide'); }, true);   // R71: capture, så det også virker over byggeskjermen
 }
 // R71: hvilken skjerm er oppe (flag_logic.js): styrer den flytende ⚑ og står i rapporten
@@ -2589,12 +2601,13 @@ function markSent() { for (const e of evLog) if (e.type === 'MARKERT' || e.type 
 const doShare = async (copyOnly) => { const t = reportText(); { const rb = $('reportBox'); if (rb) rb.value = t; } let r; if (copyOnly) { try { await navigator.clipboard.writeText(t); r = 'kopiert'; } catch { r = 'vis'; } } else r = await shareText(t, `tinylittleme v${VERSION} testrapport`); if (r === 'delt' || r === 'kopiert') markSent(); return r; };
 // Svar fra Claude og tellere (R36): hentes når spillet starter og når ⚑ åpnes; ⚑ lyser grønt når det er et ulest svar.
 let inbox = null, inboxToast = false;
+function flagCounts() { try { return fixCounts(inbox?.replies, repliesOn); } catch { return { unchecked: 0, unread: 0 }; } }   // R232
 const escH = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function renderInbox() {
   const el = $('qinbox'), btn = $('qbtn'); if (!el || !btn) return;
   const unread = inbox ? inbox.replies.filter((r) => r.fresh).length : 0;
-  btn.classList.toggle('hasreply', repliesOn && unread > 0);
-  if (!repliesOn || !inbox) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  btn.classList.toggle('hasreply', repliesOn && unread > 0); qtabRefresh();
+  if (!repliesOn || !inbox) { el.style.display = 'block'; el.innerHTML = `<div class="qs1">${escH(T(repliesOn ? 'fq.fixNone' : 'fq.fixOff'))}</div>`; return; }   // R232: tom fane får en tekst
   const lines = statsLines(inbox, lang);
   el.style.display = 'block';
   el.innerHTML = lines.map((l) => `<div class="qs1">${escH(l)}</div>`).join('') + boxHtml(inbox.replies, T, (id) => levelLabel0(id));   // R225: avkrysning + GÅ DIT
