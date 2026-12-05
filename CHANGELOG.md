@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.267** – R226: Byggeskolen har nyeste byggeskjerm på alle ti steder; strammere paritetstest; regelen «Byggeskolen først».
 - **2.266** – R226 (Byggeskolen skal ha siste design og byggemåte) i veikartet.
 - **2.265** – NYTT-rad for R224 (flytt mål med berøring).
 Versjonsnummeret (`version.js`, vises øverst til venstre i spillet) økes for hver endring som committes. Nyeste øverst.

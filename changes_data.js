@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r226-byggeskolen-siste', version: '2.267', date: '2026-12-05', title: 'Byggeskolen har nå samme nye byggeskjerm som Hyllebroen på alle ti steder (hjørneknapper, Byggestil, bøyning).',
+    how: 'Åpne Byggeskolen på hovedmenyen og velg et sted, f.eks. Trapp. Bygg med hjørneknappene og trykk PRØV.', level: 'bygglab', spot: null },
   { id: 'r224-flytt-maal-touch', version: '2.265', date: '2026-12-04', title: 'JUSTER: målet lar seg nå flytte med fingeren på mobil (større treffflate, kartet ruller ikke), og SETT MÅL HER virker med ett trykk.',
     how: 'Åpne et brett fra bilde, trykk JUSTER. Dra gullringen med fingeren, eller velg MÅL og trykk SETT MÅL HER.', level: '', spot: null },
   { id: 'r225-flagg-sjekket', version: '2.263', date: '2026-12-04', title: 'Rettede saker kan hakes av (SJEKKET) og angres rett i ⚑-boksen, med GÅ DIT til brettet. Tallet i RETTELSER stemmer.',
