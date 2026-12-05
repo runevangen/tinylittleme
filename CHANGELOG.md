@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.281** – Spørsmål om Tau og gummi (lab5) fra tester Rune lagt i BACKLOG. Ingen kodeendring.
 - **2.280** – NYTT-rad for R232.
 - **2.279** – R232 integrert: ⚑-boksen får faner MELD og RETTELSER (veikartet: ferdig).
 - **2.278** – R232 (fra tester Rune): ⚑-boksen for full, to faner MELD og RETTELSER, i veikartet.
