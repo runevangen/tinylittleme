@@ -59,7 +59,7 @@ const lo = an.slice().sort((a, b) => a.u - b.u)[0];
 const build = src('build.js'), main = src('main.js'), html = src('index.html');
 assert.ok(!/background:linear-gradient\(#26324bfa/.test(build) && /#bld\{[^}]*linear-gradient\(#26324bff,#141a2cff\)/.test(build), 'byggeskjermen er helt dekkende (ingen tekst fra verden skinner gjennom)');
 assert.ok(/R154: hengende berøring ryddet/.test(build) && /addEventListener\('touchend'/.test(build) && /touchesNow/.test(build) && /heal\('knapp'\)/.test(build), 'hengende berøring ryddes og logges');
-assert.ok(/tagTop\(p, avoidPts/.test(build), 'tegningen bruker etikett-vakten');
+assert.ok(!/tagTop\(p, avoidPts/.test(build), 'R230: FRA/TIL-etikettene er fjernet fra byggeskjermen, så etikett-vakten tegnes ikke lenger (tagTop består i buildspan_logic.js)');
 assert.match(main, /fl\('buildprune', 'spill'/); assert.ok(/tlm\.buildprune/.test(main) && /getPrune: \(\) => buildPrune/.test(main));
 assert.ok(/R154: ryddet/.test(src('grid_view.js')) && /gridPrune/.test(src('grid_view.js')));
 assert.ok(/buildprune/.test(src('settings_text.js')) && /tlm\.buildprune/.test(src('docs/INNSTILLINGER.md')), 'tekst og dokumentasjon finnes');

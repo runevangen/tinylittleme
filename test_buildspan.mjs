@@ -57,7 +57,7 @@ const ap = arcPoints(bro.w.from, bro.w.to); assert.equal(ap.length, 17); assert.
 // ---- kobling og budsjett (kildekode) ----
 const bsrc = fs.readFileSync('build.js', 'utf8'), msrc = fs.readFileSync('main.js', 'utf8'), vsrc = fs.readFileSync('buildspan_view.js', 'utf8'), idx = fs.readFileSync('index.html', 'utf8');
 for (const m of ['buildspan_logic', 'buildspan_view']) assert.ok(idx.includes(`'${m}'`), `${m} i files`);
-assert.ok(/createSpanView\(/.test(bsrc) && /drawSpanTags/.test(bsrc) && /fra\/til-markør vist/.test(bsrc), 'build.js: markører, byggeskjerm-etiketter, logg');
+assert.ok(/createSpanView\(/.test(bsrc) && !/drawSpanTags/.test(bsrc) && /fra\/til-markør vist/.test(bsrc), 'build.js: markører, byggeskjermen har ingen FRA/TIL-etiketter lenger (R230), logg');
 assert.ok(/id: 'btnBuild'|btnBuildSpan/.test(bsrc) && /spanLine\(/.test(bsrc), 'BYGG-knappen med sted og spenn');
 assert.ok(/'buildfromto'/.test(msrc) && /tlm\.buildfromto/.test(msrc) && /getSpan:/.test(msrc) && /spanMapDots/.test(msrc) && /spanArrow/.test(msrc), 'main.js: SETTINGS, minikart, pil');
 assert.ok(!/castShadow\s*=\s*true|receiveShadow\s*=\s*true/.test(vsrc), 'ingen skygge i view');

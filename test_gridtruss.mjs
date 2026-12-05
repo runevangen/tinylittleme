@@ -134,7 +134,7 @@ assert.equal(allGrid.length, 10, 'R74: ti rutenettsteder i Bygglab'); assert.equ
   assert.ok(log.some(([t, d]) => t === 'bygg' && /^tempo sakte/.test(d)) && log.some(([t, d]) => t === 'bygg' && /^tempo pause/.test(d)), 'tempo logges');
   assert.ok(bm.grid.peaks.length >= 13 && bm.grid.peaks.some((p) => p.r > 0), 'toppene følges under prøven'); adv(4000);
   assert.equal(bm.result.state, 'won', JSON.stringify(bm.result)); assert.ok(bm.grid.summary && bm.grid.summary.top, 'største belastning finnes etter prøven'); assert.ok(log.some(([t, d]) => t === 'bygg' && /^største belastning (st|dk)\d+ \d+ % (trykk|strekk)/.test(d)), 'største belastning logges: ' + JSON.stringify(log.filter(([t, d]) => /største/.test(d))));
-  assert.equal(bm.grid.setSpeed('slow'), 'play', 'tempo kan ikke endres etter at prøven er ferdig'); assert.ok(/grid\.peak\.top/.test(bm.result.hint), 'teksten viser største belastning: ' + bm.result.hint);
+  assert.equal(bm.grid.setSpeed('slow'), 'play', 'tempo kan ikke endres etter at prøven er ferdig'); assert.ok(!/grid\.peak\./.test(bm.result.hint), 'R230: hintet har ikke lenger belastningsteksten: ' + bm.result.hint); assert.ok(/grid\.peak\.(top|first)/.test(bm.peakText()), 'R230: teksten ligger bak (i)-knappen: ' + bm.peakText());
   bm.stopTry(); assert.equal(bm.grid.peaks, null);
   // uten valgene: gammel oppførsel (ingen toppliste i teksten, ikke dekk)
   const b2 = mkB({ getGridDeck: () => false, getGridPeak: () => false, getGridStress: () => false }); b2.update(0.016, true); b2.open('bro', { force: true }); b2.grid.toggle(); assert.equal(b2.grid.info().rods.length, 0); assert.equal(b2.grid.info().deck, 0, 'dekk av: tomt rutenett som før');

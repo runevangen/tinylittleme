@@ -33,7 +33,7 @@ import { trayIds, foundCount, withBonus, goalReached, dropIds, logLine, PB } fro
 import { isLab, labSitesOf, labFill, labRegister, labTrayItems, labStepSite, labInfoOf, labNameKey, labTaskKey, labFlagStep, labReachedSave, labReachedLoad, labHome, labFar } from './bygglab_logic.js';   // R67: Bygglab
 import { labCss, labMarkup, labSync, LAB_TOP, LAB_TOP_LAND } from './bygglab_view.js';
 import { parseRod, SPRING, PULLEY } from './build_materials.js';
-import { tagTop, spanOf, spanSite, spanLine, spanArrowTarget, spanGuideShould, KEY_SEEN as SPAN_KEY, SPAN } from './buildspan_logic.js';   // R118: FRA og TIL
+import { spanOf, spanSite, spanLine, spanArrowTarget, spanGuideShould, KEY_SEEN as SPAN_KEY, SPAN } from './buildspan_logic.js';   // R118: FRA og TIL
 import { createSpanView } from './buildspan_view.js';
 import { createTrussHelp, trhCss, trhMarkup } from './grid_truss_view.js';   // R122: TREKANT, DIAGONAL og ? (forslag i rutenett-bygging)
 import { trussOn } from './grid_truss_help.js';
@@ -48,6 +48,7 @@ import { createGridUI, gridCss, gridMarkup } from './grid_view.js';   // R72: ru
 import { GRID_PX } from './grid_view.js';
 import { ensurePlayGrid, isPlaySite, playLocked, firstPassed, playStore, codeMode, PLAY } from './grid_play.js';   // R82: rutenett i de vanlige byggebrettene
 import { createGridGuide, guideMarkup } from './grid_guide_view.js';   // R75: «Så slik»-guide for rutenett
+import { peakInfoCss, createPeakInfo } from './peakinfo_view.js';   // R230: (i)-knapp for «største belastning»
 import { cornersCss, cornersMarkup, createCorners } from './corners_view.js';   // R221: faste hjørneknapper
 import { createBuildUx, buxCss, buxMarkup, BUX_TOP, BUX_BOT, BUX_TOP_LAND, BUX_BOT_LAND } from './buildux_view.js';   // R92: forenklet byggeskjerm (prototype bak ⚙-valget buildux)
 import { KEY_MODE, KEY_TIP } from './grid_guide_logic.js';
@@ -149,7 +150,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
   const enabled = sites.length > 0;
   if (!isLab(LEVEL)) { const pg = ensurePlayGrid(sites); if (pg.length) logEv('bygg', `rutenett åpent i vanlige brett: ${pg.join(', ')}`); }   // R82: steder med to ankre og dekk får MODUS-knappen (brettfilene er uendret)
   const labSites = isLab(LEVEL) ? labSitesOf(LEVEL) : [], lab = labSites.length ? { reached: new Set(), moved: false, home: null } : null;   // R67: Bygglab (bygglab_logic.js): stedene på rad, ◀ ▶, ubegrenset mengde, målflagg
-  const st = document.createElement('style'); st.textContent = css + roleCss() + gridCss() + trhCss() + swCss() + buxCss() + cornersCss() + cbxCss() + tplCss() + howCss() + loupeCss() + bnCss() + bhCss() + blkCss() + D25_CSS + (lab ? labCss() : ''); document.head.appendChild(st);
+  const st = document.createElement('style'); st.textContent = css + roleCss() + gridCss() + trhCss() + swCss() + buxCss() + cornersCss() + peakInfoCss() + cbxCss() + tplCss() + howCss() + loupeCss() + bnCss() + bhCss() + blkCss() + D25_CSS + (lab ? labCss() : ''); document.head.appendChild(st);
   const types = { ...partTypes(LEVEL), ...bonusTypes() };   // R47: ekstradelene (smulebudsjett) har egne id-er og bor i samme tabell
   const mem = new Map(), st0 = store || { get: (k, d) => (mem.has(k) ? mem.get(k) : d), set: (k, v) => mem.set(k, v) };   // uten lagring (tester) holdes alt i minnet
   const bonusOpen = () => (getBonus() ? [...new Set([...unlockedBonus(getCrumbs(), getBonusStep()).map((b) => b.id), ...getBonusUnlocks(st0, levelId, Object.keys(bonusTypes()))])] : []);
@@ -387,6 +388,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
   };
   const d25 = createDoubleView({ root, T, logEv, toast, buzz, getB: () => (active ? getB(active) : null), site: () => active, isSim: () => !!sim, onChange: () => { onChange?.(); labels(); } });   // R123
   const bux = createBuildUx(buxCtx);
+  const pki = createPeakInfo({ root, T, logEv, buzz });   // R230
   cnr = createCorners({ root, T, logEv, buzz, getSetting: () => getCorners(), buxOn: () => bux.on(), gridOn: () => grid.on(), getDots: () => grid.dots, setDots: (v) => grid.setDots(v), getSnap: () => getSnap(), toggleSnap: () => act.snap(), isSim: () => !!sim, isLand: () => innerWidth > innerHeight, lang: () => T('cnr.gridOn') });   // R221
   const trh = createTrussHelp({   // R122: TREKANT / DIAGONAL / ? (grid_truss_view.js, grid_truss_help.js): delt kode for broene, Byggeskolen og den gamle rutenett-skjermen
     root, T, toast, logEv, buzz, audio, grid, store: st0, onChange, getB: () => (active ? getB(active) : null), site: () => active, view: () => view, isSim: () => !!sim, width: () => W, topY: () => TOPPX(), botY: () => H - BOTPX(), trayRender: () => trayRender(),
@@ -515,17 +517,6 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
     for (const k of ['replay', 'copy', 'paste', 'best']) sBtn(k).textContent = T('build.share.' + k); modal.querySelector('[data-m="use"]').textContent = T('build.share.use'); modal.querySelector('[data-m="close"]').textContent = T('build.share.close'); shareSync();
     enterBtn.dataset.k = ''; setEnter(near); labUI(); grid.sync();
   }
-  // R118: samme FRA/TIL-språk inne i byggeskjermen: grønn etikett FRA ved start-ankeret, gul TIL ved målet (over underlaget, under delene)
-  function drawSpanTags(S, sx) {
-    const B0 = getB(active), avoidPts = grid.on() && B0?.rg ? B0.rg.nodes.filter((n) => !n.fixed && !n.deck).map((n) => sx(n.u, n.v)) : [];   // R154: knuter som etiketten må unngå
-    const sp = spanOf(S), tag = (w, col, txt) => {
-      const p = sx(w.u, w.v); g2.font = '800 12px system-ui'; const tw = g2.measureText(txt).width + 14, x = p.x - tw / 2, y = tagTop(p, avoidPts, tw, 20);
-      g2.fillStyle = 'rgba(12,18,32,.85)'; g2.strokeStyle = col; g2.lineWidth = 2; g2.beginPath(); (g2.roundRect ? g2.roundRect(x, y, tw, 20, 6) : g2.rect(x, y, tw, 20)); g2.fill(); g2.stroke();
-      g2.fillStyle = col; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText(txt, p.x, y + 10.5); g2.textAlign = 'start'; g2.textBaseline = 'alphabetic';
-      g2.strokeStyle = col; g2.lineWidth = 1.5; g2.setLineDash([3, 3]); g2.beginPath(); g2.moveTo(p.x, y + 20); g2.lineTo(p.x, p.y - 8); g2.stroke(); g2.setLineDash([]);
-    };
-    tag(sp.from, SPAN.colFrom, T('span.from')); tag(sp.to, SPAN.colTo, T('span.to'));
-  }
   function size() { W = innerWidth; H = innerHeight; const d = dpr(); if (cv.width !== Math.round(W * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); } }
 
   function loadsRender() {   // R48: store knapper for testlast (ingen tastatur): ikon og kort navn, hake når lasten har klart dette bygget
@@ -614,7 +605,8 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
     { const fp = goalFlagPlan(S, sx, t25); drawGoalFlag(g2, fp, tNow, { t25 }); if (fp.pinned !== flagPinned) { flagPinned = fp.pinned; if (fp.pinned) logEv('bygg', `R145: målflagget festet til skjermkanten (${S.id}, side ${fp.side}/${fp.vside})`); } }   // R145: målflagg med kant, størrelse etter zoom, alltid innenfor skjermen
     // festepunkter
     for (const an of (isGrid(B) ? gridAnchors(S) : siteAnchors(S))) { const p = sx(an.u, an.v); g2.beginPath(); g2.arc(p.x, p.y, 7, 0, 7); g2.fillStyle = '#3df0b0'; g2.fill(); g2.strokeStyle = '#0b1020'; g2.lineWidth = 2; g2.stroke(); }
-    if (getSpan().on) drawSpanTags(S, sx);
+    // R230: FRA/TIL-merkene i byggeskjermen er fjernet (spennet vises i verden og på BYGG-knappen)
+    pki.sync({ done: !!sim && simDone && !replaying, enabled: getGridPeak(), text: peakLine() });   // R230
     if (sim) { drawSim(S, sx); drawBudget(B); cbx.draw(sx, tNow, g2); return; }
     if (grid.on()) {   // R72: rutenett-modus: prikker, knuter og staver i stedet for deler fra brettet
       grid.draw(sx, tNow, g2); if (!grid.moving) drawRoleGaps(B, S, sx); if (bux.on()) bux.draw(sx, tNow, g2); else drawBudget(B); cnr.sync(); trh.draw(sx, tNow, g2); swp.draw(sx, tNow, g2);
@@ -878,17 +870,15 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
       const at = new Map(pose.links.map((l) => [l.id, l.a])); drawHelp({ joints: simHelp.joints, suggest: null, slender: [] }, sx, true, (j) => { const a = at.get(j.id); return a ? sx(a.u, a.v) : null; });
       for (const a of sim.axial()) { const r = a.nc / Math.min(a.pcr, a.ccap); if (a.broken || r < 0.6) continue; const part = pose.parts.find((p) => p.id === a.id); if (!part) continue; const m = part.pts[part.pts.length >> 1], q = sx(m.u, m.v); g2.font = '800 12px system-ui'; g2.textAlign = 'center'; g2.fillStyle = '#ffa940'; g2.fillText('⚠ ' + Math.round(r * 100) + '%', q.x, q.y - 12); g2.textAlign = 'start'; }
     }
-    if (gSum && simDone && getGridPeak()) {   // R73: «største belastning»: staven som brakk først, ellers den som var nærmest brudd
-      const hl = gSum.first || gSum.top, pr = hl && pose.parts.find((p) => p.id === hl.id);
-      if (pr) { const m = pr.pts[pr.pts.length >> 1], q = sx(m.u, m.v), txt = peakLine(); g2.font = '800 12px system-ui'; const w = Math.min(W - 16, g2.measureText(txt).width + 14), x0 = Math.max(8, Math.min(W - 8 - w, q.x - w / 2)), y0 = Math.max(TOPPX(), q.y - 46); g2.fillStyle = 'rgba(14,20,36,.9)'; g2.beginPath(); g2.roundRect ? g2.roundRect(x0, y0, w, 22, 8) : g2.rect(x0, y0, w, 22); g2.fill(); g2.strokeStyle = gSum.first ? '#ff6a5a' : '#ffd23f'; g2.lineWidth = 2; g2.stroke(); g2.fillStyle = '#ffe9a8'; g2.textAlign = 'center'; g2.fillText(txt, x0 + w / 2, y0 + 15, w - 8); g2.textAlign = 'start'; g2.beginPath(); g2.arc(q.x, q.y, 16, 0, 7); g2.strokeStyle = gSum.first ? '#ff6a5a' : '#ffd23f'; g2.lineWidth = 3; g2.stroke(); }
-    }
+    // R230: «største belastning» ligger bak (i)-knappen (peakinfo_view.js), ikke som boble over broen; ringen rundt staven beholdes
+    if (gSum && simDone && getGridPeak()) { const hl = gSum.first || gSum.top, pr = hl && pose.parts.find((p) => p.id === hl.id); if (pr) { const m = pr.pts[pr.pts.length >> 1], q = sx(m.u, m.v); g2.beginPath(); g2.arc(q.x, q.y, 16, 0, 7); g2.strokeStyle = gSum.first ? '#ff6a5a' : '#ffd23f'; g2.lineWidth = 3; g2.stroke(); } }
     if (wkOn) {   // R220: «Svakest her» ved den mest belastede staven
       const wp = pose.parts.find((q) => q.id === wk.id), m = wp?.segs?.length ? wp.segs.flat()[wp.segs.flat().length >> 1] : null;
       if (m) { const q = sx(m.u, m.v), txt = T('build.weak'), col = weakCss(wk.r); g2.font = '800 12px system-ui'; const w = Math.min(W - 16, g2.measureText(txt).width + 18), x0 = Math.max(8, Math.min(W - 8 - w, q.x - w / 2)), y0 = Math.max(TOPPX(), q.y - 44); g2.fillStyle = 'rgba(14,20,36,.92)'; g2.beginPath(); g2.roundRect ? g2.roundRect(x0, y0, w, 22, 8) : g2.rect(x0, y0, w, 22); g2.fill(); g2.strokeStyle = col; g2.lineWidth = 2; g2.stroke(); g2.fillStyle = '#fff'; g2.textAlign = 'center'; g2.fillText(txt, x0 + w / 2, y0 + 15, w - 8); g2.textAlign = 'start'; g2.beginPath(); g2.moveTo(q.x - 5, y0 + 22); g2.lineTo(q.x + 5, y0 + 22); g2.lineTo(q.x, y0 + 30); g2.closePath(); g2.fillStyle = col; g2.fill(); }
     }
     for (const q of confetti) { const p = sx(q.u, q.v); g2.fillStyle = q.c; g2.fillRect(p.x, p.y, 5, 8); }
     const st = sim.state;
-    setHint(simText() + (gSum && simDone && getGridPeak() ? ' ' + peakLine() : ''));
+    setHint(simText());
     btn('try').textContent = T('build.stop'); btn('del').disabled = true; btn('rotl').disabled = btn('rotr').disabled = true; btn('undo').disabled = btn('reset').disabled = true;
   }
 
@@ -1355,6 +1345,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
     live: { state: (id) => { const e = liveSt.get(id); return e ? { cap: e.cap, defl: [...e.st.defl], broken: [...e.st.broken], max: e.st.max, part: e.part || null } : null; } },   // R49b: til tester
     world: { redraw: redrawWorld, texStats: () => (btex ? btex.stats() : null), commit: (id) => { const s = sites.find((q) => q.id === id); return s ? commitWorld(s, 'kode') : 0; }, uncommit: (id) => { const s = sites.find((q) => q.id === id); if (s) uncommitWorld(s, 'kode'); }, info: (id) => { const g = worldMeshes.get(id), bx = (LEVEL.boxes || []).filter((q) => q.built === id).map((q) => ({ id: q.id, min: q.min, max: q.max })), ms = []; g?.updateMatrixWorld?.(true); g?.children.forEach((m) => { const bb = new THREE.Box3().setFromObject(m); ms.push({ min: bb.min.toArray(), max: bb.max.toArray() }); }); return { boxes: bx, meshes: ms, placed: worldPlaced.get(id) || [] }; } },   // R116: til tester
     isSolved: (id) => solved.has(id), inWorld: (id) => committed.has(id), worldCount: (id) => builtCount(LEVEL, id), get running() { return !!sim && !simDone; }, get result() { return sim ? { state: sim.state.state, reason: sim.state.reason, t: sim.t, marks: simMarks.length, why: simWhy ? { kind: simWhy.kind, id: simWhy.id } : null, hint: hintEl.textContent } : null; },
+    peakText: () => (gSum && simDone && getGridPeak() ? peakLine() : ''), peakInfo: pki,   // R230: teksten bak (i)-knappen
     startTry: () => !!active && startSim(), stopTry: () => stopSim('kode'), resetBuild: () => !!active && act.reset(),   // R74: til tester
     stage: { markPassed: (id) => { const r = passRecord(st0, levelId, id); gPassCache = null; return r.first; }, get now() { return stageNow(); }, locked: (id) => stageLockedFor(sites.find((q) => q.id === id)), get passed() { return [...gPass()]; }, get over() { return winOver; }, lines: () => (active && stageState(getB(active)) ? stageLines(stageState(getB(active)), T) : []), get state() { return active ? stageState(getB(active)) : null; } },   // R74
     roles: {   // R157: til tester og rapport
