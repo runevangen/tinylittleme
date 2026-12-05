@@ -270,3 +270,18 @@ console.log('test_leditor: ok');
   assert.ok(m && /touch-action:\s*none/.test(m[0]), 'R224: kartet må ha touch-action:none (ellers starter drag siderulling og pointercancel)');
   console.log('✓ R224 touch-action:none på kartet');
 }
+
+// R228: målforslagene er store merker som kan trykkes (treffflate minst 44 px), forklaring på begge språk
+{
+  const { candHit, goalCandidates } = await import('./leditor_logic.js');
+  const cs = [{ x: 100, z: 100 }, { x: 200, z: 100 }];
+  assert.equal(candHit(cs, { x: 100, z: 100 }, 1), 0); assert.equal(candHit(cs, { x: 100 + 20, z: 100 }, 1), 0, '20 px unna treffer (44 px bred flate)');
+  assert.equal(candHit(cs, { x: 100 + 30, z: 100 }, 1), -1); assert.equal(candHit(cs, { x: 195, z: 100 }, 1), 1);
+  assert.equal(candHit(cs, { x: 100 + 20 / 0.5, z: 100 }, 0.5), 0, 'lite kart');
+  assert.equal(candHit([], { x: 1, z: 1 }, 1), -1); assert.equal(candHit(cs, null, 1), -1); assert.equal(candHit(cs, { x: 100, z: 100 }, 0), -1);
+  assert.equal(candHit([{ x: 100, z: 100 }, { x: 110, z: 100 }], { x: 108, z: 100 }, 1), 1, 'nærmeste vinner');
+  assert.match(LEDITOR_TEXT.nb.goalExplain, /Forslag til målsted\. Trykk et nummer for å flytte flagget dit\./); assert.ok(LEDITOR_TEXT.en.goalExplain.length > 20);
+  const v = fs.readFileSync('leditor_view.js', 'utf8'); assert.match(v, /candHit\(cands/); assert.match(v, /ledGoalExplain/); assert.match(v, /målforslag \$\{i \+ 1\} valgt/);
+  assert.doesNotMatch(v, /g\.arc\(c\.x \* k, c\.z \* k, 12,/, 'forslagsmerkene skal ikke være de gamle små');
+  console.log('✓ R228 målforslag-merker');
+}

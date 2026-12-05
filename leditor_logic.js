@@ -239,6 +239,13 @@ export function goalHit(goal, p, pxPerCm, radiusPx = 30) {
   if (!goal || !p || !Number.isFinite(pxPerCm) || pxPerCm <= 0) return false;
   return Math.hypot(goal.x - p.x, goal.z - p.z) * pxPerCm <= radiusPx;
 }
+// R228: hvilket målforslag (indeks) ligger under fingeren? Treffflate i skjerm-piksler (minst 44 px bred = radius 22), nærmeste vinner; -1 ved ingen.
+export function candHit(cands, p, pxPerCm, radiusPx = 22) {
+  if (!Array.isArray(cands) || !p || !Number.isFinite(pxPerCm) || pxPerCm <= 0) return -1;
+  let best = -1, bd = Infinity;
+  cands.forEach((c, i) => { const d = Math.hypot(c.x - p.x, c.z - p.z) * pxPerCm; if (d <= radiusPx && d < bd) { bd = d; best = i; } });
+  return best;
+}
 // Midt på den høyeste flata i en ting (til SETT MÅL HER): { x, z } eller null
 export function goalSpotOf(scene, key) {
   const t = thingsOf(scene).find((q) => q.key === key); if (!t) return null;

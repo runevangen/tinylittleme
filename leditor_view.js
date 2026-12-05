@@ -1,7 +1,7 @@
 // R152: «Lag brett fra bilder» (DOM). Bruker startskjermens #start og knappestiler (.mbtn) som VELG BRETT/MINE BRETT. Logikk: leditor_logic.js, tekster: leditor_text.js.
 // Flyt: veiledning + samtykke → 2–4 bilder (nedskalert her, i minnet) → fire spørsmål → LAG BRETT (tjenesten) → forslag med SJEKK, JUSTER, SPILL, DEL, LAGRE. Bilder lagres aldri.
 import { LE } from './leveleditor_logic.js';
-import { LED, photoCountOk, fitDim, splitDataUrl, goalHit as goalHitPx, imageFits, lowerQuality, callTolk, sceneToRoom, canPlay, checkVerdict, thingsOf, thingAt, moveThing, deleteThing, undoStack, saveRoom, defaultName, ledLog, goalCandidates, summarizeScene, interpretation, brightenData, lastRoom, setLastRoom, saveRoomScene, loadRoomScene, STEPS, stepNow, setStep, moveThings, moveThingTo, deleteThings, thingInfo, moveGoalTo, goalSpotOf, moveThingsY, setThingsY, stepLight, lightLabel } from './leditor_logic.js';
+import { LED, photoCountOk, fitDim, splitDataUrl, goalHit as goalHitPx, imageFits, lowerQuality, callTolk, sceneToRoom, canPlay, checkVerdict, thingsOf, thingAt, moveThing, deleteThing, undoStack, saveRoom, defaultName, ledLog, goalCandidates, candHit, summarizeScene, interpretation, brightenData, lastRoom, setLastRoom, saveRoomScene, loadRoomScene, STEPS, stepNow, setStep, moveThings, moveThingTo, deleteThings, thingInfo, moveGoalTo, goalSpotOf, moveThingsY, setThingsY, stepLight, lightLabel } from './leditor_logic.js';
 import { shareRoom, setRoomCode, safeName, listRooms, fmtWhen } from './rooms_logic.js';
 import { thingName } from './kindnames.js';
 import { ltx, lerr, lverdict, lsub } from './leditor_text.js';
@@ -311,15 +311,21 @@ export function createLeditorView(ctx) {
       + `<div class="ledrow" id="ledHt"><button class="mbtn sec" id="ledUp">${esc(T('hUp'))}</button><button class="mbtn sec" id="ledDown">${esc(T('hDown'))}</button><button class="mbtn sec" id="ledFloor">${esc(T('hFloor'))}</button></div>`
       + `<p class="tag" style="margin-bottom:0">${esc(T('stepH'))}</p><div class="ledrow" id="ledSteps">${STEPS.map((v) => `<button class="mbtn sec" data-s="${v}">${v}</button>`).join('')}</div>`
       + `<div class="ledarrows"><span></span><button class="mbtn sec" data-d="0,-1">▲</button><span></span><button class="mbtn sec" data-d="-1,0">◀</button><button class="mbtn sec" id="ledDel" style="font-size:13px">${esc(T('del'))}</button><button class="mbtn sec" data-d="1,0">▶</button><span></span><button class="mbtn sec" data-d="0,1">▼</button><span></span></div>`
-      + `<p class="tag">${esc(T('goalH'))}</p><div class="ledrow"><button class="mbtn sec" id="ledSetGoal">${esc(T('goalHere'))}</button></div><div class="ledmsg" id="ledGoalMsg2"></div><div class="ledrow" id="ledGoals"></div>`
+      + `<p class="tag">${esc(T('goalH'))}</p><div class="ledrow"><button class="mbtn sec" id="ledSetGoal">${esc(T('goalHere'))}</button></div><div class="ledmsg" id="ledGoalMsg2"></div><p class="tag" id="ledGoalExplain" style="max-width:320px;margin-bottom:0">${esc(T('goalExplain'))}</p><div class="ledrow" id="ledGoals"></div>`
       + (S.scene && S.scene.scan ? `<p class="tag" id="ledFitTag" style="margin-bottom:0">${esc(T('fitH'))}</p><div class="ledrow"><button class="mbtn sec" id="ledFit">${esc(T('fitBtn'))}</button><button class="mbtn sec" id="ledStairs">${esc(T('stairsBtn'))}</button></div>` : '')
       + `<p class="tag" id="ledLightV"></p><div class="ledrow"><button class="mbtn sec" id="ledDark">${esc(T('lightDown'))}</button><button class="mbtn sec" id="ledBright">${esc(T('lightUp'))}</button></div>`
       + `<div class="ledmsg" id="ledMsg"></div><div class="ledrow"><button class="mbtn sec" id="ledUndo">${esc(T('undo'))}</button><button class="mbtn" id="ledDone">${esc(T('done'))}</button></div><button class="mbtn sec" id="ledAdjBack">${esc(T('back'))}</button>`;
     const cv = $('ledMap'), R = sc().room, W = 340, Hh = Math.round(W * R.depth / R.width); cv.width = W * 2; cv.height = Hh * 2; cv.style.height = `${Hh}px`; cv.style.touchAction = 'none';   // dra på kartet skal ikke rulle siden
     const k = (W * 2) / R.width;
     let drag = null;   // { p0:{x,z}, keys, dx, dz, moved, toggle }
+    let lastCand = -1;   // R228: sist valgte forslag
     let cands = goalCandidates(S.scene, 4);   // målforslag: de høyeste flatene (helst nåbare), nummerert på kartet
-    const renderGoals = () => { const g = $('ledGoals'); g.innerHTML = cands.map((c, i) => `<button class="mbtn sec" data-g="${i}">${esc(T('goalN', i + 1))}</button>`).join(''); g.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => { const i = +b.dataset.g; if (apply(cands[i].scene, `mål ${i + 1}`)) { msg(T('goalSet', i + 1)); cands = goalCandidates(S.scene, 4); renderGoals(); draw(); } }; }); };
+    const renderGoals = () => { const g = $('ledGoals'); g.innerHTML = cands.map((c, i) => `<button class="mbtn sec" data-g="${i}">${esc(T('goalN', i + 1))}</button>`).join(''); g.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => pickCand(+b.dataset.g, 'knapp'); }); };
+    const pickCand = (i, how) => {   // R228: samme virkning fra knappen MÅL n og fra merket på kartet
+      if (!cands[i]) return false; const chosen = cands[i];
+      if (apply(chosen.scene, `mål ${i + 1}`)) { lastCand = i; gmsg(T('goalSet', i + 1)); logEv?.('leveleditor', `målforslag ${i + 1} valgt (${how}) på ${Math.round(chosen.x)},${Math.round(chosen.z)}`); cands = goalCandidates(S.scene, 4); renderGoals(); draw(); return true; }
+      return false;
+    };
     const renderSteps = () => { const now = stepNow(st); el.querySelectorAll('#ledSteps [data-s]').forEach((b) => b.classList.toggle('on', +b.dataset.s === now)); };
     const draw = () => {
       const g = cv.getContext('2d'), s = sc(); g.clearRect(0, 0, cv.width, cv.height); g.strokeStyle = '#ffffff66'; g.lineWidth = 3; g.strokeRect(1, 1, cv.width - 2, cv.height - 2);
@@ -330,7 +336,11 @@ export function createLeditorView(ctx) {
         const rx = (t.rect.x0 + off[0]) * k, rz = (t.rect.z0 + off[1]) * k, rw = (t.rect.x1 - t.rect.x0) * k, rh = (t.rect.z1 - t.rect.z0) * k;
         g.fillRect(rx, rz, rw, rh); g.strokeRect(rx, rz, rw, rh);
       }
-      cands.forEach((c, i) => { g.beginPath(); g.arc(c.x * k, c.z * k, 12, 0, 7); g.fillStyle = '#ffd24a55'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#ffd24a'; g.stroke(); g.fillStyle = '#fff'; g.font = 'bold 20px sans-serif'; g.textAlign = 'center'; g.fillText(String(i + 1), c.x * k, c.z * k + 7); });
+      cands.forEach((c, i) => {   // R228: større, turkise merker (annen farge enn gullringen); sist valgte forslag får hvit kant
+        const last = i === lastCand; g.beginPath(); g.arc(c.x * k, c.z * k, 26, 0, 7); g.fillStyle = last ? '#19c3e6' : '#19c3e6aa'; g.fill();
+        g.lineWidth = last ? 8 : 4; g.strokeStyle = last ? '#fff' : '#06303a'; g.stroke();
+        g.fillStyle = '#04202a'; g.font = 'bold 30px sans-serif'; g.textAlign = 'center'; g.fillText(String(i + 1), c.x * k, c.z * k + 10);
+      });
       const ring = (x, z, c) => { g.beginPath(); g.arc(x * k, z * k, 19, 0, 7); g.lineWidth = 11; g.strokeStyle = '#0b1226'; g.stroke(); g.lineWidth = 6; g.strokeStyle = c; g.stroke(); };   // R216: tydeligere ring (mørk kant), lett å ta tak i
       if (s.start) ring(s.start.x, s.start.z, '#59e07a'); if (s.goal) ring(drag && drag.goal && drag.moved ? drag.gx : s.goal.x, drag && drag.goal && drag.moved ? drag.gz : s.goal.z, '#ffd24a');
       info();
@@ -365,6 +375,8 @@ export function createLeditorView(ctx) {
       if (gl && goalHit(gl, p)) {   // R224: treffflate minst 44 px (radius 30 skjerm-px), uansett kartstørrelse
         drag = { goal: true, p0: p, ox: gl.x - p.x, oz: gl.z - p.z, gx: gl.x, gz: gl.z, moved: false }; /* R224: grepet beholdes (ringen hopper ikke under fingeren) */ try { cv.setPointerCapture(e.pointerId); } catch { /* ok */ } e.preventDefault(); return;
       }
+      const ci = candHit(cands, p, (cv.getBoundingClientRect().width || 340) / R.width);   // R228: trykk på et forslagsmerke = knappen MÅL n (treffflate minst 44 px)
+      if (ci >= 0) { e.preventDefault(); pickCand(ci, 'kart'); return; }
       const t = thingAt(thingsOf(sc()), p.x, p.z);
       if (!t) { if (!S.multi) S.sels = []; drag = null; draw(); return; }
       let toggle = false;
@@ -390,7 +402,7 @@ export function createLeditorView(ctx) {
     const putGoal = (x, z, how) => {   // R216: flytt målet dit (lovlig sted), ett ANGRE-steg, ny sjekk av brettet
       const r = moveGoalTo(sc(), x, z);
       if (!r.ok) { const w = T('goalWhy'); gmsg(w[r.why] || w.scene); logEv?.('leveleditor', `mål ${how}: avvist (${r.why})`); draw(); return false; }
-      if (apply(r.scene, `mål ${how}`)) { gmsg(T('goalMoved') + ' ' + verdictText()); logEv?.('leveleditor', `mål ${how}: flyttet til ${Math.round(x)},${Math.round(z)} på ${r.on}`); cands = goalCandidates(S.scene, 4); renderGoals(); draw(); return true; }
+      if (apply(r.scene, `mål ${how}`)) { gmsg(T('goalMoved') + ' ' + verdictText()); logEv?.('leveleditor', `mål ${how}: flyttet til ${Math.round(x)},${Math.round(z)} på ${r.on}`); lastCand = -1; cands = goalCandidates(S.scene, 4); renderGoals(); draw(); return true; }
       draw(); return false;
     };
     $('ledSetGoal').onclick = () => { const sp = S.sels.length === 1 ? goalSpotOf(sc(), S.sels[0]) : null; if (!sp) { gmsg(T('goalNoSel')); return; } putGoal(sp.x, sp.z, 'her'); };
