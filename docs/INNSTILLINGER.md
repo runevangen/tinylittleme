@@ -195,3 +195,6 @@ Skjult som standard. Slå på ved å trykke 7 ganger raskt på «Innstillinger»
 
 ## Fps-runde (R217)
 - **Fps-runde** (⚙ → Admin: knappen FPS-RUNDE, `fpsrunab` på/av, `fpsrunsec` 5/10/15/30 s, standard på og 15 s; moduler `fpsrun_logic.js` + `fpsrun_view.js`, hekt i `main.js`): måler fps, verste bilde og tegnekall per oppløsning (lav, middels, høy) og A/B med skygge av og 4 lys mot 6, i rommet du står i. Av som standard (ingenting kjører før knappen trykkes). Logges `ytelse`, tabell i kort og i rapporten. Se `docs/YTELSE.md` (R217). Test: `test_fpsrun.mjs`.
+
+## VIS LØSNING i Byggeskolen (R233)
+- `labhint` (⚙ → Spill, standard på, `tlm.labhint`): etter minst ett mislykket forsøk på et Bygglab-sted vises knappen VIS LØSNING (SKJUL LØSNING når den er åpen). Den tegner første løsning (`lab.solutions[0]`) som en blek ghost over brettet; spillerens deler røres ikke. Telling av mislykkede forsøk lagres i `tlm.labfails` og nullstilles ved bestått prøve. Logg: `bygglab` «vis løsning …», «skjul løsning …». Kode: `labhint_logic.js`, `labhint_view.js`, hekter i `build.js`.
