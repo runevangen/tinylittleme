@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.277** – R231: byggeskjermen mot synlig viewport, trykkdiagnose og Trykkjustering (Admin); flyttet til ferdige punkter.
 - **2.276** – R231 (fra tester Rune): trykk treffer for lavt i byggeskjermen, i veikartet.
 - **2.275** – NYTT-rad for R230.
 - **2.274** – R230: ryddigere byggeskjerm: FRA/TIL fjernet, «Største belastning» bak (i)-knapp.
