@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.273** – NYTT-rad for R229 (glatte flater) og R230 (ryddigere byggeskjerm) i veikartet.
 - **2.272** – R229: glatte flater får egen markering og GREP-varsel «Glatt – kan ikke gripes».
 - **2.271** – R229 (tydelig markering av glatte flater) i veikartet.
 - **2.270** – R228: målforslagene MÅL 1–4 i JUSTER er tydelige, trykkbare merker på kartet med forklaring.
