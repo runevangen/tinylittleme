@@ -2,7 +2,7 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
-  { id: 'r233-vis-losning', version: '2.282', date: '2026-12-06', title: 'Byggeskolen: Tau og gummi forklarer at broen må henges opp i taket, og etter et mislykket forsøk dukker VIS LØSNING opp og viser en blek løsning over brettet.',
+  { id: 'r233-vis-losning', version: '2.283', date: '2026-12-06', title: 'Byggeskolen: Tau og gummi forklarer at broen må henges opp i taket, og etter et mislykket forsøk dukker VIS LØSNING opp og viser en blek løsning over brettet.',
     how: 'Åpne Byggeskolen → Sted 5 Tau og gummi og les oppgaven. Trykk PRØV uten bygg, så VIS LØSNING. Trykk SKJUL LØSNING for å fjerne den.', level: 'bygglab', spot: null },
   { id: 'r232-flagg-faner', version: '2.279', date: '2026-12-06', title: '⚑-boksen har to faner: MELD (skrivefeltet, Meld feil og kategoriene synlige med en gang) og RETTELSER (listen med SJEKKET og GÅ DIT, med tall for uleste).',
     how: 'Trykk ⚑ i Byggeskolen → Tau og gummi. Se at MELD er åpen med alt synlig. Trykk RETTELSER for listen.', level: 'bygglab', spot: null },
