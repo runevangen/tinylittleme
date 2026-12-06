@@ -124,3 +124,10 @@ Rune spør (rapport v2.259, byggeskjermen Vippe): hva skjer når man trykker MÅ
 
 ### [~] Fra tester: Rune · Byggeskolen, Tau og gummi (lab5) (R233): «Hvordan løses denne? 6 enheter er for lite?» (v2.279)
 Rune spør i rapporten (Byggeskolen, sted 5, Tau og gummi): hvordan løser man stedet, og er 6 enheter budsjett for lite? Spørsmål/idé, ikke feil. Fakta: budsjettet er 6 og to stjerner koster 6 (tre stjerner 4); gapet er 7 enheter (ankre ±3,5) og bare tau og gummi bærer strekk, så løsningen er to korte planker festet med tape (eller ledd og gummistrikk) og et tau som henger broen opp. Rapporten viser at forsøket falt etter 2,2 s med ett brudd. Tolkning: oppgaven forklarer ikke at broen må henges opp, og budsjettet virker knapt. Mulig tiltak: en kort forklaring («Tau holder bare strekk: heng broen opp»), et hint-valg som viser en løsning (VIS LØSNING), og vurdere budsjettet. Test i Byggeskolen (lab5).
+
+### [ ] Fra tester: Rune · Dodraugen: noe skummelt som ser på deg fra høye steder (v2.283)
+Rune foreslår: når man står øverst på høye plasser, for eksempel doen, kan en «dodraug» dukke opp og se litt skummelt på deg. Idé, ikke feil. Må vurderes mot aldersvennlighet (barnevennlig, ikke redd), og kan gjøres som en liten overraskelse (kikker fram, forsvinner). Se `docs/ROADMAP.md` for nærmeste figur-/overraskelsespunkt.
+
+### [ ] Fra tester: Rune · «Når jeg flyttet skjermen så blir flagget med» (v2.283, Byggeskolen)
+Rune skriver i rapporten (Trapp, liggende): når han flyttet skjermen, ble flagget med. Uklart om det gjelder ⚑-knappen, målflagget i brettet eller noe annet; spør Rune. Følger R234 (liggende layout).
+

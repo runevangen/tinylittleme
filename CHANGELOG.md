@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.284** – R234 (PRØV treffer ovenfor knappen i liggende Byggeskole, stopp-melding) fra tester Rune i veikartet; to idéer i BACKLOG.
 - **2.283** – R233: Tau og gummi forklarer at broen henges opp, VIS LØSNING i Byggeskolen etter mislykket forsøk, budsjett målt.
 - **2.282** – R233 (Tau og gummi: forklaring, hint, budsjett; fra tester Rune) i veikartet.
 - **2.281** – Spørsmål om Tau og gummi (lab5) fra tester Rune lagt i BACKLOG. Ingen kodeendring.
