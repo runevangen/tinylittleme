@@ -1,7 +1,7 @@
 // R145: målflagget i byggeskjermen (build_flag_logic.js): størrelse etter zoom, alltid innenfor skjermen, festet til kanten med pil, og alle byggesteder (vippe1, Bygglab) gir et flagg som kan sees.
 import assert from 'node:assert';
 import fs from 'node:fs';
-import { flagPlan, poleHeight, clothPoints, FLAGV, FLAG_STROKES } from './build_flag_logic.js';
+import { goalPlan, MARK_STROKES, flagPlan, poleHeight, clothPoints, FLAGV, FLAG_STROKES } from './build_flag_logic.js';
 import { siteGoal } from './build_phys.js';
 import { fitView, toScreen } from './build_logic.js';
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
@@ -34,6 +34,14 @@ for (const f of fs.readdirSync('levels').filter((x) => x.endsWith('.level.json')
   }
 }
 console.log('byggesteder', sites); ok(sites >= 3, 'fant byggesteder');
+// R235: mål i bildet = helt flagg på målpunktet (flytter seg som terrenget); utenfor = bare kantmarkør
+p = goalPlan({ x: 200, y: 20 }, W, H, 25); ok(!p.marker && p.x === 200 && p.y === 20, 'i bildet: flagget står på målpunktet, ikke klemt av toppraden');
+const p2 = goalPlan({ x: 230, y: 20 }, W, H, 25); ok(p2.x - p.x === 30, 'flagget følger utsnittet 1:1');
+p = goalPlan({ x: 500, y: 300 }, W, H, 25); ok(p.marker && p.pinned && p.side === 1 && p.dirx > 0 && p.x <= W && p.dist > 0 && p.len === 0, 'utenfor: bare markør');
+p = goalPlan({ x: 200, y: 300 }, W, H, 25); ok(!p.marker && !p.pinned, 'flyttet tilbake: ingen markør henger igjen');
+p = goalPlan({ x: -50, y: 300 }, W, H, 25, undefined, undefined, { l: 100, r: 0 }); ok(p.marker && p.x >= 100, 'markøren ligger innenfor sidepanelet');
+ok(MARK_STROKES <= 12, 'markørbudsjett');
+const fv = fs.readFileSync('build_flag_view.js', 'utf8'); ok(fv.includes('drawGoalMarker') && !/pointer|addEventListener/.test(fv), 'markøren er ren tegning (tar ikke trykk)');
 // modulen er med i index.html og build.js bruker den (ikke den gamle faste tegningen)
 const idx = fs.readFileSync('index.html', 'utf8'), b = fs.readFileSync('build.js', 'utf8');
 ok(idx.includes("'build_flag_logic'") && idx.includes("'build_flag_view'"), 'moduler i files');

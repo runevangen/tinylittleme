@@ -33,3 +33,19 @@ export function clothPoints(plan, t, n = 4) {
   }
   return { top, bot };
 }
+
+// R235: målet i byggeskjermen. Står målet i bildet, tegnes et helt flagg på selve målpunktet (flyttes med utsnittet som terrenget, aldri klemt mot kanten).
+// Er målet utenfor bildet, gis bare en liten kantmarkør (pil + «MÅL» + avstand) som aldri ligner på et flagg på terrenget.
+export const MARK = { margin: 10, r: 15, topSafe: 84, botSafe: 150 };
+export const MARK_STROKES = 8;   // pil 2, flaggsymbol 3, tekst 2 (Canvas 2D, ingen nye shadere); én markør om gangen
+export function goalPlan(gp, W, H, scale, off = { x: 0, y: 0 }, T = FLAGV, ins = null) {
+  const bx = gp.x + (off.x || 0), by = gp.y + (off.y || 0), il = (ins && ins.l) || 0, ir = (ins && ins.r) || 0;
+  if (bx >= 0 && bx <= W && by >= 0 && by <= H) {
+    const h = poleHeight(scale);
+    return { x: bx, y: by, h, len: h * T.cloth, side: 0, vside: 0, pinned: false, moved: 0, marker: false };
+  }
+  const M = MARK, cx = W / 2, cy = (M.topSafe + H - M.botSafe) / 2;
+  const x = clamp(bx, il + M.margin + M.r, Math.max(il + M.margin + M.r, W - ir - M.margin - M.r)), y = clamp(by, M.topSafe, Math.max(M.topSafe, H - M.botSafe));
+  const dx = bx - cx, dy = by - cy, d = Math.hypot(dx, dy) || 1, dist = Math.hypot(gp.x - cx, gp.y - cy) / (Number.isFinite(scale) && scale > 0 ? scale : 25);
+  return { x, y, h: 0, len: 0, side: bx < 0 ? -1 : bx > W ? 1 : 0, vside: by < 0 ? -1 : by > H ? 1 : 0, pinned: true, moved: 0, marker: true, dirx: dx / d, diry: dy / d, dist: Math.round(dist) };
+}
