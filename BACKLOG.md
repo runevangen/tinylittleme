@@ -129,5 +129,5 @@ Rune spør i rapporten (Byggeskolen, sted 5, Tau og gummi): hvordan løser man s
 Rune foreslår: når man står øverst på høye plasser, for eksempel doen, kan en «dodraug» dukke opp og se litt skummelt på deg. Idé, ikke feil. Må vurderes mot aldersvennlighet (barnevennlig, ikke redd), og kan gjøres som en liten overraskelse (kikker fram, forsvinner). Se `docs/ROADMAP.md` for nærmeste figur-/overraskelsespunkt.
 
 ### [ ] Fra tester: Rune · «Når jeg flyttet skjermen så blir flagget med» (v2.283, Byggeskolen)
-Rune skriver i rapporten (Trapp, liggende): når han flyttet skjermen, ble flagget med. Uklart om det gjelder ⚑-knappen, målflagget i brettet eller noe annet; spør Rune. Følger R234 (liggende layout).
+Rune skriver i rapporten (Trapp, liggende): når han flyttet skjermen, ble flagget med. Rune bekreftet at det gjelder målflagget på brettet: det skal stå fast på terrenget når han drar/flytter utsnittet, men følger med. Sjekk i Playwright (Byggeskolen, Trapp, liggende) om flagget tegnes i skjermkoordinater i stedet for verdenskoordinater, og skriv som R-punkt. Følger R234 (liggende layout).
 

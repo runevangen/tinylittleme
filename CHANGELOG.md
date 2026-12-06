@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.286** – NYTT-rad for R234; målflagg-saken presisert i BACKLOG.
 - **2.285** – R234: stoppmelding uten gulv med GJØR TIL GULV, trapp uten tau er gulv, treffdiagnose logger utløst knapp og avstand.
 - **2.284** – R234 (PRØV treffer ovenfor knappen i liggende Byggeskole, stopp-melding) fra tester Rune i veikartet; to idéer i BACKLOG.
 - **2.283** – R233: Tau og gummi forklarer at broen henges opp, VIS LØSNING i Byggeskolen etter mislykket forsøk, budsjett målt.
