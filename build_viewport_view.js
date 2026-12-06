@@ -1,6 +1,6 @@
 // R231: DOM-koblingen for build_viewport_logic.js: plasserer #bld mot synlig viewport, retter scroll, diagnostiserer og justerer trykk.
 // Delt kode for Brobygger og Byggeskolen (hekter i build.js).
-import { vpBox, isSkewed, boxSig, boxCss, nearMiss, missLine, adjustOn, adjustY, normAdj, createDiag } from './build_viewport_logic.js';
+import { vpBox, isSkewed, boxSig, boxCss, nearMiss, missLine, edgeDist, trigLine, adjustOn, adjustY, normAdj, createDiag } from './build_viewport_logic.js';
 
 export function createViewportGuard({ root, getAdj = () => 0, logEv = () => {}, isActive = () => true }) {
   const diag = createDiag(); let box = vpBox({ w: 0, h: 0 }, null), sig = '', logged = '', on = false, redirect = null, swallow = 0;
@@ -22,12 +22,14 @@ export function createViewportGuard({ root, getAdj = () => 0, logEv = () => {}, 
     if (!on || !e.isTrusted || !isActive() || e.pointerType === 'mouse') return;
     diag.tap(); const hitBtn = e.target.closest?.('button');
     if (!hitBtn) { const m = nearMiss(e.clientX, e.clientY, rects()); if (m) { const ev = env(); if (diag.miss(m, ev)) logEv('bygg', missLine(m, ev)); } }
-    const adj = getAdj(); if (!adjustOn(adj, e.pointerType)) return;
+    const adj = getAdj(), idOf = (x) => x.dataset?.k || x.dataset?.cn || x.dataset?.bx || x.dataset?.a || x.id || 'knapp';
+    if (hitBtn && root.contains(hitBtn)) { const dy = edgeDist(e.clientY, hitBtn.getBoundingClientRect()); if (dy !== 0) logEv('bygg', trigLine(idOf(hitBtn), dy, adj)); }   // R234: trykket ble tatt av en knapp utenfor dens tegnede kant
+    if (!adjustOn(adj, e.pointerType)) return;
     const el = document.elementFromPoint(e.clientX, adjustY(e.clientY, adj)), b = el && el.closest?.('button');
     if (!b || b === hitBtn || !root.contains(b)) return;
     e.stopPropagation(); e.preventDefault(); redirect = { b, id: e.pointerId };
     b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: e.pointerId, pointerType: e.pointerType, clientX: e.clientX, clientY: e.clientY }));
-    logEv('bygg', `trykkjustering ${normAdj(adj)} px: trykk flyttet til ${b.dataset?.k || b.dataset?.cn || b.id || 'knapp'}`);
+    logEv('bygg', `trykkjustering ${normAdj(adj)} px: trykk flyttet til ${b.dataset?.k || b.dataset?.cn || b.id || 'knapp'}`); logEv('bygg', trigLine(idOf(b), edgeDist(e.clientY, b.getBoundingClientRect()), adj));
   }
   function onUp(e) {
     if (!redirect || e.pointerId !== redirect.id) return; const b = redirect.b; redirect = null;

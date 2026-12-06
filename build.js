@@ -85,6 +85,7 @@ import { ghostWorldVisible, ghostCard, cardCompact, cardMark, cardShow, cardOpac
 import { squareTipShould } from './badebro_logic.js';   // R119: firkant uten diagonal
 import { stageScaled, stageSite, stageOf, hasStage, overBudget, stagesOf, stagePrev, stageLocked, stageLockText, stageLines, passRead, passRecord, passClear } from './grid_stage.js';   // R74: rutenett-oppdrag: mål, budsjett, tung last, låsing
 import { ROLEOPT, ROLE_FLOOR, ROLE_BEAM, partRole, partCanSwitch, classicDef, roleLine, roleWarnings, classicRamps } from './build_roles.js';   // R157: roller (gulv / bjelke / tau)
+import { createNoFloor, nofloorCss, nofloorMarkup, floorTargets } from './build_nofloor.js';   // R234
 import { createRoleUI, roleCss, roleMarkup, darken, darkenInt, narrowQuad, drawFloorEdge, drawGap, BEAM_NARROW } from './build_roles_view.js';
 import { setRole } from './build_logic.js';
 import { meshBounds as partBounds } from './build_world.js';
@@ -153,7 +154,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
   const enabled = sites.length > 0;
   if (!isLab(LEVEL)) { const pg = ensurePlayGrid(sites); if (pg.length) logEv('bygg', `rutenett åpent i vanlige brett: ${pg.join(', ')}`); }   // R82: steder med to ankre og dekk får MODUS-knappen (brettfilene er uendret)
   const labSites = isLab(LEVEL) ? labSitesOf(LEVEL) : [], lab = labSites.length ? { reached: new Set(), moved: false, home: null } : null;   // R67: Bygglab (bygglab_logic.js): stedene på rad, ◀ ▶, ubegrenset mengde, målflagg
-  const st = document.createElement('style'); st.textContent = css + roleCss() + gridCss() + trhCss() + swCss() + buxCss() + cornersCss() + peakInfoCss() + cbxCss() + tplCss() + howCss() + loupeCss() + bnCss() + bhCss() + lhCss() + blkCss() + D25_CSS + (lab ? labCss() : ''); document.head.appendChild(st);
+  const st = document.createElement('style'); st.textContent = css + roleCss() + nofloorCss() + gridCss() + trhCss() + swCss() + buxCss() + cornersCss() + peakInfoCss() + cbxCss() + tplCss() + howCss() + loupeCss() + bnCss() + bhCss() + lhCss() + blkCss() + D25_CSS + (lab ? labCss() : ''); document.head.appendChild(st);
   const types = { ...partTypes(LEVEL), ...bonusTypes() };   // R47: ekstradelene (smulebudsjett) har egne id-er og bor i samme tabell
   const mem = new Map(), st0 = store || { get: (k, d) => (mem.has(k) ? mem.get(k) : d), set: (k, v) => mem.set(k, v) };   // uten lagring (tester) holdes alt i minnet
   const bonusOpen = () => (getBonus() ? [...new Set([...unlockedBonus(getCrumbs(), getBonusStep()).map((b) => b.id), ...getBonusUnlocks(st0, levelId, Object.keys(bonusTypes()))])] : []);
@@ -365,7 +366,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
   const ghostCardEl = document.createElement('div'); ghostCardEl.id = 'btnBuildCard'; document.body.appendChild(ghostCardEl);   // R132: oppdragskort ved BYGG-knappen
   const root = document.createElement('div'); root.id = 'bld';
   root.innerHTML = `<canvas></canvas><div class="bt top"><button data-a="menu"></button><button data-a="back"></button><button data-a="undo"></button><button data-a="reset"></button><button data-a="try" class="go"></button></div>
-  ${lab ? labMarkup() : ''}<div class="hint"></div><div class="zoom"><button data-z="in" aria-label="+">+</button><button data-z="out" aria-label="−">−</button><button data-z="fit" aria-label="⤢">⤢</button></div><div class="tools"><button data-t="tape"></button><button data-t="hinge"></button><button data-t="rope"></button><button data-t="band"></button><button data-t="spring"></button><button data-t="pulley"></button></div><div class="loads"></div><div class="share"><button data-a="mode" class="bmode"></button><button data-a="gguide" class="bguide"></button><button data-s="replay"></button><button data-s="copy"></button><button data-s="paste"></button><button data-s="best"></button></div><div class="modal"><div class="box"><div class="mt"></div><textarea spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><div class="list"></div><div class="mb"><button data-m="use"></button><button data-m="close"></button></div></div></div><div class="tray"></div><div class="bt bot"><button data-a="rotl">↺</button><button data-a="rotr">↻</button><button data-a="snap"></button><button data-a="del"></button></div>${gridMarkup()}${cornersMarkup()}${guideMarkup()}${trhMarkup()}${swMarkup()}${buxMarkup()}${cbxMarkup()}${loupeMarkup()}${bnMarkup()}${blkMarkup()}${d25Markup()}${roleMarkup()}`;   // R72: modusknapp og materialvalg (rutenett)
+  ${lab ? labMarkup() : ''}<div class="hint"></div><div class="zoom"><button data-z="in" aria-label="+">+</button><button data-z="out" aria-label="−">−</button><button data-z="fit" aria-label="⤢">⤢</button></div><div class="tools"><button data-t="tape"></button><button data-t="hinge"></button><button data-t="rope"></button><button data-t="band"></button><button data-t="spring"></button><button data-t="pulley"></button></div><div class="loads"></div><div class="share"><button data-a="mode" class="bmode"></button><button data-a="gguide" class="bguide"></button><button data-s="replay"></button><button data-s="copy"></button><button data-s="paste"></button><button data-s="best"></button></div><div class="modal"><div class="box"><div class="mt"></div><textarea spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><div class="list"></div><div class="mb"><button data-m="use"></button><button data-m="close"></button></div></div></div><div class="tray"></div><div class="bt bot"><button data-a="rotl">↺</button><button data-a="rotr">↻</button><button data-a="snap"></button><button data-a="del"></button></div>${gridMarkup()}${cornersMarkup()}${guideMarkup()}${trhMarkup()}${swMarkup()}${buxMarkup()}${cbxMarkup()}${loupeMarkup()}${bnMarkup()}${blkMarkup()}${d25Markup()}${roleMarkup()}${nofloorMarkup()}`;   // R72: modusknapp og materialvalg (rutenett)
   if (lab) root.classList.add('lab');
   document.body.appendChild(root);
   const cv = root.querySelector('canvas'), g2 = cv.getContext('2d'), tray = root.querySelector('.tray'), loadsEl = root.querySelector('.loads'), hintEl = root.querySelector('.hint'), modal = root.querySelector('.modal'), mTitle = modal.querySelector('.mt'), mText = modal.querySelector('textarea'), mList = modal.querySelector('.list'), sBtn = (k) => root.querySelector(`[data-s="${k}"]`);
@@ -664,6 +665,14 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
 
   // ---- R157: roller: GULV / BJELKE-knappen ved det valgte, og varsler før prøven (build_roles.js, build_roles_view.js). Felles for broene, Byggeskolen og de gamle skjermene ----
   const roleUI = createRoleUI({ root, T });
+  const nofloor = createNoFloor({ root, T, onShow: () => logEv('bygg', `stoppmelding uten gulv vist ${active?.id}`), onFix: () => makeFloor() });   // R234: melding midt i skjermen med GJØR TIL GULV
+  function makeFloor() {   // R234: valgte (ellers alle) deler blir GULV; kan angres med ANGRE
+    if (!active || sim) return 0; const B = getB(active), g = isGrid(B);
+    const list = g ? B.rg.rods.filter((r) => !r.deck).map((r) => ({ id: r.id, canSwitch: rodCanSwitch(r), role: rodRole(B, r) })) : B.placed.map((p) => ({ id: p.id, canSwitch: partCanSwitch(p), role: partRole(p) }));
+    const ids = floorTargets(list, [g ? grid.selRod : sel].filter(Boolean)); let n = 0;
+    for (const id of ids) if (g ? gSetRole(B, id, 'gulv') : setRole(B, id, 'gulv')) n++;
+    logEv('bygg', `gjør til gulv ${active.id}: ${n} deler, nå ${roleLine(roleStats(B))}`); if (n) { toast(T('role.floored')); buzz?.(8); audio?.bpop?.(); trayRender(); onChange?.(); } return n;
+  }
   function roleSel() {   // det valgte som kan bytte rolle: { id, u, v, role }, ellers null
     if (!active || sim || !ROLEOPT.pass || modal.classList.contains('open') || root.classList.contains('bxopen') || root.classList.contains('cxopen') || blk.on()) return null; const B = getB(active);
     if (isGrid(B)) { const r = grid.on() && grid.selRod ? B.rg.rods.find((q) => q.id === grid.selRod) : null; if (!r || !rodCanSwitch(r)) return null; const a = gNodeOf(B.rg, r.a), b = gNodeOf(B.rg, r.b); return a && b ? { id: r.id, u: (a.u + b.u) / 2, v: (a.v + b.v) / 2, role: rodRole(B, r) } : null; }
@@ -1098,7 +1107,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
   function startSim() {
     if (blk.on()) return false;   // R111: ingen PRØV mens stedet er låst
     const B = getB(active); if (!B.placed.length) { toast(T('build.tryEmpty')); return false; }
-    if (ROLEOPT.pass) { const rw = roleWarn(B, active); if (rw.none) { toast(T('role.none')); buzz?.(12); logEv('bygg', `prøv stoppet ${active.id}: ingen gulvdel (${roleLine(roleStats(B))})`); return false; } const ramps = !isGrid(B) ? classicRamps(B.placed) : []; simRamp = ramps.length > 0; if (ramps.length) logEv('bygg', `varsel før prøven ${active.id}: bratt planke uten valgt rolle (figuren går gjennom): ${ramps.join(', ')}`);   // R218
+    if (ROLEOPT.pass) { const rw = roleWarn(B, active); if (rw.none) { nofloor.show(); buzz?.(12); logEv('bygg', `prøv stoppet ${active.id}: ingen gulvdel (${roleLine(roleStats(B))})`); return false; } const ramps = !isGrid(B) ? classicRamps(B.placed) : []; simRamp = ramps.length > 0; if (ramps.length) logEv('bygg', `varsel før prøven ${active.id}: bratt planke uten valgt rolle (figuren går gjennom): ${ramps.join(', ')}`);   // R218
       if (rw.gaps.length) { toast(T('role.gapHint')); logEv('bygg', `varsel før prøven ${active.id}: ${rw.gaps.length} hull i gulvet, lengste ${Math.max(...rw.gaps.map((g) => g.len)).toFixed(1)}`); } else if (ramps.length) buzz?.(8); } else simRamp = false;   // R157: varsler før prøven; R218: bratt planke
     const so = { strength: getStrength(), load: curLoad(), axial: getAxial(), ...(stageNow() ? { massK: stageNow().massK } : {}) };
     resetRunState('ny prøve'); let gdef = null; if (isGrid(B)) { const a = gridSimDefAuto(B); gdef = a.def; if (a.passed && !startSim.logged) { startSim.logged = true; logEv('bygg', 'lasten kjører bare på veien: støttestaver stopper den ikke'); } }
@@ -1107,7 +1116,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
     if (lay || wind) logEv('bygg', `dobbel bro prøve ${active.id}: ${lay ? `to plan (${B.rg.dbl.w}, ${B.rg.dbl.brace}), ${lay.braces.length} tverrstag` : 'ett plan'}, vind ${wind || 0}`);
     simLoad = curLoad(); winOver = false; loadMore = null; replaying = false; winSolved = false; winR2 = null; { const gc = getGhost() ? ghostChoice(recs.get(active.id), sim.pose()) : { rec: null, why: 'av' }; ghostRec = gc.rec; if (gc.why === 'endret') logEv('bygg', 'spøkelse skjult: delene er endret siden forrige prøve'); } recorder = createRecorder(sim, { load: simLoad }); simAcc = 0; simMarks = []; simBreaks = []; simWhy = null; simHelp = null; breakAt = -9; simDone = false; simT0 = tNow; confetti = []; sel = null; selLink = null; linkFrom = null; drag = null; gest = null; ptrs.clear();
     gPeaks = isGrid(B) ? createPeaks() : null; gSum = null; gSpeed = 'play'; grid.simSync('play', false); bux.onTry(); cbx.onTry(); swp.onTry();
-    audio?.bstart?.(); root.classList.add('sim'); labels(); logEv('bygg', `prøv ${active.id}: ${B.placed.length} deler, ${B.links.length} koblinger, last ${simLoad}, modus ${isGrid(B) ? 'rutenett' : 'klassisk'}${ghostRec ? ', med spøkelse' : ''}, glass ${loupe.takeShown()} visninger, resultatknapper ${bn.takeUsed()} trykk, roller ${roleLine(roleStats(B))}`); return true;
+    nofloor.hide(); audio?.bstart?.(); root.classList.add('sim'); labels(); logEv('bygg', `prøv ${active.id}: ${B.placed.length} deler, ${B.links.length} koblinger, last ${simLoad}, modus ${isGrid(B) ? 'rutenett' : 'klassisk'}${ghostRec ? ', med spøkelse' : ''}, glass ${loupe.takeShown()} visninger, resultatknapper ${bn.takeUsed()} trykk, roller ${roleLine(roleStats(B))}`); return true;
   }
   const loadThe = (id) => T('build.loadThe.' + id);
   function simText() {   // R48: teksten nevner lasten som prøves (testfiguren har egne, eldre tekster)
@@ -1287,7 +1296,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
     if (helpSite(active)) audio?.breq?.('close');   // R196
     logEv('bygg', `ut (${why}): ${B.placed.length}/${B.have.length} plassert`);
     if (committed.has(active.id) && committed.get(active.id) !== sigOf(B)) { uncommitWorld(active, 'endret uten ny prøve'); solved.delete(active.id); }   // R26: et endret bygg må prøves på nytt før det står i verden
-    resetRunState('ut'); closeModal(); gguide.reset(); tool = null; linkFrom = null;
+    resetRunState('ut'); closeModal(); nofloor.hide(); gguide.reset(); tool = null; linkFrom = null;
     if (lab && (lab.moved || labFar(active, player))) { const h = labHome(active); Object.assign(player, { x: h.x, y: h.y, z: h.z, vx: 0, vy: 0, vz: 0, onGround: true }); logEv('bygglab', `figuren flyttet til sted ${labInfo().n}`); }   // R67: ut fra et annet sted enn der du sto: på sokkelen før gapet
     if (lab) lab.moved = false;
     cbx.reset(); how.reset(); bn.reset(); helpView.reset(); lhView.reset(); lhOpen = false; loupe.reset(); active = null; drag = null; gest = null; ptrs.clear(); document.body.classList.remove('building'); vpg.detach(); onChange?.();

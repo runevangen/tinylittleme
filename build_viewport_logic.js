@@ -35,6 +35,12 @@ export function nearMiss(x, y, rects, max = VP.near) {
   return best;
 }
 
+// R234: hvor langt fra knappens TEGNEDE kant lå trykket (y) som utløste den? dy < 0 = over knappen, dy > 0 = under, 0 = på knappen.
+export function edgeDist(y, rect) {
+  if (!rect || !(rect.h > 0)) return 0; const top = rect.y, bottom = rect.y + rect.h;
+  return y < top ? Math.round(y - top) : y > bottom ? Math.round(y - bottom) : 0;
+}
+export const trigLine = (id, dy, adj = 0) => `trykk utløste ${id || 'knapp'}: ${dy === 0 ? 'på knappen' : `${Math.abs(dy)} px ${dy < 0 ? 'over' : 'under'} tegnet kant`}, trykkjustering ${normAdj(adj)} px`;
 export const missLine = (m, env) => `trykk-forskyvning dy=${m.dy} (under ${m.id || 'knapp'}) innerHeight=${env.ih} vv.h=${env.vh} vv.offsetTop=${env.vt} vv.pageTop=${env.vp} scrollY=${env.sy} screen.h=${env.sh}`;
 
 // Teller treffene, så loggen ikke flommer over: de første logges alle, så hver tiende.

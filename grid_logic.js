@@ -8,7 +8,7 @@
 // Bygget ligger som `B.rg = { step, nodes, rods }` og speiles til vanlige `B.placed` / `B.links` (derive), så PRØV, kostnad, stjerner, verden, lagring og deling bruker det som før.
 import { siteAnchors, partType, pushHist, undo, toB64, fromB64, fnv, CODE_MAX, CODE_PREFIX, CODE_MAX_PARTS, CODE_MAX_LINKS, normRot } from './build_logic.js';
 import { GRID_MATS, GRID_MAT, rodType, parseRod, rodPrice } from './build_materials.js';
-import { ROLEOPT, ROLE_FLOOR, ROLE_BEAM, ROLE_ROPE, isChoice, roleCode, roleFromCode, tiltRole, nextRole, classicPass, partRole, roleCount } from './build_roles.js';   // R157: gulv / bjelke / tau
+import { ROLEOPT, ROLE_FLOOR, ROLE_BEAM, ROLE_ROPE, isChoice, roleCode, roleFromCode, tiltRole, ROLE_MAX_TILT, ROLE_STAIR_TILT, nextRole, classicPass, partRole, roleCount } from './build_roles.js';   // R157: gulv / bjelke / tau
 
 export const GRID_STEP = 2;            // standard trinn (enheter) når stedet ikke sier noe annet
 export const MIN_LEN = 1.2;            // kortere staver gir ingen mening (og kan ikke brekke)
@@ -149,7 +149,7 @@ export const rodFixedRole = (r, road) => (r.deck ? ROLE_FLOOR : isRope(r) ? (roa
 export function rodDefaultRole(B, r, road = roadRodIds(B)) {
   const fx = rodFixedRole(r, road); if (fx) return fx;
   if (road) return road.has(r.id) ? ROLE_FLOOR : ROLE_BEAM;
-  const a = nodeOf(B.rg, r.a), b = nodeOf(B.rg, r.b); return a && b ? tiltRole(Math.atan2(b.v - a.v, b.u - a.u)) : ROLE_BEAM;
+  const a = nodeOf(B.rg, r.a), b = nodeOf(B.rg, r.b); return a && b ? tiltRole(Math.atan2(b.v - a.v, b.u - a.u), B.rg.rods.some(isRope) ? ROLE_MAX_TILT : ROLE_STAIR_TILT) : ROLE_BEAM;   // R234: uten tau-staver er alt flatere enn ca. 45° gulv (trapp)
 }
 export const rodRole = (B, r, road = roadRodIds(B)) => rodFixedRole(r, road) || (isChoice(r.role) ? r.role : rodDefaultRole(B, r, road));
 export const rodCanSwitch = (r) => !!r && !r.deck && !isRope(r);

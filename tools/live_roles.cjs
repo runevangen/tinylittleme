@@ -52,7 +52,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
     ok('varsel: ingen gulvdel, og hele gapet er markert', r.warn.none === true && r.warn.gaps.length === 1, JSON.stringify(r.warn)); await t.sh('1_rutenett_ingen_gulv');
     const started = await pg.evaluate(() => window.__game.bld.startTry()); await t.run(3);
     ok('PRØV stoppes med beskjed når ingen del er gulv', started === false && !(await pg.evaluate(() => window.__game.bld.running)));
-    const toast = await pg.evaluate(() => document.body.innerText); ok('beskjeden nevner GULV-knappen', /Du trenger noe å gå på\. Velg en del og trykk GULV\./.test(toast));
+    const toast = await pg.evaluate(() => document.body.innerText); ok('beskjeden nevner GULV-knappen', /Du trenger noe å gå på: ingen del er GULV ennå\. Trykk GJØR TIL GULV/.test(toast));
     await t.rod(A, [-3.5 + st, 0]); r = await t.roles(); ok('stav langs veilinjen er GULV', r.stats.gulv === 1 && r.stats.bjelke === 1, JSON.stringify(r.stats));
     ok('hull i gulvet er markert (resten av gapet)', r.warn.none === false && r.warn.gaps.length === 1 && r.warn.gaps[0].len > 2.5, JSON.stringify(r.warn.gaps)); await t.sh('2_rutenett_hull');
     await t.rod([-3.5 + st, 0], [0, 0]); await t.rod([0, 0], [st, 0]); await t.rod([st, 0], [3.5, 0]); await t.rod([-3.5 + st, st], [0, 0]);

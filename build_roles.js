@@ -12,6 +12,7 @@ export const ROLE_FLOOR = 'gulv', ROLE_BEAM = 'bjelke', ROLE_ROPE = 'tau';
 export const ROLES = [ROLE_FLOOR, ROLE_BEAM, ROLE_ROPE];
 export const ROLE_CHOICES = [ROLE_FLOOR, ROLE_BEAM];            // det spilleren kan velge mellom (rekkefølgen er en del av kodeformatet: 1 = gulv, 2 = bjelke)
 export const ROLE_MAX_TILT = Math.PI / 6;                       // flatere enn 30° = gulv, brattere = bjelke
+export const ROLE_STAIR_TILT = Math.PI * 46 / 180;                // R234: uten tau-staver (trapp) regnes alt flatere enn ca. 45° som gulv
 export const ROLE_GAP = 2.4;                                    // hopplengden (enheter): lengre gap mellom gulvdeler markeres før prøven
 // pass: ⚙ → Admin `buildgridpass` (R108). Av = hele ordningen er av: alle deler er faste som før. gap: ⚙ → Admin `buildrolegap`.
 export const ROLEOPT = { pass: true, gap: ROLE_GAP, ramp: true };   // ramp (R218): varsel før prøven om bratte planker som figuren går gjennom
@@ -21,7 +22,7 @@ export const roleCode = (r) => (isChoice(r) ? ROLE_CHOICES.indexOf(r) + 1 : 0); 
 export const roleFromCode = (n) => ROLE_CHOICES[n - 1] || null;
 // helningen fra vannrett (0 … π/2), uansett hvilken vei delen peker
 export function tiltOf(rot) { const t = Math.abs(rot || 0) % Math.PI; return Math.min(t, Math.PI - t); }
-export const tiltRole = (rot) => (tiltOf(rot) <= ROLE_MAX_TILT + 2e-3 ? ROLE_FLOOR : ROLE_BEAM);
+export const tiltRole = (rot, max = ROLE_MAX_TILT) => (tiltOf(rot) <= max + 2e-3 ? ROLE_FLOOR : ROLE_BEAM);
 export const isPlank = (type) => typeof type === 'string' && type.startsWith('plank_');
 // deler som aldri kan bytte rolle: vippeplanken er alltid gulv, tau-materialer (tau, kabel) er alltid tau
 export function fixedRole(type) {

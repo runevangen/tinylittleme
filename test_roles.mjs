@@ -78,7 +78,7 @@ assert.equal(R.partRole(P('r', 'rod_rope_300', 0, 0, 0, 'gulv')), 'tau', 'tau er
   const s = site('lab3'); s.deck[1].top = 4.875; s.goal.v = 4.875; s.grid.anchors[1].v = 4.875; delete s.grid.stage;
   const B = BL.createBuild(s, {}, []); G.setMode(B, 'grid'); assert.equal(G.roadLevel(s), null, 'ingen veilinje');
   const [a1, a2] = B.rg.nodes.map((n) => n.id); const r1 = G.gAddRodTo(B, a1, 0, 3.25, 'steel'); G.gAddRod(B, r1.node.id, a2, 'steel');
-  assert.deepEqual([...G.rodRoles(B).values()], ['bjelke', 'gulv'], '45° = bjelke, 27° = gulv');
+  assert.deepEqual([...G.rodRoles(B).values()], ['gulv', 'gulv'], 'R234: uten tau er 45° gulv (trapp), 27° gulv'); assert.ok(G.gSetRole(B, r1.rod.id, 'bjelke')); assert.deepEqual([...G.rodRoles(B).values()], ['bjelke', 'gulv'], 'valgt bjelke står');
   assert.equal(BP.runSim(G.simDefAuto(B).def, {}).result, 'lost', 'figuren går forbi bjelken og faller');
   assert.ok(G.gSetRole(B, r1.rod.id, 'gulv')); assert.equal(BP.runSim(G.simDefAuto(B).def, {}).result, 'won', 'merket som gulv: brua kan fullføres');
   const ev = (await import('./build_budget.js')).starsFor(s, B.placed, B.links); assert.ok(ev.cost > 0);
@@ -150,7 +150,7 @@ assert.equal(R.partRole(P('r', 'rod_rope_300', 0, 0, 0, 'gulv')), 'tau', 'tau er
   assert.match(bld, /createSim\(isGrid\(B\) \? gdef : cdef\(B\)/, 'klassisk PRØV bruker rollene'); assert.match(gv, /rodRoles\(B\(\)\)/, 'tegningen i rutenett følger rollen (broene og Byggeskolen deler koden)');
   assert.ok(!/lab\d|bygglab/.test(src('build_roles.js') + src('build_roles_view.js')), 'ingen egen kode for Byggeskolen');
   const { makeT } = await import('./i18n.js'); for (const l of ['nb', 'en']) { const { T } = makeT(() => l); for (const k of ['role.gulv', 'role.bjelke', 'role.tau', 'role.none', 'role.gap', 'role.gapHint', 'role.set.gulv', 'role.set.bjelke']) assert.ok(T(k) && T(k) !== k, `${l}: ${k}`); assert.ok(!/\b(tast|key|Enter|Space)\b/i.test(T('role.none') + T('role.gapHint')), 'tekstene nevner knapper, ikke taster'); }
-  assert.match(i18n, /Du trenger noe å gå på\. Velg en del og trykk GULV\./);
+  assert.match(i18n, /Du trenger noe å gå på: ingen del er GULV ennå\. Trykk GJØR TIL GULV/);
   const { formatReport } = await import('./settings_util.js'); const base = { version: '9', level: 'Bad', when: 'x', device: 'd', screen: 's', touch: true, preset: 'p', clock: 1, points: 1, fps: 'f', pos: [0, 0, 0], state: 'ground', target: 't', stats: {}, changed: [], marks: [], events: [], camera: 'c' };
   assert.ok(formatReport({ ...base, buildRoles: 'lab4 (klassisk): gulv 1, bjelke 2, tau 0 (valgt selv: 0)' }).includes('Bygg (roller): lab4 (klassisk): gulv 1, bjelke 2'), 'rapporten viser rollene'); assert.ok(!formatReport(base).includes('Bygg (roller)'));
 }
