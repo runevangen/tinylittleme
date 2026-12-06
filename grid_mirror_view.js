@@ -2,6 +2,8 @@
 // ⋯ → SPEIL BYGGET (SPEIL OG LEGG TIL / SNU). Valgt knute eller stav → liten KOPIER-knapp ved siden av ✕: kopien vises som spøkelse (grønn = kan settes, rød = ulovlig),
 // ett dra flytter den (hele rutesteg), SETT INN eller et trykk på kopien setter den, ✕ avbryter. ANGRE (↶) tar bort hele speilingen/kopien i ett steg.
 import { GRID_MAT } from './build_materials.js';
+import { isLite, rowSlots } from './buildlite_logic.js';   // R236: Lite tekst
+import { copySvg } from './buildlite_view.js';
 import { nearestPoint, gridStep, nodeOf, maxLenOf } from './grid_logic.js';
 import { gMirror, gCopy, copyPlan, selectField, startOffset, gridCost } from './grid_mirror.js';
 
@@ -125,9 +127,9 @@ export function createMirrorUI(ctx) {
     const s = sel(); if (!s) { hide(); return; }
     const n = grid.selNode && nodeOf(G(), grid.selNode), r = grid.selRod && G().rods.find((z) => z.id === grid.selRod);
     const a = n || (r && nodeOf(G(), r.a)), b = n || (r && nodeOf(G(), r.b)); if (!a || !b) { hide(); return; }
-    const c = sx((a.u + b.u) / 2, (a.v + b.v) / 2); x = Math.min(Math.max(c.x + 82, 60), W - 54); y = Math.max(ctx.topY() + 36, c.y - (r ? 66 : 44)); txt = T('mir.copy');
-    const sig = `s${Math.round(x)}${Math.round(y)}${txt}`;
-    if (sig !== bubSig) { bubSig = sig; cb.style.left = x + 'px'; cb.style.top = y + 'px'; cb.className = 'bxcopy show'; cb.textContent = txt; xb.className = 'bxcopyx'; }
+    const c = sx((a.u + b.u) / 2, (a.v + b.v) / 2); x = isLite() ? (r ? rowSlots(c.x, W).copy : Math.min(Math.max(c.x + 62, 60), W - 54)) : Math.min(Math.max(c.x + 82, 60), W - 54); y = Math.max(ctx.topY() + 36, c.y - (r ? 66 : 44)); txt = T('mir.copy');
+    const lt = isLite(), sig = `s${Math.round(x)}${Math.round(y)}${txt}${lt ? 'L' : ''}`;
+    if (sig !== bubSig) { bubSig = sig; cb.style.left = x + 'px'; cb.style.top = y + 'px'; cb.className = 'bxcopy show' + (lt ? ' lite' : ''); if (lt) cb.innerHTML = copySvg(); else cb.textContent = txt; cb.setAttribute('aria-label', txt); xb.className = 'bxcopyx'; }   // R236: KOPIER som ikon
   }
   // tekster og synlighet i ⋯-arket
   function sync() {

@@ -6,7 +6,9 @@ import { rodDepth25, nodeBall25 } from './build_view25_view.js';   // R137
 import { guideCss } from './grid_guide_view.js';   // R75
 import { shouldTipMode, showHelpBtn, shouldRestoreMode, getMode, setModeMem, KEY_TIP } from './grid_guide_logic.js';
 import { applyExample, hasExample } from './grid_example.js';   // R73
-import { darken, BEAM_NARROW } from './build_roles_view.js';   // R157: bjelker tegnes mørkere og smalere
+import { darken, BEAM_NARROW } from './build_roles_view.js';
+import { isLite, chipShown, chipAlpha, chipText, chipFlag, ROW } from './buildlite_logic.js';   // R236: Lite tekst
+import { drawChip } from './buildlite_view.js';   // R157: bjelker tegnes mørkere og smalere
 import { GRIDOPT, rodRoles } from './grid_logic.js';
 import { styleParts, skelNodeRadius, nodeFill } from './buildstyle_logic.js';   // R219: Byggestil
 import { drawRealRod, drawSkelLine } from './buildstyle_view.js';
@@ -44,6 +46,7 @@ export const colRow = (site, p) => { const a = gridAnchors(site), st = gridStep(
 
 export function createGridUI(ctx) {
   const { root, T, toast, logEv, buzz, audio, onChange } = ctx;   // ctx.store, ctx.guide (R75)
+  let chipRod = null, chipAt = null;
   let mat = 'wood', selNode = null, selRod = null, gd = null, cursor = null, tHint = 0, dots = true;
 
   const B = () => ctx.getB(), site = () => ctx.site();
@@ -239,7 +242,10 @@ export function createGridUI(ctx) {
     // mål for flytting: det punktet knuten lander på
     if (gd && gd.moved) { const n = nodeOf(Gd, gd.id), w = ctx.toWorld(gd.x, gd.y), p = n && canMoveTo(B(), gd.id, w.u, w.v); if (p) { const q = sx(p.u, p.v); g2.beginPath(); g2.arc(q.x, q.y, 11, 0, 7); g2.strokeStyle = '#3df0b0'; g2.lineWidth = 3; g2.stroke(); } }
     // opplysning om valgt stav
-    if (selRod) { const r = rodOf(Gd, selRod); if (r) { const a = nodeOf(Gd, r.a), b = nodeOf(Gd, r.b), q = sx((a.u + b.u) / 2, (a.v + b.v) / 2); tag(g2, T('grid.rodInfo', { mat: T('grid.mat.' + r.mat), len: COMMA(rodLen(Gd, r)), cost: rodPrice(r.mat, rodLen(Gd, r)) }) + (roles ? ' · ' + T('role.' + roles.get(r.id)) : ''), q.x, q.y - 22); } }   // R157: rollen står i klartekst ved valgt stav
+    if (selRod !== chipRod) { chipRod = selRod; chipAt = selRod ? ctx.now() : null; }   // R236: «Lite tekst»: chipen vises kort etter at staven er valgt
+    chipFlag.on = false;
+    if (selRod && isLite()) { const r = rodOf(Gd, selRod), now = ctx.now(); if (r && chipShown({ lite: true, selAt: chipAt, now })) { chipFlag.on = true; const a = nodeOf(Gd, r.a), b = nodeOf(Gd, r.b), q = sx((a.u + b.u) / 2, (a.v + b.v) / 2), c = chipText({ len: rodLen(Gd, r), cost: rodPrice(r.mat, rodLen(Gd, r)) }); drawChip(g2, { mat: r.mat, len: c.len, cost: c.cost, x: Math.min(Math.max(q.x, 70), (g2.canvas?.clientWidth || 400) - 70), y: Math.max((ctx.topY ? ctx.topY() : 60) + 14, q.y - ROW.dy - ROW.chipDy), alpha: chipAlpha({ selAt: chipAt, now }) }); } }
+    else if (selRod) { const r = rodOf(Gd, selRod); if (r) { const a = nodeOf(Gd, r.a), b = nodeOf(Gd, r.b), q = sx((a.u + b.u) / 2, (a.v + b.v) / 2); tag(g2, T('grid.rodInfo', { mat: T('grid.mat.' + r.mat), len: COMMA(rodLen(Gd, r)), cost: rodPrice(r.mat, rodLen(Gd, r)) }) + (roles ? ' · ' + T('role.' + roles.get(r.id)) : ''), q.x, q.y - 22); } }   // R157: rollen står i klartekst ved valgt stav
     // koordinater ved berøring (hjørnet nede til venstre) og ved punktet
     if (cursor && (cursor.down || ctx.now() - cursor.t0 < 1.6)) {
       const q = sx(cursor.u, cursor.v), c = colRow(S, cursor); g2.beginPath(); g2.arc(q.x, q.y, 11, 0, 7); g2.strokeStyle = '#ffffffcc'; g2.lineWidth = 2; g2.stroke();

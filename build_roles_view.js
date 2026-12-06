@@ -28,10 +28,10 @@ export function createRoleUI({ root, T }) {
   // sel: null (skjul) eller { role }; area: { W, top, bottom, insetL, insetR, center }
   function frame(sel, area) {
     if (!el) return; if (!sel) { if (sig !== '') { sig = ''; el.classList.remove('show'); } return; }
-    const p = roleDock(area), s = `${sel.role}|${Math.round(p.left)}|${Math.round(p.top)}|${T('role.gulv')}`; if (s === sig) return; sig = s;
+    const p = roleDock(area), s = `${sel.role}|${Math.round(p.left)}|${Math.round(p.top)}|${area.w || ''}|${T('role.gulv')}`; if (s === sig) return; sig = s;
     el.classList.add('show'); el.style.left = p.left + 'px'; el.style.top = p.top + 'px';
     const f = el.querySelector('.rf'), b = el.querySelector('.rb'); f.classList.toggle('on', sel.role === ROLE_FLOOR); b.classList.toggle('on', sel.role === ROLE_BEAM);
-    f.querySelector('b').textContent = T('role.gulv'); b.querySelector('b').textContent = T('role.bjelke'); el.dataset.role = sel.role;
+    f.querySelector('b').textContent = T('role.gulv'); b.querySelector('b').textContent = T('role.bjelke'); f.setAttribute('aria-label', T('role.gulv')); b.setAttribute('aria-label', T('role.bjelke')); f.title = T('role.gulv'); b.title = T('role.bjelke');   // R236: ikonene har navnet i aria-label og title el.dataset.role = sel.role;
     el.setAttribute('aria-label', T('role.aria', { now: T('role.' + sel.role), to: T('role.' + (sel.role === ROLE_FLOOR ? ROLE_BEAM : ROLE_FLOOR)) })); el.setAttribute('aria-pressed', sel.role === ROLE_FLOOR ? 'true' : 'false');
   }
   return { frame, get shown() { return sig !== ''; }, get el() { return el; }, get role() { return sig ? el.dataset.role : null; } };

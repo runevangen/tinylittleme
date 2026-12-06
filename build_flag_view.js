@@ -1,6 +1,7 @@
 // R145: tegner målflagget i byggeskjermen (Canvas 2D, ingen nye shadere): mørk kant så det står ut mot den gule rammen og gule veien,
 // bakkeskygge og fot, stoff som vaier lett, og en liten pil mot målet når flagget er festet til skjermkanten. Brukes av alle byggeskjermer (R101).
 import { clothPoints } from './build_flag_logic.js';
+import { isLite, markLabel } from './buildlite_logic.js';   // R236
 const GOLD = '#ffd23f', EDGE = 'rgba(10,14,28,.92)';
 // R235: liten kantmarkør (pil mot målet, flaggsymbol, «MÅL» og avstand). Bare tegning på canvas: tar aldri imot trykk.
 export function drawGoalMarker(g2, plan, label = 'MÅL') {
@@ -12,7 +13,7 @@ export function drawGoalMarker(g2, plan, label = 'MÅL') {
   g2.strokeStyle = '#fff4c2'; g2.lineWidth = 1.6; g2.beginPath(); g2.moveTo(-3, 7); g2.lineTo(-3, -7); g2.stroke();
   g2.fillStyle = GOLD; g2.beginPath(); g2.moveTo(-3, -7); g2.lineTo(6, -4); g2.lineTo(-3, -1); g2.closePath(); g2.fill();
   g2.font = '700 10px system-ui,sans-serif'; g2.textAlign = 'center'; g2.fillStyle = GOLD;
-  const ty = diry > 0.3 ? -22 : 26; g2.fillText(`${label} ${plan.dist}`, 0, ty);
+  const ty = diry > 0.3 ? -22 : 26; g2.fillText(markLabel(isLite(), label, plan.dist), 0, ty);   // R236: Lite tekst: flagget og tallet
   g2.restore();
 }
 export function drawGoalFlag(g2, plan, t, { t25 = false } = {}) {

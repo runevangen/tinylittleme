@@ -3,6 +3,7 @@
 // Alt annet ligger i ⋯-arket (last, KODE/LIM INN/BESTE, ◀ ▶ og NULLSTILL i Bygglab, tilpass, rutenett av/på). De gamle knappene flyttes ikke eller endres: de skjules med CSS mens skjermen er på.
 // Bygging: trykk et tomt punkt = knute; dra fra en knute = stav med spøkelsesstav (snapper, viser lengde og pris, grønn/rød); dra en VALGT knute = flytt; trykk stav/knute = ✕-boble som sletter.
 import { BUX, resolveTarget, ghostOf, deletable, bubbleAnchor, pickAt, dragMeaning, budgetOf, COMMA, matInfo, strengthBars, createTimer, timerOpen, timerRod, timerTry, timerWin, shouldShowHand, handAt, handPath, buxSite, applyZones, capZone } from './buildux_logic.js';
+import { isLite, rowSlots } from './buildlite_logic.js';   // R236
 import { drawGlow } from './buildguide_view.js';   // R200: lysende festepunkter og forhåndsvisning (delt med klassisk skjerm)
 import { guideLine } from './buildguide_logic.js';
 import { rodCheck, nearestPoint, nodeOf, nodeAt, gAddNode, gAddRod, gAddRodTo, gridStep, maxLenOf, rodOf, rodLen } from './grid_logic.js';
@@ -202,7 +203,7 @@ export function createBuildUx(ctx) {
   function updateBubble(sx) {
     const el = bubbleEl(); if (!el) return; const d = ctx.isSim() || root.classList.contains('bxopen') || mir.pasting() ? null : deletable(G(), grid.selNode, grid.selRod), a = d && bubbleAnchor(G(), d);
     if (!a) { el.classList.remove('show'); bubbleSig = ''; return; }
-    const p = sx(a.u, a.v), x = Math.min(Math.max(p.x, 34), ctx.width() - 34), y = Math.max(ctx.topY() + 36, p.y - (d.kind === 'rod' ? 66 : 44)), sig = `${d.kind}${d.id}${Math.round(x)}${Math.round(y)}`;
+    const p = sx(a.u, a.v), x = isLite() && d.kind === 'rod' ? rowSlots(p.x, ctx.width()).del : Math.min(Math.max(p.x, 34), ctx.width() - 34), y = Math.max(ctx.topY() + 36, p.y - (d.kind === 'rod' ? 66 : 44)), sig = `${d.kind}${d.id}${Math.round(x)}${Math.round(y)}`;
     el.classList.add('show'); if (sig !== bubbleSig) { bubbleSig = sig; el.style.left = x + 'px'; el.style.top = y + 'px'; }
   }
   function doDelete() {

@@ -5,6 +5,8 @@
 import { nodeOf, rodOf } from './grid_logic.js';
 import { swapPlan, gSwap, hintOf, hintValid, swappable } from './grid_swap.js';
 import { pct } from './grid_stress.js';
+import { isLite, plusText, rowSlots, ROW } from './buildlite_logic.js';   // R236: Lite tekst
+import { steelSvg } from './buildlite_view.js';
 
 export const swCss = () => `
 #bld .gsw{position:absolute;display:none;z-index:4;pointer-events:auto;height:44px;padding:0 16px;border-radius:22px;border:3px solid #fff;background:#2a6fa8;color:#fff;font:800 14px system-ui;transform:translate(-50%,-50%);white-space:nowrap;box-shadow:0 3px 10px #0008}
@@ -53,10 +55,10 @@ export function createSwapUI(ctx) {
     const g = G(), r = rodOf(g, id); if (!r || !swappable(r)) { hide(); return; }
     const a = nodeOf(g, r.a), c = nodeOf(g, r.b); if (!a || !c) { hide(); return; }
     const p = swapPlan(B(), id, left()), pl = swapPlan(B(), id, null), m = sxFn((a.u + c.u) / 2, (a.v + c.v) / 2), W = ctx.width();
-    const x = Math.min(Math.max(m.x, 96), W - 96), y = Math.max(ctx.topY() + 40, Math.min(ctx.botY() - 82, m.y + 44));
-    const hot = !!hintNow() && hint.id === id, txt = T('sw.btn', { n: COMMA(pl.delta ?? 0) }), cls = 'gsw show' + (p.ok ? (hot ? ' hot' : '') : ' bad');
+    const lt0 = isLite(), x = lt0 ? rowSlots(m.x, W).swap : Math.min(Math.max(m.x, 96), W - 96), y = lt0 ? Math.max(ctx.topY() + 36, m.y - ROW.dy) : Math.max(ctx.topY() + 40, Math.min(ctx.botY() - 82, m.y + 44));   // R236: Lite tekst: på raden over staven
+    const lt = isLite(), hot = !!hintNow() && hint.id === id, txt = lt ? plusText(COMMA(pl.delta ?? 0)) : T('sw.btn', { n: COMMA(pl.delta ?? 0) }), cls = 'gsw show' + (lt ? ' lite' : '') + (p.ok ? (hot ? ' hot' : '') : ' bad');   // R236: bare et stål-ikon og «+2»
     const sig = `${Math.round(x)}|${Math.round(y)}|${txt}|${cls}`; if (sig === btnSig) return; btnSig = sig;
-    b.style.left = x + 'px'; b.style.top = y + 'px'; b.className = cls; b.textContent = txt; b.setAttribute?.('aria-label', T('sw.aria'));
+    b.style.left = x + 'px'; b.style.top = y + 'px'; b.className = cls; if (lt) b.innerHTML = steelSvg() + '<span>' + txt + '</span>'; else b.textContent = txt; b.setAttribute?.('aria-label', T('sw.aria') + (lt ? ' ' + txt : ''));
   }
   const frame = () => { if (!active()) { const b = el(); if (b && btnSig !== 'off') { btnSig = 'off'; b.classList.remove('show'); } return; } place(); };
 

@@ -3,6 +3,7 @@
 // Bruk: velg to knuter (trykk den ene, så den andre) eller en stav, og trykk TREKANT: forslag vises som spøkelser (trykk et annet forslag for å bytte, trykk det valgte eller TREKANT for å legge det til).
 // En firkant uten diagonal får en rolig «gir etter»-prikk og knappen DIAGONAL. Hjelpen gjør aldri noe av seg selv, følger valgt materiale, og er bak ⚙-valget `buildtruss2` (auto: ikke på Ekspert).
 import { GRID_MAT } from './build_materials.js';
+import { isLite, plusText, chipFlag } from './buildlite_logic.js';   // R236: Lite tekst: «+2» uten ordet poeng
 import { nodeOf, gridStep } from './grid_logic.js';
 import { TH, baseOf, trianglesFor, addTriangle, findQuads, diagonalFor, addDiagonal, quadCenter, trussShow, sigOf } from './grid_truss_help.js';
 
@@ -139,7 +140,7 @@ export function createTrussHelp(ctx) {
           }
           g2.restore();
           g2.save(); g2.beginPath(); g2.arc(pc.x, pc.y, cur ? 13 + 1.5 * Math.sin(tNow * 6) : 11, 0, 7); g2.strokeStyle = cur ? '#3df0b0' : '#9fe8cf'; g2.lineWidth = cur ? 3 : 2; if (!cur) g2.setLineDash([4, 4]); g2.stroke(); g2.restore();
-          if (cur) tag(g2, T('trh.ghost', { cost: cd.cost, n: c.tri.list.length > 1 ? `${i + 1}/${c.tri.list.length}` : '' }).trim(), Math.min(Math.max(70, pc.x), ctx.width() - 70), Math.max(ctx.topY() + 16, pc.y - 26), '#3df0b0');
+          if (cur && !(isLite() && chipFlag.on)) tag(g2, isLite() ? plusText(cd.cost, c.tri.list.length > 1 ? `${i + 1}/${c.tri.list.length}` : '') : T('trh.ghost', { cost: cd.cost, n: c.tri.list.length > 1 ? `${i + 1}/${c.tri.list.length}` : '' }).trim(), Math.min(Math.max(70, pc.x), ctx.width() - 70), Math.max(ctx.topY() + 16, pc.y - 26), '#3df0b0');
         });
       }
     }
