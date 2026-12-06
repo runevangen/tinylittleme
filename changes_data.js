@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r235-maalflagg-fast', version: '2.288', date: '2026-12-06', title: 'Målflagget står fast på terrenget når du flytter utsnittet. Er målet utenfor bildet, vises bare en liten kantmarkør i stedet for et helt flagg som henger igjen.',
+    how: 'Åpne Byggeskolen → Trapp. Dra utsnittet så målflagget går ut av bildet: se den lille markøren ved kanten. Dra tilbake: flagget står på terrenget.', level: 'bygglab', spot: null },
   { id: 'r234-prov-stopp', version: '2.285', date: '2026-12-06', title: 'Stopper PRØV fordi ingen del er GULV, kommer en tydelig melding med knappen GJØR TIL GULV. I Trapp og andre steder uten tau blir flate deler GULV som standard. Treffdiagnosen logger nå hvilken knapp trykket utløste.',
     how: 'Åpne Byggeskolen → Trapp (gjerne liggende). Bygg to staver og trykk PRØV. Er ingen GULV, kommer meldingen: trykk GJØR TIL GULV.', level: 'bygglab', spot: null },
   { id: 'r233-vis-losning', version: '2.283', date: '2026-12-06', title: 'Byggeskolen: Tau og gummi forklarer at broen må henges opp i taket, og etter et mislykket forsøk dukker VIS LØSNING opp og viser en blek løsning over brettet.',

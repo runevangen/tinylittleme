@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.289** – NYTT-rad for R235.
 - **2.288** – R235: målflagget står fast på terrenget; når målet er utenfor bildet vises bare en liten kantmarkør som slipper gjennom trykk.
 - **2.287** – R235 (målflagget følger med når utsnittet flyttes; fra tester Rune) i veikartet.
 - **2.286** – NYTT-rad for R234; målflagg-saken presisert i BACKLOG.
