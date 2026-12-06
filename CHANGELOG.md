@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.292** – NYTT-rad for R236; R237 (vanskeligere byggebrett i Byggeskolen) i veikartet.
 - **2.291** – R236: byggeskjermen har lite tekst (ikoner, chip og (i)); valg «Lite tekst» i ⚙ Bygging.
 - **2.290** – R236 (byggeskjermen: nesten ingen tekst, bare ikoner; fra tester Rune) i veikartet.
 - **2.289** – NYTT-rad for R235.
