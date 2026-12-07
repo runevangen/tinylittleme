@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.296** – R238 ferdig: støtter og diagonaler teller i byggefysikken (avstivede tre-staver, løs-støtte-symbol, sted 8 retunet).
 - **2.295** – R238 (støtter og diagonaler skal telle i byggefysikken; fra Rune) i veikartet.
 - **2.294** – NYTT-rad for R237.
 - **2.293** – R237: Vanskelig-serien i Byggeskolen (sted 11-15) med stavbudsjett, tung last, bredt hull, skrå grunn og poeng for effektiv bygging.
