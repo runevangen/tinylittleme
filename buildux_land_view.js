@@ -200,7 +200,7 @@ export function createLand(ctx) {
   // ---- tekster for land-elementene (plate, prøve-knapp) ----
   function plate(info, over) {
     const p = q('.bxplate'); if (!p) return;
-    q('.bxpc').textContent = info.budgetShown ? T('bux.cost', { c: info.cost, budget: info.budget }) : T('bux.costPlain', { c: info.cost });
+    q('.bxpc').textContent = (info.budgetShown ? T('bux.cost', { c: info.cost, budget: info.budget }) : T('bux.costPlain', { c: info.cost })) + (info.maxRods ? ' · ' + T('bux.rods', { n: info.rods, max: info.maxRods }) : '');   // R237
     q('.bxps').textContent = info.starsText; q('.bxpbar i').style.width = Math.round(100 * info.ratio) + '%'; p.classList.toggle('over', !!over);
   }
   const insetsNow = () => { if (!cur || cur.orient !== 'land') return { l: 0, r: 0 }; return { l: cur.left, r: cur.right }; };

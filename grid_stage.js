@@ -9,7 +9,7 @@
 import { isLoad, DEFAULT_LOAD } from './build_loads.js';
 import { starsFor, starText } from './build_budget.js';
 
-export const STAGE = { massMax: 40, budgetMax: 200, key: 'tlm.gstage' };
+export const STAGE = { massMax: 40, budgetMax: 200, rodsMax: 30, key: 'tlm.gstage' };
 
 const uniq = (a) => [...new Set(a)];
 // oppdraget for et sted (ugyldig eller manglende data gir null; ukjente laster forkastes; uten gyldig last brukes testfiguren)
@@ -19,7 +19,8 @@ export function stageOf(site) {
   const budget = Number.isFinite(s.budget) && s.budget > 0 ? Math.min(STAGE.budgetMax, s.budget) : null; if (budget === null) return null;
   const wind = Number.isFinite(s.wind) && s.wind > 0 ? Math.min(3, s.wind) : 0;   // R123: sidekraft (vind) i prøven: bare to-lags bygg (dobbel bro) tåler den
   const mats = Array.isArray(site.grid.mats) ? site.grid.mats.filter((m) => typeof m === 'string') : [];   // R127: stedet snevrer inn materialene (Hengebro: tre og kabel)
-  return { loads: loads.length ? loads : [DEFAULT_LOAD], massK, budget, key: site.lab?.key || site.id, ...(wind ? { wind } : {}), ...(mats.length ? { mats } : {}) };
+  const maxRods = Number.isInteger(s.maxRods) && s.maxRods > 0 ? Math.min(STAGE.rodsMax, s.maxRods) : 0;   // R237: faste begrensninger: så mange staver får du bruke (0 = ingen grense)
+  return { loads: loads.length ? loads : [DEFAULT_LOAD], massK, budget, key: site.lab?.key || site.id, ...(wind ? { wind } : {}), ...(mats.length ? { mats } : {}), ...(maxRods ? { maxRods } : {}) };
 }
 export const hasStage = (site) => !!stageOf(site);
 // innstillingene (admin) justerer: massK og budsjett gjøres om med en faktor, avrundet
@@ -71,13 +72,14 @@ export function passClear(st, levelId) { const all = st.get(STAGE.key, {}); if (
 export function stageLines(s, T) {
   if (!s || !s.st) return [];
   const loads = s.st.loads.map((i) => T('build.load.' + i)).join(' + '), heavy = s.st.massK > 1.001 ? T('gstage.heavy', { k: String(+s.st.massK.toFixed(1)).replace('.', ',') }) : '';
-  const out = [{ t: T('gstage.goal', { loads, heavy, budget: s.st.budget }), c: '#9fe3ff', b: true }];
+  const out = [{ t: T('gstage.goal', { loads, heavy, budget: s.st.budget }) + (s.st.maxRods ? T('gstage.rodsCap', { n: s.st.maxRods }) : ''), c: '#9fe3ff', b: true }];   // R237: stavbudsjettet står med
   if (s.r2 && !(s.ran && s.passed)) out.push({ t: T(s.r2.bonus ? 'r2.goalLine3' : 'r2.goalLine', { cost: s.r2.cheap, k: String(+s.r2.light.toFixed(1)).replace('.', ',') }), c: '#ffe9a8' });   // R126: runde 2-mål (billigst, lettest, smule)
   if (s.st.wind) out.push({ t: T('d25.windGoal'), c: '#ffe9a8', b: true });   // R123
   if (s.ran && s.passed) out.push({ t: T('gstage.passed', { stars: starText(s.stars), cost: s.cost, budget: s.st.budget }), c: '#7dffb0', b: true });
   else if (s.ran && s.won && s.over) out.push({ t: T('gstage.over', { cost: s.cost, budget: s.st.budget }), c: '#ff9a8a', b: true });
   else if (s.ran && s.won) out.push({ t: T('gstage.moreLoads', { list: (s.loadsLeft || []).map((i) => T('build.load.' + i)).join(', ') }), c: '#ffe9a8', b: true });
   else if (s.ran) out.push({ t: T('gstage.failed'), c: '#ff9a8a', b: true });
+  if (s.ran && s.passed && s.eff) out.push({ t: T('gstage.eff', { pts: s.eff.pts, used: s.eff.used, max: s.eff.max, strain: s.eff.strain }) + (s.eff.improved ? T('gstage.effNew') : s.eff.best ? T('gstage.effBest', { best: s.eff.best }) : ''), c: '#7dffb0' });   // R237: poeng for effektiv bygging (build_eff_logic.js)
   const left = s.st.budget - s.cost;
   if (s.on) { if (!(s.ran && s.passed)) out.push({ t: T('gstage.cost', { stars: starText(s.over ? 0 : s.stars), cost: s.cost, budget: s.st.budget, parts: s.parts }), c: s.over ? '#ff9a8a' : '#ffe9a8', b: !s.ran }); }
   else out.push({ t: s.st.mats ? T('gstage.emptyMats', { budget: s.st.budget, list: s.st.mats.map((m) => T('grid.mat.' + m).toLowerCase()).join(' ' + T('gstage.and') + ' ') }) : T('gstage.empty', { budget: s.st.budget }), c: '#ffd9a0' });

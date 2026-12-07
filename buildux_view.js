@@ -32,6 +32,7 @@ export const buxCss = () => landCss() + mirrorCss() + `
 #bld .bux .bxbar i{display:block;height:100%;width:0;background:#3df0b0}
 #bld .bux .bxbar.over i{background:#ff6a5a}
 #bld .bux .bxcost.over{color:#ff9a8a}
+#bld .bux .bxct{white-space:nowrap}
 #bld .bux .bxrow{display:flex;gap:10px;align-items:flex-start;justify-content:center}
 #bld.sim .bux .bxrow.mats{display:none}
 #bld .bux .bxmat{flex:0 0 auto;width:84px;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
@@ -123,11 +124,11 @@ export function createBuildUx(ctx) {
 
   // ---- tekster og knapper (bare når noe er endret) ----
   function labelsNow(info) {
-    const sig = [info.sim, info.done, info.speed, info.cost, info.budget, info.stars, info.on, mat(), info.canUndo, info.name, info.nOf, ctx.lang?.(), land.isLand() ? 'L' : 'P', ctx.hasDouble?.() ? 'D' : '', ctx.getDouble?.() === false ? 'x' : ''].join('|');
+    const sig = [info.sim, info.done, info.speed, info.cost, info.budget, info.rods, info.maxRods, info.stars, info.on, mat(), info.canUndo, info.name, info.nOf, ctx.lang?.(), land.isLand() ? 'L' : 'P', ctx.hasDouble?.() ? 'D' : '', ctx.getDouble?.() === false ? 'x' : ''].join('|');
     if (sig === lastSig) return; lastSig = sig;
     q('.bxback').setAttribute('aria-label', T('build.back')); q('.bxback').textContent = '←'; q('.bxmore').setAttribute('aria-label', T('bux.more'));
     const nm = q('.bxname b'), stars = q('.bxname i'); nm.textContent = info.nOf ? T('bux.site', { name: info.name, n: info.nOf.n, of: info.nOf.of }) : info.name; stars.textContent = starText(info.on ? info.stars : info.best || 0);
-    const ct = q('.bxct'); ct.textContent = info.budgetShown ? T('bux.cost', { c: info.cost, budget: info.budget }) : T('bux.costPlain', { c: info.cost }); q('.bxcost').classList.toggle('over', !!info.over); q('.bxbar').classList.toggle('over', !!info.over); q('.bxbar i').style.width = Math.round(100 * info.ratio) + '%';
+    const ct = q('.bxct'); ct.textContent = (info.budgetShown ? T('bux.cost', { c: info.cost, budget: info.budget }) : T('bux.costPlain', { c: info.cost })) + (info.maxRods ? ' · ' + T('bux.rods', { n: info.rods, max: info.maxRods }) : ''); ct.setAttribute('aria-label', info.maxRods ? T('bux.rodsAria', { n: info.rods, max: info.maxRods }) : '');   // R237: stavbudsjett som ikon og tall q('.bxcost').classList.toggle('over', !!info.over); q('.bxbar').classList.toggle('over', !!info.over); q('.bxbar i').style.width = Math.round(100 * info.ratio) + '%';
     for (const m of BUX.mats) {
       const b = q(`[data-bx="${m.id}"]`), mi = matInfo(m.id), em = b.parentNode.querySelector('em');
       b.querySelector('b').textContent = T('grid.mat.' + m.id); b.style.setProperty('--mc', mi.color); b.classList.toggle('on', mat() === m.id); b.setAttribute('aria-pressed', mat() === m.id ? 'true' : 'false'); b.setAttribute('aria-label', T('grid.mat.' + m.id));

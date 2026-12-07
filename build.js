@@ -85,6 +85,7 @@ import { HELP, helpLevel, createFailBook, hintKey, showSpecOf, applyShowGrid, lo
 import { createGhostWorldView } from './buildghostw_view.js';   // R132: spøkelsesbro i verden
 import { ghostWorldVisible, ghostCard, cardCompact, cardMark, cardShow, cardOpacity, GHOST } from './buildghostw_logic.js';
 import { squareTipShould } from './badebro_logic.js';   // R119: firkant uten diagonal
+import { hasEff, effScore, effRecord } from './build_eff_logic.js';   // R237: poeng for effektiv bygging (Vanskelig-serien)
 import { stageScaled, stageSite, stageOf, hasStage, overBudget, stagesOf, stagePrev, stageLocked, stageLockText, stageLines, passRead, passRecord, passClear } from './grid_stage.js';   // R74: rutenett-oppdrag: mål, budsjett, tung last, låsing
 import { ROLEOPT, ROLE_FLOOR, ROLE_BEAM, partRole, partCanSwitch, classicDef, roleLine, roleWarnings, classicRamps } from './build_roles.js';   // R157: roller (gulv / bjelke / tau)
 import { createNoFloor, nofloorCss, nofloorMarkup, floorTargets } from './build_nofloor.js';   // R234
@@ -169,6 +170,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
   let active = null, view = null, sel = null, selLink = null, tool = null, linkFrom = null, drag = null, W = 0, H = 0, hint = '';
   let lastTap = null, zoomMsg = '', zoomMsgT = 0;   // R44: dobbelttrykk og zoom-melding
   let bendSim = null, bendRest = null, weakSeen = false;   // R220: hvilestilling for forsterket bøyning, og om «svakest» er logget i denne prøven
+  let effCache = null;   // R237: poeng for siste bestått prøve
   let gPeaks = null, gSum = null, gSpeed = 'play';   // R73: topp per stav, «største belastning» etter prøven, tempo (SLOW/PAUSE)
   let loadMore = null, loadAuto = false, loadCnt = { done: 0, total: 0 }, simLoad = DEFAULT_LOAD, sim = null, simAcc = 0, simMarks = [], simDone = false, simT0 = 0, confetti = [], simBreaks = [], simWhy = null, simHelp = null, breakAt = -9;   // R25: PRØV
   const solved = new Set(); let seeShown = false;
@@ -189,7 +191,11 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
   // R74: oppdraget i rutenett-modus (grid_stage.js): egne laster (tyngre), budsjett og låsing; bare når byggingen står i rutenett-modus og innstillingen er på
   const stageCfg = () => getStage() || {};
   const stageHere = () => !!active && !!stageCfg().on && hasStage(active);
-  const stageNow = () => (stageHere() && isGrid(getB(active)) ? withBonus(stageScaled(active, { massK: stageCfg().massK, budgetK: stageCfg().budgetK }), foundCount(parts), getPartsStart() && !lab) : null);   // R120: funnet del = +1 på budsjettet (bonus)
+  const stageNow = () => {
+    const g = stageHere() && isGrid(getB(active)) ? withBonus(stageScaled(active, { massK: stageCfg().massK, budgetK: stageCfg().budgetK }), foundCount(parts), getPartsStart() && !lab) : null;
+    const rg = active ? getB(active)?.rg : null; if (rg) { if (g && g.maxRods) rg.maxRods = g.maxRods; else if (rg.maxRods) delete rg.maxRods; }   // R237: stavbudsjettet gjelder bare mens oppdraget er på (fri bygging uten krav når det er av)
+    return g;
+  };   // R120: funnet del = +1 på budsjettet (bonus)
   const lsite = () => stageSite(active, stageNow());
   let gPassCache = null; const gPass = () => gPassCache || (gPassCache = passRead(st0, levelId));
   const playHere = () => !!active && isPlaySite(active);
@@ -390,7 +396,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
     fit: () => zoomAct.fit(), speed: (k) => { if (active && sim && grid.on() && !simDone) gSpeed = grid.setSpeed(k); },
     undo: () => { if (active && gUndo(getB(active))) { audio?.bpop?.(); grid.clearSel(); trayRender(); onChange?.(); } },
     act: { back: () => act.back(), undo: () => act.undo(), try: () => act.try(), menu: () => act.menu(), reset: () => act.reset() },
-    info: () => { const b = getB(active), r = sfor(active, b), g = stageNow(), best = getBuildStars(st0, levelId)[active.id], li = lab ? labInfo() : null; return { sim: !!sim, done: !!sim && simDone, cost: r.cost, stars: r.stars, on: gridStats(b).rods > 0, best: best ? best.stars : 0, name: lab ? T(labNameKey(active)) : (active.label || active.id), nOf: li ? { n: li.n, of: li.of } : null, lab: !!lab, stageBudget: g ? g.budget : null }; },
+    info: () => { const b = getB(active), r = sfor(active, b), g = stageNow(), best = getBuildStars(st0, levelId)[active.id], li = lab ? labInfo() : null; return { sim: !!sim, done: !!sim && simDone, cost: r.cost, stars: r.stars, on: gridStats(b).rods > 0, best: best ? best.stars : 0, name: lab ? T(labNameKey(active)) : (active.label || active.id), nOf: li ? { n: li.n, of: li.of } : null, lab: !!lab, stageBudget: g ? g.budget : null, maxRods: g && g.maxRods ? g.maxRods : 0, rods: (gridStats(b) || {}).rods || 0 }; },
   };
   const d25 = createDoubleView({ root, T, logEv, toast, buzz, getB: () => (active ? getB(active) : null), site: () => active, isSim: () => !!sim, onChange: () => { onChange?.(); labels(); } });   // R123
   const bux = createBuildUx(buxCtx);
@@ -1119,7 +1125,7 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
     const lay = isGrid(B) && getDouble() ? layersOf(B) : null, wind = isGrid(B) && getDouble() ? windFor(B, stageNow()) : 0; if (lay) gdef = { ...gdef, layers: lay };   // R123: to-lags bygg og sidekraft (build_phys.js createSim2)
     simPass = new Set(passAny(B)); sim = createSim(isGrid(B) ? gdef : cdef(B), { strength: getStrength(), load: curLoad(), axial: getAxial(), ...(wind ? { wind } : {}), ...(stageNow() ? { massK: stageNow().massK } : {}) });
     if (lay || wind) logEv('bygg', `dobbel bro prøve ${active.id}: ${lay ? `to plan (${B.rg.dbl.w}, ${B.rg.dbl.brace}), ${lay.braces.length} tverrstag` : 'ett plan'}, vind ${wind || 0}`);
-    simLoad = curLoad(); winOver = false; loadMore = null; replaying = false; winSolved = false; winR2 = null; { const gc = getGhost() ? ghostChoice(recs.get(active.id), sim.pose()) : { rec: null, why: 'av' }; ghostRec = gc.rec; if (gc.why === 'endret') logEv('bygg', 'spøkelse skjult: delene er endret siden forrige prøve'); } recorder = createRecorder(sim, { load: simLoad }); simAcc = 0; simMarks = []; simBreaks = []; simWhy = null; simHelp = null; breakAt = -9; simDone = false; simT0 = tNow; confetti = []; sel = null; selLink = null; linkFrom = null; drag = null; gest = null; ptrs.clear();
+    simLoad = curLoad(); effCache = null; winOver = false; loadMore = null; replaying = false; winSolved = false; winR2 = null; { const gc = getGhost() ? ghostChoice(recs.get(active.id), sim.pose()) : { rec: null, why: 'av' }; ghostRec = gc.rec; if (gc.why === 'endret') logEv('bygg', 'spøkelse skjult: delene er endret siden forrige prøve'); } recorder = createRecorder(sim, { load: simLoad }); simAcc = 0; simMarks = []; simBreaks = []; simWhy = null; simHelp = null; breakAt = -9; simDone = false; simT0 = tNow; confetti = []; sel = null; selLink = null; linkFrom = null; drag = null; gest = null; ptrs.clear();
     gPeaks = isGrid(B) ? createPeaks() : null; gSum = null; gSpeed = 'play'; grid.simSync('play', false); bux.onTry(); cbx.onTry(); swp.onTry();
     nofloor.hide(); audio?.bstart?.(); root.classList.add('sim'); labels(); logEv('bygg', `prøv ${active.id}: ${B.placed.length} deler, ${B.links.length} koblinger, last ${simLoad}, modus ${isGrid(B) ? 'rutenett' : 'klassisk'}${ghostRec ? ', med spøkelse' : ''}, glass ${loupe.takeShown()} visninger, resultatknapper ${bn.takeUsed()} trykk, roller ${roleLine(roleStats(B))}`); return true;
   }
@@ -1165,10 +1171,17 @@ export function createBuildMode({ getHelp = () => ({ on: false, site: null }), g
     const sg = JSON.stringify(B.rg.rods.map((r) => r.id)); if (sg !== tipSig) { tipSig = sg; logEv('bygg', `hint: firkant uten diagonal (${active?.id})`); }
     return true;
   }
+  // R237: poeng for effektiv bygging: regnes én gang per bestått prøve (stjerner, staver spart, største belastning), lagres som beste og logges
+  function effNow(gst, B, r) {
+    if (effCache) return effCache; if (!hasEff(gst) || !gSum) return null;
+    const rods = (gridStats(B) || {}).rods || 0, top = gSum.top ? gSum.top.r : null, sc = effScore({ stars: r.stars, rods, maxRods: gst.maxRods, peak: top }), rec = effRecord(st0, levelId, active.id, sc.points), strain = top === null ? '–' : gPct(top) + ' %';
+    effCache = { pts: sc.points, used: rods, max: gst.maxRods, strain, best: rec.improved ? 0 : rec.best, improved: rec.improved };
+    logEv('bygg', `poeng ${active.id}: ${sc.points} (${r.stars} stjerner, ${rods} av ${gst.maxRods} staver, belastning ${strain}${rec.improved ? ', ny beste' : ', beste ' + rec.best})`); return effCache;
+  }
   function stageState(B) {   // tallene til infokortet (grid_stage.js: stageLines)
     const gst = stageNow(); if (!gst) return null;
     const r = sfor(active, B), req = requiredLoads(lsite()), done = passedOf(active), won = !!sim && simDone && sim.state.state === 'won';
-    return { st: gst, cost: r.cost, parts: r.parts, stars: r.stars, next: r.next, over: overBudget(gst, r.cost), on: B.placed.length > 0, ran: !!sim && simDone && !replaying, won, passed: won && winSolved && !winOver, loadsLeft: req.filter((i) => !done.includes(i)), peak: sim && simDone ? peakLine() : '', done: gPass().has(active.id), tip: squareTipNow(B), r2: getStars2() ? r2Targets(active, levelId) : null };
+    const passedNow = won && winSolved && !winOver; return { st: gst, cost: r.cost, parts: r.parts, stars: r.stars, next: r.next, over: overBudget(gst, r.cost), on: B.placed.length > 0, ran: !!sim && simDone && !replaying, won, passed: passedNow, eff: passedNow && !replaying && simDone ? effNow(gst, B, r) : null, loadsLeft: req.filter((i) => !done.includes(i)), peak: sim && simDone ? peakLine() : '', done: gPass().has(active.id), tip: squareTipNow(B), r2: getStars2() ? r2Targets(active, levelId) : null };
   }
   function peakFinish() {
     gSpeed = 'play'; grid.simSync('play', true);

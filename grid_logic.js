@@ -70,6 +70,7 @@ function addDeck(G, site) {
 export function createGrid(site, deck = false) {
   const nodes = gridAnchors(site).map((a, i) => ({ id: 'a' + (i + 1), u: r3(a.u), v: r3(a.v), fixed: true }));
   const G = { nodes, rods: [], n: 1, r: 1 };
+  const mr = site?.grid?.stage?.maxRods; if (Number.isInteger(mr) && mr > 0) G.maxRods = mr;   // R237: faste begrensninger: så mange staver får du bruke (build.js slår det av når oppdrag er av)
   return deck ? addDeck(G, site) : G;
 }
 export const hasDeck = (G) => !!G && !!G.deck;
@@ -93,7 +94,7 @@ function passesThrough(G, a, b, skip = []) {
   }
   return false;
 }
-// kan en stav mellom a og b ligge der? { ok } eller { ok: false, why: 'same' | 'short' | 'far' | 'dup' | 'over' | 'max' }
+// kan en stav mellom a og b ligge der? { ok } eller { ok: false, why: 'same' | 'short' | 'far' | 'dup' | 'over' | 'max' | 'rods' }
 export function rodCheck(G, aId, bId, maxLen = MAX_LEN, skipRod = null) {
   const a = nodeOf(G, aId), b = nodeOf(G, bId); if (!a || !b || aId === bId) return { ok: false, why: 'same' };
   const L = Math.hypot(a.u - b.u, a.v - b.v);
@@ -102,6 +103,7 @@ export function rodCheck(G, aId, bId, maxLen = MAX_LEN, skipRod = null) {
   if (G.rods.some((r) => r.id !== skipRod && ((r.a === aId && r.b === bId) || (r.a === bId && r.b === aId)))) return { ok: false, why: 'dup' };
   if (passesThrough(G, a, b)) return { ok: false, why: 'over' };
   if (G.nodes.length > MAX_NODES || G.rods.length >= MAX_RODS) return { ok: false, why: 'max' };
+  if (G.maxRods > 0 && G.rods.filter((r) => !r.deck).length >= G.maxRods) return { ok: false, why: 'rods' };   // R237: stavbudsjett (staver igjen)
   return { ok: true, len: L };
 }
 

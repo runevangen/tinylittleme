@@ -90,7 +90,7 @@ export const HINT_EN = {
   'Ørepinne (stav)\nTa den (TA), løp og trykk HOPP: stavhopp. Jo mer fart, jo høyere.': 'Cotton swab (pole)\nTake it (TAKE), run and press JUMP: pole vault. The more speed, the higher.',
   'Øvre håndkle\nGå inn under, hopp mot det og trykk GREP i hoppet.': 'Upper towel\nWalk in under it, jump towards it and press GRAB in mid-jump.',
 };
-for (let i = 1; i <= 10; i++) HINT_EN[`Sted ${i}/10\nTrykk BYGG for å bygge her.`] = `Spot ${i}/10\nPress BUILD to build here.`;
+for (let i = 1; i <= 15; i++) HINT_EN[`Sted ${i}/15\nTrykk BYGG for å bygge her.`] = `Spot ${i}/15\nPress BUILD to build here.`;
 
 export const NAME_EN = {
   'Bad (tolket fra 4 bilder)': 'Bathroom (read from 4 photos)', 'Bro til kjøleskapet': 'Bridge to the fridge', 'Bro til kjøleskapet · Runde 2': 'Bridge to the fridge · Round 2',
@@ -113,7 +113,7 @@ export const SITE_EN = {
   'Gapet over lekebøtta': 'The gap over the toy bin', 'Gapet over lekebøtta (fagverk)': 'The gap over the toy bin (truss)', 'Gapet over porten': 'The gap over the gate',
   'Gapet til dusjhylla (vippe)': 'The gap to the shower shelf (seesaw)', 'Hullet mellom plattform 2 og 3': 'The hole between platform 2 and 3', 'Opp på hylla (trapp)': 'Up onto the shelf (stairs)',
 };
-for (let i = 1; i <= 10; i++) SITE_EN[`Sted ${i}/10`] = `Spot ${i}/10`;
+for (let i = 1; i <= 15; i++) SITE_EN[`Sted ${i}/15`] = `Spot ${i}/15`;
 
 export const SOL_EN = {
   'høykant-planke': 'plank on edge', 'lang planke': 'long plank', 'lang planke i to tau': 'long plank in two ropes', 'vindebro: bro på ledd, tau over trinse og lett motvekt': 'drawbridge: hinged bridge, rope over a pulley and a light counterweight', 'lang planke med fjær under': 'long plank with a spring under it', 'lang planke med en kort oppå': 'long plank with a short one on top',

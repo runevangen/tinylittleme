@@ -15,7 +15,7 @@ const mk = (n, sid) => { const L = lvl(n); P.ensurePlayGrid(L.build.sites); cons
   assert.ok(X.buxSite({ levelId: 'bro', site: bro.site }) && X.buxSite({ levelId: 'kjokkenbro', site: kb.site }), 'bro og kjokkenbro');
   assert.ok(!X.buxSite({ levelId: 'kjokkenbro', site: bro.site }) && !X.buxSite({ levelId: 'bro', site: null }), 'riktig brett og sted');
   const yes = lab.filter((s) => X.buxSite({ levelId: 'bygglab', site: s })).map((s) => s.lab.key);
-  assert.deepEqual(yes, lab.map((s) => s.lab.key).filter((k) => !X.BUX.labExceptions[k]), 'Bygglab (R226): alle steder har nyeste skjerm unntatt dokumenterte unntak'); assert.equal(yes.length, 10, 'alle ti Bygglab-steder har nyeste skjerm');
+  assert.deepEqual(yes, lab.map((s) => s.lab.key).filter((k) => !X.BUX.labExceptions[k]), 'Bygglab (R226): alle steder har nyeste skjerm unntatt dokumenterte unntak'); assert.equal(yes.length, 15, 'alle femten Bygglab-steder har nyeste skjerm (R237)');
   for (const n of ['leke', 'stue', 'trapp', 'vippe', 'verksted', 'kontroll']) { const L = lvl(n); if (['leke', 'stue', 'verksted'].includes(n)) applyRequired(L, false); P.ensurePlayGrid(L.build.sites); assert.ok(L.build.sites.every((s) => !X.buxSite({ levelId: n, site: s })), n + ' får ikke skjermen'); }   // R141: dagens (lette) Nivå 7–9 er klassiske
   for (const n of ['leke', 'stue', 'verksted']) { const L = lvl(n); P.ensurePlayGrid(L.build.sites); assert.ok(L.build.sites.every((s) => X.buxSite({ levelId: n, site: s })), n + ': det påkrevde (vanskelige) stedet får skjermen (R141)'); }
   assert.equal(X.buxWanted({ on: false, levelId: 'bro', site: bro.site }), false, 'valget av: aldri'); assert.equal(X.buxWanted({ on: true, levelId: 'bro', site: bro.site }), true);

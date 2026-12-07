@@ -73,7 +73,7 @@ export function trianglesFor(B, aId, bId, mat, opt = {}) {
   const Lab = Math.hypot(a.u - b.u, a.v - b.v), left = Number.isFinite(opt.budgetLeft) ? opt.budgetLeft : Infinity;
   let baseCost = 0;
   if (!base) {   // grunnlinjen finnes ikke: den må selv være lovlig, og kommer med i prisen
-    const c = rodCheck(G, aId, bId, maxLen); if (!c.ok || wouldCross(G, a, b)) return { list: [], why: c.why === 'max' ? 'full' : 'base' };
+    const c = rodCheck(G, aId, bId, maxLen); if (!c.ok || wouldCross(G, a, b)) return { list: [], why: c.why === 'max' || c.why === 'rods' ? 'full' : 'base' };
     baseCost = rodPrice(mat, Lab);
   }
   if (G.nodes.length >= MAX_NODES || G.rods.length + (base ? 2 : 3) > MAX_RODS) return { list: [], why: 'full' };

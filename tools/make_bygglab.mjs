@@ -1,6 +1,6 @@
 // Bygglab (R67): et prøverom som starter i byggemodus og samler alle byggestedene (R24-R50) i én lang, ryddig bane.
 // Skriver scenes/bygglab.scene.json. Bruk: node tools/make_bygglab.mjs && node tools/scene2level.mjs scenes/bygglab.scene.json levels/bygglab.level.json && node tools/walk_route.mjs levels/bygglab.level.json
-// Rommet (cm, x øst, z sør): én lang hylle (to sokler per sted, 17,5 cm over gulvet) med et gap midt på hvert sted. Ti steder, 150 cm fra hverandre:
+// Rommet (cm, x øst, z sør): én lang hylle (to sokler per sted, 17,5 cm over gulvet) med et gap midt på hvert sted. Femten steder (sted 11–15 = «Vanskelig»-serien, R237), 150 cm fra hverandre:
 //   1 bro (planker, tape) · 2 trapp (klosser) · 3 vippe · 4 fagverk (trekanter) · 5 tau og gummistrikk · 6 lasttest (ball, bil, robot) · 7 «Tåler X» · 8 materialer.
 // Den vanskelige veien uten bygging: gå på gulvet langs rommet (sokkelen står midt i rommet, gulvet er fritt på begge sider) og hopp opp på sokkelen etter gapet.
 // Hvert sted har et målflagg etter gapet og minst to kjente løsninger (`lab.solutions`, den første er også `ref` som test og bot bruker).
@@ -13,7 +13,7 @@ const tape = (id, a, ax, ay, b, bx, by) => ({ id, kind: 'tape', a, la: { x: ax, 
 const gnd = (id, kind, a, u, v) => ({ id, kind, a, la: { x: 0, y: 0 }, b: null, lb: null, g: { u, v } });
 const o = (id, kind, material, color, box, extra = {}) => ({ id, kind, material, color, box, confidence: 1, photos: [], ...extra });
 
-const TOP = 15, ZA = 60, ZB = 140, ZC = 100, STEP = 150, XC = (k) => STEP * k, W = STEP * 10 + 100;
+const TOP = 15, ZA = 60, ZB = 140, ZC = 100, STEP = 150, XC = (k) => STEP * k;   // W (rombredden) settes etter SITES
 // R157: sperrene i fagverket er bjelker (brattere enn 30°): figuren går på bunnplanken (gulv) og forbi sperrene, ikke over mønet. @topp brukes ikke lenger.
 const BRO = (id = '@bro', u0 = -4, u1 = 4, top = 0.5) => ({ id, u0, u1, top });
 const triangle = (rt = 'plank_s', L = 4, hs = 3) => {   // tre planker og tre ledd: base over gapet og to sperrer som møtes i toppen (fagverk, R49a2)
@@ -76,7 +76,29 @@ const SITES = [
     { name: 'lang planke', placed: [P('p1', 'plank_l', 0, 0.25)], links: [], surfaces: [BRO()] },
     { name: 'linjal', placed: [P('p1', 'ruler', 0, 0.2)], links: [], surfaces: [BRO('@bro', -5, 5, 0.4)] },
   ] },
+  // R237: «Vanskelig»-serien (sted 11–15): faste begrensninger i rutenett-oppdraget (få staver, tung last, trangt budsjett, bredt hull, skrå grunn). Klassisk modus er som i de andre stedene (bare rutenett teller)
+  { key: 'faa', gap: 7, h: 12, solutions: [
+    { name: 'lang planke', placed: [P('p1', 'plank_l', 0, 0.25)], links: [], surfaces: [BRO()] },
+    { name: 'linjal', placed: [P('p1', 'ruler', 0, 0.2)], links: [], surfaces: [BRO('@bro', -5, 5, 0.4)] },
+  ] },
+  { key: 'tung', gap: 7, h: 12, solutions: [
+    { name: 'lang planke', placed: [P('p1', 'plank_l', 0, 0.25)], links: [], surfaces: [BRO()] },
+    { name: 'linjal', placed: [P('p1', 'ruler', 0, 0.2)], links: [], surfaces: [BRO('@bro', -5, 5, 0.4)] },
+  ] },
+  { key: 'hull', gap: 9, h: 12, solutions: [
+    { name: 'linjal', placed: [P('p1', 'ruler', 0, 0.2)], links: [], surfaces: [BRO('@bro', -5, 5, 0.4)] },
+    { name: 'to linjaler teipet oppå hverandre', placed: [P('p1', 'ruler', 0, 0.2), P('p2', 'ruler', 0, 0.6)], links: [tape('t1', 'p1', 0, 0.2, 'p2', 0, -0.2)], surfaces: [BRO('@bro', -5, 5, 0.8)] },
+  ] },
+  { key: 'skraa', gap: 6.5, rise: 3.5, h: 12, drop: TOP / U, solutions: [
+    { name: 'skrå lang planke', placed: [P('p1', 'plank_l', 0, 2, 0.5236)], links: [], surfaces: [] },
+    { name: 'vippe', placed: [P('v1', 'seesaw', 0, 2, 0.2618)], links: [], surfaces: [] },
+  ] },
+  { key: 'slutt', gap: 9, h: 12, solutions: [
+    { name: 'to linjaler teipet oppå hverandre', placed: [P('p1', 'ruler', 0, 0.2), P('p2', 'ruler', 0, 0.6)], links: [tape('t1', 'p1', 0, 0.2, 'p2', 0, -0.2)], surfaces: [BRO('@bro', -5, 5, 0.8)] },
+    { name: 'linjal med en blyant oppå', placed: [P('p1', 'ruler', 0, 0.2), P('p2', 'pencil', 0, 0.6)], links: [], surfaces: [BRO('@bro', -5, 5, 0.8)] },
+  ] },
 ];
+const W = STEP * SITES.length + 100;
 // R74: rutenett-oppdrag per sted (cm for ankre og trinn). Ankre i rutenett-modus: stedene uten to klipper på lik høyde (trapp, vippe) har egne.
 const GRID_STAGES = {
   bro: { stars: { three: { cost: 5, parts: 4 }, two: { cost: 7, parts: 6 } }, stage: { loads: ['ball'], massK: 1, budget: 8 } },
@@ -89,6 +111,12 @@ const GRID_STAGES = {
   bred: { stars: { three: { cost: 17, parts: 11 }, two: { cost: 20, parts: 14 } }, stage: { loads: ['ball'], massK: 1, budget: 20, wind: 1.6 } },
   henge: { step: 1.75 * U, anchors: [[-3.5 * U, 0], [3.5 * U, 0], [-3.5 * U, 7 * U], [3.5 * U, 7 * U]], cable: true, mats: ['wood', 'cable'], stars: { three: { cost: 24, parts: 8 }, two: { cost: 29, parts: 11 } }, stage: { loads: ['car'], massK: 5, budget: 32 } },   // R127: bare tre og kabel (én ny ting om gangen); tårnene er ankre høyt oppe. Bilen er så tung at tre i dekk og feste ryker og et kabeldekk uten hengere henger for dypt
   materialer: { stars: { three: { cost: 10, parts: 4 }, two: { cost: 11, parts: 5 } }, stage: { loads: ['car'], massK: 8, budget: 11 } },
+  // R237: Vanskelig-serien. `maxRods` = så mange staver får du bruke (vises som ikon og tall); budsjett og stjerner som før; poengene for effektiv bygging beregnes i build_eff_logic.js
+  faa: { stars: { three: { cost: 9, parts: 2 }, two: { cost: 10, parts: 3 } }, stage: { loads: ['car'], massK: 6, budget: 10, maxRods: 3 } },
+  tung: { stars: { three: { cost: 10, parts: 3 }, two: { cost: 10, parts: 3 } }, stage: { loads: ['car', 'robot'], massK: 14, budget: 10, maxRods: 3 } },
+  hull: { stars: { three: { cost: 12, parts: 3 }, two: { cost: 13, parts: 3 } }, stage: { loads: ['car'], massK: 10, budget: 13, maxRods: 3 } },
+  skraa: { step: 1.625 * U, anchors: [[-3.25 * U, 0], [3.25 * U, 3.5 * U]], stars: { three: { cost: 12, parts: 2 }, two: { cost: 12, parts: 3 } }, stage: { loads: ['car', 'robot'], massK: 8, budget: 12, maxRods: 3 } },
+  slutt: { stars: { three: { cost: 12, parts: 3 }, two: { cost: 12, parts: 3 } }, stage: { loads: ['car', 'robot'], massK: 10, budget: 12, maxRods: 3 } },
 };
 const N = SITES.length;
 const nameOf = (s) => `sted${SITES.indexOf(s) + 1}`;
@@ -114,7 +142,7 @@ SITES.forEach((s, i) => {
   // R72/R74: rutenett-modus på alle åtte steder. Trinnet er gapet delt i fire (begge ankrene på rutenettet). `stage` = oppdraget i rutenett-modus (grid_stage.js): laster som må over, hvor mye tyngre lasten er (massK) og budsjett;
   // `stars` = terskler { three, two } = { kostnad, staver } (grid_stage/build_budget). Vanskelighet stiger fra sted 1 til 8 (lett ball, så figur og robot, så bil, tyngre og tyngre, tightere budsjett). Kjente løsninger står i test_gridstage.mjs.
   const GS = GRID_STAGES[s.key]; site.grid = { step: GS.step ?? s.gap * U / 4, ...(GS.anchors ? { anchors: GS.anchors } : {}), stars: GS.stars, stage: GS.stage, ...(GS.cable ? { cable: true } : {}), ...(GS.mats ? { mats: GS.mats } : {}) };
-  if (s.key === 'vippe') site.anchors = [[0, 2 * U]];   // vippas dreiepunkt
+  if (s.key === 'vippe' || s.key === 'skraa') site.anchors = [[0, 2 * U]];   // vippas dreiepunkt
   if (s.key === 'trapp') site.start = [-40, 0];
   sites.push(site);
   void nameOf;

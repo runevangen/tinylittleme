@@ -7,6 +7,7 @@ import { gridStep } from './grid_logic.js';
 export const EXAMPLE_MIN_PANELS = 3;
 // stavene i eksempelet: { nodes: [[u, v]], rods: [[a, b, mat]] } der a og b er «d<i>» (dekk-knute, 0 = venstre anker, N = høyre anker) eller «t<i>» (topp-knute). Null når stedet ikke passer.
 export function exampleSpec(site, opts = {}) {
+  if (site?.grid?.stage?.maxRods) return null;   // R237: steder med stavbudsjett: eksempelbroen har flere staver enn du får bruke
   const d = deckPoints(site); if (!d) return null;
   const cols = [d.left, ...d.mid, d.right], N = cols.length - 1; if (N < EXAMPLE_MIN_PANELS) return null;
   const st = gridStep(site), rows = opts.rows || 1, v = d.left.v + rows * st, steel = opts.top || 'steel', side = opts.side || 'steel';

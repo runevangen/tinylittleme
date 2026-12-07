@@ -5,12 +5,12 @@
   {
    "type": "floor",
    "min": [
-    -160,
+    -235,
     -2,
     -20
    ],
    "max": [
-    160,
+    235,
     0,
     20
    ],
@@ -22,12 +22,12 @@
   {
    "type": "wall",
    "min": [
-    -161,
+    -236,
     0,
     -20
    ],
    "max": [
-    -160,
+    -235,
     48,
     20
    ],
@@ -38,12 +38,12 @@
   {
    "type": "wall",
    "min": [
-    160,
+    235,
     0,
     -20
    ],
    "max": [
-    161,
+    236,
     48,
     20
    ],
@@ -54,12 +54,12 @@
   {
    "type": "wall",
    "min": [
-    -160,
+    -235,
     0,
     -21
    ],
    "max": [
-    160,
+    235,
     48,
     -20
    ],
@@ -70,12 +70,12 @@
   {
    "type": "wall",
    "min": [
-    -160,
+    -235,
     0,
     20
    ],
    "max": [
-    160,
+    235,
     48,
     21
    ],
@@ -86,12 +86,12 @@
   {
    "type": "wood",
    "min": [
-    -145,
+    -220,
     0,
     -8
    ],
    "max": [
-    -133.5,
+    -208.5,
     3,
     8
    ],
@@ -105,12 +105,12 @@
   {
    "type": "wood",
    "min": [
-    -126.5,
+    -201.5,
     0,
     -8
    ],
    "max": [
-    -115,
+    -190,
     3,
     8
    ],
@@ -124,12 +124,12 @@
   {
    "type": "wood",
    "min": [
-    -115,
+    -190,
     0,
     -8
    ],
    "max": [
-    -95.75,
+    -170.75,
     3,
     8
    ],
@@ -143,12 +143,12 @@
   {
    "type": "wood",
    "min": [
-    -95.75,
+    -170.75,
     0,
     -8
    ],
    "max": [
-    -85,
+    -160,
     8,
     8
    ],
@@ -162,12 +162,12 @@
   {
    "type": "wood",
    "min": [
-    -85,
+    -160,
     0,
     -8
    ],
    "max": [
-    -73.25,
+    -148.25,
     3,
     8
    ],
@@ -181,12 +181,12 @@
   {
    "type": "wood",
    "min": [
-    -66.75,
+    -141.75,
     0,
     -8
    ],
    "max": [
-    -55,
+    -130,
     6.5,
     8
    ],
@@ -200,12 +200,12 @@
   {
    "type": "wood",
    "min": [
-    -55,
+    -130,
     0,
     -8
    ],
    "max": [
-    -42.5,
+    -117.5,
     3,
     8
    ],
@@ -219,12 +219,12 @@
   {
    "type": "wood",
    "min": [
-    -37.5,
+    -112.5,
     0,
     -8
    ],
    "max": [
-    -25,
+    -100,
     3,
     8
    ],
@@ -238,12 +238,12 @@
   {
    "type": "wood",
    "min": [
-    -25,
+    -100,
     0,
     -8
    ],
    "max": [
-    -13.5,
+    -88.5,
     3,
     8
    ],
@@ -257,12 +257,12 @@
   {
    "type": "wood",
    "min": [
-    -6.5,
+    -81.5,
     0,
     -8
    ],
    "max": [
-    5,
+    -70,
     3,
     8
    ],
@@ -276,12 +276,12 @@
   {
    "type": "wood",
    "min": [
-    5,
+    -70,
     0,
     -8
    ],
    "max": [
-    16.5,
+    -58.5,
     3,
     8
    ],
@@ -295,12 +295,12 @@
   {
    "type": "wood",
    "min": [
-    23.5,
+    -51.5,
     0,
     -8
    ],
    "max": [
-    35,
+    -40,
     3,
     8
    ],
@@ -314,12 +314,12 @@
   {
    "type": "wood",
    "min": [
-    35,
+    -40,
     0,
     -8
    ],
    "max": [
-    47.5,
+    -27.5,
     3,
     8
    ],
@@ -333,12 +333,12 @@
   {
    "type": "wood",
    "min": [
-    52.5,
+    -22.5,
     0,
     -8
    ],
    "max": [
-    65,
+    -10,
     3,
     8
    ],
@@ -352,12 +352,12 @@
   {
    "type": "wood",
    "min": [
-    65,
+    -10,
     0,
     -8
    ],
    "max": [
-    76.5,
+    1.5,
     3,
     8
    ],
@@ -371,12 +371,12 @@
   {
    "type": "wood",
    "min": [
-    83.5,
+    8.5,
     0,
     -8
    ],
    "max": [
-    95,
+    20,
     3,
     8
    ],
@@ -390,12 +390,12 @@
   {
    "type": "wood",
    "min": [
-    95,
+    20,
     0,
     -8
    ],
    "max": [
-    106.5,
+    31.5,
     3,
     8
    ],
@@ -409,12 +409,12 @@
   {
    "type": "wood",
    "min": [
-    113.5,
+    38.5,
     0,
     -8
    ],
    "max": [
-    125,
+    50,
     3,
     8
    ],
@@ -428,12 +428,12 @@
   {
    "type": "wood",
    "min": [
-    125,
+    50,
     0,
     -8
    ],
    "max": [
-    136.5,
+    61.5,
     3,
     8
    ],
@@ -447,14 +447,14 @@
   {
    "type": "wood",
    "min": [
-    143.5,
+    68.5,
     0,
-    -20
+    -8
    ],
    "max": [
-    155,
+    80,
     3,
-    20
+    8
    ],
    "id": "ped_b10",
    "kind": "box",
@@ -466,12 +466,202 @@
   {
    "type": "wood",
    "min": [
-    -85,
+    80,
+    0,
+    -8
+   ],
+   "max": [
+    91.5,
+    3,
+    8
+   ],
+   "id": "ped_a11",
+   "kind": "box",
+   "color": 12159573,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    98.5,
+    0,
+    -8
+   ],
+   "max": [
+    110,
+    3,
+    8
+   ],
+   "id": "ped_b11",
+   "kind": "box",
+   "color": 13212261,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    110,
+    0,
+    -8
+   ],
+   "max": [
+    121.5,
+    3,
+    8
+   ],
+   "id": "ped_a12",
+   "kind": "box",
+   "color": 11108432,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    128.5,
+    0,
+    -8
+   ],
+   "max": [
+    140,
+    3,
+    8
+   ],
+   "id": "ped_b12",
+   "kind": "box",
+   "color": 12159573,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    140,
+    0,
+    -8
+   ],
+   "max": [
+    150.5,
+    3,
+    8
+   ],
+   "id": "ped_a13",
+   "kind": "box",
+   "color": 12159573,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    159.5,
+    0,
+    -8
+   ],
+   "max": [
+    170,
+    3,
+    8
+   ],
+   "id": "ped_b13",
+   "kind": "box",
+   "color": 13212261,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    170,
+    0,
+    -8
+   ],
+   "max": [
+    181.75,
+    3,
+    8
+   ],
+   "id": "ped_a14",
+   "kind": "box",
+   "color": 11108432,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    188.25,
+    0,
+    -8
+   ],
+   "max": [
+    200,
+    6.5,
+    8
+   ],
+   "id": "ped_b14",
+   "kind": "box",
+   "color": 12159573,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    200,
+    0,
+    -8
+   ],
+   "max": [
+    210.5,
+    3,
+    8
+   ],
+   "id": "ped_a15",
+   "kind": "box",
+   "color": 12159573,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    219.5,
+    0,
+    -20
+   ],
+   "max": [
+    230,
+    3,
+    20
+   ],
+   "id": "ped_b15",
+   "kind": "box",
+   "color": 13212261,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    -160,
     3,
     -8
    ],
    "max": [
-    -82,
+    -157,
     5.5,
     8
    ],
@@ -485,16 +675,35 @@
   {
    "type": "wood",
    "min": [
-    -55,
+    -130,
     3,
     -8
    ],
    "max": [
-    -52,
+    -127,
     4.75,
     8
    ],
    "id": "trinn_3",
+   "kind": "box",
+   "color": 9202239,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    200,
+    3,
+    -8
+   ],
+   "max": [
+    203,
+    4.75,
+    8
+   ],
+   "id": "trinn_14",
    "kind": "box",
    "color": 9202239,
    "material": "wood",
@@ -509,7 +718,7 @@
    "id": "flagg_stang_1",
    "kind": "box",
    "pos": [
-    -117.6,
+    -192.6,
     6,
     0
    ],
@@ -526,7 +735,7 @@
    "id": "flagg_duk_1",
    "kind": "box",
    "pos": [
-    -116.32,
+    -191.32,
     8,
     0
    ],
@@ -543,7 +752,7 @@
    "id": "flagg_stang_2",
    "kind": "box",
    "pos": [
-    -87.6,
+    -162.6,
     11,
     0
    ],
@@ -560,7 +769,7 @@
    "id": "flagg_duk_2",
    "kind": "box",
    "pos": [
-    -86.32,
+    -161.32,
     13,
     0
    ],
@@ -577,7 +786,7 @@
    "id": "flagg_stang_3",
    "kind": "box",
    "pos": [
-    -57.6,
+    -132.6,
     9.5,
     0
    ],
@@ -594,7 +803,7 @@
    "id": "flagg_duk_3",
    "kind": "box",
    "pos": [
-    -56.32,
+    -131.32,
     11.5,
     0
    ],
@@ -611,7 +820,7 @@
    "id": "flagg_stang_4",
    "kind": "box",
    "pos": [
-    -27.6,
+    -102.6,
     6,
     0
    ],
@@ -628,7 +837,7 @@
    "id": "flagg_duk_4",
    "kind": "box",
    "pos": [
-    -26.32,
+    -101.32,
     8,
     0
    ],
@@ -645,7 +854,7 @@
    "id": "flagg_stang_5",
    "kind": "box",
    "pos": [
-    2.4,
+    -72.6,
     6,
     0
    ],
@@ -662,7 +871,7 @@
    "id": "flagg_duk_5",
    "kind": "box",
    "pos": [
-    3.68,
+    -71.32,
     8,
     0
    ],
@@ -679,7 +888,7 @@
    "id": "flagg_stang_6",
    "kind": "box",
    "pos": [
-    32.4,
+    -42.6,
     6,
     0
    ],
@@ -696,7 +905,7 @@
    "id": "flagg_duk_6",
    "kind": "box",
    "pos": [
-    33.68,
+    -41.32,
     8,
     0
    ],
@@ -713,7 +922,7 @@
    "id": "flagg_stang_7",
    "kind": "box",
    "pos": [
-    62.4,
+    -12.6,
     6,
     0
    ],
@@ -730,7 +939,7 @@
    "id": "flagg_duk_7",
    "kind": "box",
    "pos": [
-    63.68,
+    -11.32,
     8,
     0
    ],
@@ -747,7 +956,7 @@
    "id": "flagg_stang_8",
    "kind": "box",
    "pos": [
-    92.4,
+    17.4,
     6,
     0
    ],
@@ -764,7 +973,7 @@
    "id": "flagg_duk_8",
    "kind": "box",
    "pos": [
-    93.68,
+    18.68,
     8,
     0
    ],
@@ -781,7 +990,7 @@
    "id": "flagg_stang_9",
    "kind": "box",
    "pos": [
-    122.4,
+    47.4,
     6,
     0
    ],
@@ -798,7 +1007,7 @@
    "id": "flagg_duk_9",
    "kind": "box",
    "pos": [
-    123.68,
+    48.68,
     8,
     0
    ],
@@ -815,7 +1024,7 @@
    "id": "flagg_stang_10",
    "kind": "box",
    "pos": [
-    152.4,
+    77.4,
     6,
     0
    ],
@@ -832,7 +1041,177 @@
    "id": "flagg_duk_10",
    "kind": "box",
    "pos": [
-    153.68,
+    78.68,
+    8,
+    0
+   ],
+   "size": [
+    2.24,
+    2,
+    0.2
+   ],
+   "color": 14697786,
+   "material": "fabric"
+  },
+  {
+   "shape": "box",
+   "id": "flagg_stang_11",
+   "kind": "box",
+   "pos": [
+    107.4,
+    6,
+    0
+   ],
+   "size": [
+    0.32,
+    6,
+    0.32
+   ],
+   "color": 16118248,
+   "material": "plastic"
+  },
+  {
+   "shape": "box",
+   "id": "flagg_duk_11",
+   "kind": "box",
+   "pos": [
+    108.68,
+    8,
+    0
+   ],
+   "size": [
+    2.24,
+    2,
+    0.2
+   ],
+   "color": 14697786,
+   "material": "fabric"
+  },
+  {
+   "shape": "box",
+   "id": "flagg_stang_12",
+   "kind": "box",
+   "pos": [
+    137.4,
+    6,
+    0
+   ],
+   "size": [
+    0.32,
+    6,
+    0.32
+   ],
+   "color": 16118248,
+   "material": "plastic"
+  },
+  {
+   "shape": "box",
+   "id": "flagg_duk_12",
+   "kind": "box",
+   "pos": [
+    138.68,
+    8,
+    0
+   ],
+   "size": [
+    2.24,
+    2,
+    0.2
+   ],
+   "color": 14697786,
+   "material": "fabric"
+  },
+  {
+   "shape": "box",
+   "id": "flagg_stang_13",
+   "kind": "box",
+   "pos": [
+    167.4,
+    6,
+    0
+   ],
+   "size": [
+    0.32,
+    6,
+    0.32
+   ],
+   "color": 16118248,
+   "material": "plastic"
+  },
+  {
+   "shape": "box",
+   "id": "flagg_duk_13",
+   "kind": "box",
+   "pos": [
+    168.68,
+    8,
+    0
+   ],
+   "size": [
+    2.24,
+    2,
+    0.2
+   ],
+   "color": 14697786,
+   "material": "fabric"
+  },
+  {
+   "shape": "box",
+   "id": "flagg_stang_14",
+   "kind": "box",
+   "pos": [
+    197.4,
+    9.5,
+    0
+   ],
+   "size": [
+    0.32,
+    6,
+    0.32
+   ],
+   "color": 16118248,
+   "material": "plastic"
+  },
+  {
+   "shape": "box",
+   "id": "flagg_duk_14",
+   "kind": "box",
+   "pos": [
+    198.68,
+    11.5,
+    0
+   ],
+   "size": [
+    2.24,
+    2,
+    0.2
+   ],
+   "color": 14697786,
+   "material": "fabric"
+  },
+  {
+   "shape": "box",
+   "id": "flagg_stang_15",
+   "kind": "box",
+   "pos": [
+    227.4,
+    6,
+    0
+   ],
+   "size": [
+    0.32,
+    6,
+    0.32
+   ],
+   "color": 16118248,
+   "material": "plastic"
+  },
+  {
+   "shape": "box",
+   "id": "flagg_duk_15",
+   "kind": "box",
+   "pos": [
+    228.68,
     8,
     0
    ],
@@ -848,109 +1227,159 @@
  "hints": [
   {
    "id": "ped_a1",
-   "text": "Sted 1/10\nTrykk BYGG for å bygge her.",
+   "text": "Sted 1/15\nTrykk BYGG for å bygge her.",
    "pos": [
-    -139.25,
+    -214.25,
     3.9,
     0
    ],
-   "en": "Spot 1/10\nPress BUILD to build here."
+   "en": "Spot 1/15\nPress BUILD to build here."
   },
   {
    "id": "ped_a2",
-   "text": "Sted 2/10\nTrykk BYGG for å bygge her.",
+   "text": "Sted 2/15\nTrykk BYGG for å bygge her.",
    "pos": [
-    -105.375,
+    -180.375,
     3.9,
     0
    ],
-   "en": "Spot 2/10\nPress BUILD to build here."
+   "en": "Spot 2/15\nPress BUILD to build here."
   },
   {
    "id": "ped_a3",
-   "text": "Sted 3/10\nTrykk BYGG for å bygge her.",
+   "text": "Sted 3/15\nTrykk BYGG for å bygge her.",
    "pos": [
-    -79.125,
+    -154.125,
     3.9,
     0
    ],
-   "en": "Spot 3/10\nPress BUILD to build here."
+   "en": "Spot 3/15\nPress BUILD to build here."
   },
   {
    "id": "ped_a4",
-   "text": "Sted 4/10\nTrykk BYGG for å bygge her.",
+   "text": "Sted 4/15\nTrykk BYGG for å bygge her.",
    "pos": [
-    -48.75,
+    -123.75,
     3.9,
     0
    ],
-   "en": "Spot 4/10\nPress BUILD to build here."
+   "en": "Spot 4/15\nPress BUILD to build here."
   },
   {
    "id": "ped_a5",
-   "text": "Sted 5/10\nTrykk BYGG for å bygge her.",
+   "text": "Sted 5/15\nTrykk BYGG for å bygge her.",
    "pos": [
-    -19.25,
+    -94.25,
     3.9,
     0
    ],
-   "en": "Spot 5/10\nPress BUILD to build here."
+   "en": "Spot 5/15\nPress BUILD to build here."
   },
   {
    "id": "ped_a6",
-   "text": "Sted 6/10\nTrykk BYGG for å bygge her.",
+   "text": "Sted 6/15\nTrykk BYGG for å bygge her.",
    "pos": [
-    10.75,
+    -64.25,
     3.9,
     0
    ],
-   "en": "Spot 6/10\nPress BUILD to build here."
+   "en": "Spot 6/15\nPress BUILD to build here."
   },
   {
    "id": "ped_a7",
-   "text": "Sted 7/10\nTrykk BYGG for å bygge her.",
+   "text": "Sted 7/15\nTrykk BYGG for å bygge her.",
    "pos": [
-    41.25,
+    -33.75,
     3.9,
     0
    ],
-   "en": "Spot 7/10\nPress BUILD to build here."
+   "en": "Spot 7/15\nPress BUILD to build here."
   },
   {
    "id": "ped_a8",
-   "text": "Sted 8/10\nTrykk BYGG for å bygge her.",
+   "text": "Sted 8/15\nTrykk BYGG for å bygge her.",
    "pos": [
-    70.75,
+    -4.25,
     3.9,
     0
    ],
-   "en": "Spot 8/10\nPress BUILD to build here."
+   "en": "Spot 8/15\nPress BUILD to build here."
   },
   {
    "id": "ped_a9",
-   "text": "Sted 9/10\nTrykk BYGG for å bygge her.",
+   "text": "Sted 9/15\nTrykk BYGG for å bygge her.",
    "pos": [
-    100.75,
+    25.75,
     3.9,
     0
    ],
-   "en": "Spot 9/10\nPress BUILD to build here."
+   "en": "Spot 9/15\nPress BUILD to build here."
   },
   {
    "id": "ped_a10",
-   "text": "Sted 10/10\nTrykk BYGG for å bygge her.",
+   "text": "Sted 10/15\nTrykk BYGG for å bygge her.",
    "pos": [
-    130.75,
+    55.75,
     3.9,
     0
    ],
-   "en": "Spot 10/10\nPress BUILD to build here."
+   "en": "Spot 10/15\nPress BUILD to build here."
+  },
+  {
+   "id": "ped_a11",
+   "text": "Sted 11/15\nTrykk BYGG for å bygge her.",
+   "pos": [
+    85.75,
+    3.9,
+    0
+   ],
+   "en": "Spot 11/15\nPress BUILD to build here."
+  },
+  {
+   "id": "ped_a12",
+   "text": "Sted 12/15\nTrykk BYGG for å bygge her.",
+   "pos": [
+    115.75,
+    3.9,
+    0
+   ],
+   "en": "Spot 12/15\nPress BUILD to build here."
+  },
+  {
+   "id": "ped_a13",
+   "text": "Sted 13/15\nTrykk BYGG for å bygge her.",
+   "pos": [
+    145.25,
+    3.9,
+    0
+   ],
+   "en": "Spot 13/15\nPress BUILD to build here."
+  },
+  {
+   "id": "ped_a14",
+   "text": "Sted 14/15\nTrykk BYGG for å bygge her.",
+   "pos": [
+    175.875,
+    3.9,
+    0
+   ],
+   "en": "Spot 14/15\nPress BUILD to build here."
+  },
+  {
+   "id": "ped_a15",
+   "text": "Sted 15/15\nTrykk BYGG for å bygge her.",
+   "pos": [
+    205.25,
+    3.9,
+    0
+   ],
+   "en": "Spot 15/15\nPress BUILD to build here."
   },
   {
    "id": "trinn_2",
    "text": "Trinn\nVeien opp på den høye hylla uten å bygge.",
    "pos": [
-    -83.5,
+    -158.5,
     6.4,
     0
    ],
@@ -960,7 +1389,17 @@
    "id": "trinn_3",
    "text": "Trinn\nVeien opp på den høye hylla uten å bygge.",
    "pos": [
-    -53.5,
+    -128.5,
+    5.65,
+    0
+   ],
+   "en": "Steps\nThe way up onto the high shelf without building."
+  },
+  {
+   "id": "trinn_14",
+   "text": "Trinn\nVeien opp på den høye hylla uten å bygge.",
+   "pos": [
+    201.5,
     5.65,
     0
    ],
@@ -973,7 +1412,7 @@
   {
    "wall": "N",
    "pos": [
-    -94,
+    -169,
     30,
     -19.95
    ],
@@ -985,7 +1424,7 @@
   {
    "wall": "N",
    "pos": [
-    26,
+    -49,
     30,
     -19.95
    ],
@@ -1017,8 +1456,8 @@
   "sites": [
    {
     "id": "lab1",
-    "label": "Sted 1/10",
-    "x": -130,
+    "label": "Sted 1/15",
+    "x": -205,
     "y": 3,
     "z": 0,
     "w": 20,
@@ -1095,9 +1534,9 @@
     "lab": {
      "key": "bro",
      "n": 1,
-     "of": 10,
+     "of": 15,
      "flag": [
-      -117.6,
+      -192.6,
       3,
       0
      ],
@@ -1195,12 +1634,12 @@
       }
      ]
     },
-    "en": "Spot 1/10"
+    "en": "Spot 1/15"
    },
    {
     "id": "lab2",
-    "label": "Sted 2/10",
-    "x": -100,
+    "label": "Sted 2/15",
+    "x": -175,
     "y": 3,
     "z": 0,
     "w": 20,
@@ -1326,9 +1765,9 @@
     "lab": {
      "key": "trapp",
      "n": 2,
-     "of": 10,
+     "of": 15,
      "flag": [
-      -87.6,
+      -162.6,
       8,
       0
      ],
@@ -1453,12 +1892,12 @@
       }
      ]
     },
-    "en": "Spot 2/10"
+    "en": "Spot 2/15"
    },
    {
     "id": "lab3",
-    "label": "Sted 3/10",
-    "x": -70,
+    "label": "Sted 3/15",
+    "x": -145,
     "y": 3,
     "z": 0,
     "w": 20,
@@ -1537,9 +1976,9 @@
     "lab": {
      "key": "vippe",
      "n": 3,
-     "of": 10,
+     "of": 15,
      "flag": [
-      -57.6,
+      -132.6,
       6.5,
       0
      ],
@@ -1586,12 +2025,12 @@
       }
      ]
     },
-    "en": "Spot 3/10"
+    "en": "Spot 3/15"
    },
    {
     "id": "lab4",
-    "label": "Sted 4/10",
-    "x": -40,
+    "label": "Sted 4/15",
+    "x": -115,
     "y": 3,
     "z": 0,
     "w": 20,
@@ -1725,9 +2164,9 @@
     "lab": {
      "key": "fagverk",
      "n": 4,
-     "of": 10,
+     "of": 15,
      "flag": [
-      -27.6,
+      -102.6,
       3,
       0
      ],
@@ -1904,12 +2343,12 @@
       }
      ]
     },
-    "en": "Spot 4/10"
+    "en": "Spot 4/15"
    },
    {
     "id": "lab5",
-    "label": "Sted 5/10",
-    "x": -10,
+    "label": "Sted 5/15",
+    "x": -85,
     "y": 3,
     "z": 0,
     "w": 20,
@@ -2023,9 +2462,9 @@
     "lab": {
      "key": "tau",
      "n": 5,
-     "of": 10,
+     "of": 15,
      "flag": [
-      2.4,
+      -72.6,
       3,
       0
      ],
@@ -2350,12 +2789,12 @@
       }
      ]
     },
-    "en": "Spot 5/10"
+    "en": "Spot 5/15"
    },
    {
     "id": "lab6",
-    "label": "Sted 6/10",
-    "x": 20,
+    "label": "Sted 6/15",
+    "x": -55,
     "y": 3,
     "z": 0,
     "w": 20,
@@ -2439,9 +2878,9 @@
     "lab": {
      "key": "last",
      "n": 6,
-     "of": 10,
+     "of": 15,
      "flag": [
-      32.4,
+      -42.6,
       3,
       0
      ],
@@ -2504,12 +2943,12 @@
       }
      ]
     },
-    "en": "Spot 6/10"
+    "en": "Spot 6/15"
    },
    {
     "id": "lab7",
-    "label": "Sted 7/10",
-    "x": 50,
+    "label": "Sted 7/15",
+    "x": -25,
     "y": 3,
     "z": 0,
     "w": 20,
@@ -2643,9 +3082,9 @@
     "lab": {
      "key": "taaler",
      "n": 7,
-     "of": 10,
+     "of": 15,
      "flag": [
-      62.4,
+      -12.6,
       3,
       0
      ],
@@ -2816,12 +3255,12 @@
       }
      ]
     },
-    "en": "Spot 7/10"
+    "en": "Spot 7/15"
    },
    {
     "id": "lab8",
-    "label": "Sted 8/10",
-    "x": 80,
+    "label": "Sted 8/15",
+    "x": 5,
     "y": 3,
     "z": 0,
     "w": 20,
@@ -2898,9 +3337,9 @@
     "lab": {
      "key": "materialer",
      "n": 8,
-     "of": 10,
+     "of": 15,
      "flag": [
-      92.4,
+      17.4,
       3,
       0
      ],
@@ -3020,12 +3459,12 @@
       }
      ]
     },
-    "en": "Spot 8/10"
+    "en": "Spot 8/15"
    },
    {
     "id": "lab9",
-    "label": "Sted 9/10",
-    "x": 110,
+    "label": "Sted 9/15",
+    "x": 35,
     "y": 3,
     "z": 0,
     "w": 20,
@@ -3103,9 +3542,9 @@
     "lab": {
      "key": "bred",
      "n": 9,
-     "of": 10,
+     "of": 15,
      "flag": [
-      122.4,
+      47.4,
       3,
       0
      ],
@@ -3168,12 +3607,12 @@
       }
      ]
     },
-    "en": "Spot 9/10"
+    "en": "Spot 9/15"
    },
    {
     "id": "lab10",
-    "label": "Sted 10/10",
-    "x": 140,
+    "label": "Sted 10/15",
+    "x": 65,
     "y": 3,
     "z": 0,
     "w": 20,
@@ -3273,9 +3712,9 @@
     "lab": {
      "key": "henge",
      "n": 10,
-     "of": 10,
+     "of": 15,
      "flag": [
-      152.4,
+      77.4,
       3,
       0
      ],
@@ -3338,7 +3777,808 @@
       }
      ]
     },
-    "en": "Spot 10/10"
+    "en": "Spot 10/15"
+   },
+   {
+    "id": "lab11",
+    "label": "Sted 11/15",
+    "x": 95,
+    "y": 3,
+    "z": 0,
+    "w": 20,
+    "h": 12,
+    "anchors": [
+     {
+      "u": -3.5,
+      "v": 0
+     },
+     {
+      "u": 3.5,
+      "v": 0
+     }
+    ],
+    "deck": [
+     {
+      "u0": -9.5,
+      "u1": -3.5
+     },
+     {
+      "u0": 3.5,
+      "u1": 9.5
+     }
+    ],
+    "start": {
+     "u": -8,
+     "v": 0
+    },
+    "goal": {
+     "u": 8,
+     "v": 0
+    },
+    "d": 4,
+    "grid": {
+     "step": 1.75,
+     "stars": {
+      "three": {
+       "cost": 9,
+       "parts": 2
+      },
+      "two": {
+       "cost": 10,
+       "parts": 3
+      }
+     },
+     "stage": {
+      "loads": [
+       "car"
+      ],
+      "massK": 6,
+      "budget": 10,
+      "maxRods": 3
+     }
+    },
+    "ref": {
+     "placed": [
+      {
+       "id": "p1",
+       "type": "plank_l",
+       "u": 0,
+       "v": 0.25,
+       "rot": 0
+      }
+     ],
+     "links": [],
+     "surfaces": [
+      {
+       "id": "@bro",
+       "u0": -4,
+       "u1": 4,
+       "top": 0.5
+      }
+     ]
+    },
+    "lab": {
+     "key": "faa",
+     "n": 11,
+     "of": 15,
+     "flag": [
+      107.4,
+      3,
+      0
+     ],
+     "solutions": [
+      {
+       "name": "lang planke",
+       "placed": [
+        {
+         "id": "p1",
+         "type": "plank_l",
+         "u": 0,
+         "v": 0.25,
+         "rot": 0
+        }
+       ],
+       "links": [],
+       "surfaces": [
+        {
+         "id": "@bro",
+         "u0": -4,
+         "u1": 4,
+         "top": 0.5
+        }
+       ],
+       "route": [
+        "gulv",
+        "ped_a11",
+        "@bro",
+        "ped_b11"
+       ],
+       "en": "long plank"
+      },
+      {
+       "name": "linjal",
+       "placed": [
+        {
+         "id": "p1",
+         "type": "ruler",
+         "u": 0,
+         "v": 0.2,
+         "rot": 0
+        }
+       ],
+       "links": [],
+       "surfaces": [
+        {
+         "id": "@bro",
+         "u0": -5,
+         "u1": 5,
+         "top": 0.4
+        }
+       ],
+       "route": [
+        "gulv",
+        "ped_a11",
+        "@bro",
+        "ped_b11"
+       ],
+       "en": "ruler"
+      }
+     ]
+    },
+    "en": "Spot 11/15"
+   },
+   {
+    "id": "lab12",
+    "label": "Sted 12/15",
+    "x": 125,
+    "y": 3,
+    "z": 0,
+    "w": 20,
+    "h": 12,
+    "anchors": [
+     {
+      "u": -3.5,
+      "v": 0
+     },
+     {
+      "u": 3.5,
+      "v": 0
+     }
+    ],
+    "deck": [
+     {
+      "u0": -9.5,
+      "u1": -3.5
+     },
+     {
+      "u0": 3.5,
+      "u1": 9.5
+     }
+    ],
+    "start": {
+     "u": -8,
+     "v": 0
+    },
+    "goal": {
+     "u": 8,
+     "v": 0
+    },
+    "d": 4,
+    "grid": {
+     "step": 1.75,
+     "stars": {
+      "three": {
+       "cost": 10,
+       "parts": 3
+      },
+      "two": {
+       "cost": 10,
+       "parts": 3
+      }
+     },
+     "stage": {
+      "loads": [
+       "car",
+       "robot"
+      ],
+      "massK": 14,
+      "budget": 10,
+      "maxRods": 3
+     }
+    },
+    "ref": {
+     "placed": [
+      {
+       "id": "p1",
+       "type": "plank_l",
+       "u": 0,
+       "v": 0.25,
+       "rot": 0
+      }
+     ],
+     "links": [],
+     "surfaces": [
+      {
+       "id": "@bro",
+       "u0": -4,
+       "u1": 4,
+       "top": 0.5
+      }
+     ]
+    },
+    "lab": {
+     "key": "tung",
+     "n": 12,
+     "of": 15,
+     "flag": [
+      137.4,
+      3,
+      0
+     ],
+     "solutions": [
+      {
+       "name": "lang planke",
+       "placed": [
+        {
+         "id": "p1",
+         "type": "plank_l",
+         "u": 0,
+         "v": 0.25,
+         "rot": 0
+        }
+       ],
+       "links": [],
+       "surfaces": [
+        {
+         "id": "@bro",
+         "u0": -4,
+         "u1": 4,
+         "top": 0.5
+        }
+       ],
+       "route": [
+        "gulv",
+        "ped_a12",
+        "@bro",
+        "ped_b12"
+       ],
+       "en": "long plank"
+      },
+      {
+       "name": "linjal",
+       "placed": [
+        {
+         "id": "p1",
+         "type": "ruler",
+         "u": 0,
+         "v": 0.2,
+         "rot": 0
+        }
+       ],
+       "links": [],
+       "surfaces": [
+        {
+         "id": "@bro",
+         "u0": -5,
+         "u1": 5,
+         "top": 0.4
+        }
+       ],
+       "route": [
+        "gulv",
+        "ped_a12",
+        "@bro",
+        "ped_b12"
+       ],
+       "en": "ruler"
+      }
+     ]
+    },
+    "en": "Spot 12/15"
+   },
+   {
+    "id": "lab13",
+    "label": "Sted 13/15",
+    "x": 155,
+    "y": 3,
+    "z": 0,
+    "w": 20,
+    "h": 12,
+    "anchors": [
+     {
+      "u": -4.5,
+      "v": 0
+     },
+     {
+      "u": 4.5,
+      "v": 0
+     }
+    ],
+    "deck": [
+     {
+      "u0": -9.5,
+      "u1": -4.5
+     },
+     {
+      "u0": 4.5,
+      "u1": 9.5
+     }
+    ],
+    "start": {
+     "u": -8,
+     "v": 0
+    },
+    "goal": {
+     "u": 8,
+     "v": 0
+    },
+    "d": 4,
+    "grid": {
+     "step": 2.25,
+     "stars": {
+      "three": {
+       "cost": 12,
+       "parts": 3
+      },
+      "two": {
+       "cost": 13,
+       "parts": 3
+      }
+     },
+     "stage": {
+      "loads": [
+       "car"
+      ],
+      "massK": 10,
+      "budget": 13,
+      "maxRods": 3
+     }
+    },
+    "ref": {
+     "placed": [
+      {
+       "id": "p1",
+       "type": "ruler",
+       "u": 0,
+       "v": 0.2,
+       "rot": 0
+      }
+     ],
+     "links": [],
+     "surfaces": [
+      {
+       "id": "@bro",
+       "u0": -5,
+       "u1": 5,
+       "top": 0.4
+      }
+     ]
+    },
+    "lab": {
+     "key": "hull",
+     "n": 13,
+     "of": 15,
+     "flag": [
+      167.4,
+      3,
+      0
+     ],
+     "solutions": [
+      {
+       "name": "linjal",
+       "placed": [
+        {
+         "id": "p1",
+         "type": "ruler",
+         "u": 0,
+         "v": 0.2,
+         "rot": 0
+        }
+       ],
+       "links": [],
+       "surfaces": [
+        {
+         "id": "@bro",
+         "u0": -5,
+         "u1": 5,
+         "top": 0.4
+        }
+       ],
+       "route": [
+        "gulv",
+        "ped_a13",
+        "@bro",
+        "ped_b13"
+       ],
+       "en": "ruler"
+      },
+      {
+       "name": "to linjaler teipet oppå hverandre",
+       "placed": [
+        {
+         "id": "p1",
+         "type": "ruler",
+         "u": 0,
+         "v": 0.2,
+         "rot": 0
+        },
+        {
+         "id": "p2",
+         "type": "ruler",
+         "u": 0,
+         "v": 0.6,
+         "rot": 0
+        }
+       ],
+       "links": [
+        {
+         "id": "t1",
+         "kind": "tape",
+         "a": "p1",
+         "la": {
+          "x": 0,
+          "y": 0.2
+         },
+         "b": "p2",
+         "lb": {
+          "x": 0,
+          "y": -0.2
+         }
+        }
+       ],
+       "surfaces": [
+        {
+         "id": "@bro",
+         "u0": -5,
+         "u1": 5,
+         "top": 0.8
+        }
+       ],
+       "route": [
+        "gulv",
+        "ped_a13",
+        "@bro",
+        "ped_b13"
+       ],
+       "en": "two rulers taped on top of each other"
+      }
+     ]
+    },
+    "en": "Spot 13/15"
+   },
+   {
+    "id": "lab14",
+    "label": "Sted 14/15",
+    "x": 185,
+    "y": 3,
+    "z": 0,
+    "w": 20,
+    "h": 12,
+    "anchors": [
+     {
+      "u": 0,
+      "v": 2
+     }
+    ],
+    "deck": [
+     {
+      "u0": -9.5,
+      "u1": -3.25
+     },
+     {
+      "u0": 3.25,
+      "u1": 9.5,
+      "top": 3.5
+     }
+    ],
+    "start": {
+     "u": -8,
+     "v": 0
+    },
+    "goal": {
+     "u": 8,
+     "v": 3.5
+    },
+    "d": 4,
+    "drop": 3,
+    "grid": {
+     "step": 1.625,
+     "anchors": [
+      {
+       "u": -3.25,
+       "v": 0
+      },
+      {
+       "u": 3.25,
+       "v": 3.5
+      }
+     ],
+     "stars": {
+      "three": {
+       "cost": 12,
+       "parts": 2
+      },
+      "two": {
+       "cost": 12,
+       "parts": 3
+      }
+     },
+     "stage": {
+      "loads": [
+       "car",
+       "robot"
+      ],
+      "massK": 8,
+      "budget": 12,
+      "maxRods": 3
+     }
+    },
+    "ref": {
+     "placed": [
+      {
+       "id": "p1",
+       "type": "plank_l",
+       "u": 0,
+       "v": 2,
+       "rot": 0.5236
+      }
+     ],
+     "links": [],
+     "surfaces": []
+    },
+    "lab": {
+     "key": "skraa",
+     "n": 14,
+     "of": 15,
+     "flag": [
+      197.4,
+      6.5,
+      0
+     ],
+     "solutions": [
+      {
+       "name": "skrå lang planke",
+       "placed": [
+        {
+         "id": "p1",
+         "type": "plank_l",
+         "u": 0,
+         "v": 2,
+         "rot": 0.5236
+        }
+       ],
+       "links": [],
+       "surfaces": [],
+       "route": [
+        "gulv",
+        "ped_a14",
+        "ped_b14"
+       ],
+       "en": "sloped long plank"
+      },
+      {
+       "name": "vippe",
+       "placed": [
+        {
+         "id": "v1",
+         "type": "seesaw",
+         "u": 0,
+         "v": 2,
+         "rot": 0.2618
+        }
+       ],
+       "links": [],
+       "surfaces": [],
+       "route": [
+        "gulv",
+        "ped_a14",
+        "ped_b14"
+       ],
+       "en": "seesaw"
+      }
+     ]
+    },
+    "en": "Spot 14/15"
+   },
+   {
+    "id": "lab15",
+    "label": "Sted 15/15",
+    "x": 215,
+    "y": 3,
+    "z": 0,
+    "w": 20,
+    "h": 12,
+    "anchors": [
+     {
+      "u": -4.5,
+      "v": 0
+     },
+     {
+      "u": 4.5,
+      "v": 0
+     }
+    ],
+    "deck": [
+     {
+      "u0": -9.5,
+      "u1": -4.5
+     },
+     {
+      "u0": 4.5,
+      "u1": 9.5
+     }
+    ],
+    "start": {
+     "u": -8,
+     "v": 0
+    },
+    "goal": {
+     "u": 8,
+     "v": 0
+    },
+    "d": 4,
+    "grid": {
+     "step": 2.25,
+     "stars": {
+      "three": {
+       "cost": 12,
+       "parts": 3
+      },
+      "two": {
+       "cost": 12,
+       "parts": 3
+      }
+     },
+     "stage": {
+      "loads": [
+       "car",
+       "robot"
+      ],
+      "massK": 10,
+      "budget": 12,
+      "maxRods": 3
+     }
+    },
+    "ref": {
+     "placed": [
+      {
+       "id": "p1",
+       "type": "ruler",
+       "u": 0,
+       "v": 0.2,
+       "rot": 0
+      },
+      {
+       "id": "p2",
+       "type": "ruler",
+       "u": 0,
+       "v": 0.6,
+       "rot": 0
+      }
+     ],
+     "links": [
+      {
+       "id": "t1",
+       "kind": "tape",
+       "a": "p1",
+       "la": {
+        "x": 0,
+        "y": 0.2
+       },
+       "b": "p2",
+       "lb": {
+        "x": 0,
+        "y": -0.2
+       }
+      }
+     ],
+     "surfaces": [
+      {
+       "id": "@bro",
+       "u0": -5,
+       "u1": 5,
+       "top": 0.8
+      }
+     ]
+    },
+    "lab": {
+     "key": "slutt",
+     "n": 15,
+     "of": 15,
+     "flag": [
+      227.4,
+      3,
+      0
+     ],
+     "solutions": [
+      {
+       "name": "to linjaler teipet oppå hverandre",
+       "placed": [
+        {
+         "id": "p1",
+         "type": "ruler",
+         "u": 0,
+         "v": 0.2,
+         "rot": 0
+        },
+        {
+         "id": "p2",
+         "type": "ruler",
+         "u": 0,
+         "v": 0.6,
+         "rot": 0
+        }
+       ],
+       "links": [
+        {
+         "id": "t1",
+         "kind": "tape",
+         "a": "p1",
+         "la": {
+          "x": 0,
+          "y": 0.2
+         },
+         "b": "p2",
+         "lb": {
+          "x": 0,
+          "y": -0.2
+         }
+        }
+       ],
+       "surfaces": [
+        {
+         "id": "@bro",
+         "u0": -5,
+         "u1": 5,
+         "top": 0.8
+        }
+       ],
+       "route": [
+        "gulv",
+        "ped_a15",
+        "@bro",
+        "ped_b15"
+       ],
+       "en": "two rulers taped on top of each other"
+      },
+      {
+       "name": "linjal med en blyant oppå",
+       "placed": [
+        {
+         "id": "p1",
+         "type": "ruler",
+         "u": 0,
+         "v": 0.2,
+         "rot": 0
+        },
+        {
+         "id": "p2",
+         "type": "pencil",
+         "u": 0,
+         "v": 0.6,
+         "rot": 0
+        }
+       ],
+       "links": [],
+       "surfaces": [
+        {
+         "id": "@bro",
+         "u0": -5,
+         "u1": 5,
+         "top": 0.8
+        }
+       ],
+       "route": [
+        "gulv",
+        "ped_a15",
+        "@bro",
+        "ped_b15"
+       ],
+       "en": "ruler with a pencil on top"
+      }
+     ]
+    },
+    "en": "Spot 15/15"
    }
   ],
   "parts": []
@@ -3350,35 +4590,35 @@
  "route": [
   {
    "id": "gulv",
-   "x0": -160,
-   "x1": 160,
+   "x0": -235,
+   "x1": 235,
    "z0": -20,
    "z1": 20,
    "top": 0
   },
   {
-   "id": "ped_b10",
-   "x0": 143.5,
-   "x1": 155,
+   "id": "ped_b15",
+   "x0": 219.5,
+   "x1": 230,
    "z0": -20,
    "z1": 20,
    "top": 3
   }
  ],
  "start": [
-  -138,
+  -213,
   0,
   -9
  ],
  "goal": [
-  153.2,
+  228.2,
   3,
   0
  ],
  "deathY": -15,
  "room": {
-  "x0": -160,
-  "x1": 160,
+  "x0": -235,
+  "x1": 235,
   "z0": -20,
   "z1": 20,
   "height": 48,
@@ -3411,8 +4651,8 @@
   },
   "solvable_by_graph": true,
   "helpers": [],
-  "nodes": 23,
-  "reachable": 23
+  "nodes": 34,
+  "reachable": 34
  },
  "nameEn": "Test room: Build lab"
 }
