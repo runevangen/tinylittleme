@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r237-vanskelig-serien', version: '2.293', date: '2026-12-07', title: 'Byggeskolen har fem nye, vanskeligere steder (11–15) med stavbudsjett, tung last, bredt hull og skrå grunn. Én planke holder ikke, og effektiv bygging gir ekstra poeng.',
+    how: 'Åpne Byggeskolen og velg sted 11. Prøv én planke og trykk PRØV: den feiler. Bygg trekanter og støtter til broen holder, og gå videre til sted 12–15.', level: 'bygglab', spot: null },
   { id: 'r236-lite-tekst', version: '2.291', date: '2026-12-06', title: 'Byggeskjermen har nesten ingen tekst: en valgt stav viser bare ikoner og en liten chip, og all hjelp ligger bak (i). Valget «Lite tekst» i ⚙ Bygging slår dagens tekster på igjen.',
     how: 'Åpne Byggeskolen → Bro og trykk på en stav: se ikonene og chipen. Trykk (i) for hjelp. Slå av «Lite tekst» i ⚙ Bygging for å se de gamle tekstene.', level: 'bygglab', spot: null },
   { id: 'r235-maalflagg-fast', version: '2.288', date: '2026-12-06', title: 'Målflagget står fast på terrenget når du flytter utsnittet. Er målet utenfor bildet, vises bare en liten kantmarkør i stedet for et helt flagg som henger igjen.',

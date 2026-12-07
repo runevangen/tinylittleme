@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.294** – NYTT-rad for R237.
 - **2.293** – R237: Vanskelig-serien i Byggeskolen (sted 11-15) med stavbudsjett, tung last, bredt hull, skrå grunn og poeng for effektiv bygging.
 - **2.292** – NYTT-rad for R236; R237 (vanskeligere byggebrett i Byggeskolen) i veikartet.
 - **2.291** – R236: byggeskjermen har lite tekst (ikoner, chip og (i)); valg «Lite tekst» i ⚙ Bygging.
