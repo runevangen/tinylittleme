@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.298** – R239 ferdig: «Slett alt»-ikon (søppelbøtte) på byggeskjermen, med bekreftelse og ANGRE.
 - **2.297** – R239 («Slett alt» på byggeskjermen; fra Rune) i veikartet.
 - **2.296** – R238 ferdig: støtter og diagonaler teller i byggefysikken (avstivede tre-staver, løs-støtte-symbol, sted 8 retunet).
 - **2.295** – R238 (støtter og diagonaler skal telle i byggefysikken; fra Rune) i veikartet.
