@@ -3303,14 +3303,14 @@
       },
       "two": {
        "cost": 11,
-       "parts": 5
+       "parts": 8
       }
      },
      "stage": {
       "loads": [
        "car"
       ],
-      "massK": 8,
+      "massK": 5,
       "budget": 11
      }
     },

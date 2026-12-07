@@ -25,7 +25,7 @@ const judge = (k, B) => { const st = GS.stageOf(site(k)); return GS.judge(B.site
     const st = GS.stageOf(s); assert.ok(st && st.budget > 0 && st.massK >= 1 && st.loads.length >= 1 && st.loads.every(LD.isLoad), `${s.id}: gyldig oppdrag`);
     assert.ok(s.grid.stars?.three && s.grid.stars?.two && s.grid.stars.three.cost <= s.grid.stars.two.cost && s.grid.stars.two.cost <= st.budget, `${s.id}: stjerner ligger innenfor budsjettet`);
   }
-  assert.equal(GS.stageOf(site('bro')).loads.join(), 'ball', 'lett last først'); assert.ok(GS.stageOf(site('materialer')).massK >= 8 && GS.stageOf(site('materialer')).loads.includes('car'), 'tung bil til slutt');
+  assert.equal(GS.stageOf(site('bro')).loads.join(), 'ball', 'lett last først'); assert.ok(GS.stageOf(site('materialer')).massK >= 5 && GS.stageOf(site('materialer')).loads.includes('car'), 'tung bil på materialer (R238: ×5)');
   const ks = GS.stagesOf(sites).filter((s) => s.lab.n <= 8).map((s) => GS.stageOf(s).massK); assert.ok(ks[ks.length - 1] > ks[0] && Math.max(...ks) >= 12, 'lasten blir tyngre: ' + ks);
   // ugyldig data: ukjente laster forkastes, uten budsjett finnes ingen oppdrag, massK begrenses
   assert.equal(GS.stageOf({ grid: { stage: { loads: ['car'], budget: 0 } } }), null); assert.equal(GS.stageOf({ grid: {} }), null); assert.equal(GS.stageOf(null), null);

@@ -80,8 +80,8 @@ assert.equal(allGrid.length, 15, 'R74 (R237): femten rutenettsteder i Bygglab');
 
 // ---------- 4) belastning under prøven: deterministisk, og «største belastning» ----------
 {
-  const track = (B, load, axial = 1) => {
-    const sim = BP.createSim(G.simDef(B), { load, axial }), P = GS.createPeaks(), br = []; let live = null;
+  const track = (B, load, axial = 1, strength = 1) => {
+    const sim = BP.createSim(G.simDef(B), { load, axial, strength }), P = GS.createPeaks(), br = []; let live = null;
     while (sim.state.state === 'run' && sim.t < 25) { sim.step(); P.feed(sim.axial(), sim.t); for (const e of sim.drain()) if (e.type === 'break') br.push({ id: e.id, t: e.t, mode: e.mode }); if (!live && sim.t > 1) live = [...GS.loadsNow(sim.axial())]; }
     return { P, br, state: sim.state.state, live };
   };
@@ -98,12 +98,13 @@ assert.equal(allGrid.length, 15, 'R74 (R237): femten rutenettsteder i Bygglab');
   const trailer = (mat) => { const S = site('fagverk'), B = mk(S), st = G.gridStep(S), d = B.rg.nodes.filter((n) => n.deck).sort((p, q) => p.u - q.u), an = B.rg.nodes.filter((n) => n.fixed).sort((p, q) => p.u - q.u), c = [an[0], ...d, an[1]];
     const t = [null, 1, 2, 3].map((i) => i && G.gAddNode(B, c[i].u, st).node), add = (a, b) => assert.ok(G.gAddRod(B, a.id, b.id, mat).ok);
     add(c[0], t[1]); add(t[1], t[2]); add(t[2], t[3]); add(t[3], c[4]); add(c[1], t[1]); add(c[2], t[2]); add(c[3], t[3]); add(t[1], c[2]); add(t[3], c[2]); return B; };
-  const tw = trailer('wood'), tsx = trailer('steel'), twc = track(tw, 'car'), tsc = track(tsx, 'car');
+  const WA = 0.7;   // R238: avstivet tre (trekanter) tåler mer enn før (R74-kalibreringen: brøt ved 1): den tåler Leke-bilen på standard, og brister med 30 % svakere materiale
+  const tw = trailer('wood'), tsx = trailer('steel'), twc = track(tw, 'car', 1, WA), tsc = track(tsx, 'car');
   const topOf = (x) => Math.max(...[...x.P.peaks.values()].map((q) => q.r));
-  assert.equal(twc.state, 'lost', 'tre-broen brister med Leke-bil på standardstyrke'); assert.ok(twc.br.length >= 1, 'og noe brekker: ' + JSON.stringify(twc.br)); assert.ok(topOf(twc) > 0.9, 'stavene når rødt: ' + topOf(twc).toFixed(2));
+  assert.equal(twc.state, 'lost', 'tre-broen brister med Leke-bil når materialet er 30 % svakere (standard holder etter R238)'); assert.ok(twc.br.length >= 1, 'og noe brekker: ' + JSON.stringify(twc.br)); assert.ok(topOf(twc) > 0.9, 'stavene når rødt: ' + topOf(twc).toFixed(2));
   assert.equal(tsc.state, 'won', 'stål-bro med samme geometri holder'); assert.equal(tsc.br.length, 0); assert.ok(topOf(tsc) < 0.7 && topOf(tsc) < topOf(twc) * 0.7, 'stål-broen er tydelig mindre belastet enn tre-broen: ' + topOf(tsc).toFixed(2));
   for (const load of ['figure', 'robot']) { const x = track(tw, load); assert.equal(x.state, 'won', `tre-broen bærer ${load}`); assert.equal(x.br.length, 0, 'uten brudd'); assert.ok(topOf(x) < 0.7, 'under oransje/rødt: ' + topOf(x).toFixed(2)); }
-  const twc2 = track(trailer('wood'), 'car'); assert.equal(JSON.stringify([...twc2.P.peaks]), JSON.stringify([...twc.P.peaks]), 'deterministisk (samme bygg, samme brudd)'); assert.equal(JSON.stringify(twc2.br), JSON.stringify(twc.br));
+  assert.equal(track(trailer('wood'), 'car').state, 'won', 'R238: avstivet tre-bro holder Leke-bilen på standardstyrke'); const twc2 = track(trailer('wood'), 'car', 1, WA); assert.equal(JSON.stringify([...twc2.P.peaks]), JSON.stringify([...twc.P.peaks]), 'deterministisk (samme bygg, samme brudd)'); assert.equal(JSON.stringify(twc2.br), JSON.stringify(twc.br));
   assert.ok(GRID_MATS_OK(), 'tre er svakere enn stål i alle grenser'); function GRID_MATS_OK() { const M = (m) => BM.GRID_MAT[m]; return ['st', 'sc', 'E', 'mcap', 'joint'].every((k) => M('wood')[k] < M('steel')[k]) && M('wood').st < 12000; }
 }
 

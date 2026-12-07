@@ -63,18 +63,18 @@ const legal = (B, G0, aId, bId, mat, budgetLeft) => {
 }
 
 // ---------- 3) stive bygg: diagonalen stopper sammenbrudd ----------
-function frame(B, mat) {   // vei av en kjede (uten dekk), fire like felt, firkanter over uten diagonal
+function frame(B, mat, ends = true) {   // vei av en kjede (uten dekk), fire like felt, firkanter over uten diagonal
   const g = B.rg, dn = [1, 2, 3].map((i) => G.gAddNode(B, -2.5 + i * st, 0).node.id), road = ['a1', ...dn, 'a2'];
   for (let i = 0; i < 4; i++) assert.ok(G.gAddRod(B, road[i], road[i + 1], mat).ok);
   const tops = dn.map((id) => { const n = G.nodeOf(g, id); return G.gAddRodTo(B, id, n.u, st, mat).node.id; });
   for (let i = 0; i < 2; i++) assert.ok(G.gAddRod(B, tops[i], tops[i + 1], mat).ok);
-  G.gAddRod(B, 'a1', tops[0], mat); G.gAddRod(B, tops[2], 'a2', mat); return { dn, tops };
+  if (ends) { G.gAddRod(B, 'a1', tops[0], mat); G.gAddRod(B, tops[2], 'a2', mat); } return { dn, tops };   // R238: endediagonalene er trekanter (avstivet, tåler mer), så «før»-målingen bruker en ramme uten dem
 }
 {
   const B = mk(fag, false); frame(B, 'wood');
   const qs = H.findQuads(B.rg, st); assert.equal(qs.length, 2, 'to firkanter uten diagonal');
   for (const q of qs) { assert.equal(q.nodes.length, 4); assert.equal(q.rods.length, 4); assert.ok(q.area > 1); }
-  const before = run(B, 'figure'); assert.notEqual(before.result, 'won', 'uten diagonaler gir bygget etter');
+  const Bn = mk(fag, false); frame(Bn, 'wood', false); const before = run(Bn, 'figure'); assert.notEqual(before.result, 'won', 'uten diagonaler gir bygget etter');
   const hist0 = B.history.length; const r = H.addDiagonal(B, qs[0], 'wood', {}); assert.ok(r.ok); assert.equal(B.history.length, hist0 + 1, 'ett steg i historikken');
   const rod = G.rodOf(B.rg, r.rod); assert.ok(rod && rod.mat === 'wood', 'valgt materiale'); assert.equal(H.findQuads(B.rg, st).length, 1, 'den ene er rettet');
   assert.ok(G.gUndo(B) && H.findQuads(B.rg, st).length === 2 && !G.rodOf(B.rg, r.rod), 'ANGRE tar bort hele diagonalen');

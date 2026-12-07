@@ -7,6 +7,7 @@
 //    Tre er billig og svakt, stål sterkt og dyrt, tau bærer bare strekk.
 // Bygget ligger som `B.rg = { step, nodes, rods }` og speiles til vanlige `B.placed` / `B.links` (derive), så PRØV, kostnad, stjerner, verden, lagring og deling bruker det som før.
 import { siteAnchors, partType, pushHist, undo, toB64, fromB64, fnv, CODE_MAX, CODE_PREFIX, CODE_MAX_PARTS, CODE_MAX_LINKS, normRot } from './build_logic.js';
+import { bracedRods, BRACE } from './grid_brace_logic.js';   // R238: avstivning
 import { GRID_MATS, GRID_MAT, rodType, parseRod, rodPrice } from './build_materials.js';
 import { ROLEOPT, ROLE_FLOOR, ROLE_BEAM, ROLE_ROPE, isChoice, roleCode, roleFromCode, tiltRole, ROLE_MAX_TILT, ROLE_STAIR_TILT, nextRole, classicPass, partRole, roleCount } from './build_roles.js';   // R157: gulv / bjelke / tau
 
@@ -112,14 +113,14 @@ export function rodCheck(G, aId, bId, maxLen = MAX_LEN, skipRod = null) {
 const jointK = (G, r1, r2, jk) => (GRID_MAT[r1.mat].rope && GRID_MAT[r1.mat].joint >= 3 || GRID_MAT[r2.mat].rope && GRID_MAT[r2.mat].joint >= 3 ? Math.max(jk(r1), jk(r2)) : Math.min(jk(r1), jk(r2)));
 export function derive(B) {
   const G = B.rg, placed = [], links = []; if (!G) { B.placed = []; B.links = []; return B; }
-  const order = new Map(G.rods.map((r, i) => [r.id, i]));
+  const order = new Map(G.rods.map((r, i) => [r.id, i])), brace = bracedRods(G);   // R238: tre-staver i en sløyfe er avstivet
   for (const r of G.rods) {
     const a = nodeOf(G, r.a), b = nodeOf(G, r.b); if (!a || !b) continue;
     const L = Math.hypot(a.u - b.u, a.v - b.v);
-    placed.push({ id: r.id, type: rodType(r.mat, L), u: (a.u + b.u) / 2, v: (a.v + b.v) / 2, rot: normRot(Math.atan2(b.v - a.v, b.u - a.u)), anchored: false, snapTo: null, _a: r.a, _b: r.b, ...(isChoice(r.role) && !r.deck && !GRID_MAT[r.mat]?.rope ? { role: r.role } : {}) });   // R157: valgt rolle følger med (signatur og lagring)
+    placed.push({ id: r.id, type: rodType(r.mat, L), u: (a.u + b.u) / 2, v: (a.v + b.v) / 2, rot: normRot(Math.atan2(b.v - a.v, b.u - a.u)), anchored: false, snapTo: null, _a: r.a, _b: r.b, ...(brace.has(r.id) ? { k: BRACE.rod } : {}), ...(isChoice(r.role) && !r.deck && !GRID_MAT[r.mat]?.rope ? { role: r.role } : {}) });   // R157: valgt rolle følger med (signatur og lagring)
   }
   const local = (r, nid) => { const L = rodLen(G, r); return { x: nid === r.a ? -L / 2 : L / 2, y: 0 }; };
-  const jk = (r) => GRID_MAT[r.mat].joint || 1;   // leddets styrke følger det svakeste materialet i knuten
+  const jk = (r) => (GRID_MAT[r.mat].joint || 1) * (brace.has(r.id) ? BRACE.joint : 1);   // leddets styrke følger det svakeste materialet i knuten
   let k = 1;
   for (const n of G.nodes) {
     const rs = rodsAt(G, n.id).sort((x, y) => order.get(x.id) - order.get(y.id)); if (!rs.length) continue;
@@ -170,7 +171,7 @@ export function loadPass(B) { if (!GRIDOPT.pass || !B.rg) return []; const roles
 export const passAny = (B) => (isGrid(B) ? loadPass(B) : classicPass(B.placed));
 export const roleOfId = (B, id) => { if (isGrid(B)) { const r = rodOf(B.rg, id); return r ? rodRole(B, r) : null; } const p = B.placed.find((q) => q.id === id); return p ? partRole(p) : null; };
 export const roleStats = (B) => roleCount(isGrid(B) ? B.rg.rods.filter((r) => !r.deck).map((r) => ({ role: rodRole(B, r), chosen: rodCanSwitch(r) && isChoice(r.role) })) : B.placed.map((p) => ({ role: partRole(p), chosen: isChoice(p.role) })));
-export const simDef = (B) => ({ site: B.site, placed: B.placed.map((p) => ({ id: p.id, type: p.type, u: p.u, v: p.v, rot: p.rot })), links: B.links, noCollide: noCollide(B) });
+export const simDef = (B) => ({ site: B.site, placed: B.placed.map((p) => ({ id: p.id, type: p.type, u: p.u, v: p.v, rot: p.rot, ...(p.k > 1 ? { k: p.k } : {}) })), links: B.links, noCollide: noCollide(B) });
 // sendes til createSim/runSim; `run` brukes ikke lenger (beholdt så kallene er like). Returnerer { def, passed }: passed = at noen staver slipper lasten forbi
 export function simDefAuto(B) { const def = simDef(B), pass = loadPass(B); return pass.length ? { def: { ...def, loadPass: pass }, passed: true } : { def, passed: false }; }
 
