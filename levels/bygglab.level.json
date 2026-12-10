@@ -2400,6 +2400,36 @@
       ],
       "massK": 3,
       "budget": 6
+     },
+     "solution": {
+      "name": "to tau og tre",
+      "nodes": [
+       [
+        -1.75,
+        0
+       ],
+       [
+        0,
+        0
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "rope"
+       ],
+       [
+        2,
+        3,
+        "rope"
+       ],
+       [
+        3,
+        1,
+        "wood"
+       ]
+      ]
      }
     },
     "ref": {

@@ -94,7 +94,7 @@ export const ZONE_SEL = {
   back: '.bux .bxback', next: '.bnnext', more: '.bux .bxmore', info: '.litei', trash: '.clrbtn', undo: '.bux .bxundo',
   wood: '.bux .bxmat:nth-of-type(1)', steel: '.bux .bxmat:nth-of-type(2)', rope: '.bux .bxmat:nth-of-type(3)', grid: '.cnrgrid',
   try: '.bux .bxgo .try', pause: '.bux .bxgo [data-bx="pause"]', slow: '.bux .bxgo [data-bx="slow"]',
-  plate: '.bxplate', name: '.bux .bxname', hint: '.hint', tpl: '.btpl', zoom: '.zoom', lhint: '.lhint',
+  plate: '.bxplate', name: '.bux .bxname', hint: '.hint,.lhsteps', tpl: '.btpl', zoom: '.zoom', lhint: '.lhint',
   del: '.bux .bxdel', copyx: '.bux .bxcopyx', role: '.rolebtn', copy: '.bux .bxcopy',
 };
 const SIZED = new Set(['back', 'next', 'more', 'info', 'trash', 'undo', 'grid', 'try', 'pause', 'slow', 'del', 'copyx', 'role', 'copy', 'tpl', 'wood', 'steel', 'rope']);   // fast bredde og høyde

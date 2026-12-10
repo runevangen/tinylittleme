@@ -2,6 +2,7 @@
 // Spillerens deler røres ikke: ghosten tegnes på lerretet av egne data. Ingen taster nevnes.
 import { corners, linkEnds, partType } from './build_logic.js';
 import { LABHINT } from './labhint_logic.js';
+import { GRID_MAT } from './build_materials.js';
 
 export const lhCss = () => `
 #bld .lhint{display:none;position:absolute;z-index:6;left:10px;top:calc(max(8px,env(safe-area-inset-top)) + 158px);min-height:48px;min-width:48px;padding:0 14px;border-radius:14px;border:3px solid #b69cff;background:#3a2c7a;color:#fff;font:800 14px/1.1 system-ui;margin:0;box-shadow:0 4px 14px #0007}
@@ -48,18 +49,60 @@ export function drawLabGhost(g, build, sx, scale = 1, label = '') {
   g.restore(); return n;
 }
 
-// R240: ghost for en løsning i rutenett (gridGhostOf): blek, stiplet; tau tynt, stål tykt, tre midt imellom. sx: (u,v) -> skjerm. Gir antall staver som er tegnet.
-const GHOST_MAT = { rope: ['#c9a66b', 3], wood: ['#c99a65', 6], steel: ['#9fb4c8', 8], cable: ['#d9d9d9', 3] };
-export function drawGridGhost(g, gg, sx) {
+// R240/R243: ghost for en løsning i rutenett (gridGhostOf), nå i materialfargene (samme som materialknappene) med nummererte merker («1 TAU») ved hver stav og tydelige knutepunkter (ring + bokstav).
+// o: { steps (solutionSteps), T, hi (uthevet steg, eller -1) }. Uten steps tegnes bare stavene. sx: (u,v) -> skjerm. Gir antall staver som er tegnet.
+const GHOST_W = { rope: 4, wood: 8, steel: 10, cable: 3 };
+export function drawGridGhost(g, gg, sx, o = {}) {
   if (!gg) return 0;
-  g.save(); g.globalAlpha = LABHINT.alpha + 0.12; g.lineCap = 'round'; g.setLineDash([9, 6]);
-  let n = 0;
-  for (const r of gg.rods) {
-    const a = sx(r.a.u, r.a.v), b = sx(r.b.u, r.b.v), m = GHOST_MAT[r.mat] || GHOST_MAT.wood;
-    g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.strokeStyle = '#e0d4ff'; g.lineWidth = m[1] + 4; g.stroke();
-    g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.strokeStyle = m[0]; g.lineWidth = m[1]; g.stroke(); n++;
-  }
+  const steps = o.steps || [], T = o.T, hi = Number.isInteger(o.hi) ? o.hi : -1; let n = 0;
+  g.save(); g.lineCap = 'round';
+  gg.rods.forEach((r, i) => {
+    const a = sx(r.a.u, r.a.v), b = sx(r.b.u, r.b.v), col = GRID_MAT[r.mat]?.color || '#c98a45', w = GHOST_W[r.mat] || 6, on = i === hi;
+    g.globalAlpha = on ? 1 : LABHINT.alpha + 0.4; g.setLineDash([]);
+    g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.strokeStyle = on ? '#ffd23f' : '#e0d4ff'; g.lineWidth = w + (on ? 7 : 4); g.stroke();
+    g.setLineDash(r.mat === 'rope' || r.mat === 'cable' ? [6, 4] : []); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.strokeStyle = col; g.lineWidth = w; g.stroke(); n++;
+  });
   g.setLineDash([]);
-  for (const p of gg.pts) { const q = sx(p.u, p.v); g.beginPath(); g.arc(q.x, q.y, 6, 0, 7); g.fillStyle = '#e0d4ff'; g.fill(); }
+  g.globalAlpha = 0.95;
+  gg.pts.forEach((p, i) => { const q = sx(p.u, p.v); g.beginPath(); g.arc(q.x, q.y, i >= (gg.na || 0) && steps.length ? 11 : 8, 0, 7); g.fillStyle = '#3a2c7a'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#e0d4ff'; g.stroke(); });
+  if (T && steps.length) {
+    const lbl = (st) => `${st.n} ${String(T('grid.mat.' + st.mat) || st.mat).toUpperCase()}`;
+    g.font = '800 12px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    steps.forEach((st) => {
+      const r = gg.rods[st.i]; if (!r) return; const a = sx(r.a.u, r.a.v), b = sx(r.b.u, r.b.v), dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1;
+      let nx = -dy / L, ny = dx / L; if (ny > 0) { nx = -nx; ny = -ny; }   // normalen peker oppover på skjermen
+      const mx = (a.x + b.x) / 2 + nx * 18, my = (a.y + b.y) / 2 + ny * 18, w = g.measureText(lbl(st)).width + 12, on = st.i === hi, col = GRID_MAT[r.mat]?.color || '#c98a45';
+      g.fillStyle = on ? '#ffd23f' : 'rgba(30,22,64,.92)'; g.fillRect(mx - w / 2, my - 10, w, 20); g.lineWidth = 2; g.strokeStyle = col; g.strokeRect(mx - w / 2, my - 10, w, 20);
+      g.fillStyle = on ? '#2b1f00' : '#fff'; g.fillText(lbl(st), mx, my + 1);
+    });
+    // knutene får bokstav (A, B, ...) inni ringen; ankrene har navn i steg-linja
+    const na = gg.na || 0;
+    gg.pts.forEach((p, i) => { if (i < na) return; const q = sx(p.u, p.v); g.fillStyle = '#fff'; g.fillText(String.fromCharCode(65 + ((i - na) % 26)), q.x, q.y + 1); });
+  }
   g.restore(); return n;
 }
+
+// R243: steg-linja i en fast sone (samme plass som hjelpelinja, som skjules mens løsningen vises). Hvert steg er en knapp (trykk uthever staven på skissen).
+// ctx: root, onPick()
+export function createLabSteps(ctx) {
+  const { root } = ctx, el = document.createElement('div'); el.className = 'lhsteps'; el.setAttribute?.('data-lh', 'steps'); root.appendChild?.(el); let sig = '';
+  el.addEventListener?.('click', (e) => { e.stopPropagation?.(); ctx.onPick(); });   // trykk på linja: uthev neste steg (rundt), siste trykk fjerner uthevingen
+  function sync(s) {   // s: { texts: [string], tail, hi } eller null
+    const k = s ? JSON.stringify(s) : ''; if (k === sig) return; sig = k;
+    root.classList.toggle('lhs', !!s);
+    if (!s) { el.classList.remove('on'); el.textContent = ''; return; }
+    el.classList.add('on'); el.textContent = '';
+    s.texts.forEach((t, i) => { const b = document.createElement('span'); b.setAttribute('data-st', String(i)); b.className = i === s.hi ? 'cur' : ''; b.textContent = t; el.appendChild(b); el.appendChild(document.createTextNode(' ')); });
+    if (s.tail) { const t = document.createElement('span'); t.textContent = s.tail; el.appendChild(t); }
+  }
+  return { sync, reset() { sig = ''; sync(null); }, get el() { return el; } };
+}
+export const lhStepsCss = () => `
+#bld .lhsteps{display:none;position:absolute;z-index:6;left:0;right:0;top:calc(max(8px,env(safe-area-inset-top)) + 58px);text-align:center;color:#fff;font:700 12.5px/1.25 system-ui;padding:0 10px;text-shadow:0 1px 3px #000;overflow:hidden;max-height:62px;pointer-events:auto}
+#bld .lhsteps.on{display:block}
+#bld .lhsteps [data-st]{background:rgba(58,44,122,.88);border-radius:8px;padding:1px 5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#bld .lhsteps [data-st].cur{background:#ffd23f;color:#2b1f00;text-shadow:none}
+#bld.lhs .hint,#bld.lhs .bhstep{visibility:hidden!important}
+#bld.bux .lhsteps{top:calc(max(8px,env(safe-area-inset-top)) + 56px)}
+#bld.bux.bxland .lhsteps{left:var(--bxl);right:var(--bxr);top:calc(max(6px,env(safe-area-inset-top)) + 70px);font-size:12px}
+`;

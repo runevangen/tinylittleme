@@ -27,8 +27,33 @@ export function gridGhostOf(site) {
   const s = gridSolutionOf(site); if (!s) return null;
   const an = Array.isArray(site.grid.anchors) && site.grid.anchors.length ? site.grid.anchors : (site.anchors || []), pts = [...an.map((a) => ({ u: a.u, v: a.v })), ...(s.nodes || []).map((n) => ({ u: n[0], v: n[1] }))];
   if (s.rods.some((r) => !pts[r[0]] || !pts[r[1]])) return null;
-  return { name: s.name || '', pts, rods: s.rods.map((r) => ({ a: pts[r[0]], b: pts[r[1]], mat: r[2] })) };
+  return { name: s.name || '', na: an.length, pts, rods: s.rods.map((r) => ({ a: pts[r[0]], b: pts[r[1]], mat: r[2] })) };
 }
+// R243: steg for steg. Stegene lages av løsningsdataene (stavenes rekkefølge og materiale), ikke håndskrevet per sted. Punktene får navn: venstre/høyre anker (to ankre) eller anker 1.. , og knutene A, B, ...
+export function pointRefs(site, gg = gridGhostOf(site)) {
+  if (!gg) return [];
+  const an = Array.isArray(site.grid.anchors) && site.grid.anchors.length ? site.grid.anchors : (site.anchors || []), na = an.length || 2;
+  return gg.pts.map((p, i) => {
+    if (i >= na) return { kind: 'node', label: String.fromCharCode(65 + ((i - na) % 26)) };
+    if (na === 2) return { kind: 'anchor', side: (gg.pts[0].u <= gg.pts[1].u) === (i === 0) ? 'left' : 'right', label: '' };
+    return { kind: 'anchor', side: '', label: String(i + 1) };
+  });
+}
+// [{ n, mat, a: ref, b: ref }] i løsningens rekkefølge, eller [] når stedet ikke har løsning som data
+export function solutionSteps(site) {
+  const gg = gridGhostOf(site), s = gridSolutionOf(site); if (!gg || !s) return [];
+  const refs = pointRefs(site, gg);
+  return s.rods.map((r, i) => ({ n: i + 1, mat: r[2], a: refs[r[0]], b: refs[r[1]], i }));
+}
+export const pointName = (ref, T) => (ref.kind === 'node' ? T('lhstep.pt.node', { l: ref.label }) : ref.side === 'left' ? T('lhstep.pt.left') : ref.side === 'right' ? T('lhstep.pt.right') : T('lhstep.pt.anchor', { n: ref.label }));
+export const matName = (mat, T) => String(T('grid.mat.' + mat) || mat).toUpperCase();
+export const markText = (st, T) => `${st.n} ${matName(st.mat, T)}`;   // «1 TAU» / «2 STEEL» (merket ved staven)
+// én setning per steg; mer enn to steg gir den korte formen så den passer i sonen
+export const stepText = (st, T, short = false) => T(short ? 'lhstep.step.short' : 'lhstep.step.pick', { n: st.n, mat: matName(st.mat, T), a: pointName(st.a, T), b: pointName(st.b, T) });
+export const stepsLine = (steps, T) => steps.length ? steps.map((st) => stepText(st, T, steps.length > 2)).join(' ') + ' ' + T('lhstep.step.go', { go: T('build.try') }) : '';
+export const nextStep = (cur, n) => (n ? (cur == null || cur < 0 ? 0 : (cur + 1) % n) : -1);   // trykk på merket/steget: uthev neste (rundt)
+export const stepLog = (id, st) => `vis løsning steg ${st.n} ${st.mat}: ${id}`;
+
 export const hintAvailable = ({ on = true, lab = false, site = null, fails = 0, sim = false, grid = false } = {}) => !!on && !!lab && !sim && fails >= LABHINT.failsAt && (!!solutionOf(site) || (!!grid && !!gridSolutionOf(site)));
 
 // tellingen av mislykkede forsøk per sted (i minnet, valgfritt lagret; ugyldig lagring ignoreres). Nullstilles ved bestått prøve.
@@ -58,4 +83,4 @@ export const logLines = {
   avail: (id, fails) => `vis løsning tilgjengelig: ${id} (${fails} mislykkede forsøk)`,
 };
 export const hintShown = ({ toggled = false, ...rest } = {}) => !!toggled && hintAvailable(rest);
-export const KEYS = ['lab.hint.show', 'lab.hint.hide', 'lab.hint.note'];
+export const KEYS = ['lab.hint.show', 'lab.hint.hide', 'lab.hint.note', 'lhstep.pt.left', 'lhstep.pt.right', 'lhstep.pt.anchor', 'lhstep.pt.node', 'lhstep.step.pick', 'lhstep.step.short', 'lhstep.step.go'];

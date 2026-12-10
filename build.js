@@ -26,8 +26,8 @@ import { exportCode, importCode, applyImport } from './build_logic.js';   // R50
 import { createRecorder, createReplay, ghostPose } from './build_replay.js';   // R50: replay og spøkelse
 import { drawGhost } from './build_replay_view.js';
 import { ghostChoice } from './build_ghost.js';   // R78
-import { createLabHint, drawLabGhost, drawGridGhost, lhCss } from './labhint_view.js';   // R233: VIS LØSNING (Byggeskolen)
-import { createLabFails, hintAvailable, ghostBuildOf, gridGhostOf, logLines as lhLog } from './labhint_logic.js';
+import { createLabHint, createLabSteps, lhStepsCss, drawLabGhost, drawGridGhost, lhCss } from './labhint_view.js';   // R233: VIS LØSNING (Byggeskolen)
+import { createLabFails, hintAvailable, ghostBuildOf, gridGhostOf, solutionSteps, stepText, stepsLine, stepLog, nextStep, logLines as lhLog } from './labhint_logic.js';
 import { submitBridge, bestBridges, bridgeLevel, netReady, standing } from './build_net.js';   // R50: beste bygg på nett
 import { createBuildTex } from './build_tex.js';   // R117: teksturer på bygde deler i verdenen
 import { applyBuilt, clearBuilt, liftOut, builtCount, fulcrum, worldMeshDepth } from './build_world.js';   // R26: bygget flyttes ut i verdenen
@@ -162,7 +162,7 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
   const enabled = sites.length > 0;
   if (!isLab(LEVEL)) { const pg = ensurePlayGrid(sites); if (pg.length) logEv('bygg', `rutenett åpent i vanlige brett: ${pg.join(', ')}`); }   // R82: steder med to ankre og dekk får MODUS-knappen (brettfilene er uendret)
   const labSites = isLab(LEVEL) ? labSitesOf(LEVEL) : [], lab = labSites.length ? { reached: new Set(), moved: false, home: null } : null;   // R67: Bygglab (bygglab_logic.js): stedene på rad, ◀ ▶, ubegrenset mengde, målflagg
-  const st = document.createElement('style'); st.textContent = css + roleCss() + nofloorCss() + gridCss() + trhCss() + swCss() + buxCss() + cornersCss() + peakInfoCss() + liteCss() + clearCss() + cbxCss() + tplCss() + howCss() + loupeCss() + bnCss() + bhCss() + lhCss() + blkCss() + D25_CSS + (lab ? labCss() : '') + nameCss(); document.head.appendChild(st);
+  const st = document.createElement('style'); st.textContent = css + roleCss() + nofloorCss() + gridCss() + trhCss() + swCss() + buxCss() + cornersCss() + peakInfoCss() + liteCss() + lhStepsCss() + clearCss() + cbxCss() + tplCss() + howCss() + loupeCss() + bnCss() + bhCss() + lhCss() + blkCss() + D25_CSS + (lab ? labCss() : '') + nameCss(); document.head.appendChild(st);
   const types = { ...partTypes(LEVEL), ...bonusTypes() };   // R47: ekstradelene (smulebudsjett) har egne id-er og bor i samme tabell
   const mem = new Map(), st0 = store || { get: (k, d) => (mem.has(k) ? mem.get(k) : d), set: (k, v) => mem.set(k, v) };   // uten lagring (tester) holdes alt i minnet
   const bonusOpen = () => (getBonus() ? [...new Set([...unlockedBonus(getCrumbs(), getBonusStep()).map((b) => b.id), ...getBonusUnlocks(st0, levelId, Object.keys(bonusTypes()))])] : []);
@@ -407,7 +407,7 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
   const bux = createBuildUx(buxCtx);
   const pki = createPeakInfo({ root, T, logEv, buzz });   // R230
   const liteCount = () => { const B = active ? getB(active) : null; return !B ? 0 : isGrid(B) ? (B.rg ? B.rg.rods.filter((r) => !r.deck).length : 0) : B.placed.length; };
-  const lite = createLite({ root, T, logEv, buzz, count: liteCount, texts: () => ({ step: root.querySelector('.bhstep')?.textContent || '', hint: hintEl.textContent || '', peak: '' }) });   // R236: (i)-knappen for all hjelp
+  const lite = createLite({ root, T, logEv, buzz, count: liteCount, texts: () => ({ step: root.querySelector('.bhstep')?.textContent || '', hint: [hintEl.textContent || '', lhStepsText()].filter(Boolean).join(' '), peak: '' }) });   // R236: (i)-knappen for all hjelp
   const clr = createClear({ root, T, logEv, buzz, getOn: () => !!getClear() && !!active && (bux.on() || cbx.on()), hasBuilt: () => !!active && hasBuilt(getB(active)), isSim: () => !!sim, onClear: () => act.clearAll() });   // R239: SLETT ALT (søppelbøtte i hjørnet)
   const vpg = createViewportGuard({ root, getAdj: () => getTapAdj(), logEv, isActive: () => !!active });   // R231
   cnr = createCorners({ root, T, logEv, buzz, getSetting: () => getCorners(), buxOn: () => bux.on(), gridOn: () => grid.on(), getDots: () => grid.dots, setDots: (v) => grid.setDots(v), getSnap: () => getSnap(), toggleSnap: () => act.snap(), isSim: () => !!sim, isLand: () => innerWidth > innerHeight, lang: () => T('cnr.gridOn') });   // R221
@@ -467,12 +467,20 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
     return { level: lv, text: T(hintKey(active)), show: lv >= 2 && !!showSpecOf(active) };
   }
   // R233: VIS LØSNING i Byggeskolen: etter et mislykket forsøk kan første løsning (lab.solutions[0]) vises som blek ghost over brettet; spillerens deler røres ikke
-  const labFails = createLabFails(store); let lhOpen = false;
+  const labFails = createLabFails(store); let lhOpen = false, lhHi = -1;   // R243: lhHi = uthevet steg
   const lhAvail = () => !!active && hintAvailable({ on: getLabHint(), lab: !!lab, site: active, fails: labFails.count(active.id), sim: !!sim, grid: grid.on() });
-  const lhView = createLabHint({ root, T, state: () => ({ avail: lhAvail(), open: lhOpen }), onToggle: () => { if (!lhAvail()) return; lhOpen = !lhOpen; logEv('bygglab', lhOpen ? lhLog.shown(active.id, labFails.count(active.id)) : lhLog.hidden(active.id)); lhView.sync(); draw(); } });
+  const lhView = createLabHint({ root, T, state: () => ({ avail: lhAvail(), open: lhOpen }), onToggle: () => { if (!lhAvail()) return; lhOpen = !lhOpen; lhHi = -1; logEv('bygglab', lhOpen ? lhLog.shown(active.id, labFails.count(active.id)) : lhLog.hidden(active.id)); lhView.sync(); draw(); } });
+  // R243: steg-linja (i fast sone, bygd av grid.solution) og uthevingen av ett steg; «Lite tekst» skjuler den lange teksten (den ligger da bak (i)), merkene på skissen blir
+  const lhSteps = createLabSteps({ root, onPick: () => { const ss = solutionSteps(active); if (!ss.length) return; lhHi = lhHi >= ss.length - 1 ? -1 : nextStep(lhHi, ss.length); if (lhHi >= 0) logEv('bygg', stepLog(active.id, ss[lhHi])); draw(); } });
+  const lhStepsOf = () => (lhOpen && lhAvail() && grid.on() && active ? solutionSteps(active) : []);
+  const lhStepsText = () => { const ss = lhStepsOf(); return ss.length ? stepsLine(ss, T) : ''; };
+  function lhStepsSync() {
+    const ss = lhStepsOf(); if (!ss.length || (isLite() && !lite.words)) { lhSteps.sync(null); return; }   // «Lite tekst»: ordene vises til første stav er lagt, så ligger de bak (i)
+    lhSteps.sync({ texts: ss.map((st) => stepText(st, T, ss.length > 2)), tail: T('lhstep.step.go', { go: T('build.try') }), hi: lhHi });
+  }
   function lhAfterTry(won) {   // etter en ferdig prøve (ikke replay) i Byggeskolen
     if (!lab || !active) return; const id = active.id;
-    if (won) { labFails.clear(id); lhOpen = false; return; }
+    if (won) { labFails.clear(id); lhOpen = false; lhHi = -1; return; }
     const n = labFails.add(id); if (n === 1) logEv('bygglab', lhLog.avail(id, n));
   }
   const helpView = createBuildHelp({ root, T, logEv, state: helpState, onShow: () => showMe('knapp') });
@@ -637,12 +645,12 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
     // festepunkter
     for (const an of (isGrid(B) ? gridAnchors(S) : siteAnchors(S))) { const p = sx(an.u, an.v); g2.beginPath(); g2.arc(p.x, p.y, 7, 0, 7); g2.fillStyle = '#3df0b0'; g2.fill(); g2.strokeStyle = '#0b1020'; g2.lineWidth = 2; g2.stroke(); }
     // R230: FRA/TIL-merkene i byggeskjermen er fjernet (spennet vises i verden og på BYGG-knappen)
-    setLiteOn(getLite()); lite.frame(); clr.sync();   // R236: «Lite tekst»
+    setLiteOn(getLite()); lite.frame(); clr.sync(); lhStepsSync();   // R236: «Lite tekst»
     pki.sync({ done: !!sim && simDone && !replaying, enabled: getGridPeak(), text: peakLine() ? (isLite() ? peakLine() + '\n' + T('lite.legend') : peakLine()) : '' });   // R230 (R236: med lite tekst ligger ikonforklaringen i samme (i))
     if (!sim && lhOpen && lhAvail() && !(grid.on() && gridGhostOf(S))) drawLabGhost(g2, ghostBuildOf(S), sx, view.scale, '');   // R233 (R240: løsningen i rutenett tegnes oppå bygget, se under)
     if (sim) { drawSim(S, sx); drawBudget(B); cbx.draw(sx, tNow, g2); return; }
     if (grid.on()) {   // R72: rutenett-modus: prikker, knuter og staver i stedet for deler fra brettet
-      grid.draw(sx, tNow, g2); if (lhOpen && lhAvail()) drawGridGhost(g2, gridGhostOf(S), sx); if (!grid.moving) drawRoleGaps(B, S, sx); if (bux.on()) bux.draw(sx, tNow, g2); else drawBudget(B); cnr.sync(); trh.draw(sx, tNow, g2); swp.draw(sx, tNow, g2); brm.draw(sx, tNow, g2);
+      grid.draw(sx, tNow, g2); if (lhOpen && lhAvail()) { const gg = gridGhostOf(S); drawGridGhost(g2, gg, sx, gg ? { steps: solutionSteps(S), T, hi: lhHi } : {}); } if (!grid.moving) drawRoleGaps(B, S, sx); if (bux.on()) bux.draw(sx, tNow, g2); else drawBudget(B); cnr.sync(); trh.draw(sx, tNow, g2); swp.draw(sx, tNow, g2); brm.draw(sx, tNow, g2);
       setHint((zoomMsg && tNow < zoomMsgT ? zoomMsg : '') || ((bux.on() ? bux.hint() : grid.hint()) + (grid.selRod && roleUI.shown ? ' ' + T('role.hint') : '')));   // R157: knappen GULV / BJELKE nevnes når en stav er valgt
       setDis(btn('del'), !(grid.selNode || grid.selRod)); setDis(btn('undo'), !B.history.length); setDis(btn('reset'), !gridStats(B).rods); return;
     }
@@ -1084,7 +1092,7 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
     const B = getB(active);
     if (committed.has(active.id) && committed.get(active.id) !== sigOf(B)) { uncommitWorld(active, 'endret uten ny prøve'); solved.delete(active.id); }
     closeModal(); tool = null; linkFrom = null; selLink = null; sel = null; drag = null; gest = null; ptrs.clear(); lastTap = null; zoomMsg = ''; grid.reset();
-    lhOpen = false; active = next; getB(next).snap = getSnap(); size(); view = fitNow(); hint = ''; if (lab) lab.moved = true;
+    lhOpen = false; lhHi = -1; active = next; getB(next).snap = getSnap(); size(); view = fitNow(); hint = ''; if (lab) lab.moved = true;
     bux.reset(); cbx.reset(); how.reset(); trh.reset(); swp.reset(); bn.reset(); buxEnter(); labels(); trayRender();
     if (lab) { const i = labInfo(); logEv('bygglab', `sted ${i.n}/${i.of} (${i.key})`); } else logEv('bygg', `sted ${next.id}`);
     onChange?.(); return true;
@@ -1335,7 +1343,7 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
     resetRunState('ut'); closeModal(); nofloor.hide(); gguide.reset(); tool = null; linkFrom = null;
     if (lab && (lab.moved || labFar(active, player))) { const h = labHome(active); Object.assign(player, { x: h.x, y: h.y, z: h.z, vx: 0, vy: 0, vz: 0, onGround: true }); logEv('bygglab', `figuren flyttet til sted ${labInfo().n}`); }   // R67: ut fra et annet sted enn der du sto: på sokkelen før gapet
     if (lab) lab.moved = false;
-    cbx.reset(); how.reset(); bn.reset(); helpView.reset(); lhView.reset(); lhOpen = false; loupe.reset(); active = null; drag = null; gest = null; ptrs.clear(); document.body.classList.remove('building'); vpg.detach(); onChange?.();
+    cbx.reset(); how.reset(); bn.reset(); helpView.reset(); lhView.reset(); lhSteps.reset(); lhOpen = false; lhHi = -1; loupe.reset(); active = null; drag = null; gest = null; ptrs.clear(); document.body.classList.remove('building'); vpg.detach(); onChange?.();
     try { onClose(); } catch { /* R95 */ }
   }
 

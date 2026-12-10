@@ -105,7 +105,7 @@ const GRID_STAGES = {
   trapp: { step: 1.25 * U, anchors: [[-2 * U, 0], [4.25 * U, 5 * U]], stars: { three: { cost: 6, parts: 2 }, two: { cost: 8, parts: 3 } }, stage: { loads: ['figure'], massK: 1, budget: 8 } },
   vippe: { step: 1.625 * U, anchors: [[-3.25 * U, 0], [3.25 * U, 3.5 * U]], stars: { three: { cost: 5, parts: 2 }, two: { cost: 9, parts: 3 } }, stage: { loads: ['figure', 'robot'], massK: 1, budget: 9 } },
   fagverk: { stars: { three: { cost: 4, parts: 4 }, two: { cost: 6, parts: 5 } }, stage: { loads: ['car'], massK: 2, budget: 7 } },
-  tau: { stars: { three: { cost: 4, parts: 4 }, two: { cost: 6, parts: 6 } }, stage: { loads: ['car'], massK: 3, budget: 6 } },
+  tau: { stars: { three: { cost: 4, parts: 4 }, two: { cost: 6, parts: 6 } }, stage: { loads: ['car'], massK: 3, budget: 6 }, solution: { name: 'to tau og tre', nodes: [[-1.75 * U, 0], [0, 0]], rods: [[0, 2, 'rope'], [2, 3, 'rope'], [3, 1, 'wood']] } },   // R243: løsning som data (steg for steg)
   last: { stars: { three: { cost: 4, parts: 4 }, two: { cost: 6, parts: 5 } }, stage: { loads: ['ball', 'car', 'robot'], massK: 4, budget: 6 } },
   taaler: { stars: { three: { cost: 8, parts: 4 }, two: { cost: 9, parts: 6 } }, stage: { loads: ['car'], massK: 12, budget: 9 } },
   bred: { stars: { three: { cost: 17, parts: 11 }, two: { cost: 20, parts: 14 } }, stage: { loads: ['ball'], massK: 1, budget: 20, wind: 1.6 } },

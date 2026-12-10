@@ -13,7 +13,9 @@ assert.ok(r.name.y >= r.plate.y + r.plate.h + ZONE.gap, 'navnet i egen linje und
 assert.ok(r.tpl.y + r.tpl.h <= r.hint.y, 'MALER ligger utenfor kostnadsboksen og hinttekst-sonen');
 assert.ok(r.lhint.h <= 48 && r.lhint.w <= 150, 'VIS LØSNING er en liten knapp, ikke en stripe');
 assert.ok(Object.keys(zonesFor(r, true)).includes('slow') && !Object.keys(zonesFor(r, true)).includes('wood') && !Object.keys(zonesFor(r, false)).includes('pause'), 'SLOW/PAUSE bare under prøven, materialer bare ved bygging');
+assert.ok(ZONE_SEL.hint.includes('.lhsteps'), 'steg-linja (R243) ligger i samme sone som hjelpelinja: ingen ny overlapp');
 const css = zoneCss(r, o);
+assert.ok(css.includes('.lhsteps'), 'CSS for steg-linja');
 for (const k of Object.keys(r)) assert.ok(ZONE_SEL[k] && css.includes(ZONE_SEL[k].split(',')[0]), `CSS for ${k}`);
 assert.ok(css.split('\n').every((l) => l.startsWith('#bld.bux.bxland ')), 'bare liggende');
 assert.ok(/buildzone_logic/.test(readFileSync('index.html', 'utf8')) && /buildzone_view/.test(readFileSync('index.html', 'utf8')), 'modulene ligger i files i index.html');
