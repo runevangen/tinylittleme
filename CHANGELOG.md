@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.309** – R245 ferdig: ingen sidevind i vanlig byggeskjerm (fysikken er ren 2D), bred bro er bare utseende uten kostnad, sted 9 og Kjøkkenbro-delmål omlagt.
 - **2.308** – R245 (fjern vindkraft fra siden i dobbel bro; bred bro blir utseende; fra Rune) i veikartet.
 - **2.307** – R244 ferdig: kraftigere 3D-look i byggeskjermen (`buildtilt` Svak/Middels/Kraftig, bred bro tegnes som én 3D-bro).
 - **2.306** – R244 (kraftigere 3D-look i byggeskjermen; fra Rune) i veikartet.
