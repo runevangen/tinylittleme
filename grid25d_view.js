@@ -32,9 +32,11 @@ export function createDoubleView({ root, T, logEv, toast, buzz, getB, site, isSi
     const B = getB(); if (!B) return;
     set(el.querySelector('h3'), 't', T('d25.title'), (v) => { el.querySelector('h3').textContent = v; }); set(el.querySelector('.intro'), 't', T('d25.intro'), (v) => { el.querySelector('.intro').textContent = v; });
     set(el.querySelector('.row.w b'), 't', T('d25.width'), (v) => { el.querySelector('.row.w b').textContent = v; }); set(el.querySelector('.row.b b'), 't', T('d25.brace'), (v) => { el.querySelector('.row.b b').textContent = v; });
-    for (const w of DBL_WIDTHS) { const b = el.querySelector(`[data-d="w:${w}"]`), c = previewCost(B, w, sel.brace); const t = `${T('d25.w.' + w)} +${c.planes + c.braces}`; set(b, 't', t, (v) => { b.textContent = v; }); set(b, 'on', sel.w === w, (v) => { b.classList.toggle('on', v); b.setAttribute('aria-pressed', v ? 'true' : 'false'); }); }
-    for (const x of DBL_BRACES) { const b = el.querySelector(`[data-d="b:${x}"]`), c = previewCost(B, sel.w, x); const t = `${T('d25.b.' + x)} +${c.planes + c.braces}`; set(b, 't', t, (v) => { b.textContent = v; }); set(b, 'on', sel.brace === x, (v) => { b.classList.toggle('on', v); b.setAttribute('aria-pressed', v ? 'true' : 'false'); }); }
-    const c = previewCost(B, sel.w, sel.brace); set(el.querySelector('.cost'), 't', T('d25.cost', { n: c.nBraces, cost: c.planes + c.braces }), (v) => { el.querySelector('.cost').textContent = v; });
+    for (const w of DBL_WIDTHS) { const b = el.querySelector(`[data-d="w:${w}"]`); const t = T('d25.w.' + w);   // R245: ingen pris, bare utseende
+      set(b, 't', t, (v) => { b.textContent = v; }); set(b, 'on', sel.w === w, (v) => { b.classList.toggle('on', v); b.setAttribute('aria-pressed', v ? 'true' : 'false'); }); }
+    for (const x of DBL_BRACES) { const b = el.querySelector(`[data-d="b:${x}"]`); const t = T('d25.b.' + x);
+      set(b, 't', t, (v) => { b.textContent = v; }); set(b, 'on', sel.brace === x, (v) => { b.classList.toggle('on', v); b.setAttribute('aria-pressed', v ? 'true' : 'false'); }); }
+    set(el.querySelector('.cost'), 't', T('d25.cost'), (v) => { el.querySelector('.cost').textContent = v; });
     const use = el.querySelector('[data-d="use"]'), rm = el.querySelector('[data-d="remove"]'), cl = el.querySelector('[data-d="close"]');
     set(use, 't', T('d25.use'), (v) => { use.textContent = v; }); set(rm, 't', T('d25.remove'), (v) => { rm.textContent = v; }); set(cl, 't', T('d25.close'), (v) => { cl.textContent = v; });
     set(rm, 'vis', hasDouble(B), (v) => { rm.style.display = v ? '' : 'none'; });

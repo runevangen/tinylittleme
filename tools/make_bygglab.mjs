@@ -68,7 +68,7 @@ const SITES = [
     { name: 'to linjaler teipet oppå hverandre', placed: [P('p1', 'ruler', 0, 0.2), P('p2', 'ruler', 0, 0.6)], links: [tape('t1', 'p1', 0, 0.2, 'p2', 0, -0.2)], surfaces: [BRO('@bro', -5, 5, 0.8)] },
     { name: 'linjal med en blyant oppå', placed: [P('p1', 'ruler', 0, 0.2), P('p2', 'pencil', 0, 0.6)], links: [], surfaces: [BRO('@bro', -5, 5, 0.8)] },
   ] },
-  { key: 'bred', gap: 7, h: 12, solutions: [   // R123: Bred bro (2,5D): i rutenett-modus blåser det fra siden, og bare en DOBBEL BRO (⋯) står imot; klassisk er som «bro»
+  { key: 'bred', gap: 7, h: 12, solutions: [   // R123/R245: Bred bro: tung bil (×3) i rutenett-modus, ingen sidevind; bred bro (⋯) er bare utseende; klassisk er som «bro»
     { name: 'lang planke', placed: [P('p1', 'plank_l', 0, 0.25)], links: [], surfaces: [BRO()] },
     { name: 'linjal', placed: [P('p1', 'ruler', 0, 0.2)], links: [], surfaces: [BRO('@bro', -5, 5, 0.4)] },
   ] },
@@ -108,7 +108,7 @@ const GRID_STAGES = {
   tau: { stars: { three: { cost: 4, parts: 4 }, two: { cost: 6, parts: 6 } }, stage: { loads: ['car'], massK: 3, budget: 6 }, solution: { name: 'to tau og tre', nodes: [[-1.75 * U, 0], [0, 0]], rods: [[0, 2, 'rope'], [2, 3, 'rope'], [3, 1, 'wood']] } },   // R243: løsning som data (steg for steg)
   last: { stars: { three: { cost: 4, parts: 4 }, two: { cost: 6, parts: 5 } }, stage: { loads: ['ball', 'car', 'robot'], massK: 4, budget: 6 } },
   taaler: { stars: { three: { cost: 8, parts: 4 }, two: { cost: 9, parts: 6 } }, stage: { loads: ['car'], massK: 12, budget: 9 } },
-  bred: { stars: { three: { cost: 17, parts: 11 }, two: { cost: 20, parts: 14 } }, stage: { loads: ['ball'], massK: 1, budget: 20, wind: 1.6 } },
+  bred: { stars: { three: { cost: 12, parts: 4 }, two: { cost: 14, parts: 6 } }, stage: { loads: ['car'], massK: 3, budget: 14 } },   // R245: ingen sidevind lenger: tyngre last (bil ×3); tre alene faller, stål hele veien (12) står. Bred bro er bare utseende (⋯ → DOBBEL BRO)
   henge: { step: 1.75 * U, anchors: [[-3.5 * U, 0], [3.5 * U, 0], [-3.5 * U, 7 * U], [3.5 * U, 7 * U]], cable: true, mats: ['wood', 'cable'], stars: { three: { cost: 24, parts: 8 }, two: { cost: 29, parts: 11 } }, stage: { loads: ['car'], massK: 5, budget: 32 } },   // R127: bare tre og kabel (én ny ting om gangen); tårnene er ankre høyt oppe. Bilen er så tung at tre i dekk og feste ryker og et kabeldekk uten hengere henger for dypt
   materialer: { stars: { three: { cost: 10, parts: 4 }, two: { cost: 11, parts: 8 } }, stage: { loads: ['car'], massK: 5, budget: 11 }, solution: { name: 'tau og stål', nodes: [[-1.75 * U, 0]], rods: [[0, 2, 'rope'], [2, 1, 'steel']] }, loseKey: 'lab.lose.materialer' },   // R240: løsning som data (VIS LØSNING) og tapsmelding; R238: massK 5 (var 8) og to stjerner opp til 8 staver: en tre-trekant (kongestolpe, kostnad 9) vinner nå, en rett rad av tre taper
   // R237: Vanskelig-serien. `maxRods` = så mange staver får du bruke (vises som ikon og tall); budsjett og stjerner som før; poengene for effektiv bygging beregnes i build_eff_logic.js

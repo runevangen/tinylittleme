@@ -52,14 +52,14 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
     await session('bygglab', land, async (t, pg) => {
       ok(`${tag}: åpner Bred bro (Byggeskole 9)`, await t.open('lab9')); await t.run(10);
       ok(`${tag}: rutenett på`, await pg.evaluate(() => window.__game.bld.grid.on));
-      ok(`${tag}: oppdraget har sidevind`, (await pg.evaluate(() => window.__game.bld.stage.now))?.wind === 1.6);
+      ok(`${tag}: oppdraget har ingen sidevind (R245)`, !(await pg.evaluate(() => window.__game.bld.stage.now))?.wind);
       // uten staver: ⋯ → DOBBEL BRO gir forklaring, ikke dialog
       await t.tapSel('#bld .bxmore'); await t.run(4); const hasBtn = await pg.locator('#bld [data-bx="dbl"]').first().isVisible(); ok(`${tag}: ⋯-arket har DOBBEL BRO`, hasBtn); await t.sh(`${tag}_1_ark`);
       await t.tapSel('#bld [data-bx="dbl"]'); await t.run(4); ok(`${tag}: uten staver åpnes ikke dialogen`, !(await pg.evaluate(() => window.__game.bld.d25.isOpen())));
       const n = await buildRow(t, pg); ok(`${tag}: fire staver bygget med trykk`, n === 4, String(n)); await t.sh(`${tag}_2_enkel`);
       // enkel bro: PRØV feiler i vinden
       await t.tapSel('#bld .bxgo .try'); await pg.evaluate(() => { for (let i = 0; i < 3000 && window.__game.bld.running; i++) window.__game.bld.update(1 / 60, true); });
-      let res = await pg.evaluate(() => window.__game.bld.result); ok(`${tag}: enkel bro velter i sidevinden`, res && res.state === 'lost' && res.reason === 'wind', JSON.stringify(res)); await t.sh(`${tag}_3_enkel_velter`);
+      let res = await pg.evaluate(() => window.__game.bld.result); ok(`${tag}: enkel bro velter ikke av vind (kan falle av last, aldri av vind)`, res && res.reason !== 'wind', JSON.stringify(res)); await t.sh(`${tag}_3_enkel_velter`);
       await pg.evaluate(() => window.__game.bld.stopTry()); await t.run(4);
       // DOBBEL BRO
       await t.tapSel('#bld .bxmore'); await t.run(4); await t.tapSel('#bld [data-bx="dbl"]'); await t.run(4); await pg.waitForTimeout(400);
@@ -69,14 +69,12 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
       const cvb = await pg.locator('#bld .d25 canvas').boundingBox(); await t.drag(cvb.x + cvb.width * 0.3, cvb.y + cvb.height / 2, cvb.x + cvb.width * 0.7, cvb.y + cvb.height / 2); await pg.waitForTimeout(400);
       const ink1 = await canvasInk(pg); ok(`${tag}: å dra i bildet snur det`, ink1.h !== ink0.h, `${ink0.h} → ${ink1.h}`); await t.sh(`${tag}_5_dialog_snudd`);
       await t.tapSel('#bld .d25 [data-d="w:bred"]'); await t.tapSel('#bld .d25 [data-d="b:rett"]'); await pg.waitForTimeout(300); await t.sh(`${tag}_6_bred_rett`);
-      const costTxt = await pg.locator('#bld .d25 .cost').innerText(); ok(`${tag}: kostnaden står i dialogen`, /\d/.test(costTxt), costTxt);
+      const costTxt = await pg.locator('#bld .d25 .cost').innerText(); ok(`${tag}: dialogen sier at det bare er utseende`, /utseende/.test(costTxt) && !/vind|tverrstag/i.test(costTxt), costTxt);
       await t.tapSel('#bld .d25 [data-d="use"]'); await t.run(4); ok(`${tag}: BRUK lukker dialogen og velger dobbel bro`, !(await pg.evaluate(() => window.__game.bld.d25.isOpen())) && (await pg.evaluate(() => window.__game.bld.double)));
-      const cost = await pg.evaluate(() => window.__game.bld.cost); ok(`${tag}: kostnaden teller planet bak og tverrstagene`, cost.cost >= 15 && cost.cost <= 20, JSON.stringify(cost)); await t.sh(`${tag}_7_dobbel_i_byggeskjerm`);
+      const cost = await pg.evaluate(() => window.__game.bld.cost); ok(`${tag}: kostnaden er uavhengig av bred bro`, cost.cost === 4, JSON.stringify(cost)); await t.sh(`${tag}_7_dobbel_i_byggeskjerm`);
       await t.tapSel('#bld .bxgo .try'); await pg.evaluate(() => { for (let i = 0; i < 3000 && window.__game.bld.running; i++) window.__game.bld.update(1 / 60, true); });
-      res = await pg.evaluate(() => window.__game.bld.result); ok(`${tag}: dobbel bro består prøven med sidekraft`, res && res.state === 'won', JSON.stringify(res)); await t.sh(`${tag}_8_dobbel_bestatt`);
-      // ut i verdenen
-      ok(`${tag}: bygget står i verdenen`, await pg.evaluate(() => window.__game.bld.inWorld('lab9')), String(await pg.evaluate(() => window.__game.bld.worldCount('lab9'))));
-      const wc = await pg.evaluate(() => window.__game.bld.worldCount('lab9')); ok(`${tag}: kollisjonsflater for to plan og dekk`, wc >= 12, String(wc));
+      res = await pg.evaluate(() => window.__game.bld.result); ok(`${tag}: prøven kjører som ett plan (ingen sidekraft)`, res && res.reason !== 'wind', JSON.stringify(res)); await t.sh(`${tag}_8_dobbel_bestatt`);
+      // R245: med tre alene faller bilen ×3 (ingen bygg i verdenen): verdenssjekken for to plan og dekk dekkes av test_grid25d.mjs
       await pg.evaluate(() => window.__game.bld.close('test')); await t.run(6);
       if (process.env.WORLD) {   // bilder fra verdenen (tungt uten GPU): WORLD=1
         for (const [i, [dx, dz, nm]] of [[-9, 7, '9_verden_nær'], [-22, 14, '10_verden_fra_siden']].entries()) { void i; await pg.evaluate(([dx, dz]) => { const s = window.__game.LEVEL.build.sites.find((q) => q.id === 'lab9'), p = window.__game.player; p.x = s.x + dx; p.y = s.y + 0.1; p.z = s.z + dz; window.__game.tick(20, 1 / 60); }, [dx, dz]); await t.sh(`${tag}_${nm}`); }

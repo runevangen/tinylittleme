@@ -15,6 +15,10 @@ export const WIDTHS = { smal: 1.0, middels: 1.25, bred: 1.5 };   // d (byggeenhe
 export const BRACE_MAT = 'wood';
 export const MIN_RODS = 2;
 
+// R245: bred bro er bare utseende. Sidevind, tverrstag og «planet bak» som fysikk og kostnad ligger bak det skjulte admin-valget `buildwind` (standard av).
+export const LEGACY = { wind: false };
+export const setLegacyWind = (on) => { LEGACY.wind = !!on; };
+
 export const hasDouble = (B) => isGrid(B) && !!B.rg.dbl;
 export const dblOf = (B) => (isGrid(B) && B.rg.dbl ? B.rg.dbl : null);
 export const spacingOf = (dbl) => (WIDTHS[dbl?.w] || WIDTHS.middels) * BU;            // avstand mellom planene i verdenen
@@ -69,7 +73,7 @@ export const BRACE_PRICE = 0.4;   // per enhet lengde (tynne tverrstag i tre: bi
 export const braceCost = (br) => Math.max(1, Math.ceil(BRACE_PRICE * br.len - 1e-9));
 // ekstra kostnad og deler bygget får av dobbel bro (build_budget.starsFor 4. argument). 0 uten dobbel bro.
 export function extraOf(B) {
-  const dbl = dblOf(B); if (!dbl) return { cost: 0, parts: 0 };
+  const dbl = dblOf(B); if (!dbl || !LEGACY.wind) return { cost: 0, parts: 0 };   // R245: planet bak og tverrstag koster ingenting
   const G = B.rg, rods = userRods(G), br = braceList(B, dbl);
   return { cost: rods.reduce((s, r) => s + rodPrice(r.mat, rodLen(G, r)), 0) + br.reduce((s, b) => s + braceCost(b), 0), parts: rods.length + br.length };
 }
@@ -82,7 +86,7 @@ export function previewCost(B, w, brace) {
 // ---------- fysikk: parametre til createSim2 ----------
 // `layers` i simuleringsdefinisjonen: { n: 2, d (byggeenheter), braces: [{ id, diag }] }. Selve sidekraft-modellen står i build_phys.js (SIDE, lateralStep).
 export function layersOf(B) {
-  const dbl = dblOf(B); if (!dbl) return null;
+  const dbl = dblOf(B); if (!dbl || !LEGACY.wind) return null;   // R245: ett plan (ren 2D) med mindre admin-valget buildwind er på
   return { n: 2, d: WIDTHS[dbl.w], brace: dbl.brace, braces: braceList(B, dbl).map((b) => ({ id: b.id, diag: b.diag })) };
 }
 
@@ -138,11 +142,14 @@ export const planesOf = (placed, sp) => (placed || []).flatMap((p) => [{ ...p, d
 // et sted kan kreve eller invitere til sidevind: `site.grid.stage.wind` (Byggeskolen: alle bygg testes med vind) eller PLAY.wide (valgfritt, bare når bygget er dobbelt)
 export const WIND_MAX = 3;
 export const windOf = (stage) => (stage && Number.isFinite(stage.wind) && stage.wind > 0 ? Math.min(WIND_MAX, stage.wind) : 0);
-export const WIDE_SITES = { kjokken1: { wind: 1.5 } };   // R123: byggebrett der en bred bro er et valgfritt delmål (flagget «bred_<sted>»)
+export const WIDE_SITES = { kjokken1: { wind: 1.5 } };   // R123: bare med buildwind (R245). Flagget «bred_<sted>» settes nå ved tre stjerner (STAR_GOAL_SITES)
+export const STAR_GOAL_SITES = ['kjokken1'];
 export const wideFlag = (siteId) => `bred_${siteId}`;
 export const wideOf = (siteId) => WIDE_SITES[siteId] || null;
+export const starGoalOf = (siteId) => STAR_GOAL_SITES.includes(siteId);
 // vinden prøven skal ha: Byggeskole-stedet (stage.wind) alltid; byggebrettets valgfrie mål bare når bygget er dobbelt
 export function windFor(B, stage, wide = wideOf(B?.site?.id)) {
+  if (!LEGACY.wind) return 0;   // R245: ingen sidevind i vanlig byggeskjerm
   const sw = windOf(stage); if (sw) return sw;
   return hasDouble(B) && wide ? windOf(wide) : 0;
 }

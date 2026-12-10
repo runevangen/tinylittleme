@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r245-bred-bro-utseende', version: '2.309', date: '2026-12-10', title: 'Bred bro er bare utseende: ingen sidevind og ingen ekstra kostnad. Byggeskolen sted 9 («Bred bro») er nå en vanlig 2D-oppgave med tung bil, og Kjøkkenbroens valgfrie delmål er tre stjerner.',
+    how: 'Åpne Byggeskolen → sted 9, bygg en bro av stål og trykk PRØV: ingen vind. Trykk ⋯ → DOBBEL BRO og velg bred: broen ser bredere ut, men kostnaden er den samme.', level: 'bygglab', spot: null },
   { id: 'r244-mer-3d', version: '2.306', date: '2026-12-10', title: 'Byggeskjermen ser mer 3D ut: broen vises skrått fra siden med tydelig dybde, og «Bred bro» leses som én bred bro med veidekke og tverrstag mellom forsiden og baksiden. Du kan velge vinkel.',
     how: 'Åpne Byggeskolen → et sted. Se broen skrått fra siden. Trykk ⚙ → Spill → Vinkel på byggeskjermen og prøv Svak, Middels og Kraftig. Slå på Bred bro og se at den er én bro.', level: 'bygglab', spot: null },
   { id: 'r243-losning-steg', version: '2.304', date: '2026-12-10', title: 'VIS LØSNING viser nå løsningen steg for steg: stavene i materialfargene (tre, stål, tau) med merker som «1 TAU» og «2 STÅL», og en kort linje som sier hva du gjør.',

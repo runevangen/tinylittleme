@@ -3554,21 +3554,20 @@
      "step": 1.75,
      "stars": {
       "three": {
-       "cost": 17,
-       "parts": 11
+       "cost": 12,
+       "parts": 4
       },
       "two": {
-       "cost": 20,
-       "parts": 14
+       "cost": 14,
+       "parts": 6
       }
      },
      "stage": {
       "loads": [
-       "ball"
+       "car"
       ],
-      "massK": 1,
-      "budget": 20,
-      "wind": 1.6
+      "massK": 3,
+      "budget": 14
      }
     },
     "ref": {

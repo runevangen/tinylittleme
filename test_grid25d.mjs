@@ -12,6 +12,7 @@ const mk = (k) => { const B = BL.createBuild(JSON.parse(JSON.stringify(site(k)))
 const row = (k, mat = 'wood') => { const B = mk(k), ch = ['a1']; for (const u of [-1.75, 0, 1.75]) ch.push(G.gAddNode(B, u, 0).node.id); ch.push('a2'); for (let i = 0; i < 4; i++) assert.ok(G.gAddRod(B, ch[i], ch[i + 1], mat).ok); return B; };
 const def2 = (B) => ({ ...G.simDefAuto(B).def, layers: X.layersOf(B) });
 const stageOf = (k) => GS.stageOf(site(k));
+X.setLegacyWind(true);   // R245: avsnitt 1–6 tester den gamle sidevind-fysikken (admin-valget buildwind); avsnitt 7 nederst tester standarden (av)
 
 // ---------- 1) valg, ANGRE, lagring ----------
 {
@@ -97,47 +98,47 @@ const stageOf = (k) => GS.stageOf(site(k));
   assert.equal(X.planesOf([{ id: 'a' }], 6).length, 2);
 }
 
-// ---------- 5) Byggeskole «Bred bro» ----------
+// ---------- 5) R245: standard (buildwind av): ren 2D, bred bro er bare utseende ----------
+X.setLegacyWind(false);
 {
-  const st = stageOf('bred'); assert.ok(st && st.wind === 1.6 && st.budget === 20, 'oppdraget har sidevind'); assert.equal(X.windOf(st), 1.6); assert.equal(X.windOf({ wind: 99 }), X.WIND_MAX); assert.equal(X.windOf({}), 0); assert.equal(X.windOf(null), 0);
-  assert.equal(GS.stageScaled(site('bred'), {}).wind, 1.6, 'vinden følger med når oppdraget skaleres'); assert.equal(sites.filter((s) => GS.stageOf(s)?.wind).length, 1, 'bare ett sted har vind');
-  assert.equal(site('bred').lab.n, 9); assert.ok(GS.stageLocked(sites, new Set(), 'lab9') && !GS.stageLocked(sites, new Set(['lab8']), 'lab9'), 'låst til Materialer er bestått');
-  const wins = (B, wind = X.windFor(B, st)) => BP.runSim2(def2(B), { load: 'ball', massK: st.massK, wind }).result === 'won';
-  // en enkel bro feiler (vinden), også den beste enkle
-  const S = row('bred', 'steel'); assert.equal(X.windFor(S, st), 1.6); assert.equal(BP.runSim2(G.simDef(S), { load: 'ball', massK: 1, wind: X.windFor(S, st) }).result, 'lost', 'enkel bro velter, selv av stål');
-  // en dobbel bro består innenfor budsjettet og får stjerner
-  const R = row('bred'); X.gSetDouble(R, 'bred', 'rett'); assert.ok(wins(R), 'dobbel bro: bred og rett består');
-  const j = GS.judge(R.site, GS.stageScaled(site('bred'), {}), R.placed, R.links, { loadsDone: true, extra: X.extraOf(R) }); assert.ok(j.passed && !j.over && j.cost <= 20, `innenfor budsjettet (${j.cost} av ${j.budget})`); assert.equal(j.stars, 3, 'kjent løsning gir tre stjerner');
-  // for smal og rett feiler; X-form smal er for dyr
-  const N = row('bred'); X.gSetDouble(N, 'smal', 'rett'); assert.ok(!wins(N), 'smal og rett feiler');
-  const Xs = row('bred'); X.gSetDouble(Xs, 'smal', 'x'); const jx = GS.judge(Xs.site, GS.stageScaled(site('bred'), {}), Xs.placed, Xs.links, { loadsDone: wins(Xs), extra: X.extraOf(Xs) }); assert.ok(wins(Xs) && jx.over, 'X-form smal står, men er over budsjettet');
-  // uten extra regnes ikke planet bak med (dobbel bro ville vært gratis): kostnaden er høyere med
-  assert.ok(j.cost > GS.judge(R.site, GS.stageScaled(site('bred'), {}), R.placed, R.links, { loadsDone: true }).cost);
-  // dobbel bro gjør ikke de andre oppdragene lettere: ingen av dem har vind, og lasten er den samme (planene simuleres likt)
-  for (const s of sites) { if (s.lab.key === 'bred') continue; const sg = GS.stageOf(s); assert.equal(X.windFor(row(s.lab.key === 'bro' ? 'bro' : 'bro'), sg), 0, `${s.lab.key}: ingen vind`); }
-  const B = row('bro'); const before = BP.runSim(G.simDef(B), { load: 'ball' }).result; X.gSetDouble(B, 'bred', 'x'); assert.equal(BP.runSim2(def2(B), { load: 'ball' }).result, before, 'bro: dobbel bro endrer ikke utfallet uten vind'); assert.ok(BB.starsFor(B.site, B.placed, B.links, X.extraOf(B)).cost > BB.starsFor(B.site, B.placed, B.links).cost, 'men den koster mer');
-  const weak = mk('materialer'); for (const [a, b] of [['a1', 'a2']]) void [a, b]; // en for svak bro blir ikke sterk av å dobles (planene er like svake)
-  const WK = row('tau', 'rope'); const wkSingle = BP.runSim(G.simDef(WK), { load: 'car', massK: 3 }).result; X.gSetDouble(WK, 'bred', 'x'); assert.equal(BP.runSim2(def2(WK), { load: 'car', massK: 3 }).result, wkSingle, 'svak bro forblir svak'); void weak;
+  const st = stageOf('bred'); assert.ok(st && !st.wind && st.budget === 14 && st.massK === 3 && st.loads[0] === 'car', 'Bred bro: ingen sidevind, tyngre last (bil ×3)');
+  assert.equal(sites.filter((s) => GS.stageOf(s)?.wind).length, 0, 'ingen sted har vind lenger'); assert.equal(X.windOf(st), 0);
+  assert.equal(site('bred').lab.n, 9); assert.ok(GS.stageLocked(sites, new Set(), 'lab9') && !GS.stageLocked(sites, new Set(['lab8']), 'lab9'), 'rekkefølge og nøkkel (lab9) uendret: låst til Materialer er bestått');
+  const run = (B, mat) => BP.runSim2(G.simDefAuto(B).def, { load: 'car', massK: st.massK, wind: X.windFor(B, st) }).result;
+  assert.equal(X.windFor(row('bred'), st), 0, 'ingen vind uansett stage'); assert.equal(X.layersOf(row('bred')), null);
+  assert.equal(run(row('bred', 'wood')), 'lost', 'tre alene faller under bil ×3');
+  const S = row('bred', 'steel'); assert.equal(run(S), 'won', 'stål hele veien står (kjent løsning)'); const j = GS.judge(S.site, GS.stageScaled(site('bred'), {}), S.placed, S.links, { loadsDone: true, extra: X.extraOf(S) }); assert.ok(j.passed && !j.over && j.stars === 3, `innenfor budsjettet (${j.cost} av ${j.budget})`);
+  // enkel bro i ett plan velter ikke av vind (ingen sidevind finnes)
+  const B1 = row('bro'); assert.equal(BP.runSim2(G.simDefAuto(B1).def, { load: 'ball', wind: X.windFor(B1, { wind: 3 }) }).result, 'won', 'selv med stage.wind: ingen vind uten buildwind');
+  // bred bro påvirker ikke kostnad, poeng, utfall eller trasé
+  for (const [w, b] of [['smal', 'rett'], ['middels', 'x'], ['bred', 'x']]) {
+    const A = row('bred', 'steel'), C = row('bred', 'steel'); assert.ok(X.gSetDouble(C, w, b).ok);
+    assert.deepEqual(X.extraOf(C), { cost: 0, parts: 0 }, 'planet bak og tverrstag koster ingenting'); assert.equal(X.layersOf(C), null);
+    assert.deepEqual(BB.starsFor(C.site, C.placed, C.links, X.extraOf(C)), BB.starsFor(A.site, A.placed, A.links), `${w}/${b}: samme kostnad og stjerner`);
+    assert.equal(JSON.stringify(BP.runSim2(G.simDefAuto(C).def, { load: 'car', massK: 3 })), JSON.stringify(BP.runSim2(G.simDefAuto(A).def, { load: 'car', massK: 3 })), `${w}/${b}: samme prøve`);
+    const jj = GS.judge(C.site, GS.stageScaled(site('bred'), {}), C.placed, C.links, { loadsDone: true, extra: X.extraOf(C) }), ja = GS.judge(A.site, GS.stageScaled(site('bred'), {}), A.placed, A.links, { loadsDone: true }); assert.deepEqual([jj.cost, jj.stars, jj.over], [ja.cost, ja.stars, ja.over], 'dommen er den samme');
+  }
+  // admin-valget buildwind gir den gamle oppførselen tilbake
+  X.setLegacyWind(true); const Bw = row('bred', 'steel'); X.gSetDouble(Bw, 'bred', 'x'); assert.ok(X.extraOf(Bw).cost > 0 && X.layersOf(Bw) && X.windFor(Bw, { wind: 1.6 }) === 1.6, 'buildwind på: gammel fysikk'); X.setLegacyWind(false);
 }
 
-// ---------- 6) valgfritt mål i Kjøkkenbroen ----------
+// ---------- 6) valgfritt mål i Kjøkkenbroen (R245: tre stjerner, ikke dobbel bro) ----------
 {
-  assert.ok(X.wideOf('kjokken1') && X.wideOf('kjokken1').wind > 0); assert.equal(X.wideOf('bro1'), null); assert.equal(X.wideFlag('kjokken1'), 'bred_kjokken1');
+  assert.ok(X.starGoalOf('kjokken1') && !X.starGoalOf('bro1')); assert.equal(X.wideFlag('kjokken1'), 'bred_kjokken1');
   const g = kj.goals.find((q) => q.flag === 'bred_kjokken1'); assert.ok(g && g.type === 'flag' && !g.gate && !g.req && g.label && g.en, 'valgfritt delmål i kjokkenbro (hindrer aldri at du kommer i mål)');
+  assert.ok(!/DOBBEL|dobbel|sidevind|DOUBLE|wind/.test(g.label + g.en), 'delmålet krever ikke dobbelt bygg eller vind');
   const ks = kj.build.sites.find((s) => s.id === 'kjokken1'); const PL = await import('./grid_play.js'); const probe = JSON.parse(JSON.stringify(ks)); PL.ensurePlayGrid([probe]); assert.ok(probe.grid, 'Kjøkkenbroen har rutenett');
-  const B = BL.createBuild(probe, {}, []); B.gridDeck = true; G.setMode(B, 'grid'); const an = G.gridAnchors(probe), st = G.gridStep(probe), ch = [B.rg.nodes[0].id]; void an; void st;
-  assert.equal(X.windFor(B, null), 0, 'enkelt bro: ingen vind (kjent oppførsel er uendret)');
-  const ids = B.rg.nodes.filter((n) => n.deck || n.fixed).sort((a, b) => a.u - b.u).map((n) => n.id); for (let i = 0; i + 1 < ids.length; i++) void ids[i];
-  const up = G.gAddNode(B, (an[0].u + an[1].u) / 2, st); assert.ok(up.ok); const mid = B.rg.nodes.filter((n) => n.deck)[1] || B.rg.nodes.find((n) => n.deck);
-  assert.ok(G.gAddRod(B, mid.id, up.node.id, 'wood').ok && G.gAddRod(B, B.rg.nodes.find((n) => n.deck && n.u > mid.u).id, up.node.id, 'wood').ok, 'to staver oppå dekket'); assert.ok(X.canDouble(B).ok); void ch;
-  X.gSetDouble(B, 'bred', 'x'); assert.equal(X.windFor(B, null), X.wideOf('kjokken1').wind, 'dobbel bro i kjøkkenbroen får sidevind (valgfritt mål)'); X.gClearDouble(B); assert.equal(X.windFor(B, null), 0, 'uten dobbel bro: som før');
+  const B = BL.createBuild(probe, {}, []); B.gridDeck = true; G.setMode(B, 'grid'); assert.equal(X.windFor(B, null), 0);
+  const an = G.gridAnchors(probe), st = G.gridStep(probe); const up = G.gAddNode(B, (an[0].u + an[1].u) / 2, st); assert.ok(up.ok); const mid = B.rg.nodes.filter((n) => n.deck)[1] || B.rg.nodes.find((n) => n.deck);
+  assert.ok(G.gAddRod(B, mid.id, up.node.id, 'wood').ok && G.gAddRod(B, B.rg.nodes.find((n) => n.deck && n.u > mid.u).id, up.node.id, 'wood').ok); assert.ok(X.canDouble(B).ok);
+  X.gSetDouble(B, 'bred', 'x'); assert.equal(X.windFor(B, null), 0, 'dobbel bro i kjøkkenbroen: fortsatt ingen vind'); X.gClearDouble(B);
 }
 
 // ---------- 7) tekster ----------
 {
   let lang = 'nb'; const { T } = I18.makeT(() => lang), keys = I18.DICT_KEYS.nb.filter((k) => k.startsWith('d25.')); assert.ok(keys.length >= 20);
   for (const l of ['nb', 'en']) { lang = l; for (const k of keys) { const t = T(k, { n: 3, cost: 9, name: 'X' }); assert.ok(t && t !== k && !/\{\w+\}/.test(t), `${l}:${k}`); assert.ok(!/\b(tast|Tast|keyboard)\b/.test(t), 'ingen taster: ' + k); } }
-  lang = 'nb'; assert.ok(/DOBBEL BRO/.test(T('d25.btn')) && /⋯/.test(T('d25.lostWind')), 'tekstene nevner knappene (⋯ → DOBBEL BRO)');
+  lang = 'nb'; assert.ok(/DOBBEL BRO/.test(T('d25.btn')), 'knappen heter DOBBEL BRO'); for (const l of ['nb', 'en']) { lang = l; for (const k of ['d25.intro', 'd25.cost', 'd25.on']) assert.ok(!/vind|wind|stabil|tverrstag|cross brace|koster til sammen/i.test(T(k, { n: 3, cost: 9, name: 'X' }).replace(/koster ingenting|costs nothing/gi, '')), l + ':' + k + ' lover ikke vind eller stabilitet'); }
 }
 
 // ---------- 8) byggeskjermen mot en DOM-stubb ----------
@@ -156,8 +157,8 @@ const stageOf = (k) => GS.stageOf(site(k));
   const cfg = { on: true, lock: false, massK: 1, budgetK: 1 }; let dbl = true;
   const mkB = () => createBuildMode({ getDouble: () => dbl, scene: { add() {}, remove() {} }, LEVEL: JSON.parse(JSON.stringify(L)), player: { ...player }, $: () => mkEl(), T: (k, v) => k + (v ? JSON.stringify(v) : ''), logEv: (t, d) => log.push([t, d]), toast: (m) => log.push(['toast', m]), TOUCH: true, buzz() {}, audio: {}, isPlay: () => true, isMenu: () => false, isBoss: () => false, isWon: () => false, isOv: () => false, getSnap: () => true, setSnap() {}, allParts: () => true, onChange() {}, store, levelId: 'gtest', getStage: () => cfg });
   const bm = mkB(); bm.update(0.016, true);
-  assert.ok(bm.open('bred', { force: true })); assert.ok(bm.grid.toggle() && bm.grid.on); assert.equal(bm.stage.now.wind, 1.6, 'oppdraget i byggeskjermen har vind');
-  assert.ok(bm.stage.lines().some((x) => /d25\.windGoal/.test(x.t)), 'kortet sier at bare en dobbel bro står imot vinden');
+  assert.ok(bm.open('bred', { force: true })); assert.ok(bm.grid.toggle() && bm.grid.on); assert.ok(!bm.stage.now.wind, 'oppdraget i byggeskjermen har ingen vind (R245)');
+  assert.ok(!bm.stage.lines().some((x) => /d25\.windGoal/.test(x.t)), 'kortet nevner ingen vind');
   assert.equal(bm.d25.open(), false, 'uten staver: dialogen åpnes ikke'); assert.ok(log.some(([t, m]) => t === 'toast' && /d25\.few/.test(m)), 'forklaring');
   const tapAt = (u, v) => { const p = bm.screenPos(u, v); bm.grid.tap(p.x, p.y); };
   const an = bm.grid.info().nodes.filter((n) => n.fixed).sort((p, q) => p.u - q.u), st = G.gridStep(site('bred'));
@@ -165,8 +166,8 @@ const stageOf = (k) => GS.stageOf(site(k));
   assert.equal(bm.grid.info().rods.length, 4, 'fire staver');
   assert.ok(bm.d25.open() && bm.d25.isOpen(), 'dialogen åpnes'); assert.ok(log.some(([t, d]) => t === 'bygg' && /^dobbel bro: dialog åpnet/.test(d)));
   assert.ok(bm.d25.pick('bred', 'rett') && bm.d25.apply(), 'BRUK'); assert.ok(!bm.d25.isOpen(), 'lukkes etter BRUK'); assert.ok(log.some(([t, d]) => t === 'bygg' && /^dobbel bro bred: bred, rett, 3 tverrstag/.test(d)), 'valget logges');
-  assert.ok(bm.cost.cost > 4, 'kostnaden teller planet bak og tverrstagene: ' + bm.cost.cost); assert.equal(bm.double, true);
-  assert.ok(bm.startTry() && bm.running, 'PRØV starter to-lags prøven'); assert.ok(log.some(([t, d]) => t === 'bygg' && /^dobbel bro prøve bred: to plan \(bred, rett\), 3 tverrstag, vind 1.6/.test(d)), 'prøven logges med plan og vind');
+  assert.equal(bm.cost.cost, 4, 'kostnaden er uavhengig av bred bro: ' + bm.cost.cost); assert.equal(bm.double, true);
+  assert.ok(bm.startTry() && bm.running, 'PRØV starter to-lags prøven'); assert.ok(log.some(([t, d]) => t === 'bygg' && d === 'bred bro er bare visning'), 'bruk logges som bare visning'); assert.ok(!log.some(([t, d]) => /dobbel bro prøve/.test(d)), 'ingen to-lags prøve');
   bm.stopTry(); dbl = false; assert.ok(bm.startTry()); assert.ok(!log.slice(-3).some(([t, d]) => /dobbel bro prøve/.test(d)), 'valget av: ett plan og ingen vind'); bm.stopTry(); assert.equal(bm.cost.cost, 4, 'valget av: kostnaden er uten planet bak');
 }
 console.log("test_grid25d ok");

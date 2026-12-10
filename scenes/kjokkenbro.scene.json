@@ -246,8 +246,8 @@
    "id": "bred",
    "type": "flag",
    "flag": "bred_kjokken1",
-   "label": "Valgfritt: bygg en DOBBEL BRO som tåler sidevind (⋯ → DOBBEL BRO)",
-   "en": "Optional: build a DOUBLE BRIDGE that stands up to side wind (⋯ → DOUBLE BRIDGE)"
+   "label": "Valgfritt: bygg broen med tre stjerner",
+   "en": "Optional: build the bridge with three stars"
   }
  ],
  "build": {
