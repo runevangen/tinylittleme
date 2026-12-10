@@ -15,8 +15,21 @@ export function ghostBuildOf(site) {
   return { site, placed: s.placed.map((p) => ({ ...p })), links: (s.links || []).map((l) => ({ ...l })) };
 }
 // knappen vises først etter minst ett mislykket forsøk, bare på Bygglab-steder med løsning, og bare når valget er på
-export const hintAvailable = ({ on = true, lab = false, site = null, fails = 0, sim = false } = {}) => !!on && !!lab && !sim && fails >= LABHINT.failsAt && !!solutionOf(site);
-export const hintShown = ({ toggled = false, ...rest } = {}) => !!toggled && hintAvailable(rest);
+// R240: løsning i rutenett som data på stedet: `grid.solution = { name, nodes: [[u, v]], rods: [[a, b, mat]] }` (0 og 1 er ankrene, 2.. er nodes i rekkefølge). Én linje data gir VIS LØSNING på et nytt sted.
+export function gridSolutionOf(site) {
+  const s = site?.grid?.solution; if (!s || !Array.isArray(s.rods) || !s.rods.length) return null;
+  const nodes = Array.isArray(s.nodes) ? s.nodes : [], total = (Array.isArray(site.grid.anchors) && site.grid.anchors.length ? site.grid.anchors.length : 2) + nodes.length;
+  const okN = nodes.every((n) => Array.isArray(n) && Number.isFinite(n[0]) && Number.isFinite(n[1])), okR = s.rods.every((r) => Array.isArray(r) && Number.isInteger(r[0]) && Number.isInteger(r[1]) && r[0] >= 0 && r[1] >= 0 && r[0] < total && r[1] < total && r[0] !== r[1] && typeof r[2] === 'string');
+  return okN && okR ? s : null;
+}
+// punktene og stavene til ghosten i rutenett: { pts: [{u, v}], rods: [{ a: {u, v}, b: {u, v}, mat }] }, eller null
+export function gridGhostOf(site) {
+  const s = gridSolutionOf(site); if (!s) return null;
+  const an = Array.isArray(site.grid.anchors) && site.grid.anchors.length ? site.grid.anchors : (site.anchors || []), pts = [...an.map((a) => ({ u: a.u, v: a.v })), ...(s.nodes || []).map((n) => ({ u: n[0], v: n[1] }))];
+  if (s.rods.some((r) => !pts[r[0]] || !pts[r[1]])) return null;
+  return { name: s.name || '', pts, rods: s.rods.map((r) => ({ a: pts[r[0]], b: pts[r[1]], mat: r[2] })) };
+}
+export const hintAvailable = ({ on = true, lab = false, site = null, fails = 0, sim = false, grid = false } = {}) => !!on && !!lab && !sim && fails >= LABHINT.failsAt && (!!solutionOf(site) || (!!grid && !!gridSolutionOf(site)));
 
 // tellingen av mislykkede forsøk per sted (i minnet, valgfritt lagret; ugyldig lagring ignoreres). Nullstilles ved bestått prøve.
 export function createLabFails(store = null) {
@@ -44,4 +57,5 @@ export const logLines = {
   hidden: (id) => `skjul løsning: ${id}`,
   avail: (id, fails) => `vis løsning tilgjengelig: ${id} (${fails} mislykkede forsøk)`,
 };
+export const hintShown = ({ toggled = false, ...rest } = {}) => !!toggled && hintAvailable(rest);
 export const KEYS = ['lab.hint.show', 'lab.hint.hide', 'lab.hint.note'];

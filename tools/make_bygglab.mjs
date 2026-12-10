@@ -110,7 +110,7 @@ const GRID_STAGES = {
   taaler: { stars: { three: { cost: 8, parts: 4 }, two: { cost: 9, parts: 6 } }, stage: { loads: ['car'], massK: 12, budget: 9 } },
   bred: { stars: { three: { cost: 17, parts: 11 }, two: { cost: 20, parts: 14 } }, stage: { loads: ['ball'], massK: 1, budget: 20, wind: 1.6 } },
   henge: { step: 1.75 * U, anchors: [[-3.5 * U, 0], [3.5 * U, 0], [-3.5 * U, 7 * U], [3.5 * U, 7 * U]], cable: true, mats: ['wood', 'cable'], stars: { three: { cost: 24, parts: 8 }, two: { cost: 29, parts: 11 } }, stage: { loads: ['car'], massK: 5, budget: 32 } },   // R127: bare tre og kabel (én ny ting om gangen); tårnene er ankre høyt oppe. Bilen er så tung at tre i dekk og feste ryker og et kabeldekk uten hengere henger for dypt
-  materialer: { stars: { three: { cost: 10, parts: 4 }, two: { cost: 11, parts: 8 } }, stage: { loads: ['car'], massK: 5, budget: 11 } },   // R238: massK 5 (var 8) og to stjerner opp til 8 staver: en tre-trekant (kongestolpe, kostnad 9) vinner nå, en rett rad av tre taper
+  materialer: { stars: { three: { cost: 10, parts: 4 }, two: { cost: 11, parts: 8 } }, stage: { loads: ['car'], massK: 5, budget: 11 }, solution: { name: 'tau og stål', nodes: [[-1.75 * U, 0]], rods: [[0, 2, 'rope'], [2, 1, 'steel']] }, loseKey: 'lab.lose.materialer' },   // R240: løsning som data (VIS LØSNING) og tapsmelding; R238: massK 5 (var 8) og to stjerner opp til 8 staver: en tre-trekant (kongestolpe, kostnad 9) vinner nå, en rett rad av tre taper
   // R237: Vanskelig-serien. `maxRods` = så mange staver får du bruke (vises som ikon og tall); budsjett og stjerner som før; poengene for effektiv bygging beregnes i build_eff_logic.js
   faa: { stars: { three: { cost: 9, parts: 2 }, two: { cost: 10, parts: 3 } }, stage: { loads: ['car'], massK: 6, budget: 10, maxRods: 3 } },
   tung: { stars: { three: { cost: 10, parts: 3 }, two: { cost: 10, parts: 3 } }, stage: { loads: ['car', 'robot'], massK: 14, budget: 10, maxRods: 3 } },
@@ -141,7 +141,7 @@ SITES.forEach((s, i) => {
     lab: { key: s.key, n: k, of: N, flag: [fx, top, ZC], ...(s.cap ? { cap: s.cap } : {}), solutions: [ref, ...rest].map((q) => ({ name: q.name, placed: q.placed, links: q.links, surfaces: q.surfaces, route: ['gulv', `ped_a${k}`, ...((q.steps ?? q.surfaces.map((z) => z.id))), `ped_b${k}`] })) } };
   // R72/R74: rutenett-modus på alle åtte steder. Trinnet er gapet delt i fire (begge ankrene på rutenettet). `stage` = oppdraget i rutenett-modus (grid_stage.js): laster som må over, hvor mye tyngre lasten er (massK) og budsjett;
   // `stars` = terskler { three, two } = { kostnad, staver } (grid_stage/build_budget). Vanskelighet stiger fra sted 1 til 8 (lett ball, så figur og robot, så bil, tyngre og tyngre, tightere budsjett). Kjente løsninger står i test_gridstage.mjs.
-  const GS = GRID_STAGES[s.key]; site.grid = { step: GS.step ?? s.gap * U / 4, ...(GS.anchors ? { anchors: GS.anchors } : {}), stars: GS.stars, stage: GS.stage, ...(GS.cable ? { cable: true } : {}), ...(GS.mats ? { mats: GS.mats } : {}) };
+  const GS = GRID_STAGES[s.key]; site.grid = { step: GS.step ?? s.gap * U / 4, ...(GS.anchors ? { anchors: GS.anchors } : {}), stars: GS.stars, stage: GS.stage, ...(GS.cable ? { cable: true } : {}), ...(GS.mats ? { mats: GS.mats } : {}), ...(GS.solution ? { solution: GS.solution } : {}), ...(GS.loseKey ? { loseKey: GS.loseKey } : {}) };
   if (s.key === 'vippe' || s.key === 'skraa') site.anchors = [[0, 2 * U]];   // vippas dreiepunkt
   if (s.key === 'trapp') site.start = [-40, 0];
   sites.push(site);

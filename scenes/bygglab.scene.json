@@ -3124,7 +3124,29 @@
             ],
             "massK": 5,
             "budget": 11
-          }
+          },
+          "solution": {
+            "name": "tau og stål",
+            "nodes": [
+              [
+                -8.75,
+                0
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "rope"
+              ],
+              [
+                2,
+                1,
+                "steel"
+              ]
+            ]
+          },
+          "loseKey": "lab.lose.materialer"
         }
       },
       {

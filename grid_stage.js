@@ -79,6 +79,7 @@ export function stageLines(s, T) {
   else if (s.ran && s.won && s.over) out.push({ t: T('gstage.over', { cost: s.cost, budget: s.st.budget }), c: '#ff9a8a', b: true });
   else if (s.ran && s.won) out.push({ t: T('gstage.moreLoads', { list: (s.loadsLeft || []).map((i) => T('build.load.' + i)).join(', ') }), c: '#ffe9a8', b: true });
   else if (s.ran) out.push({ t: T('gstage.failed'), c: '#ff9a8a', b: true });
+  if (s.ran && !s.won && s.lose) out.push({ t: T(s.lose), c: '#ffd9a0', b: true });   // R240: hva som svikter, fra stedets data (`grid.loseKey`)
   if (s.ran && s.passed && s.eff) out.push({ t: T('gstage.eff', { pts: s.eff.pts, used: s.eff.used, max: s.eff.max, strain: s.eff.strain }) + (s.eff.improved ? T('gstage.effNew') : s.eff.best ? T('gstage.effBest', { best: s.eff.best }) : ''), c: '#7dffb0' });   // R237: poeng for effektiv bygging (build_eff_logic.js)
   const left = s.st.budget - s.cost;
   if (s.on) { if (!(s.ran && s.passed)) out.push({ t: T('gstage.cost', { stars: starText(s.over ? 0 : s.stars), cost: s.cost, budget: s.st.budget, parts: s.parts }), c: s.over ? '#ff9a8a' : '#ffe9a8', b: !s.ran }); }

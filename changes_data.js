@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r240-sted8-losning', version: '2.299', date: '2026-12-10', title: 'Sted 8 (Materialer) sier tydelig hva som avgjør: bilen er tung, så bytt materiale. Etter et tapt PRØV kommer VIS LØSNING (tau og stål) og en melding om hva som sviktet.',
+    how: 'Åpne Byggeskolen → sted 8 (Materialer). Bygg en bro av tre og trykk PRØV: den faller. Les meldingen, trykk VIS LØSNING for å se den bleke løsningen, og SKJUL LØSNING for å fjerne den.', level: 'bygglab', spot: null },
   { id: 'r239-slett-alt', version: '2.298', date: '2026-12-07', title: 'Byggeskjermen har et søppelbøtte-ikon som sletter alt du har bygget (etter en bekreftelse), og ANGRE henter det tilbake.',
     how: 'Åpne Byggeskolen → Bro og bygg noen staver. Trykk søppelbøtte-ikonet og velg SLETT. Trykk ANGRE for å få byggingen tilbake.', level: 'bygglab', spot: null },
   { id: 'r238-stotter-teller', version: '2.295', date: '2026-12-07', title: 'Støtter og diagonaler teller nå i byggingen: tre-staver i en trekant tåler mer, og en støtte som ikke er med i en trekant får et gult symbol. På sted 8 (Materialer) kan en trekantbro av tre vinne.',
