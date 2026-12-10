@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.305** – R243 ferdig: VIS LØSNING steg for steg med materialfarger, nummererte merker og steg-tekst generert fra løsningsdata.
 - **2.304** – NYTT-rad for R242; R243 (VIS LØSNING steg for steg med materialnavn; fra tester Rune) i veikartet.
 - **2.303** – R242 ferdig: liggende byggeskjerm med faste soner uten overlapp (delt kode, geometri-test).
 - **2.302** – R242 (liggende byggeskjerm: faste soner uten overlapp; fra Rune) i veikartet.
