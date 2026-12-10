@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r242-liggende-soner', version: '2.303', date: '2026-12-10', title: 'Liggende byggeskjerm er ryddet: faste soner for knapper, kostnad og navn, og VIS LØSNING er en liten knapp i stedet for en stripe over hele skjermen. Ingenting overlapper.',
+    how: 'Hold telefonen liggende i Byggeskolen → sted 8. Se at kostnad, navn og knapper har hver sin plass. La broen tape og trykk VIS LØSNING: den er en liten knapp.', level: 'bygglab', spot: null },
   { id: 'r241-brunavn', version: '2.299', date: '2026-12-10', title: 'Byggeskjermen viser alltid stedets nummer og navn øverst (f.eks. «8/15 Materialer»). Trykk på navnet for å melde feil eller ønsker: ⚑ åpnes med navnet ferdig utfylt, og rapporten får linja «Bro: …».',
     how: 'Åpne Byggeskolen og velg sted 8: se «8/15 Materialer» øverst. Trykk på navnet: ⚑ MELD åpnes med «Gjelder: 8/15 Materialer». Prøv også Hyllebroen.', level: 'bygglab', spot: null },
   { id: 'r240-sted8-losning', version: '2.301', date: '2026-12-10', title: 'Sted 8 (Materialer) sier tydelig hva som avgjør: bilen er tung, så bytt materiale. Etter et tapt PRØV kommer VIS LØSNING (tau og stål) og en melding om hva som sviktet.',

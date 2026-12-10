@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.304** – NYTT-rad for R242; R243 (VIS LØSNING steg for steg med materialnavn; fra tester Rune) i veikartet.
 - **2.303** – R242 ferdig: liggende byggeskjerm med faste soner uten overlapp (delt kode, geometri-test).
 - **2.302** – R242 (liggende byggeskjerm: faste soner uten overlapp; fra Rune) i veikartet.
 - **2.301** – R240 ferdig: sted 8 (Materialer) sier tydelig hva som avgjør, og VIS LØSNING etter et tapt PRØV (fra tester Rune).
