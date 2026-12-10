@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.299** – R240 (sted 8: tydeligere løsning og hint; fra tester Rune) og R241 (brunavn og stedsnummer alltid synlig) i veikartet.
 - **2.298** – R239 ferdig: «Slett alt»-ikon (søppelbøtte) på byggeskjermen, med bekreftelse og ANGRE.
 - **2.297** – R239 («Slett alt» på byggeskjermen; fra Rune) i veikartet.
 - **2.296** – R238 ferdig: støtter og diagonaler teller i byggefysikken (avstivede tre-staver, løs-støtte-symbol, sted 8 retunet).
