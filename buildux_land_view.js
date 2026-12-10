@@ -2,6 +2,7 @@
 // Liggende: byggeområdet i midten over hele høyden; venstre panel (← tilbake, ⋯ meny, ↶ angre); høyre panel (TRE, STÅL, TAU som ikoner med pris og styrke, store ▶ PRØV nederst,
 // SLOW/PAUSE rett over bare under prøven); budsjettplate øverst i midten; stedsnavn som liten etikett under. Stående: R92-oppsettet som før, pluss et avvisbart banner «Snu telefonen».
 // Alle de gamle knappene i R92-markupen gjenbrukes (CSS flytter dem), så bygging, lås og ark virker likt i begge formater. Logikken ligger i buildux_land_logic.js.
+import { createZones } from './buildzone_view.js';   // R242: faste soner liggende
 import { LAND, orientOf, orientName, landMetrics, portMetrics, centerShift, matLocks, lockText, pickMat, shouldShowLabels, shouldSuggest, shouldShowBanner, guideLines, nextTriangle, createOrientStats, statsAct, statsTurn, statsTry, statsWin, winText } from './buildux_land_logic.js';
 
 export const landCss = () => `
@@ -82,6 +83,7 @@ export function createLand(ctx) {
   const { root, T, logEv } = ctx;
   const q = (s) => { try { return root.querySelector(s); } catch { return null; } };
   const wall = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
+  const zones = createZones({ root, logEv });
   const stats = createOrientStats(orientOf(innerWidth, innerHeight), wall());
   let hold = false, cur = null, lastO = null, sig = '', insets = { t: 0, r: 0, b: 0, l: 0 }, bannerAt = 0, bannerOn = false, bannerDismissed = false, labelsT0 = null, labelsDone = false, skipped = false, tipT = null, tipHide = 0, tipAt = 0, sugg = null, suggSig = '';
   const store = ctx.store, get = (k, d) => { try { return store ? store.get(k, d) : d; } catch { return d; } }, set = (k, v) => { try { store?.set(k, v); } catch { /* ok */ } };
@@ -112,6 +114,7 @@ export function createLand(ctx) {
       } catch { /* ok */ }
       if (land) logEv('byggux', `liggende layout ${innerWidth}×${innerHeight}: panel ${m.pw} px, byggeområde ${m.area.w} px bredt over hele høyden`);
     }
+    zones.sync(land, { w: innerWidth, h: innerHeight, insetL: insets.l, insetR: insets.r, insetT: insets.t, insetB: insets.b });   // R242: faste soner (CSS fra buildzone_logic.js)
     // banner (stående): én gang per økt, kan avvises
     const wantB = shouldShowBanner({ orient: o, on: want, shown: bannerShown && !bannerOn, dismissed: bannerDismissed });
     if (wantB && !bannerOn) { bannerOn = true; bannerShown = true; bannerAt = wall(); const bn = q('.bxbanner'); if (bn) { bn.querySelector('span').textContent = T('buxl.banner'); bn.querySelector('button')?.setAttribute?.('aria-label', T('buxl.bannerClose')); } logEv('byggux', 'banner «Snu telefonen» vist'); }
@@ -210,7 +213,7 @@ export function createLand(ctx) {
   return {
     sync, isLand, metrics, draw, plate, applyLocks, tryMat, fixMat, bindTips, tipJustShown, hideTip, toggleSugg, dismissBanner, insets: insetsNow, topPx, botPx,
     act: () => statsAct(stats), tryNo: () => statsTry(stats), win: () => { const w = statsWin(stats, wall()); if (w.first) logEv('byggux', winText(w)); return w; },
-    get stats() { return stats; }, get cur() { return cur; }, get bannerOn() { return bannerOn; }, get skipped() { return skipped; }, get labelsOn() { return labelsT0 != null && !labelsDone; }, get sugg() { return sugg; },
+    get zones() { return zones; }, get stats() { return stats; }, get cur() { return cur; }, get bannerOn() { return bannerOn; }, get skipped() { return skipped; }, get labelsOn() { return labelsT0 != null && !labelsDone; }, get sugg() { return sugg; },
     set hold(v) { hold = !!v; },   // test: banneret står til det avvises
     resetBanner: () => { bannerShown = false; bannerDismissed = false; },
   };
