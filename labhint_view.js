@@ -8,7 +8,7 @@ export const lhCss = () => `
 #bld .lhint.on{display:block}
 #bld .lhint.open{background:#6a4fd0;border-color:#e0d4ff}
 #bld.sim .lhint{display:none}
-@media (orientation:landscape){#bld .lhint{top:calc(max(8px,env(safe-area-inset-top)) + 100px);right:calc(env(safe-area-inset-right) + 100px);min-height:44px;font-size:13px}}
+@media (orientation:landscape){#bld .lhint{top:auto;right:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 4px);left:calc(max(10px,env(safe-area-inset-left)) + 252px);min-height:44px;font-size:13px}}   /* R240: liggende: nederst mellom ANGRE/zoom og RUTENETT (før lå den strukket tvers over skjermen) */
 `;
 
 // ctx: root, T, state() -> { avail, open }, onToggle()
@@ -45,5 +45,21 @@ export function drawLabGhost(g, build, sx, scale = 1, label = '') {
   }
   g.setLineDash([]); g.globalAlpha = 0.9;
   if (label && Number.isFinite(top)) { g.font = '800 12px system-ui'; g.textAlign = 'center'; const w = g.measureText(label).width + 12; g.fillStyle = 'rgba(58,44,122,.9)'; g.fillRect(cx - w / 2, top - 26, w, 20); g.fillStyle = '#fff'; g.fillText(label, cx, top - 12); }
+  g.restore(); return n;
+}
+
+// R240: ghost for en løsning i rutenett (gridGhostOf): blek, stiplet; tau tynt, stål tykt, tre midt imellom. sx: (u,v) -> skjerm. Gir antall staver som er tegnet.
+const GHOST_MAT = { rope: ['#c9a66b', 3], wood: ['#c99a65', 6], steel: ['#9fb4c8', 8], cable: ['#d9d9d9', 3] };
+export function drawGridGhost(g, gg, sx) {
+  if (!gg) return 0;
+  g.save(); g.globalAlpha = LABHINT.alpha + 0.12; g.lineCap = 'round'; g.setLineDash([9, 6]);
+  let n = 0;
+  for (const r of gg.rods) {
+    const a = sx(r.a.u, r.a.v), b = sx(r.b.u, r.b.v), m = GHOST_MAT[r.mat] || GHOST_MAT.wood;
+    g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.strokeStyle = '#e0d4ff'; g.lineWidth = m[1] + 4; g.stroke();
+    g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.strokeStyle = m[0]; g.lineWidth = m[1]; g.stroke(); n++;
+  }
+  g.setLineDash([]);
+  for (const p of gg.pts) { const q = sx(p.u, p.v); g.beginPath(); g.arc(q.x, q.y, 6, 0, 7); g.fillStyle = '#e0d4ff'; g.fill(); }
   g.restore(); return n;
 }

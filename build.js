@@ -26,8 +26,8 @@ import { exportCode, importCode, applyImport } from './build_logic.js';   // R50
 import { createRecorder, createReplay, ghostPose } from './build_replay.js';   // R50: replay og spøkelse
 import { drawGhost } from './build_replay_view.js';
 import { ghostChoice } from './build_ghost.js';   // R78
-import { createLabHint, drawLabGhost, lhCss } from './labhint_view.js';   // R233: VIS LØSNING (Byggeskolen)
-import { createLabFails, hintAvailable, ghostBuildOf, logLines as lhLog } from './labhint_logic.js';
+import { createLabHint, drawLabGhost, drawGridGhost, lhCss } from './labhint_view.js';   // R233: VIS LØSNING (Byggeskolen)
+import { createLabFails, hintAvailable, ghostBuildOf, gridGhostOf, logLines as lhLog } from './labhint_logic.js';
 import { submitBridge, bestBridges, bridgeLevel, netReady, standing } from './build_net.js';   // R50: beste bygg på nett
 import { createBuildTex } from './build_tex.js';   // R117: teksturer på bygde deler i verdenen
 import { applyBuilt, clearBuilt, liftOut, builtCount, fulcrum, worldMeshDepth } from './build_world.js';   // R26: bygget flyttes ut i verdenen
@@ -452,7 +452,7 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
     const skin = cbx.on() || bux.on() ? 'on' : null; if (!skin) return null;
     const series = seriesOf(bnList(), active.id), nx = series && series.next, nextLocked = !!nx && stageLockedFor(nx), tn = topNext({ series, nextLocked });
     const phase = phaseOf({ sim: !!sim, done: !!sim && simDone, replaying });
-    const r = phase === 'resultat' ? { won: sim.state.state === 'won', solved: winSolved, over: winOver, loadMore: !!loadMore, nextLoadName: loadMore ? T('build.load.' + loadMore) : '', loadDone: loadCnt.done, loadTotal: loadCnt.total, stars: winRes ? winRes.stars : 0, nextStar: winRes ? winRes.next : null, round2: winSolved ? winR2 : null, missing: winSolved && getMissing() ? siteMissing({ stars: winRes ? winRes.stars : 0, next: winRes ? winRes.next : null, chips: winR2 && winR2.ev ? r2Chips(winR2.ev, (winR2.rec && winR2.rec.got) || []) : [] }) : null } : {};
+    const r = phase === 'resultat' ? { won: sim.state.state === 'won', loseKey: sim.state.state !== 'won' ? (active.grid?.loseKey || '') : '', solved: winSolved, over: winOver, loadMore: !!loadMore, nextLoadName: loadMore ? T('build.load.' + loadMore) : '', loadDone: loadCnt.done, loadTotal: loadCnt.total, stars: winRes ? winRes.stars : 0, nextStar: winRes ? winRes.next : null, round2: winSolved ? winR2 : null, missing: winSolved && getMissing() ? siteMissing({ stars: winRes ? winRes.stars : 0, next: winRes ? winRes.next : null, chips: winR2 && winR2.ev ? r2Chips(winR2.ev, (winR2.rec && winR2.rec.got) || []) : [] }) : null } : {};
     const prev = series && series.idx > 0 ? bnList()[series.idx - 1] : null;
     return { skin, series, nextLocked, topState: tn ? tn.state : null, nextName: nx ? bnName(nx) : '', curName: bnName(active), prevName: prev ? bnName(prev) : '', phase, ...r, allDone: !!lab && stagesOf(sites).every((q) => gPass().has(q.id)) };
   }
@@ -468,7 +468,7 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
   }
   // R233: VIS LØSNING i Byggeskolen: etter et mislykket forsøk kan første løsning (lab.solutions[0]) vises som blek ghost over brettet; spillerens deler røres ikke
   const labFails = createLabFails(store); let lhOpen = false;
-  const lhAvail = () => !!active && hintAvailable({ on: getLabHint(), lab: !!lab, site: active, fails: labFails.count(active.id), sim: !!sim });
+  const lhAvail = () => !!active && hintAvailable({ on: getLabHint(), lab: !!lab, site: active, fails: labFails.count(active.id), sim: !!sim, grid: grid.on() });
   const lhView = createLabHint({ root, T, state: () => ({ avail: lhAvail(), open: lhOpen }), onToggle: () => { if (!lhAvail()) return; lhOpen = !lhOpen; logEv('bygglab', lhOpen ? lhLog.shown(active.id, labFails.count(active.id)) : lhLog.hidden(active.id)); lhView.sync(); draw(); } });
   function lhAfterTry(won) {   // etter en ferdig prøve (ikke replay) i Byggeskolen
     if (!lab || !active) return; const id = active.id;
@@ -639,10 +639,10 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
     // R230: FRA/TIL-merkene i byggeskjermen er fjernet (spennet vises i verden og på BYGG-knappen)
     setLiteOn(getLite()); lite.frame(); clr.sync();   // R236: «Lite tekst»
     pki.sync({ done: !!sim && simDone && !replaying, enabled: getGridPeak(), text: peakLine() ? (isLite() ? peakLine() + '\n' + T('lite.legend') : peakLine()) : '' });   // R230 (R236: med lite tekst ligger ikonforklaringen i samme (i))
-    if (!sim && lhOpen && lhAvail()) drawLabGhost(g2, ghostBuildOf(S), sx, view.scale, '');   // R233
+    if (!sim && lhOpen && lhAvail() && !(grid.on() && gridGhostOf(S))) drawLabGhost(g2, ghostBuildOf(S), sx, view.scale, '');   // R233 (R240: løsningen i rutenett tegnes oppå bygget, se under)
     if (sim) { drawSim(S, sx); drawBudget(B); cbx.draw(sx, tNow, g2); return; }
     if (grid.on()) {   // R72: rutenett-modus: prikker, knuter og staver i stedet for deler fra brettet
-      grid.draw(sx, tNow, g2); if (!grid.moving) drawRoleGaps(B, S, sx); if (bux.on()) bux.draw(sx, tNow, g2); else drawBudget(B); cnr.sync(); trh.draw(sx, tNow, g2); swp.draw(sx, tNow, g2); brm.draw(sx, tNow, g2);
+      grid.draw(sx, tNow, g2); if (lhOpen && lhAvail()) drawGridGhost(g2, gridGhostOf(S), sx); if (!grid.moving) drawRoleGaps(B, S, sx); if (bux.on()) bux.draw(sx, tNow, g2); else drawBudget(B); cnr.sync(); trh.draw(sx, tNow, g2); swp.draw(sx, tNow, g2); brm.draw(sx, tNow, g2);
       setHint((zoomMsg && tNow < zoomMsgT ? zoomMsg : '') || ((bux.on() ? bux.hint() : grid.hint()) + (grid.selRod && roleUI.shown ? ' ' + T('role.hint') : '')));   // R157: knappen GULV / BJELKE nevnes når en stav er valgt
       setDis(btn('del'), !(grid.selNode || grid.selRod)); setDis(btn('undo'), !B.history.length); setDis(btn('reset'), !gridStats(B).rods); return;
     }
@@ -1199,7 +1199,7 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
   function stageState(B) {   // tallene til infokortet (grid_stage.js: stageLines)
     const gst = stageNow(); if (!gst) return null;
     const r = sfor(active, B), req = requiredLoads(lsite()), done = passedOf(active), won = !!sim && simDone && sim.state.state === 'won';
-    const passedNow = won && winSolved && !winOver; return { st: gst, cost: r.cost, parts: r.parts, stars: r.stars, next: r.next, over: overBudget(gst, r.cost), on: B.placed.length > 0, ran: !!sim && simDone && !replaying, won, passed: passedNow, eff: passedNow && !replaying && simDone ? effNow(gst, B, r) : null, loadsLeft: req.filter((i) => !done.includes(i)), peak: sim && simDone ? peakLine() : '', done: gPass().has(active.id), tip: squareTipNow(B), r2: getStars2() ? r2Targets(active, levelId) : null };
+    const passedNow = won && winSolved && !winOver; return { st: gst, cost: r.cost, parts: r.parts, stars: r.stars, next: r.next, over: overBudget(gst, r.cost), on: B.placed.length > 0, ran: !!sim && simDone && !replaying, won, passed: passedNow, eff: passedNow && !replaying && simDone ? effNow(gst, B, r) : null, loadsLeft: req.filter((i) => !done.includes(i)), peak: sim && simDone ? peakLine() : '', done: gPass().has(active.id), tip: squareTipNow(B), r2: getStars2() ? r2Targets(active, levelId) : null, lose: active.grid?.loseKey || '' };   // R240: lose = tapsmelding fra stedets data
   }
   function peakFinish() {
     gSpeed = 'play'; grid.simSync('play', true);
