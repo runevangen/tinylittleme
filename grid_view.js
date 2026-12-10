@@ -2,7 +2,7 @@
 // Alt går med trykk: trykk et punkt = knute, trykk en knute og så et punkt (eller en annen knute) = stav i valgt materiale, dra en knute = flytt, FJERN = slett valgt knute/stav.
 // Målene er skjermbaserte (minst ca. 44 px: nærmeste rutenettpunkt innen en halv rute treffes), så en finger treffer også når brettet er zoomet ut (R70).
 import { GRID_MATS, GRID_MAT, CABLE_SAG, rodPrice } from './build_materials.js';
-import { rodDepth25, nodeBall25 } from './build_view25_view.js';   // R137
+import { rodDepth25, nodeBall25, bridgeBack25, backDepth25 } from './build_view25_view.js';   // R137
 import { guideCss } from './grid_guide_view.js';   // R75
 import { shouldTipMode, showHelpBtn, shouldRestoreMode, getMode, setModeMem, KEY_TIP } from './grid_guide_logic.js';
 import { applyExample, hasExample } from './grid_example.js';   // R73
@@ -195,6 +195,8 @@ export function createGridUI(ctx) {
     for (const lo of an2) for (const hi of an2) if (hi !== lo && Math.abs(hi.u - lo.u) < 1e-6 && hi.v > lo.v + 1e-6) {   // R127: tårn (ankre rett over hverandre) tegnes som en stolpe, så Hengebro leses som to tårn
       const pa = sx(lo.u, lo.v), pb = sx(hi.u, hi.v); g2.lineCap = 'butt'; g2.strokeStyle = '#1a1208'; g2.lineWidth = 12; g2.beginPath(); g2.moveTo(pa.x, pa.y); g2.lineTo(pb.x, pb.y); g2.stroke(); g2.strokeStyle = '#7a6a58'; g2.lineWidth = 8; g2.beginPath(); g2.moveTo(pa.x, pa.y); g2.lineTo(pb.x, pb.y); g2.stroke(); g2.lineCap = 'round';
     }
+    const dblOn = !!(Gd.dbl && (ctx.getDouble ? ctx.getDouble() : true)); let backV = null;
+    if (dblOn && t25) backV = bridgeBack25(g2, { rods: Gd.rods, nodes: Gd.nodes, p2, sx, matCol: (m) => GRID_MAT[m]?.color, z: backDepth25(sc) });   // R244: bakflaten FØR forsiden: én bred 3D-bro
     const roles = GRIDOPT.pass ? rodRoles(B()) : null;   // R157: rollen styrer tegningen: gulv = veibane (lys kant), bjelke = mørkere og smalere, tau som før. Av (⚙ → Admin) = som før (veilinjen)
     const onRoad = (r) => { if (roles) return roles.get(r.id) === 'gulv' && r.mat !== 'rope' && r.mat !== 'cable'; if (r.deck) return true; if (roadV == null || r.mat === 'rope' || r.mat === 'cable') return false; const a = p2.get(r.a), b = p2.get(r.b); return !!a && !!b && Math.abs(a.v - roadV) < 1e-6 && Math.abs(b.v - roadV) < 1e-6; };
     for (const r of Gd.rods) {
@@ -224,11 +226,12 @@ export function createGridUI(ctx) {
       if (r.mat === 'cable') { const cx = (pa.x + pb.x) / 2, cy = (pa.y + pb.y) / 2 + CABLE_SAG * 2 * Math.hypot(pb.x - pa.x, pb.y - pa.y); drawSkelLine(g2, pa, pb, selRod === r.id, skelOnly, () => { g2.beginPath(); g2.moveTo(pa.x, pa.y); g2.quadraticCurveTo(cx, cy, pb.x, pb.y); }); }
       else drawSkelLine(g2, pa, pb, selRod === r.id, skelOnly);
     }
-    if (Gd.dbl && (ctx.getDouble ? ctx.getDouble() : true)) {   // R123: dobbel bro: planet bak vises svakt, litt forskjøvet, med stiplede tverrstag fra hver knute
+    if (dblOn && !t25) {   // R123: dobbel bro: planet bak vises svakt, litt forskjøvet, med stiplede tverrstag fra hver knute
       const off = Math.max(14, Math.min(24, sc * 0.5)); g2.save(); g2.lineCap = 'round'; g2.globalAlpha = 0.55; g2.strokeStyle = '#9fd0ff'; g2.lineWidth = 4;
       for (const r of Gd.rods) { if (r.deck) continue; const a = p2.get(r.a), b = p2.get(r.b); if (!a || !b) continue; const pa = sx(a.u, a.v), pb = sx(b.u, b.v); g2.beginPath(); g2.moveTo(pa.x + off, pa.y - off); g2.lineTo(pb.x + off, pb.y - off); g2.stroke(); }
       g2.setLineDash([3, 4]); g2.lineWidth = 2; for (const n of Gd.nodes) { if (n.fixed) continue; const q = sx(n.u, n.v); g2.beginPath(); g2.moveTo(q.x, q.y); g2.lineTo(q.x + off, q.y - off); g2.stroke(); } g2.setLineDash([]); g2.restore(); { const an = Gd.nodes.filter((n) => n.fixed).sort((x, y) => y.u - x.u)[0], q = an && sx(an.u, an.v); if (q) tag(g2, T('d25.back'), q.x + off, q.y - off - 16); }
     }
+    if (backV) { const an = Gd.nodes.filter((n) => n.fixed), qs = an.map((n) => sx(n.u, n.v)); if (qs.length) tag(g2, T('d25.back'), qs.reduce((t, q) => t + q.x, 0) / qs.length + backV.x, Math.min(...qs.map((q) => q.y)) + backV.y - 16); }   // midt bak, så den ikke havner på flaggene   // R244
     // R100: «VEI»-merke midt på veibanen
     { const dr = Gd.rods.filter((r) => r.deck); if (dr.length) { const m = dr[Math.floor(dr.length / 2)], a = p2.get(m.a), b = p2.get(m.b); if (a && b) { const q = sx((a.u + b.u) / 2, (a.v + b.v) / 2); tag(g2, T('grid.deckLabel'), q.x, q.y + 20); } } }
     // knuter

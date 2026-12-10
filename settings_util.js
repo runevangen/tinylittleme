@@ -113,7 +113,7 @@ export const LAYOUT = {
     { sub: 'Rutenett (broene og Byggeskolen)', ids: ['buildgrid', 'gridguide', 'buildgridstress', 'buildgridpeak', 'buildmirror', 'buildswapsteel', 'buildbrace', 'buildtruss2', 'gridplay', 'gridplaylock', 'missing'] },
     { sub: 'Byggeskolen og Bygglab', ids: ['schoolcard', 'gridstage', 'gridlock', 'buildround2', 'fagverkcard', 'buildmoved'] },
     { sub: '3D-lab', ids: ['build3d', 'build3dlock', 'buildghostworld'] },
-    { sub: 'Visning og regler', ids: ['buildstars2', 'build25d', 'buildview25', 'buildstyle', 'buildcable', 'buildspring', 'buildsnap', 'buildslow', 'buildbudget', 'buildbonus', 'labstart'] }],
+    { sub: 'Visning og regler', ids: ['buildstars2', 'build25d', 'buildview25', 'buildtilt', 'buildstyle', 'buildcable', 'buildspring', 'buildsnap', 'buildslow', 'buildbudget', 'buildbonus', 'labstart'] }],
   styring: ['preset', 'help', 'stickfloat', 'stickcurve', 'stickdead', 'btnscale', 'speedscale', 'inertia', 'autograb', 'magnet', 'aimthrow', 'dbltap', 'showcenter', 'showmapbtn', 'vib',
     { sub: 'Mus og tastatur (PC)', ids: ['pcbtns', 'mousesens', 'mouselook'] }],
   figur: ['stepadapt', 'reactanim', 'idlewink', 'shimmy', 'roll', 'careful', 'ropeheavy', 'turnsteps', 'stepover', 'climbfeel', 'gripposes', 'vaultanim'],

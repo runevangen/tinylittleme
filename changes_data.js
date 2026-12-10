@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r244-mer-3d', version: '2.306', date: '2026-12-10', title: 'Byggeskjermen ser mer 3D ut: broen vises skrått fra siden med tydelig dybde, og «Bred bro» leses som én bred bro med veidekke og tverrstag mellom forsiden og baksiden. Du kan velge vinkel.',
+    how: 'Åpne Byggeskolen → et sted. Se broen skrått fra siden. Trykk ⚙ → Spill → Vinkel på byggeskjermen og prøv Svak, Middels og Kraftig. Slå på Bred bro og se at den er én bro.', level: 'bygglab', spot: null },
   { id: 'r243-losning-steg', version: '2.304', date: '2026-12-10', title: 'VIS LØSNING viser nå løsningen steg for steg: stavene i materialfargene (tre, stål, tau) med merker som «1 TAU» og «2 STÅL», og en kort linje som sier hva du gjør.',
     how: 'Åpne Byggeskolen → sted 8 (Materialer). Bygg en bro av tre og trykk PRØV: den faller. Trykk VIS LØSNING, les steg-linja og trykk et steg for å se hvilken stav det er. Prøv også sted 5.', level: 'bygglab', spot: null },
   { id: 'r242-liggende-soner', version: '2.303', date: '2026-12-10', title: 'Liggende byggeskjerm er ryddet: faste soner for knapper, kostnad og navn, og VIS LØSNING er en liten knapp i stedet for en stripe over hele skjermen. Ingenting overlapper.',
