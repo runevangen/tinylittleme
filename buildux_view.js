@@ -124,10 +124,10 @@ export function createBuildUx(ctx) {
 
   // ---- tekster og knapper (bare når noe er endret) ----
   function labelsNow(info) {
-    const sig = [info.sim, info.done, info.speed, info.cost, info.budget, info.rods, info.maxRods, info.stars, info.on, mat(), info.canUndo, info.name, info.nOf, ctx.lang?.(), land.isLand() ? 'L' : 'P', ctx.hasDouble?.() ? 'D' : '', ctx.getDouble?.() === false ? 'x' : ''].join('|');
+    const sig = [info.sim, info.done, info.speed, info.cost, info.budget, info.rods, info.maxRods, info.stars, info.on, mat(), info.canUndo, info.name, info.tag, info.nOf, ctx.lang?.(), land.isLand() ? 'L' : 'P', ctx.hasDouble?.() ? 'D' : '', ctx.getDouble?.() === false ? 'x' : ''].join('|');
     if (sig === lastSig) return; lastSig = sig;
     q('.bxback').setAttribute('aria-label', T('build.back')); q('.bxback').textContent = '←'; q('.bxmore').setAttribute('aria-label', T('bux.more'));
-    const nm = q('.bxname b'), stars = q('.bxname i'); nm.textContent = info.nOf ? T('bux.site', { name: info.name, n: info.nOf.n, of: info.nOf.of }) : info.name; stars.textContent = starText(info.on ? info.stars : info.best || 0);
+    const nm = q('.bxname b'), stars = q('.bxname i'); nm.textContent = info.tag || (info.nOf ? T('bux.site', { name: info.name, n: info.nOf.n, of: info.nOf.of }) : info.name); nm.parentNode?.setAttribute?.('aria-label', T('bn.tap')); nm.parentNode?.setAttribute?.('role', 'button'); stars.textContent = starText(info.on ? info.stars : info.best || 0);
     const ct = q('.bxct'); ct.textContent = (info.budgetShown ? T('bux.cost', { c: info.cost, budget: info.budget }) : T('bux.costPlain', { c: info.cost })) + (info.maxRods ? ' · ' + T('bux.rods', { n: info.rods, max: info.maxRods }) : ''); ct.setAttribute('aria-label', info.maxRods ? T('bux.rodsAria', { n: info.rods, max: info.maxRods }) : '');   // R237: stavbudsjett som ikon og tall q('.bxcost').classList.toggle('over', !!info.over); q('.bxbar').classList.toggle('over', !!info.over); q('.bxbar i').style.width = Math.round(100 * info.ratio) + '%';
     for (const m of BUX.mats) {
       const b = q(`[data-bx="${m.id}"]`), mi = matInfo(m.id), em = b.parentNode.querySelector('em');

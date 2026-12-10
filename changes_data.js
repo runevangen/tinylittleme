@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r241-brunavn', version: '2.299', date: '2026-12-10', title: 'Byggeskjermen viser alltid stedets nummer og navn øverst (f.eks. «8/15 Materialer»). Trykk på navnet for å melde feil eller ønsker: ⚑ åpnes med navnet ferdig utfylt, og rapporten får linja «Bro: …».',
+    how: 'Åpne Byggeskolen og velg sted 8: se «8/15 Materialer» øverst. Trykk på navnet: ⚑ MELD åpnes med «Gjelder: 8/15 Materialer». Prøv også Hyllebroen.', level: 'bygglab', spot: null },
   { id: 'r239-slett-alt', version: '2.298', date: '2026-12-07', title: 'Byggeskjermen har et søppelbøtte-ikon som sletter alt du har bygget (etter en bekreftelse), og ANGRE henter det tilbake.',
     how: 'Åpne Byggeskolen → Bro og bygg noen staver. Trykk søppelbøtte-ikonet og velg SLETT. Trykk ANGRE for å få byggingen tilbake.', level: 'bygglab', spot: null },
   { id: 'r238-stotter-teller', version: '2.295', date: '2026-12-07', title: 'Støtter og diagonaler teller nå i byggingen: tre-staver i en trekant tåler mer, og en støtte som ikke er med i en trekant får et gult symbol. På sted 8 (Materialer) kan en trekantbro av tre vinne.',

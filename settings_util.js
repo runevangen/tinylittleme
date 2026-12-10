@@ -45,6 +45,7 @@ export function formatReport(info) {
   L.push(`${info.when} · ${info.device}`);
   if (info.difficulty) L.push(`Vanskelighet: ${info.difficulty}`);
   if (info.where) L.push(`Skjerm oppe: ${info.where}`);
+  if (info.buildName) L.push(info.buildName);   // R241: «Bro: bygglab/lab8 · 8/15 Materialer»
   if (info.buildCode) L.push(`Bygg (kode, kan limes inn med LIM INN): ${info.buildCode}`);
   if (info.buildTap) L.push(`Bygg (trykk): ${info.buildTap}`);   // R231
   if (info.buildRoles) L.push(`Bygg (roller): ${info.buildRoles}`);   // R157

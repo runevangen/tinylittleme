@@ -187,10 +187,10 @@ export function createClassicUx(ctx) {
 
   // ---- tekster og knapper (bare når noe er endret) ----
   function labelsNow(info) {
-    const sg = [info.sim, info.done, info.speed, info.cost, info.parts, info.stars, info.on, info.tool, info.canUndo, info.name, info.nOf?.n, info.snap, info.hasSel, ctx.lang?.(), isLand() ? 'L' : 'P', info.budgetShown, info.over, Math.round(info.ratio * 100), shownKinds().join(','), level()].join('|');
+    const sg = [info.sim, info.done, info.speed, info.cost, info.parts, info.stars, info.on, info.tool, info.canUndo, info.name, info.tag, info.nOf?.n, info.snap, info.hasSel, ctx.lang?.(), isLand() ? 'L' : 'P', info.budgetShown, info.over, Math.round(info.ratio * 100), shownKinds().join(','), level()].join('|');
     if (sg === lastSig) return; lastSig = sg;
     q('.cxback').setAttribute('aria-label', T('build.back')); q('.cxback').textContent = '←'; q('.cxmore').setAttribute('aria-label', T('bux.more'));
-    q('.cxname b').textContent = info.nOf ? T('bux.site', { name: info.name, n: info.nOf.n, of: info.nOf.of }) : info.name;
+    q('.cxname b').textContent = info.tag || (info.nOf ? T('bux.site', { name: info.name, n: info.nOf.n, of: info.nOf.of }) : info.name); q('.cxname').setAttribute?.('aria-label', T('bn.tap')); q('.cxname').setAttribute?.('role', 'button');
     const stars = starText(info.on ? info.stars : info.best || 0); q('.cxname i').textContent = stars; q('.cxps').textContent = stars;
     const partsT = info.parts === 1 ? T('build.partOne') : T('build.partsN', { n: info.parts });
     q('.cxpc').textContent = info.budgetShown ? `${T('build.cost', { n: info.cost })} · ${partsT}` : partsT;
