@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.313** – R247 ferdig: familiemodus i byggeren (Byggeskolen). Valget «Byggefysikk» (Familie er standard, Ingeniør er fysikken som før): lette staver, nådetid med knirk og risting før brudd, og gulv som tåler mer med støtte under.
 - **2.312** – R247 (familiemodus i byggeren: lette staver, nådetid før brudd, gulv som styrkes av støtten; fra Rune) i veikartet.
 - **2.311** – R246 ferdig: tau og kabel bærer bare strekk og har nedsig, et flatt tau fungerer ikke som vei, sted 8 Materialer er en ekte fagverksoppgave.
 - **2.310** – R246 (realistisk tau, ingen flat tau-bro, sted 8 som ekte oppgave; fra Rune) i veikartet.

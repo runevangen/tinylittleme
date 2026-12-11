@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import { classicDef, classicSkip } from '../build_roles.js';   // R157
 import * as BW from '../build_world.js';
 import * as BP from '../build_phys.js';
+import { famOptsOf } from '../build_family.js';   // R247: referansebyggene skal bestå i begge byggefysikker
 import { walkRoute } from './walk_route.mjs';
 
 const lane = (L, k) => { const a = L.boxes.find((b) => b.id === `ped_a${k}`); return { id: `lane_${k}`, x0: a.min[0] + 4, x1: a.min[0] + 7, z0: L.room.z0, z1: -9, top: 0 }; };   // gulvet rett sør for sokkelen: ruta går langs sørsiden og hopper opp derfra
@@ -39,7 +40,9 @@ export function allSolids(L, pick = (s) => s.lab.solutions[0]) {
   return out;
 }
 
-export function walkLab(L, { verbose = false } = {}) {
+// mode: 'ingenior' (standard, fysikken som før) eller 'familie' (R247): PRØV kjøres i den fysikken; ruta i verdenen er den samme
+export function walkLab(L, { verbose = false, mode = 'ingenior' } = {}) {
+  const fam = famOptsOf(mode);
   const res = { hard: [], built: [], none: [], chain: null }, ss = labSites(L), say = (m) => verbose && console.log('  ' + m);
   for (const s of ss) {
     const k = s.lab.n, flag = s.lab.flag, G = withGoal(L, flag);
@@ -47,7 +50,7 @@ export function walkLab(L, { verbose = false } = {}) {
     res.hard.push({ k, ok: hard.ok, why: hard.why, secs: hard.secs }); say(`sted ${k} uten bygging: ${hard.ok ? 'går, ' + hard.secs + ' s' : 'FEIL ' + hard.why}`);
     // alle byggene står samtidig (ett sted skal ikke stenge et annet), men uten å bygge går ikke ruta over gapet
     for (const [i, sol] of s.lab.solutions.entries()) {
-      const sim = BP.runSim(classicDef(s, sol.placed, sol.links), s.loads?.length ? { load: s.loads[0] } : {});   // R157: med rollene (lasten går forbi bjelker)
+      const sim = BP.runSim(classicDef(s, sol.placed, sol.links), { ...(s.loads?.length ? { load: s.loads[0] } : {}), ...fam });   // R157: med rollene (lasten går forbi bjelker)
       const m = nodeMap(L, s, sol), r = route(m, builtIds(L, s, sol)), solids = allSolids(L, (q) => (q === s ? sol : q.lab.solutions[0]));
       const w = walkRoute(null, { level: G, route: r, extraBoxes: solids });
       res.built.push({ k, i, name: sol.name, sim: sim.result, ok: sim.result === 'won' && w.ok, why: sim.result !== 'won' ? `prøven: ${sim.reason}` : w.why, secs: w.secs }); say(`sted ${k} «${sol.name}»: prøve ${sim.result}, ruta over bygget ${w.ok ? 'går, ' + w.secs + ' s' : 'FEIL ' + w.why}`);
@@ -68,7 +71,10 @@ export function walkLab(L, { verbose = false } = {}) {
 
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
   const file = process.argv.find((a) => a.endsWith('.json')) || 'levels/bygglab.level.json', L = JSON.parse(fs.readFileSync(file, 'utf8'));
-  const r = walkLab(L, { verbose: true });
-  console.log(r.ok ? `BYGGLAB GÅR: ${r.hard.length} steder uten bygging og med ${r.built.length} løsninger, hele banen på ${r.chain.secs} s` : 'BYGGLAB FEILER');
-  process.exit(r.ok ? 0 : 2);
+  let ok = true;
+  for (const mode of ['ingenior', 'familie']) {   // R247: begge byggefysikker
+    console.log(`--- byggefysikk: ${mode} ---`); const r = walkLab(L, { verbose: true, mode }); ok = ok && r.ok;
+    console.log(r.ok ? `BYGGLAB GÅR (${mode}): ${r.hard.length} steder uten bygging og med ${r.built.length} løsninger, hele banen på ${r.chain.secs} s` : `BYGGLAB FEILER (${mode})`);
+  }
+  process.exit(ok ? 0 : 2);
 }

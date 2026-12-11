@@ -121,6 +121,9 @@ Fortsatt uten lyd, bevisst: menyknapper og toasts. Fjær og trinse bruker `batta
 
 **Målt** (`tools/audio_check.cjs`, rendret offline): alle `e_*`-lydene er uten NaN og klipp, hørbare (RMS over 0,002), og svakere i topp enn skritt på tre; `bhelp`, `bspring`, `bpulley` og `bscan` spilt åtte ganger på rad er aldri samme variant to ganger og aldri identiske; skritt og landing på alle åtte underlag har minst 3 varianter. Hvordan det låter på iPhone testes av Rune.
 
+## Varsel før brudd i Familie (R247)
+`bwarn(kind)` (`audio.js`, i lydlista og lydmikseren som «bwarn»): spilles én gang når en del går over grensen i byggefysikken Familie, før den eventuelt ryker. Tre varianter etter materialet (`warnSound(warnMat(type, kind))` i `build_family.js`): `wood` = knirk i tre, `steel` = dypt stønn i stål, `rope` = stramt tau som synger. Bruddet låter som før (`bbreak`). Hvordan det låter på telefonen: testes på iPhone.
+
 ## Ekte lyd (valgfritt, ingenting lagt inn ennå)
 `audio_samples.js` lar ekte opptak erstatte syntesen lyd for lyd. Mekanismen:
 - Legg filen i `sounds/<id>.<ext>` (`ogg`, `mp3` eller `m4a`; kolon i id-en blir understrek: `step:wood` → `sounds/step_wood.m4a`) og føy `'<id>': '<ext>'` til `SAMPLE_IDS` i `audio_samples.js`. Uten oppføring i `SAMPLE_IDS` skjer det ingenting (ingen 404-forespørsler).

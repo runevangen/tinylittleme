@@ -49,6 +49,7 @@ export function formatReport(info) {
   if (info.buildCode) L.push(`Bygg (kode, kan limes inn med LIM INN): ${info.buildCode}`);
   if (info.buildTap) L.push(`Bygg (trykk): ${info.buildTap}`);   // R231
   if (info.buildRoles) L.push(`Bygg (roller): ${info.buildRoles}`);   // R157
+  if (info.buildPhys) L.push(`Bygg (fysikk): ${info.buildPhys}`);   // R247
   if (info.verCheck) L.push(`Versjonsjekk: ${info.verCheck}`);
   L.push(`Skjerm ${info.screen} · ${info.platform || (info.touch ? 'touch' : 'tastatur/mus')} · ${info.fps}`);
   L.push(`Hoppvalg: ${info.preset} · tid ${info.clock} s · poeng ${info.points}`);
@@ -109,7 +110,7 @@ export const GROUPS = [
 export const LAYOUT = {
   spill: ['lang', 'autosave', 'startscreen', 'confirm2', 'lostreturn', 'showlogo', 'firstrun'],
   innhold: ['puzzles', 'gates', 'goals', 'crumbs', 'rewards', 'story', 'ants', 'boss', 'creatures', 'wasp', 'wasplevel', 'toys', 'varmood', 'vartwist', 'combo', 'kick', 'flood', 'beadsolid', 'lego'],
-  bygging: [{ sub: 'Byggeskjerm', ids: ['buildux', 'builduxland', 'buildcap', 'brofart', 'buildlive', 'boyningsforsterkning', 'buildliveants', 'buildstress', 'buildbreakfx', 'buildfine', 'builddbl', 'buildloupe', 'buildloupezoom', 'buildloupesize', 'buildtex', 'buildlego', 'buildghost', 'buildloads', 'buildshare', 'buildprune', 'buildtruss', 'buildsee', 'squaretip', 'buildcard', 'buildfromto', 'partsfromstart', 'autonextload', 'buildnext'] },
+  bygging: ['buildphys', { sub: 'Byggeskjerm', ids: ['buildux', 'builduxland', 'buildcap', 'brofart', 'buildlive', 'boyningsforsterkning', 'buildliveants', 'buildstress', 'buildbreakfx', 'buildfine', 'builddbl', 'buildloupe', 'buildloupezoom', 'buildloupesize', 'buildtex', 'buildlego', 'buildghost', 'buildloads', 'buildshare', 'buildprune', 'buildtruss', 'buildsee', 'squaretip', 'buildcard', 'buildfromto', 'partsfromstart', 'autonextload', 'buildnext'] },
     { sub: 'Rutenett (broene og Byggeskolen)', ids: ['buildgrid', 'gridguide', 'buildgridstress', 'buildgridpeak', 'buildmirror', 'buildswapsteel', 'buildbrace', 'buildtruss2', 'gridplay', 'gridplaylock', 'missing'] },
     { sub: 'Byggeskolen og Bygglab', ids: ['schoolcard', 'gridstage', 'gridlock', 'buildround2', 'fagverkcard', 'buildmoved'] },
     { sub: '3D-lab', ids: ['build3d', 'build3dlock', 'buildghostworld'] },
