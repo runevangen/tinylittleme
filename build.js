@@ -81,7 +81,7 @@ import { drawSpring, drawPulley } from './build_spring_view.js';   // R96: samme
 import { createPeaks, loadsNow, peakSummary, stressCss as gStressCss, colorCss as gColorCss, widthK as gWidthK, isDanger as gDanger, shown as gShown, pct as gPct } from './grid_stress.js';   // R73: farge etter belastning, «største belastning»
 import { createBuildHelp, bhCss } from './buildhelp_view.js';
 import { HIT } from './grid_logic.js';
-import { famOpts, famModeFor, famOn, createFamRun, famSummary, famResultKey, famLogLine, famInfoLines, famPose, warnSound, warnMat, netLevelKey, FAM } from './build_family.js';   // R247: familiemodus (lette staver, nådetid, gulv styrket av støtte)
+import { famOpts, famModeFor, famOn, createFamRun, famSummary, famResultKey, famLogLine, famInfoLines, famPose, warnSound, warnMat, netLevelKey, FAM, isLabSite } from './build_family.js';   // R247: familiemodus (lette staver, nådetid, gulv styrket av støtte)
 import { famCss, createFamBadge } from './build_family_view.js';
 import { loseKeyFor, flatRopes } from './ropeflat_logic.js';   // R246: tau i veien er ikke vei: tapsmelding
 import { guideSpec, snapRadius, previewOf, anchorsNear, guideLine } from './buildguide_logic.js';   // R200: guidet plassering (festepunkter som lyser, store treffsoner, forhåndsvisning)
@@ -266,7 +266,7 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
   }
   function liveCap(site, e) {
     if (e.cap) return e.cap; const B = getB(site);
-    try { e.cap = capacity(isGrid(B) ? gridSimDef(B) : cdef(B), { strength: getStrength() }); } catch { e.cap = { n: 0, max: 0 }; }
+    try { e.cap = capacity(isGrid(B) ? gridSimDef(B) : cdef(B), { strength: getStrength(), ...famOpts(site) }); } catch { e.cap = { n: 0, max: 0 }; }
     logEv('bygg', `live-vekt: grense ${site.id} tåler ca. ${e.cap.n} klosser (stivhet ${stiffOf(getLiveStiff())})`); return e.cap;
   }
   function liveMove(e, id, d) {              // flytt boksene og meshen til en del til nedbøyning d (enheter)
@@ -653,7 +653,7 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
     for (const an of (isGrid(B) ? gridAnchors(S) : siteAnchors(S))) { const p = sx(an.u, an.v); g2.beginPath(); g2.arc(p.x, p.y, 7, 0, 7); g2.fillStyle = '#3df0b0'; g2.fill(); g2.strokeStyle = '#0b1020'; g2.lineWidth = 2; g2.stroke(); }
     // R230: FRA/TIL-merkene i byggeskjermen er fjernet (spennet vises i verden og på BYGG-knappen)
     setLiteOn(getLite()); lite.frame(); clr.sync(); lhStepsSync();   // R236: «Lite tekst»
-    famBadge.sync(active ? famModeFor(active) : null, active?.id, !!sim && simDone, !!famText());   // R247
+    famBadge.sync(active && (FAM.scope === 'all' || isLabSite(active)) ? famModeFor(active) : null, active?.id, !!sim && simDone, !!famText());   // R247
     { const pl = peakLine(), fi = pl || famSum ? famInfo() : '', tx = [pl, fi].filter(Boolean).join('\n'); pki.sync({ done: !!sim && simDone && !replaying, enabled: getGridPeak(), text: tx ? (isLite() && pl ? tx + '\n' + T('lite.legend') : tx) : '' }); }   // R230 (R236: med lite tekst ligger ikonforklaringen i samme (i))
     if (!sim && lhOpen && lhAvail() && !(grid.on() && gridGhostOf(S))) drawLabGhost(g2, ghostBuildOf(S), sx, view.scale, '');   // R233 (R240: løsningen i rutenett tegnes oppå bygget, se under)
     if (sim) { drawSim(S, sx); drawBudget(B); cbx.draw(sx, tNow, g2); return; }
@@ -796,12 +796,13 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
   function capUpdate(B) {
     if (!capOn() || !B.placed.length) { capRes = null; capKey = ''; return; }
     if (drag) { capKey = ''; return; }
-    const key = `${active.id}|${sigOf(B)}|${JSON.stringify(B.links)}|${getStrength()}`; if (key === capKey) return; capKey = key;
+    const key = `${active.id}|${sigOf(B)}|${JSON.stringify(B.links)}|${getStrength()}|${famModeFor(active)}|${FAM.mass}|${FAM.grace}|${FAM.hard}|${FAM.floor}`; if (key === capKey) return;   // R247: måleren regner i samme byggefysikk som PRØV
+    capKey = key;
     if (capCache.has(key)) { capRes = capCache.get(key); return; }
     capRes = null; clearTimeout(capTimer);   // R110: ny endring avbryter ventende beregning (debounce)
     capTimer = setTimeout(() => {
       if (capKey !== key || !active) return; const t0 = performance.now();
-      const r = capacity({ site: active, placed: B.placed.map((p) => ({ id: p.id, type: p.type, u: p.u, v: p.v, rot: p.rot, ...(p.k > 1 ? { k: p.k } : {}) })), links: B.links }, { strength: getStrength() }); r.ms = Math.round(performance.now() - t0); capCache.set(key, r); capStats.add(r.ms);
+      const r = capacity({ site: active, placed: B.placed.map((p) => ({ id: p.id, type: p.type, u: p.u, v: p.v, rot: p.rot, ...(p.k > 1 ? { k: p.k } : {}) })), links: B.links }, { strength: getStrength(), ...famOpts(active) }); r.ms = Math.round(performance.now() - t0); capCache.set(key, r); capStats.add(r.ms);
       if (capKey === key) { capRes = r; logEv('bygg', `tåler ca. ${r.n}${r.capped ? '+' : ''} klosser midt på spennet (${r.ms} ms, ${r.sims} sim)`); }
     }, capWait({ shown: true }));
   }

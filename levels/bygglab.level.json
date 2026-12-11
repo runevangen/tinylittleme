@@ -3410,6 +3410,7 @@
        "car"
       ],
       "massK": 7,
+      "famMassK": 13,
       "budget": 11
      },
      "solution": {

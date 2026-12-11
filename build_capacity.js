@@ -28,7 +28,7 @@ export function holds(def, k, opts = {}) {
   const u = opts.u ?? gapCenter(def.site), top = surfaceAt(def, u);
   if (top === null) return k === 0;
   const load = Array.from({ length: k }, (_, i) => ({ id: '_cap' + i, type: 'block', u, v: top + CAP_BLOCK_H / 2 + 0.02 + CAP_BLOCK_H * i, rot: 0 }));
-  const sim = createSim({ site: def.site, placed: [...(def.placed || []), ...load], links: def.links || [] }, { strength: opts.strength ?? 1, hold: true });
+  const sim = createSim({ site: def.site, placed: [...(def.placed || []), ...load], links: def.links || [] }, { strength: opts.strength ?? 1, hold: true, ...(opts.fam ? { fam: opts.fam } : {}) });
   const n = Math.round((opts.secs ?? CAP_SECS) / DT), lowId = '_cap0'; let v0 = null;
   const lowV = () => sim.pose().parts.find((p) => p.id === lowId)?.v ?? null;
   for (let i = 0; i < n; i++) { sim.step(); for (const e of sim.drain()) if (e.type === 'break' || e.type === 'linkbreak') return false; if (i === CAP_SETTLE) v0 = lowV(); }
