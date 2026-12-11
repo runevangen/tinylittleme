@@ -370,6 +370,7 @@ export function createSim(def, opts = {}) {
       for (const c of l.cons) over += c.f || 0;
       l.over = over > l.snap ? l.over + 1 : 0; l.stress = Math.min(1.5, over / l.snap);
       if (fam && l.over === 0 && l.gw) cool(l.gw, l.id, l.kind, l.kind);
+      if (fam && fam.anchor && l.kind === 'hinge' && !(l.b >= 0)) continue;   // R247 (v2.315): i Familie ryker ikke festet i klippen (ankeret); delene selv kan fortsatt ryke
       if (l.over >= 3 && gate(l.gw || (l.gw = {}), over / l.snap, l.id, l.kind, l.kind, P[l.pa].x, P[l.pa].y)) { l.broken = true; events.push({ type: 'linkbreak', id: l.id, kind: l.kind, u: P[l.pa].x, v: P[l.pa].y, t: state.t }); }
     }
   }

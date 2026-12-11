@@ -5,9 +5,10 @@
 //  1) lette staver: planker, staver og tau veier `mass` av vanlig vekt (tyngden på dem skaleres; tregheten er uendret, så regnestykket er like stabilt). Lasten, vekter, motvekter, klosser og vippa veier som før.
 //  2) varsel og nådetid: en del over grensen ryker ikke med en gang. Den går i «varsel» og ryker først når den har vært over grensen sammenhengende i `grace` sekunder, eller er `hard` ganger over grensen.
 //  3) gulvet styrkes av støtten: en gulvdel tåler `floor` mer for hver bjelke eller hvert tau som er festet i den, opp til `floorMax`.
+//  4) faste fester (v2.315): festet i klippen (ankeret) ryker ikke (`anchor`); delene selv kan fortsatt ryke. Uten dette slapp det ytterste festet ofte idet lasten var over, også i bygg som ellers holdt.
 // Første runde (R227): Familie gjelder bare Bygglab-stedene (`site.lab`, Byggeskolen); alle andre brett bruker Ingeniør til Rune ber om utrulling. Det er ÉN bryter: FAM.scope ('lab' -> 'all').
 export const FAM_MODES = ['familie', 'ingenior'];
-export const FAM_DEF = Object.freeze({ mode: 'familie', scope: 'lab', mass: 0.15, grace: 0.6, hard: 1.3, floor: 0.15, floorMax: 3 });
+export const FAM_DEF = Object.freeze({ mode: 'familie', scope: 'lab', mass: 0.15, grace: 0.6, hard: 1.3, floor: 0.15, floorMax: 3, anchor: true });
 export const FAM = { ...FAM_DEF };
 export const normFamMode = (m) => (FAM_MODES.includes(m) ? m : FAM_DEF.mode);
 const num = (v, lo, hi, d) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, +v)) : d);
@@ -19,6 +20,7 @@ export function setFamCfg(c = {}) {
   if (c.grace !== undefined) FAM.grace = num(c.grace, 0, 3, FAM_DEF.grace);
   if (c.hard !== undefined) FAM.hard = num(c.hard, 1, 4, FAM_DEF.hard);
   if (c.floor !== undefined) FAM.floor = num(c.floor, 0, 1, FAM_DEF.floor);
+  if (c.anchor !== undefined) FAM.anchor = !!c.anchor;
   return FAM;
 }
 export const resetFamCfg = () => Object.assign(FAM, FAM_DEF);
@@ -29,10 +31,10 @@ export function famModeFor(site, cfg = FAM) { return cfg.mode === 'familie' && (
 export const famOn = (site, cfg = FAM) => famModeFor(site, cfg) === 'familie';
 // verdiene fysikken får (createSim(def, { ...opts, ...famOpts(site) })). Ingeniør: ingenting, så fysikken er nøyaktig som før.
 export function famOpts(site, cfg = FAM) {
-  return famOn(site, cfg) ? { fam: { mass: cfg.mass, grace: cfg.grace, hard: cfg.hard, floor: cfg.floor, floorMax: cfg.floorMax } } : {};
+  return famOn(site, cfg) ? { fam: { mass: cfg.mass, grace: cfg.grace, hard: cfg.hard, floor: cfg.floor, floorMax: cfg.floorMax, anchor: !!cfg.anchor } } : {};
 }
 // det samme uten sted (tester og verktøy som vil prøve en bestemt modus)
-export const famOptsOf = (mode, cfg = FAM) => (normFamMode(mode) === 'familie' ? { fam: { mass: cfg.mass, grace: cfg.grace, hard: cfg.hard, floor: cfg.floor, floorMax: cfg.floorMax } } : {});
+export const famOptsOf = (mode, cfg = FAM) => (normFamMode(mode) === 'familie' ? { fam: { mass: cfg.mass, grace: cfg.grace, hard: cfg.hard, floor: cfg.floor, floorMax: cfg.floorMax, anchor: !!cfg.anchor } } : {});
 // faktoren en gulvdel med n støtter får
 export const floorBoost = (n, cfg = FAM) => 1 + cfg.floor * Math.min(cfg.floorMax, Math.max(0, n | 0));
 

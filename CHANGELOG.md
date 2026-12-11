@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.315** – Familie i byggeren: festet i klippen ryker ikke lenger (faste fester), så løsningen på sted 8 (stål ytterst) holder uten at noe slipper. Admin: `buildfam_anchor`.
 - **2.314** – Rester fra R247: sted 8 (Materialer) har tyngre bil i Familie (×13), så tre alene ikke bærer og stål ytterst trengs; måleren «Tåler» regner i samme byggefysikk som PRØV; merket «Ingeniør» skjules på vanlige brett; sterkere test for gulv styrket av støtte.
 - **2.313** – R247 ferdig: familiemodus i byggeren (Byggeskolen). Valget «Byggefysikk» (Familie er standard, Ingeniør er fysikken som før): lette staver, nådetid med knirk og risting før brudd, og gulv som tåler mer med støtte under.
 - **2.312** – R247 (familiemodus i byggeren: lette staver, nådetid før brudd, gulv som styrkes av støtten; fra Rune) i veikartet.
