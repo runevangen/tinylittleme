@@ -31,7 +31,7 @@ const judge = (k, B) => { const st = GS.stageOf(site(k)); return GS.judge(B.site
   assert.equal(GS.stageOf({ grid: { stage: { loads: ['car'], budget: 0 } } }), null); assert.equal(GS.stageOf({ grid: {} }), null); assert.equal(GS.stageOf(null), null);
   assert.deepEqual(GS.stageOf({ id: 'x', grid: { stage: { loads: ['kanon', 'car', 'car'], massK: 999, budget: 5 } } }), { loads: ['car'], massK: GS.STAGE.massMax, budget: 5, key: 'x' });
   assert.deepEqual(GS.stageOf({ id: 'x', grid: { stage: { loads: [], budget: 5 } } }).loads, ['figure']);
-  const sc = GS.stageScaled(site('tau'), { massK: 0.5, budgetK: 2 }); assert.equal(sc.massK, 1.5); assert.equal(sc.budget, 12); assert.equal(GS.stageScaled(site('tau')).massK, 3);
+  const sc = GS.stageScaled(site('tau'), { massK: 0.5, budgetK: 2 }); assert.equal(sc.massK, 1.5); assert.equal(sc.budget, 22); assert.equal(GS.stageScaled(site('tau')).massK, 3);
   assert.equal(GS.stageSite({ id: 'q', loads: ['ball'] }, { loads: ['car'] }).loads[0], 'car'); const q = { id: 'q' }; assert.equal(GS.stageSite(q, null), q);
   // trapp og vippe har egne ankre i rutenett-modus, de andre bruker klippene
   assert.equal(site('trapp').grid.anchors.length, 2); assert.equal(G.gridAnchors(site('vippe'))[1].v, 3.5); assert.deepEqual(G.gridAnchors(site('bro')), site('bro').anchors);

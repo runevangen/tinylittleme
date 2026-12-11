@@ -1,7 +1,7 @@
 // R72: rutenett-bygging, visning og berøring (DOM + canvas 2D). Logikken ligger i grid_logic.js; byggeskjermen (build.js) kobler inn med createGridUI().
 // Alt går med trykk: trykk et punkt = knute, trykk en knute og så et punkt (eller en annen knute) = stav i valgt materiale, dra en knute = flytt, FJERN = slett valgt knute/stav.
 // Målene er skjermbaserte (minst ca. 44 px: nærmeste rutenettpunkt innen en halv rute treffes), så en finger treffer også når brettet er zoomet ut (R70).
-import { GRID_MATS, GRID_MAT, CABLE_SAG, rodPrice } from './build_materials.js';
+import { GRID_MATS, GRID_MAT, ropeDrop, rodPrice } from './build_materials.js';
 import { rodDepth25, nodeBall25, bridgeBack25, backDepth25 } from './build_view25_view.js';   // R137
 import { guideCss } from './grid_guide_view.js';   // R75
 import { shouldTipMode, showHelpBtn, shouldRestoreMode, getMode, setModeMem, KEY_TIP } from './grid_guide_logic.js';
@@ -210,20 +210,20 @@ export function createGridUI(ctx) {
         g2.setLineDash([7, 6]); g2.strokeStyle = '#ffd23f'; g2.lineWidth = 2; g2.beginPath(); g2.moveTo(pa.x, pa.y); g2.lineTo(pb.x, pb.y); g2.stroke(); g2.setLineDash([]);
         g2.lineCap = 'round'; continue;
       }
-      const cab = r.mat === 'cable', cx = (pa.x + pb.x) / 2, cy = (pa.y + pb.y) / 2 + (cab ? CABLE_SAG * 2 * Math.hypot(pb.x - pa.x, pb.y - pa.y) : 0);   // R127: kabel henger litt ned (kvadratisk kurve; bare tegning, fysikken er en rett strekkbinding)
+      const drop = ropeDrop(r.mat, pb.x - pa.x, pb.y - pa.y), cab = drop > 0, cx = (pa.x + pb.x) / 2, cy = (pa.y + pb.y) / 2 + drop;   // R127/R246: tau og kabel henger ned (kvadratisk kurve), mest når de ligger vannrett; fysikken har samme slakk (ropeLen)
       const seg = () => { g2.beginPath(); g2.moveTo(pa.x, pa.y); if (cab) g2.quadraticCurveTo(cx, cy, pb.x, pb.y); else g2.lineTo(pb.x, pb.y); };
       if (skelOnly) continue;   // R219: bare skjelett: stavene tegnes som gule linjer etterpå
       if (t25) rodDepth25(g2, pa, pb, w, mcol, seg);   // R137: tykkelse og skygge (samme linje som før)
       if (sp.real && !cab) { drawRealRod(g2, pa, pb, w, r.mat, mcol, isSel); continue; }   // R219: ekte materialtegning (skjelettet legges over etterpå)
       g2.strokeStyle = isSel ? '#ffffff' : '#1a1208'; g2.lineWidth = w + (isSel ? 6 : beam ? 3 : 4); seg(); g2.stroke();
       g2.strokeStyle = mcol; g2.lineWidth = w; seg(); g2.stroke();
-      if (cab) { g2.setLineDash([2, 5]); g2.strokeStyle = '#5b6672'; g2.lineWidth = Math.max(1, w * 0.4); seg(); g2.stroke(); g2.setLineDash([]); }
+      if (cab && r.mat === 'cable') { g2.setLineDash([2, 5]); g2.strokeStyle = '#5b6672'; g2.lineWidth = Math.max(1, w * 0.4); seg(); g2.stroke(); g2.setLineDash([]); }
       if (r.mat === 'steel') { g2.strokeStyle = beam ? 'rgba(255,255,255,.3)' : 'rgba(255,255,255,.55)'; g2.lineWidth = Math.max(1.5, w * 0.25); const oy = beam ? 0 : w * 0.18; g2.beginPath(); g2.moveTo(pa.x, pa.y - oy); g2.lineTo(pb.x, pb.y - oy); g2.stroke(); }   // R157: bjelker har ingen lys kant på oversiden (glansen ligger midt i)
-      if (r.mat === 'rope') { g2.setLineDash([4, 4]); g2.strokeStyle = '#6b4a1a'; g2.lineWidth = Math.max(1.5, w * 0.5); g2.beginPath(); g2.moveTo(pa.x, pa.y); g2.lineTo(pb.x, pb.y); g2.stroke(); g2.setLineDash([]); }
+      if (r.mat === 'rope') { g2.setLineDash([4, 4]); g2.strokeStyle = '#6b4a1a'; g2.lineWidth = Math.max(1.5, w * 0.5); seg(); g2.stroke(); g2.setLineDash([]); }
     }
     if (sp.skel) for (const r of Gd.rods) {   // R219: tynn gul skjelettlinje over hver stav (veibanen har sin egen stripe); valgt stav lyser sterkere
       if (onRoad(r)) continue; const a = p2.get(r.a), b = p2.get(r.b); if (!a || !b) continue; const pa = sx(a.u, a.v), pb = sx(b.u, b.v);
-      if (r.mat === 'cable') { const cx = (pa.x + pb.x) / 2, cy = (pa.y + pb.y) / 2 + CABLE_SAG * 2 * Math.hypot(pb.x - pa.x, pb.y - pa.y); drawSkelLine(g2, pa, pb, selRod === r.id, skelOnly, () => { g2.beginPath(); g2.moveTo(pa.x, pa.y); g2.quadraticCurveTo(cx, cy, pb.x, pb.y); }); }
+      if (ropeDrop(r.mat, pb.x - pa.x, pb.y - pa.y) > 0) { const cx = (pa.x + pb.x) / 2, cy = (pa.y + pb.y) / 2 + ropeDrop(r.mat, pb.x - pa.x, pb.y - pa.y); drawSkelLine(g2, pa, pb, selRod === r.id, skelOnly, () => { g2.beginPath(); g2.moveTo(pa.x, pa.y); g2.quadraticCurveTo(cx, cy, pb.x, pb.y); }); }
       else drawSkelLine(g2, pa, pb, selRod === r.id, skelOnly);
     }
     if (dblOn && !t25) {   // R123: dobbel bro: planet bak vises svakt, litt forskjøvet, med stiplede tverrstag fra hver knute

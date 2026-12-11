@@ -2386,12 +2386,12 @@
      "step": 1.75,
      "stars": {
       "three": {
-       "cost": 4,
-       "parts": 4
+       "cost": 9,
+       "parts": 5
       },
       "two": {
-       "cost": 6,
-       "parts": 6
+       "cost": 11,
+       "parts": 7
       }
      },
      "stage": {
@@ -2399,35 +2399,45 @@
        "car"
       ],
       "massK": 3,
-      "budget": 6
+      "budget": 11
      },
      "solution": {
-      "name": "to tau og tre",
+      "name": "tre-bro med tau som henger",
       "nodes": [
        [
-        -1.75,
+        0,
         0
        ],
        [
         0,
-        0
+        1.75
        ]
       ],
       "rods": [
        [
         0,
         2,
-        "rope"
+        "wood"
        ],
        [
         2,
+        1,
+        "wood"
+       ],
+       [
+        0,
         3,
-        "rope"
+        "wood"
        ],
        [
         3,
         1,
         "wood"
+       ],
+       [
+        3,
+        2,
+        "rope"
        ]
       ]
      }
@@ -2867,12 +2877,12 @@
      "step": 1.75,
      "stars": {
       "three": {
-       "cost": 4,
-       "parts": 4
+       "cost": 9,
+       "parts": 7
       },
       "two": {
-       "cost": 6,
-       "parts": 5
+       "cost": 11,
+       "parts": 9
       }
      },
      "stage": {
@@ -2882,7 +2892,65 @@
        "robot"
       ],
       "massK": 4,
-      "budget": 6
+      "budget": 11
+     },
+     "solution": {
+      "name": "kongestolpe av tre",
+      "nodes": [
+       [
+        -1.75,
+        0
+       ],
+       [
+        0,
+        0
+       ],
+       [
+        1.75,
+        0
+       ],
+       [
+        0,
+        1.75
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        3,
+        "wood"
+       ],
+       [
+        3,
+        4,
+        "wood"
+       ],
+       [
+        4,
+        1,
+        "wood"
+       ],
+       [
+        0,
+        5,
+        "wood"
+       ],
+       [
+        5,
+        1,
+        "wood"
+       ],
+       [
+        5,
+        3,
+        "wood"
+       ]
+      ]
      }
     },
     "ref": {
@@ -3328,39 +3396,76 @@
      "step": 1.75,
      "stars": {
       "three": {
-       "cost": 10,
-       "parts": 4
+       "cost": 11,
+       "parts": 7
       },
       "two": {
        "cost": 11,
-       "parts": 8
+       "parts": 9
       }
      },
      "stage": {
       "loads": [
        "car"
       ],
-      "massK": 5,
+      "massK": 7,
       "budget": 11
      },
      "solution": {
-      "name": "tau og stål",
+      "name": "fagverk: stål ytterst, tre i resten",
       "nodes": [
        [
         -1.75,
         0
+       ],
+       [
+        0,
+        0
+       ],
+       [
+        1.75,
+        0
+       ],
+       [
+        0,
+        1.75
        ]
       ],
       "rods": [
        [
         0,
         2,
-        "rope"
+        "steel"
        ],
        [
         2,
+        3,
+        "wood"
+       ],
+       [
+        3,
+        4,
+        "wood"
+       ],
+       [
+        4,
         1,
-        "steel"
+        "wood"
+       ],
+       [
+        0,
+        5,
+        "wood"
+       ],
+       [
+        5,
+        1,
+        "wood"
+       ],
+       [
+        5,
+        3,
+        "wood"
        ]
       ]
      },
@@ -3871,11 +3976,11 @@
      "step": 1.75,
      "stars": {
       "three": {
-       "cost": 9,
+       "cost": 11,
        "parts": 2
       },
       "two": {
-       "cost": 10,
+       "cost": 11,
        "parts": 3
       }
      },
@@ -3884,7 +3989,7 @@
        "car"
       ],
       "massK": 6,
-      "budget": 10,
+      "budget": 11,
       "maxRods": 3
      }
     },
@@ -4019,11 +4124,11 @@
      "step": 1.75,
      "stars": {
       "three": {
-       "cost": 10,
-       "parts": 3
+       "cost": 11,
+       "parts": 2
       },
       "two": {
-       "cost": 10,
+       "cost": 11,
        "parts": 3
       }
      },
@@ -4033,7 +4138,7 @@
        "robot"
       ],
       "massK": 14,
-      "budget": 10,
+      "budget": 11,
       "maxRods": 3
      }
     },
@@ -4168,11 +4273,11 @@
      "step": 2.25,
      "stars": {
       "three": {
-       "cost": 12,
-       "parts": 3
+       "cost": 14,
+       "parts": 2
       },
       "two": {
-       "cost": 13,
+       "cost": 14,
        "parts": 3
       }
      },
@@ -4181,7 +4286,7 @@
        "car"
       ],
       "massK": 10,
-      "budget": 13,
+      "budget": 14,
       "maxRods": 3
      }
     },
@@ -4472,12 +4577,12 @@
      "step": 2.25,
      "stars": {
       "three": {
-       "cost": 12,
-       "parts": 3
+       "cost": 14,
+       "parts": 2
       },
       "two": {
-       "cost": 12,
-       "parts": 3
+       "cost": 14,
+       "parts": 2
       }
      },
      "stage": {
@@ -4486,8 +4591,8 @@
        "robot"
       ],
       "massK": 10,
-      "budget": 12,
-      "maxRods": 3
+      "budget": 14,
+      "maxRods": 2
      }
     },
     "ref": {

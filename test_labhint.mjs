@@ -24,10 +24,10 @@ for (const s of sites) {
 {
   const t = sites.find((s) => s.lab.key === 'tau');
   assert.match(nb(labTaskKey(t)), /Tau og gummi holder bare strekk: heng broen opp i taket\./); assert.match(en(labTaskKey(t)), /Rope and band only hold when pulled: hang the bridge from the ceiling\./);
-  assert.equal(H.solutionCheck(t).budget, 6); const stars = t.lab.solutions.map((q) => ({ n: q.name, ...H.solutionCheck(t, q) }));
+  assert.equal(H.solutionCheck(t).budget, 11); /* R246: grid-løsningen (tre-bro med tau som henger) koster 9; budsjettet er 11 */ const stars = t.lab.solutions.map((q) => ({ n: q.name, ...H.solutionCheck(t, q) }));
   assert.ok(stars.some((q) => q.stars === 3 && q.cost <= H.solutionCheck(t).budget), 'tre stjerner nås med en oppgitt løsning');
   const band = t.lab.solutions.find((q) => q.links.some((l) => l.kind === 'band')); assert.ok(band, 'løsning med gummistrikk finnes');
-  const bc = H.solutionCheck(t, band); assert.ok(bc.stars >= 2 && bc.cost <= 6, `gummistrikk-løsningen gir minst to stjerner innen budsjett 6 (kostnad ${bc.cost}, ${bc.stars} stjerner)`);
+  const bc = H.solutionCheck(t, band); assert.ok(bc.stars >= 2 && bc.cost <= H.solutionCheck(t).budget, `gummistrikk-løsningen gir minst to stjerner innen budsjettet (kostnad ${bc.cost}, ${bc.stars} stjerner)`);
   for (const q of t.lab.solutions) assert.equal(BP.runSim({ site: t, placed: q.placed, links: q.links }, { load: t.loads?.[0] || undefined }).result, 'won', `«${q.name}» vinner med dagens fysikk`);
 }
 // 3) når knappen vises
@@ -83,17 +83,19 @@ assert.ok(H.hintShown({ ...base, toggled: true }) && !H.hintShown({ ...base, tog
 {
   const GL = await import('./grid_logic.js'), GS = await import('./grid_stage.js'), BL = await import('./build_logic.js'), V = await import('./labhint_view.js');
   const s8 = sites.find((s) => s.lab.key === 'materialer'), s5 = sites.find((s) => s.lab.key === 'tau');
-  const st8 = H.solutionSteps(s8); assert.equal(st8.length, 2);
-  assert.deepEqual(st8.map((q) => [q.n, q.mat, q.a.kind + (q.a.side || q.a.label), q.b.kind + (q.b.side || q.b.label)]), [[1, 'rope', 'anchorleft', 'nodeA'], [2, 'steel', 'nodeA', 'anchorright']]);
-  assert.equal(H.stepsLine(st8, nb), '1: velg TAU, trekk fra venstre anker til knute A. 2: velg STÅL, trekk fra knute A til høyre anker. Trykk PRØV.');
-  assert.equal(H.stepsLine(st8, en), '1: pick ROPE, drag from the left anchor to node A. 2: pick STEEL, drag from node A to the right anchor. Press TRY.');
-  assert.deepEqual(st8.map((q) => H.markText(q, nb)), ['1 TAU', '2 STÅL']); assert.deepEqual(st8.map((q) => H.markText(q, en)), ['1 ROPE', '2 STEEL']);
+  const st8 = H.solutionSteps(s8); assert.equal(st8.length, 7, 'R246: fagverket har sju staver');
+  assert.deepEqual(st8.map((q) => [q.n, q.mat, q.a.kind + (q.a.side || q.a.label), q.b.kind + (q.b.side || q.b.label)]), [[1, 'steel', 'anchorleft', 'nodeA'], [2, 'wood', 'nodeA', 'nodeB'], [3, 'wood', 'nodeB', 'nodeC'], [4, 'wood', 'nodeC', 'anchorright'], [5, 'wood', 'anchorleft', 'nodeD'], [6, 'wood', 'nodeD', 'anchorright'], [7, 'wood', 'nodeD', 'nodeB']]);
+  assert.equal(H.stepsLine(st8, nb), 'Bygg stavene i rekkefølge etter merkene 1–7 på skissen (1 STÅL, 6 TRE). Trykk PRØV.', 'mer enn fire steg: bare materialene (merkene viser rekkefølgen)');
+  assert.equal(H.stepsLine(st8, en), 'Build the rods in the order of the marks 1–7 on the sketch (1 STEEL, 6 WOOD). Press TRY.');
+  assert.ok(H.stepsLine(st8, nb).length < 120, 'kort steg-linje (én til to linjer)');
+  assert.deepEqual(st8.map((q) => H.markText(q, nb)), ['1 STÅL', '2 TRE', '3 TRE', '4 TRE', '5 TRE', '6 TRE', '7 TRE']); assert.deepEqual(st8.slice(0, 2).map((q) => H.markText(q, en)), ['1 STEEL', '2 WOOD']);
+  assert.equal(H.stepsLine(st8.slice(0, 2), nb), '1: velg STÅL, trekk fra venstre anker til knute A. 2: velg TRE, trekk fra knute A til knute B. Trykk PRØV.', 'to steg: lang form');
   assert.ok(!/\b(tast|mellomrom|key press)\b/i.test(H.stepsLine(st8, nb) + H.stepsLine(st8, en)), 'ingen taster');
   // sted 5 har egen løsning som data; stegene følger rekkefølgen og materialene i dataene, ikke noe håndskrevet
   const st5 = H.solutionSteps(s5); assert.equal(st5.length, s5.grid.solution.rods.length); assert.deepEqual(st5.map((q) => q.mat), s5.grid.solution.rods.map((r) => r[2]));
-  assert.equal(H.stepsLine(st5, nb), '1: TAU venstre anker → knute A. 2: TAU knute A → knute B. 3: TRE knute B → høyre anker. Trykk PRØV.'); assert.match(H.stepsLine(st5, en), /3: WOOD node B → the right anchor/);
+  assert.equal(H.stepsLine(st5, nb), 'Bygg stavene i rekkefølge etter merkene 1–5 på skissen (4 TRE, 1 TAU). Trykk PRØV.'); assert.match(H.stepsLine(st5, en), /1 ROPE/);
   assert.deepEqual(H.solutionSteps({ lab: {} }), []); assert.equal(H.stepsLine([], nb), '');
-  assert.ok(H.stepsLine(H.solutionSteps({ ...s5, grid: { ...s5.grid, solution: { nodes: [[-1.75, 0], [0, 0], [1.75, 0]], rods: [[0, 2, 'wood'], [2, 3, 'wood'], [3, 4, 'wood'], [4, 1, 'wood']] } } }), nb).includes('1: TRE venstre anker → knute A.'), 'mer enn to steg gir den korte formen');
+  assert.ok(H.stepsLine(H.solutionSteps({ ...s5, grid: { ...s5.grid, solution: { nodes: [[-1.75, 0], [0, 0], [1.75, 0]], rods: [[0, 2, 'wood'], [2, 3, 'wood'], [3, 4, 'wood'], [4, 1, 'wood']] } } }), nb).includes('1: TRE venstre anker → knute A.'), 'tre til fire steg gir den korte formen');
   // alle kjente løsninger vinner fortsatt (sted 5 og 8 fra stedets data)
   for (const s of [s5, s8]) {
     const sol = H.gridSolutionOf(s), B = BL.createBuild(JSON.parse(JSON.stringify(s)), {}, []); B.gridDeck = false; GL.setMode(B, 'grid');
@@ -104,11 +106,11 @@ assert.ok(H.hintShown({ ...base, toggled: true }) && !H.hintShown({ ...base, tog
   }
   // tegning: materialfarger, merker med navn og knutebokstav, uthevet steg
   const texts = [], fills = [], g = new Proxy({}, { get: (t, k) => (k === 'measureText' ? () => ({ width: 40 }) : k === 'fillText' ? (x) => texts.push(x) : (...a) => {}), set: (t, k, v) => { if (k === 'strokeStyle') fills.push(v); return true; } });
-  const gg = H.gridGhostOf(s8); assert.equal(V.drawGridGhost(g, gg, (u, v) => ({ x: 200 + u * 40, y: 300 - v * 40 }), { steps: st8, T: nb, hi: 1 }), 2);
-  assert.ok(texts.includes('1 TAU') && texts.includes('2 STÅL') && texts.includes('A'), `merker og knute: ${texts}`);
-  assert.ok(fills.includes('#d8b46a') && fills.includes('#8fa3b8') && fills.includes('#ffd23f'), 'materialfarger og uthevet steg');
-  assert.equal(H.nextStep(-1, 2), 0); assert.equal(H.nextStep(1, 2), 0); assert.equal(H.nextStep(0, 0), -1);
-  assert.match(H.stepLog('lab8', st8[1]), /^vis løsning steg 2 steel/);
+  const gg = H.gridGhostOf(s8); assert.equal(V.drawGridGhost(g, gg, (u, v) => ({ x: 200 + u * 40, y: 300 - v * 40 }), { steps: st8, T: nb, hi: 1 }), 7);
+  assert.ok(texts.includes('1 STÅL') && texts.includes('2 TRE') && texts.includes('A'), `merker og knute: ${texts}`);
+  assert.ok(fills.includes('#c98a45') && fills.includes('#8fa3b8') && fills.includes('#ffd23f'), 'materialfarger (tre, stål) og uthevet steg');
+  assert.equal(H.nextStep(-1, 2), 0); assert.equal(H.nextStep(1, 2), 0); assert.equal(H.nextStep(0, 0), -1); assert.equal(H.nextStep(6, 7), 0);
+  assert.match(H.stepLog('lab8', st8[1]), /^vis løsning steg 2 wood/);
   const bs = fs.readFileSync('./build.js', 'utf8'); assert.ok(bs.includes('createLabSteps') && bs.includes("logEv('bygg', stepLog"), 'build.js bruker steg-linja og logger');
 }
 console.log('test_labhint ok');

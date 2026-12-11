@@ -78,6 +78,6 @@ const lean = () => build([['d1', -s, 0], ['d3', s, 0], ['c1', -s, 2 * s], ['c3',
   assert.ok(read('./settings_util.js').includes("'buildcable'"), 'valget ligger i Byggeskjerm-gruppen'); assert.ok(read('./docs/INNSTILLINGER.md').includes('tlm.buildcable'), 'dokumentert');
   assert.ok(/logEv\('bygg', `kabel/.test(read('./grid_view.js')) && /logEv\('bygg', `kabel \$\{v/.test(main), 'logEv ved kabel og ved valget');
   const row = (CH.CHANGES || CH.default || []).find((c) => /kabel|hengebro/i.test(c.title)); assert.ok(row && row.level === 'bygglab' && row.how.length >= 1, 'NYTT-rad for kabel/Hengebro');
-  assert.ok(/CABLE_SAG/.test(read('./grid_view.js')) && /quadraticCurveTo/.test(read('./grid_view.js')), 'kabelen tegnes med lett nedbøyning');
+  assert.ok(/ropeDrop/.test(read('./grid_view.js')) && /quadraticCurveTo/.test(read('./grid_view.js')), 'kabelen (og tauet, R246) tegnes med lett nedbøyning');
 }
 console.log('cable-tester grønne');

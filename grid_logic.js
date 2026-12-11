@@ -146,9 +146,9 @@ export function roadRodIds(B) {
 }
 // R157: rollen til en stav. Standard: kjøredekket er alltid gulv, tau og kabel alltid tau. Sted med veilinje: på veilinjen = gulv, ellers bjelke (som R108).
 // Sted uten veilinje (ankre i ulik høyde): flatere enn 30° = gulv, brattere = bjelke. Har spilleren valgt selv (`r.role`), står valget fast.
-// Unntak (så alt som virket før R157 virker): tau eller kabel som ligger PÅ veilinjen er veibane som i R108 (et hengende dekk av kabel bærer lasten); det er fast gulv og kan ikke byttes.
+// R246: tau er aldri veibane (et flatt tau bærer ikke en bil: det siger ned og bærer bare strekk). Unntak: kabel PÅ veilinjen er hengende dekk (Hengebro, R127): fast gulv som bare holder når den er hengt opp i kabler.
 const isRope = (r) => !!GRID_MAT[r.mat]?.rope;
-export const rodFixedRole = (r, road) => (r.deck ? ROLE_FLOOR : isRope(r) ? (road && road.has(r.id) ? ROLE_FLOOR : ROLE_ROPE) : null);
+export const rodFixedRole = (r, road) => (r.deck ? ROLE_FLOOR : isRope(r) ? (road && road.has(r.id) && r.mat === 'cable' ? ROLE_FLOOR : ROLE_ROPE) : null);
 export function rodDefaultRole(B, r, road = roadRodIds(B)) {
   const fx = rodFixedRole(r, road); if (fx) return fx;
   if (road) return road.has(r.id) ? ROLE_FLOOR : ROLE_BEAM;

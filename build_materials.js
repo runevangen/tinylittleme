@@ -68,10 +68,20 @@ export const GRID_MATS = ['wood', 'steel', 'rope', 'cable'];   // R127: kabel si
 export const GRID_MAT = {
   wood:  { joint: GRID_WOOD_JOINT, name: 'Tre', en: 'Wood', color: '#c98a45', h: 0.5, price: 0.5, m: 0.5, alpha: 0.12, mcap: 2200 * GRID_WOOD_K, E: 1000 * GRID_WOOD_K, st: 12000 * GRID_WOOD_K, sc: 14000 * GRID_WOOD_K, brittle: 1, duct: 0, fric: FRIC_DEFAULT, axial: 1 },
   steel: { joint: 3, name: 'Stål', en: 'Steel', color: '#8fa3b8', h: 0.5, price: 1.5, m: 0.9, alpha: 0.12, mcap: 7000, E: 3000, st: 36000, sc: 40000, brittle: 0, duct: 0.6, fric: 0.5, axial: 1 },
-  rope:  { joint: 1, name: 'Tau', en: 'Rope', color: '#d8b46a', h: 0.3, price: 0.4, m: 0.15, alpha: 0.02, mcap: 200, E: 5, st: 16000, sc: 50, brittle: 1, duct: 0, fric: 0.8, axial: 1, rope: true },
+  rope:  { joint: 1, name: 'Tau', en: 'Rope', color: '#d8b46a', h: 0.3, price: 0.4, m: 0.15, alpha: 0.02, mcap: 200, E: 5, st: 16000, sc: 50, brittle: 1, duct: 0, fric: 0.8, axial: 1, rope: true, sag: 0.1 },
   // R127: kabel = tau med høy strekkstyrke (sterkere enn stål i strekk), null trykkstyrke (ingen knekking, ensidig avstandsbinding), tynn og lett; vises med lett nedbøyning (sag, tegnes bare). Bak valget `buildcable`.
   cable: { joint: 3, name: 'Kabel', en: 'Cable', color: '#b9c4cf', h: 0.25, price: 0.8, m: 0.2, alpha: 0.02, mcap: 6000, E: 5, st: 120000, sc: 50, brittle: 1, duct: 0, fric: 0.5, axial: 1, rope: true, sag: 0.06 },
 };
+// R246: tau og kabel henger ned: en stav av tau/kabel er lengre enn avstanden mellom knutene (parabel: buelengde = L · (1 + 8/3 · sag²)), så et flatt tau gir etter til det henger som en kurve og kan ikke bære noe tvers på seg selv. Tau 10 %, kabel 6 % (andel av lengden).
+export const ropeSlack = (sag) => (sag > 0 ? (8 / 3) * sag * sag : 0);
+// lengden en binding mellom to knuter får: stive staver = avstanden; tau og kabel er lengre jo mer vannrett de ligger (et loddrett oppheng henger rett, et flatt tau siger): slakk = ropeSlack(sag) · cos²(vinkel fra vannrett)
+export function ropeLen(a, b, M) {
+  const dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy); if (!M.rope || !(M.sag > 0) || d < 1e-9) return d;
+  return d * (1 + ropeSlack(M.sag) * (dx * dx) / (d * d));
+}
+// nedsigen i tegningen (samme regel som ropeLen: bare vannrette staver siger): hvor langt midten henger under linjen mellom endene, i samme enhet som dx og dy (R246: tau som kabel)
+export function ropeDrop(mat, dx, dy) { const s = GRID_MAT[mat]?.sag, L = Math.hypot(dx, dy); return s > 0 && L > 1e-9 ? s * 2 * L * (dx * dx) / (L * L) : 0; }
+export const ROPE_SAG = GRID_MAT.rope.sag;
 export const CABLE_SAG = GRID_MAT.cable.sag;   // nedbøyning som andel av lengden (kun tegning)
 export const rodType = (mat, len) => `rod_${mat}_${Math.round(len * 100)}`;   // lengde i hundredeler (1,75 -> 175)
 const ROD_RE = /^rod_(wood|steel|rope|cable)_(\d{1,5})$/;

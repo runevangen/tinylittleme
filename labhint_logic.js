@@ -50,7 +50,9 @@ export const matName = (mat, T) => String(T('grid.mat.' + mat) || mat).toUpperCa
 export const markText = (st, T) => `${st.n} ${matName(st.mat, T)}`;   // «1 TAU» / «2 STEEL» (merket ved staven)
 // én setning per steg; mer enn to steg gir den korte formen så den passer i sonen
 export const stepText = (st, T, short = false) => T(short ? 'lhstep.step.short' : 'lhstep.step.pick', { n: st.n, mat: matName(st.mat, T), a: pointName(st.a, T), b: pointName(st.b, T) });
-export const stepsLine = (steps, T) => steps.length ? steps.map((st) => stepText(st, T, steps.length > 2)).join(' ') + ' ' + T('lhstep.step.go', { go: T('build.try') }) : '';
+export const STEPS_MANY = 4;   // R246: flere enn fire steg (fagverk med sju staver) blir for mye tekst: da står bare materialene og merkene på skissen viser rekkefølgen
+export const matSummary = (steps, T) => { const c = new Map(); for (const st of steps) c.set(st.mat, (c.get(st.mat) || 0) + 1); return [...c].map(([m, n]) => `${n} ${matName(m, T)}`).join(', '); };
+export const stepsLine = (steps, T) => (!steps.length ? '' : steps.length > STEPS_MANY ? T('lhstep.many', { n: steps.length, mats: matSummary(steps, T) }) : steps.map((st) => stepText(st, T, steps.length > 2)).join(' ')) + (steps.length ? ' ' + T('lhstep.step.go', { go: T('build.try') }) : '');
 export const nextStep = (cur, n) => (n ? (cur == null || cur < 0 ? 0 : (cur + 1) % n) : -1);   // trykk på merket/steget: uthev neste (rundt)
 export const stepLog = (id, st) => `vis løsning steg ${st.n} ${st.mat}: ${id}`;
 

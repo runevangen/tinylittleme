@@ -15,13 +15,13 @@ const run = (k, B) => { const st = GS.stageOf(site(k)); return st.loads.map((l) 
 const wins = (k, B) => run(k, B).every((x) => x === 'won');
 const judge = (k, B) => GS.judge(B.site, GS.stageOf(site(k)), B.placed, B.links, { loadsDone: wins(k, B) });
 
-// kjente løsninger (rutenettpunkter; 0 og 1 er ankrene, 2.. er nodes i rekkefølge): en tau-stav og en stål-stav, eller en knute høyt over midten
-const SOL = {
-  faa: { nodes: [[-1.75, 0]], rods: [[0, 2, 'rope'], [2, 1, 'steel']] },
-  tung: { nodes: [[-1.75, 0], [0, 0]], rods: [[0, 2, 'rope'], [2, 3, 'steel'], [3, 1, 'steel']] },
-  hull: { nodes: [[-2.25, 0], [2.25, 0]], rods: [[0, 2, 'rope'], [2, 3, 'steel'], [3, 1, 'steel']] },
+// kjente løsninger (rutenettpunkter; 0 og 1 er ankrene, 2.. er nodes i rekkefølge)
+const SOL = {   // R246: tau er ikke vei lenger, så løsningene er stål: på gap 7 én kort og én lang stav (1,75 + 5,25, kostnad 11), på gap 9 to like staver midt over (kostnad 14)
+  faa: { nodes: [[-1.75, 0]], rods: [[0, 2, 'steel'], [2, 1, 'steel']] },
+  tung: { nodes: [[-1.75, 0]], rods: [[0, 2, 'steel'], [2, 1, 'steel']] },
+  hull: { nodes: [[0, 0]], rods: [[0, 2, 'steel'], [2, 1, 'steel']] },
   skraa: { nodes: [[-1.625, 0]], rods: [[2, 0, 'steel'], [2, 1, 'steel']] },
-  slutt: { nodes: [[-2.25, 0], [0, 0]], rods: [[0, 2, 'rope'], [2, 3, 'steel'], [3, 1, 'steel']] },
+  slutt: { nodes: [[0, 0]], rods: [[0, 2, 'steel'], [2, 1, 'steel']] },
 };
 
 // ---------- 1) stedene som data ----------
@@ -29,7 +29,7 @@ const SOL = {
   assert.deepEqual(sites.slice(10).map((s) => s.lab.key), KEYS, 'sted 11–15 i rekkefølge'); assert.deepEqual(sites.slice(10).map((s) => s.lab.n), [11, 12, 13, 14, 15]);
   assert.ok(sites.every((s) => s.lab.of === 15), 'of = 15 på alle');
   for (const k of KEYS) {
-    const s = site(k), st = GS.stageOf(s); assert.ok(st && st.maxRods >= 2 && st.maxRods <= 5, `${k}: stavbudsjett`); assert.ok(st.budget <= 12 || k === 'hull', `${k}: trangt budsjett`);
+    const s = site(k), st = GS.stageOf(s); assert.ok(st && st.maxRods >= 2 && st.maxRods <= 5, `${k}: stavbudsjett`); assert.ok(st.budget <= 14, `${k}: trangt budsjett`);   // R246: uten tau som vei er stål eneste som holder; billigste stål-løsning koster 11 (gap 7) og 14 (gap 9), så budsjettet er satt like over
     assert.ok(s.grid.stars.three.cost <= s.grid.stars.two.cost && s.grid.stars.two.cost <= st.budget, `${k}: stjerner innenfor budsjettet`); assert.ok(s.grid.stars.two.parts <= st.maxRods, `${k}: stjerner innenfor stavbudsjettet`);
     assert.ok(s.lab.solutions.length >= 2 && s.ref.placed.length >= 1, `${k}: klassiske løsninger finnes`); assert.equal(s.d, 4); assert.ok(sites.some((q) => q.id === s.id));
   }
@@ -39,7 +39,7 @@ const SOL = {
   for (const k of ['hull', 'slutt']) { const a = G.gridAnchors(site(k)); assert.ok(a[1].u - a[0].u > G.MAX_LEN, `${k}: ingen stav rekker over alene (${a[1].u - a[0].u} > ${G.MAX_LEN})`); }
   { const a = G.gridAnchors(site('skraa')); assert.ok(a[1].v - a[0].v >= 3, 'skrå grunn: høyre side ligger høyere'); }
   // mer og mer krevende: tyngre last, flere laster og færre staver mot slutten
-  assert.ok(GS.stageOf(site('tung')).massK > GS.stageOf(site('faa')).massK && GS.stageOf(site('tung')).loads.length > 1, 'tung last er tyngre'); assert.ok(GS.stageOf(site('slutt')).maxRods <= GS.stageOf(site('faa')).maxRods && GS.stageOf(site('slutt')).budget < GS.stageOf(site('hull')).budget, 'siste prøve er trangest');
+  assert.ok(GS.stageOf(site('tung')).massK > GS.stageOf(site('faa')).massK && GS.stageOf(site('tung')).loads.length > 1, 'tung last er tyngre'); assert.ok(GS.stageOf(site('slutt')).maxRods <= GS.stageOf(site('faa')).maxRods && GS.stageOf(site('slutt')).maxRods < GS.stageOf(site('hull')).maxRods, 'siste prøve er trangest (færrest staver)');
 }
 
 // ---------- 2) kjente løsninger vinner innenfor alle begrensninger ----------
@@ -51,15 +51,17 @@ for (const k of KEYS) {
 
 // ---------- 3) én enkelt planke (rett rad av én type) holder ikke, og én stav rekker ikke over ----------
 for (const k of KEYS) {
-  const s = site(k), a = G.gridAnchors(s), st = GS.stageOf(s), mid = G.latticePoints(s).filter((p) => p.v === a[0].v && p.u > a[0].u + 1e-6 && p.u < a[1].u - 1e-6).sort((p, q) => p.u - q.u); let n = 0;
+  const s = site(k), a = G.gridAnchors(s), st = GS.stageOf(s), mid = G.latticePoints(s).filter((p) => p.v === a[0].v && p.u > a[0].u + 1e-6 && p.u < a[1].u - 1e-6).sort((p, q) => p.u - q.u); let n = 0, steelOk = 0;
   if (a[0].v === a[1].v) for (let mask = 0; mask < (1 << mid.length); mask++) {
     const ns = mid.filter((_, i) => (mask >> i) & 1), chain = [0, ...ns.map((_, i) => i + 2), 1], pts = [a[0], ...ns, a[1]]; if (pts.some((p, i) => i && Math.abs(p.u - pts[i - 1].u) > G.MAX_LEN + 1e-6)) continue;
     for (const m of ['wood', 'steel', 'rope']) {
       const B = build(k, { nodes: ns.map((p) => [p.u, p.v]), rods: chain.slice(1).map((c, i) => [chain[i], c, m]) }, true); n++;   // uten stavbudsjett: det er fysikken og budsjettet som stopper den, ikke bare antall staver
-      assert.ok(!(wins(k, B) && judge(k, B).passed), `${k}: rett rad av ${m} (${ns.length + 1} staver) består ikke`);
+      const ok = wins(k, B) && judge(k, B).passed;
+      if (m === 'steel' && ok) { steelOk++; assert.equal(judge(k, B).cost, st.budget, `${k}: bare den billigste stål-raden (kostnad ${st.budget}) består, ikke ${ns.length + 1} staver til ${judge(k, B).cost}`); }   // R246: tre og tau alene taper alltid; stål består bare i den billigste delingen
+      else assert.ok(!ok, `${k}: rett rad av ${m} (${ns.length + 1} staver) består ikke`);
     }
   }
-  if (a[0].v === a[1].v) assert.ok(n >= 3, `${k}: prøvde ${n} rette rader`);
+  if (a[0].v === a[1].v) { assert.ok(n >= 3, `${k}: prøvde ${n} rette rader`); assert.ok(steelOk >= 1 && steelOk <= 2, `${k}: én eller to like billige stål-deling(er) består (${steelOk})`); }
   // en enkelt stav mellom ankrene: for lang (maks ${MAX_LEN}) eller for dyr
   const B = mk(k), r = G.gAddRod(B, 'a1', 'a2', 'steel'); assert.equal(r.ok, false, `${k}: én stav rekker ikke mellom ankrene`); assert.equal(r.why, 'far');
   // tomt rutenett vinner ikke
@@ -67,12 +69,12 @@ for (const k of KEYS) {
 }
 // skrå grunn: ingen rett rad finnes (ankrene ligger ikke på samme rutenettlinje); tre og tau alene (én knute, to staver) holder ikke
 {
-  const s = site('skraa'), pts = G.latticePoints(s).filter((p) => p.v <= 3.3 && Math.abs(p.u) <= 3.3 && !G.gridAnchors(s).some((a) => a.u === p.u && a.v === p.v)); let n = 0;
+  const s = site('skraa'), pts = G.latticePoints(s).filter((p) => p.v <= 3.3 && Math.abs(p.u) <= 3.3 && !G.gridAnchors(s).some((a) => a.u === p.u && a.v === p.v)); let n = 0, steelOk = 0;
   for (const m of ['wood', 'rope']) for (const p of pts) { let B; try { B = build('skraa', { nodes: [[p.u, p.v]], rods: [[0, 2, m], [2, 1, m]] }, true); } catch { continue; } n++; assert.ok(!(wins('skraa', B) && judge('skraa', B).passed), `skraa: ${m} alene (node ${p.u},${p.v}) består ikke`); }
   assert.ok(n >= 6, 'skraa: prøvde ' + n);
 }
-// stål hele veien: for dyrt (fra sted 12 og alltid over budsjettet i serien)
-for (const k of KEYS) { const s = site(k), a = G.gridAnchors(s); if (a[0].v !== a[1].v) continue; const mid = G.latticePoints(s).filter((p) => p.v === a[0].v && Math.abs(p.u - (a[0].u + a[1].u) / 2) < 1e-6)[0]; if (!mid) continue; const B = build(k, { nodes: [[mid.u, mid.v]], rods: [[0, 2, 'steel'], [2, 1, 'steel']] }, true); const j = judge(k, B); assert.ok(j.over || !wins(k, B), `${k}: stål i to staver er over budsjett eller holder ikke (${j.cost} av ${j.budget})`); }
+// stål hele veien (alle knutepunkt på veien, like staver): for dyrt
+for (const k of KEYS) { const s = site(k), a = G.gridAnchors(s); if (a[0].v !== a[1].v) continue; const mids = G.latticePoints(s).filter((p) => p.v === a[0].v && p.u > a[0].u + 1e-6 && p.u < a[1].u - 1e-6).sort((p, q) => p.u - q.u); const B = build(k, { nodes: mids.map((p) => [p.u, p.v]), rods: [0, ...mids.map((_, i) => i + 2), 1].slice(1).map((c, i, arr) => [i ? arr[i - 1] : 0, c, 'steel']) }, true); const j = judge(k, B); assert.ok(j.over || !wins(k, B), `${k}: stål hele veien er over budsjett eller holder ikke (${j.cost} av ${j.budget})`); }
 
 // ---------- 4) stavbudsjettet stopper nye staver (grunn 'rods'), og går an å slå av ----------
 {
@@ -138,17 +140,17 @@ for (const k of KEYS) { const s = site(k), a = G.gridAnchors(s); if (a[0].v !== 
   const cfg = { on: true, lock: false, massK: 1, budgetK: 1 };
   const bm = createBuildMode({ scene: { add() {}, remove() {} }, LEVEL: JSON.parse(JSON.stringify(L)), player: { ...player }, $: () => mkEl(), T: (k, v) => k + (v ? JSON.stringify(v) : ''), logEv: (t, d) => log.push([t, d]), toast: (m) => log.push(['toast', m]), TOUCH: true, buzz() {}, audio: {}, isPlay: () => true, isMenu: () => false, isBoss: () => false, isWon: () => false, isOv: () => false, getSnap: () => true, setSnap() {}, allParts: () => true, onChange() {}, store, levelId: 'etest', getStage: () => cfg });
   bm.update(0.016, true); assert.ok(bm.open('lab11', { force: true })); assert.ok(bm.grid.toggle() && bm.grid.on);
-  assert.equal(bm.stage.now.maxRods, 3, 'oppdraget har stavbudsjett'); assert.equal(bm.stage.now.budget, 10); assert.ok(bm.stage.lines()[0].t.includes('gstage.rodsCap'), 'kortet nevner stavbudsjettet'); assert.equal(bm.grid.info().rods.length, 0);
+  assert.equal(bm.stage.now.maxRods, 3, 'oppdraget har stavbudsjett'); assert.equal(bm.stage.now.budget, 11); assert.ok(bm.stage.lines()[0].t.includes('gstage.rodsCap'), 'kortet nevner stavbudsjettet'); assert.equal(bm.grid.info().rods.length, 0);
   const tapAt = (u, v) => { const p = bm.screenPos(u, v); bm.grid.tap(p.x, p.y); };
   const an = bm.grid.info().nodes.filter((n) => n.fixed).sort((p, q) => p.u - q.u);
-  // bygg to staver (tau og stål) som i den kjente løsningen
-  tapAt(an[0].u, an[0].v); bm.grid.setMat('rope'); tapAt(-1.75, 0); bm.grid.setMat('steel'); tapAt(an[1].u, an[1].v);
+  // bygg to staver (stål, en kort og en lang) som i den kjente løsningen
+  tapAt(an[0].u, an[0].v); bm.grid.setMat('steel'); tapAt(-1.75, 0); bm.grid.setMat('steel'); tapAt(an[1].u, an[1].v);
   assert.equal(bm.grid.info().rods.length, 2, JSON.stringify(bm.grid.info().rods)); assert.equal(bm.stage.now.maxRods - bm.grid.info().rods.length, 1, 'én stav igjen');
   // en tredje går, en fjerde nektes med forklaring
   tapAt(-1.75, 0); bm.grid.setMat('wood'); tapAt(0, 1.75); assert.equal(bm.grid.info().rods.length, 3); tapAt(1.75, 0);
   assert.equal(bm.grid.info().rods.length, 3, 'fjerde stav nektes'); assert.ok(log.some(([t, m]) => t === 'toast' && /grid\.err\.rods/.test(m)), 'forklaring (toast): ' + JSON.stringify(log.filter(([t]) => t === 'toast').slice(-2)));
   // PRØV med en stav for mye (tre-stav i veien) feiler ikke av seg selv, men den rene løsningen gir bestått og poeng
-  bm.resetBuild(); assert.equal(bm.grid.info().rods.length, 0); tapAt(an[0].u, an[0].v); bm.grid.setMat('rope'); tapAt(-1.75, 0); bm.grid.setMat('steel'); tapAt(an[1].u, an[1].v);
+  bm.resetBuild(); assert.equal(bm.grid.info().rods.length, 0); tapAt(an[0].u, an[0].v); bm.grid.setMat('steel'); tapAt(-1.75, 0); bm.grid.setMat('steel'); tapAt(an[1].u, an[1].v);
   assert.ok(bm.startTry()); for (let i = 0; i < 6000 && bm.running; i++) bm.update(1 / 60, true); assert.equal(bm.result.state, 'won', 'løsningen vinner i byggeskjermen'); assert.equal(bm.stage.state.passed, true);
   const ls = bm.stage.lines().map((x) => x.t); assert.ok(ls.some((t) => /gstage\.eff/.test(t)), 'poenglinje i kortet: ' + ls); assert.ok(log.some(([t, d]) => t === 'bygg' && /^poeng lab11: \d+ \(3 stjerner, 2 av 3 staver, belastning/.test(d)), 'poeng logges: ' + JSON.stringify(log.filter(([, d]) => /poeng/.test(String(d)))));
   assert.ok(EF.effBest(store, 'etest', 'lab11') >= 100 + 80 + 15, 'beste poeng lagres'); assert.deepEqual(bm.stage.passed, ['lab11']);

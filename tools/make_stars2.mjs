@@ -42,9 +42,13 @@ for (const [file] of sources) {
     const st = GS.stageOf(site); if (!st || !G.deckPoints(site)) continue;
     if (st.wind) { console.log(site.id, 'vind: bare dobbel bro tåler den, hoppes over'); continue; }
     let start = null; for (const rows of [1, 2]) { const sp = pratt(site, rows, 'steel'); if (sp && wins(site, st, sp)) { start = sp; break; } } if (!start && site.ref?.grid) start = site.ref.grid.rods.some(() => true) ? site.ref.grid : null;
+    const own = site.grid?.solution && wins(site, st, site.grid.solution) ? site.grid.solution : null;   // R246: stedets egen løsning (data) er også en startbro: en liten kongestolpe er ofte billigere enn minimert Pratt
+    if (!start && own) start = own;
     if (!start || !wins(site, st, start)) { console.log(site.id, 'ingen startbro som vinner: hoppes over'); continue; }
     const sc = (k) => (s) => { const B = tryB(site, s); if (!B) return 1e9; const x = R2.measure(B.placed, B.links); return k === 'cost' ? x.cost * 1000 + x.weight * 10 + x.parts : x.weight * 1000 + x.cost * 10 + x.parts; };
-    const cheap = minimise(site, st, start, sc('cost')), light = minimise(site, st, start, sc('weight'));
+    const starts = own && own !== start ? [start, own] : [start], pick = (k) => starts.map((x) => minimise(site, st, x, sc(k))).sort((a, b) => sc(k)(a) - sc(k)(b))[0];
+    const cheap = pick('cost'), inBudget = (t) => { const B = tryB(site, t); return !!B && R2.measure(B.placed, B.links).cost <= st.budget; };
+    const light0 = pick('weight'), light = inBudget(light0) || !inBudget(cheap) ? light0 : minimise(site, st, cheap, sc('weight'), inBudget);   // R246: det letteste bygget skal også være innenfor budsjettet (ellers teller det ikke som bestått)
     const bonus = R2.bonusPoint(site), bn = bonus ? (s) => { const B = tryB(site, s); return !!B && R2.bonusHit(bonus, B.placed, B.links); } : null;
     let withBonus = null; if (bonus && bn(start)) withBonus = minimise(site, st, start, sc('cost'), bn);
     if (withBonus) { const bb = tryB(site, withBonus), c = R2.measure(bb.placed, bb.links).cost; if (c > st.budget) { console.log(site.id, `smulen koster for mye (${c} av ${st.budget}): ingen smule på dette stedet`); withBonus = null; } }
