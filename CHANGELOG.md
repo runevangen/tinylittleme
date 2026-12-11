@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.312** – R247 (familiemodus i byggeren: lette staver, nådetid før brudd, gulv som styrkes av støtten; fra Rune) i veikartet.
 - **2.311** – R246 ferdig: tau og kabel bærer bare strekk og har nedsig, et flatt tau fungerer ikke som vei, sted 8 Materialer er en ekte fagverksoppgave.
 - **2.310** – R246 (realistisk tau, ingen flat tau-bro, sted 8 som ekte oppgave; fra Rune) i veikartet.
 - **2.309** – R245 ferdig: ingen sidevind i vanlig byggeskjerm (fysikken er ren 2D), bred bro er bare utseende uten kostnad, sted 9 og Kjøkkenbro-delmål omlagt.
