@@ -2399,6 +2399,7 @@
        "car"
       ],
       "massK": 3,
+      "famMassK": 4,
       "budget": 11
      },
      "solution": {
@@ -3672,6 +3673,7 @@
        "car"
       ],
       "massK": 3,
+      "famMassK": 4,
       "budget": 14
      }
     },

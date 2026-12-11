@@ -20,12 +20,15 @@ export function stageOf(site) {
   const wind = Number.isFinite(s.wind) && s.wind > 0 ? Math.min(3, s.wind) : 0;   // R123: sidekraft (vind) i prøven: bare to-lags bygg (dobbel bro) tåler den
   const mats = Array.isArray(site.grid.mats) ? site.grid.mats.filter((m) => typeof m === 'string') : [];   // R127: stedet snevrer inn materialene (Hengebro: tre og kabel)
   const maxRods = Number.isInteger(s.maxRods) && s.maxRods > 0 ? Math.min(STAGE.rodsMax, s.maxRods) : 0;   // R237: faste begrensninger: så mange staver får du bruke (0 = ingen grense)
-  return { loads: loads.length ? loads : [DEFAULT_LOAD], massK, budget, key: site.lab?.key || site.id, ...(wind ? { wind } : {}), ...(mats.length ? { mats } : {}), ...(maxRods ? { maxRods } : {}) };
+  const famMassK = Number.isFinite(s.famMassK) && s.famMassK > 0 ? Math.min(STAGE.massMax, Math.max(0.1, s.famMassK)) : 0;   // R247: lasten i Familie-fysikken, der stedet trenger en annen vekt for fortsatt å være en oppgave (0 = samme som massK)
+  return { loads: loads.length ? loads : [DEFAULT_LOAD], massK, budget, key: site.lab?.key || site.id, ...(wind ? { wind } : {}), ...(mats.length ? { mats } : {}), ...(maxRods ? { maxRods } : {}), ...(famMassK ? { famMassK } : {}) };
 }
+// R247: oppdraget slik det gjelder i en byggefysikk: i Familie brukes stedets `famMassK` når den finnes (lasten veier da det tallet). Ingeniør: uendret.
+export const stageIn = (st, fam) => (st && fam && st.famMassK ? { ...st, massK: st.famMassK } : st);
 export const hasStage = (site) => !!stageOf(site);
 // innstillingene (admin) justerer: massK og budsjett gjøres om med en faktor, avrundet
-export function stageScaled(site, { massK = 1, budgetK = 1 } = {}) {
-  const s = stageOf(site); if (!s) return null;
+export function stageScaled(site, { massK = 1, budgetK = 1, fam = false } = {}) {
+  const s = stageIn(stageOf(site), fam); if (!s) return null;
   const mk = Number.isFinite(massK) && massK > 0 ? massK : 1, bk = Number.isFinite(budgetK) && budgetK > 0 ? budgetK : 1;
   return { ...s, massK: Math.min(STAGE.massMax, +(s.massK * mk).toFixed(2)), budget: Math.max(1, Math.round(s.budget * bk)) };
 }

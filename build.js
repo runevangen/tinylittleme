@@ -81,6 +81,8 @@ import { drawSpring, drawPulley } from './build_spring_view.js';   // R96: samme
 import { createPeaks, loadsNow, peakSummary, stressCss as gStressCss, colorCss as gColorCss, widthK as gWidthK, isDanger as gDanger, shown as gShown, pct as gPct } from './grid_stress.js';   // R73: farge etter belastning, «største belastning»
 import { createBuildHelp, bhCss } from './buildhelp_view.js';
 import { HIT } from './grid_logic.js';
+import { famOpts, famModeFor, famOn, createFamRun, famSummary, famResultKey, famLogLine, famInfoLines, famPose, warnSound, warnMat, netLevelKey, FAM } from './build_family.js';   // R247: familiemodus (lette staver, nådetid, gulv styrket av støtte)
+import { famCss, createFamBadge } from './build_family_view.js';
 import { loseKeyFor, flatRopes } from './ropeflat_logic.js';   // R246: tau i veien er ikke vei: tapsmelding
 import { guideSpec, snapRadius, previewOf, anchorsNear, guideLine } from './buildguide_logic.js';   // R200: guidet plassering (festepunkter som lyser, store treffsoner, forhåndsvisning)
 import { createHow, howCss } from './buildhow_view.js';   // R202: «vis meg hvordan» (eksempel og steg-for-steg)
@@ -163,7 +165,7 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
   const enabled = sites.length > 0;
   if (!isLab(LEVEL)) { const pg = ensurePlayGrid(sites); if (pg.length) logEv('bygg', `rutenett åpent i vanlige brett: ${pg.join(', ')}`); }   // R82: steder med to ankre og dekk får MODUS-knappen (brettfilene er uendret)
   const labSites = isLab(LEVEL) ? labSitesOf(LEVEL) : [], lab = labSites.length ? { reached: new Set(), moved: false, home: null } : null;   // R67: Bygglab (bygglab_logic.js): stedene på rad, ◀ ▶, ubegrenset mengde, målflagg
-  const st = document.createElement('style'); st.textContent = css + roleCss() + nofloorCss() + gridCss() + trhCss() + swCss() + buxCss() + cornersCss() + peakInfoCss() + liteCss() + lhStepsCss() + clearCss() + cbxCss() + tplCss() + howCss() + loupeCss() + bnCss() + bhCss() + lhCss() + blkCss() + D25_CSS + (lab ? labCss() : '') + nameCss(); document.head.appendChild(st);
+  const st = document.createElement('style'); st.textContent = css + roleCss() + nofloorCss() + gridCss() + trhCss() + swCss() + buxCss() + cornersCss() + peakInfoCss() + famCss() + liteCss() + lhStepsCss() + clearCss() + cbxCss() + tplCss() + howCss() + loupeCss() + bnCss() + bhCss() + lhCss() + blkCss() + D25_CSS + (lab ? labCss() : '') + nameCss(); document.head.appendChild(st);
   const types = { ...partTypes(LEVEL), ...bonusTypes() };   // R47: ekstradelene (smulebudsjett) har egne id-er og bor i samme tabell
   const mem = new Map(), st0 = store || { get: (k, d) => (mem.has(k) ? mem.get(k) : d), set: (k, v) => mem.set(k, v) };   // uten lagring (tester) holdes alt i minnet
   const bonusOpen = () => (getBonus() ? [...new Set([...unlockedBonus(getCrumbs(), getBonusStep()).map((b) => b.id), ...getBonusUnlocks(st0, levelId, Object.keys(bonusTypes()))])] : []);
@@ -198,7 +200,7 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
   const stageCfg = () => getStage() || {};
   const stageHere = () => !!active && !!stageCfg().on && hasStage(active);
   const stageNow = () => {
-    const g = stageHere() && isGrid(getB(active)) ? withBonus(stageScaled(active, { massK: stageCfg().massK, budgetK: stageCfg().budgetK }), foundCount(parts), getPartsStart() && !lab) : null;
+    const g = stageHere() && isGrid(getB(active)) ? withBonus(stageScaled(active, { massK: stageCfg().massK, budgetK: stageCfg().budgetK, fam: famOn(active) }), foundCount(parts), getPartsStart() && !lab) : null;
     const rg = active ? getB(active)?.rg : null; if (rg) { if (g && g.maxRods) rg.maxRods = g.maxRods; else if (rg.maxRods) delete rg.maxRods; }   // R237: stavbudsjettet gjelder bare mens oppdraget er på (fri bygging uten krav når det er av)
     return g;
   };   // R120: funnet del = +1 på budsjettet (bonus)
@@ -407,6 +409,10 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
   const d25 = createDoubleView({ root, T, logEv, toast, buzz, getB: () => (active ? getB(active) : null), site: () => active, isSim: () => !!sim, onChange: () => { onChange?.(); labels(); } });   // R123
   const bux = createBuildUx(buxCtx);
   const pki = createPeakInfo({ root, T, logEv, buzz });   // R230
+  // R247: familiemodus. famRun samler varsler og «holdt på nådetid» i prøven, famSum er oppsummeringen når prøven er ferdig; merket nederst sier hvilken fysikk som gjelder på stedet
+  const famBadge = createFamBadge({ root, T, logEv }); let famRun = null, famSum = null, famMode = 'ingenior', famWarnLogged = 0;
+  const famText = () => { const k = sim && simDone && !replaying ? famResultKey(famSum, sim.state.state === 'won') : ''; return k ? T(k) : ''; };
+  const famInfo = () => (sim && simDone && !replaying ? famInfoLines(famMode, famSum).map((l) => T(l.key, l.vars)).join('\n') : '');
   const liteCount = () => { const B = active ? getB(active) : null; return !B ? 0 : isGrid(B) ? (B.rg ? B.rg.rods.filter((r) => !r.deck).length : 0) : B.placed.length; };
   const lite = createLite({ root, T, logEv, buzz, count: liteCount, texts: () => ({ step: root.querySelector('.bhstep')?.textContent || '', hint: [hintEl.textContent || '', lhStepsText()].filter(Boolean).join(' '), peak: '' }) });   // R236: (i)-knappen for all hjelp
   const clr = createClear({ root, T, logEv, buzz, getOn: () => !!getClear() && !!active && (bux.on() || cbx.on()), hasBuilt: () => !!active && hasBuilt(getB(active)), isSim: () => !!sim, onClear: () => act.clearAll() });   // R239: SLETT ALT (søppelbøtte i hjørnet)
@@ -647,7 +653,8 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
     for (const an of (isGrid(B) ? gridAnchors(S) : siteAnchors(S))) { const p = sx(an.u, an.v); g2.beginPath(); g2.arc(p.x, p.y, 7, 0, 7); g2.fillStyle = '#3df0b0'; g2.fill(); g2.strokeStyle = '#0b1020'; g2.lineWidth = 2; g2.stroke(); }
     // R230: FRA/TIL-merkene i byggeskjermen er fjernet (spennet vises i verden og på BYGG-knappen)
     setLiteOn(getLite()); lite.frame(); clr.sync(); lhStepsSync();   // R236: «Lite tekst»
-    pki.sync({ done: !!sim && simDone && !replaying, enabled: getGridPeak(), text: peakLine() ? (isLite() ? peakLine() + '\n' + T('lite.legend') : peakLine()) : '' });   // R230 (R236: med lite tekst ligger ikonforklaringen i samme (i))
+    famBadge.sync(active ? famModeFor(active) : null, active?.id, !!sim && simDone, !!famText());   // R247
+    { const pl = peakLine(), fi = pl || famSum ? famInfo() : '', tx = [pl, fi].filter(Boolean).join('\n'); pki.sync({ done: !!sim && simDone && !replaying, enabled: getGridPeak(), text: tx ? (isLite() && pl ? tx + '\n' + T('lite.legend') : tx) : '' }); }   // R230 (R236: med lite tekst ligger ikonforklaringen i samme (i))
     if (!sim && lhOpen && lhAvail() && !(grid.on() && gridGhostOf(S))) drawLabGhost(g2, ghostBuildOf(S), sx, view.scale, '');   // R233 (R240: løsningen i rutenett tegnes oppå bygget, se under)
     if (sim) { drawSim(S, sx); drawBudget(B); cbx.draw(sx, tNow, g2); return; }
     if (grid.on()) {   // R72: rutenett-modus: prikker, knuter og staver i stedet for deler fra brettet
@@ -865,7 +872,7 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
   }
   const mixCol = (hex, k) => { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return `rgb(${Math.round(r + (230 - r) * k)},${Math.round(g * (1 - k * 0.8))},${Math.round(b * (1 - k * 0.8))})`; };
   function drawSim(S, sx) {
-    const rawPose = sim.pose(), bk = bendK();
+    const rawPose = simDone ? sim.pose() : famPose(sim.pose(), tNow), bk = bendK();   // R247: deler i varsel rister og siger litt (bare tegningen)
     if (bendSim !== sim) { bendSim = sim; bendRest = captureRest(rawPose); weakSeen = false; if (bk > 1) logEv('bygg', `bøyning forsterket ${bk}× i prøven`); }
     const pose = bendPose(rawPose, bendRest, bk), sc = view.scale, stressOn = getStress(), lm = loadMap(pose);   // R220: tegnet bøyning = hvile + forsterkning × virkelig forskyvning (fysikken er uendret)
     const gOn = !!gPeaks && !replaying && getGridStress() && isGrid(getB(active)), gamma = getGridGamma(), gLive = gOn && !simDone && sim.axial ? loadsNow(sim.axial()) : null;   // R73: farge etter belastning i rutenett-modus (nå under prøven, toppen etter)
@@ -928,7 +935,7 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
     }
     for (const q of confetti) { const p = sx(q.u, q.v); g2.fillStyle = q.c; g2.fillRect(p.x, p.y, 5, 8); }
     const st = sim.state;
-    setHint(simText());
+    { const ft = famText(); setHint(ft ? simText() + ' ' + ft : simText()); }   // R247: «på hengende håret» / «støtten gjorde gulvet sterkere»
     btn('try').textContent = T('build.stop'); btn('del').disabled = true; btn('rotl').disabled = btn('rotr').disabled = true; btn('undo').disabled = btn('reset').disabled = true;
   }
 
@@ -1151,11 +1158,12 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
     if (isGrid(B) && getDouble() && hasDouble(B) && !layersOf(B) && !startSim.wideLogged) { startSim.wideLogged = true; logEv('bygg', 'bred bro er bare visning'); }
     resetRunState('ny prøve'); let gdef = null; if (isGrid(B)) { const a = gridSimDefAuto(B); gdef = a.def; if (a.passed && !startSim.logged) { startSim.logged = true; logEv('bygg', 'lasten kjører bare på veien: støttestaver stopper den ikke'); } }
     const lay = isGrid(B) && getDouble() ? layersOf(B) : null, wind = isGrid(B) && getDouble() ? windFor(B, stageNow()) : 0; if (lay) gdef = { ...gdef, layers: lay };   // R123: to-lags bygg og sidekraft (build_phys.js createSim2)
-    simPass = new Set(passAny(B)); sim = createSim(isGrid(B) ? gdef : cdef(B), { strength: getStrength(), load: curLoad(), axial: getAxial(), ...(wind ? { wind } : {}), ...(stageNow() ? { massK: stageNow().massK } : {}) });
+    simPass = new Set(passAny(B)); sim = createSim(isGrid(B) ? gdef : cdef(B), { strength: getStrength(), load: curLoad(), axial: getAxial(), ...(wind ? { wind } : {}), ...(stageNow() ? { massK: stageNow().massK } : {}), ...famOpts(active) });
+    famMode = famModeFor(active); famRun = createFamRun(); famSum = null; famWarnLogged = 0;   // R247
     if (lay || wind) logEv('bygg', `dobbel bro prøve (buildwind) ${active.id}: ${lay ? `to plan (${B.rg.dbl.w}, ${B.rg.dbl.brace}), ${lay.braces.length} tverrstag` : 'ett plan'}, vind ${wind || 0}`);
     simLoad = curLoad(); effCache = null; winOver = false; loadMore = null; replaying = false; winSolved = false; winR2 = null; { const gc = getGhost() ? ghostChoice(recs.get(active.id), sim.pose()) : { rec: null, why: 'av' }; ghostRec = gc.rec; if (gc.why === 'endret') logEv('bygg', 'spøkelse skjult: delene er endret siden forrige prøve'); } recorder = createRecorder(sim, { load: simLoad }); simAcc = 0; simMarks = []; simBreaks = []; simWhy = null; simHelp = null; breakAt = -9; simDone = false; simT0 = tNow; confetti = []; sel = null; selLink = null; linkFrom = null; drag = null; gest = null; ptrs.clear();
     gPeaks = isGrid(B) ? createPeaks() : null; gSum = null; gSpeed = 'play'; grid.simSync('play', false); bux.onTry(); cbx.onTry(); swp.onTry();
-    nofloor.hide(); audio?.bstart?.(); root.classList.add('sim'); labels(); logEv('bygg', `prøv ${active.id}: ${B.placed.length} deler, ${B.links.length} koblinger, last ${simLoad}, modus ${isGrid(B) ? 'rutenett' : 'klassisk'}${ghostRec ? ', med spøkelse' : ''}, glass ${loupe.takeShown()} visninger, resultatknapper ${bn.takeUsed()} trykk, roller ${roleLine(roleStats(B))}`); return true;
+    nofloor.hide(); audio?.bstart?.(); root.classList.add('sim'); labels(); logEv('bygg', `prøv ${active.id}: ${B.placed.length} deler, ${B.links.length} koblinger, last ${simLoad}, modus ${isGrid(B) ? 'rutenett' : 'klassisk'}, byggefysikk ${famMode}${famMode === 'familie' ? ` (vekt ${FAM.mass}, nådetid ${FAM.grace} s, brudd ved ${FAM.hard}×, gulv +${Math.round(FAM.floor * 100)} % per støtte)` : ''}${ghostRec ? ', med spøkelse' : ''}, glass ${loupe.takeShown()} visninger, resultatknapper ${bn.takeUsed()} trykk, roller ${roleLine(roleStats(B))}`); return true;
   }
   const loadThe = (id) => T('build.loadThe.' + id);
   function simText() {   // R48: teksten nevner lasten som prøves (testfiguren har egne, eldre tekster)
@@ -1170,6 +1178,7 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
   // R112: ALL prøvetilstand nullstilles her (sim, opptak, spøkelse, merker, forklaring, resultat, konfetti, toppbelastning, resultatkort); alle veier bruker den
   function resetRunState(why) {
     spSnd.reset(); spLogged.clear();   // R196
+    famRun = null; famSum = null;   // R247
     const stale = staleKeys({ sim, simAcc, simMarks, simDone, simBreaks, simWhy, simHelp, confetti, breakAt, loadMore, winSolved, winOver, replaying, recorder, ghostRec, gPeaks, gSum, gSpeed });
     ({ sim, simAcc, simMarks, simDone, simBreaks, simWhy, simHelp, confetti, breakAt, loadMore, winSolved, winOver, replaying, recorder, ghostRec, gPeaks, gSum, gSpeed } = blankRun());
     root.classList.remove('sim'); bn.reset();
@@ -1228,6 +1237,8 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
         if (e.type === 'break') { simMarks.push({ u: e.u, v: e.v, t0: tNow }); simBreaks.push({ kind: e.mode || (isGrid(getB(active)) ? 'rod' : 'plank'), id: e.id, t: e.t, u: e.u, v: e.v }); breakAt = tNow; logEv('bygg', e.mode ? `${e.mode === 'buckle' ? 'knakk' : e.mode === 'tear' ? 'revnet' : 'knust'} ${e.id} ved ${e.t.toFixed(1)} s (kraft ${e.m} mot grense ${e.cap})` : `brakk ${e.id} ved ${e.t.toFixed(1)} s`); audio?.bbreak?.(); buzz?.(25); }
         else if (e.type === 'bracebreak') { logEv('bygg', `tverrstag røk ${e.id} ved ${e.t.toFixed(1)} s`); audio?.bbreak?.(); buzz?.(14); }   // R123
         else if (e.type === 'linkbreak') { simMarks.push({ u: e.u, v: e.v, t0: tNow }); simBreaks.push({ kind: e.kind, id: e.id, t: e.t, u: e.u, v: e.v }); breakAt = tNow; logEv('bygg', `${e.kind} røk ${e.id} ved ${e.t.toFixed(1)} s`); audio?.bbreak?.(); buzz?.(25); }
+        else if (e.type === 'warn') { famRun?.feed(e); const wm = warnSound(warnMat(e.mat, e.kind)); audio?.bwarn?.(wm); buzz?.(8); if (famWarnLogged++ < 8) logEv('bygg', `varsel ${e.id} (${e.kind}, ${wm}) ved ${e.t.toFixed(1)} s: ${Math.round(e.r * 100)} % av grensen, nådetid ${FAM.grace} s`); }   // R247
+        else if (e.type === 'held') { famRun?.feed(e); if (famWarnLogged++ < 12) logEv('bygg', `holdt på nådetid ${e.id}: over grensen i ${e.secs.toFixed(2)} s, høyest ${Math.round(e.peak * 100)} %`); }
         else if (e.type === 'yield') logEv('bygg', `${e.id} bøyer seg (seigt materiale gir etter)`);
         else if (e.type === 'creak') audio?.bcreak?.(e.stress);
         else if (e.type === 'hop') audio?.bhop?.();
@@ -1235,7 +1246,7 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
         else if (e.type === 'win') { audio?.barrive?.(); audio?.bstars?.(starsNow()); buzz?.([30, 40, 30]); if (!replaying) { winRes = sfor(active, getB(active)); const gst = stageNow(); winOver = overBudget(gst, winRes.cost); const r = winOver ? { passed: passedOf(active), solved: false, left: [] } : afterWin(lsite(), passedOf(active), simLoad); if (winOver) logEv('bygg', `oppdrag: holdt, men over budsjett (${winRes.cost} av ${gst.budget}) ${active.id}`); else { passedL.set(active.id, { sig: sigOf(getB(active)), ids: r.passed }); logEv('bygg', `last ${simLoad} bestått (${r.passed.length}/${requiredLoads(lsite()).length || 1})`); } winSolved = !replaying && r.solved; if (!replaying && r.solved) { const rec = recordBuildStars(st0, levelId, active.id, winRes); starsCache = null; logEv('bygg', `stjerner ${winRes.stars} (kostnad ${winRes.cost}, ${winRes.parts} deler, modus ${isGrid(getB(active)) ? 'rutenett' : 'klassisk'}) ${active.id}${rec.first ? ', første gang' : rec.improved ? ', ny rekord' : ''}`); solved.add(active.id); if (gst) stagePass(gst, winRes); else if (stageHere()) stagePass({ loads: [simLoad], budget: stageOf(active)?.budget || 0, massK: 1 }, winRes); commitWorld(active, 'prøve klarte det'); r2Win(gst); if (starGoalOf(active.id) && winRes?.stars === 3 && !stageHere()) { onSolved(wideFlag(active.id)); logEv('bygg', `valgfritt delmål tre stjerner ${active.id}`); }   // R245: ikke lenger knyttet til dobbel bro   // R115: bestått i klassisk modus (Vippe, Trapp) teller også for låsingen av neste sted
  onSolved(active.id); } else if (!replaying && !winOver) { loadMore = nextLoad(lsite(), r.passed); loadAuto = false; const ap = afterPass({ on: getAutoNextLoad(), site: lsite(), passed: r.passed, current: simLoad }); loadCnt = { done: ap.done, total: ap.total }; if (ap.pick) { loadSel.set(active.id, ap.pick); loadAuto = true; } if (ap.next) logEv('bygg', `neste last: ${ap.next}${ap.pick ? ' (valgt automatisk)' : ' (valg beholdt)'} (${ap.done}/${ap.total})`); } } for (let i = 0; i < 46; i++) confetti.push({ u: e.u + (i % 9 - 4) * 0.3, v: e.v + 1 + (i % 5) * 0.2, vx: ((i * 37) % 13 - 6) * 0.4, vy: 5 + (i * 17) % 7, c: ['#ffd23f', '#3df0b0', '#ff6a5a', '#6ab8ff'][i % 4] }); }
       }
-      if (sim.state.state !== 'run') { simDone = true; if (!replaying) { bux.onResult(sim.state.state === 'won'); cbx.onResult(sim.state.state === 'won'); trh.onResult(sim.state.state === 'won'); } if (recorder) { recs.set(active.id, recorder.finish(sim.state)); logEv('bygg', `opptak lagret: ${recorder.rec.frames.length} steg`); recorder = null; if (winSolved) submitBest(); } shareSync(); if (!replaying) { const rs = sfor(active, getB(active)); onStat('build_try', { sted: active.id, modus: isGrid(getB(active)) ? 'rutenett' : 'klassisk', resultat: sim.state.state === 'won' ? 'vant' : 'tapte', kostnad: rs.cost, stjerner: rs.stars, deler: rs.parts }); helpAfterTry(sim.state.state === 'won'); lhAfterTry(sim.state.state === 'won'); } simWhy = sim.state.state === 'lost' ? whyBroke(simBreaks) : null; simHelp = sim.state.state === 'lost' && getTruss() ? helpOf(getB(active)) : null; if (!simWhy && simHelp?.joints.length) { const j = simHelp.joints[0]; simWhy = { key: 'build.why.floppy', kind: 'floppy', id: j.id, u: j.u, v: j.v, t: sim.t }; } if (simWhy) logEv('bygg', `forklaring: ${simWhy.kind} ${simWhy.id}`); peakFinish(); if (!replaying) swp.onResult(sim.state.state === 'won', gPeaks ? [...gPeaks.peaks].map(([id, p]) => ({ id, ...p })) : null, gSum?.first || null); logEv('bygg', `prøve ${sim.state.state === 'won' ? 'klarte det' : 'feilet: ' + sim.state.reason} etter ${sim.t.toFixed(1)} s${simMarks.length ? `, ${simMarks.length} brudd` : ''}`); { const fr = sim.state.state === 'lost' && !replaying ? flatRopes(getB(active)).length : 0; if (fr) logEv('bygg', `tau i veien bærer ikke: ${fr} flate tau (${active.id})`); } if (sim.state.state === 'won') toast(simText()); onChange?.(); }
+      if (sim.state.state !== 'run') { simDone = true; if (!replaying && famRun) { famSum = famSummary(famRun, { won: sim.state.state === 'won', broke: simBreaks.map((b) => b.id), supports: sim.supports ? sim.supports() : [] }); logEv('bygg', `${famLogLine(famMode, famSum)} (${active.id}, ${sim.state.state === 'won' ? 'holdt' : 'tapte'})`); } if (!replaying) { bux.onResult(sim.state.state === 'won'); cbx.onResult(sim.state.state === 'won'); trh.onResult(sim.state.state === 'won'); } if (recorder) { recs.set(active.id, recorder.finish(sim.state)); logEv('bygg', `opptak lagret: ${recorder.rec.frames.length} steg`); recorder = null; if (winSolved) submitBest(); } shareSync(); if (!replaying) { const rs = sfor(active, getB(active)); onStat('build_try', { sted: active.id, modus: isGrid(getB(active)) ? 'rutenett' : 'klassisk', resultat: sim.state.state === 'won' ? 'vant' : 'tapte', kostnad: rs.cost, stjerner: rs.stars, deler: rs.parts }); helpAfterTry(sim.state.state === 'won'); lhAfterTry(sim.state.state === 'won'); } simWhy = sim.state.state === 'lost' ? whyBroke(simBreaks) : null; simHelp = sim.state.state === 'lost' && getTruss() ? helpOf(getB(active)) : null; if (!simWhy && simHelp?.joints.length) { const j = simHelp.joints[0]; simWhy = { key: 'build.why.floppy', kind: 'floppy', id: j.id, u: j.u, v: j.v, t: sim.t }; } if (simWhy) logEv('bygg', `forklaring: ${simWhy.kind} ${simWhy.id}`); peakFinish(); if (!replaying) swp.onResult(sim.state.state === 'won', gPeaks ? [...gPeaks.peaks].map(([id, p]) => ({ id, ...p })) : null, gSum?.first || null); logEv('bygg', `prøve ${sim.state.state === 'won' ? 'klarte det' : 'feilet: ' + sim.state.reason} etter ${sim.t.toFixed(1)} s${simMarks.length ? `, ${simMarks.length} brudd` : ''}`); { const fr = sim.state.state === 'lost' && !replaying ? flatRopes(getB(active)).length : 0; if (fr) logEv('bygg', `tau i veien bærer ikke: ${fr} flate tau (${active.id})`); } if (sim.state.state === 'won') toast(simText()); onChange?.(); }
     }
     if (sim && !simDone && active && getB(active).links.some((l) => l.kind === 'spring' || l.kind === 'pulley')) {   // R196: fjær strekkes og slipper, trinsen går (lyd)
       try { for (const x of spSnd.step(sim.pose().links, sim.t)) { audio?.[x.snd]?.(x.kind, x.k); if (spLogged.size < 6 && !spLogged.has(x.snd + x.kind)) { spLogged.add(x.snd + x.kind); logEv('bygg', sndLog(x.snd, x.kind, x.k)); } } } catch { /* lyd skal aldri stoppe prøven */ }
@@ -1262,7 +1273,8 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
   }
   function submitBest() {   // etter et vellykket bygg: send til topplista (bare med tester-kode og nett; ellers skjer ingenting)
     if (!netOk() || !active) return; const B = getB(active), code = exportAny(B, exportCode); if (!code) return;
-    const r = sfor(active, B), lvl = bridgeLevel(levelId, active.id); 
+    const r = sfor(active, B), lvl = netLevelKey(bridgeLevel(levelId, active.id), famModeFor(active));   // R247: modusen følger med bygget, og listene er per modus
+
     submitBridge({ code: getCode(), level: lvl, version: getVersion(), parts: r.parts, cost: r.cost, stars: r.stars, bcode: code }, netFetch ? { fetchFn: netFetch } : undefined).then((res) => {
       if (res) { logEv('bygg', `beste bygg sendt ${lvl}: nr ${res.rank} (kostnad ${res.cost}, ${res.parts} deler)`); toast(T('build.share.rank', { rank: res.rank })); } else logEv('bygg', `beste bygg ikke sendt ${lvl} (nett eller kode)`);
     }).catch(() => {});
@@ -1279,7 +1291,7 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
     if (r.grid) gApplyImport(B, r); else applyImport(B, r); grid.reset(); sel = null; selLink = null; syncSnap(B); labels(); const nP = r.grid ? r.grid.rods.length : r.placed.length; logEv('bygg', `kode importert: ${nP} ${r.grid ? 'staver' : 'deler'}${r.grid ? '' : ', ' + r.links.length + ' koblinger'}`); toast(T('build.share.imported', { n: nP })); trayRender(); onChange?.(); return true;
   }
   async function showBest() {
-    openModal(T('build.share.bestTitle'), { list: true }); mList.textContent = T('build.share.loading'); const site = active, lvl = bridgeLevel(levelId, site.id);
+    openModal(T('build.share.bestTitle'), { list: true }); mList.textContent = T('build.share.loading'); const site = active, lvl = netLevelKey(bridgeLevel(levelId, site.id), famModeFor(site));
     const list = await bestBridges(getCode(), lvl, netFetch ? { fetchFn: netFetch } : undefined); if (!modal.classList.contains('open') || active !== site) return;
     if (!list) { mList.textContent = T('build.share.offline'); return; }
     logEv('bygg', `beste bygg hentet ${lvl}: ${list.length}`); mList.innerHTML = '';
@@ -1414,7 +1426,8 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
     live: { state: (id) => { const e = liveSt.get(id); return e ? { cap: e.cap, defl: [...e.st.defl], broken: [...e.st.broken], max: e.st.max, part: e.part || null } : null; } },   // R49b: til tester
     world: { redraw: redrawWorld, texStats: () => (btex ? btex.stats() : null), commit: (id) => { const s = sites.find((q) => q.id === id); return s ? commitWorld(s, 'kode') : 0; }, uncommit: (id) => { const s = sites.find((q) => q.id === id); if (s) uncommitWorld(s, 'kode'); }, info: (id) => { const g = worldMeshes.get(id), bx = (LEVEL.boxes || []).filter((q) => q.built === id).map((q) => ({ id: q.id, min: q.min, max: q.max })), ms = []; g?.updateMatrixWorld?.(true); g?.children.forEach((m) => { const bb = new THREE.Box3().setFromObject(m); ms.push({ min: bb.min.toArray(), max: bb.max.toArray() }); }); return { boxes: bx, meshes: ms, placed: worldPlaced.get(id) || [] }; } },   // R116: til tester
     isSolved: (id) => solved.has(id), inWorld: (id) => committed.has(id), worldCount: (id) => builtCount(LEVEL, id), get running() { return !!sim && !simDone; }, get result() { return sim ? { state: sim.state.state, reason: sim.state.reason, t: sim.t, marks: simMarks.length, why: simWhy ? { kind: simWhy.kind, id: simWhy.id } : null, hint: hintEl.textContent } : null; },
-    peakText: () => (gSum && simDone && getGridPeak() ? peakLine() : ''), peakInfo: pki,   // R230: teksten bak (i)-knappen
+    peakText: () => (gSum && simDone && getGridPeak() ? peakLine() : ''), peakInfo: pki,
+    fam: { get mode() { return active ? famModeFor(active) : null; }, get sum() { return famSum; }, get badge() { return famBadge; }, text: famText, info: famInfo, line: () => (active ? (famSum && sim && simDone ? famLogLine(famMode, famSum) : `byggefysikk ${famModeFor(active) === 'familie' ? 'familie' : 'ingeniør'}`) : ''), netKey: () => (active ? netLevelKey(bridgeLevel(levelId, active.id), famModeFor(active)) : '') },   // R247: til tester og rapport   // R230: teksten bak (i)-knappen
     startTry: () => !!active && startSim(), stopTry: () => stopSim('kode'), resetBuild: () => !!active && act.reset(),   // R74: til tester
     stage: { markPassed: (id) => { const r = passRecord(st0, levelId, id); gPassCache = null; return r.first; }, get now() { return stageNow(); }, locked: (id) => stageLockedFor(sites.find((q) => q.id === id)), get passed() { return [...gPass()]; }, get over() { return winOver; }, lines: () => (active && stageState(getB(active)) ? stageLines(stageState(getB(active)), T) : []), get state() { return active ? stageState(getB(active)) : null; } },   // R74
     nameTag: () => curName().short, nameLine: () => (active ? reportLine(curName()) : ''), nameInfo: () => curName(),   // R241

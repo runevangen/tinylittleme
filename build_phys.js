@@ -44,6 +44,8 @@ export const siteGoal = (site) => ({ u: site.goal?.u ?? site.w / 2 - 1, v: site.
 // def: { site, placed: [{id,type,u,v,rot}], links: [...] (se build_logic.addLink) }, opts: { strength = 1 (skalerer brekkgrensene), load = 'figure' (testlast, se build_loads.js), hold }
 export function createSim(def, opts = {}) {
   const site = def.site, strength = opts.strength ?? 1, axialK = opts.axial ?? 1, boxes = siteBoxes(site);
+  // R247: familiemodus (build_family.js). Uten opts.fam er alt under nøyaktig som før (Ingeniør).
+  const fam = opts.fam || null, famG = fam && fam.mass >= 0 && fam.mass < 1 ? G * fam.mass : null, graceN = fam ? Math.max(0, Math.round((fam.grace || 0) / DT)) : 0, hardK = fam ? Math.max(1, fam.hard || 1) : 1;
   const P = [], bodies = [], cons = [], noCol = new Set(), events = [];
   const bodyOf = new Map();
   const mk = (x, y, w, r, b) => { const p = { x, y, px: x, py: y, vx: 0, vy: 0, w, r, b }; P.push(p); return P.length - 1; };
@@ -55,7 +57,7 @@ export function createSim(def, opts = {}) {
   const sorted = [...def.placed].sort((a, b) => (a.type < b.type ? -1 : a.type > b.type ? 1 : 0) || q6(a.u) - q6(b.u) || q6(a.v) - q6(b.v) || q6(a.rot) - q6(b.rot) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   for (const part of sorted) {
     const t = part.type, M = mat(t), lay = layout(t), bi = bodies.length, chain = isChain(t), rad = chain && M.d > 1 ? Math.max(PR, partType(t).h / 2) : PR;   // høye bjelker (dybde > 1) har tykke kuler så formen og kontakten stemmer med tegningen
-    const idx = lay.map((q) => { const w = toWorldPt(part, q.x, q.y); const k = mk(w.u, w.v, 1 / M.m, rad, bi); P[k].lx = q.x; P[k].ly = q.y; P[k].sx = 0; P[k].sy = 0; if (M.damp) P[k].d = M.damp; return k; });
+    const idx = lay.map((q) => { const w = toWorldPt(part, q.x, q.y); const k = mk(w.u, w.v, 1 / M.m, rad, bi); P[k].lx = q.x; P[k].ly = q.y; P[k].sx = 0; P[k].sy = 0; if (M.damp) P[k].d = M.damp; if (famG !== null && chain && !partType(t).pivot) P[k].g = famG; return k; });
     const bk = part.k > 1 ? part.k : 1, ty = partType(t), body = { id: part.id, bi, oi: orig.get(part.id), type: t, kind: chain ? 'chain' : 'rect', idx, groups: [], alpha: M.alpha ?? 1, mcap: (M.mcap || (M.snap || 99) * 100) * strength * bk, comp: 0, stress: 0, creakT: -9, broken: false, part,
       pcr: chain ? (M.rope ? Infinity : buckleLoad(t, ty.w, ty.h) * strength * axialK * bk) : 0, tcap: chain ? tensionCap(t, ty.h) * strength * axialK * bk : 0, ccapC: chain ? (M.rope ? Infinity : crushCap(t, ty.h) * strength * axialK * bk) : 0, ccap: chain ? 0 : crushCap(t, Math.min(ty.w, ty.h)) * strength,   // R49a2: knekk-, strekk- og knusekapasitet
       brittle: M.brittle ?? 1, duct: M.duct || 0, nc: 0, nt: 0, cf: 0, shattered: false, bars: [], yielded: false };
@@ -117,7 +119,7 @@ export function createSim(def, opts = {}) {
     const bi = l.b ? bodyOf.get(l.b) : -1; if (l.b && bi === undefined) continue;
     const A = bodies[ai].part, wa = toWorldPt(A, l.la.x, l.la.y), B = l.b ? bodies[bi].part : null;
     const wb = l.b ? toWorldPt(B, l.lb.x, l.lb.y) : { u: l.g.u, v: l.g.v };
-    const link = { id: l.id, oi: origLink.get(l.id) ?? 1e9, la: l.la, lb: l.lb, kind: l.kind, a: ai, b: bi, cons: [], broken: false, over: 0, snap: LINK_SNAP[l.kind] * strength * (l.k || 1), pa: -1, pb: -1, hidden: l.kind === 'pivot' };
+    const link = { id: l.id, oi: origLink.get(l.id) ?? 1e9, la: l.la, lb: l.lb, kind: l.kind, a: ai, b: bi, cons: [], broken: false, over: 0, snap: LINK_SNAP[l.kind] * strength * (l.k || 1), pa: -1, pb: -1, hidden: l.kind === 'pivot', wa, wb };
     if (l.kind === 'band') {
       link.pa = nearest(ai, wa.u, wa.v, 1)[0]; link.pb = bi >= 0 ? nearest(bi, wb.u, wb.v, 1)[0] : pin(wb.u, wb.v);
       const c = { a: link.pa, b: link.pb, rest: dist(link.pa, link.pb), k: 1, type: 'band', link, lam: 0 }; cons.push(c); link.cons.push(c);
@@ -167,6 +169,33 @@ export function createSim(def, opts = {}) {
     for (const [key, w] of pair) { const [a, b] = key.split(',').map(Number), gm = w / (w + COMP_K); for (const [i, j] of [[a, b], [b, a]]) { const B = bodies[i]; B.comp = Math.max(B.comp, gm); (B.partners || (B.partners = [])).push(j); } }
     for (const B of bodies) if (B.comp) { B.mcap *= 1 + B.comp; B.alpha = Math.min(1, B.alpha * (1 + 3 * B.comp)); B.pcr *= 1 + 3 * B.comp; B.tcap *= 1 + B.comp; }   // R49a2: lagdelt: knekker senere (stivhet), tåler mer strekk
   }
+
+  // R247: gulvet styrkes av støtten. En gulvdel (alt lasten kjører på: delene som IKKE står i def.loadPass) tåler mer for hver bjelke eller hvert tau som er festet i den (opp til fam.floorMax).
+  // Støtte = en del som ikke er gulv og møter gulvdelen i et feste (samme punkt), eller et tau/gummi/fjær/trinse festet i den. Bare tall fra bygget: samme bygg gir samme forsterkning.
+  if (fam && fam.floor > 0 && Array.isArray(def.loadPass) && def.loadPass.length) {
+    const pass = new Set(def.loadPass), key = (w) => Math.round(w.u * 20) + ',' + Math.round(w.v * 20), at = new Map(), sup = new Map();
+    const put = (w, bi) => { if (bi < 0) return; const k = key(w); if (!at.has(k)) at.set(k, new Set()); at.get(k).add(bi); };
+    const add = (bi, tag) => { if (bi < 0) return; if (!sup.has(bi)) sup.set(bi, new Set()); sup.get(bi).add(tag); };
+    for (const l of links) { if (l.hidden) continue; if (l.kind === 'hinge' || l.kind === 'tape') { put(l.wa, l.a); put(l.wb, l.b); put(l.wb, l.a); put(l.wa, l.b); } else { add(l.a, 'L' + l.id); add(l.b, 'L' + l.id); } }
+    for (const set of at.values()) for (const f of set) for (const o of set) if (o !== f && pass.has(bodies[o].id)) add(f, 'B' + o);
+    for (const B of bodies) {
+      if (B.kind !== 'chain' || pass.has(B.id)) continue; const n = Math.min(fam.floorMax ?? 3, sup.get(B.bi)?.size || 0); if (!n) continue;
+      const k = 1 + fam.floor * n; B.sup = n; B.supK = k; B.mcap *= k; B.pcr *= k; B.tcap *= k; B.ccapC *= k;
+    }
+  }
+  // R247: varsel og nådetid. `gate` sier om delen skal ryke NÅ (r = belastning / grense, over 1). I Familie teller vi stegene over grensen: brudd først etter nådetiden eller når r er langt over.
+  // `cool` kalles når delen er under grensen igjen: har den vært i varsel, sier vi fra («holdt på nådetid»). Seks steg (0,1 s) under grensen regnes som at den slapp unna.
+  const gate = (o, r, id, kind, type, u, v) => {
+    if (!fam) return true;
+    o.cool = 0; o.wn = (o.wn || 0) + 1; if (r > (o.wpk || 0)) o.wpk = r;
+    if (o.wn === 1) events.push({ type: 'warn', id, kind, mat: type, u, v, t: state.t, r: +r.toFixed(3) });
+    return r >= hardK || o.wn > graceN;
+  };
+  const cool = (o, id, kind, type) => {
+    if (!fam || !o.wn) return; o.cool = (o.cool || 0) + 1; if (o.cool < 6) return;
+    events.push({ type: 'held', id, kind, mat: type, t: state.t, secs: +(o.wn * DT).toFixed(3), peak: +(o.wpk || 0).toFixed(3) }); o.wn = 0; o.wpk = 0; o.cool = 0;
+  };
+  const warnOf = (o) => (o && o.wn ? Math.min(1, graceN ? o.wn / graceN : 1) : 0);
 
   // testfiguren
   const st = siteStart(site), goal = siteGoal(site);
@@ -261,7 +290,7 @@ export function createSim(def, opts = {}) {
     const drive = state.state === 'run' && state.t >= SETTLE && !opts.hold;   // hold: figuren står stille (brukes til å finne hvor delene lander, se settledPlaced)
     if (drive) { const tgt = driveSpeed(loadId, state.t), ac = supported ? LD.acc : LD.accAir; F.vx += (tgt - F.vx) * Math.min(1, ac * h); if (supported && blocked && hopCd <= 0 && LD.hop > 0) { F.vy = LD.hop; hopCd = 0.45; events.push({ type: 'hop', u: F.x, v: F.y }); } }
     hopCd -= h; supported = false; blocked = false; const calm = state.t < SETTLE;
-    for (const p of P) { if (!p.w) continue; p.vy -= G * h; p.px = p.x; p.py = p.y; p.x += p.vx * h; p.y += p.vy * h; }
+    for (const p of P) { if (!p.w) continue; p.vy -= (p.g ?? G) * h; p.px = p.x; p.py = p.y; p.x += p.vx * h; p.y += p.vy * h; }
     updateBoxes(); curH = h; cl.fill(0); for (const c of cons) if (c.link || c.bar) { c.lam = 0; c.lx = 0; c.ly = 0; }
     for (const B of bodies) if (B.kind === 'chain') for (const i of B.idx) { P[i].sx = 0; P[i].sy = 0; }
     for (let it = 0; it < ITER; it++) {
@@ -313,18 +342,19 @@ export function createSim(def, opts = {}) {
         const r = own / B.mcap; if (r > worst) worst = r;
         if (r > 1 && B.duct && g.idx.length >= 4 && r <= 1 + B.duct) {   // R49a2: seige materialer (linjal, svamp) gir etter først: stivheten synker jevnt, og de brekker først langt over grensen
           B.alpha = Math.max(0.01, B.alpha * 0.985); if (!B.yielded) { B.yielded = true; events.push({ type: 'yield', id: B.id, u: P[g.idx[g.at]].x, v: P[g.idx[g.at]].y, t: state.t }); }
-        } else if (r > 1 && g.idx.length >= 4) {
+        } else if (r > 1 && g.idx.length >= 4 && gate(g.gw || (g.gw = {}), r, B.id, 'bend', B.type, P[g.idx[g.at]].x, P[g.idx[g.at]].y)) {
           const best = Math.min(g.idx.length - 2, Math.max(1, g.at + 1));   // snittet ligger mellom kule `at` og `at+1`; ikke helt ytterst
           cutBars(B, g.idx[best], g.idx[best + 1]);
           const L = g.idx.slice(0, best + 1), R = g.idx.slice(best + 1); B.groups.splice(gi, 1, mkGroup(L), mkGroup(R)); B.broken = true;
           events.push({ type: 'break', id: B.id, u: P[g.idx[best]].x, v: P[g.idx[best]].y, t: state.t, m: +own.toFixed(1), cap: +B.mcap.toFixed(1) }); gi++;
-        }
+        } else if (fam && r <= 1 && g.gw) cool(g.gw, B.id, 'bend', B.type);
       }
       // R49a2: trykk og strekk er ulike. En slank del knekker i trykk (Euler: Pcr ∝ E·h³/L²) og ryker i strekk ved en annen grense; ved knekking bøyer den ut i midten og er ferdig som bærer.
       if (!B.broken && B.groups.length === 1) {
         const rc = B.nc / Math.min(B.pcr, B.ccapC), rt = B.nt / B.tcap; worst = Math.max(worst, rc, rt); B.ratioC = B.nc / B.pcr; B.ratioT = rt;
         let mode = B.nc > B.pcr ? 'buckle' : B.nt > B.tcap ? 'tear' : B.nc > B.ccapC ? 'crush' : null; const g = B.groups[0];
         B.over = mode && state.t > SETTLE + AX_DELAY ? B.over + 1 : 0; if (B.over < AX_STEPS) mode = null;      // ikke i oppstarten, og bare når grensen er passert flere steg på rad (som koblingene)
+        if (fam) { if (mode) { if (!gate(B.gw || (B.gw = {}), mode === 'buckle' ? B.nc / B.pcr : mode === 'tear' ? B.nt / B.tcap : B.nc / B.ccapC, B.id, mode, B.type, P[g.idx[g.idx.length >> 1]].x, P[g.idx[g.idx.length >> 1]].y)) mode = null; } else if (B.gw && B.over === 0) cool(B.gw, B.id, 'axial', B.type); }   // R247: nådetid
         if (mode && g.idx.length >= 4) {
           const best = Math.min(g.idx.length - 2, Math.max(1, (g.idx.length >> 1) - 1)); cutBars(B, g.idx[best], g.idx[best + 1]);
           const L = g.idx.slice(0, best + 1), R = g.idx.slice(best + 1); B.groups.splice(0, 1, mkGroup(L), mkGroup(R)); B.broken = true; B.mode = mode;
@@ -339,7 +369,8 @@ export function createSim(def, opts = {}) {
       if (l.broken) continue; let over = 0;
       for (const c of l.cons) over += c.f || 0;
       l.over = over > l.snap ? l.over + 1 : 0; l.stress = Math.min(1.5, over / l.snap);
-      if (l.over >= 3) { l.broken = true; events.push({ type: 'linkbreak', id: l.id, kind: l.kind, u: P[l.pa].x, v: P[l.pa].y, t: state.t }); }
+      if (fam && l.over === 0 && l.gw) cool(l.gw, l.id, l.kind, l.kind);
+      if (l.over >= 3 && gate(l.gw || (l.gw = {}), over / l.snap, l.id, l.kind, l.kind, P[l.pa].x, P[l.pa].y)) { l.broken = true; events.push({ type: 'linkbreak', id: l.id, kind: l.kind, u: P[l.pa].x, v: P[l.pa].y, t: state.t }); }
     }
   }
 
@@ -365,7 +396,7 @@ export function createSim(def, opts = {}) {
       const pts = B.idx.map((i) => ({ u: P[i].x, v: P[i].y }));
       if (B.kind === 'chain') {
         const segs = B.groups.map((g) => g.idx.map((i) => ({ u: P[i].x, v: P[i].y })));
-        return { id: B.id, type: B.type, kind: 'chain', pts, segs, broken: B.broken, stress: B.stress };
+        return { id: B.id, type: B.type, kind: 'chain', pts, segs, broken: B.broken, stress: B.stress, ...(fam ? { warn: B.broken ? 0 : Math.max(warnOf(B.gw), ...B.groups.map((g) => warnOf(g.gw))), ...(B.sup ? { sup: B.sup } : {}) } : {}) };
       }
       const a = P[B.idx[0]], b = P[B.idx[1]], n = B.idx.length; let cx = 0, cy = 0; for (const i of B.idx) { cx += P[i].x; cy += P[i].y; }
       let ls = 0; for (const l of links) if (!l.broken && (bodies[l.a] === B || (l.b >= 0 && bodies[l.b] === B))) ls = Math.max(ls, l.stress || 0);   // R45: stive deler viser belastningen i leddene sine
@@ -373,11 +404,13 @@ export function createSim(def, opts = {}) {
     });
     return {
       parts, figure: { u: F.x, v: F.y, r: LD.r, vx: F.vx, vy: F.vy, supported, load: loadId, roll: F.x / LD.r },
-      links: links.filter((l) => !l.hidden).sort((x, y) => x.oi - y.oi).map((l) => ({ id: l.id, kind: l.kind, broken: l.broken, stress: l.stress || 0, a: { u: P[l.pa].x, v: P[l.pa].y }, b: { u: P[l.pb].x, v: P[l.pb].y }, len: l.kind === 'rope' || l.kind === 'band' || l.kind === 'spring' || l.kind === 'pulley' ? l.cons[0].rest : 0, ...(l.pw !== undefined ? { w: { u: P[l.pw].x, v: P[l.pw].y } } : {}) })),
+      links: links.filter((l) => !l.hidden).sort((x, y) => x.oi - y.oi).map((l) => ({ id: l.id, kind: l.kind, broken: l.broken, stress: l.stress || 0, ...(fam ? { warn: l.broken ? 0 : warnOf(l.gw) } : {}), a: { u: P[l.pa].x, v: P[l.pa].y }, b: { u: P[l.pb].x, v: P[l.pb].y }, len: l.kind === 'rope' || l.kind === 'band' || l.kind === 'spring' || l.kind === 'pulley' ? l.cons[0].rest : 0, ...(l.pw !== undefined ? { w: { u: P[l.pw].x, v: P[l.pw].y } } : {}) })),
     };
   }
   const drain = () => events.splice(0, events.length);
-  return { step, pose, drain, state, figure: F, get t() { return state.t; }, breaks: () => bodies.filter((b) => b.broken).sort((x, y) => x.oi - y.oi).map((b) => b.id), axial: () => bodies.filter((b) => b.kind === 'chain').sort((x, y) => x.oi - y.oi).map((b) => ({ id: b.id, type: b.type, nc: b.nc, nt: b.nt, pcr: b.pcr, tcap: b.tcap, ccap: b.ccapC, broken: b.broken, mode: b.mode || null })), moments: () => bodies.filter((b) => b.kind === 'chain').sort((x, y) => x.oi - y.oi).map((b) => ({ id: b.id, m: Math.max(...b.groups.map((g) => g.mf)), cap: b.mcap, comp: b.comp })) };
+  // R247: gulvdelene som er styrket av støtte: [{ id, n, k }] (tom i Ingeniør)
+  const supports = () => bodies.filter((b) => b.sup).sort((x, y) => x.oi - y.oi).map((b) => ({ id: b.id, n: b.sup, k: b.supK }));
+  return { step, pose, drain, state, figure: F, fam: !!fam, supports, get t() { return state.t; }, breaks: () => bodies.filter((b) => b.broken).sort((x, y) => x.oi - y.oi).map((b) => b.id), axial: () => bodies.filter((b) => b.kind === 'chain').sort((x, y) => x.oi - y.oi).map((b) => ({ id: b.id, type: b.type, nc: b.nc, nt: b.nt, pcr: b.pcr, tcap: b.tcap, ccap: b.ccapC, broken: b.broken, mode: b.mode || null })), moments: () => bodies.filter((b) => b.kind === 'chain').sort((x, y) => x.oi - y.oi).map((b) => ({ id: b.id, m: Math.max(...b.groups.map((g) => g.mf)), cap: b.mcap, comp: b.comp })) };
 }
 
 // R26: hvor delene kommer til å ligge når de har satt seg (klosser faller ned på hverandre, løftes opp av underlaget): brukes når bygget flyttes ut i verdenen.
@@ -396,12 +429,12 @@ export function settledPlaced(def, opts = {}) {
 
 // kjør en hel prøve uten visning (tester og bevis). Returnerer { result: 'won'|'lost', reason, t, breaks: [{id,u,v}], linkBreaks }
 export function runSim(def, opts = {}) {
-  const sim = createSim(def, opts), breaks = [], linkBreaks = []; const maxT = opts.maxT ?? MAX_T;
+  const sim = createSim(def, opts), breaks = [], linkBreaks = [], warns = [], held = []; const maxT = opts.maxT ?? MAX_T;
   while (sim.state.state === 'run' && sim.t < maxT + 0.001) {
     sim.step();
-    for (const e of sim.drain()) { if (e.type === 'break') breaks.push({ id: e.id, u: e.u, v: e.v, t: e.t, ...(e.mode ? { mode: e.mode } : {}) }); else if (e.type === 'linkbreak') linkBreaks.push({ id: e.id, kind: e.kind, u: e.u, v: e.v, t: e.t }); }
+    for (const e of sim.drain()) { if (e.type === 'break') breaks.push({ id: e.id, u: e.u, v: e.v, t: e.t, ...(e.mode ? { mode: e.mode } : {}) }); else if (e.type === 'linkbreak') linkBreaks.push({ id: e.id, kind: e.kind, u: e.u, v: e.v, t: e.t }); else if (e.type === 'warn') warns.push({ id: e.id, kind: e.kind, t: e.t, r: e.r }); else if (e.type === 'held') held.push({ id: e.id, kind: e.kind, t: e.t, secs: e.secs, peak: e.peak }); }
   }
-  return { load: isLoad(opts.load) ? opts.load : DEFAULT_LOAD, result: sim.state.state === 'won' ? 'won' : 'lost', reason: sim.state.reason, t: +sim.t.toFixed(3), breaks, linkBreaks, figure: { u: sim.figure.x, v: sim.figure.y } };
+  return { load: isLoad(opts.load) ? opts.load : DEFAULT_LOAD, result: sim.state.state === 'won' ? 'won' : 'lost', reason: sim.state.reason, t: +sim.t.toFixed(3), breaks, linkBreaks, figure: { u: sim.figure.x, v: sim.figure.y }, ...(opts.fam ? { warns, held, supports: sim.supports() } : {}) };
 }
 
 // ---------- R123: to-lags bygg («2,5D», dobbel bro) og sidekraft ----------

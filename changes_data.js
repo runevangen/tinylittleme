@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r247-familiemodus', version: '2.312', date: '2026-12-11', title: 'Familiemodus i byggeren (Byggeskolen): staver, planker og tau veier nesten ingenting, en del som blir for hardt belastet knirker og rister litt før den ryker, og gulvet tåler mer med støtte under. Ingeniør (fysikken som før) kan velges i ⚙.',
+    how: 'Åpne Byggeskolen → sted 8 og bygg en kongestolpe av bare tre (vei av fire staver, to skråstaver til en topp, en stav ned til midten). Trykk PRØV: den knirker, men holder, og teksten sier at det var på hengende håret. Velg ⚙ → Bygging → Byggefysikk → Ingeniør og trykk PRØV igjen: nå ryker den.', level: 'bygglab', spot: null },
   { id: 'r246-realistisk-tau', version: '2.310', date: '2026-12-11', title: 'Realistisk tau: et flatt tau er ikke vei og bærer ikke bilen (tau trekker bare, og siger ned). Sted 8 (Materialer) er nå en ekte fagverksoppgave: stål ytterst, tre i resten. Sted 5, 6 og 11–15 har fått nye løsninger.',
     how: 'Åpne Byggeskolen → sted 8, trykk RUTENETT, bygg en bro av tre og trykk PRØV: den taper. Bygg et fagverk med stål ytterst i veien og trykk PRØV. Prøv også tau som vei og se at det ikke bærer.', level: 'bygglab', spot: null },
   { id: 'r245-bred-bro-utseende', version: '2.309', date: '2026-12-10', title: 'Bred bro er bare utseende: ingen sidevind og ingen ekstra kostnad. Byggeskolen sted 9 («Bred bro») er nå en vanlig 2D-oppgave med tung bil, og Kjøkkenbroens valgfrie delmål er tre stjerner.',
