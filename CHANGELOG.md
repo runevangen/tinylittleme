@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.318** – NYTT-rad for R248 (VIS LØSNING bit for bit).
 - **2.317** – R248: VIS LØSNING legger løsningen på brettet bit for bit (LEGG TIL NESTE BIT).
 - **2.316** – R248 (VIS LØSNING bit for bit: legg løsningen på brettet en stav om gangen; fra Rune) i veikartet.
 - **2.315** – Familie i byggeren: festet i klippen ryker ikke lenger (faste fester), så løsningen på sted 8 (stål ytterst) holder uten at noe slipper. Admin: `buildfam_anchor`.

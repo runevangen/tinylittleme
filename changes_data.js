@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r248-losning-bit', version: '2.318', date: '2026-12-12', title: 'VIS LØSNING kan nå legge løsningen på brettet bit for bit: trykk LEGG TIL NESTE BIT, så kommer én stav om gangen på det ekte brettet, med nummer og materiale. ANGRE tar den bort igjen.',
+    how: 'Åpne Byggeskolen → sted 8. La det tape og trykk VIS LØSNING. Trykk LEGG TIL NESTE BIT flere ganger til det står «Ferdig», og trykk PRØV. Prøv ANGRE underveis.', level: 'bygglab', spot: null },
   { id: 'r247c-faste-fester', version: '2.315', date: '2026-12-11', title: 'Byggeskolen i Familie: festet i klippen ryker ikke lenger. Broa på sted 8 (stål ytterst, tre i resten) holder nå uten at noe slipper når bilen kjører over.',
     how: 'Åpne Byggeskolen → sted 8. Bygg fagverket med stål i den ytterste veistaven og tre i resten, og trykk PRØV: bilen kommer over og broa står hel. Bygg det samme av bare tre og trykk PRØV: det ryker.', level: 'bygglab', spot: null },
   { id: 'r247b-sted8-taaler', version: '2.314', date: '2026-12-11', title: 'Byggeskolen i Familie: på sted 8 (Materialer) er bilen tyngre, så tre alene ikke bærer den og du trenger stål ytterst. Måleren «Tåler» regner nå med de lette stavene. Merket «Ingeniør» vises ikke lenger på vanlige brett.',
