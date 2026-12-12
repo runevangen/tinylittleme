@@ -9,7 +9,10 @@ export const lhCss = () => `
 #bld .lhint.on{display:block}
 #bld .lhint.open{background:#6a4fd0;border-color:#e0d4ff}
 #bld.sim .lhint{display:none}
-@media (orientation:landscape){#bld .lhint{top:auto;right:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 4px);left:calc(max(10px,env(safe-area-inset-left)) + 252px);min-height:44px;font-size:13px}}   /* R240: liggende: nederst mellom ANGRE/zoom og RUTENETT (før lå den strukket tvers over skjermen) */
+#bld .lhpc{display:none;position:absolute;z-index:6;left:10px;top:calc(max(8px,env(safe-area-inset-top)) + 214px);min-height:48px;min-width:48px;padding:0 14px;border-radius:14px;border:3px solid #ffd23f;background:#5a3fb8;color:#fff;font:800 14px/1.1 system-ui;margin:0;box-shadow:0 4px 14px #0007}
+#bld .lhpc.on{display:block}
+#bld.sim .lhpc{display:none}
+@media (orientation:landscape){#bld .lhpc{top:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 4px);left:calc(max(10px,env(safe-area-inset-left)) + 252px + 150px);min-height:44px;font-size:13px}#bld .lhint{top:auto;right:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 4px);left:calc(max(10px,env(safe-area-inset-left)) + 252px);min-height:44px;font-size:13px}}   /* R240: liggende: nederst mellom ANGRE/zoom og RUTENETT (før lå den strukket tvers over skjermen) */
 `;
 
 // ctx: root, T, state() -> { avail, open }, onToggle()
@@ -106,3 +109,41 @@ export const lhStepsCss = () => `
 #bld.bux .lhsteps{top:calc(max(8px,env(safe-area-inset-top)) + 56px)}
 #bld.bux.bxland .lhsteps{left:var(--bxl);right:var(--bxr);top:calc(max(6px,env(safe-area-inset-top)) + 70px);font-size:12px}
 `;
+
+// R248: LEGG TIL NESTE BIT (knapp i samme sone som VIS LØSNING). ctx: root, T, state() -> { show }, onAdd()
+export function createLabPieces(ctx) {
+  const { root, T } = ctx, el = document.createElement('button'); el.type = 'button'; el.className = 'lhpc'; el.setAttribute?.('data-lh', 'piece'); el.setAttribute?.('aria-label', T('lhpc.btn'));
+  root.appendChild?.(el); let sig = '';
+  el.addEventListener?.('click', (e) => { e.stopPropagation?.(); ctx.onAdd(); });
+  function sync() {
+    const s = ctx.state(), k = s && s.show ? 'y' : ''; if (k === sig) return; sig = k;
+    if (!k) { el.classList.remove('on'); return; }
+    el.textContent = '+ ' + T('lhpc.btn'); el.classList.add('on');
+  }
+  return { sync, reset() { sig = ''; el.classList.remove('on'); }, get el() { return el; }, get shown() { return el.classList.contains('on'); } };
+}
+
+// R248: bare neste bit som en blek stav i materialfargen med et stort tall og materialnavn («2 TRE»). pc: { piece, st } fra labpieces_logic. sx: (u,v) -> skjerm
+export function drawPieceGhost(g, piece, sx, T) {
+  if (!piece) return 0;
+  const a = sx(piece.a.u, piece.a.v), b = sx(piece.b.u, piece.b.v), col = GRID_MAT[piece.mat]?.color || '#c98a45', w = GHOST_W[piece.mat] || 6;
+  g.save(); g.lineCap = 'round';
+  g.globalAlpha = 0.75; g.setLineDash([]); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.strokeStyle = '#ffd23f'; g.lineWidth = w + 7; g.stroke();
+  g.globalAlpha = 0.6; g.setLineDash(piece.mat === 'rope' || piece.mat === 'cable' ? [6, 4] : []); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.strokeStyle = col; g.lineWidth = w; g.stroke();
+  g.setLineDash([]); g.globalAlpha = 0.95;
+  for (const q of [a, b]) { g.beginPath(); g.arc(q.x, q.y, 10, 0, 7); g.fillStyle = '#3a2c7a'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#ffd23f'; g.stroke(); }
+  const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1; let nx = -dy / L, ny = dx / L; if (ny > 0) { nx = -nx; ny = -ny; }
+  const mx = (a.x + b.x) / 2 + nx * 46, my = (a.y + b.y) / 2 + ny * 46, txt = `${piece.n} ${matNameOf(piece.mat, T)}`;
+  g.font = '800 18px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; const tw = g.measureText(txt).width + 16;
+  g.fillStyle = '#ffd23f'; g.fillRect(mx - tw / 2, my - 14, tw, 28); g.lineWidth = 2; g.strokeStyle = col; g.strokeRect(mx - tw / 2, my - 14, tw, 28);
+  g.fillStyle = '#2b1f00'; g.fillText(txt, mx, my + 1);
+  g.restore(); return 1;
+}
+const matNameOf = (mat, T) => String(T('grid.mat.' + mat) || mat).toUpperCase();
+
+// R248: avkrysning (✓) midt på stavene i løsningen som allerede ligger på brettet. st: pieceState
+export function drawPieceChecks(g, st, sx) {
+  if (!st || !st.pieces) return 0; let n = 0; g.save(); g.font = '800 14px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  st.pieces.forEach((p, i) => { if (!st.done[i]) return; const a = sx(p.a.u, p.a.v), b = sx(p.b.u, p.b.v), x = (a.x + b.x) / 2, y = (a.y + b.y) / 2; g.beginPath(); g.arc(x, y, 11, 0, 7); g.fillStyle = 'rgba(40,150,70,.92)'; g.fill(); g.fillStyle = '#fff'; g.fillText('✓', x, y + 1); n++; });
+  g.restore(); return n;
+}

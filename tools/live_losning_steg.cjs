@@ -3,6 +3,10 @@
 const { chromium, devices } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.resolve(__dirname, '..');
+// R248: materialnavnene kommer fra løsningsdataene (grid.solution), ikke fra en fast tekst: sted 8 har ikke tau lenger
+const LAB = JSON.parse(fs.readFileSync(path.join(root, 'levels/bygglab.level.json'), 'utf8')).build.sites.filter((x) => x.lab);
+const MATRE = { wood: 'TRE|WOOD', steel: 'STÅL|STEEL', rope: 'TAU|ROPE', cable: 'KABEL|CABLE' };
+const matRe = (n) => { const sol = LAB[n - 1] && LAB[n - 1].grid && LAB[n - 1].grid.solution; return new RegExp([...new Set((sol ? sol.rods : []).map((r) => MATRE[r[2]]))].join('|') || 'TRE|WOOD'); };
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.wav': 'audio/wav', '.svg': 'image/svg+xml' };
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/^\/+/, '') || 'index.html'); const p = fs.existsSync(f) && fs.statSync(f).isDirectory() ? path.join(f, 'index.html') : f; if (!p.startsWith(root) || !fs.existsSync(p)) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', MIME[path.extname(p)] || 'application/octet-stream'); r.end(fs.readFileSync(p)); });
 (async () => {
@@ -25,7 +29,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
       const hit = sr ? boxes.filter((a) => { const gx = Math.max(a.x, sr.x) - Math.min(a.x + a.w, sr.x + sr.width), gy = Math.max(a.y, sr.y) - Math.min(a.y + a.h, sr.y + sr.height); return gx < 4 && gy < 4; }).map((a) => a.k) : [];
       return { steps: q(s), hint: q(h), hit, box: sr && { x: sr.x, y: sr.y, w: sr.width, h: sr.height }, vw: innerWidth, vh: innerHeight }; });
     {   // «Lite tekst» viser ordene til første stav er lagt (som hjelpelinja); etterpå ligger de bak (i) og merkene på skissen blir
-      ok(`${tag}: steg-linja vises med materialnavn`, info.steps && info.steps.on && /TAU|ROPE/.test(info.steps.text) && /(PRØV|TRY)/.test(info.steps.text), info.steps && info.steps.text);
+      ok(`${tag}: steg-linja vises med materialnavn`, info.steps && info.steps.on && matRe(lab).test(info.steps.text) && /(PRØV|TRY)/.test(info.steps.text), info.steps && info.steps.text);
       ok(`${tag}: hjelpelinja skjult mens steg vises`, !info.hint || !info.hint.on);
       ok(`${tag}: steg-linja overlapper ingen knapper`, info.hit.length === 0, info.hit.join(','));
       ok(`${tag}: steg-linja innenfor skjermen`, info.box && info.box.x >= -0.5 && info.box.x + info.box.w <= info.vw + 0.5 && info.box.y + info.box.h <= info.vh, JSON.stringify(info.box));
