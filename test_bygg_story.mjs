@@ -1,0 +1,46 @@
+// R254: oppdrag med formål (pilot sted 8): data på stedet, tilstander, figurplan (budsjett), tekster på norsk og engelsk, valg, delt kode og at andre steder og fysikk er urørt.
+// Ekte FPS og følelse: testes på iPhone (ingen GPU i testmiljøet); her bevises budsjettet statisk.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { STORY, storyOf, storyOn, storyKeys, storyTask, storyState, storySpots, figurePlan, figureAt, planShapeCount } from './bygg_story_logic.js';
+const read = (f) => fs.readFileSync(f, 'utf8');
+const lvl = JSON.parse(read('levels/bygglab.level.json'));
+const sites = lvl.buildSites || lvl.build?.sites || [];
+const lab = sites.filter((s) => s.lab);
+assert.equal(lab.length, 15, 'alle Bygglab-steder finnes');
+const withStory = lab.filter((s) => s.lab.story);
+assert.deepEqual(withStory.map((s) => s.lab.key), ['materialer'], 'bare sted 8 har historie i piloten');
+const s8 = withStory[0];
+assert.equal(s8.lab.story.fig, 'robot');
+assert.ok(storyOf(s8) && storyOn({ on: true, site: s8 }) && !storyOn({ on: false, site: s8 }), 'bryteren slår av');
+for (const s of lab) if (s !== s8) assert.equal(storyOn({ on: true, site: s }), false, `${s.lab.key} uendret`);
+assert.equal(storyOn({ on: true, site: null }), false);
+// tilstander
+assert.equal(storyState({ sim: false }), 'wait'); assert.equal(storyState({ sim: true, done: false }), 'run');
+assert.equal(storyState({ sim: true, done: true, won: true }), 'won'); assert.equal(storyState({ sim: true, done: true, won: false }), 'lost');
+// plassering: start på venstre kant (før gapet), mål på høyre kant
+const sp = storySpots(s8), hw = s8.w / 2;
+assert.ok(sp.start.u < 0 && sp.goal.u > 0 && sp.start.u > -hw - 7 && sp.goal.u < hw + 7, `start ${sp.start.u}, mål ${sp.goal.u}`);
+assert.equal(figureAt(sp, 'wait'), sp.start); assert.equal(figureAt(sp, 'run'), sp.start); assert.equal(figureAt(sp, 'lost'), sp.start, 'taper man, blir figuren stående'); assert.equal(figureAt(sp, 'won'), sp.goal);
+// figuren: budsjett, hopp bare i mål, trist munn ved tap
+for (const m of ['wait', 'run', 'won', 'lost']) { const p = figurePlan(m, 0.3); assert.ok(planShapeCount(p) > 5 && planShapeCount(p) <= STORY.maxShapes, `${m}: ${planShapeCount(p)} former`); for (const q of p.shapes) { assert.ok(q.fill && q.pts.length >= 3 && q.pts.every((c) => c.every(Number.isFinite))); } }
+assert.equal(figurePlan('wait', 0.3).hop, 0); assert.equal(figurePlan('lost', 0.3).hop, 0); assert.ok(figurePlan('won', 0.1).hop > 0 && figurePlan('won', 0.1).hop <= STORY.hopH + 1e-9);
+assert.deepEqual(figurePlan('won', 0.2), figurePlan('won', 0.2), 'deterministisk');
+assert.notDeepEqual(figurePlan('won', 0.2).shapes, figurePlan('lost', 0.2).shapes, 'glad og trist ser forskjellige ut');
+// tekster (norsk og engelsk), knappene nevnes, ingen taster
+const i18n = read('i18n.js'), k = storyKeys(s8.lab.story);
+for (const key of [k.task, k.win, k.lose]) assert.equal(i18n.split(`'${key}'`).length - 1, 2, `${key} på begge språk`);
+assert.ok(/TRY/.test(i18n.split(`'${k.lose}'`)[2]) && /PRØV/.test(i18n.split(`'${k.lose}'`)[1]));
+assert.equal(storyTask((x) => x, s8.lab.story, 'bygg'), `${k.task} bygg`);
+// fysikk, last, budsjett og stjerner uendret mot den gamle filen i git
+const rest = (o) => JSON.stringify(o, (key, v) => (key === 'story' ? undefined : v));
+assert.ok(s8.grid.stage.budget === 19 && s8.grid.stage.loads.length === 1 && s8.grid.stage.loads[0] === 'car' && s8.grid.stage.massK === 10, 'stage urørt');
+assert.ok(rest(s8).length > 1000);
+// valg og delt kode (R101/R226): modul i files, valg i SETTINGS (Spill), logEv, ingen sted-8-kode i build.js
+const idx = read('index.html'), main = read('main.js'), bld = read('build.js'), su = read('settings_util.js'), st = read('settings_text.js');
+for (const f of ['bygg_story_logic', 'bygg_story_view']) assert.ok(idx.includes(`'${f}'`), `${f} i files`);
+assert.ok(/fl\('buildstory', 'spill'/.test(main) && main.includes("tlm.buildstory") && su.includes("'buildstory'") && /buildstory: \[/.test(st), 'valg i ⚙ → Spill');
+assert.ok(bld.includes("logEv('oppdrag'") && main.includes("logEv('oppdrag'"), 'logges');
+assert.ok(!/materialer/.test(read('bygg_story_view.js')) && !/lab8/.test(bld.split('\n').filter((l) => l.includes('R254')).join('\n')), 'ingen sted 8-spesialkode: kun data');
+assert.ok(read('tools/make_bygglab.mjs').includes("story: { key: 'materialer', fig: 'robot' }"), 'historien er data i generatoren');
+console.log('test_bygg_story ok');

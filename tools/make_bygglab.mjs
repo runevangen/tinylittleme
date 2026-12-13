@@ -63,7 +63,7 @@ const SITES = [
     { name: 'to lange planker med tape', placed: [P('a', 'plank_l', 0, 0.25), P('b', 'plank_l', 0, 0.75)], links: [tape('t1', 'a', 0, 0.25, 'b', 0, -0.25)], surfaces: [BRO('@bro', -4, 4, 1)] },
     { name: 'høykant-planke', placed: [P('p1', 'plank_t', 0, 0.6)], links: [], surfaces: [BRO('@bro', -4, 4, 1.2)] },
   ] },
-  { key: 'materialer', gap: 7, h: 12, solutions: [
+  { key: 'materialer', gap: 7, h: 12, story: { key: 'materialer', fig: 'robot' }, solutions: [
     { name: 'linjal', placed: [P('p1', 'ruler', 0, 0.2)], links: [], surfaces: [BRO('@bro', -5, 5, 0.4)] },
     { name: 'to linjaler teipet oppå hverandre', placed: [P('p1', 'ruler', 0, 0.2), P('p2', 'ruler', 0, 0.6)], links: [tape('t1', 'p1', 0, 0.2, 'p2', 0, -0.2)], surfaces: [BRO('@bro', -5, 5, 0.8)] },
     { name: 'linjal med en blyant oppå', placed: [P('p1', 'ruler', 0, 0.2), P('p2', 'pencil', 0, 0.6)], links: [], surfaces: [BRO('@bro', -5, 5, 0.8)] },
@@ -138,7 +138,7 @@ SITES.forEach((s, i) => {
     anchors: s.gap ? [[-half, 0], [half, 0]] : [], deck: s.split !== undefined ? [[-47.5, split], [split, 47.5, rise]] : [[-47.5, -half], [half, 47.5, ...(rise ? [rise] : [])]],
     start: [-40, 0], goal: [40, rise], ...(s.drop ? { drop: s.drop * U } : {}), ...(s.loads ? { loads: s.loads } : {}),
     ref: { placed: ref.placed, links: ref.links, surfaces: ref.surfaces },   // (uten route: ruta over hvert sted går fra gulvet og står i lab.solutions; boten går hovedruta)
-    lab: { key: s.key, n: k, of: N, flag: [fx, top, ZC], ...(s.cap ? { cap: s.cap } : {}), solutions: [ref, ...rest].map((q) => ({ name: q.name, placed: q.placed, links: q.links, surfaces: q.surfaces, route: ['gulv', `ped_a${k}`, ...((q.steps ?? q.surfaces.map((z) => z.id))), `ped_b${k}`] })) } };
+    lab: { key: s.key, n: k, of: N, flag: [fx, top, ZC], ...(s.cap ? { cap: s.cap } : {}), ...(s.story ? { story: s.story } : {}), solutions: [ref, ...rest].map((q) => ({ name: q.name, placed: q.placed, links: q.links, surfaces: q.surfaces, route: ['gulv', `ped_a${k}`, ...((q.steps ?? q.surfaces.map((z) => z.id))), `ped_b${k}`] })) } };
   // R72/R74: rutenett-modus på alle åtte steder. Trinnet er gapet delt i fire (begge ankrene på rutenettet). `stage` = oppdraget i rutenett-modus (grid_stage.js): laster som må over, hvor mye tyngre lasten er (massK) og budsjett;
   // `stars` = terskler { three, two } = { kostnad, staver } (grid_stage/build_budget). Vanskelighet stiger fra sted 1 til 8 (lett ball, så figur og robot, så bil, tyngre og tyngre, tightere budsjett). Kjente løsninger står i test_gridstage.mjs.
   const GS = GRID_STAGES[s.key]; site.grid = { step: GS.step ?? s.gap * U / 4, ...(GS.anchors ? { anchors: GS.anchors } : {}), stars: GS.stars, stage: GS.stage, ...(GS.cable ? { cable: true } : {}), ...(GS.mats ? { mats: GS.mats } : {}), ...(GS.solution ? { solution: GS.solution } : {}), ...(GS.loseKey ? { loseKey: GS.loseKey } : {}) };

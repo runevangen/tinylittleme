@@ -3502,6 +3502,10 @@
       3,
       0
      ],
+     "story": {
+      "key": "materialer",
+      "fig": "robot"
+     },
      "solutions": [
       {
        "name": "linjal",
