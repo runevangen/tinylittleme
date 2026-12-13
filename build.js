@@ -84,6 +84,7 @@ import { createBuildHelp, bhCss } from './buildhelp_view.js';
 import { HIT } from './grid_logic.js';
 import { famOpts, famModeFor, famOn, createFamRun, famSummary, famResultKey, famLogLine, famInfoLines, famPose, warnSound, warnMat, netLevelKey, FAM, isLabSite } from './build_family.js';   // R247: familiemodus (lette staver, nådetid, gulv styrket av støtte)
 import { famCss, createFamBadge } from './build_family_view.js';
+import { SOLID, solidPose, warnCss } from './build_solid.js';   // R250: solide staver (liten synlig bøy, varselfarge)
 import { loseKeyFor, flatRopes } from './ropeflat_logic.js';   // R246: tau i veien er ikke vei: tapsmelding
 import { guideSpec, snapRadius, previewOf, anchorsNear, guideLine } from './buildguide_logic.js';   // R200: guidet plassering (festepunkter som lyser, store treffsoner, forhåndsvisning)
 import { createHow, howCss } from './buildhow_view.js';   // R202: «vis meg hvordan» (eksempel og steg-for-steg)
@@ -885,9 +886,9 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
   }
   const mixCol = (hex, k) => { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return `rgb(${Math.round(r + (230 - r) * k)},${Math.round(g * (1 - k * 0.8))},${Math.round(b * (1 - k * 0.8))})`; };
   function drawSim(S, sx) {
-    const rawPose = simDone ? sim.pose() : famPose(sim.pose(), tNow), bk = bendK();   // R247: deler i varsel rister og siger litt (bare tegningen)
+    const solid = !!sim.fam && SOLID.maxDeg > 0, rawPose = simDone ? sim.pose() : famPose(sim.pose(), tNow), bk = solid ? 1 : bendK();   // R250: i Familie tegnes stavene solide (ingen overdrevet bøy)   // R247: deler i varsel rister og siger litt (bare tegningen)
     if (bendSim !== sim) { bendSim = sim; bendRest = captureRest(rawPose); weakSeen = false; if (bk > 1) logEv('bygg', `bøyning forsterket ${bk}× i prøven`); }
-    const pose = bendPose(rawPose, bendRest, bk), sc = view.scale, stressOn = getStress(), lm = loadMap(pose);   // R220: tegnet bøyning = hvile + forsterkning × virkelig forskyvning (fysikken er uendret)
+    const pose0 = bendPose(rawPose, bendRest, bk), pose = solid ? solidPose(pose0, SOLID.maxDeg) : pose0, sc = view.scale, stressOn = getStress(), lm = loadMap(pose);   // R220: tegnet bøyning = hvile + forsterkning × virkelig forskyvning (fysikken er uendret)
     const gOn = !!gPeaks && !replaying && getGridStress() && isGrid(getB(active)), gamma = getGridGamma(), gLive = gOn && !simDone && sim.axial ? loadsNow(sim.axial()) : null;   // R73: farge etter belastning i rutenett-modus (nå under prøven, toppen etter)
     const gR = (id) => (gOn ? (simDone ? gPeaks.peaks.get(id) : gLive?.get(id)) : null);
     if (ghostVisible({ ghostRec, replaying, simDone, sim, on: getGhost() })) drawGhost(g2, ghostPose(ghostRec, Math.round(sim.t / DT)), sx, sc);   // R50: forrige prøve som spøkelse
@@ -906,7 +907,7 @@ export function createBuildMode({ onNameTap = null, getHelp = () => ({ on: false
           const gx = gR(p.id), gk = gx ? gWidthK(gx.kind) : 1;   // R73: strekk tynnere, trykk tykkere
           if (tilt25()) rodDepth25(g2, pts[0], pts[pts.length - 1], t.h * sc * gk, t.color, () => { g2.beginPath(); pts.forEach((q, i) => (i ? g2.lineTo(q.x, q.y) : g2.moveTo(q.x, q.y))); if (pts.length === 1) g2.lineTo(pts[0].x + 0.1, pts[0].y); });   // R137: dybde og skygge også under prøven og i replay
           if (simPass.has(p.id)) g2.globalAlpha = 0.62;   // R157: bjelker og tau ligger bak veibanen: lasten går foran dem
-          for (const [w, col] of [[t.h * sc * gk + 4, '#2a1d10'], [t.h * sc * gk, gx ? gStressCss(gx.r, gamma) : stressOn ? tint(t.color, lm.parts.get(p.id), 0.8) : mixCol(t.color, Math.min(1, Math.max(0, (p.stress - 0.35) / 0.65)))]]) {
+          for (const [w, col] of [[t.h * sc * gk + 4, '#2a1d10'], [t.h * sc * gk, solid && SOLID.tint && p.warn > 0 ? warnCss(t.color, p.warn) : gx ? gStressCss(gx.r, gamma) : stressOn ? tint(t.color, lm.parts.get(p.id), 0.8) : mixCol(t.color, Math.min(1, Math.max(0, (p.stress - 0.35) / 0.65)))]]) {
             g2.lineCap = 'round'; g2.lineJoin = 'round'; g2.lineWidth = w; g2.strokeStyle = col; g2.beginPath(); pts.forEach((q, i) => (i ? g2.lineTo(q.x, q.y) : g2.moveTo(q.x, q.y))); if (pts.length === 1) g2.lineTo(pts[0].x + 0.1, pts[0].y); g2.stroke();
           }
           if (gx && gDanger(gx.r, gamma)) { g2.save(); g2.setLineDash([6, 6]); g2.lineDashOffset = -tNow * 18; g2.strokeStyle = 'rgba(255,255,255,.9)'; g2.lineWidth = Math.max(2, t.h * sc * gk * 0.22); g2.beginPath(); pts.forEach((q, i) => (i ? g2.lineTo(q.x, q.y) : g2.moveTo(q.x, q.y))); g2.stroke(); g2.restore(); }   // varselstrek (også uten farger)
