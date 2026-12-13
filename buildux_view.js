@@ -4,6 +4,7 @@
 // Bygging: trykk et tomt punkt = knute; dra fra en knute = stav med spøkelsesstav (snapper, viser lengde og pris, grønn/rød); dra en VALGT knute = flytt; trykk stav/knute = ✕-boble som sletter.
 import { BUX, resolveTarget, ghostOf, deletable, bubbleAnchor, pickAt, dragMeaning, budgetOf, COMMA, matInfo, BUX_VIEW_MATS, matSlots, shownMats, matRejectInfo, strengthBars, createTimer, timerOpen, timerRod, timerTry, timerWin, shouldShowHand, handAt, handPath, buxSite, applyZones, capZone } from './buildux_logic.js';
 import { matName, matSub, realItem } from './bygg_real_logic.js';   // R251
+import { objIconSvg } from './bygg_obj_logic.js';   // R253
 import { isLite, rowSlots } from './buildlite_logic.js';   // R236
 import { drawGlow } from './buildguide_view.js';   // R200: lysende festepunkter og forhåndsvisning (delt med klassisk skjerm)
 import { guideLine } from './buildguide_logic.js';
@@ -39,6 +40,7 @@ export const buxCss = () => landCss() + mirrorCss() + `
 #bld .bux .bxmat{flex:0 0 auto;width:84px;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
 #bld .bux .bxmat button{flex:0 0 auto;width:60px;height:60px;min-width:60px;border-radius:50%;padding:0;border:3px solid #ffffff55;background:#121a2ce6;font:800 11px/1.05 system-ui;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:inset 0 -6px 0 var(--mc,#c98a45)}
 #bld .bux .bxmat button span{font-size:20px;line-height:1}
+#bld .bux .bxmat button span svg{display:block;max-width:100%;height:auto}
 #bld .bux .bxmat button.on{border-color:#ffd23f;background:#2b3552;box-shadow:inset 0 -6px 0 var(--mc,#c98a45),0 0 0 3px #ffd23f66}
 #bld .bux .bxmat button b.real{font-size:9.5px;letter-spacing:-.2px}
 #bld .bux .bxmat em.real{white-space:pre-line;line-height:1.15}
@@ -128,7 +130,7 @@ export function createBuildUx(ctx) {
 
   // ---- tekster og knapper (bare når noe er endret) ----
   function labelsNow(info) {
-    const sig = [info.sim, info.done, info.speed, info.cost, info.budget, info.rods, info.maxRods, info.stars, info.on, mat(), ctx.getReal?.() ? 'R' : '', info.canUndo, info.name, info.tag, info.nOf, ctx.lang?.(), shownMats(allowedNow()).join(), land.isLand() ? 'L' : 'P', ctx.hasDouble?.() ? 'D' : '', ctx.getDouble?.() === false ? 'x' : ''].join('|');
+    const sig = [info.sim, info.done, info.speed, info.cost, info.budget, info.rods, info.maxRods, info.stars, info.on, mat(), ctx.getReal?.() ? 'R' : '', ctx.getReal?.() && ctx.getObj?.() ? 'O' : '', info.canUndo, info.name, info.tag, info.nOf, ctx.lang?.(), shownMats(allowedNow()).join(), land.isLand() ? 'L' : 'P', ctx.hasDouble?.() ? 'D' : '', ctx.getDouble?.() === false ? 'x' : ''].join('|');
     if (sig === lastSig) return; lastSig = sig;
     q('.bxback').setAttribute('aria-label', T('build.back')); q('.bxback').textContent = '←'; q('.bxmore').setAttribute('aria-label', T('bux.more'));
     const nm = q('.bxname b'), stars = q('.bxname i'); nm.textContent = info.tag || (info.nOf ? T('bux.site', { name: info.name, n: info.nOf.n, of: info.nOf.of }) : info.name); nm.parentNode?.setAttribute?.('aria-label', T('bn.tap')); nm.parentNode?.setAttribute?.('role', 'button'); stars.textContent = starText(info.on ? info.stars : info.best || 0);
@@ -138,7 +140,7 @@ export function createBuildUx(ctx) {
       const b = q(`[data-bx="${m.id}"]`), mi = matInfo(m.id), em = b.parentNode.querySelector('em');
       const real = !!ctx.getReal?.(), it = real ? realItem(m.id) : null, nm = matName(T, m.id, real);   // R251: gjenstand (blyant, jernlist, snor) i stedet for materialnavn på piloten
       b.querySelector('b').textContent = nm; b.style.setProperty('--mc', mi.color); { const box = b.parentNode, ok = !!slots[m.id]; if (box.style) box.style.display = ok ? '' : 'none'; box.setAttribute?.('data-slot', String(Math.min(slots[m.id] || 3, 3))); box.setAttribute?.('data-ok', ok ? '1' : '0'); } b.classList.toggle('on', mat() === m.id); b.setAttribute('aria-pressed', mat() === m.id ? 'true' : 'false'); b.setAttribute('aria-label', nm);
-      const span = b.querySelector('span'); if (span) span.textContent = it ? it.icon : m.icon;
+      const span = b.querySelector('span'); if (span) { const svg = it && ctx.getObj?.() ? objIconSvg(m.id) : null; if (svg) span.innerHTML = svg; else span.textContent = it ? it.icon : m.icon; }   // R253: samme tegning som på byggeflaten
       em.textContent = matSub(T, m.id, real, land.isLand() || real ? `${COMMA(mi.price)} ${strengthBars(mi.strength)}` : `${COMMA(mi.price)} ${T('bux.perUnit')} ${strengthBars(mi.strength)}`); b.querySelector('b').classList.toggle('real', real); em.classList.toggle('real', real);
       b.setAttribute('aria-label', nm + (real && it ? ' (' + T(it.prop) + ')' : '') + ' ' + COMMA(mi.price) + ' ' + T('bux.perUnit'));
     }

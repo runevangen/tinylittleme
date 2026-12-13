@@ -3,6 +3,8 @@
 // Målene er skjermbaserte (minst ca. 44 px: nærmeste rutenettpunkt innen en halv rute treffes), så en finger treffer også når brettet er zoomet ut (R70).
 import { GRID_MATS, GRID_MAT, ropeDrop, rodPrice } from './build_materials.js';
 import { REAL, matName } from './bygg_real_logic.js';   // R251
+import { isObjMat } from './bygg_obj_logic.js';   // R253
+import { drawObjRod, drawObjRope } from './bygg_obj_view.js';
 import { rodDepth25, nodeBall25, bridgeBack25, backDepth25 } from './build_view25_view.js';   // R137
 import { guideCss } from './grid_guide_view.js';   // R75
 import { shouldTipMode, showHelpBtn, shouldRestoreMode, getMode, setModeMem, KEY_TIP } from './grid_guide_logic.js';
@@ -215,6 +217,7 @@ export function createGridUI(ctx) {
       const seg = () => { g2.beginPath(); g2.moveTo(pa.x, pa.y); if (cab) g2.quadraticCurveTo(cx, cy, pb.x, pb.y); else g2.lineTo(pb.x, pb.y); };
       if (skelOnly) continue;   // R219: bare skjelett: stavene tegnes som gule linjer etterpå
       if (t25) rodDepth25(g2, pa, pb, w, mcol, seg);   // R137: tykkelse og skygge (samme linje som før)
+      if (ctx.getObj?.() && isObjMat(r.mat)) { if (r.mat === 'rope') drawObjRope(g2, pa, pb, w, seg, { sel: isSel }); else drawObjRod(g2, pa, pb, w, r.mat, { sel: isSel }); continue; }   // R253: staven tegnes som gjenstanden (blyant, jernlist, snor)
       if (sp.real && !cab) { drawRealRod(g2, pa, pb, w, r.mat, mcol, isSel); continue; }   // R219: ekte materialtegning (skjelettet legges over etterpå)
       g2.strokeStyle = isSel ? '#ffffff' : '#1a1208'; g2.lineWidth = w + (isSel ? 6 : beam ? 3 : 4); seg(); g2.stroke();
       g2.strokeStyle = mcol; g2.lineWidth = w; seg(); g2.stroke();
