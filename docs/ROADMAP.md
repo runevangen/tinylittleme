@@ -69,6 +69,19 @@ Bakgrunn: Rune spør i en rapport fra Byggeskolen, sted 5 «Tau og gummi» (`lab
 Krav: (1) en kort forklaring på stedet (norsk og engelsk, ingen taster): «Tau og gummi holder bare strekk: heng broen opp i taket.»; vises i oppdragsteksten for `lab5` (og tilsvarende for andre steder som bare lar tau bære); (2) en knapp «VIS LØSNING» (eller «HINT») i byggeskjermen for Byggeskolen som viser den første løsningen fra `lab.solutions` som en blek ghost-bygging over brettet uten å flytte på spillerens egne deler; vises først etter minst ett mislykket forsøk, og logges med `logEv('bygglab', ...)`; delt kode (`grid_guide_*`, `buildguide_*`, `build.js`), slik at alle ti steder får den; (3) sjekk budsjettet: kan alle tre stjerner nås med de oppgitte løsningene (tester mot `lab.solutions` med dagens fysikk), og er to stjerner (budsjett 6) mulig med gummistrikk-løsningen? Er noe urimelig, juster `stage.budget`/`stars` og forklar valget i `docs/NIVAER.md`; (4) test i `test_bygglab*.mjs` (alle steder har forklaring og en løsning innen budsjett) og `test_paritet.mjs` grønn; (5) sjekk i Playwright `devices['iPhone 14']` i Byggeskolen → Tau og gummi, stående.
 Ferdig når: stedet forklarer at broen må henges opp, VIS LØSNING viser en løsning etter et mislykket forsøk, budsjettet er målt og dokumentert, og `npm test` og boot er grønne. Rune tester på iPhone.
 
+### [ ] R250 · Solide staver i byggeren: liten bøy og sprekk-varsel i stedet for nudel (fra Rune)
+
+**Bakgrunn.** Rune (iPhone, v2.318, Byggeskolen sted 8, Familie): broen «ser ut som spaghetti»; planker og stål bøyer seg i store buer mens bygget holder. Tre og stål er stive: de skal gi seg litt og enten holde eller sprekke. Rune valgte «solid med liten bøy og sprekk-varsel» (Familie tilgir fortsatt, men må se solid ut). Byggeskolen først (R226/R227), koden i delt kode (`build_view25*.js`, `build_phys.js`, `build_family.js`).
+
+**Krav.**
+1. Finn først hva som gir den store bøyen (selve fysikken, myke avstandsbegrensninger, eller at planken tegnes som en myk kurve) og skriv det i commit-meldingen.
+2. Synlig bøy per stav begrenses til noen få grader (tre og stål), uten å endre hvem som vinner eller taper (utfallet i `test_buildfamily.mjs` og sted 8-testene er uendret).
+3. Varsel før brudd: fargen går mot rødt, liten risting og knak-lyd (bruk eksisterende lyd/innstillinger, nye valg i `SETTINGS`, logg med `logEv`). Familie beholder nådetiden.
+4. Over grensen for lenge: staven knekker tydelig i to biter (som i Ingeniør); tau henger slapt og trekker bare.
+5. Gjelder Byggeskolen (`lab1`–`lab15`) og Hyllebroen likt (R101); `test_paritet.mjs` og `npm test` grønne; boot ok; NYTT-rad (norsk og engelsk), versjon og CHANGELOG.
+
+**Ferdig når.** Skjermbilde med iPhone 14-emulering av sted 8 (Familie) under kjøring viser rette, solide staver med liten bøy og et rødt/gult varsel, ikke en bue; en tung last knekker en stav tydelig; tester og boot er grønne.
+
 ### [ ] R169 · Fra Rune (samtale) · LiDAR-skanning av rommet inne i spillet (langt fram i tid)
 Rune vil at LiDAR skal ligge i selve spillet, uten andre apper (ikke Polycam eller Scaniverse), og har bedt om at det settes lenger fram i tid. Ikke start uten at Rune sier fra.
 **Hvorfor det er stort:** Safari på iPhone har ikke tilgang til LiDAR (ingen WebXR med dybde). «Alt i appen» betyr derfor en innebygd iOS-app: spillet pakkes (f.eks. Capacitor/WKWebView) og får en RoomPlan/ARKit-plugin som skanner rommet og gir vegger, dører, vinduer og møbler med mål. Dette mappes til scenen (`docs/scene.schema.json`) og går gjennom `scene2level_core` som i dag (bokser; vegger og dører er tynne bokser).
