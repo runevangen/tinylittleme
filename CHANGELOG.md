@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.324** – R252 skrevet i veikartet (materialknapper: bare tillatte, KABEL på Hengebroen).
 - **2.323** – R251: Byggeskolen i virkeligheten (pilot sted 8): diorama bak byggeflaten og gjenstander som materialer.
 - **2.322** – R251 skrevet i veikartet (diorama og gjenstander som materialer, pilot på sted 8).
 - **2.321** – R250: solide staver i byggeren (Familie): liten synlig bøy i stedet for nudel, og varselfarge/risting før brudd.

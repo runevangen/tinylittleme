@@ -69,6 +69,19 @@ Bakgrunn: Rune spør i en rapport fra Byggeskolen, sted 5 «Tau og gummi» (`lab
 Krav: (1) en kort forklaring på stedet (norsk og engelsk, ingen taster): «Tau og gummi holder bare strekk: heng broen opp i taket.»; vises i oppdragsteksten for `lab5` (og tilsvarende for andre steder som bare lar tau bære); (2) en knapp «VIS LØSNING» (eller «HINT») i byggeskjermen for Byggeskolen som viser den første løsningen fra `lab.solutions` som en blek ghost-bygging over brettet uten å flytte på spillerens egne deler; vises først etter minst ett mislykket forsøk, og logges med `logEv('bygglab', ...)`; delt kode (`grid_guide_*`, `buildguide_*`, `build.js`), slik at alle ti steder får den; (3) sjekk budsjettet: kan alle tre stjerner nås med de oppgitte løsningene (tester mot `lab.solutions` med dagens fysikk), og er to stjerner (budsjett 6) mulig med gummistrikk-løsningen? Er noe urimelig, juster `stage.budget`/`stars` og forklar valget i `docs/NIVAER.md`; (4) test i `test_bygglab*.mjs` (alle steder har forklaring og en løsning innen budsjett) og `test_paritet.mjs` grønn; (5) sjekk i Playwright `devices['iPhone 14']` i Byggeskolen → Tau og gummi, stående.
 Ferdig når: stedet forklarer at broen må henges opp, VIS LØSNING viser en løsning etter et mislykket forsøk, budsjettet er målt og dokumentert, og `npm test` og boot er grønne. Rune tester på iPhone.
 
+### [ ] R252 · Materialknappene i Byggeskolen: bare tillatte materialer, og KABEL på Hengebroen (fra Rune)
+
+**Bakgrunn.** Rune (v2.311, Bygglab sted 10 Hengebro, `key: "henge"`): «tre, stål og tau responderer ikke, andre knapper virker». Årsak funnet: Byggeskolens `.bux`-skjerm viser alltid knappene TRE/STÅL/TAU (`data-bx`, `buildux_view.js`, `BUX.mats` i `buildux_logic.js`) og skjuler `.gtools` (der KABEL ligger). Handleren kaller `grid.setMat(...)` (`grid_view.js`), som stille avviser materialer som ikke står i `allowedMats(site, cableOn)` (`grid_logic.js`). På sted 10 (`grid.mats = ["wood","cable"]`) gjør derfor STÅL og TAU ingenting, og KABEL har ingen knapp.
+
+**Krav.**
+1. Materialknappene på `.bux`-skjermen viser bare (eller grånet og tydelig merket) materialer som `allowedMats` tillater på stedet; ingen knapp som ser aktiv ut men ikke gjør noe.
+2. KABEL får en egen knapp i `.bux` (data `cable`, norsk og engelsk tekst) som vises bare der kabel er tillatt (sted 10 og andre steder der `allowedMats` inneholder `cable`).
+3. Avvises et materialvalg likevel (for eksempel via kode), vis en kort melding (toast) med knappene i teksten, ikke taster; legg `logEv('material_avvist', …)`.
+4. Delt kode (`buildux_*`, `grid_view.js`, `grid_logic.js`); også `buildux_land_logic.js` og `buildux_land_view.js` der de lister materialer. `test_paritet.mjs` grønn.
+5. Test i Byggeskolen: sted 10 (bare tre og kabel kan velges, kabel virker), sted 8 (tre, stål og tau virker som før), og minst ett sted uten kabel; Playwright `devices['iPhone 14']`. `npm test`, boot, NYTT-rad (norsk og engelsk, `level: 'bygglab'`), versjon og CHANGELOG.
+
+**Ferdig når.** På sted 10 kan man velge TRE og KABEL og de virker, ikke-tillatte materialer er skjult eller tydelig grånet, andre steder er uendret, tester og boot grønne.
+
 ### [ ] R169 · Fra Rune (samtale) · LiDAR-skanning av rommet inne i spillet (langt fram i tid)
 Rune vil at LiDAR skal ligge i selve spillet, uten andre apper (ikke Polycam eller Scaniverse), og har bedt om at det settes lenger fram i tid. Ikke start uten at Rune sier fra.
 **Hvorfor det er stort:** Safari på iPhone har ikke tilgang til LiDAR (ingen WebXR med dybde). «Alt i appen» betyr derfor en innebygd iOS-app: spillet pakkes (f.eks. Capacitor/WKWebView) og får en RoomPlan/ARKit-plugin som skanner rommet og gir vegger, dører, vinduer og møbler med mål. Dette mappes til scenen (`docs/scene.schema.json`) og går gjennom `scene2level_core` som i dag (bokser; vegger og dører er tynne bokser).
