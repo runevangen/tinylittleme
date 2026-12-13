@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r252-materialknapper', version: '2.325', date: '2026-12-13', title: 'Materialknappene i Byggeskolen viser bare materialer som er tillatt på stedet, og sted 10 (Hengebro) har en egen KABEL-knapp.',
+    how: 'Åpne Byggeskolen → sted 10. Du ser bare TRE og KABEL; velg KABEL og bygg. Åpne sted 8: TRE, STÅL og TAU virker som før.', level: 'bygglab', spot: null },
   { id: 'r251-virkeligheten', version: '2.322', date: '2026-12-13', title: 'Byggeskolen i virkeligheten (pilot): sted 8 (Materialer) viser rommet rundt gapet med hyllekanter, bøker, klosser og lys, og materialene er blitt gjenstander: blyant (tre), jernlist (stål) og snor (tau) med egenskapen under.',
     how: 'Åpne Byggeskolen → sted 8. Se rommet bak byggeflaten og at knappene nederst heter BLYANT, JERNLIST og SNOR med «stiv · lett», «stiv · sterk» og «trekker» under. Bygg og trykk PRØV som før. Slå av i ⚙ → Bygging → Byggeskolen og Bygglab. Sjekk et annet sted: uendret.', level: 'bygglab', spot: null },
   { id: 'r250-solide-staver', version: '2.321', date: '2026-12-13', title: 'Staver i Familie ser solide ut: tre og stål bøyer seg bare litt, og en stav som snart ryker skifter farge mot rødt og rister.',
