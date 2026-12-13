@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r251-virkeligheten', version: '2.322', date: '2026-12-13', title: 'Byggeskolen i virkeligheten (pilot): sted 8 (Materialer) viser rommet rundt gapet med hyllekanter, bøker, klosser og lys, og materialene er blitt gjenstander: blyant (tre), jernlist (stål) og snor (tau) med egenskapen under.',
+    how: 'Åpne Byggeskolen → sted 8. Se rommet bak byggeflaten og at knappene nederst heter BLYANT, JERNLIST og SNOR med «stiv · lett», «stiv · sterk» og «trekker» under. Bygg og trykk PRØV som før. Slå av i ⚙ → Bygging → Byggeskolen og Bygglab. Sjekk et annet sted: uendret.', level: 'bygglab', spot: null },
   { id: 'r250-solide-staver', version: '2.321', date: '2026-12-13', title: 'Staver i Familie ser solide ut: tre og stål bøyer seg bare litt, og en stav som snart ryker skifter farge mot rødt og rister.',
     how: 'Åpne Byggeskolen → sted 8 (Familie), bygg en bro og trykk PRØV. Se at stavene er rette og får et rødt varsel før de ryker.', level: 'bygglab', spot: null },
   { id: 'r249-sted8-robust', version: '2.319', date: '2026-12-13', title: 'Sted 8 (Materialer) er gjort robust: VIS LØSNING viser nå en bro som koster under budsjettet og holder med god margin (stål i hele veien, tre i toppen).',

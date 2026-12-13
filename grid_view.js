@@ -2,6 +2,7 @@
 // Alt går med trykk: trykk et punkt = knute, trykk en knute og så et punkt (eller en annen knute) = stav i valgt materiale, dra en knute = flytt, FJERN = slett valgt knute/stav.
 // Målene er skjermbaserte (minst ca. 44 px: nærmeste rutenettpunkt innen en halv rute treffes), så en finger treffer også når brettet er zoomet ut (R70).
 import { GRID_MATS, GRID_MAT, ropeDrop, rodPrice } from './build_materials.js';
+import { REAL, matName } from './bygg_real_logic.js';   // R251
 import { rodDepth25, nodeBall25, bridgeBack25, backDepth25 } from './build_view25_view.js';   // R137
 import { guideCss } from './grid_guide_view.js';   // R75
 import { shouldTipMode, showHelpBtn, shouldRestoreMode, getMode, setModeMem, KEY_TIP } from './grid_guide_logic.js';
@@ -69,7 +70,7 @@ export function createGridUI(ctx) {
     const mb = root.querySelector('[data-a="mode"]'); if (mb) mb.textContent = !on() && enabledHere() && ctx.locked?.() ? T('grid.modeLocked') : T('grid.modeBtn', { m: T(on() ? 'grid.mode.grid' : 'grid.mode.classic') });
     const okMats = s ? allowedMats(s, ctx.getCable ? ctx.getCable() !== false : true) : GRID_MATS;   // R127: kabel bare på steder som har den (og når valget er på); site.grid.mats kan snevre inn
     if (on() && !okMats.includes(mat)) mat = okMats[0] || 'wood';
-    for (const m of GRID_MATS) { const b = root.querySelector(`[data-g="${m}"]`); if (!b) continue; if (b.style) b.style.display = okMats.includes(m) ? '' : 'none'; b.textContent = T('grid.mat.' + m); b.style?.setProperty?.('--mc', GRID_MAT[m].color); b.classList.toggle('on', mat === m); b.setAttribute?.('aria-pressed', mat === m ? 'true' : 'false'); }
+    for (const m of GRID_MATS) { const b = root.querySelector(`[data-g="${m}"]`); if (!b) continue; if (b.style) b.style.display = okMats.includes(m) ? '' : 'none'; b.textContent = matName(T, m, !!ctx.getReal?.()); b.style?.setProperty?.('--mc', GRID_MAT[m].color); b.classList.toggle('on', mat === m); b.setAttribute?.('aria-pressed', mat === m ? 'true' : 'false'); }
   }
   const tipOn = () => !!site() && ctx.store && shouldTipMode({ enabled: enabledHere(), inGrid: on(), hint: !!ctx.getHint() && ctx.getGuideOn?.() !== false, tipped: !!ctx.store.get(KEY_TIP, 0), locked: !!ctx.locked?.() });
   function toggleMode(why = 'knapp') {
@@ -179,7 +180,7 @@ export function createGridUI(ctx) {
   function draw(sx, tNow, g2) {
     const S = site(), Gd = G(), sc = scale(), t25 = !!ctx.getTilt?.(), sp = styleParts(ctx.getStyle ? ctx.getStyle() : 'bridge', ctx.isSim()), skelOnly = sp.skel && !sp.real;   // R219
     // rutenettpunkter (små prikker)
-    g2.fillStyle = 'rgba(255,255,255,.28)'; g2.beginPath();
+    g2.fillStyle = `rgba(255,255,255,${ctx.getReal?.() ? REAL.dotAlpha : REAL.dotAlphaOff})`; g2.beginPath();   // R251: svakere punkter i virkeligheten
     if (dots) for (const p of latticePoints(S)) { const q = sx(p.u, p.v); g2.moveTo(q.x + 2.5, q.y); g2.arc(q.x, q.y, 2.5, 0, 7); }
     g2.fill();
     // staver

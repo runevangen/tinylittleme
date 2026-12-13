@@ -253,6 +253,7 @@ const DICT = {
     'req.card.text.kjokken': 'Krydderhylla er for høy å hoppe til. Trykk BYGG ved mikroen, legg ut klosser som en trapp og trykk PRØV.', 'req.card.text.bad2': 'Gapet til dusjhylla er for langt å hoppe. Trykk BYGG ved kanten av den nye hylla, legg vippa over og trykk PRØV.',   // R139
     'req.card.text.truss': 'Her holder ikke én planke. Trykk BYGG ved kanten, trykk TREKANT for å lage en stiv bro, og trykk PRØV.', 'req.card.text.mat': 'Tung last: tre gir etter. Trykk BYGG ved kanten, velg STÅL, lag trekanter og trykk PRØV.',   // R140
     'school.card.title': 'Ny til bygging?', 'school.card.text': 'Prøv BYGGESKOLE først: åtte små steder som lærer deg å bygge. Du kan alltid hoppe over.', 'school.card.try': 'PRØV SKOLEN', 'school.card.skip': 'HOPP OVER',
+    'real.wood': 'BLYANT', 'real.wood.p': 'stiv · lett', 'real.steel': 'JERNLIST', 'real.steel.p': 'stiv · sterk', 'real.rope': 'SNOR', 'real.rope.p': 'trekker',   // R251
     'school.done.title': 'Byggeskolen er klar!', 'school.done.text': 'Alle åtte steder er bestått. Du har fått en byggehjelm: ta den på i Lekerommet.', 'school.done.ok': 'FINT',
     'lab.name.bro': 'Bro', 'lab.name.trapp': 'Trapp', 'lab.name.vippe': 'Vippe', 'lab.name.fagverk': 'Fagverk', 'lab.name.tau': 'Tau og gummi', 'lab.name.last': 'Lasttest', 'lab.name.taaler': 'Tåler mest', 'lab.name.materialer': 'Materialer',
     'lab.task.bro': 'bygg en bro over gapet av planker eller linjal og trykk PRØV. Flere deler kan festes med TAPE. Billigere bro gir flere stjerner.',
@@ -618,6 +619,7 @@ const DICT = {
     'req.card.text.kjokken': 'The spice shelf is too high to jump to. Press BUILD by the microwave, lay blocks out as a staircase and press TRY.', 'req.card.text.bad2': 'The gap to the shower shelf is too wide to jump. Press BUILD at the edge of the new shelf, lay the seesaw across and press TRY.',   // R139
     'req.card.text.truss': 'One plank will not hold here. Press BUILD at the edge, press TRIANGLE to make a stiff bridge, and press TRY.', 'req.card.text.mat': 'Heavy load: wood gives way. Press BUILD at the edge, choose STEEL, make triangles and press TRY.',   // R140
     'school.card.title': 'New to building?', 'school.card.text': 'Try BUILDING SCHOOL first: eight small sites that teach you to build. You can always skip it.', 'school.card.try': 'TRY THE SCHOOL', 'school.card.skip': 'SKIP',
+    'real.wood': 'PENCIL', 'real.wood.p': 'stiff · light', 'real.steel': 'IRON STRIP', 'real.steel.p': 'stiff · strong', 'real.rope': 'STRING', 'real.rope.p': 'pulls',   // R251
     'school.done.title': 'Building school complete!', 'school.done.text': 'All eight sites passed. You earned a hard hat: put it on in the Toy room.', 'school.done.ok': 'NICE',
     'lab.name.bro': 'Bridge', 'lab.name.trapp': 'Stairs', 'lab.name.vippe': 'Seesaw', 'lab.name.fagverk': 'Truss', 'lab.name.tau': 'Rope and band', 'lab.name.last': 'Load test', 'lab.name.taaler': 'Holds X', 'lab.name.materialer': 'Materials',
     'lab.task.bro': 'build a bridge over the gap from planks or a ruler and tap TRY. Join parts with TAPE. A cheaper bridge earns more stars.',
