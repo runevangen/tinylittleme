@@ -2,12 +2,12 @@
 // Skjermen: topplinje (← · stedsnavn med n/N og stjerner · ⋯), byggeområdet (ca. 70 % av høyden), og nederst budsjettlinje, tre runde materialvalg, ↶ og én stor PRØV (STOPP under prøven, med SLOW og PAUSE).
 // Alt annet ligger i ⋯-arket (last, KODE/LIM INN/BESTE, ◀ ▶ og NULLSTILL i Bygglab, tilpass, rutenett av/på). De gamle knappene flyttes ikke eller endres: de skjules med CSS mens skjermen er på.
 // Bygging: trykk et tomt punkt = knute; dra fra en knute = stav med spøkelsesstav (snapper, viser lengde og pris, grønn/rød); dra en VALGT knute = flytt; trykk stav/knute = ✕-boble som sletter.
-import { BUX, resolveTarget, ghostOf, deletable, bubbleAnchor, pickAt, dragMeaning, budgetOf, COMMA, matInfo, strengthBars, createTimer, timerOpen, timerRod, timerTry, timerWin, shouldShowHand, handAt, handPath, buxSite, applyZones, capZone } from './buildux_logic.js';
+import { BUX, resolveTarget, ghostOf, deletable, bubbleAnchor, pickAt, dragMeaning, budgetOf, COMMA, matInfo, BUX_VIEW_MATS, matSlots, shownMats, matRejectInfo, strengthBars, createTimer, timerOpen, timerRod, timerTry, timerWin, shouldShowHand, handAt, handPath, buxSite, applyZones, capZone } from './buildux_logic.js';
 import { matName, matSub, realItem } from './bygg_real_logic.js';   // R251
 import { isLite, rowSlots } from './buildlite_logic.js';   // R236
 import { drawGlow } from './buildguide_view.js';   // R200: lysende festepunkter og forhåndsvisning (delt med klassisk skjerm)
 import { guideLine } from './buildguide_logic.js';
-import { rodCheck, nearestPoint, nodeOf, nodeAt, gAddNode, gAddRod, gAddRodTo, gridStep, maxLenOf, rodOf, rodLen } from './grid_logic.js';
+import { allowedMats, rodCheck, nearestPoint, nodeOf, nodeAt, gAddNode, gAddRod, gAddRodTo, gridStep, maxLenOf, rodOf, rodLen } from './grid_logic.js';
 import { starText } from './build_budget.js';
 import { isDoubleTap } from './build_zoom.js';
 import { GRID_MAT, rodPrice } from './build_materials.js';
@@ -85,7 +85,7 @@ export const buxCss = () => landCss() + mirrorCss() + `
 #bld .bxsheet .card{max-height:96%}
 }
 `;
-export const buxMarkup = () => `<div class="bux"><div class="bxtop"><button data-bx="back" class="bxback"></button><div class="bxname"><b></b><i></i></div><button data-bx="more" class="bxmore">⋯</button></div><button data-bx="del" class="bxdel">✕</button>${mirrorBubbleMarkup()}<div class="bxbot"><div class="bxcost"><span class="bxct"></span><span class="bxbar"><i></i></span></div><div class="bxrow mats">${BUX.mats.map((m) => `<div class="bxmat"><button data-bx="${m.id}"><span>${m.icon}</span><b></b><u class="bxlock">🔒</u></button><em></em></div>`).join('')}<button data-bx="undo" class="bxundo" aria-label="↶">↶</button></div><div class="bxgo"><button data-bx="slow" class="bxsp"></button><button data-bx="pause" class="bxsp"></button><button data-bx="try" class="try"></button></div></div></div><div class="bxsheet"><div class="card"><h3 class="bxst"></h3>${mirrorSheetMarkup()}<div class="bxsec bxd25"><div class="bxgrid"><button data-bx="dbl" class="bxdbl"></button></div></div><div class="bxsec bxloads"><small></small></div><div class="bxsec bxshare"><small></small></div><div class="bxsec bxlab"><small></small></div><div class="bxsec"><div class="bxgrid"><button data-bx="fit"></button><button data-bx="dots"></button><button data-bx="reset" class="bxreset"></button><button data-bx="menu"></button><button data-bx="sugg"></button><button data-th="toggle" class="bxtrh"></button></div></div><button data-bx="close" class="bxclose"></button></div></div>${landMarkup()}`;
+export const buxMarkup = () => `<div class="bux"><div class="bxtop"><button data-bx="back" class="bxback"></button><div class="bxname"><b></b><i></i></div><button data-bx="more" class="bxmore">⋯</button></div><button data-bx="del" class="bxdel">✕</button>${mirrorBubbleMarkup()}<div class="bxbot"><div class="bxcost"><span class="bxct"></span><span class="bxbar"><i></i></span></div><div class="bxrow mats">${BUX_VIEW_MATS.map((m, i) => `<div class="bxmat" data-slot="${Math.min(i + 1, 3)}"><button data-bx="${m.id}"><span>${m.icon}</span><b></b><u class="bxlock">🔒</u></button><em></em></div>`).join('')}<button data-bx="undo" class="bxundo" aria-label="↶">↶</button></div><div class="bxgo"><button data-bx="slow" class="bxsp"></button><button data-bx="pause" class="bxsp"></button><button data-bx="try" class="try"></button></div></div></div><div class="bxsheet"><div class="card"><h3 class="bxst"></h3>${mirrorSheetMarkup()}<div class="bxsec bxd25"><div class="bxgrid"><button data-bx="dbl" class="bxdbl"></button></div></div><div class="bxsec bxloads"><small></small></div><div class="bxsec bxshare"><small></small></div><div class="bxsec bxlab"><small></small></div><div class="bxsec"><div class="bxgrid"><button data-bx="fit"></button><button data-bx="dots"></button><button data-bx="reset" class="bxreset"></button><button data-bx="menu"></button><button data-bx="sugg"></button><button data-th="toggle" class="bxtrh"></button></div></div><button data-bx="close" class="bxclose"></button></div></div>${landMarkup()}`;
 
 export function createBuildUx(ctx) {
   const { root, T, toast, logEv, buzz, audio, grid } = ctx;
@@ -101,6 +101,7 @@ export function createBuildUx(ctx) {
   let tipsBound = false;
   const mir = createMirrorUI({ root, T, toast, logEv, buzz, audio, grid, getOn: () => (ctx.getMirror ? ctx.getMirror() : true), site: () => ctx.site(), getB: () => ctx.getB(), toWorld: (x, y) => ctx.toWorld(x, y), scale: () => ctx.view().scale, loc: (e) => ctx.loc(e), isSim: () => ctx.isSim(), budget: () => budgetOf({ site: ctx.site(), cost: 0, stageBudget: ctx.budgetNow ? ctx.budgetNow() : null }).budget, width: () => ctx.width(), topY: () => ctx.topY(), act: () => land.act(), trayRender: () => ctx.trayRender?.(), onChange: () => ctx.onChange?.(), lang: () => ctx.lang?.() });   // R121
   const mat = () => grid.mat;
+  const allowedNow = () => { const s = site(); return s ? allowedMats(s, ctx.getCable ? ctx.getCable() !== false : true) : ['wood', 'steel', 'rope']; };   // R252
   const handDone = () => { try { return !!ctx.store?.get(BUX.handKey, 0); } catch { return false; } };
 
   // ---- ark med de sjeldne tingene: de gamle beholderne (last, deling, Bygglab-rad) flyttes dit mens skjermen er på ----
@@ -127,18 +128,19 @@ export function createBuildUx(ctx) {
 
   // ---- tekster og knapper (bare når noe er endret) ----
   function labelsNow(info) {
-    const sig = [info.sim, info.done, info.speed, info.cost, info.budget, info.rods, info.maxRods, info.stars, info.on, mat(), ctx.getReal?.() ? 'R' : '', info.canUndo, info.name, info.tag, info.nOf, ctx.lang?.(), land.isLand() ? 'L' : 'P', ctx.hasDouble?.() ? 'D' : '', ctx.getDouble?.() === false ? 'x' : ''].join('|');
+    const sig = [info.sim, info.done, info.speed, info.cost, info.budget, info.rods, info.maxRods, info.stars, info.on, mat(), ctx.getReal?.() ? 'R' : '', info.canUndo, info.name, info.tag, info.nOf, ctx.lang?.(), shownMats(allowedNow()).join(), land.isLand() ? 'L' : 'P', ctx.hasDouble?.() ? 'D' : '', ctx.getDouble?.() === false ? 'x' : ''].join('|');
     if (sig === lastSig) return; lastSig = sig;
     q('.bxback').setAttribute('aria-label', T('build.back')); q('.bxback').textContent = '←'; q('.bxmore').setAttribute('aria-label', T('bux.more'));
     const nm = q('.bxname b'), stars = q('.bxname i'); nm.textContent = info.tag || (info.nOf ? T('bux.site', { name: info.name, n: info.nOf.n, of: info.nOf.of }) : info.name); nm.parentNode?.setAttribute?.('aria-label', T('bn.tap')); nm.parentNode?.setAttribute?.('role', 'button'); stars.textContent = starText(info.on ? info.stars : info.best || 0);
     const ct = q('.bxct'); ct.textContent = (info.budgetShown ? T('bux.cost', { c: info.cost, budget: info.budget }) : T('bux.costPlain', { c: info.cost })) + (info.maxRods ? ' · ' + T('bux.rods', { n: info.rods, max: info.maxRods }) : ''); ct.setAttribute('aria-label', info.maxRods ? T('bux.rodsAria', { n: info.rods, max: info.maxRods }) : '');   // R237: stavbudsjett som ikon og tall q('.bxcost').classList.toggle('over', !!info.over); q('.bxbar').classList.toggle('over', !!info.over); q('.bxbar i').style.width = Math.round(100 * info.ratio) + '%';
-    for (const m of BUX.mats) {
+    const okM = allowedNow(), slots = matSlots(okM);
+    for (const m of BUX_VIEW_MATS) {
       const b = q(`[data-bx="${m.id}"]`), mi = matInfo(m.id), em = b.parentNode.querySelector('em');
       const real = !!ctx.getReal?.(), it = real ? realItem(m.id) : null, nm = matName(T, m.id, real);   // R251: gjenstand (blyant, jernlist, snor) i stedet for materialnavn på piloten
-      b.querySelector('b').textContent = nm; b.style.setProperty('--mc', mi.color); b.classList.toggle('on', mat() === m.id); b.setAttribute('aria-pressed', mat() === m.id ? 'true' : 'false'); b.setAttribute('aria-label', nm);
+      b.querySelector('b').textContent = nm; b.style.setProperty('--mc', mi.color); { const box = b.parentNode, ok = !!slots[m.id]; if (box.style) box.style.display = ok ? '' : 'none'; box.setAttribute?.('data-slot', String(Math.min(slots[m.id] || 3, 3))); box.setAttribute?.('data-ok', ok ? '1' : '0'); } b.classList.toggle('on', mat() === m.id); b.setAttribute('aria-pressed', mat() === m.id ? 'true' : 'false'); b.setAttribute('aria-label', nm);
       const span = b.querySelector('span'); if (span) span.textContent = it ? it.icon : m.icon;
       em.textContent = matSub(T, m.id, real, land.isLand() || real ? `${COMMA(mi.price)} ${strengthBars(mi.strength)}` : `${COMMA(mi.price)} ${T('bux.perUnit')} ${strengthBars(mi.strength)}`); b.querySelector('b').classList.toggle('real', real); em.classList.toggle('real', real);
-      b.setAttribute('aria-label', nm + (real ? ' (' + T(it.prop) + ')' : '') + ' ' + COMMA(mi.price) + ' ' + T('bux.perUnit'));
+      b.setAttribute('aria-label', nm + (real && it ? ' (' + T(it.prop) + ')' : '') + ' ' + COMMA(mi.price) + ' ' + T('bux.perUnit'));
     }
     q('.bxundo').disabled = !info.canUndo; q('.bxundo').setAttribute('aria-label', T('build.undo'));
     q('.bxgo .try').innerHTML = `<span class="bxi">${info.sim ? '■' : '▶'}</span> <span class="bxt">${T(info.sim ? 'build.stop' : 'build.try')}</span>`; q('.bxgo .try').setAttribute('aria-label', T(info.sim ? 'build.stop' : 'build.try'));
@@ -294,12 +296,17 @@ export function createBuildUx(ctx) {
 
   // ---- knapper ----
   function sheet(open) { root.classList.toggle('bxopen', !!open && on()); invalidate(); if (open) logEv('byggux', 'meny åpnet'); }
+  // R252: materialknapp: bare tillatte stoffer velges; ellers kort melding (med knappene) og logg
+  function pickM(id) {
+    const ok = allowedNow(); if (!ok.includes(id)) { const r = matRejectInfo(id, ok); toast(T(r.key, { mat: T('grid.mat.' + id), list: r.mats.map((m) => T('grid.mat.' + m)).join(', ') })); buzz?.(12); logEv('material_avvist', r.log); return; }
+    if (land.tryMat(id)) grid.setMat(id);
+  }
   const act = {
     back: () => ctx.act.back(), more: () => sheet(!root.classList.contains('bxopen')), close: () => sheet(false),
     undo: () => ctx.act.undo(), try: () => ctx.act.try(), menu: () => { sheet(false); ctx.act.menu(); }, reset: () => { sheet(false); ctx.act.reset(); },
     fit: () => { ctx.fit(); sheet(false); }, dots: () => { grid.setDots(!grid.dots); invalidate(); logEv('byggux', `rutenett ${grid.dots ? 'på' : 'av'}`); },
     dbl: () => { sheet(false); ctx.openDouble?.(); }, slow: () => ctx.speed('slow'), pause: () => ctx.speed('pause'), del: () => { doDelete(); },
-    wood: () => land.tryMat('wood') && grid.setMat('wood'), steel: () => land.tryMat('steel') && grid.setMat('steel'), rope: () => land.tryMat('rope') && grid.setMat('rope'),
+    wood: () => pickM('wood'), steel: () => pickM('steel'), rope: () => pickM('rope'), cable: () => pickM('cable'),
     mirrorAdd: () => { if (mir.mirror('add')) sheet(false); }, mirrorFlip: () => { if (mir.mirror('flip')) sheet(false); }, copy: () => { if (mir.pasting()) mir.commit(); else mir.copyStart(); }, copyx: () => { mir.cancel(); },
     banner: () => land.dismissBanner(), sugg: () => land.toggleSugg(),
   };

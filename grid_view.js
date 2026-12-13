@@ -108,7 +108,7 @@ export function createGridUI(ctx) {
     if (to !== speed) { simSync(to, simDone); logEv('bygg', `tempo ${to === 'play' ? 'vanlig' : to === 'slow' ? 'sakte' : 'pause'}`); }
     return speed;
   }
-  function setMat(m) { if (m === 'example') { example(); return; } if (!GRID_MATS.includes(m) || (site() && !allowedMats(site(), ctx.getCable ? ctx.getCable() !== false : true).includes(m))) return; mat = m; sync(); logEv('bygg', `materiale ${m}`); }
+  function setMat(m) { if (m === 'example') { example(); return; } if (!GRID_MATS.includes(m)) return; if (site() && !allowedMats(site(), ctx.getCable ? ctx.getCable() !== false : true).includes(m)) { logEv('material_avvist', `${m} ikke tillatt på ${site().id}`); try { toast(T('bux.matNo', { mat: T('grid.mat.' + m), list: allowedMats(site(), ctx.getCable ? ctx.getCable() !== false : true).map((x) => T('grid.mat.' + x)).join(', ') })); } catch { /* ok */ } return; } mat = m; sync(); logEv('bygg', `materiale ${m}`); }
   const fail = (r) => toast(T('grid.err.' + (r.why || 'same'), { n: COMMA(maxLenOf(B())) }));
 
   // ---- trykk ----

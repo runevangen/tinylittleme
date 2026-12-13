@@ -22,6 +22,14 @@ export const BUX = {
   controls: { build: ['back', 'more', 'wood', 'steel', 'rope', 'undo', 'try'], sim: ['back', 'more', 'slow', 'pause', 'try'] },   // synlige knapper (⚑ kommer i tillegg); før: ca. 25–30
 };
 export const BUX_MAT_IDS = BUX.mats.map((m) => m.id);
+// R252: KABEL har egen knapp i byggeskjermen, men bare på steder der stedet tillater den (Hengebro). BUX.mats er uendret (tre vanlige materialer); BUX_VIEW_MATS er alle knappene som finnes i markeringen.
+export const BUX_CABLE = { id: 'cable', icon: '🧵', strength: 3 };
+export const BUX_VIEW_MATS = [...BUX.mats, BUX_CABLE];
+// hvilke materialknapper som vises: bare de stedet tillater (allowedMats), i fast rekkefølge; hver får plassnummer 1, 2, 3 ... (liggende skjerm bruker de tre faste plassene)
+export const shownMats = (allowed) => BUX_VIEW_MATS.map((m) => m.id).filter((id) => (allowed || []).includes(id));
+export const matSlots = (allowed) => Object.fromEntries(shownMats(allowed).map((id, i) => [id, i + 1]));
+// et avvist materialvalg: kort tekst med knappene (ikke taster) og logglinje
+export const matRejectInfo = (mat, allowed) => ({ key: 'bux.matNo', mats: shownMats(allowed), log: `${mat} ikke tillatt her; tillatt: ${shownMats(allowed).join(', ') || '-'}` });
 
 // skal dette stedet ha den forenklede skjermen (når valget er på)?
 export function buxSite({ levelId, site }) {
@@ -108,7 +116,7 @@ export function budgetOf({ site, cost, stageBudget = null }) {
   return { cost, budget, ratio: budget > 0 ? Math.min(1, cost / budget) : 0, over: cost > budget };
 }
 export const COMMA = (x) => String(+Number(x).toFixed(2)).replace('.', ',');
-export const matInfo = (id) => { const m = BUX.mats.find((q) => q.id === id), g = GRID_MAT[id]; return m && g ? { id, icon: m.icon, price: g.price, strength: m.strength, color: g.color } : null; };
+export const matInfo = (id) => { const m = BUX_VIEW_MATS.find((q) => q.id === id), g = GRID_MAT[id]; return m && g ? { id, icon: m.icon, price: g.price, strength: m.strength, color: g.color } : null; };
 export const strengthBars = (n) => '▮'.repeat(Math.max(0, Math.min(3, n))) + '▯'.repeat(3 - Math.max(0, Math.min(3, n)));
 
 // ---------- tidtaking til første bro ----------

@@ -27,9 +27,9 @@ export const landCss = () => `
 #bld.bux.bxland .bux .bxundo{bottom:max(8px,env(safe-area-inset-bottom));top:auto;border-radius:14px}
 /* høyre panel: materialer */
 #bld.bux.bxland .bux .bxmat{position:absolute;z-index:3;right:calc(env(safe-area-inset-right) + (var(--pw,80px) - 64px)/2);width:64px;gap:1px}
-#bld.bux.bxland .bux .bxmat:nth-of-type(1){top:calc(var(--bxmt,52px))}
-#bld.bux.bxland .bux .bxmat:nth-of-type(2){top:calc(var(--bxmt,52px) + var(--bxs,72px))}
-#bld.bux.bxland .bux .bxmat:nth-of-type(3){top:calc(var(--bxmt,52px) + 2 * var(--bxs,72px))}
+#bld.bux.bxland .bux .bxmat[data-slot="1"]{top:calc(var(--bxmt,52px))}
+#bld.bux.bxland .bux .bxmat[data-slot="2"]{top:calc(var(--bxmt,52px) + var(--bxs,72px))}
+#bld.bux.bxland .bux .bxmat[data-slot="3"]{top:calc(var(--bxmt,52px) + 2 * var(--bxs,72px))}
 #bld.bux.bxland .bux .bxmat button{width:var(--bxb);height:var(--bxb);min-width:var(--bxb);border-radius:14px;box-shadow:inset 0 -5px 0 var(--mc,#c98a45)}
 #bld.bux.bxland .bux .bxmat button.on{box-shadow:inset 0 -5px 0 var(--mc,#c98a45),0 0 0 3px #ffd23f99,0 0 14px 2px #ffd23f88}
 #bld.bux.bxland .bux .bxmat button span{font-size:24px}
@@ -137,7 +137,7 @@ export function createLand(ctx) {
   const locks = () => matLocks({ site: ctx.site(), crumbs: ctx.getCrumbs?.() || 0, budget: ctx.budgetNow?.() ?? Infinity });
   function applyLocks() {
     const L = locks();
-    for (const m of ['wood', 'steel', 'rope']) {
+    for (const m of ['wood', 'steel', 'rope', 'cable']) {
       const b = q(`[data-bx="${m}"]`); if (!b) continue; const lk = !!L[m];
       b.classList.toggle('locked', lk); b.setAttribute?.('aria-disabled', lk ? 'true' : 'false'); if (lk) b.setAttribute?.('data-lock', L[m].reason); else b.removeAttribute?.('data-lock');
     }
@@ -148,7 +148,7 @@ export function createLand(ctx) {
     const L = locks(); if (!L[id]) return true;
     const t = lockText(L[id]); ctx.toast?.(T(t.key, t.vars)); ctx.buzz?.(12); logEv('byggux', `materiale ${id} låst (${L[id].reason})`); return false;
   }
-  const fixMat = () => { const L = locks(), want = ctx.getMat(), m = pickMat(want, L); if (m !== want) ctx.setMat(m); };
+  const fixMat = () => { const L = locks(), want = ctx.getMat(), m = pickMat(want, L); if (m !== want) ctx.setMat(m); };   // (R252: tillatte materialer holdes av grid_view.sync)
 
   // ---- tips ved langt trykk ----
   function showTip(btn) {

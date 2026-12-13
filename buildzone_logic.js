@@ -92,7 +92,7 @@ export function checkZones(rects, o = {}, sim = false) {
 // CSS-selektorene til hver sone (alt under #bld.bux.bxland)
 export const ZONE_SEL = {
   back: '.bux .bxback', next: '.bnnext', more: '.bux .bxmore', info: '.litei', trash: '.clrbtn', undo: '.bux .bxundo',
-  wood: '.bux .bxmat:nth-of-type(1)', steel: '.bux .bxmat:nth-of-type(2)', rope: '.bux .bxmat:nth-of-type(3)', grid: '.cnrgrid',
+  wood: '.bux .bxmat[data-slot="1"]', steel: '.bux .bxmat[data-slot="2"]', rope: '.bux .bxmat[data-slot="3"]',   /* R252: plassene følger de synlige materialene */ grid: '.cnrgrid',
   try: '.bux .bxgo .try', pause: '.bux .bxgo [data-bx="pause"]', slow: '.bux .bxgo [data-bx="slow"]',
   plate: '.bxplate', name: '.bux .bxname', hint: '.hint,.lhsteps', tpl: '.btpl', zoom: '.zoom', lhint: '.lhint',
   del: '.bux .bxdel', copyx: '.bux .bxcopyx', role: '.rolebtn', copy: '.bux .bxcopy',
