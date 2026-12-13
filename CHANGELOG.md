@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.326** – R253 skrevet i veikartet (staver tegnet som gjenstander, pilot sted 8).
 - **2.325** – R252: materialknappene i Byggeskolen viser bare tillatte materialer, og KABEL får egen knapp (sted 10).
 - **2.324** – R252 skrevet i veikartet (materialknapper: bare tillatte, KABEL på Hengebroen).
 - **2.323** – R251: Byggeskolen i virkeligheten (pilot sted 8): diorama bak byggeflaten og gjenstander som materialer.
