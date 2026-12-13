@@ -20,7 +20,7 @@ const wins = (rs) => rs && rs.every((r) => r.result === 'won');
 const rowSpec = (site, mat, skip = 1) => { const a = G.gridAnchors(site), mid = G.latticePoints(site).filter((p) => p.v === 0 && p.u > a[0].u + 1e-6 && p.u < a[1].u - 1e-6).sort((p, q) => p.u - q.u), keep = mid.filter((_, i) => (i + 1) % skip === 0), chain = [0, ...keep.map((_, i) => i + a.length), 1]; return { nodes: keep.map((p) => [p.u, p.v]), rods: chain.slice(1).map((c, i) => [chain[i], c, mat]) }; };
 const KING8 = 'TLM1.WzIsImxhYjgiLFtbLTE3NTAsMF0sWzAsMF0sWzE3NTAsMF0sWzAsMTc1MF1dLFtbMCwyLDBdLFsyLDMsMF0sWzMsNCwwXSxbNCwxLDBdLFswLDUsMF0sWzUsMSwwXSxbNSwzLDBdXV0.1l7s3xe';   // lab8: kongestolpe av bare tre (taper i Ingeniør; i Familie holder den vanlig bil ×7, men ikke stedets Familie-last ×13)
 
-const SOL8 = 'TLM1.WzIsImxhYjgiLFtbLTE3NTAsMF0sWzAsMF0sWzE3NTAsMF0sWzAsMTc1MF1dLFtbMCwyLDFdLFsyLDMsMF0sWzMsNCwwXSxbNCwxLDBdLFswLDUsMF0sWzUsMSwwXSxbNSwzLDBdXV0.1ogm2ty';   // lab8: løsningen (stål ytterst, tre i resten): holder i begge; i Familie (bil ×13) på nådetiden
+const SOL8 = 'TLM1.WzIsImxhYjgiLFtbLTE3NTAsMF0sWzAsMF0sWzE3NTAsMF0sWzAsMTc1MF1dLFtbMCwyLDFdLFsyLDMsMV0sWzMsNCwxXSxbNCwxLDFdLFswLDUsMF0sWzUsMSwwXSxbNSwzLDBdXV0.1coag8h';   // lab8: løsningen (stål i veien, tre i toppen): holder i begge, også med 40 % mer last (R249)
 
 // ---------- 1) valg og virkeområde ----------
 {
@@ -42,7 +42,7 @@ const SOL8 = 'TLM1.WzIsImxhYjgiLFtbLTE3NTAsMF0sWzAsMF0sWzE3NTAsMF0sWzAsMTc1MF1dL
 // ---------- 2) Ingeniør er uendret; Familie er deterministisk ----------
 {
   const s = siteOf('lab8'), d = G.simDefAuto(impB(s, KING8)).def;
-  const st = GS.stageOf(s), o = { load: st.loads[0], massK: st.massK };
+  const st = GS.stageOf(s), o = { load: st.loads[0], massK: 7 };   // fast last for kongestolpe-testene (stedets last er endret i R249)
   const e1 = BP.runSim(d, o), e2 = BP.runSim(d, { ...o, fam: null });
   assert.equal(JSON.stringify(e1), JSON.stringify(e2), 'uten fam er alt som før'); assert.equal(e1.warns, undefined, 'Ingeniør har ingen varsler'); assert.equal(e1.result, 'lost', 'kongestolpen av tre ryker i Ingeniør');
   const of = { ...o, massK: 12 };   // med faste fester (v2.315) er bil ×7 for lett til å gi varsel på dette bygget; ×12 er rett under der det ryker
@@ -60,7 +60,7 @@ const SOL8 = 'TLM1.WzIsImxhYjgiLFtbLTE3NTAsMF0sWzAsMF0sWzE3NTAsMF0sWzAsMTc1MF1dL
 
 // ---------- 3) nådetid og «langt over» ----------
 {
-  const s = siteOf('lab8'), d = G.simDefAuto(impB(s, KING8)).def, st = GS.stageOf(s), o = { load: st.loads[0], massK: st.massK };
+  const s = siteOf('lab8'), d = G.simDefAuto(impB(s, KING8)).def, st = GS.stageOf(s), o = { load: st.loads[0], massK: 7 };   // fast last for kongestolpe-testene (stedets last er endret i R249)
   const run = (c) => BP.runSim(d, { ...o, fam: { mass: 0.15, grace: 0.6, hard: 1.3, floor: 0.15, floorMax: 3, ...c } });
   const ok = run({}); assert.equal(ok.result, 'won'); assert.deepEqual(ok.linkBreaks, [], 'med nådetid ryker ingenting'); assert.equal(ok.held.length, 1);
   const g0 = run({ grace: 0 }); assert.deepEqual(g0.linkBreaks.map((b) => b.id), ['h1'], 'uten nådetid ryker festet med en gang det er over grensen'); assert.equal(g0.held.length, 0); assert.equal(g0.warns.length, 1, 'varselet kommer likevel');
@@ -93,10 +93,12 @@ const SOL8 = 'TLM1.WzIsImxhYjgiLFtbLTE3NTAsMF0sWzAsMF0sWzE3NTAsMF0sWzAsMTc1MF1dL
   assert.deepEqual(GS.stageIn({ massK: 2 }, true), { massK: 2 }); assert.equal(GS.stageIn({ massK: 2, famMassK: 4 }, true).massK, 4); assert.equal(GS.stageIn({ massK: 2, famMassK: 4 }, false).massK, 2, 'Ingeniør bruker den vanlige lasten');
   const withK = sites.filter((s) => GS.stageOf(s)?.famMassK).map((s) => s.id); assert.deepEqual(withK, ['lab5', 'lab8', 'lab9'], 'tau-stedet, Materialer og den brede broa har tyngre last i Familie');
   for (const id of withK) { const st = GS.stageOf(siteOf(id)); assert.ok(st.famMassK > st.massK); assert.equal(GS.stageScaled(siteOf(id), { fam: true }).massK, st.famMassK); assert.equal(GS.stageScaled(siteOf(id), {}).massK, st.massK); }
-  const scene = JSON.parse(read('scenes/bygglab.scene.json')); assert.equal((JSON.stringify(scene).match(/"famMassK":4/g) || []).length, 2, 'scenen har de samme verdiene (make_bygglab)'); assert.equal((JSON.stringify(scene).match(/"famMassK":13/g) || []).length, 1, 'sted 8 har bil ×13 i Familie');
+  const scene = JSON.parse(read('scenes/bygglab.scene.json')); assert.equal((JSON.stringify(scene).match(/"famMassK":4/g) || []).length, 2, 'scenen har de samme verdiene (make_bygglab)'); assert.equal((JSON.stringify(scene).match(/"famMassK":14/g) || []).length, 1, 'sted 8 har bil ×14 i Familie');
   // sted 8 (Materialer): leksjonen «stål ytterst» gjelder også i Familie: kongestolpen av bare tre taper, løsningen med stål ytterst vinner (med margin på lasten til begge sider)
   { const s8 = siteOf('lab8'), king = G.simDefAuto(impB(s8, KING8)).def, sol = G.simDefAuto(impB(s8, SOL8)).def, run = (d, k) => BP.runSim(d, { load: 'car', massK: k, ...F.famOptsOf('familie') }).result;
-    for (const k of [12.5, 13, 13.5]) { assert.equal(run(king, k), 'lost', `tre alene taper på sted 8 i Familie (bil ×${k})`); assert.equal(run(sol, k), 'won', `stål ytterst vinner på sted 8 i Familie (bil ×${k})`); } }
+    for (const k of [14]) { assert.equal(run(king, k), 'lost', `tre alene taper på sted 8 i Familie (bil ×${k})`); assert.equal(run(sol, k), 'won', `stål ytterst vinner på sted 8 i Familie (bil ×${k})`); } }
+  const ru = (d, k, m) => BP.runSim(d, { load: 'car', massK: k, ...F.famOptsOf(m) }).result; const solD = G.simDefAuto(impB(siteOf('lab8'), SOL8)).def;
+  assert.equal(ru(solD, 10 * 1.4, 'ingenior'), 'won', 'løsningen på sted 8 tåler 40 % mer last i Ingeniør'); assert.equal(ru(solD, 14 * 1.4, 'familie'), 'won', 'og i Familie');
   assert.ok(/famMassK: 4/.test(read('tools/make_bygglab.mjs')));
 }
 

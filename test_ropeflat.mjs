@@ -56,7 +56,7 @@ const judge = (k, B, won) => GS.judge(B.site, GS.stageOf(site(k)), B.placed, B.l
 
 // ---------- 5) sted 8: ekte fagverksoppgave: stål ytterst + tre vinner, tre alene og tau i veien taper ----------
 {
-  const s8 = site('materialer'), st = GS.stageOf(s8), sol = H.gridSolutionOf(s8); assert.ok(sol, 'løsningen ligger som data (VIS LØSNING)'); assert.equal(st.massK, 7); assert.equal(st.budget, 11); assert.equal(s8.grid.loseKey, 'lab.lose.materialer');
+  const s8 = site('materialer'), st = GS.stageOf(s8), sol = H.gridSolutionOf(s8); assert.ok(sol, 'løsningen ligger som data (VIS LØSNING)'); assert.equal(st.massK, 10); assert.equal(st.budget, 19); assert.equal(s8.grid.loseKey, 'lab.lose.materialer');
   const B = build('materialer', sol), j = judge('materialer', B, wins('materialer', B)); assert.ok(wins('materialer', B), 'løsningen (fagverk) vinner'); assert.ok(j.passed && j.stars === 3 && j.cost <= st.budget, `tre stjerner innenfor budsjett: ${j.cost} av ${st.budget}, ${j.stars} stjerner`);
   assert.ok(sol.rods.some((r) => r[2] === 'steel') && sol.rods.some((r) => r[2] === 'wood') && sol.rods.length >= 5, 'et fagverk med både stål og tre');
   const wood = build('materialer', { nodes: sol.nodes, rods: sol.rods.map(([a, b]) => [a, b, 'wood']) }); assert.ok(!wins('materialer', wood), 'samme fagverk i bare tre taper');

@@ -48,20 +48,20 @@ const POST = { nodes: NODES, rods: [...D('wood'), [3, 5, 'wood']] };   // bare e
 
 // ---------- 3) sted 8 (R246: Leke-bil ×7): en kongestolpebro med stål ytterst og tre i resten vinner, tre alene og tau i veien taper (målte tall) ----------
 {
-  assert.equal(st.massK, 7); assert.equal(st.budget, 11);
-  const king = build(KING('wood')), kingM = build({ nodes: NODES, rods: [[0, 2, 'steel'], [2, 3, 'wood'], [3, 4, 'wood'], [4, 1, 'wood'], [0, 5, 'wood'], [1, 5, 'wood'], [3, 5, 'wood']] }), row = build(ROW('wood')), post = build(POST), jk = judge(king), jm = judge(kingM), jr = judge(row);
-  assert.ok(!wins(king), 'kongestolpebro av bare tre taper med Leke-bil ×7 (holder til ×6)'); assert.equal(jk.cost, 9);
-  assert.ok(wins(kingM) && jm.passed && jm.cost === 11 && jm.cost <= st.budget && jm.stars === 3, `fagverk med stål ytterst og tre i resten vinner innenfor budsjett: ${jm.cost} av ${st.budget}, ${jm.stars} stjerner`);
+  assert.equal(st.massK, 10); assert.equal(st.budget, 19);   // R249: robust margin (var ×7 / 11)
+  const king = build(KING('wood')), kingM = build({ nodes: NODES, rods: [[0, 2, 'steel'], [2, 3, 'steel'], [3, 4, 'steel'], [4, 1, 'steel'], [0, 5, 'wood'], [1, 5, 'wood'], [3, 5, 'wood']] }), row = build(ROW('wood')), post = build(POST), jk = judge(king), jm = judge(kingM), jr = judge(row);
+  assert.ok(!wins(king), 'kongestolpebro av bare tre taper med Leke-bil ×10'); assert.equal(jk.cost, 9);
+  assert.ok(wins(kingM) && jm.passed && jm.cost === 17 && jm.cost <= st.budget && jm.stars === 3, `fagverk med stål ytterst og tre i resten vinner innenfor budsjett: ${jm.cost} av ${st.budget}, ${jm.stars} stjerner`);
   assert.ok(!wins(row), 'rett rad av tre (4 staver) taper'); assert.equal(jr.cost, 4);
   assert.ok(!wins(post), 'en løs stolpe (ikke i noen trekant) gir ingenting: raden under taper like fullt');
   // R246: et flatt tau i veien er ikke vei og bærer ikke bilen: tau + stål (som før) taper nå
   const rs = build({ nodes: NODES, rods: [[0, 2, 'rope'], [2, 3, 'steel'], [3, 4, 'steel'], [4, 1, 'steel']] }); assert.ok(!wins(rs), 'tau i veilinjen er ikke vei: tau + stål taper');
   // stål hele veien (fire staver) er for dyrt (12 av 11), men holder
-  const ss = build(ROW('steel')); assert.ok(wins(ss) && judge(ss).over && !judge(ss).passed && judge(ss).cost === 12, 'stål-rad: holder men over budsjett');
+  const ss = build(ROW('steel')); assert.ok(wins(ss) && judge(ss).cost === 12, 'stål-rad: holder (kostnad 12)');
   // mer stål gir mer bæreevne (ikke bare høyere pris): stål i diagonalene og i hele dekket tåler mer enn bare tre
   const kingS = build(KING('wood', 'steel')), kingW = build(KING('wood')), kingD = build(KING('steel')); assert.ok(capK(kingS) >= capK(kingW) && capK(kingD) > capK(kingW), `mer stål, mer bæreevne: ${capK(kingS)} / ${capK(kingD)} mot ${capK(kingW)}`);
   const capKing = capK(kingW), capRow = capK(row), capSteel = capK(ss), capMix = capK(kingM); console.log('bæreevne på sted 8 (høyeste massK som holder):', { kongestolpe_tre: capKing, rett_rad_tre: capRow, rett_rad_stål: capSteel, kongestolpe_stål_ytterst: capMix, kongestolpe_tre_stål_diagonaler: capK(kingS), stolpe: capK(post) });
-  assert.ok(capMix >= 7 && capMix > capKing && capKing > capRow, `blandet kongestolpe (${capMix}) > kongestolpe av tre (${capKing}) > rett rad av tre (${capRow})`); assert.ok(capRow < 7 && capSteel >= 14 && capK(post) < 7);
+  assert.ok(capMix >= 14 && capMix > capKing && capKing > capRow, `blandet kongestolpe (${capMix}) > kongestolpe av tre (${capKing}) > rett rad av tre (${capRow})`); assert.ok(capRow < 10 && capSteel >= 14 && capK(post) < 10);
   // uten avstivning (reglene for rader) er alle kjente rader som før: tre taper selv ved ×3 og klarer lett last
   assert.ok(!wins(row, 3) && wins(row, 1), 'rett rad av tre: holder bare med lett last (×1), taper ×3');
 }

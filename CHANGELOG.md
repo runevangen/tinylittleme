@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.319** – Sted 8 (Materialer) gjort robust: løsningen (stål i veien, tre i toppen) koster 17 av 19 og tåler 40 % mer last i Familie og Ingeniør; testene følger.
 - **2.318** – NYTT-rad for R248 (VIS LØSNING bit for bit).
 - **2.317** – R248: VIS LØSNING legger løsningen på brettet bit for bit (LEGG TIL NESTE BIT).
 - **2.316** – R248 (VIS LØSNING bit for bit: legg løsningen på brettet en stav om gangen; fra Rune) i veikartet.

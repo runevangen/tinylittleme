@@ -3397,11 +3397,11 @@
      "step": 1.75,
      "stars": {
       "three": {
-       "cost": 11,
+       "cost": 17,
        "parts": 7
       },
       "two": {
-       "cost": 11,
+       "cost": 19,
        "parts": 9
       }
      },
@@ -3409,12 +3409,12 @@
       "loads": [
        "car"
       ],
-      "massK": 7,
-      "famMassK": 13,
-      "budget": 11
+      "massK": 10,
+      "famMassK": 14,
+      "budget": 19
      },
      "solution": {
-      "name": "fagverk: stål ytterst, tre i resten",
+      "name": "fagverk: stål i veien, tre i toppen",
       "nodes": [
        [
         -1.75,
@@ -3442,17 +3442,17 @@
        [
         2,
         3,
-        "wood"
+        "steel"
        ],
        [
         3,
         4,
-        "wood"
+        "steel"
        ],
        [
         4,
         1,
-        "wood"
+        "steel"
        ],
        [
         0,

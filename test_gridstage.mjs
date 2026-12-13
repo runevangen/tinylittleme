@@ -47,7 +47,7 @@ const CASES = {
   tau: { good: [row('tau', [W, R, R, W])], weak: [row('tau', [W, W, W, W]), row('tau', [R, R, R, R])] },
   last: { good: [row('last', [R, R, W, W])], weak: [row('last', [W, W, W, W])] },
   taaler: { good: [row('taaler', [S, S, S, S])], weak: [row('taaler', [R, W, W, R]), row('taaler', [S, S, S, R])] },
-  materialer: { good: [row('materialer', [R, S, S, S])], weak: [row('materialer', [W, R, R, W]), row('materialer', [R, R, S, S])] },
+  materialer: { good: [row('materialer', [S, S, S, S])], weak: [row('materialer', [W, R, R, W]), row('materialer', [R, R, S, S])] },
 };
 {
   for (const s of sites) {
@@ -66,7 +66,7 @@ const CASES = {
   }
   function B_of(k, g) { return build(k, g); }
   // for dyrt: holder, men over budsjett (stål-rad på siste sted: 12 mot 11) teller ikke som bestått
-  const over = build('materialer', row('materialer', [S, S, S, S])), jo = judge('materialer', over); assert.ok(wins('materialer', over), 'stål-raden holder'); assert.ok(jo.over && !jo.passed && jo.cost === 12 && jo.budget === 11, JSON.stringify(jo));
+  const over = build('materialer', { nodes: [[-1.75, 0], [0, 0], [1.75, 0], [0, 1.75]], rods: [[0, 2, S], [2, 3, S], [3, 4, S], [4, 1, S], [0, 5, S], [5, 1, S], [5, 3, S]] }), jo = judge('materialer', over); assert.ok(wins('materialer', over), 'fagverket helt i stål holder'); assert.ok(jo.over && !jo.passed && jo.budget === 19, JSON.stringify(jo));   // R249: budsjett 19
   // billigere = flere stjerner: bro i tre (4) gir 3, med stål i én stav (6) 2
   assert.equal(judge('bro', build('bro', row('bro', [W, W, W, W]))).stars, 3); assert.equal(judge('bro', build('bro', row('bro', [S, W, W, W]))).stars, 2);
   // tunge laster er tyngre: massK 1 på siste sted er enklere enn massK 8 (rope-treradene i taaler klarer lav vekt men ikke tung)
