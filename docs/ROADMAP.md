@@ -69,19 +69,6 @@ Bakgrunn: Rune spør i en rapport fra Byggeskolen, sted 5 «Tau og gummi» (`lab
 Krav: (1) en kort forklaring på stedet (norsk og engelsk, ingen taster): «Tau og gummi holder bare strekk: heng broen opp i taket.»; vises i oppdragsteksten for `lab5` (og tilsvarende for andre steder som bare lar tau bære); (2) en knapp «VIS LØSNING» (eller «HINT») i byggeskjermen for Byggeskolen som viser den første løsningen fra `lab.solutions` som en blek ghost-bygging over brettet uten å flytte på spillerens egne deler; vises først etter minst ett mislykket forsøk, og logges med `logEv('bygglab', ...)`; delt kode (`grid_guide_*`, `buildguide_*`, `build.js`), slik at alle ti steder får den; (3) sjekk budsjettet: kan alle tre stjerner nås med de oppgitte løsningene (tester mot `lab.solutions` med dagens fysikk), og er to stjerner (budsjett 6) mulig med gummistrikk-løsningen? Er noe urimelig, juster `stage.budget`/`stars` og forklar valget i `docs/NIVAER.md`; (4) test i `test_bygglab*.mjs` (alle steder har forklaring og en løsning innen budsjett) og `test_paritet.mjs` grønn; (5) sjekk i Playwright `devices['iPhone 14']` i Byggeskolen → Tau og gummi, stående.
 Ferdig når: stedet forklarer at broen må henges opp, VIS LØSNING viser en løsning etter et mislykket forsøk, budsjettet er målt og dokumentert, og `npm test` og boot er grønne. Rune tester på iPhone.
 
-### [ ] R253 · Staver tegnet som gjenstandene (blyant ser ut som blyant), sted 8 i Byggeskolen (fra Rune)
-
-**Bakgrunn.** Rune etter R251: «Blyant bør se ut som blyant osv.» I R251 fikk materialknappene gjenstandsnavn på sted 8 (Materialer), men stavene på byggeflaten er fortsatt vanlige staver. Rune valgte «staver tegnet som gjenstanden», først sted 8 i Byggeskolen (R226/R227), fysikk, priser og koder uendret; materialene er fortsatt `wood`/`steel`/`rope` internt. Utrulling til andre steder og brett først på bestilling.
-
-**Krav.**
-1. Finn hvor stavene tegnes i den delte byggeskjermen (`grid_view.js`, `build_view25*.js`, `buildux_*`) og legg gjenstandsutseendet der, slik at andre steder kan få det senere uten omskriving. Gjenstandene som R251 navnga gjelder: blyant (tre: gul/sekskantet kropp, tresatt spiss med grafitt, rosa viskelær i enden), stål (jernlist/stållinjal: grå blank med merker eller tall), tau (snor: flettet, slapp). Samme to materialer vises likt i knapper (liten ikon-miniatyr) og på byggeflaten.
-2. Retningen følger staven (rotasjon og lengde), spissen og viskelæret skaleres ikke stygt; stavens slitasje-/varselfarge fra R250 (grønn → rød) skal fortsatt synes, for eksempel som fargetone eller omriss over gjenstanden.
-3. Billig tegning (flate polygoner, ingen skygger og ingen nye tunge shadere); mål FPS med Playwright `devices['iPhone 14']` før og etter og skriv tallene i commit-meldingen.
-4. Bryter i `SETTINGS` (gruppe Spill) «Staver som gjenstander»: på for sted 8 i piloten, lett å slå av. Norsk og engelsk tekst, knappene nevnes, ikke taster.
-5. `test_paritet.mjs`, `npm test`, boot, NYTT-rad (norsk og engelsk, `level: 'bygglab'`), versjon og CHANGELOG; visuell sjekk med Playwright iPhone 14 av sted 8 med alle tre materialer, og av et annet Bygglab-sted som skal være uendret.
-
-**Ferdig når.** På sted 8 ser en tre-stav ut som en blyant, en stål-stav som en jernlist og tau som en snor; varselfargen fra R250 synes fortsatt; FPS uendret; andre steder uendret; tester og boot grønne.
-
 ### [ ] R169 · Fra Rune (samtale) · LiDAR-skanning av rommet inne i spillet (langt fram i tid)
 Rune vil at LiDAR skal ligge i selve spillet, uten andre apper (ikke Polycam eller Scaniverse), og har bedt om at det settes lenger fram i tid. Ikke start uten at Rune sier fra.
 **Hvorfor det er stort:** Safari på iPhone har ikke tilgang til LiDAR (ingen WebXR med dybde). «Alt i appen» betyr derfor en innebygd iOS-app: spillet pakkes (f.eks. Capacitor/WKWebView) og får en RoomPlan/ARKit-plugin som skanner rommet og gir vegger, dører, vinduer og møbler med mål. Dette mappes til scenen (`docs/scene.schema.json`) og går gjennom `scene2level_core` som i dag (bokser; vegger og dører er tynne bokser).
@@ -94,6 +81,19 @@ Gå gjennom testrapportene fra iPhone (byggeskjerm R24–R26, delmål R23, intro
 Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backloggens «trenger spilletest» er krysset av eller oppdatert.
 
 ## Ferdige punkter
+
+### [x] R253 · Staver tegnet som gjenstandene (blyant ser ut som blyant), sted 8 i Byggeskolen (fra Rune) (v2.327)
+
+**Bakgrunn.** Rune etter R251: «Blyant bør se ut som blyant osv.» I R251 fikk materialknappene gjenstandsnavn på sted 8 (Materialer), men stavene på byggeflaten er fortsatt vanlige staver. Rune valgte «staver tegnet som gjenstanden», først sted 8 i Byggeskolen (R226/R227), fysikk, priser og koder uendret; materialene er fortsatt `wood`/`steel`/`rope` internt. Utrulling til andre steder og brett først på bestilling.
+
+**Krav.**
+1. Finn hvor stavene tegnes i den delte byggeskjermen (`grid_view.js`, `build_view25*.js`, `buildux_*`) og legg gjenstandsutseendet der, slik at andre steder kan få det senere uten omskriving. Gjenstandene som R251 navnga gjelder: blyant (tre: gul/sekskantet kropp, tresatt spiss med grafitt, rosa viskelær i enden), stål (jernlist/stållinjal: grå blank med merker eller tall), tau (snor: flettet, slapp). Samme to materialer vises likt i knapper (liten ikon-miniatyr) og på byggeflaten.
+2. Retningen følger staven (rotasjon og lengde), spissen og viskelæret skaleres ikke stygt; stavens slitasje-/varselfarge fra R250 (grønn → rød) skal fortsatt synes, for eksempel som fargetone eller omriss over gjenstanden.
+3. Billig tegning (flate polygoner, ingen skygger og ingen nye tunge shadere); mål FPS med Playwright `devices['iPhone 14']` før og etter og skriv tallene i commit-meldingen.
+4. Bryter i `SETTINGS` (gruppe Spill) «Staver som gjenstander»: på for sted 8 i piloten, lett å slå av. Norsk og engelsk tekst, knappene nevnes, ikke taster.
+5. `test_paritet.mjs`, `npm test`, boot, NYTT-rad (norsk og engelsk, `level: 'bygglab'`), versjon og CHANGELOG; visuell sjekk med Playwright iPhone 14 av sted 8 med alle tre materialer, og av et annet Bygglab-sted som skal være uendret.
+
+**Ferdig når.** På sted 8 ser en tre-stav ut som en blyant, en stål-stav som en jernlist og tau som en snor; varselfargen fra R250 synes fortsatt; FPS uendret; andre steder uendret; tester og boot grønne.
 
 ### [x] R252 · Materialknappene i Byggeskolen: bare tillatte materialer, og KABEL på Hengebroen (fra Rune) (v2.325)
 
