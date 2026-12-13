@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.322** – R251 skrevet i veikartet (diorama og gjenstander som materialer, pilot på sted 8).
 - **2.321** – R250: solide staver i byggeren (Familie): liten synlig bøy i stedet for nudel, og varselfarge/risting før brudd.
 - **2.320** – R250 skrevet i veikartet (solide staver: liten bøy og sprekk-varsel).
 - **2.319** – Sted 8 (Materialer) gjort robust: løsningen (stål i veien, tre i toppen) koster 17 av 19 og tåler 40 % mer last i Familie og Ingeniør; testene følger.
