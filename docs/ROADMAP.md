@@ -69,18 +69,6 @@ Bakgrunn: Rune spør i en rapport fra Byggeskolen, sted 5 «Tau og gummi» (`lab
 Krav: (1) en kort forklaring på stedet (norsk og engelsk, ingen taster): «Tau og gummi holder bare strekk: heng broen opp i taket.»; vises i oppdragsteksten for `lab5` (og tilsvarende for andre steder som bare lar tau bære); (2) en knapp «VIS LØSNING» (eller «HINT») i byggeskjermen for Byggeskolen som viser den første løsningen fra `lab.solutions` som en blek ghost-bygging over brettet uten å flytte på spillerens egne deler; vises først etter minst ett mislykket forsøk, og logges med `logEv('bygglab', ...)`; delt kode (`grid_guide_*`, `buildguide_*`, `build.js`), slik at alle ti steder får den; (3) sjekk budsjettet: kan alle tre stjerner nås med de oppgitte løsningene (tester mot `lab.solutions` med dagens fysikk), og er to stjerner (budsjett 6) mulig med gummistrikk-løsningen? Er noe urimelig, juster `stage.budget`/`stars` og forklar valget i `docs/NIVAER.md`; (4) test i `test_bygglab*.mjs` (alle steder har forklaring og en løsning innen budsjett) og `test_paritet.mjs` grønn; (5) sjekk i Playwright `devices['iPhone 14']` i Byggeskolen → Tau og gummi, stående.
 Ferdig når: stedet forklarer at broen må henges opp, VIS LØSNING viser en løsning etter et mislykket forsøk, budsjettet er målt og dokumentert, og `npm test` og boot er grønne. Rune tester på iPhone.
 
-### [ ] R251 · Byggeskolen som utsnitt av virkeligheten: diorama rundt gapet og gjenstander som materialer, pilot på sted 8 (fra Rune)
-
-**Bakgrunn.** Rune: brobygging skal være et utsnitt fra det reelle problemet og ikke en klinisk ren byggestasjon. Han valgte fire retninger (diorama rundt gapet, gjenstander som materialer, oppdrag med formål, last som ting på hylla) og ba om at vi starter med en pilot på sted 8 (Materialer, `lab8`, key `materialer`) i Byggeskolen (R226/R227): ingen utrulling til vanlige brett. Oppdrag og last som ting kommer i senere faser.
-
-**Krav.**
-1. **Diorama:** på sted 8 viser byggeskjermen stedet rundt gapet (hyllekanter, et par bøker eller klosser, lys) dempet bak byggeflaten, i stedet for tomt mørkt rutenett. Rutenettet blir en svak hjelpeflate. Bruk det som allerede finnes (3D-vinkel R244, scenen `bygglab`); legg ingen tung ny three.js-last. **Mål FPS** (Playwright `devices['iPhone 14']`) før og etter og skriv tallene i commit-meldingen; er det merkbart tregere, skal dioramaet forenkles (statiske bokser, ingen skygger) eller hoppe over.
-2. **Gjenstander som materialer:** knappene og tekstene på sted 8 viser gjenstander (for eksempel «blyant» for tre, «jernlist» eller «linjal av stål» for stål, «snor» for tau) med egenskapen (stiv, lett, trekker) som undertekst. Fysikk, priser, koder og delekode (`TLM1`) er uendret; `mat`-verdiene `wood`/`steel`/`rope` brukes fortsatt internt. Norsk og engelsk i `i18n.js`.
-3. Alt i delt kode (`buildux_*`, `build_view25*`, `grid_view.js`, data i `levels/bygglab`-generatoren) slik at andre Bygglab-steder kan få det senere uten omskriving; en bryter i `SETTINGS` (gruppe Spill) «Byggeskolen i virkeligheten: på/av» som er på bare for sted 8 i piloten.
-4. `test_paritet.mjs`, `npm test`, boot og NYTT-rad (norsk og engelsk, `level: 'bygglab'`, trinn med knapper) grønne; visuell sjekk med Playwright iPhone 14 av sted 8 og et annet Bygglab-sted (som skal være uendret).
-
-**Ferdig når.** Sted 8 viser rommet rundt gapet og materialer som gjenstander, FPS er målt og akseptabel, andre steder er uendret, tester og boot grønne.
-
 ### [ ] R169 · Fra Rune (samtale) · LiDAR-skanning av rommet inne i spillet (langt fram i tid)
 Rune vil at LiDAR skal ligge i selve spillet, uten andre apper (ikke Polycam eller Scaniverse), og har bedt om at det settes lenger fram i tid. Ikke start uten at Rune sier fra.
 **Hvorfor det er stort:** Safari på iPhone har ikke tilgang til LiDAR (ingen WebXR med dybde). «Alt i appen» betyr derfor en innebygd iOS-app: spillet pakkes (f.eks. Capacitor/WKWebView) og får en RoomPlan/ARKit-plugin som skanner rommet og gir vegger, dører, vinduer og møbler med mål. Dette mappes til scenen (`docs/scene.schema.json`) og går gjennom `scene2level_core` som i dag (bokser; vegger og dører er tynne bokser).
@@ -93,6 +81,18 @@ Gå gjennom testrapportene fra iPhone (byggeskjerm R24–R26, delmål R23, intro
 Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backloggens «trenger spilletest» er krysset av eller oppdatert.
 
 ## Ferdige punkter
+
+### [x] R251 · Byggeskolen som utsnitt av virkeligheten: diorama rundt gapet og gjenstander som materialer, pilot på sted 8 (fra Rune) (v2.323)
+
+**Bakgrunn.** Rune: brobygging skal være et utsnitt fra det reelle problemet og ikke en klinisk ren byggestasjon. Han valgte fire retninger (diorama rundt gapet, gjenstander som materialer, oppdrag med formål, last som ting på hylla) og ba om at vi starter med en pilot på sted 8 (Materialer, `lab8`, key `materialer`) i Byggeskolen (R226/R227): ingen utrulling til vanlige brett. Oppdrag og last som ting kommer i senere faser.
+
+**Krav.**
+1. **Diorama:** på sted 8 viser byggeskjermen stedet rundt gapet (hyllekanter, et par bøker eller klosser, lys) dempet bak byggeflaten, i stedet for tomt mørkt rutenett. Rutenettet blir en svak hjelpeflate. Bruk det som allerede finnes (3D-vinkel R244, scenen `bygglab`); legg ingen tung ny three.js-last. **Mål FPS** (Playwright `devices['iPhone 14']`) før og etter og skriv tallene i commit-meldingen; er det merkbart tregere, skal dioramaet forenkles (statiske bokser, ingen skygger) eller hoppe over.
+2. **Gjenstander som materialer:** knappene og tekstene på sted 8 viser gjenstander (for eksempel «blyant» for tre, «jernlist» eller «linjal av stål» for stål, «snor» for tau) med egenskapen (stiv, lett, trekker) som undertekst. Fysikk, priser, koder og delekode (`TLM1`) er uendret; `mat`-verdiene `wood`/`steel`/`rope` brukes fortsatt internt. Norsk og engelsk i `i18n.js`.
+3. Alt i delt kode (`buildux_*`, `build_view25*`, `grid_view.js`, data i `levels/bygglab`-generatoren) slik at andre Bygglab-steder kan få det senere uten omskriving; en bryter i `SETTINGS` (gruppe Spill) «Byggeskolen i virkeligheten: på/av» som er på bare for sted 8 i piloten.
+4. `test_paritet.mjs`, `npm test`, boot og NYTT-rad (norsk og engelsk, `level: 'bygglab'`, trinn med knapper) grønne; visuell sjekk med Playwright iPhone 14 av sted 8 og et annet Bygglab-sted (som skal være uendret).
+
+**Ferdig når.** Sted 8 viser rommet rundt gapet og materialer som gjenstander, FPS er målt og akseptabel, andre steder er uendret, tester og boot grønne.
 
 ### [x] R250 · Solide staver i byggeren: liten bøy og sprekk-varsel i stedet for nudel (fra Rune) (v2.321)
 
