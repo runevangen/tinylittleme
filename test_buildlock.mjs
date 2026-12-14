@@ -39,7 +39,7 @@ function el(tag = 'div') {
     setAttribute: (k, v) => { e.attrs[k] = v; }, addEventListener: (t, f) => { (e._l[t] ||= []).push(f); }, closest: (s) => (s === '[data-bl]' && e.dataset.bl ? e : null) };
   return e;
 }
-const map = {}; const sel = ['.blkname b', '.blkname i', '.blkname', '.blkt', '.blkh', '[data-bl="go"]', '[data-bl="prev"]', '[data-bl="next"]', '[data-bl="back"]', '[data-bl="more"]', '[data-bl="go2"]', '[data-bl="prev2"]', '[data-bl="menu"]', '[data-bl="close"]', '.blksheet'];
+const map = {}; const sel = ['.blkname b', '.blkname i', '.blkname', '.blkt', '.blkh', '[data-bl="go"]', '[data-bl="prev"]', '[data-bl="next"]', '[data-bl="back"]', '[data-bl="more"]', '[data-bl="go2"]', '[data-bl="prev2"]', '[data-bl="menu"]', '[data-bl="settings"]', '[data-bl="close"]', '.blksheet'];
 for (const s of sel) { map[s] = el(); const m = s.match(/data-bl="(\w+)"/); if (m) map[s].dataset.bl = m[1]; }
 const box = el(); const root = el();
 root.querySelector = (s) => (s === '.blkx' ? box : map[s.replace(/^\.blkx /, '')] ?? null);
@@ -76,3 +76,5 @@ for (const w of ['TAB', 'tast', 'Enter', 'Space']) assert.ok(!new RegExp(`'blk\\
 assert.match(bld, /createBuildLock\(/); assert.match(bld, /blk\.frame\(\)/); assert.match(bld, /if \(blk\.on\(\)\) return false/, 'ingen PRØV mens låst'); assert.match(bld, /onGoLevel/); assert.match(main, /onGoLevel: \(id\) => goLevel\(id\)/);
 assert.ok(ch.includes("id: 'r111-"), 'NYTT-rad (R83)');
 console.log('test_buildlock ok');
+// R259: ⚙ INNSTILLINGER i menyen på låste steder
+{ const src = (await import('node:fs')).readFileSync(new URL('./buildlock_view.js', import.meta.url), 'utf8'); assert.ok(src.includes('data-bl="settings"') && src.includes('ctx.settings?.()'), 'R259: innstillinger i låst meny'); assert.equal(map['[data-bl="settings"]'].textContent, '⚙ bux.settings', 'R259: etikett'); }

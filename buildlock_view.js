@@ -35,7 +35,7 @@ export const blkCss = () => `
 #bld .blkx .blksheet button[hidden]{display:none}
 @media (orientation:landscape) and (max-height:520px){#bld .blkx .blkcard{padding:8px 12px;gap:3px}#bld .blkx .blkic{font-size:22px}#bld .blkx .blkt{font-size:14px}#bld .blkx .blkh{display:none}#bld .blkx .blkgo button{min-height:52px;font-size:16px}}
 `;
-export const blkMarkup = () => '<div class="blkx"><div class="blkscrim"></div><div class="blktop"><button type="button" class="blkb" data-bl="back">←</button><button type="button" class="blkb nav" data-bl="prev" hidden>◀</button><div class="blkname"><b></b><i></i></div><button type="button" class="blkb nav" data-bl="next">▶</button><button type="button" class="blkb" data-bl="more">⋯</button></div><div class="blkcard" role="group"><div class="blkic">🔒</div><div class="blkt"></div><div class="blkh"></div></div><div class="blkgo"><button type="button" data-bl="go"></button></div><div class="blksheet"><div class="card"><button type="button" class="p" data-bl="go2"></button><button type="button" data-bl="prev2"></button><button type="button" data-bl="menu"></button><button type="button" data-bl="close"></button></div></div></div>';
+export const blkMarkup = () => '<div class="blkx"><div class="blkscrim"></div><div class="blktop"><button type="button" class="blkb" data-bl="back">←</button><button type="button" class="blkb nav" data-bl="prev" hidden>◀</button><div class="blkname"><b></b><i></i></div><button type="button" class="blkb nav" data-bl="next">▶</button><button type="button" class="blkb" data-bl="more">⋯</button></div><div class="blkcard" role="group"><div class="blkic">🔒</div><div class="blkt"></div><div class="blkh"></div></div><div class="blkgo"><button type="button" data-bl="go"></button></div><div class="blksheet"><div class="card"><button type="button" class="p" data-bl="go2"></button><button type="button" data-bl="prev2"></button><button type="button" data-bl="settings"></button><button type="button" data-bl="menu"></button><button type="button" data-bl="close"></button></div></div></div>';
 
 // ctx: root, T, logEv, toast, state() -> null | { siteId, kind, cur: {name,n,of}, miss: {name,n,of,id,level}, series, prevName, nextName },
 //      go(card) -> bool, prev(), back(), menu(), onUnlock()
@@ -56,7 +56,7 @@ export function createBuildLock(ctx) {
     const nx = q('[data-bl="next"]'); nx.hidden = !top.next; nx.setAttribute('aria-label', T('blk.nextAria')); q('[data-bl="back"]').setAttribute('aria-label', T('build.back')); q('[data-bl="more"]').setAttribute('aria-label', T('bux.more'));
     const g2 = q('[data-bl="go2"]'); g2.textContent = go; g2.disabled = !card.canGo;
     const p2 = q('[data-bl="prev2"]'); p2.hidden = !top.prev; p2.textContent = top.prev ? T('blk.prev', { name: top.prev.name }) : '';
-    q('[data-bl="menu"]').textContent = T('build.menu'); q('[data-bl="close"]').textContent = T('bux.close');
+    q('[data-bl="menu"]').textContent = T('build.menu'); q('[data-bl="settings"]').textContent = '⚙ ' + T('bux.settings'); q('[data-bl="close"]').textContent = T('bux.close');
   }
   // kalles hver tegning fra build.js
   function frame() {
@@ -68,7 +68,7 @@ export function createBuildLock(ctx) {
   }
   const sheet = (open) => { root.classList.toggle('blkopen', !!open && on()); };
   const actions = {
-    back: () => ctx.back(), more: () => sheet(!root.classList.contains('blkopen')), close: () => sheet(false), menu: () => { sheet(false); ctx.menu(); },
+    back: () => ctx.back(), more: () => sheet(!root.classList.contains('blkopen')), close: () => sheet(false), menu: () => { sheet(false); ctx.menu(); }, settings: () => { sheet(false); ctx.settings?.(); },
     go: () => { if (!card || !card.canGo) return; logEv('bygg', goLog(card)); sheet(false); ctx.go(card); }, prev: () => { sheet(false); ctx.prev(); },
     next: () => { if (cur) toast(T('blk.nextLocked', { name: cur.miss.name })); },
   };

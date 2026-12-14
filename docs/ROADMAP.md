@@ -82,6 +82,10 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R259 · ⚙ Innstillinger fra byggeskjermen (fra Rune) (v2.338)
+
+⋯-menyen på byggeskjermen (og på låste steder) har ⚙ INNSTILLINGER, som åpner det vanlige innstillingspanelet over byggeskjermen. Opprydding i ⋯-menyen er foreslått og venter på Runes valg.
+
 ### [x] R258 · Hurtigknapp LAB 8 på hovedmenyen (fra Rune) (v2.337)
 Egen knapp på hovedmenyen som åpner Byggeskolen rett på sted 8 (`?sted=lab8`, `schoolSiteParam` i `byggeskole_logic.js`). BYGGESKOLE under VELG BRETT er uendret. Sjekket på iPhone 14 i Playwright. Av/på: `tlm.menulab8`.
 
