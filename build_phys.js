@@ -11,6 +11,7 @@
 // Fast tidssteg og fast rekkefølge: samme bygg gir alltid samme resultat (se test_buildphys.mjs).
 import { partType, layout, toWorldPt, PR } from './build_logic.js';
 import { MATERIALS, BAND, SPRING, PULLEY, materialOf, buckleLoad, tensionCap, crushCap, FRIC_DEFAULT, CRUSH_FILTER, AXIAL_CAL, ropeLen } from './build_materials.js';   // R49a2: materialtabell (inkl. R46-lekene)
+import { components, makeRigid, matchRigid } from './build_bridge.js';   // R255: bro-aktig fysikk (stiv bit, sammenhengende deler)
 import { loadParams, driveSpeed, isLoad, DEFAULT_LOAD } from './build_loads.js';   // R48: leker som testlast
 
 const MOM_FILTER = 0.03;                             // R49a1: glatting av momentet per delsteg (demper støt og numerisk støy)
@@ -46,6 +47,8 @@ export function createSim(def, opts = {}) {
   const site = def.site, strength = opts.strength ?? 1, axialK = opts.axial ?? 1, boxes = siteBoxes(site);
   // R247: familiemodus (build_family.js). Uten opts.fam er alt under nøyaktig som før (Ingeniør).
   const fam = opts.fam || null, famG = fam && fam.mass >= 0 && fam.mass < 1 ? G * fam.mass : null, graceN = fam ? Math.max(0, Math.round((fam.grace || 0) / DT)) : 0, hardK = fam ? Math.max(1, fam.hard || 1) : 1;
+  // R255: Bro (build_bridge.js). Uten opts.bridge er alt under nøyaktig som før. Brudd én om gangen (mest belastet først), og løse deler blir stive biter som faller.
+  const bridge = opts.bridge || null; let brLast = -1e9, brStep = false, brDirty = false, brInit = false, brN = 0; const brRigid = [], brNode = [];
   const P = [], bodies = [], cons = [], noCol = new Set(), events = [];
   const bodyOf = new Map();
   const mk = (x, y, w, r, b) => { const p = { x, y, px: x, py: y, vx: 0, vy: 0, w, r, b }; P.push(p); return P.length - 1; };
@@ -60,7 +63,7 @@ export function createSim(def, opts = {}) {
     const idx = lay.map((q) => { const w = toWorldPt(part, q.x, q.y); const k = mk(w.u, w.v, 1 / M.m, rad, bi); P[k].lx = q.x; P[k].ly = q.y; P[k].sx = 0; P[k].sy = 0; if (M.damp) P[k].d = M.damp; if (famG !== null && chain && !partType(t).pivot) P[k].g = famG; return k; });
     const bk = part.k > 1 ? part.k : 1, ty = partType(t), body = { id: part.id, bi, oi: orig.get(part.id), type: t, kind: chain ? 'chain' : 'rect', idx, groups: [], alpha: M.alpha ?? 1, mcap: (M.mcap || (M.snap || 99) * 100) * strength * bk, comp: 0, stress: 0, creakT: -9, broken: false, part,
       pcr: chain ? (M.rope ? Infinity : buckleLoad(t, ty.w, ty.h) * strength * axialK * bk) : 0, tcap: chain ? tensionCap(t, ty.h) * strength * axialK * bk : 0, ccapC: chain ? (M.rope ? Infinity : crushCap(t, ty.h) * strength * axialK * bk) : 0, ccap: chain ? 0 : crushCap(t, Math.min(ty.w, ty.h)) * strength,   // R49a2: knekk-, strekk- og knusekapasitet
-      brittle: M.brittle ?? 1, duct: M.duct || 0, nc: 0, nt: 0, cf: 0, shattered: false, bars: [], yielded: false };
+      rope: !!M.rope, frozen: false, brittle: M.brittle ?? 1, duct: M.duct || 0, nc: 0, nt: 0, cf: 0, shattered: false, bars: [], yielded: false };
     for (const i of idx) P[i].fr = M.fric ?? FRIC_DEFAULT;
     if (chain && member.has(part.id)) for (let k = 0; k + 1 < idx.length; k++) { const a = P[idx[k]], b = P[idx[k + 1]], c = { type: M.rope ? 'max' : 'bar', a: idx[k], b: idx[k + 1], rest: ropeLen(a, b, M), k: M.axial ?? 1, bar: true, off: false, lam: 0 }; cons.push(c); body.bars.push(c); }   // R49a2: stav mellom nabokuler: delen kan ikke strekkes eller presses sammen, og kraften langs den (trykk/strekk) leses av her
     body.groups.push(mkGroup(idx));
@@ -186,10 +189,18 @@ export function createSim(def, opts = {}) {
   // R247: varsel og nådetid. `gate` sier om delen skal ryke NÅ (r = belastning / grense, over 1). I Familie teller vi stegene over grensen: brudd først etter nådetiden eller når r er langt over.
   // `cool` kalles når delen er under grensen igjen: har den vært i varsel, sier vi fra («holdt på nådetid»). Seks steg (0,1 s) under grensen regnes som at den slapp unna.
   const gate = (o, r, id, kind, type, u, v) => {
-    if (!fam) return true;
-    o.cool = 0; o.wn = (o.wn || 0) + 1; if (r > (o.wpk || 0)) o.wpk = r;
-    if (o.wn === 1) events.push({ type: 'warn', id, kind, mat: type, u, v, t: state.t, r: +r.toFixed(3) });
-    return r >= hardK || o.wn > graceN;
+    if (!fam && !bridge) return true;
+    let ok = true;
+    if (fam) {
+      o.cool = 0; o.wn = (o.wn || 0) + 1; if (r > (o.wpk || 0)) o.wpk = r;
+      if (o.wn === 1) events.push({ type: 'warn', id, kind, mat: type, u, v, t: state.t, r: +r.toFixed(3) });
+      ok = r >= hardK || o.wn > graceN;
+    }
+    if (ok && bridge) {      // R255: én stav om gangen: ikke to i samme steg, og `gap` sekunder mellom (den mest belastede kommer først, se checkBreaks). De andre venter og ryker etterpå hvis de fortsatt er over grensen.
+      if (brStep || state.t - brLast < bridge.gap - 1e-9) return false;
+      brStep = true; brLast = state.t; brDirty = true; brN++; events.push({ type: 'brobrudd', id, kind, n: brN, u, v, t: state.t, r: +r.toFixed(3) });
+    }
+    return ok;
   };
   const cool = (o, id, kind, type) => {
     if (!fam || !o.wn) return; o.cool = (o.cool || 0) + 1; if (o.cool < 6) return;
@@ -296,6 +307,7 @@ export function createSim(def, opts = {}) {
     for (let it = 0; it < ITER; it++) {
       for (const B of bodies) for (const g of B.groups) matchGroup(g, B.alpha);
       for (const c of cons) if (!c.link || !c.link.broken) solveCon(c);
+      for (const R of brRigid) matchRigid(P, R);   // R255: løse deler er stive biter (full formtilpasning)
       for (let i = 0; i < nb; i++) for (let j = i + 1; j < nb; j++) {
         const A = bbox[i], B = bbox[j]; if (A.x1 < B.x0 || B.x1 < A.x0 || A.y1 < B.y0 || B.y1 < A.y0 || noColide(i, j)) continue;
         for (const ia of bodies[i].idx) for (const ib of bodies[j].idx) collidePair(P[ia], P[ib]);
@@ -327,10 +339,46 @@ export function createSim(def, opts = {}) {
     for (const p of P) { if (!p.w) continue; p.vx = calm ? 0 : (p.x - p.px) / h; p.vy = calm ? 0 : (p.y - p.py) / h; const sp = Math.hypot(p.vx, p.vy); if (sp > 60) { p.vx *= 60 / sp; p.vy *= 60 / sp; } const dm = p.d || 0.9995; p.vx *= dm; p.vy *= dm; }
   }
 
+  // R255: Bro. Deler som ikke lenger henger i et feste blir ÉN stiv bit (full formtilpasning) som faller og roterer under tyngdekraft. Festet = en kobling til underlaget (ankeret), en trinse (fast hjul), eller at delen hviler på dekket.
+  // Bare det som var festet i starten kan løsne (det som aldri var festet får bygge som før). En stiv bit blir stiv ut prøven (den går ikke i stykker mens den faller). Tau (snor) holdes ikke stivt: de henger og dras med.
+  function bridgeGraph() {
+    const nodeOf = new Int32Array(P.length).fill(-1), nodes = [];
+    for (let bi = 0; bi < fig; bi++) { const B = bodies[bi], sets = B.kind === 'chain' ? B.groups.map((g) => g.idx) : [B.idx]; for (const idx of sets) { const n = nodes.length; nodes.push({ bi, idx, anchor: false }); for (const i of idx) nodeOf[i] = n; } }
+    const edges = [];
+    for (const l of links) {
+      if (l.broken) continue; const a = nodeOf[l.pa]; if (a < 0) continue;
+      if (l.kind === 'pulley') { nodes[a].anchor = true; const b = nodeOf[l.pb]; if (b >= 0) nodes[b].anchor = true; continue; }
+      if (l.b < 0) { nodes[a].anchor = true; continue; }
+      const b = nodeOf[l.pb]; if (b >= 0) edges.push([a, b]);
+    }
+    for (const nd of nodes) if (!nd.anchor) for (const i of nd.idx) { const p = P[i]; if (!p.w) continue; for (const bx of boxes) if (p.x > bx.x0 - 0.1 && p.x < bx.x1 + 0.1 && p.y - p.r < bx.y1 + 0.3 && p.y + p.r > bx.y0) { nd.anchor = true; break; } if (nd.anchor) break; }
+    const comp = components(nodes.length, edges), nc = comp.length ? Math.max(...comp) + 1 : 0, anchored = new Array(nc).fill(false);
+    nodes.forEach((nd, k) => { if (nd.anchor) anchored[comp[k]] = true; });
+    return { nodes, comp, nc, anchored };
+  }
+  function bridgeUpdate() {
+    const G2 = bridgeGraph();
+    if (!brInit) { brInit = true; G2.nodes.forEach((nd, k) => { if (G2.anchored[G2.comp[k]]) for (const i of nd.idx) brNode[i] = 1; }); return; }
+    if (!bridge.rigid) return;
+    for (let c = 0; c < G2.nc; c++) {
+      if (G2.anchored[c]) continue;
+      const mem = G2.nodes.filter((_, k) => G2.comp[k] === c); if (!mem.some((nd) => nd.idx.some((i) => brNode[i])) || mem.some((nd) => bodies[nd.bi].frozen)) continue;
+      const idx = [], ids = []; for (const nd of mem) { const B = bodies[nd.bi]; if (B.rope) continue; B.frozen = true; ids.push(B.id); for (const i of nd.idx) idx.push(i); }
+      const R = makeRigid(P, idx); if (R.idx.length < 2) continue; brRigid.push(R);
+      events.push({ type: 'brofall', ids: [...new Set(ids)], n: R.idx.length, t: state.t });
+    }
+  }
   function checkBreaks() {
+    if (bridge && !brInit) bridgeUpdate();   // første gang: hva som var festet
     // planker: bøyemoment over kapasiteten brekker planken i snittet med størst moment (R49a1; før: vinkel/nedbøyning)
-    for (let bi = 0; bi < bodies.length; bi++) {
-      const B = bodies[bi];
+    brStep = false;
+    const bodyOrder = bridge && bridge.order ? bodies.map((_, i) => i).sort((x, y) => (bodies[y].stress || 0) - (bodies[x].stress || 0) || x - y) : null;   // R255: den mest belastede staven vurderes først
+    const linkTop = () => links.reduce((m, l) => (l.broken ? m : Math.max(m, l.stress || 0)), 0), bodyTop = () => bodies.reduce((m, b) => (b.kind === 'chain' && !b.frozen ? Math.max(m, b.stress || 0) : m), 0);
+    const linksFirst = !!bodyOrder && linkTop() > bodyTop();
+    if (linksFirst) checkLinks();
+    for (let oi = 0; oi < bodies.length; oi++) {
+      const bi = bodyOrder ? bodyOrder[oi] : oi, B = bodies[bi];
+      if (B.frozen) continue;   // R255: en stiv bit i fritt fall brekker ikke videre
       if (B.kind !== 'chain') {      // R49a2: sprø klosser (bok, legoklosse) knuses av for stor trykkraft; stakken under faller sammen
         if (B.ccap && !B.shattered && B.brittle) { const r = B.cf / B.ccap; B.crush = r; if (r > 1) { B.shattered = true; B.groups = []; const c = bodyCenter(B); events.push({ type: 'break', mode: 'crush', id: B.id, u: c.x, v: c.y, t: state.t, m: +B.cf.toFixed(1), cap: +B.ccap.toFixed(1) }); } else if (r > 0.6 && state.t - B.creakT > 0.9) { B.creakT = state.t; events.push({ type: 'creak', id: B.id, stress: r }); } }
         continue;
@@ -364,7 +412,11 @@ export function createSim(def, opts = {}) {
       B.stress = Math.min(1.5, worst);
       if (B.stress > 0.6 && state.t - B.creakT > 0.9) { B.creakT = state.t; events.push({ type: 'creak', id: B.id, stress: B.stress }); }
     }
-    // koblinger: for stort strekk i noen steg på rad
+    if (!linksFirst) checkLinks();
+    if (bridge && brDirty) { brDirty = false; bridgeUpdate(); }
+  }
+  // koblinger: for stort strekk i noen steg på rad
+  function checkLinks() {
     for (const l of links) {
       if (l.broken) continue; let over = 0;
       for (const c of l.cons) over += c.f || 0;
@@ -397,7 +449,7 @@ export function createSim(def, opts = {}) {
       const pts = B.idx.map((i) => ({ u: P[i].x, v: P[i].y }));
       if (B.kind === 'chain') {
         const segs = B.groups.map((g) => g.idx.map((i) => ({ u: P[i].x, v: P[i].y })));
-        return { id: B.id, type: B.type, kind: 'chain', pts, segs, broken: B.broken, stress: B.stress, ...(fam ? { warn: B.broken ? 0 : Math.max(warnOf(B.gw), ...B.groups.map((g) => warnOf(g.gw))), ...(B.sup ? { sup: B.sup } : {}) } : {}) };
+        return { id: B.id, type: B.type, kind: 'chain', pts, segs, broken: B.broken, stress: B.stress, ...(B.frozen ? { fall: 1 } : {}), ...(fam ? { warn: B.broken ? 0 : Math.max(warnOf(B.gw), ...B.groups.map((g) => warnOf(g.gw))), ...(B.sup ? { sup: B.sup } : {}) } : {}) };
       }
       const a = P[B.idx[0]], b = P[B.idx[1]], n = B.idx.length; let cx = 0, cy = 0; for (const i of B.idx) { cx += P[i].x; cy += P[i].y; }
       let ls = 0; for (const l of links) if (!l.broken && (bodies[l.a] === B || (l.b >= 0 && bodies[l.b] === B))) ls = Math.max(ls, l.stress || 0);   // R45: stive deler viser belastningen i leddene sine
@@ -411,7 +463,7 @@ export function createSim(def, opts = {}) {
   const drain = () => events.splice(0, events.length);
   // R247: gulvdelene som er styrket av støtte: [{ id, n, k }] (tom i Ingeniør)
   const supports = () => bodies.filter((b) => b.sup).sort((x, y) => x.oi - y.oi).map((b) => ({ id: b.id, n: b.sup, k: b.supK }));
-  return { step, pose, drain, state, figure: F, fam: !!fam, supports, get t() { return state.t; }, breaks: () => bodies.filter((b) => b.broken).sort((x, y) => x.oi - y.oi).map((b) => b.id), axial: () => bodies.filter((b) => b.kind === 'chain').sort((x, y) => x.oi - y.oi).map((b) => ({ id: b.id, type: b.type, nc: b.nc, nt: b.nt, pcr: b.pcr, tcap: b.tcap, ccap: b.ccapC, broken: b.broken, mode: b.mode || null })), moments: () => bodies.filter((b) => b.kind === 'chain').sort((x, y) => x.oi - y.oi).map((b) => ({ id: b.id, m: Math.max(...b.groups.map((g) => g.mf)), cap: b.mcap, comp: b.comp })) };
+  return { step, pose, drain, state, figure: F, fam: !!fam, bro: !!bridge, falling: () => bodies.filter((b) => b.frozen).sort((x, y) => x.oi - y.oi).map((b) => b.id), supports, get t() { return state.t; }, breaks: () => bodies.filter((b) => b.broken).sort((x, y) => x.oi - y.oi).map((b) => b.id), axial: () => bodies.filter((b) => b.kind === 'chain').sort((x, y) => x.oi - y.oi).map((b) => ({ id: b.id, type: b.type, nc: b.nc, nt: b.nt, pcr: b.pcr, tcap: b.tcap, ccap: b.ccapC, broken: b.broken, mode: b.mode || null })), moments: () => bodies.filter((b) => b.kind === 'chain').sort((x, y) => x.oi - y.oi).map((b) => ({ id: b.id, m: Math.max(...b.groups.map((g) => g.mf)), cap: b.mcap, comp: b.comp })) };
 }
 
 // R26: hvor delene kommer til å ligge når de har satt seg (klosser faller ned på hverandre, løftes opp av underlaget): brukes når bygget flyttes ut i verdenen.
@@ -430,12 +482,12 @@ export function settledPlaced(def, opts = {}) {
 
 // kjør en hel prøve uten visning (tester og bevis). Returnerer { result: 'won'|'lost', reason, t, breaks: [{id,u,v}], linkBreaks }
 export function runSim(def, opts = {}) {
-  const sim = createSim(def, opts), breaks = [], linkBreaks = [], warns = [], held = []; const maxT = opts.maxT ?? MAX_T;
+  const sim = createSim(def, opts), breaks = [], linkBreaks = [], warns = [], held = [], broBreaks = [], broFalls = []; const maxT = opts.maxT ?? MAX_T;
   while (sim.state.state === 'run' && sim.t < maxT + 0.001) {
     sim.step();
-    for (const e of sim.drain()) { if (e.type === 'break') breaks.push({ id: e.id, u: e.u, v: e.v, t: e.t, ...(e.mode ? { mode: e.mode } : {}) }); else if (e.type === 'linkbreak') linkBreaks.push({ id: e.id, kind: e.kind, u: e.u, v: e.v, t: e.t }); else if (e.type === 'warn') warns.push({ id: e.id, kind: e.kind, t: e.t, r: e.r }); else if (e.type === 'held') held.push({ id: e.id, kind: e.kind, t: e.t, secs: e.secs, peak: e.peak }); }
+    for (const e of sim.drain()) { if (e.type === 'break') breaks.push({ id: e.id, u: e.u, v: e.v, t: e.t, ...(e.mode ? { mode: e.mode } : {}) }); else if (e.type === 'linkbreak') linkBreaks.push({ id: e.id, kind: e.kind, u: e.u, v: e.v, t: e.t }); else if (e.type === 'warn') warns.push({ id: e.id, kind: e.kind, t: e.t, r: e.r }); else if (e.type === 'brobrudd') broBreaks.push({ id: e.id, kind: e.kind, n: e.n, t: e.t, r: e.r }); else if (e.type === 'brofall') broFalls.push({ ids: e.ids, n: e.n, t: e.t }); else if (e.type === 'held') held.push({ id: e.id, kind: e.kind, t: e.t, secs: e.secs, peak: e.peak }); }
   }
-  return { load: isLoad(opts.load) ? opts.load : DEFAULT_LOAD, result: sim.state.state === 'won' ? 'won' : 'lost', reason: sim.state.reason, t: +sim.t.toFixed(3), breaks, linkBreaks, figure: { u: sim.figure.x, v: sim.figure.y }, ...(opts.fam ? { warns, held, supports: sim.supports() } : {}) };
+  return { load: isLoad(opts.load) ? opts.load : DEFAULT_LOAD, result: sim.state.state === 'won' ? 'won' : 'lost', reason: sim.state.reason, t: +sim.t.toFixed(3), breaks, linkBreaks, figure: { u: sim.figure.x, v: sim.figure.y }, ...(opts.fam ? { warns, held, supports: sim.supports() } : {}), ...(opts.bridge ? { broBreaks, broFalls, falling: sim.falling() } : {}) };
 }
 
 // ---------- R123: to-lags bygg («2,5D», dobbel bro) og sidekraft ----------

@@ -7,8 +7,11 @@
 //  3) gulvet styrkes av støtten: en gulvdel tåler `floor` mer for hver bjelke eller hvert tau som er festet i den, opp til `floorMax`.
 //  4) faste fester (v2.315): festet i klippen (ankeret) ryker ikke (`anchor`); delene selv kan fortsatt ryke. Uten dette slapp det ytterste festet ofte idet lasten var over, også i bygg som ellers holdt.
 // Første runde (R227): Familie gjelder bare Bygglab-stedene (`site.lab`, Byggeskolen); alle andre brett bruker Ingeniør til Rune ber om utrulling. Det er ÉN bryter: FAM.scope ('lab' -> 'all').
-export const FAM_MODES = ['familie', 'ingenior'];
-export const FAM_DEF = Object.freeze({ mode: 'familie', scope: 'lab', mass: 0.15, grace: 0.6, hard: 1.3, floor: 0.15, floorMax: 3, anchor: true });
+import { BRO, broSite, broOpts } from './build_bridge.js';   // R255: Bro (prøve): Familie pluss stav for stav, stive biter som faller og kraftigere stressfarge
+// R255: «bro» er Familie med bro-aktig brudd og fall; den gjelder bare steder i BRO.sites (piloten: sted 8), andre Bygglab-steder faller tilbake til Familie. Fallback er alltid forrige fysikk.
+export const FAM_MODES = ['familie', 'ingenior', 'bro'];
+export const famLike = (m) => m === 'familie' || m === 'bro';   // bruker Familie-fysikken (lette staver, varsel, nådetid)
+export const FAM_DEF = Object.freeze({ mode: 'bro', scope: 'lab', mass: 0.15, grace: 0.6, hard: 1.3, floor: 0.15, floorMax: 3, anchor: true });
 export const FAM = { ...FAM_DEF };
 export const normFamMode = (m) => (FAM_MODES.includes(m) ? m : FAM_DEF.mode);
 const num = (v, lo, hi, d) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, +v)) : d);
@@ -27,21 +30,20 @@ export const resetFamCfg = () => Object.assign(FAM, FAM_DEF);
 // er stedet et Bygglab-sted (Byggeskolen)?
 export const isLabSite = (site) => !!site && !!site.lab;
 // hvilken byggefysikk gjelder på dette stedet? 'familie' eller 'ingenior'
-export function famModeFor(site, cfg = FAM) { return cfg.mode === 'familie' && (cfg.scope === 'all' || isLabSite(site)) ? 'familie' : 'ingenior'; }
-export const famOn = (site, cfg = FAM) => famModeFor(site, cfg) === 'familie';
+export function famModeFor(site, cfg = FAM) { if (!famLike(cfg.mode) || !(cfg.scope === 'all' || isLabSite(site))) return 'ingenior'; return cfg.mode === 'bro' && broSite(site) ? 'bro' : 'familie'; }
+export const famOn = (site, cfg = FAM) => famLike(famModeFor(site, cfg));
 // verdiene fysikken får (createSim(def, { ...opts, ...famOpts(site) })). Ingeniør: ingenting, så fysikken er nøyaktig som før.
-export function famOpts(site, cfg = FAM) {
-  return famOn(site, cfg) ? { fam: { mass: cfg.mass, grace: cfg.grace, hard: cfg.hard, floor: cfg.floor, floorMax: cfg.floorMax, anchor: !!cfg.anchor } } : {};
-}
+export function famOpts(site, cfg = FAM) { return famOptsOf(famModeFor(site, cfg), cfg); }
 // det samme uten sted (tester og verktøy som vil prøve en bestemt modus)
-export const famOptsOf = (mode, cfg = FAM) => (normFamMode(mode) === 'familie' ? { fam: { mass: cfg.mass, grace: cfg.grace, hard: cfg.hard, floor: cfg.floor, floorMax: cfg.floorMax, anchor: !!cfg.anchor } } : {});
+export const famOptsOf = (mode, cfg = FAM) => { const m = normFamMode(mode); if (m === 'ingenior') return {}; const o = { fam: { mass: cfg.mass, grace: cfg.grace, hard: cfg.hard, floor: cfg.floor, floorMax: cfg.floorMax, anchor: !!cfg.anchor } }; return m === 'bro' ? { ...o, ...broOpts(BRO) } : o; };
 // faktoren en gulvdel med n støtter får
 export const floorBoost = (n, cfg = FAM) => 1 + cfg.floor * Math.min(cfg.floorMax, Math.max(0, n | 0));
 
 // ---------- beste bygg på nett: sammenlignes bare innen samme modus ----------
 // Ingeniør beholder den gamle nøkkelen (alt som ligger der fra før er bygd med den fysikken); Familie får egen liste. Modusen følger dermed med hvert innsendt bygg, uten endring i databasen.
 export const FAM_NET_TAG = ':fam';
-export const netLevelKey = (base, mode) => (normFamMode(mode) === 'familie' ? String(base).slice(0, 40 - FAM_NET_TAG.length) + FAM_NET_TAG : String(base).slice(0, 40));
+export const BRO_NET_TAG = ':bro';
+export const netLevelKey = (base, mode) => { const m = normFamMode(mode), tag = m === 'bro' ? BRO_NET_TAG : m === 'familie' ? FAM_NET_TAG : ''; return String(base).slice(0, 40 - tag.length) + tag; };
 
 // ---------- det som skjedde i en prøve (til tekst, (i)-knappen, logg og rapport) ----------
 // samler hendelsene 'warn' og 'held' fra fysikken. Alt er rene tall.
@@ -74,9 +76,9 @@ export function famResultKey(sum, won) {
 }
 // linja til loggen og testrapporten
 export function famLogLine(mode, sum) {
-  if (mode !== 'familie') return 'byggefysikk ingeniør';
-  if (!sum) return 'byggefysikk familie';
-  return `byggefysikk familie: ${sum.warned} varsler, ${sum.held} holdt på nådetid${sum.top ? ` (nærmest ${sum.top.id}, ${Math.round(sum.top.peak * 100)} % i ${sum.top.secs.toFixed(2)} s)` : ''}, ${sum.supported} gulvdeler styrket av støtte${sum.supportMax ? ` (opptil ${sum.supportMax})` : ''}`;
+  if (!famLike(mode)) return 'byggefysikk ingeniør';
+  if (!sum) return `byggefysikk ${mode}`;
+  return `byggefysikk ${mode}: ${sum.warned} varsler, ${sum.held} holdt på nådetid${sum.top ? ` (nærmest ${sum.top.id}, ${Math.round(sum.top.peak * 100)} % i ${sum.top.secs.toFixed(2)} s)` : ''}, ${sum.supported} gulvdeler styrket av støtte${sum.supportMax ? ` (opptil ${sum.supportMax})` : ''}`;
 }
 // lyden for varselet: knirk for tre, stønn for stål, egen lyd for tau
 export const warnSound = (mat) => (mat === 'steel' ? 'steel' : mat === 'rope' || mat === 'cable' ? 'rope' : 'wood');
@@ -107,7 +109,7 @@ export function famPose(pose, t) {
 }
 // linjene bak (i)-knappen etter en prøve: [{ key, vars }] (i18n). Tom i Ingeniør når ingenting er å si.
 export function famInfoLines(mode, sum, cfg = FAM) {
-  const out = [{ key: 'fam.info.mode.' + (mode === 'familie' ? 'familie' : 'ingenior'), vars: {} }]; if (mode !== 'familie' || !sum) return out;
+  const out = [{ key: 'fam.info.mode.' + (famLike(mode) ? mode : 'ingenior'), vars: {} }]; if (!famLike(mode) || !sum) return out;
   if (sum.held && sum.top) out.push({ key: 'fam.info.held', vars: { n: sum.held, pct: Math.round(sum.top.peak * 100) } });
   else if (sum.warned) out.push({ key: 'fam.info.warned', vars: { n: sum.warned } });
   if (sum.supported) out.push({ key: 'fam.info.support', vars: { n: sum.supported, pct: Math.round(cfg.floor * sum.supportMax * 100) } });

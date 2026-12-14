@@ -25,9 +25,9 @@ const SOL8 = 'TLM1.WzIsImxhYjgiLFtbLTE3NTAsMF0sWzAsMF0sWzE3NTAsMF0sWzAsMTc1MF1dL
 // ---------- 1) valg og virkeområde ----------
 {
   F.resetFamCfg();
-  assert.deepEqual(F.FAM_MODES, ['familie', 'ingenior']); assert.equal(F.FAM_DEF.mode, 'familie', 'Familie er standard'); assert.equal(F.FAM_DEF.scope, 'lab', 'første runde: bare Bygglab');
+  assert.deepEqual(F.FAM_MODES, ['familie', 'ingenior', 'bro']); assert.equal(F.FAM_DEF.mode, 'bro', 'Bro (prøve, R255) er standard, men gjelder bare sted 8; andre Bygglab-steder får Familie'); assert.equal(F.FAM_DEF.scope, 'lab', 'første runde: bare Bygglab');
   assert.equal(F.FAM_DEF.mass, 0.15); assert.equal(F.FAM_DEF.grace, 0.6); assert.equal(F.FAM_DEF.floor, 0.15); assert.equal(F.FAM_DEF.floorMax, 3);
-  assert.equal(F.normFamMode('tull'), 'familie'); assert.equal(F.normFamMode('ingenior'), 'ingenior');
+  assert.equal(F.normFamMode('tull'), 'bro'); assert.equal(F.normFamMode('ingenior'), 'ingenior');
   const labSite = siteOf('lab1'), other = { id: 'bro1' };
   assert.equal(F.famModeFor(labSite), 'familie'); assert.equal(F.famModeFor(other), 'ingenior', 'vanlige brett har Ingeniør i første runde'); assert.equal(F.famModeFor(null), 'ingenior');
   assert.deepEqual(F.famOpts(other), {}, 'Ingeniør sender ingenting til fysikken'); assert.deepEqual(F.famOpts(labSite), { fam: { mass: 0.15, grace: 0.6, hard: F.FAM_DEF.hard, floor: 0.15, floorMax: 3, anchor: true } }); assert.equal(F.FAM_DEF.anchor, true, 'faste fester i Familie');
@@ -157,7 +157,7 @@ const SOL8 = 'TLM1.WzIsImxhYjgiLFtbLTE3NTAsMF0sWzAsMF0sWzE3NTAsMF0sWzAsMTc1MF1dL
 
 // ---------- 9) tekster (norsk og engelsk), filer, valg, dokumentasjon ----------
 {
-  const keys = ['fam.badge.familie', 'fam.badge.ingenior', 'fam.badgeAria', 'fam.close', 'fam.support', 'fam.lostWarn', 'fam.info.mode.familie', 'fam.info.mode.ingenior', 'fam.info.held', 'fam.info.support', 'fam.info.warned', 'snd.bwarn'];
+  const keys = ['fam.badge.familie', 'fam.badge.bro', 'fam.info.mode.bro', 'fam.badge.ingenior', 'fam.badgeAria', 'fam.close', 'fam.support', 'fam.lostWarn', 'fam.info.mode.familie', 'fam.info.mode.ingenior', 'fam.info.held', 'fam.info.support', 'fam.info.warned', 'snd.bwarn'];
   for (const lang of ['nb', 'en']) { for (const k of keys) { const t = I18.tl(lang, k, { n: 2, pct: 30 }); assert.ok(t && t !== k && !/\{|\bundefined\b/.test(t), `${lang}: ${k}`); assert.ok(!/\b(tast|key|press [A-Z]\b)/i.test(t), `${lang}: ${k} nevner ikke taster`); } }
   assert.match(I18.tl('nb', 'fam.close'), /hengende håret/);
   const html = read('index.html'); assert.ok(/'build_family', 'build_family_view'/.test(html), 'nye moduler står i files i index.html');
@@ -189,7 +189,7 @@ const SOL8 = 'TLM1.WzIsImxhYjgiLFtbLTE3NTAsMF0sWzAsMF0sWzE3NTAsMF0sWzAsMTc1MF1dL
   const open = (id) => { const x = mkBm(L2, 'bygglab'); x.bm.update(0.016, true); assert.ok(x.bm.open(id, { force: true }), `åpner ${id}`); assert.ok(x.bm.grid.on || x.bm.grid.toggle(), 'rutenett'); x.bm.update(0.016, true); return x; };
 
   // Familie (standard): kongestolpen av tre holder, på hengende håret
-  F.resetFamCfg();
+  F.resetFamCfg(); F.setFamCfg({ mode: 'familie' });   // R255: standard er nå Bro på sted 8; Familie velges her for å sjekke den som før
   { const { bm, log, sounds } = open('lab8'); assert.equal(bm.fam.mode, 'familie'); assert.equal(bm.fam.badge.mode, 'familie', 'merket viser modusen'); assert.ok(has(log, /^byggefysikk vist: familie/));
     assert.equal(bm.fam.netKey(), 'bygglab:lab8:fam', 'egen besteliste for Familie'); assert.equal(bm.fam.text(), '', 'ingen tekst før prøven');
     assert.ok(bm.importText(SOL8)); assert.ok(bm.startTry()); assert.ok(has(log, /byggefysikk familie \(vekt 0\.15/), 'modusen og verdiene logges ved PRØV'); adv(bm);
