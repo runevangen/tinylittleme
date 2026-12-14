@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r258-lab8-knapp', version: '2.337', date: '2026-12-14', title: 'Ny hurtigknapp på hovedmenyen: LAB 8 åpner Byggeskolen rett på sted 8 (Materialer).',
+    how: 'Gå til hovedmenyen og trykk LAB 8. Byggeskjermen åpner på sted 8. Knappen kan slås av i ⚙ → Spill.', level: 'bygglab', spot: null },
   { id: 'r257-moro-i-prov', version: '2.336', date: '2026-12-14', title: 'Mer moro i PRØV i Byggeskolen: når broen ryker, faller delene som hele biter, bildet rister og det spruter flis. Leke-bilen har fått to hjul som følger veibanen, og broen gynger litt etter lasten.',
     how: 'Åpne Byggeskolen → sted 4. Bygg en for svak bro (bare en rett rad) og trykk PRØV: se delene falle, flisene og ristingen. Bygg en som holder og trykk PRØV: se bilen helle med broen. Risting og gynging kan slås av i ⚙ → Spill.', level: 'bygglab', spot: null },
   { id: 'r257-kolonne', version: '2.336', date: '2026-12-14', title: 'Ny ekstraprøve i Byggeskolen: KOLONNE. Tre leke-biler kjører etter hverandre, og alle må over. Den er valgfri og teller ikke som krav.',

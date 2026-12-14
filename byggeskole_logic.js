@@ -42,4 +42,7 @@ export const schoolDoneShould = ({ prog, state }) => !!prog && prog.done && !!st
 // byggeskjermen er åpnet i skolen selv: da regnes skolen som åpnet (kortet vises aldri etterpå)
 export const schoolOpenedNow = (level) => level === SCHOOL.levelId;
 // adressen som åpner skolen direkte i byggeskjermen (labstart åpner den). skole=1: «sist spilte brett» endres ikke.
-export const schoolUrl = (pathname = '') => `${pathname}?level=${SCHOOL.levelId}&skole=1`;
+export const schoolUrl = (pathname = '', site = '') => `${pathname}?level=${SCHOOL.levelId}&skole=1${schoolSiteParam(site) ? '&sted=' + schoolSiteParam(site) : ''}`;
+// R258: hurtiglenke rett til ett sted (?sted=lab8). Bare kjente steds-id-er slipper gjennom; alt annet gir ''.
+export const QUICK_SITE = 'lab8';
+export const schoolSiteParam = (v) => (schoolSiteIds().includes(String(v || '')) ? String(v) : '');

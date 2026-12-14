@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R258 · Hurtigknapp LAB 8 på hovedmenyen (fra Rune) (v2.337)
+Egen knapp på hovedmenyen som åpner Byggeskolen rett på sted 8 (`?sted=lab8`, `schoolSiteParam` i `byggeskole_logic.js`). BYGGESKOLE under VELG BRETT er uendret. Sjekket på iPhone 14 i Playwright. Av/på: `tlm.menulab8`.
+
 ### [x] R257 · Mer moro i brobyggingen: sammenbrudd, bil med hjul, kolonne og gyngende bro (fra Rune) (v2.336)
 Rune ba om en gjennomgang av hva som gjør brobyggingen morsommere, gir grunn til å komme tilbake og har litt mer ekte fysikk, og valgte «sammenbrudd og bil med hjul» og «kolonne og gyngende bro».
 Gjort, i delt kode og sjekket i Byggeskolen (sted 6 og 8, iPhone 14): (1) Familie på alle steder lar løse deler falle som stive biter (`FAM.fall`, uten køen fra Bro), med risting, flis og vanndråper (`build_juice_logic.js`).

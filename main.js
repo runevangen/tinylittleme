@@ -48,7 +48,7 @@ import { normHowSetting, effectiveHow } from './buildhow_logic.js';   // R202: �
 import { broModeOf, broFactor, onBuilt as broOnBuilt, createBroLog, broLine, BRO_MODES } from './brofart_logic.js';   // R203: broFart
 import { seqPlan, seqShould, seqStart, seqStep, toAxes as seqAxes, logLines as helpLog } from './buildhelp_logic.js';   // R142: sikkerhetsnett (hint, VIS MEG) og sekvensen over bygget
 import { REQ, cardKeyOf, requiredOf, needsBuild, applyRequired, reqEffective, safeResume, reqCardShould, createTryCounter, solvedLine, cardKindOf } from './buildreq_logic.js';   // R138: påkrevd bygg i Nivå 2; R139: Nivå 3 (trapp) og 4 (vippe)
-import { SCHOOL, schoolProgress, schoolRead, schoolMark, schoolCardShould, schoolDoneShould, schoolUrl } from './byggeskole_logic.js';   // R95: Byggeskolen i menyen
+import { SCHOOL, schoolProgress, schoolRead, schoolMark, schoolCardShould, schoolDoneShould, schoolUrl, schoolSiteParam, QUICK_SITE } from './byggeskole_logic.js';   // R95: Byggeskolen i menyen
 import { createSchoolView, schoolMenuHtml } from './byggeskole_view.js';
 import { BYGGING, buildingCards, movedNoticeShould } from './bygging_logic.js';   // R133: BYGGESKOLE og 3D-LAB ligger under VELG BRETT → BYGGING
 import { createBuildingView, buildingGroupHtml } from './bygging_view.js';
@@ -247,8 +247,9 @@ let seq = null, seqPending = null, seqIn = null;
 const lab3dVisit = levelParam === SCHOOL.levelId && new URLSearchParams(location.search).get('lab3d') === '1';   // R130: åpnet fra 3D-LAB i menyen
 const lab3dMis = lab3dVisit ? new URLSearchParams(location.search).get('m') : null;   // R131: lenke rett til et 3D-oppdrag (?lab3d=1&m=tower3d)
 const schoolVisit = levelParam === SCHOOL.levelId && (lab3dVisit || new URLSearchParams(location.search).get('skole') === '1');   // R95: åpnet fra BYGGESKOLE: «sist spilte brett» beholdes
+const schoolSite = schoolVisit ? schoolSiteParam(new URLSearchParams(location.search).get('sted')) : '';   // R258: hurtiglenke rett til ett sted i Byggeskolen
 if (!schoolVisit) store.set('tlm.level', levelId);
-if (schoolVisit) { try { const u = new URL(location.href); u.searchParams.delete('skole'); u.searchParams.delete('lab3d'); u.searchParams.delete('m'); history.replaceState(null, '', u.pathname + u.search); } catch { /* ingen historikk */ } }
+if (schoolVisit) { try { const u = new URL(location.href); u.searchParams.delete('skole'); u.searchParams.delete('sted'); u.searchParams.delete('lab3d'); u.searchParams.delete('m'); history.replaceState(null, '', u.pathname + u.search); } catch { /* ingen historikk */ } }
 const levelInfo = LEVELS.find((l) => l.id === levelId), levelLabel = levelInfo?.nb?.short || levelId, levelShown = () => levelInfo?.short || levelId;   // levelLabel (norsk) går i rapporter; levelShown() følger språket
 const nextLevel = levelInfo?.n ? nextLevelOf(LEVELS, levelInfo.n) : null;   // R63: lavest n over dette nivået (et hull i nummereringen stopper ikke spillet)
 const goLevel = (id) => { store.set('tlm.level', id); location.search = `?level=${id}`; };
@@ -330,6 +331,7 @@ let repliesOn = store.get('tlm.replies', true);   // svar og tellere fra Claude 
 let storyOn = store.get('tlm.story', true);   // fortelling i nivåstart og avslutning (R8)
 let shaderWarm = store.get('tlm.shaderwarm', true);   // R35: full tegning av alt under forvarmingen (admin)
 let schoolCardOn = store.get('tlm.schoolcard', true);   // R95
+let menuLab8On = store.get('tlm.menulab8', true) !== false;   // R258
 let round2On = store.get('tlm.buildround2', true);   // R125: runde 2-brettene vises i brettvalget
 const levelsShown = () => visibleLevels(LEVELS, round2On);
 let squareTipOn = store.get('tlm.squaretip', true), fagverkCardOn = store.get('tlm.fagverkcard', true);   // R119: firkant-hint i byggeren, og «Prøv Byggeskolen · Fagverk først» på Badebro
@@ -2343,6 +2345,7 @@ const SETTINGS = [
   fl('squaretip', 'hjelp', 'Byggeskjerm (R119): hint når bygget har en firkant uten diagonal: «En firkant gir etter. Legg inn en diagonal, så blir den stiv.» Gjelder rutenett-bygging i alle steder (broene og Byggeskolen)', true, () => squareTipOn, kp('tlm.squaretip', (v) => { squareTipOn = v; logEv('bygg', v ? 'firkant-hint på' : 'firkant-hint av'); })),
   fl('fagverkcard', 'hjelp', 'Badebro (R119): første gang du bygger på «Bygg 5: Broen over badekaret» uten at Byggeskolen · Fagverk er bestått, vises «Prøv Byggeskolen · Fagverk først» (TIL BYGGESKOLEN / HOPP OVER). Én gang, aldri på Ekspert', true, () => fagverkCardOn, kp('tlm.fagverkcard', (v) => { fagverkCardOn = v; logEv('byggeskole', v ? 'fagverk-kort på' : 'fagverk-kort av'); })),
   fl('buildmoved', 'hjelp', 'Flyttet-varsel (R133): første gang hovedmenyen vises etter at BYGGESKOLE og 3D-LAB ble flyttet til VELG BRETT → BYGGING, vises et lite kort som kan lukkes med OK. Vises bare én gang, aldri for helt nye spillere. Av = ingen varsel', true, () => movedNoticeOn, kp('tlm.buildmoved', (v) => { movedNoticeOn = v; logEv('byggeskole', `flyttet-varsel ${v ? 'på' : 'av'}`); })),
+  fl('menulab8', 'spill', 'Hovedmeny: hurtigknappen LAB 8, som åpner Byggeskolen rett på sted 8 (Materialer)', true, () => menuLab8On, kp('tlm.menulab8', (v) => { menuLab8On = v; logEv('byggeskole', `hurtigknapp LAB 8 ${v ? 'på' : 'av'}`); })),
   fl('schoolcard', 'spill', 'Byggeskole (R95): vis et lite kort første gang du åpner byggeskjermen i et vanlig byggebrett («Ny til bygging? Prøv BYGGESKOLE først»). Vises bare én gang, aldri på Ekspert', true, () => schoolCardOn, kp('tlm.schoolcard', (v) => { schoolCardOn = v; logEv('byggeskole', v ? 'første-møte-kort på' : 'første-møte-kort av'); })),
   fl('gridstage', 'spill', 'Bygglab, rutenett (R74): hvert sted har et mål (last som må over), et budsjett og stjerner etter pris; tyngre last enn i klassisk modus. Av = fri rutenett-bygging uten krav', true, () => gridStage, kp('tlm.gridstage', (v) => { gridStage = v; logEv('bygg', v ? 'rutenett-oppdrag på' : 'rutenett-oppdrag av'); })),
   fl('gridlock', 'spill', 'Bygglab, rutenett (R74): neste sted åpnes i rutenett først når forrige er bestått. Av = alle steder åpne', true, () => gridLock, kp('tlm.gridlock', (v) => { gridLock = v; logEv('bygg', v ? 'rutenett-låsing på' : 'rutenett-låsing av'); })),
@@ -3609,7 +3612,7 @@ function render(now, dt) {
   if (atmos) atmos.update(now / 1000, { rays: raysOn && !lowOn && variant.raysFactor > 0.3, ao: aoOn, clutter: clutterOn, plan: mode === 'plan', cam: camera.position });
   ov.applyCamera(); camera.updateMatrixWorld(); ov.update(dt, now); bld.update(CINE.on ? 0 : dt, mode === 'play' && !won && !menuOpen && !ov.active);   // kinomodus: byggetiden går bare i cine.step / cine.build.step
   if (!lab3dAuto && mode === 'play' && !won && !menuOpen && !ov.active && !bld.active && !bossFighting() && (player.onGround || player.state === 'ground')) { lab3dAuto = true; labAuto.done = true; if (lab3dV.open(lab3dMis)) { logEv('bygg3d', 'åpnet fra menyen'); const sv = store.get('tlm.lab3d', null); if (sv && sv.passed && lab3dV.ctl && !lab3dWorld) lab3dShow(lab3dV.ctl); } }   // R130
-  if (labAutoOpen({ lab: isLab(LEVEL), on: labStart, done: labAuto.done || lab3dVisit, playing: mode === 'play' && !won && !menuOpen && !ov.active && !bossFighting(), onGround: player.onGround || player.state === 'ground' }) && bld.open()) { labAuto.done = true; logEv('bygglab', 'byggeskjermen åpnet ved start'); }   // R67
+  if (labAutoOpen({ lab: isLab(LEVEL), on: labStart || !!schoolSite, done: labAuto.done || lab3dVisit, playing: mode === 'play' && !won && !menuOpen && !ov.active && !bossFighting(), onGround: player.onGround || player.state === 'ground' }) && (schoolSite ? bld.open(schoolSite, { force: true }) : bld.open())) { labAuto.done = true; logEv('bygglab', schoolSite ? `byggeskjermen åpnet ved start rett på ${schoolSite} (hurtiglenke)` : 'byggeskjermen åpnet ved start'); }   // R67
   updateFades(dt); updateOffscreen();
   heroSeen(bossMesh && bossOn && !LEVEL.bossS.gone && camBossK > 0.05 && mode === 'play' && !viewFirst);
   sun.target.position.set(player.x, player.y, player.z);
@@ -3845,9 +3848,9 @@ function openChanges() {
 const schoolV = createSchoolView({ T, logEv });
 const r2Summary = () => (buildStars2 ? r2SummaryOf(store, SCHOOL.levelId) : null);   // R126: «Runde 2: n/m» på menyknappen
 const schoolProg = () => schoolProgress(passRead(store, SCHOOL.levelId));
-function openSchool(from) {
-  logEv('byggeskole', `åpnet fra ${from}`); schoolMark(store, { opened: true }); saveProgress();
-  try { location.href = schoolUrl(location.pathname); } catch { location.search = `?level=${SCHOOL.levelId}&skole=1`; }
+function openSchool(from, site = '') {
+  logEv('byggeskole', `åpnet fra ${from}${site ? ' rett til ' + site : ''}`); schoolMark(store, { opened: true }); saveProgress();
+  try { location.href = schoolUrl(location.pathname, site); } catch { location.search = `?level=${SCHOOL.levelId}&skole=1`; }
 }
 function schoolOnBuildOpen(id) {
   if (CINE.on) return;
@@ -3932,6 +3935,7 @@ function showStart(o = {}) {
   const bStart = `<button class="mbtn big" id="mStart">${ft(lang, 'fr.start')}</button>`;
   const rest = `<button class="mbtn ${has ? 'sec' : ''}" id="mNew">${T('menu.new')}</button>
     <button class="mbtn sec" id="mLevels">${dft(lang, 'df.pick')}${bl ? `<small>${bl}</small>` : ''}</button>
+    ${menuLab8On ? `<button class="mbtn sec" id="mLab8">🔧 ${T('menu.lab8')}<small>${T('menu.lab8.sub')}</small></button>` : ''}
     <button class="mbtn sec" id="mToys">🧸 ${rwT(lang, 'rw.closet')}</button>
     ${menuVisible(testerCode(), validCode) ? `<div class="mrow"><button class="mbtn sec" id="mChg">${chg.buttonLabel(uncheckedCount(chgRows()), lang)}</button><button class="mbtn sec" id="mFix">${buttonLabel(uncheckedCount(fixList))}</button></div>` : `<button class="mbtn sec" id="mChg">${chg.buttonLabel(uncheckedCount(chgRows()), lang)}</button>`}
     <button class="mbtn sec" id="mSet">${T('menu.settings')}</button>
@@ -3952,6 +3956,7 @@ function showStart(o = {}) {
     svView.confirmWipe({ kind: 'new', plan: wipePlan('new', disk.keys('tlm.'), store), onCancel: showStart, onOk: pick });   // R86: vis hva som slettes FØR noe slettes (selve slettingen skjer i newGame)
   };
   $('mLevels').onclick = () => { unlockAudio(); openPicker(); };
+  if ($('mLab8')) $('mLab8').onclick = () => { unlockAudio(); openSchool('hurtiglenke', QUICK_SITE); };   // R258
   if (!CINE.on && !store.get(BYGGING.seenKey, false)) {   // R133: engangsvarsel; helt nye spillere har aldri sett knappene, så for dem merkes det bare som sett
     const show = movedNoticeShould({ on: movedNoticeOn, seen: false, firstRun: isFirstRun(normCleared(store.get('tlm.cleared', {}))), cinema: CINE.on });
     store.set(BYGGING.seenKey, true);
