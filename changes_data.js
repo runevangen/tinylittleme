@@ -2,6 +2,10 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r257-moro-i-prov', version: '2.336', date: '2026-12-14', title: 'Mer moro i PRØV i Byggeskolen: når broen ryker, faller delene som hele biter, bildet rister og det spruter flis. Leke-bilen har fått to hjul som følger veibanen, og broen gynger litt etter lasten.',
+    how: 'Åpne Byggeskolen → sted 4. Bygg en for svak bro (bare en rett rad) og trykk PRØV: se delene falle, flisene og ristingen. Bygg en som holder og trykk PRØV: se bilen helle med broen. Risting og gynging kan slås av i ⚙ → Spill.', level: 'bygglab', spot: null },
+  { id: 'r257-kolonne', version: '2.336', date: '2026-12-14', title: 'Ny ekstraprøve i Byggeskolen: KOLONNE. Tre leke-biler kjører etter hverandre, og alle må over. Den er valgfri og teller ikke som krav.',
+    how: 'Åpne Byggeskolen → et sted. Trykk på 🚗🚗🚗 Kolonne i rekka med laster, og trykk PRØV. Holder broen alle tre?', level: 'bygglab', spot: null },
   { id: 'r256-versjon-bygg', version: '2.334', date: '2026-12-14', title: 'Versjonsnummeret (for eksempel v2.334) vises nå også i byggeskjermen i Byggeskolen, lite og dempet nederst.',
     how: 'Åpne Byggeskolen → et sted. Se etter versjonsnummeret nederst på byggeskjermen.', level: 'bygglab', spot: null },
   { id: 'r253b-gjenstander-bygging', version: '2.333', date: '2026-12-14', title: 'Blyant, jernlist og snor ser nå ut som gjenstandene også mens du bygger (ikke bare under PRØV). Veistaven er en jernlist med en stiplet midtlinje, og stavene er litt tykkere så blyanten kan kjennes igjen.',

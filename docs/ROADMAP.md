@@ -82,6 +82,13 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R257 · Mer moro i brobyggingen: sammenbrudd, bil med hjul, kolonne og gyngende bro (fra Rune) (v2.336)
+Rune ba om en gjennomgang av hva som gjør brobyggingen morsommere, gir grunn til å komme tilbake og har litt mer ekte fysikk, og valgte «sammenbrudd og bil med hjul» og «kolonne og gyngende bro».
+Gjort, i delt kode og sjekket i Byggeskolen (sted 6 og 8, iPhone 14): (1) Familie på alle steder lar løse deler falle som stive biter (`FAM.fall`, uten køen fra Bro), med risting, flis og vanndråper (`build_juice_logic.js`).
+(2) Leke-bilen tegnes med to hjul som står på veibanen (`carPose`). Ekte to-hjulsfysikk er bygget (`opts.wheels` i `build_phys.js`), men står av: med vekten på to hjul holder bruer som skal svikte, og kjente løsninger mister bilen, så alle stedene må justeres først (⚙ → Admin, `tlm.buildwheels`).
+(3) Ekstralast `convoy` (tre biler, slippes én om gangen, parkerer bak målet): tilbys bare i Byggeskolen og er aldri et krav. (4) Gynging som fjær og demper på tegningen (`build_sway_logic.js`); fysikken og resultatet er uendret.
+Ikke gjort (forslag videre): dagens bro, «slå deg selv», fri byggeplass, «Ekte»-bryter, medalje for kolonnen, og justering av stedene for ekte hjul.
+
 ### [x] R255 · Bro-aktig fysikk: logisk fall ved brudd, ekte fagverk og stressfarge, prøve på sted 8 (fra Rune) (v2.331)
 
 **Bakgrunn.** Rune viste to bilder fra et annet brobyggerspill (stålfagverk med stressfarge; en bro der én stav brister, resten blir hengende i leddene, den løse delen faller som en stiv bit og lastebilen følger veibanen ned) og spurte: «Når ting bryter, faller ting mer logisk av. Og her bygges ting mer bro-aktig fysikk. Kan vi nærme oss dette?» Han svarte ja til alle fire: logisk fall ved brudd, ekte fagverk i fysikken, stressfarge som i bildet, og en prøve på sted 8 (Materialer, `lab8`) først. **Han vil beholde gjenstandsutseendet (blyant, jernlist, snor fra R253) og oppdraget (R254): det passer spillet.** Utseendet røres ikke. Byggeskolen først (R226/R227); ingen utrulling til vanlige brett før Rune ber om det.

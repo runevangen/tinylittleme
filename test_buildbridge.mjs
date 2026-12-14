@@ -21,8 +21,8 @@ const s8 = siteOf('lab8'), st8 = GS.stageOf(s8), defOf = (code) => G.simDefAuto(
   assert.ok(F.FAM_MODES.includes('bro')); assert.equal(F.FAM_DEF.mode, 'bro'); assert.equal(F.normFamMode('bro'), 'bro'); assert.equal(F.famLike('bro'), true); assert.equal(F.famLike('ingenior'), false);
   assert.deepEqual(BR.BRO.sites, ['lab8'], 'piloten er bare sted 8');
   assert.equal(F.famModeFor(s8), 'bro'); assert.equal(F.famModeFor(siteOf('lab1')), 'familie', 'andre Bygglab-steder faller tilbake til Familie'); assert.equal(F.famModeFor({ id: 'bro1' }), 'ingenior', 'vanlige brett: Ingeniør');
-  assert.equal(F.famOn(s8), true); assert.ok(F.famOpts(s8).bridge && F.famOpts(s8).fam, 'Bro sender fam og bridge til fysikken'); assert.equal(F.famOpts(siteOf('lab1')).bridge, undefined); assert.deepEqual(F.famOpts({ id: 'bro1' }), {});
-  F.setFamCfg({ mode: 'familie' }); assert.equal(F.famModeFor(s8), 'familie', 'å velge Familie slår Bro av'); assert.equal(F.famOpts(s8).bridge, undefined);
+  assert.equal(F.famOn(s8), true); assert.ok(F.famOpts(s8).bridge && F.famOpts(s8).fam, 'Bro sender fam og bridge til fysikken'); assert.equal(F.famOpts(siteOf('lab1')).bridge.free, true, 'R257: Familie på de andre stedene har bare fallet (stive biter), ikke køen'); assert.equal(F.famOpts(siteOf('lab1')).bridge.order, false); assert.deepEqual(F.famOpts({ id: 'bro1' }), {});
+  F.setFamCfg({ mode: 'familie' }); assert.equal(F.famModeFor(s8), 'familie', 'å velge Familie slår Bro av'); assert.equal(F.famOpts(s8).bridge.free, true, 'køen er av, fallet er igjen (R257)');
   F.setFamCfg({ mode: 'ingenior' }); assert.equal(F.famModeFor(s8), 'ingenior'); assert.deepEqual(F.famOpts(s8), {});
   F.resetFamCfg(); BR.setBroCfg({ sites: ['lab8', 'lab2'] }); assert.equal(F.famModeFor(siteOf('lab2')), 'bro', 'flere steder senere: legg id-en i BRO.sites'); BR.resetBroCfg();
   BR.setBroCfg({ gap: 99, tint: -3 }); assert.ok(BR.BRO.gap <= 3 && BR.BRO.tint >= 0, 'finjusteringer klemmes'); BR.resetBroCfg(); assert.equal(BR.BRO.gap, BR.BRO_DEF.gap);
@@ -46,7 +46,9 @@ const s8 = siteOf('lab8'), st8 = GS.stageOf(s8), defOf = (code) => G.simDefAuto(
 // ---------- 3) uendret uten bridge; referansene på sted 8 i alle tre moduser; determinisme ----------
 {
   const st = GS.stageIn(st8, true), o = (m) => ({ load: st.loads[0], massK: m === 'ingenior' ? st8.massK : st.massK, ...F.famOptsOf(m) });
-  for (const m of ['ingenior', 'familie']) { const d = defOf(SOL8), a = BP.runSim(d, o(m)), b = BP.runSim(d, { ...o(m), bridge: null }); assert.equal(JSON.stringify(a), JSON.stringify(b), `${m}: uten bridge er alt som før`); assert.equal(a.broBreaks, undefined); }
+  // R257: Familie har fått fallet (stive biter) på alle steder; slås det av (`fall: false`), er alt som før
+  for (const m of ['ingenior', 'familie']) { F.setFamCfg({ fall: false }); const d = defOf(SOL8), a = BP.runSim(d, o(m)), b = BP.runSim(d, { ...o(m), bridge: null }); F.setFamCfg({ fall: true }); assert.equal(JSON.stringify(a), JSON.stringify(b), `${m}: uten bridge er alt som før`); assert.equal(a.broBreaks, undefined); }
+  { const d = defOf(SOL8), a = BP.runSim(d, o('familie')), b = BP.runSim(d, { ...o('familie'), bridge: null }); assert.equal(a.result, b.result, 'Familie med fall: samme utfall for løsningen'); assert.deepEqual(a.breaks.slice(0, 1), b.breaks.slice(0, 1), 'og samme første brudd (fallet endrer ingenting før noe har røket)'); }
   for (const m of ['ingenior', 'familie', 'bro']) {
     assert.equal(BP.runSim(defOf(SOL8), o(m)).result, 'won', `${m}: løsningen i grid.solution vinner`);
     assert.equal(BP.runSim(defOf(KING8), o(m)).result, 'lost', `${m}: tre alene taper`);

@@ -36,3 +36,26 @@ const DRAW = {
 export function drawLoad(g, f, c, sc) { const id = DRAW[f.load] ? f.load : 'figure'; DRAW[id](g, c, f.r * sc, f.roll || 0); }
 export const drawnLoads = Object.keys(DRAW);
 export const loadColor = (id) => loadParams(id).color;
+// R257: bilen med to hjul som står på veibanen. cp = carPose(...) fra build_juice_logic.js ({ u, wr, axle, wheels: [{ u, v }, { u, v }] }); sx = verdens- til skjermpunkt.
+export function drawCar(g, cp, sx, sc) {
+  const a = sx(cp.wheels[0].u, cp.wheels[0].v), b = sx(cp.wheels[1].u, cp.wheels[1].v), wr = Math.max(3, cp.wr * sc), L = Math.max(8, cp.axle * sc), roll = cp.u / cp.wr;
+  g.save(); g.translate((a.x + b.x) / 2, (a.y + b.y) / 2); g.rotate(Math.atan2(b.y - a.y, b.x - a.x)); g.lineJoin = 'round';
+  g.fillStyle = '#bfe6ff'; g.strokeStyle = '#4a0f0a'; g.lineWidth = 2; g.beginPath(); g.roundRect(-L * 0.3, -wr * 3.45, L * 0.66, wr * 1.5, wr * 0.4); g.fill(); g.stroke();   // vindu
+  g.fillStyle = '#e0453a'; g.beginPath(); g.roundRect(-L * 0.86, -wr * 2.3, L * 1.72, wr * 1.85, wr * 0.5); g.fill(); g.stroke();   // kropp
+  g.fillStyle = '#ffe36a'; g.beginPath(); g.arc(L * 0.76, -wr * 1.5, Math.max(1.5, wr * 0.28), 0, 7); g.fill();   // lykt foran
+  g.restore();
+  for (const w of [a, b]) {
+    g.beginPath(); g.arc(w.x, w.y, wr, 0, 7); g.fillStyle = '#222'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#000'; g.stroke();
+    g.beginPath(); g.arc(w.x, w.y, wr * 0.42, 0, 7); g.fillStyle = '#c9ced6'; g.fill();
+    g.strokeStyle = '#555'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(w.x - Math.cos(roll) * wr * 0.8, w.y - Math.sin(roll) * wr * 0.8); g.lineTo(w.x + Math.cos(roll) * wr * 0.8, w.y + Math.sin(roll) * wr * 0.8); g.stroke();
+  }
+}
+// R257: flis og vanndråper (bits fra createJuice().bits())
+export function drawBits(g, bits, sx, sc) {
+  for (const b of bits) {
+    const p = sx(b.u, b.v); g.globalAlpha = b.a;
+    if (b.drop) { g.fillStyle = b.col; g.beginPath(); g.arc(p.x, p.y, Math.max(2, sc * 0.11), 0, 7); g.fill(); continue; }
+    const l = b.len * sc / 2, c = Math.cos(b.rot) * l, s = Math.sin(b.rot) * l; g.strokeStyle = b.col; g.lineCap = 'round'; g.lineWidth = Math.max(2, sc * 0.12); g.beginPath(); g.moveTo(p.x - c, p.y - s); g.lineTo(p.x + c, p.y + s); g.stroke();
+  }
+  g.globalAlpha = 1;
+}
