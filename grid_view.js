@@ -205,6 +205,9 @@ export function createGridUI(ctx) {
     for (const r of Gd.rods) {
       const a = p2.get(r.a), b = p2.get(r.b); if (!a || !b) continue; const m = GRID_MAT[r.mat], pa = sx(a.u, a.v), pb = sx(b.u, b.v), beam = !!roles && roles.get(r.id) === 'bjelke', w = Math.max(r.mat === 'rope' ? 3 : beam ? 4 : 5, m.h * sc * (beam ? BEAM_NARROW : 1)), isSel = selRod === r.id, mcol = beam ? darken(m.color, 0.28) : m.color;
       g2.lineCap = 'round';
+      if (onRoad(r) && ctx.getObj?.() && isObjMat(r.mat) && r.mat !== 'rope') {   // R256: veistaven tegnes som gjenstanden (jernlist) også i redigeringen, med en tynn stiplet midtlinje så det fortsatt leses som vei
+        drawObjRod(g2, pa, pb, w, r.mat, { sel: isSel }); g2.setLineDash([7, 6]); g2.strokeStyle = 'rgba(255,210,63,.9)'; g2.lineWidth = 2; g2.beginPath(); g2.moveTo(pa.x, pa.y); g2.lineTo(pb.x, pb.y); g2.stroke(); g2.setLineDash([]); g2.lineCap = 'round'; continue;
+      }
       if (onRoad(r)) {   // R100: veibanen ser ut som en vei (grå asfalt, lys kant, gul midtstripe) så den ikke blandes med konstruksjonen som bærer den
         const dw = Math.max(w + 6, 13);
         if (t25) rodDepth25(g2, pa, pb, dw, '#4a505c', () => { g2.beginPath(); g2.moveTo(pa.x, pa.y); g2.lineTo(pb.x, pb.y); }, true);   // R137: tykk plate

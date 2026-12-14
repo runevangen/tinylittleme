@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.333** – Fra Rune: blyant, jernlist og snor syntes bare under PRØV; nå tegnes de også når du bygger (veistaven som jernlist med stiplet midtlinje, tykkere staver så blyanten kan kjennes igjen).
 - **2.332** – NYTT-rad for R255 (bro-aktig fysikk, prøve på sted 8).
 - **2.331** – R255 integrert (bro-aktig fysikk, prøve på sted 8: ett brudd om gangen, løse deler faller som stive biter, kraftigere stressfarge).
 - **2.330** – R255 skrevet i veikartet (bro-aktig fysikk: logisk fall, ekte fagverk, stressfarge; pilot sted 8).

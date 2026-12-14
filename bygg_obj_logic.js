@@ -3,7 +3,7 @@
 // så knapp og byggeflate ser likt ut. Fysikk, priser og koder er urørt: `mat` er fortsatt wood/steel/rope.
 export const OBJ = {
   mats: ['wood', 'steel'],         // rette gjenstander som tegnes etter planen (tau tegnes som lag langs kurven, se ropeLayers)
-  minThick: 7,                     // minste tykkelse (px) så gjenstanden kan ses
+  minThick: 11,                     // minste tykkelse (px) så gjenstanden kan ses
   maxShapes: 12,                   // statisk tegnebudsjett: flate former per stav (ingen skygger, ingen gradient, ingen ny shader)
   tintAlpha: 0.5,                  // slitasje-/varselfarge (R250) legges over gjenstanden med denne dekningen
   bendTol: 0.15,                   // en bøyd stav (mer enn denne andelen av tykkelsen fra korden) tegnes som før
