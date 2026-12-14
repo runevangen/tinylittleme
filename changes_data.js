@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r255-bro-fysikk', version: '2.332', date: '2026-12-14', title: 'Bro-aktig fysikk på sted 8 (Byggeskolen): når noe brister, går det stav for stav, løse deler faller som stive biter og bilen følger veibanen, og stavene tones etter belastning mens bilen kjører.',
+    how: 'Åpne Byggeskolen → sted 8. Bygg og trykk PRØV: se stavene skifte farge. Bygg for svakt (bare tre) og trykk PRØV: broen brister og delene faller. Valget «Byggefysikk» finner du i ⚙ → Spill.', level: 'bygglab', spot: null },
   { id: 'r254-oppdrag-formal', version: '2.329', date: '2026-12-13', title: 'Oppdrag med formål (pilot): på sted 8 i Byggeskolen står en liten robot ved kanten og må over; oppgaven sier hvorfor, og roboten hopper i mål når bilen kommer over.',
     how: 'Åpne Byggeskolen → sted 8. Les første setning i oppgaven og se roboten ved kanten. Bygg og trykk PRØV: kommer bilen over, hopper roboten ved målet; taper du, blir den stående og ser trist ut. Slå av i ⚙ → Spill → Bygging → Byggeskolen og Bygglab. Sjekk et annet sted: uendret.', level: 'bygglab', spot: null },
   { id: 'r253-staver-gjenstander', version: '2.327', date: '2026-12-13', title: 'Staver ser ut som gjenstandene (pilot): på sted 8 i Byggeskolen er tre en blyant, stål en jernlist og tau en snor, både i knappene og på byggeflaten.',
