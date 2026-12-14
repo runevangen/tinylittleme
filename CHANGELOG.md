@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.330** – R255 skrevet i veikartet (bro-aktig fysikk: logisk fall, ekte fagverk, stressfarge; pilot sted 8).
 - **2.329** – R254 integrert (oppdrag med formål: robot og kort historie på sted 8 i Byggeskolen).
 - **2.328** – R254 skrevet i veikartet (oppdrag med figur og historie, pilot sted 8).
 - **2.327** – R253: staver tegnet som gjenstander på sted 8 i Byggeskolen (tre er en blyant, stål en jernlist, tau en snor); bryter i ⚙ → Bygging.
