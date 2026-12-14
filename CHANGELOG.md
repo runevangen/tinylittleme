@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.335** – Ny fasitkontroll av fagverkfysikken (`test_brofasit.mjs`): to like staver mot et felles toppunkt gir trykk som stemmer med håndregning (±5 %). Ingen endring i spillet.
 - **2.334** – Fra Rune: versjonsnummeret vises også i byggeskjermen (Byggeskolen/Bygglab og Hyllebroen), lite og dempet nederst.
 - **2.333** – Fra Rune: blyant, jernlist og snor syntes bare under PRØV; nå tegnes de også når du bygger (veistaven som jernlist med stiplet midtlinje, tykkere staver så blyanten kan kjennes igjen).
 - **2.332** – NYTT-rad for R255 (bro-aktig fysikk, prøve på sted 8).
