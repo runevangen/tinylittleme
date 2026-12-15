@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r264-flere-krav', version: '2.344', date: '2026-12-15', title: 'Dagens bro har fått flere krav: noen dager må du få ★★★, andre dager må du bygge bare i tre.',
+    how: 'Hovedmenyen → DAGENS BRO. Kravet står på knappen og på det gule merket i byggeskjermen. Bygg og trykk PRØV til kravet er nådd.', level: 'bygglab', spot: null },
   { id: 'r262-mykere-risting', version: '2.341', date: '2026-12-15', title: 'Bildet rister mye mykere når broen ryker i PRØV, så det ikke hakker.',
     how: 'Åpne Byggeskolen → sted 9. Bygg en for svak bro og trykk PRØV. Se at bildet bare dirrer litt når delene ryker. Risting kan slås helt av i ⚙ → Spill.', level: 'bygglab', spot: null },
   { id: 'r261-dagens-bro', version: '2.340', date: '2026-12-15', title: 'Nytt: DAGENS BRO. Hver dag får du ett sted i Byggeskolen med ett krav. Klarer du det, vokser rekken din, og du kan dele resultatet.',

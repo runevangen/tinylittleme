@@ -126,10 +126,10 @@ Rune spør (rapport v2.259, byggeskjermen Vippe): hva skjer når man trykker MÅ
 Rune spør i rapporten (Byggeskolen, sted 5, Tau og gummi): hvordan løser man stedet, og er 6 enheter budsjett for lite? Spørsmål/idé, ikke feil. Fakta: budsjettet er 6 og to stjerner koster 6 (tre stjerner 4); gapet er 7 enheter (ankre ±3,5) og bare tau og gummi bærer strekk, så løsningen er to korte planker festet med tape (eller ledd og gummistrikk) og et tau som henger broen opp. Rapporten viser at forsøket falt etter 2,2 s med ett brudd. Tolkning: oppgaven forklarer ikke at broen må henges opp, og budsjettet virker knapt. Mulig tiltak: en kort forklaring («Tau holder bare strekk: heng broen opp»), et hint-valg som viser en løsning (VIS LØSNING), og vurdere budsjettet. Test i Byggeskolen (lab5).
 
 ### [ ] Fra tester: Rune · Byggeskolen: støtte under broen (v2.339, sted 11)
-Ønske om å kunne bygge støtte under en bro. Uklart om det gjelder punkter under veibanen, fester i bakken eller regelen om få staver; avklares med Rune før bygging.
+Avklart 15. des: Rune vil kunne feste i bakken under broen (stolpe ned til bakken eller veggen), og i tillegg ha flere måter å bygge støttebygg på, for eksempel tårn (resten av eksempelet kom ikke med; spør før bygging).
 
 ### [ ] Fra tester: Rune · Byggeskolen sted 11 (Få staver): nytt design etter mønster av sted 8 (v2.339)
-Sted 11 ønskes laget om slik sted 8 er (oppdrag med figur og egen løsning). Omfang avklares med Rune.
+Avklart 15. des: det gjelder ikke bare sted 11. Alle byggesteder skal ha den nyeste funksjonaliteten (det sted 8 har og de andre mangler). Første skritt: liste over hva sted 8 har som de 14 andre mangler.
 
 ### [ ] Fra tester: Rune · Dodraugen: noe skummelt som ser på deg fra høye steder (v2.283)
 Rune foreslår: når man står øverst på høye plasser, for eksempel doen, kan en «dodraug» dukke opp og se litt skummelt på deg. Idé, ikke feil. Må vurderes mot aldersvennlighet (barnevennlig, ikke redd), og kan gjøres som en liten overraskelse (kikker fram, forsvinner). Se `docs/ROADMAP.md` for nærmeste figur-/overraskelsespunkt.

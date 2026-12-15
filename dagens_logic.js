@@ -5,7 +5,8 @@ export const DAILY = {
   sites: ['lab1', 'lab2', 'lab3', 'lab4', 'lab5', 'lab6', 'lab7', 'lab8', 'lab9', 'lab10', 'lab11', 'lab12', 'lab13', 'lab14', 'lab15'],
   names: { lab1: 'bro', lab2: 'trapp', lab3: 'vippe', lab4: 'fagverk', lab5: 'tau', lab6: 'last', lab7: 'taaler', lab8: 'materialer', lab9: 'bred', lab10: 'henge', lab11: 'faa', lab12: 'tung', lab13: 'hull', lab14: 'skraa', lab15: 'slutt' },
   convoyOk: ['lab5', 'lab6'],           // steder der kolonnen er prøvd og kommer over
-  reqs: ['stars2', 'stars2', 'convoy'], // kravene som skifter (kolonne bare der den er prøvd)
+  woodOk: ['lab1', 'lab2', 'lab3', 'lab4', 'lab6', 'lab10'],   // R264: steder der et bygg i bare tre er prøvd og holder (test_dagens_steder.mjs)
+  reqs: ['stars2', 'stars3', 'wood', 'convoy', 'stars3', 'stars2'],   // kravene som skifter; kolonne og bare tre gis bare der de er prøvd
 };
 const pad = (n) => String(n).padStart(2, '0');
 export const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -24,7 +25,7 @@ export function dailyOf(key, cfg = DAILY) {
   const L = cfg.sites.length, c = Math.floor(n / L), i = ((n % L) + L) % L, order = roundOrder(c, cfg.sites);
   if (L > 2 && order[0] === roundOrder(c - 1, cfg.sites)[L - 1]) [order[0], order[1]] = [order[1], order[0]];   // byttet rører ikke siste plass, så forrige rundes siste sted er alltid dette
   const site = order[i];
-  let req = cfg.reqs[mix(n * 7 + 3) % cfg.reqs.length]; if (req === 'convoy' && !cfg.convoyOk.includes(site)) req = 'stars2';
+  let req = cfg.reqs[mix(n * 7 + 3) % cfg.reqs.length]; if (req === 'convoy' && !cfg.convoyOk.includes(site)) req = 'stars2'; if (req === 'wood' && !(cfg.woodOk || []).includes(site)) req = 'stars3';
   return { key, site, n: cfg.sites.indexOf(site) + 1, name: cfg.names[site] || '', req };
 }
 // er kravet oppfylt av denne prøven? win = { load, stars, over }
@@ -32,6 +33,7 @@ export function reqMet(req, win) {
   if (!win || win.over) return false;
   if (req === 'convoy') return win.load === 'convoy';
   if (req === 'stars3') return (win.stars || 0) >= 3;
+  if (req === 'wood') return Array.isArray(win.mats) && win.mats.length > 0 && win.mats.every((m) => m === 'wood');   // R264: alt som er bygget er tre
   return (win.stars || 0) >= 2;
 }
 const clean = (s) => (s && typeof s === 'object' ? s : {});

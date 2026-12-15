@@ -16,11 +16,13 @@ for (let i = 0; i < 400; i++) {
   assert.deepEqual(a, b, 'lik for samme dato'); assert.ok(DAILY.sites.includes(a.site)); assert.equal(a.n, DAILY.sites.indexOf(a.site) + 1);
   assert.notEqual(a.site, prev, `ikke samme sted to dager på rad (${k})`); prev = a.site; seen.add(a.site); reqs.add(a.req);
   if (a.req === 'convoy') assert.ok(DAILY.convoyOk.includes(a.site), 'kolonne bare der den er prøvd');
+  if (a.req === 'wood') assert.ok(DAILY.woodOk.includes(a.site), 'bare tre bare der det er prøvd');
 }
-assert.equal(seen.size, DAILY.sites.length, 'alle steder kommer i løpet av et år'); assert.ok(reqs.has('stars2') && reqs.has('convoy'), 'kravene skifter');
+assert.equal(seen.size, DAILY.sites.length, 'alle steder kommer i løpet av et år'); assert.deepEqual([...reqs].sort(), ['convoy', 'stars2', 'stars3', 'wood'], 'alle fire kravene kommer i løpet av et år'); for (const r of reqs) assert.ok(i18n.includes(`'daily.req.${r}'`), `tekst for ${r}`);
 // krav
 assert.ok(reqMet('stars2', { stars: 2 })); assert.ok(!reqMet('stars2', { stars: 1 })); assert.ok(!reqMet('stars2', { stars: 3, over: true }), 'over budsjett teller ikke');
 assert.ok(reqMet('stars3', { stars: 3 })); assert.ok(!reqMet('stars3', { stars: 2 }));
+assert.ok(reqMet('wood', { stars: 1, mats: ['wood', 'wood'] })); assert.ok(!reqMet('wood', { stars: 3, mats: ['wood', 'steel'] })); assert.ok(!reqMet('wood', { stars: 3, mats: [] })); assert.ok(!reqMet('wood', { stars: 3 })); assert.ok(!reqMet('wood', { stars: 3, mats: ['wood'], over: true }));
 assert.ok(reqMet('convoy', { load: 'convoy', stars: 1 })); assert.ok(!reqMet('convoy', { load: 'car', stars: 3 })); assert.ok(!reqMet('stars2', null));
 // rekke
 let s = null; assert.equal(streakNow(s, '2026-12-15'), 0); assert.ok(!doneToday(s, '2026-12-15'));

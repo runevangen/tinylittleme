@@ -43,7 +43,9 @@ for (const s of sites) {
   const st = starsFor(s, B.placed, B.links), stg = GS.stageOf(s), def = GL.simDefAuto(B).def;
   assert.ok(st.stars >= 2, `${s.id}: minst ★★ (fikk ${st.stars}, kostnad ${st.cost})`); assert.ok(st.cost <= stg.budget, `${s.id}: innen budsjett (${st.cost} av ${stg.budget})`);
   for (const l of stg.loads) assert.equal(BP.runSim(def, { load: l, massK: stg.massK, strength: 1, ...fam }).result, 'won', `${s.id}: ${l} kommer over`);
-  assert.ok(reqMet('stars2', { load: stg.loads[0], stars: st.stars, over: false }), `${s.id}: dagens krav ★★ er nådd`);
+  const mats = sol.rods.map((r) => r[2]), win = { load: stg.loads[0], stars: st.stars, over: false, mats };
+  assert.ok(reqMet('stars2', win), `${s.id}: dagens krav ★★ er nådd`); assert.ok(reqMet('stars3', win), `${s.id}: dagens krav ★★★ kan nås (fikk ${st.stars})`);
+  if (DAILY.woodOk.includes(s.id)) assert.ok(reqMet('wood', win), `${s.id}: kan bestås med bare tre (${mats})`);
   if (DAILY.convoyOk.includes(s.id)) assert.equal(BP.runSim(def, { load: 'convoy', massK: stg.massK, strength: 1, ...fam }).result, 'won', `${s.id}: kolonnen kommer over (kolonne-dag)`);
 }
 console.log('test_dagens_steder: ok (15 steder kan bestås)');

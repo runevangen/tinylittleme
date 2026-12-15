@@ -82,6 +82,10 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R264 · Flere krav i Dagens bro (fra Rune) (v2.344)
+
+«Få ★★★» og «bygg bare i tre» er lagt til. Bare tre gis kun på steder der et tre-bygg er prøvd i `test_dagens_steder.mjs`.
+
 ### [x] R263 · Dagens bro kan bestås på alle 15 steder (fra Rune) (v2.342)
 
 Søk i node fant et bygg i veibanen med minst ★★ på hvert sted; byggene er låst i `test_dagens_steder.mjs` (i `npm test`), så endrede grenser eller fysikk ikke kan gjøre en dag umulig. Ingen grenser måtte justeres.
