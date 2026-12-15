@@ -2794,7 +2794,7 @@ function buildPanel() {
     <div class="row"><button id="bVerCheck"></button><button id="bPriv">${T('priv.btn')}</button></div><small id="verNote"></small>
     <input type="search" id="pSearch" placeholder="${PT('search')}" autocomplete="off" enterkeyhint="search">
     ${nChanged ? `<div class="pchg">${nChanged} ${PT(nChanged > 1 ? 'changedN' : 'changed1')}</div>` : ''}
-    ${bld.active ? `<div class="row"><button id="bBldCopy">${T('tp.bldCopy')}</button><button id="bBldPaste">${T('tp.bldPaste')}</button></div>` : ''}
+    ${bld.active ? `<div class="row"><button id="bBldCopy">${T('tp.bldCopy')}</button><button id="bBldPaste">${T('tp.bldPaste')}</button></div>` : ''}${bld.active && bld.bux?.mirrorOk?.() ? `<div class="row"><button id="bBldMirAdd">${T('mir.add')}</button><button id="bBldMirFlip">${T('mir.flip')}</button></div>` : ''}
     <div class="row"><button id="pOpenAll">${PT('openAll')}</button><button id="pCloseAll">${PT('closeAll')}</button></div>
     ${favHtml}
     ${topHtml}
@@ -2873,6 +2873,7 @@ function buildPanel() {
     if ($('bWipeAll')) $('bWipeAll').onclick = () => { $('panel').classList.add('hide'); $('start').classList.remove('hide'); document.body.classList.add('instart'); menuOpen = true; svView.confirmWipe({ kind: 'all', plan: wipePlan('all', disk.keys('tlm.'), store), onCancel: showStart, onOk: () => { logEv('lagring', 'nullstill alt'); noSave = true; const n = wipe('all', disk); toast(sv(lang, 'sv.allDone') + ` (${n})`); setTimeout(() => { location.href = location.pathname + '?start=1'; }, 700); } }); };
   }
   for (const [id, fn, what] of [['bBldCopy', 'shareCopy', 'kode kopiert'], ['bBldPaste', 'sharePaste', 'lim inn åpnet']]) if ($(id)) $(id).onclick = () => { $('panel').classList.add('hide'); bld[fn](); logEv('bygg', what + ' fra innstillinger'); };   // R270: KODE og LIM INN flyttet fra ⋯-menyen til ⚙
+  for (const [id, how] of [['bBldMirAdd', 'add'], ['bBldMirFlip', 'flip']]) if ($(id)) $(id).onclick = () => { $('panel').classList.add('hide'); const ok = bld.bux.mirror(how); logEv('bygg', `speil (${how}) fra innstillinger: ${ok ? 'utført' : 'ikke mulig'}`); };   // R272: speil flyttet fra ⋯-menyen til ⚙
   if ($('bLabResetAll')) confirmed($('bLabResetAll'), 'Nullstill alle steder i Byggeskolen', 0, () => { bld.lab.resetAll(); logEv('bygglab', 'alle steder nullstilt fra innstillinger'); });   // R260
   confirmed($('bResetAll'), 'Alt til standard', 0, () => { resetAllSettings(); logEv('alt til standard'); buildPanel(); applyUiFlags(); toast(T('toast.allDefault')); });
   // lyd

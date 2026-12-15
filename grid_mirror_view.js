@@ -16,7 +16,7 @@ export const mirrorCss = () => `
 #bld .bux .bxcopy.show,#bld .bux .bxcopyx.show{display:block}
 #bld.sim .bux .bxcopy,#bld.sim .bux .bxcopyx{display:none}
 #bld .bxsheet .bxsec.bxmir{display:none}
-#bld .bxsheet .bxsec.bxmir.show{display:flex}
+#bld .bxsheet .bxsec.bxmir.show{display:none}   /* R272: speil-knappene ligger i ⚙ mens du bygger, ikke i ⋯-menyen */
 `;
 export const mirrorBubbleMarkup = () => '<button data-bx="copy" class="bxcopy"></button><button data-bx="copyx" class="bxcopyx">✕</button>';
 export const mirrorSheetMarkup = () => '<div class="bxsec bxmir"><small></small><div class="bxgrid"><button data-bx="mirrorAdd"></button><button data-bx="mirrorFlip"></button></div></div>';
@@ -141,5 +141,5 @@ export function createMirrorUI(ctx) {
   }
   const invalidate = () => { lblSig = ''; bubSig = ''; };
   const hint = () => (pasting() ? T('mir.hint') : '');
-  return { avail, mirror, copyStart, cancel, commit, down, move, up, tap, cancelDrag, draw, place, sync, invalidate, hint, pasting, get state() { return paste; }, sel, plan };
+  return { avail, availSheet, mirror, copyStart, cancel, commit, down, move, up, tap, cancelDrag, draw, place, sync, invalidate, hint, pasting, get state() { return paste; }, sel, plan };
 }

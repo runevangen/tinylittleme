@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.353** – R272 (fra Rune): enda kortere ⋯-meny i byggeskjermen. ⚙ INNSTILLINGER er tatt ut (den står som egen knapp på skjermen), og speil-knappene (SPEIL OG LEGG TIL, SNU) er flyttet til ⚙, øverst mens du bygger og har bygget noe. Menyen har nå: last (Bil, Kolonne), NULLSTILL STED, TILPASS, MENY og LUKK. Gjelder all bygging (delt kode).
 - **2.352** – R271 (fra Rune): egen ⚙-knapp rett på byggeskjermen (øverst til høyre, under hintet), så innstillingene nås uten å gå via ⋯. Skjult mens PRØV kjører og mens menyen er åpen. ⚙ står fortsatt også i ⋯-menyen. Gjelder all bygging (delt kode).
 - **2.351** – R270 (fra Rune): mer ryddet ut av ⋯-menyen i byggeskjermen. KODE og LIM INN er flyttet til ⚙ (øverst i innstillingene mens du bygger: «KODE: kopier bygget» og «LIM INN kode»). Seksjonen «Del» i menyen skjules når den er tom. Menyen har nå bare speil (når noe er bygget), last, NULLSTILL STED, TILPASS, ⚙, MENY og LUKK. Gjelder all bygging (delt kode).
 - **2.350** – Bare dokumentasjon (ingen endring i spillet): R269 «rett festene på alle steder» er prøvd og ikke lagt ut. Tre varianter ble kjørt mot testene; alle endrer utfall i begge retninger på steder som er stilt inn (se `docs/ROADMAP.md`). Hengebro-rettelsen i 2.349 står.

@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R272 · Kortere ⋯-meny: ⚙ og speil ut (Fra tester: Rune) (v2.353)
+⚙ skjules i arket (egen knapp på skjermen). Speil-knappene skjules i arket og står øverst i ⚙ mens du bygger (`bld.bux.mirror('add'|'flip')`, `mirrorOk()`). Igjen i menyen: last, NULLSTILL STED, TILPASS, MENY, LUKK.
+
 ### [x] R271 · ⚙ rett på byggeskjermen (Fra tester: Rune) (v2.352)
 Rund ⚙-knapp øverst til høyre i byggeskjermen (`data-bx="gear"` i `buildux_view.js`), skjult under PRØV og når menyen er åpen.
 

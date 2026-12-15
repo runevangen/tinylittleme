@@ -71,7 +71,7 @@ export const buxCss = () => landCss() + mirrorCss() + `
 #bld .bxsheet .loads,#bld .bxsheet .share,#bld .bxsheet .lab{position:static;display:flex;flex-wrap:wrap;gap:8px;padding:0;pointer-events:auto}
 #bld .bxsheet .lab .nm{flex:1 1 100%;order:-1;min-height:44px}
 #bld .bxsheet .lab button[data-lb="prev"],#bld .bxsheet .lab button[data-lb="next"]{flex:1 1 40%;font-size:22px}
-#bld .bxsheet .bxshare.bxempty{display:none!important}
+#bld .bxsheet .bxshare.bxempty,#bld .bxsheet .bxgrid button[data-bx="settings"]{display:none!important}   /* R272: ⚙ står som egen knapp på byggeskjermen */
 #bld .bxsheet .share button.bmode,#bld .bxsheet .share button.bguide,#bld .bxsheet .share button[data-s="copy"],#bld .bxsheet .share button[data-s="paste"]{display:none!important}
 #bld .bxsheet .loads:empty{display:none}
 #bld .bxsheet .bxclose{height:54px;border-radius:14px;border:2px solid #3df0b0;background:#1f7a52;color:#fff;font:800 16px system-ui}
@@ -354,6 +354,7 @@ export function createBuildUx(ctx) {
   }
   const reset = () => { mir.cancel('avbrutt (nullstilt)'); armed = null; st = null; ghost = null; tgt = null; lastTap = null; sheet(false); bubbleSig = ''; invalidate(); };
   return {
+    mirrorOk: () => mir.availSheet(), mirror: (how) => !!mir.mirror(how),   // R272: speil fra ⚙
     land, topPx: () => land.topPx() ?? (innerHeight <= 520 ? BUX_TOP_LAND : BUX_TOP), botPx: () => land.botPx() ?? (innerHeight <= 520 ? BUX_BOT_LAND : BUX_BOT), insets: () => land.insets(),
     get site() { return site(); },
     mir, on, wanted, layout, frame, draw, touchInto, down, move, up, cancel, tap, hint, onTry, onResult, reset, invalidate, sheet,
