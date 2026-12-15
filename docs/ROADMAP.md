@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R278 · Gulv ved å trykke staven en gang til (Fra tester: Rune) (v2.359)
+Trykk på allerede valgt stav kaller `rodAgain` (bytter rolle med `roleToggle`; snor/kabel gir melding). Gjelder berøring i den nye byggeskjermen og `grid.tap`.
+
 ### [x] R277 · Figuren med sekk som vokser (Fra tester: Rune) (v2.358)
 Alle laster tegnes som figuren med sekk (`drawSackFigure`, størrelse fra vekt og trinn). Sekk-stige etter bestått sted: samme bygg, `massK` × 1,5 / 2,5 / 4 / 7 / 12 (`build_sack_logic.js`, `sackStep` i `build.js`); ekstrarundene rører ikke bokføringen. Rekord i `tlm.sack`. Valg `buildsack`. Funn: sted 1 (lett last) bærer alle fem trinn med to trestaver, sted 7 (tung last) ryker på trinn 4. Åpent (neste skritt, avtalt med Rune): la stjernene følge sekken (krever at hvert av de 15 stedene sjekkes for hva som er oppnåelig innen budsjett), jevnere vanskelighet på steder med lett last, og sekk-merket på stedskortet.
 

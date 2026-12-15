@@ -29,4 +29,8 @@ assert.ok(css.includes('.sbtxt') && css.includes('.bxct'), 'kostnadslinjen viser
 const b = fs.readFileSync(new URL('./build.js', import.meta.url), 'utf8');
 assert.ok(b.includes("from './selbar_view.js'") && b.includes('selStep()'), 'build.js bruker valglinjen');
 assert.ok(fs.readFileSync(new URL('./index.html', import.meta.url), 'utf8').includes("'selbar_view'"), 'selbar_view ligger i files');
+// R278: trykk på den valgte staven en gang til bytter gulv <-> bjelke (delt kode, ikke i enkeltbrett)
+const ux = fs.readFileSync(new URL('./buildux_view.js', import.meta.url), 'utf8'), gv = fs.readFileSync(new URL('./grid_view.js', import.meta.url), 'utf8');
+assert.ok(/grid\.selRod === id && ctx\.rodAgain\?\.\(id\)/.test(ux) && /selRod === rod\.id && ctx\.rodAgain\?\.\(rod\.id\)/.test(gv), 'begge trykk-veiene spør rodAgain');
+assert.ok(/function rodAgain\(id\)/.test(b) && b.includes("T('role.cantRope')") && b.includes('roleToggle()'), 'rodAgain bytter rolle eller sier fra');
 console.log('test_selbar: ok');

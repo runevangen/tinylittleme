@@ -407,12 +407,12 @@ export function createBuildMode({ getSack = () => true, getWheels = () => false,
   const dpr = () => Math.min(2, window.devicePixelRatio || 1);
   const gguide = createGridGuide({ root, T, store: gstore, logEv, getOn: () => getGridGuide() && !bux.wanted(), getHint: () => getGridHint(), onClose: () => grid.sync() });   // R75 (R92: den forenklede skjermen har egen hånd-animasjon)
   const grid = createGridUI({   // R72: rutenett-bygging (grid_view.js, grid_logic.js)
-    getDouble: () => getDouble(), getTilt: () => tilt25(), getReal: () => realNow(), getObj: () => objNow(), getStyle: () => getBuildStyle(), root, T, toast, logEv, buzz, audio, onChange, store: gstore, guide: gguide, getGuideOn: () => getGridGuide(), getB: () => (active ? getB(active) : null), site: () => active, view: () => view, toWorld: (x, y) => toWorld(view, W, H, x, y), loc: (e) => loc(e), now: () => tNow, botY: () => H - BOTPX(), isSim: () => !!sim, trayRender: () => trayRender(),
+    rodAgain: (id) => rodAgain(id), getDouble: () => getDouble(), getTilt: () => tilt25(), getReal: () => realNow(), getObj: () => objNow(), getStyle: () => getBuildStyle(), root, T, toast, logEv, buzz, audio, onChange, store: gstore, guide: gguide, getGuideOn: () => getGridGuide(), getB: () => (active ? getB(active) : null), site: () => active, view: () => view, toWorld: (x, y) => toWorld(view, W, H, x, y), loc: (e) => loc(e), now: () => tNow, botY: () => H - BOTPX(), isSim: () => !!sim, trayRender: () => trayRender(),
     getOn: () => getGrid() && (!playHere() || getPlayGrid()), getHint: () => getGridHint(), getMaxLen: () => getGridMax(), getCable: () => getCable(), getPrune: () => getPrune(), getDeck: () => getGridDeck() && !stageHere() && !playHere(), stageOn: () => stageHere() || playHere(), locked: () => stageLockedFor(active) || playLockedFor(active), lockText: () => (stageLockedFor(active) ? stageLockText(sites, active.id, T) : T('gplay.locked')),
     startPan: (e, x, y) => { sel = null; gest = { kind: 'pan', x, y, cu: view.cu, cv: view.cv, t: e.timeStamp || performance.now(), tn: performance.now(), moved: false }; capture(e); },
   });
   const loupe = createLoupe({ root, cv, T, logEv, getOn: () => getLoupe(), getZoom: () => getLoupeZoom(), getSizePct: () => getLoupeSize?.(), dpr });   // R106
-  const buxCtx = {   // R92: forenklet byggeskjerm (buildux_view.js, buildux_logic.js): bruker rutenett-koden over, men egne knapper og direkte bygging
+  const buxCtx = { rodAgain: (id) => rodAgain(id),   // R92: forenklet byggeskjerm (buildux_view.js, buildux_logic.js): bruker rutenett-koden over, men egne knapper og direkte bygging
     root, T, toast, logEv, buzz, audio, grid, levelId, store: st0, onChange, getCable: () => getCable(), getOn: () => getBuildUx(), getDblBtn: () => getDblBtn(), getGuide: () => gspec(), height: () => H, getMirror: () => getMirror(), getHelp: () => getBuxHelp(), getCrumbs: () => getCrumbs(), budgetNow: () => { const g = stageNow(); return g ? g.budget : undefined; }, getHint: () => getGridHint(), squareTip: () => !!active && squareTipNow(getB(active)), getGuideOn: () => getGridGuide(), howOn: () => howSteps(getHow()), getDbl: () => getDbl(), getDouble: () => getDouble(), openDouble: () => d25.open(), hasDouble: () => !!active && hasDouble(getB(active)),
     site: () => active, getReal: () => realNow(), getObj: () => objNow(), getB: () => (active ? getB(active) : null), view: () => view, toWorld: (x, y) => toWorld(view, W, H, x, y), loc: (e) => loc(e), isSim: () => !!sim, width: () => W, topY: () => TOPPX(), trayRender: () => trayRender(),
     startPan: (e, x, y) => { sel = null; gest = { kind: 'pan', x, y, cu: view.cu, cv: view.cv, t: e.timeStamp || performance.now(), tn: performance.now(), moved: false }; capture(e); },
@@ -755,6 +755,12 @@ export function createBuildMode({ getSack = () => true, getWheels = () => false,
     const s = active && view ? roleSel() : null; if (!s) { roleUI.frame(null); return; }
     const skin = cbx.on() || bux.on(), sd = cbx.on() ? cbx.insets() : bux.on() ? bux.insets() : null;   // fast plass øverst i byggeområdet: dekker aldri ✕, KOPIER, BYTT TIL STÅL eller TREKANT ved det valgte
     ROLE_AT.role = s.role; ROLE_AREA.W = W; ROLE_AREA.top = Math.max(TOPPX(), hintBottom()); ROLE_AREA.bottom = H - BOTPX(); ROLE_AREA.insetL = sd ? sd.l : 0; ROLE_AREA.insetR = sd ? sd.r : 0; ROLE_AREA.center = skin; ROLE_AREA.w = isLite() ? LITE.roleW : ROLE_BTN_W; roleUI.frame(ROLE_AT, ROLE_AREA);   // R236: bare ikoner = smal bryter
+  }
+  // R278 (fra Rune): trykk på den valgte staven en gang til bytter gulv <-> bjelke. Sann = trykket er brukt (byttet, eller sagt fra at den ikke kan bli gulv).
+  function rodAgain(id) {
+    if (!active || sim) return false; const B = getB(active), r = B.rg?.rods.find((q) => q.id === id); if (!r) return false;
+    if (!rodCanSwitch(r)) { if (r.deck) return false; toast(T('role.cantRope')); buzz?.(12); logEv('bygg', `trykk igjen på ${id} (${r.mat}): kan ikke bli gulv`); return true; }
+    const ok = roleToggle(); if (ok) logEv('bygg', `rolle byttet ved å trykke staven en gang til (${id})`); return ok;
   }
   // R276: fast valglinje: knappene for det valgte samles over kostnadslinjen (selbar_view.js). Bare i den nye byggeskjermen i rutenett.
   const selBar = createSelBar({ root, T, logEv }), SEL_AT = { text: '' };

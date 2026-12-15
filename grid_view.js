@@ -156,7 +156,7 @@ export function createGridUI(ctx) {
   function tapPoint(x, y) {
     const w = ctx.toWorld(x, y), sc = scale(), near = nearestPoint(site(), w.u, w.v, Math.max(0.62 * gridStep(site()), Math.min(HIT.near, Math.max(28, 0.5 * gridStep(site()) * sc)) / sc)), pxTo = (p) => Math.hypot(p.u - w.u, p.v - w.v) * sc;
     const rod = hitRod(G(), w.u, w.v, sc, HIT.tapRod);
-    if (rod && (!near || pxTo(near) > 18)) { selRod = rod.id; selNode = null; buzz?.(5); return; }
+    if (rod && (!near || pxTo(near) > 18)) { if (selRod === rod.id && ctx.rodAgain?.(rod.id)) return; selRod = rod.id; selNode = null; buzz?.(5); return; }   // R278: samme stav en gang til = gulv <-> bjelke
     if (!near) { clearSel(); return; }
     const ex = nodeAt(G(), near.u, near.v);
     if (ex) { tapNode(ex.id); return; }

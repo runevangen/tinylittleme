@@ -227,6 +227,8 @@ export function createBuildUx(ctx) {
   }
 
   // ---- berøring ----
+  // R278: trykk på en stav velger den; trykk på den SAMME staven en gang til bytter gulv <-> bjelke (ctx.rodAgain i build.js; snor og kabel sier fra at de ikke kan bli gulv)
+  function pickRod(id) { armed = null; if (grid.selRod === id && ctx.rodAgain?.(id)) return; grid.select(null, id); buzz?.(5); logEv('byggux', `valgte stav ${id}`); }
   const W = (x, y) => ctx.toWorld(x, y);
   function down(e, x, y) {
     applyZones(gspec()); glow = []; lastKey = '';   // R200: treffsonene følger hjelpenivået
@@ -262,7 +264,7 @@ export function createBuildUx(ctx) {
     const g = ghost, t = tgt; ghost = null; tgt = null; glow = [];
     if (!s.moved) {
       const w = W(s.x0, s.y0), p = pickAt(G(), w.u, w.v, scale(), { nodePx: BUX.tapPx });   // kort stav: midt på staven er den, ikke knuten, som er trykket
-      if (p.kind === 'rod') { armed = null; grid.select(null, p.rod.id); buzz?.(5); logEv('byggux', `valgte stav ${p.rod.id}`); return true; }
+      if (p.kind === 'rod') { pickRod(p.rod.id); return true; }
       grid.select(s.id, null); armed = s.id; buzz?.(5); return true;   // trykk på en eksisterende knute: valgt, og kan nå flyttes
     }   // trykk på en eksisterende knute: valgt, og kan nå flyttes
     if (g && g.show && g.ok) { commit(s.id, t); return true; }
@@ -285,7 +287,7 @@ export function createBuildUx(ctx) {
   // trykk på tomt eller en stav (build.js kaller denne når fingeren slippes uten å ha panorert)
   function tap(x, y, ts = performance.now()) {
     const w = W(x, y), p = pickAt(G(), w.u, w.v, scale(), { nodePx: BUX.tapPx });
-    if (p.kind === 'rod') { armed = null; grid.select(null, p.rod.id); buzz?.(5); lastTap = null; logEv('byggux', `valgte stav ${p.rod.id}`); return; }
+    if (p.kind === 'rod') { lastTap = null; pickRod(p.rod.id); return; }
     if (p.kind === 'node') { grid.select(p.node.id, null); armed = p.node.id; return; }
     const cur = { t: ts, x, y };
     if (ctx.getDbl?.() !== false && isDoubleTap(lastTap, cur)) {   // dobbelttrykk på tomt = tilpass (og angre knuten det første trykket la)

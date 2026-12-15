@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r278-trykk-igjen-gulv', version: '2.359', date: '2026-12-15', title: 'Byggeskjermen: trykk på den valgte staven en gang til for å gjøre den til gulv (og en gang til for bjelke).',
+    how: 'Åpne Byggeskolen → et sted og bygg en stav. Trykk på staven: den er valgt. Trykk på den igjen: den blir GULV. Kostnadslinjen viser hva den er.', level: 'bygglab', spot: null },
   { id: 'r277-sekken-vokser', version: '2.358', date: '2026-12-15', title: 'Figuren går over broen med sekk. Når stedet er bestått, kommer den igjen med større og større sekk til broen ryker.',
     how: 'Åpne Byggeskolen → et sted, bygg en bro og trykk PRØV. Holder den, kommer figuren igjen med STOR SEKK, så KJEMPESEKK og videre. Linjen øverst viser hvor stor sekk broen bar (🎒).', level: 'bygglab', spot: null },
   { id: 'r276-valglinje', version: '2.357', date: '2026-12-15', title: 'Byggeskjermen: knappene for en valgt stav står nå på én fast rad over kostnadslinjen (gulv/bjelke, stål, kopier, ✕).',
