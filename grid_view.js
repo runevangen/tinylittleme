@@ -259,7 +259,9 @@ export function createGridUI(ctx) {
     // opplysning om valgt stav
     if (selRod !== chipRod) { chipRod = selRod; chipAt = selRod ? ctx.now() : null; }   // R236: «Lite tekst»: chipen vises kort etter at staven er valgt
     chipFlag.on = false;
-    if (selRod && isLite()) { const r = rodOf(Gd, selRod), now = ctx.now(); if (r && chipShown({ lite: true, selAt: chipAt, now })) { chipFlag.on = true; const a = nodeOf(Gd, r.a), b = nodeOf(Gd, r.b), q = sx((a.u + b.u) / 2, (a.v + b.v) / 2), c = chipText({ len: rodLen(Gd, r), cost: rodPrice(r.mat, rodLen(Gd, r)) }); drawChip(g2, { mat: r.mat, len: c.len, cost: c.cost, x: Math.min(Math.max(q.x, 70), (g2.canvas?.clientWidth || 400) - 70), y: Math.max((ctx.topY ? ctx.topY() : 60) + 14, q.y - ROW.dy - ROW.chipDy), alpha: chipAlpha({ selAt: chipAt, now }) }); } }
+    const docked = !!root.classList?.contains?.('selbar');   // R276: valglinjen viser det samme på fast plass, så merket ved staven utgår
+    if (docked) { /* ingen merkelapp ved staven */ }
+    else if (selRod && isLite()) { const r = rodOf(Gd, selRod), now = ctx.now(); if (r && chipShown({ lite: true, selAt: chipAt, now })) { chipFlag.on = true; const a = nodeOf(Gd, r.a), b = nodeOf(Gd, r.b), q = sx((a.u + b.u) / 2, (a.v + b.v) / 2), c = chipText({ len: rodLen(Gd, r), cost: rodPrice(r.mat, rodLen(Gd, r)) }); drawChip(g2, { mat: r.mat, len: c.len, cost: c.cost, x: Math.min(Math.max(q.x, 70), (g2.canvas?.clientWidth || 400) - 70), y: Math.max((ctx.topY ? ctx.topY() : 60) + 14, q.y - ROW.dy - ROW.chipDy), alpha: chipAlpha({ selAt: chipAt, now }) }); } }
     else if (selRod) { const r = rodOf(Gd, selRod); if (r) { const a = nodeOf(Gd, r.a), b = nodeOf(Gd, r.b), q = sx((a.u + b.u) / 2, (a.v + b.v) / 2); tag(g2, T('grid.rodInfo', { mat: T('grid.mat.' + r.mat), len: COMMA(rodLen(Gd, r)), cost: rodPrice(r.mat, rodLen(Gd, r)) }) + (roles ? ' · ' + T('role.' + roles.get(r.id)) : ''), q.x, q.y - 22); } }   // R157: rollen står i klartekst ved valgt stav
     // koordinater ved berøring (hjørnet nede til venstre) og ved punktet
     if (cursor && (cursor.down || ctx.now() - cursor.t0 < 1.6)) {

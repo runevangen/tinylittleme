@@ -49,7 +49,7 @@ import { createSwapUI, swCss, swMarkup } from './grid_swap_view.js';   // R128: 
 import { extraOf, layersOf, hasDouble, windFor, starGoalOf, wideFlag, spacingOf, braceLines, buildSolids25, PLANE_T } from './grid_25d.js';   // R123: dobbel bro (2,5D)
 import { createDoubleView, D25_CSS, d25Markup } from './grid25d_view.js';
 import { setTilt25, tilt25, depthVec } from './build_view25.js';
-import { REAL, realOn } from './bygg_real_logic.js';   // R251: Byggeskolen i virkeligheten (diorama og gjenstander som materialer)
+import { REAL, realOn, matName as realMatName } from './bygg_real_logic.js';   // R251: Byggeskolen i virkeligheten (diorama og gjenstander som materialer)
 import { createRealView } from './bygg_real_view.js';
 import { VERSION } from './version.js';   // R256: versjonen vises også i byggeskjermen (Bygglab)
 import { objOn, isObjMat, OBJ } from './bygg_obj_logic.js';   // R253: staver som gjenstander (blyant, jernlist, snor)
@@ -112,7 +112,8 @@ import { createNoFloor, nofloorCss, nofloorMarkup, floorTargets } from './build_
 import { ROLE_BTN_W, createRoleUI, roleCss, roleMarkup, darken, darkenInt, narrowQuad, drawFloorEdge, drawGap, BEAM_NARROW } from './build_roles_view.js';
 import { setRole } from './build_logic.js';
 import { meshBounds as partBounds } from './build_world.js';
-import { rodRole, rodCanSwitch, gSetRole, passAny, roleOfId, roleStats, floorRodIds, nodeOf as gNodeOf } from './grid_logic.js';
+import { rodRole, rodCanSwitch, gSetRole, passAny, roleOfId, roleStats, floorRodIds, nodeOf as gNodeOf, rodLen as gRodLen, rodCostOf as gRodCostOf } from './grid_logic.js';
+import { selbarCss, createSelBar } from './selbar_view.js';   // R276: fast valglinje for det valgte
 import { roadRodIds, gridAnchors, gridStep, isGrid, simDef as gridSimDef, simDefAuto as gridSimDefAuto, loadPass as gridLoadPass, gUndo, gReset, wipe as gridWipe, exportAny, importAny, gApplyImport, gridSave, gridLoad, gridStats } from './grid_logic.js';
 
 const css = `
@@ -177,7 +178,7 @@ export function createBuildMode({ getWheels = () => false, onWin = null, getDblB
   const enabled = sites.length > 0;
   if (!isLab(LEVEL)) { const pg = ensurePlayGrid(sites); if (pg.length) logEv('bygg', `rutenett åpent i vanlige brett: ${pg.join(', ')}`); }   // R82: steder med to ankre og dekk får MODUS-knappen (brettfilene er uendret)
   const labSites = isLab(LEVEL) ? labSitesOf(LEVEL) : [], lab = labSites.length ? { reached: new Set(), moved: false, home: null } : null;   // R67: Bygglab (bygglab_logic.js): stedene på rad, ◀ ▶, ubegrenset mengde, målflagg
-  const st = document.createElement('style'); st.textContent = css + roleCss() + nofloorCss() + gridCss() + trhCss() + swCss() + buxCss() + cornersCss() + peakInfoCss() + famCss() + liteCss() + lhStepsCss() + clearCss() + cbxCss() + tplCss() + howCss() + loupeCss() + bnCss() + bhCss() + lhCss() + blkCss() + D25_CSS + (lab ? labCss() : '') + nameCss(); document.head.appendChild(st);
+  const st = document.createElement('style'); st.textContent = css + selbarCss() + roleCss() + nofloorCss() + gridCss() + trhCss() + swCss() + buxCss() + cornersCss() + peakInfoCss() + famCss() + liteCss() + lhStepsCss() + clearCss() + cbxCss() + tplCss() + howCss() + loupeCss() + bnCss() + bhCss() + lhCss() + blkCss() + D25_CSS + (lab ? labCss() : '') + nameCss(); document.head.appendChild(st);
   const types = { ...partTypes(LEVEL), ...bonusTypes() };   // R47: ekstradelene (smulebudsjett) har egne id-er og bor i samme tabell
   const mem = new Map(), st0 = store || { get: (k, d) => (mem.has(k) ? mem.get(k) : d), set: (k, v) => mem.set(k, v) };   // uten lagring (tester) holdes alt i minnet
   const bonusOpen = () => (getBonus() ? [...new Set([...unlockedBonus(getCrumbs(), getBonusStep()).map((b) => b.id), ...getBonusUnlocks(st0, levelId, Object.keys(bonusTypes()))])] : []);
@@ -752,6 +753,16 @@ export function createBuildMode({ getWheels = () => false, onWin = null, getDblB
     const s = active && view ? roleSel() : null; if (!s) { roleUI.frame(null); return; }
     const skin = cbx.on() || bux.on(), sd = cbx.on() ? cbx.insets() : bux.on() ? bux.insets() : null;   // fast plass øverst i byggeområdet: dekker aldri ✕, KOPIER, BYTT TIL STÅL eller TREKANT ved det valgte
     ROLE_AT.role = s.role; ROLE_AREA.W = W; ROLE_AREA.top = Math.max(TOPPX(), hintBottom()); ROLE_AREA.bottom = H - BOTPX(); ROLE_AREA.insetL = sd ? sd.l : 0; ROLE_AREA.insetR = sd ? sd.r : 0; ROLE_AREA.center = skin; ROLE_AREA.w = isLite() ? LITE.roleW : ROLE_BTN_W; roleUI.frame(ROLE_AT, ROLE_AREA);   // R236: bare ikoner = smal bryter
+  }
+  // R276: fast valglinje: knappene for det valgte samles over kostnadslinjen (selbar_view.js). Bare i den nye byggeskjermen i rutenett.
+  const selBar = createSelBar({ root, T, logEv }), SEL_AT = { text: '' };
+  function selStep() {
+    const B = active && !sim && bux.on() && grid.on() ? getB(active) : null, G = B && B.rg; if (!G) { selBar.frame(null); return; }
+    const r = grid.selRod ? G.rods.find((q) => q.id === grid.selRod) : null;
+    if (r) SEL_AT.text = T('grid.rodInfo', { mat: realMatName(T, r.mat, realNow()), len: String(+gRodLen(G, r).toFixed(2)).replace('.', ','), cost: gRodCostOf(G, r) }) + ' · ' + T('role.' + rodRole(B, r));
+    else if (grid.selNode) SEL_AT.text = T('selbar.node');
+    else { selBar.frame(null); return; }
+    selBar.frame(SEL_AT);
   }
   function roleToggle(to) {   // ett trykk: gulv <-> bjelke for det valgte. Kan angres med ANGRE, og NULLSTILL tar det bort.
     const s = roleSel(); if (!s) return false; const B = getB(active), r = isGrid(B) ? gSetRole(B, s.id, to) : setRole(B, s.id, to); if (!r) return false;
@@ -1449,7 +1460,7 @@ export function createBuildMode({ getWheels = () => false, onWin = null, getDblB
       logEv('bygg', `plukket ${ev.id} ${ev.n}/${ev.total}`); audio?.crumb?.(ev.n, ev.total); buzz?.(15);
       toast(T(getPartsStart() ? 'build.got2' : 'build.got', { name: T('build.p.' + ev.kind), n: ev.n, total: ev.total })); for (const b of builds.values()) addPart(b, ev.id); partsGoalCheck(); onChange?.();
     }
-    if (active) { stepSim(dt); draw(); roleStep(); helpView.sync(); lhView.sync(); lhPcView.sync(); }   // R157: GULV / BJELKE-knappen følger det valgte
+    if (active) { stepSim(dt); draw(); roleStep(); selStep(); helpView.sync(); lhView.sync(); lhPcView.sync(); }   // R157: GULV / BJELKE-knappen følger det valgte
   }
 
   function placeRefFn(siteId) {   // R68: legger stedets referansebygg (site.ref) på brettet, som om du hadde plassert det selv (kinomodus og VIS MEG; deler av samme type tas fra de du har)
