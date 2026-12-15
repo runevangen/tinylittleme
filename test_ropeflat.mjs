@@ -7,7 +7,7 @@ register('data:text/javascript,' + encodeURIComponent(`export async function res
 const BM = await import('./build_materials.js'), BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), GS = await import('./grid_stage.js'), RF = await import('./ropeflat_logic.js'), I18 = await import('./i18n.js'), H = await import('./labhint_logic.js');
 const lab = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8')), sites = lab.build.sites, site = (k) => sites.find((s) => s.lab.key === k);
 const mk = (k) => { const B = BL.createBuild(JSON.parse(JSON.stringify(site(k))), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); delete B.rg.maxRods; return B; };
-const build = (k, spec) => { const B = mk(k), ids = G.gridAnchors(site(k)).map((_, i) => 'a' + (i + 1)); for (const [u, v] of spec.nodes || []) ids.push(G.gAddNode(B, u, v).node.id); for (const [a, b, m] of spec.rods) assert.ok(G.gAddRod(B, ids[a], ids[b], m).ok, `${a}-${b} ${m}`); return B; };
+const build = (k, spec) => { const B = mk(k), ids = G.mainAnchors(site(k)).map((_, i) => 'a' + (i + 1)); for (const [u, v] of spec.nodes || []) ids.push(G.gAddNode(B, u, v).node.id); for (const [a, b, m] of spec.rods) assert.ok(G.gAddRod(B, ids[a], ids[b], m).ok, `${a}-${b} ${m}`); return B; };
 const run = (k, B, massK) => { const st = GS.stageOf(site(k)); return st.loads.map((l) => BP.runSim(G.simDefAuto(B).def, { load: l, massK: massK ?? st.massK }).result); };
 const wins = (k, B, massK) => run(k, B, massK).every((x) => x === 'won');
 const judge = (k, B, won) => GS.judge(B.site, GS.stageOf(site(k)), B.placed, B.links, { loadsDone: won });
@@ -24,9 +24,9 @@ const judge = (k, B, won) => GS.judge(B.site, GS.stageOf(site(k)), B.placed, B.l
 
 // ---------- 2) rollen: tau på veilinjen er IKKE vei, kabel (hengende dekk) er det ----------
 {
-  const B = mk('materialer'), a = G.gridAnchors(site('materialer')), n = G.gAddNode(B, a[0].u + 1.75, 0).node, r = G.gAddRod(B, 'a1', n.id, 'rope').rod;
+  const B = mk('materialer'), a = G.mainAnchors(site('materialer')), n = G.gAddNode(B, a[0].u + 1.75, 0).node, r = G.gAddRod(B, 'a1', n.id, 'rope').rod;
   assert.equal(G.rodRole(B, r), 'tau', 'tau på veilinjen er tau, ikke gulv'); assert.equal(G.rodCanSwitch(r), false); assert.ok(!G.floorRodIds(B).has(r.id), 'ikke i gulv-settet');
-  const H2 = mk('henge'), h = G.gridAnchors(site('henge')), m = G.gAddNode(H2, h[0].u + 1.75, 0).node, c = G.gAddRod(H2, 'a1', m.id, 'cable').rod;
+  const H2 = mk('henge'), h = G.mainAnchors(site('henge')), m = G.gAddNode(H2, h[0].u + 1.75, 0).node, c = G.gAddRod(H2, 'a1', m.id, 'cable').rod;
   assert.equal(G.rodRole(H2, c), 'gulv', 'kabeldekk i Hengebro er fortsatt dekk (hengt opp i tårnene)');
 }
 
@@ -34,7 +34,7 @@ const judge = (k, B, won) => GS.judge(B.site, GS.stageOf(site(k)), B.placed, B.l
 {
   let n = 0;
   for (const s of sites) {
-    const k = s.lab.key, a = G.gridAnchors(s), st = GS.stageOf(s); if (!st || a.length !== 2 || a[0].v !== a[1].v) continue;
+    const k = s.lab.key, a = G.mainAnchors(s), st = GS.stageOf(s); if (!st || a.length !== 2 || a[0].v !== a[1].v) continue;
     const mid = G.latticePoints(s).filter((p) => p.v === a[0].v && p.u > a[0].u + 1e-6 && p.u < a[1].u - 1e-6).sort((p, q) => p.u - q.u), chain = [0, ...mid.map((_, i) => i + 2), 1];
     const row = (mats) => build(k, { nodes: mid.map((p) => [p.u, p.v]), rods: chain.slice(1).map((c, i) => [chain[i], c, mats(i)]) });
     const rope = row(() => 'rope'); assert.ok(!wins(k, rope, 1), `${k}: en rett rad av tau bærer ikke (selv med lett last)`); assert.deepEqual(RF.flatRopes(rope).length, chain.length - 1, `${k}: alle tauene ligger flatt`);

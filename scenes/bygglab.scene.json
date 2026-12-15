@@ -3522,6 +3522,20 @@
         },
         "grid": {
           "step": 8.75,
+          "extra": [
+            [
+              0,
+              -17.5
+            ],
+            [
+              -26.25,
+              0
+            ],
+            [
+              26.25,
+              0
+            ]
+          ],
           "stars": {
             "three": {
               "cost": 12,
@@ -3541,23 +3555,55 @@
             "budget": 14
           },
           "solution": {
-            "name": "to deler av stål",
+            "name": "tre-bro med to skråstøtter fra bakken",
             "nodes": [
               [
                 -8.75,
                 0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                8.75,
+                0
+              ],
+              [
+                0,
+                -17.5
               ]
             ],
             "rods": [
               [
                 0,
                 2,
-                "steel"
+                "wood"
               ],
               [
                 2,
+                3,
+                "wood"
+              ],
+              [
+                3,
+                4,
+                "wood"
+              ],
+              [
+                4,
                 1,
-                "steel"
+                "wood"
+              ],
+              [
+                5,
+                2,
+                "wood"
+              ],
+              [
+                5,
+                4,
+                "wood"
               ]
             ]
           }

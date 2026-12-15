@@ -63,12 +63,12 @@ assert.ok(H.hintShown({ ...base, toggled: true }) && !H.hintShown({ ...base, tog
   const GL = await import('./grid_logic.js'), GS = await import('./grid_stage.js'), BL = await import('./build_logic.js'), V = await import('./labhint_view.js');
   const s8 = sites.find((s) => s.lab.key === 'materialer'), sol = H.gridSolutionOf(s8); assert.ok(sol, 'sted 8 har grid.solution som data');
   const B = BL.createBuild(JSON.parse(JSON.stringify(s8)), {}, []); B.gridDeck = false; GL.setMode(B, 'grid');
-  const ids = GL.gridAnchors(s8).map((_, i) => 'a' + (i + 1)); for (const [u, v] of sol.nodes) ids.push(GL.gAddNode(B, u, v).node.id);
+  const ids = GL.mainAnchors(s8).map((_, i) => 'a' + (i + 1)); for (const [u, v] of sol.nodes) ids.push(GL.gAddNode(B, u, v).node.id);
   for (const [a, b, m] of sol.rods) assert.ok(GL.gAddRod(B, ids[a], ids[b], m).ok, 'staven kan legges');
   const st = GS.stageOf(s8), res = st.loads.map((l) => BP.runSim(GL.simDefAuto(B).def, { load: l, massK: st.massK }).result); assert.deepEqual(res, ['won'], 'løsningen fra stedets data vinner');
   const j = GS.judge(B.site, st, B.placed, B.links, { loadsDone: true }); assert.ok(j.passed && j.cost <= st.budget && j.stars === 3, `innen budsjett (${j.cost} av ${st.budget}), ${j.stars} stjerner`);
   // et rent tre-bygg (to staver av tre) taper: det er tapsmeldingen som forklarer
-  const W = BL.createBuild(JSON.parse(JSON.stringify(s8)), {}, []); W.gridDeck = false; GL.setMode(W, 'grid'); const wi = GL.gridAnchors(s8).map((_, i) => 'a' + (i + 1)); wi.push(GL.gAddNode(W, sol.nodes[0][0], sol.nodes[0][1]).node.id);
+  const W = BL.createBuild(JSON.parse(JSON.stringify(s8)), {}, []); W.gridDeck = false; GL.setMode(W, 'grid'); const wi = GL.mainAnchors(s8).map((_, i) => 'a' + (i + 1)); wi.push(GL.gAddNode(W, sol.nodes[0][0], sol.nodes[0][1]).node.id);
   GL.gAddRod(W, wi[0], wi[2], 'wood'); GL.gAddRod(W, wi[2], wi[1], 'wood'); assert.notEqual(BP.runSim(GL.simDefAuto(W).def, { load: 'car', massK: st.massK }).result, 'won', 'tre alene taper');
   for (const [name, T] of [['nb', nb], ['en', en]]) { assert.notEqual(T(s8.grid.loseKey), s8.grid.loseKey, `${name}: tapsmelding`); assert.ok(!/\b(tast|mellomrom|key press)\b/i.test(T(s8.grid.loseKey) + T(labTaskKey(s8))), 'ingen taster'); assert.match(T(labTaskKey(s8)), /materi|material/i); assert.ok(T(labTaskKey(s8)).length < 200, 'kort hint (R236)'); }
   const lines = GS.stageLines({ st, ran: true, won: false, passed: false, on: true, cost: 3, parts: 2, stars: 0, lose: s8.grid.loseKey }, nb).map((l) => l.t); assert.ok(lines.includes(nb(s8.grid.loseKey)), 'tapslinjen vises etter tapt PRØV');
@@ -99,7 +99,7 @@ assert.ok(H.hintShown({ ...base, toggled: true }) && !H.hintShown({ ...base, tog
   // alle kjente løsninger vinner fortsatt (sted 5 og 8 fra stedets data)
   for (const s of [s5, s8]) {
     const sol = H.gridSolutionOf(s), B = BL.createBuild(JSON.parse(JSON.stringify(s)), {}, []); B.gridDeck = false; GL.setMode(B, 'grid');
-    const ids = GL.gridAnchors(s).map((_, i) => 'a' + (i + 1)); for (const [u, v] of sol.nodes) ids.push(GL.gAddNode(B, u, v).node.id);
+    const ids = GL.mainAnchors(s).map((_, i) => 'a' + (i + 1)); for (const [u, v] of sol.nodes) ids.push(GL.gAddNode(B, u, v).node.id);
     for (const [a, b, m] of sol.rods) assert.ok(GL.gAddRod(B, ids[a], ids[b], m).ok);
     const stg = GS.stageOf(s), j = GS.judge(B.site, stg, B.placed, B.links, { loadsDone: true });
     assert.deepEqual(stg.loads.map((l) => BP.runSim(GL.simDefAuto(B).def, { load: l, massK: stg.massK }).result), stg.loads.map(() => 'won'), `${s.id}: løsningen vinner`); assert.ok(j.passed && j.cost <= stg.budget, `${s.id}: innen budsjett`);

@@ -125,7 +125,7 @@ Rune spør (rapport v2.259, byggeskjermen Vippe): hva skjer når man trykker MÅ
 ### [~] Fra tester: Rune · Byggeskolen, Tau og gummi (lab5) (R233): «Hvordan løses denne? 6 enheter er for lite?» (v2.279)
 Rune spør i rapporten (Byggeskolen, sted 5, Tau og gummi): hvordan løser man stedet, og er 6 enheter budsjett for lite? Spørsmål/idé, ikke feil. Fakta: budsjettet er 6 og to stjerner koster 6 (tre stjerner 4); gapet er 7 enheter (ankre ±3,5) og bare tau og gummi bærer strekk, så løsningen er to korte planker festet med tape (eller ledd og gummistrikk) og et tau som henger broen opp. Rapporten viser at forsøket falt etter 2,2 s med ett brudd. Tolkning: oppgaven forklarer ikke at broen må henges opp, og budsjettet virker knapt. Mulig tiltak: en kort forklaring («Tau holder bare strekk: heng broen opp»), et hint-valg som viser en løsning (VIS LØSNING), og vurdere budsjettet. Test i Byggeskolen (lab5).
 
-### [ ] Fra tester: Rune · Byggeskolen: støtte under broen (v2.339, sted 11)
+### [x] Fra tester: Rune · Byggeskolen: støtte under broen (v2.339, sted 11) – første del lagt ut i v2.347 (R266, sted 9)
 Avklart 15. des: Rune vil kunne feste i bakken under broen (stolpe ned til bakken eller veggen), og i tillegg ha flere måter å bygge støttebygg på, for eksempel tårn. Tårn skal kunne brukes både til å henge broen i (feste for tau/kabel) og til å bære den nedenfra (søyle midt i spennet).
 
 ### [ ] Fra tester: Rune · Byggeskolen sted 11 (Få staver): nytt design etter mønster av sted 8 (v2.339)

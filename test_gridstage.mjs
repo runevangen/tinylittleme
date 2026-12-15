@@ -13,7 +13,7 @@ const W = 'wood', S = 'steel', R = 'rope';
 // bygg etter oppskrift: nodes = [[u, v]] (rutenettpunkter), rods = [[a, b, materiale]] der 0 og 1 er ankrene og 2.. er nodes i rekkefølge
 const build = (k, spec) => { const B = mk(k), ids = ['a1', 'a2']; for (const [u, v] of spec.nodes || []) ids.push(G.gAddNode(B, u, v).node.id); for (const [a, b, m] of spec.rods) { const r = G.gAddRod(B, ids[a], ids[b], m); assert.ok(r.ok, `${k}: ${JSON.stringify(r)}`); } return B; };
 // rett rad av staver mellom ankrene (som en bro uten dekk)
-const row = (k, mats) => { const s = site(k), a = G.gridAnchors(s), st = G.gridStep(s), N = mats.length, nodes = [], rods = []; for (let i = 1; i < N; i++) nodes.push([a[0].u + i * st, 0]); for (let i = 0; i < N; i++) rods.push([i === 0 ? 0 : i + 1, i === N - 1 ? 1 : i + 2, mats[i]]); return { nodes, rods }; };
+const row = (k, mats) => { const s = site(k), a = G.mainAnchors(s), st = G.gridStep(s), N = mats.length, nodes = [], rods = []; for (let i = 1; i < N; i++) nodes.push([a[0].u + i * st, 0]); for (let i = 0; i < N; i++) rods.push([i === 0 ? 0 : i + 1, i === N - 1 ? 1 : i + 2, mats[i]]); return { nodes, rods }; };
 const run = (k, B) => { const st = GS.stageOf(site(k)); return st.loads.map((l) => BP.runSim(G.simDef(B), { load: l, massK: st.massK }).result); };
 const wins = (k, B) => run(k, B).every((x) => x === 'won');
 const judge = (k, B) => { const st = GS.stageOf(site(k)); return GS.judge(B.site, st, B.placed, B.links, { loadsDone: wins(k, B) }); };
@@ -34,7 +34,7 @@ const judge = (k, B) => { const st = GS.stageOf(site(k)); return GS.judge(B.site
   const sc = GS.stageScaled(site('tau'), { massK: 0.5, budgetK: 2 }); assert.equal(sc.massK, 1.5); assert.equal(sc.budget, 22); assert.equal(GS.stageScaled(site('tau')).massK, 3);
   assert.equal(GS.stageSite({ id: 'q', loads: ['ball'] }, { loads: ['car'] }).loads[0], 'car'); const q = { id: 'q' }; assert.equal(GS.stageSite(q, null), q);
   // trapp og vippe har egne ankre i rutenett-modus, de andre bruker klippene
-  assert.equal(site('trapp').grid.anchors.length, 2); assert.equal(G.gridAnchors(site('vippe'))[1].v, 3.5); assert.deepEqual(G.gridAnchors(site('bro')), site('bro').anchors);
+  assert.equal(site('trapp').grid.anchors.length, 2); assert.equal(G.mainAnchors(site('vippe'))[1].v, 3.5); assert.deepEqual(G.mainAnchors(site('bro')), site('bro').anchors);
   assert.equal(G.latticePoints(site('trapp')).some((p) => p.u === 4.25 && p.v === 5), true, 'høyre anker i trapp ligger på rutenettet');
 }
 

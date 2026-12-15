@@ -5,7 +5,7 @@
 //  - tverrstagene er tre-staver mellom samme knute i begge plan (RETT), og i tillegg diagonaler mellom nabo-knutene langs veien i begge retninger (X-FORM)
 //  - kostnaden = det som ligger der fra før + planene (kopien av stavene du la til) + tverrstagene; teller mot budsjettet og stjernene (build_budget.starsFor, 4. argument)
 //  - fysikken (build_phys.js createSim2): planene simuleres hver for seg i 2D (symmetrisk: én simulering gjelder begge), sidekraften (vind) fordeles via tverrstagene (se SIDE der)
-import { isGrid, nodeOf, rodLen, roadLevel, siteHasGrid, pushHistGrid, DBL_WIDTHS, DBL_BRACES, roadRodIds } from './grid_logic.js';
+import { isGrid, nodeOf, rodLen, roadLevel, extraAnchors, siteHasGrid, pushHistGrid, DBL_WIDTHS, DBL_BRACES, roadRodIds } from './grid_logic.js';
 import { rodPrice } from './build_materials.js';
 import { partSlabs } from './build_world.js';
 
@@ -46,9 +46,9 @@ export function gClearDouble(B) {
 // ---------- tverrstag ----------
 // knutene langs veien (ankre og dekk) fra venstre til høyre: tverrstagene følger dem. Uten veilinje: den laveste raden.
 function chainNodes(B) {
-  const G = B.rg, rv = roadLevel(B.site); let ns;
-  if (rv != null) ns = G.nodes.filter((n) => Math.abs(n.v - rv) < 1e-6);
-  else { const lo = Math.min(...G.nodes.map((n) => n.v)); ns = G.nodes.filter((n) => Math.abs(n.v - lo) < 1e-6); }
+  const rv = roadLevel(B.site), ex = extraAnchors(B.site), all = B.rg.nodes.filter((n) => !(n.fixed && ex.some((e) => Math.abs(e.u - n.u) < 1e-3 && Math.abs(e.v - n.v) < 1e-3))); let ns;   // R266: ekstra fester (i bakken, bak på kanten) er ikke en del av veien
+  if (rv != null) ns = all.filter((n) => Math.abs(n.v - rv) < 1e-6);
+  else { const lo = Math.min(...all.map((n) => n.v)); ns = all.filter((n) => Math.abs(n.v - lo) < 1e-6); }
   return ns.sort((a, b) => a.u - b.u);
 }
 // knutene som får et tverrstag rett over: alle knuter du og dekket har lagt (ikke ankrene: de står fast i underlaget i begge plan)

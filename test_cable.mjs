@@ -26,7 +26,7 @@ const mk = (k, cable) => { const B = BL.createBuild(JSON.parse(JSON.stringify(si
 {
   assert.deepEqual(G.allowedMats(henge), ['wood', 'cable'], 'Hengebro: bare tre og kabel (én ny ting)'); assert.deepEqual(G.allowedMats(henge, false), ['wood'], 'valget av: ingen kabel');
   assert.deepEqual(G.allowedMats(site('bro')), ['wood', 'steel', 'rope'], 'andre steder: som før, uten kabel'); assert.deepEqual(G.allowedMats(null), ['wood', 'steel', 'rope']);
-  const B = mk('henge'), a = G.gridAnchors(henge); assert.equal(a.length, 4, 'to tårn: fire ankre'); assert.ok(a[2].v > a[0].v && a[2].u === a[0].u && a[3].u === a[1].u && a[3].v === a[2].v, 'tårntoppene står rett over klippekantene');
+  const B = mk('henge'), a = G.mainAnchors(henge); assert.equal(a.length, 4, 'to tårn: fire ankre'); assert.ok(a[2].v > a[0].v && a[2].u === a[0].u && a[3].u === a[1].u && a[3].v === a[2].v, 'tårntoppene står rett over klippekantene');
   const n1 = G.gAddNode(B, a[0].u + 1.75, 0).node; assert.equal(G.gAddRod(B, 'a1', n1.id, 'steel').why, 'mat', 'stål ikke tillatt her'); assert.equal(G.gAddRod(B, 'a1', n1.id, 'rope').why, 'mat'); assert.ok(G.gAddRod(B, 'a1', n1.id, 'cable').ok, 'kabel går'); assert.ok(G.gAddRod(B, n1.id, 'a2', 'wood').ok === false || true);
   const off = mk('henge', false), m1 = G.gAddNode(off, a[0].u + 1.75, 0).node; assert.equal(G.gAddRod(off, 'a1', m1.id, 'cable').why, 'mat', 'valget av: kabel avvises'); assert.ok(G.gAddRod(off, 'a1', m1.id, 'wood').ok);
   const R = mk('bro'), x = G.gAddNode(R, 1.75, 0).node; assert.equal(G.gAddRod(R, 'a1', x.id, 'cable').why, 'mat', 'kabel finnes ikke på andre steder'); assert.ok(G.gAddRod(R, 'a1', x.id, 'steel').ok);

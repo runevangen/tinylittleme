@@ -22,7 +22,10 @@ export const CODE_GRID_DECK = 3;       // R73: samme, men bygget har kjøredekk 
 
 export const siteHasGrid = (site) => !!site && !!site.grid;
 // R74: et sted kan ha egne ankre i rutenett-modus (`site.grid.anchors`), f.eks. der den klassiske løsningen bruker et dreiepunkt eller trapp i stedet for to klipper
-export const gridAnchors = (site) => (Array.isArray(site?.grid?.anchors) && site.grid.anchors.length ? site.grid.anchors : siteAnchors(site));
+// R266: `site.grid.extra` er ekstra fester i tillegg (i bakken under broen, bak på kanten). De kommer ETTER de vanlige ankrene, så byggedata (0 og 1 = ankrene, 2.. = nodene) gjelder som før
+export const mainAnchors = (site) => (Array.isArray(site?.grid?.anchors) && site.grid.anchors.length ? site.grid.anchors : siteAnchors(site));
+export const extraAnchors = (site) => (Array.isArray(site?.grid?.extra) ? site.grid.extra : []);
+export const gridAnchors = (site) => { const ex = extraAnchors(site); return ex.length ? [...mainAnchors(site), ...ex] : mainAnchors(site); };
 export const gridStep = (site) => (Number.isFinite(site?.grid?.step) && site.grid.step > 0.4 ? site.grid.step : GRID_STEP);
 const r3 = (x) => Math.round(x * 1000) / 1000;
 const same = (a, b) => Math.abs(a - b) < 1e-3;
@@ -50,7 +53,8 @@ export function nearestPoint(site, u, v, maxD = Infinity) {
 export const isDeckRod = (r) => !!r && !!r.deck;
 // R101: høyden (v) veien går på når stedet har to ankre på samme høyde (ellers null). Brukes av tegningen (vei vs konstruksjon) for ALLE rutenett-steder: broene og Byggeskolen deler samme kode
 // R127: har stedet flere ankre (tårnene i Hengebro), er det de to laveste (samme høyde) som bærer veien
-const roadAnchors = (site) => { const all = gridAnchors(site), vmin = Math.min(...all.map((a) => a.v)); return all.length > 2 ? all.filter((a) => same(a.v, vmin)) : all; };
+// R266: ekstra fester (`site.grid.extra`) er aldri veien
+export const roadAnchors = (site) => { const all = mainAnchors(site), vmin = Math.min(...all.map((a) => a.v)); return all.length > 2 ? all.filter((a) => same(a.v, vmin)) : all; };
 export function roadLevel(site) { if (!siteHasGrid(site)) return null; const an = roadAnchors(site).slice().sort((a, b) => a.u - b.u); return an.length === 2 && Math.abs(an[0].v - an[1].v) < 1e-6 ? an[0].v : null; }
 export function deckPoints(site) {
   if (!siteHasGrid(site)) return null; const an = roadAnchors(site).slice().sort((a, b) => a.u - b.u);

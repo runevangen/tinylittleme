@@ -40,7 +40,7 @@ assert.ok(proofs >= 5);
 { const site = LEVELS.badebro.build.sites[0], B = build(site, D.STARS2_DATA.bad1.refCheap), a = R2.measure(B.placed, B.links), b = R2.measure(B.placed, B.links, { cost: 5, parts: 3 }); assert.equal(b.cost, a.cost + 5); assert.ok(b.weight > a.weight); assert.equal(b.parts, a.parts + 3); }
 
 // ---------- 3) smulepunktet er midt på spennet ----------
-for (const id of ids.filter((i) => D.STARS2_DATA[i].bonus)) { const d = D.STARS2_DATA[id], site = LEVELS[d.level].build.sites.find((s) => s.id === id), an = G.gridAnchors(site).slice().sort((a, b) => a.u - b.u), mid = (an[0].u + an[1].u) / 2;
+for (const id of ids.filter((i) => D.STARS2_DATA[i].bonus)) { const d = D.STARS2_DATA[id], site = LEVELS[d.level].build.sites.find((s) => s.id === id), an = G.mainAnchors(site).slice().sort((a, b) => a.u - b.u), mid = (an[0].u + an[1].u) / 2;
   assert.ok(Math.abs(d.bonus.u - mid) <= G.gridStep(site) / 2 + 1e-6, `${id}: smulen ligger midt på spennet`); assert.ok(d.bonus.v > an[0].v, `${id}: og over veien`); assert.deepEqual(d.bonus, R2.bonusPoint(site)); }
 assert.equal(R2.bonusPoint({ id: 'x', anchors: [], grid: { step: 1 } }), null, 'uten veilinje ingen smule'); assert.equal(R2.bonusHit(null, [], []), false);
 

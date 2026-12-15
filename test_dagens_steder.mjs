@@ -38,7 +38,7 @@ for (const s of sites) {
   assert.equal(DAILY.names[s.id], s.lab.key, `${s.id}: navnet i Dagens bro følger stedet`);
   const sol = KNOWN[s.id] || gridSolutionOf(s); assert.ok(sol, `${s.id}: har et kjent bygg`);
   const B = BL.createBuild(JSON.parse(JSON.stringify(s)), {}, []); B.gridDeck = false; GL.setMode(B, 'grid');
-  const ids = GL.gridAnchors(s).map((_, i) => 'a' + (i + 1)); for (const [u, v] of sol.nodes) ids.push(GL.gAddNode(B, u, v).node.id);
+  const ids = GL.mainAnchors(s).map((_, i) => 'a' + (i + 1)); for (const [u, v] of sol.nodes) ids.push(GL.gAddNode(B, u, v).node.id);
   for (const [a, b, m] of sol.rods) assert.ok(GL.gAddRod(B, ids[a], ids[b], m).ok, `${s.id}: staven kan bygges`);
   const st = starsFor(s, B.placed, B.links), stg = GS.stageIn(GS.stageOf(s), true), def   /* Familie: stedets famMassK gjelder (sted 8) */ = GL.simDefAuto(B).def;
   assert.ok(st.stars >= 2, `${s.id}: minst ★★ (fikk ${st.stars}, kostnad ${st.cost})`); assert.ok(st.cost <= stg.budget, `${s.id}: innen budsjett (${st.cost} av ${stg.budget})`);

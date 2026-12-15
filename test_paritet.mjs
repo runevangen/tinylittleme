@@ -13,7 +13,7 @@ for (const name of ['bro', 'kjokkenbro', 'badebro', 'bro2', 'kjokkenbro2', 'barn
   const L = lvl(name); P.ensurePlayGrid?.(L.build.sites);
   for (const site of L.build.sites) {
     if (!G.siteHasGrid(site)) continue;
-    const rv = G.roadLevel(site), an = G.gridAnchors(site);
+    const rv = G.roadLevel(site), an = G.mainAnchors(site);   // R266: ekstra fester (site.grid.extra: i bakken, bak på kanten) er ikke vei-ankre; regelen gjelder hovedankrene som før
     const vmin = Math.min(...an.map((a) => a.v)), low = an.filter((a) => Math.abs(a.v - vmin) < 1e-6);   // R127: tårnene i Hengebro (ankre høyt oppe) teller ikke: veien går mellom de to laveste ankrene
     if (low.length === 2) { assert.notEqual(rv, null, `${name}/${site.id}: bro-lignende sted skal ha en vei`); n++; }
     else assert.equal(rv, null, `${name}/${site.id}: bare steder med to like lave ankre har vei`);

@@ -10,7 +10,7 @@ const mat = site('materialer'), st = GS.stageOf(mat);
 
 const mk = (s = mat, free = true) => { const B = BL.createBuild(JSON.parse(JSON.stringify(s)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); if (free) delete B.rg.maxRods; return B; };
 // punkter: ankre a1 (0) og a2 (1), så nodes i rekkefølge fra 2
-const build = (spec, s = mat) => { const B = mk(s), ids = G.gridAnchors(s).map((_, i) => 'a' + (i + 1)); for (const [u, v] of spec.nodes) ids.push(G.gAddNode(B, u, v).node.id); for (const [a, b, m] of spec.rods) assert.ok(G.gAddRod(B, ids[a], ids[b], m).ok, `${a}-${b}`); return B; };
+const build = (spec, s = mat) => { const B = mk(s), ids = G.mainAnchors(s).map((_, i) => 'a' + (i + 1)); for (const [u, v] of spec.nodes) ids.push(G.gAddNode(B, u, v).node.id); for (const [a, b, m] of spec.rods) assert.ok(G.gAddRod(B, ids[a], ids[b], m).ok, `${a}-${b}`); return B; };
 const sim = (B, k = st.massK) => BP.runSim(G.simDefAuto(B).def, { load: 'car', massK: k });
 const wins = (B, k) => sim(B, k).result === 'won';
 const capK = (B) => { let best = 0; for (let k = 1; k <= 14; k++) if (wins(B, k)) best = k; return best; };   // høyeste massK (heltall) lasten klarer
@@ -70,7 +70,7 @@ const POST = { nodes: NODES, rods: [...D('wood'), [3, 5, 'wood']] };   // bare e
 {
   const KEYS = ['faa', 'tung', 'hull', 'skraa', 'slutt'];
   for (const k of KEYS) {
-    const s = site(k), a = G.gridAnchors(s), sst = GS.stageOf(s); if (a[0].v !== a[1].v) continue;
+    const s = site(k), a = G.mainAnchors(s), sst = GS.stageOf(s); if (a[0].v !== a[1].v) continue;
     const mid = G.latticePoints(s).filter((p) => p.v === a[0].v && p.u > a[0].u + 1e-6 && p.u < a[1].u - 1e-6).sort((p, q) => p.u - q.u);
     for (const m of ['wood', 'steel', 'rope']) {
       const B = mk(s); const ids = ['a1']; for (const p of mid) ids.push(G.gAddNode(B, p.u, p.v).node.id); ids.push('a2'); let ok = true;

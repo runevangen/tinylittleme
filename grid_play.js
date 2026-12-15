@@ -4,7 +4,7 @@
 // Klassisk modus er standard. Valget huskes for vanlige brett for seg (nøklene under, med endelsen .play), så det man gjorde i Bygglab ikke slår om vanlige brett.
 // Låsen: rutenett er åpent i første byggested (bro1 i `bro`) og i alle brett etter at det er bestått (en stjerne i klassisk eller rutenett). Kostnad og stjerner er som i klassisk modus (site.stars).
 // BESTE viser begge moduser blandet, med et rutenett-merke på rader som er rutenett-bygg (koden bærer modusen).
-import { deckPoints, gridAnchors, siteHasGrid, setMode, gAddNode, gAddRod, exportAny } from './grid_logic.js';
+import { deckPoints, gridAnchors, roadAnchors, siteHasGrid, setMode, gAddNode, gAddRod, exportAny } from './grid_logic.js';
 import { fromB64 } from './build_logic.js';
 
 // sites = steder som er bevist med en kjent rutenett-løsning og en bot som går den (test_gridplay.mjs, tools/bot.mjs); verksted1 venter (hengebroen er for bratt for boten der)
@@ -49,7 +49,7 @@ export function codeMode(code) {
 // ---------- kjent referanseløsning (bevis i test_gridplay.mjs og tools/bot.mjs) ----------
 // en rett rad av fire staver av tre mellom ankrene (nodene på rutenettets rad), bærer figuren og lastene som stedet krever
 export function rowSpec(site, mat = 'wood') {
-  const an = gridAnchors(site).slice().sort((a, b) => a.u - b.u), st = site.grid.step, nodes = [], rods = [], N = Math.max(2, Math.round((an[1].u - an[0].u) / st));
+  const an = roadAnchors(site).slice().sort((a, b) => a.u - b.u), st = site.grid.step, nodes = [], rods = [], N = Math.max(2, Math.round((an[1].u - an[0].u) / st));
   for (let i = 1; i < N; i++) nodes.push([an[0].u + i * st, an[0].v]);
   for (let i = 0; i < N; i++) rods.push([i === 0 ? 0 : i + 1, i === N - 1 ? 1 : i + 2, mat]);
   return { nodes, rods };
@@ -66,7 +66,7 @@ export const specCode = (B) => exportAny(B, () => null);
 // for hver halve enhet, med toleranse). Brukes av tools/bot.mjs og test_gridplay.mjs.
 export function gridRefRoute(site, solids, w = 0.5, tol = 0.2) {
   const ref = site.ref; if (!ref?.route || !solids?.length) return null;
-  const an = gridAnchors(site).slice().sort((a, b) => a.u - b.u), surfaces = [], ids = [];
+  const an = roadAnchors(site).slice().sort((a, b) => a.u - b.u), surfaces = [], ids = [];
   for (let u = an[0].u - 0.2, k = 1; u < an[1].u + 0.2 - 1e-6; u += w, k++) {
     const u1 = Math.min(u + w + 0.1, an[1].u + 0.2), x0 = site.x + u, x1 = site.x + u1;
     const tops = solids.filter((q) => q.max[0] > x0 && q.min[0] < x1).map((q) => q.max[1] - site.y);

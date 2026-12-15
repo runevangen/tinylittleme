@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R266 · Fester i bakken og tårn i Byggeskolen, prøvd på sted 9 (Fra tester: Rune) (v2.347)
+Ekstra fester (`site.grid.extra`, etter de vanlige ankrene så gamle byggedata gjelder): ett i bakken midt under broen, ett bak på hver kant. Søyle/skråstøtter nedenfra og tårn med bakstag kan bygges. Funn: på sted 11 og 13 (maks 3 staver) kan ikke støtter bygges, derfor sted 9. Heng i SNOR fra tårn holder i Familie, ikke i Ingeniør (samme svakhet som Hengebro). Gjenstår (ikke bestilt): flere steder, egne stjernekrav for støttebygg, sterkere heng i Ingeniør.
+
 ### [x] R265 · Alle steder i Byggeskolen får det sted 8 har (Fra tester: Rune) (v2.346)
 
 Virkelighets-utseende på alle 15 steder og VIS LØSNING i rutenett på 14. Gjenstår: kabel-løsning for Hengebro (holder i Familie, faller i Ingeniør), oppdrag med figur og egen forklaring ved tap per sted (ikke valgt nå).

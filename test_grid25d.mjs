@@ -129,7 +129,7 @@ X.setLegacyWind(false);
   assert.ok(!/DOBBEL|dobbel|sidevind|DOUBLE|wind/.test(g.label + g.en), 'delmålet krever ikke dobbelt bygg eller vind');
   const ks = kj.build.sites.find((s) => s.id === 'kjokken1'); const PL = await import('./grid_play.js'); const probe = JSON.parse(JSON.stringify(ks)); PL.ensurePlayGrid([probe]); assert.ok(probe.grid, 'Kjøkkenbroen har rutenett');
   const B = BL.createBuild(probe, {}, []); B.gridDeck = true; G.setMode(B, 'grid'); assert.equal(X.windFor(B, null), 0);
-  const an = G.gridAnchors(probe), st = G.gridStep(probe); const up = G.gAddNode(B, (an[0].u + an[1].u) / 2, st); assert.ok(up.ok); const mid = B.rg.nodes.filter((n) => n.deck)[1] || B.rg.nodes.find((n) => n.deck);
+  const an = G.mainAnchors(probe), st = G.gridStep(probe); const up = G.gAddNode(B, (an[0].u + an[1].u) / 2, st); assert.ok(up.ok); const mid = B.rg.nodes.filter((n) => n.deck)[1] || B.rg.nodes.find((n) => n.deck);
   assert.ok(G.gAddRod(B, mid.id, up.node.id, 'wood').ok && G.gAddRod(B, B.rg.nodes.find((n) => n.deck && n.u > mid.u).id, up.node.id, 'wood').ok); assert.ok(X.canDouble(B).ok);
   X.gSetDouble(B, 'bred', 'x'); assert.equal(X.windFor(B, null), 0, 'dobbel bro i kjøkkenbroen: fortsatt ingen vind'); X.gClearDouble(B);
 }
@@ -161,7 +161,7 @@ X.setLegacyWind(false);
   assert.ok(!bm.stage.lines().some((x) => /d25\.windGoal/.test(x.t)), 'kortet nevner ingen vind');
   assert.equal(bm.d25.open(), false, 'uten staver: dialogen åpnes ikke'); assert.ok(log.some(([t, m]) => t === 'toast' && /d25\.few/.test(m)), 'forklaring');
   const tapAt = (u, v) => { const p = bm.screenPos(u, v); bm.grid.tap(p.x, p.y); };
-  const an = bm.grid.info().nodes.filter((n) => n.fixed).sort((p, q) => p.u - q.u), st = G.gridStep(site('bred'));
+  const an = G.mainAnchors(site('bred')).slice().sort((p, q) => p.u - q.u), st = G.gridStep(site('bred'));
   const pts = [an[0].u, an[0].u + st, an[0].u + 2 * st, an[0].u + 3 * st, an[1].u]; tapAt(pts[0], 0); for (let i = 1; i < 5; i++) tapAt(pts[i], 0);
   assert.equal(bm.grid.info().rods.length, 4, 'fire staver');
   assert.ok(bm.d25.open() && bm.d25.isOpen(), 'dialogen åpnes'); assert.ok(log.some(([t, d]) => t === 'bygg' && /^dobbel bro: dialog åpnet/.test(d)));

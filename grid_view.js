@@ -15,7 +15,7 @@ import { drawChip } from './buildlite_view.js';   // R157: bjelker tegnes mørke
 import { GRIDOPT, rodRoles } from './grid_logic.js';
 import { styleParts, skelNodeRadius, nodeFill } from './buildstyle_logic.js';   // R219: Byggestil
 import { drawRealRod, drawSkelLine } from './buildstyle_view.js';
-import { allowedMats, gridAnchors, roadLevel, isGrid, setMode, isDeckRod, gridStep, siteHasGrid, latticePoints, nearestPoint, nodeOf, rodOf, nodeAt, rodLen, hitNode, hitRod, HIT, NODE_HIT_PX, gAddNode, gAddRod, gAddRodTo, gRemoveNode, gRemoveRod, gMoveNode, canMoveTo, maxLenOf } from './grid_logic.js';
+import { allowedMats, gridAnchors, roadAnchors, extraAnchors, roadLevel, isGrid, setMode, isDeckRod, gridStep, siteHasGrid, latticePoints, nearestPoint, nodeOf, rodOf, nodeAt, rodLen, hitNode, hitRod, HIT, NODE_HIT_PX, gAddNode, gAddRod, gAddRodTo, gRemoveNode, gRemoveRod, gMoveNode, canMoveTo, maxLenOf } from './grid_logic.js';
 
 export const GRID_PX = 44;   // minste avstand (px) mellom rutenettpunkter i standardvisningen
 export const gridCss = () => `
@@ -149,6 +149,7 @@ export function createGridUI(ctx) {
   function added(r) {
     if (r.rod.mat === 'cable') logEv('bygg', `kabel ${r.rod.id} lengde ${COMMA(r.len)} sted ${site()?.id}`);   // R127
     logEv('bygg', `stav ${r.rod.id} ${r.rod.mat} lengde ${COMMA(r.len)} kost ${r.cost}${r.newNode ? ' (ny knute ' + logPt(r.node) + ')' : ''}`);
+    { const ex = extraAnchors(site()), hit = [r.rod.a, r.rod.b].map((id) => nodeOf(G(), id)).find((n) => n?.fixed && ex.some((e) => Math.abs(e.u - n.u) < 1e-3 && Math.abs(e.v - n.v) < 1e-3)); if (hit) logEv('bygg', `stav festet i ekstra feste (${hit.v < 0 ? 'i bakken under broen' : 'bak på kanten'}) ${logPt(hit)}`); }   // R266
     buzz?.(10); audio?.brod?.(r.rod.mat); selRod = null; ctx.trayRender(); onChange?.();
   }
   // trykk på et sted uten knute (build.js kaller denne når fingeren slippes uten å ha panorert)
@@ -188,14 +189,18 @@ export function createGridUI(ctx) {
     // staver
     const p2 = new Map(Gd.nodes.map((n) => [n.id, posOf(n)]));
     // R100: veien går mellom de to ankrene (samme høyde). Uten fast dekk tegnes en blass «vei» her som peker ut hvor lasten skal over; staver du legger langs den blir veibane, resten er konstruksjonen som bærer
-    const an2 = gridAnchors(S).slice().sort((a, b) => a.u - b.u), roadV = roadLevel(S);
+    const anAll = gridAnchors(S).slice().sort((a, b) => a.u - b.u), an2 = roadAnchors(S).slice().sort((a, b) => a.u - b.u), roadV = roadLevel(S);   // R266: veien går mellom de to FØRSTE ankrene; ekstra fester (bakke, bak på kanten, tårn) tegnes for seg
     if (roadV != null && !ctx.isSim()) {
       const pa = sx(an2[0].u, roadV), pb = sx(an2[1].u, roadV), dw = 16;
       g2.lineCap = 'butt'; g2.globalAlpha = 0.8; g2.strokeStyle = '#59606d'; g2.lineWidth = dw; g2.beginPath(); g2.moveTo(pa.x, pa.y); g2.lineTo(pb.x, pb.y); g2.stroke();
       g2.setLineDash([7, 6]); g2.strokeStyle = '#ffd23f'; g2.lineWidth = 2; g2.beginPath(); g2.moveTo(pa.x, pa.y); g2.lineTo(pb.x, pb.y); g2.stroke(); g2.setLineDash([]); g2.globalAlpha = 1; g2.lineCap = 'round';
       if (!Gd.deck) tag(g2, T('grid.roadGhost'), (pa.x + pb.x) / 2, pa.y + 26);
     }
-    for (const lo of an2) for (const hi of an2) if (hi !== lo && Math.abs(hi.u - lo.u) < 1e-6 && hi.v > lo.v + 1e-6) {   // R127: tårn (ankre rett over hverandre) tegnes som en stolpe, så Hengebro leses som to tårn
+    if (roadV != null) for (const e of extraAnchors(S)) {   // R266: fundament under fester som ikke er veien: en liten sokkel, så de leses som «her kan du feste» (søyle fra bakken, bakstag til et tårn)
+      const q = sx(e.u, e.v), below = e.v < roadV - 1e-6, hh = below ? g2.canvas.height : 11;   // under veien: en steinsokkel som står på bunnen av hullet (festet svever ikke)
+      g2.fillStyle = '#1a1208'; g2.fillRect(q.x - 15, q.y + (below ? 3 : 5), 30, hh); g2.fillStyle = below ? '#6f7480' : '#7a6a58'; g2.fillRect(q.x - 13, q.y + (below ? 5 : 7), 26, below ? hh : 7); if (below) { g2.fillStyle = '#8b8f99'; g2.fillRect(q.x - 17, q.y + 3, 34, 8); }
+    }
+    for (const lo of anAll) for (const hi of anAll) if (hi !== lo && Math.abs(hi.u - lo.u) < 1e-6 && hi.v > lo.v + 1e-6) {   // R127: tårn (ankre rett over hverandre) tegnes som en stolpe, så Hengebro leses som to tårn
       const pa = sx(lo.u, lo.v), pb = sx(hi.u, hi.v); g2.lineCap = 'butt'; g2.strokeStyle = '#1a1208'; g2.lineWidth = 12; g2.beginPath(); g2.moveTo(pa.x, pa.y); g2.lineTo(pb.x, pb.y); g2.stroke(); g2.strokeStyle = '#7a6a58'; g2.lineWidth = 8; g2.beginPath(); g2.moveTo(pa.x, pa.y); g2.lineTo(pb.x, pb.y); g2.stroke(); g2.lineCap = 'round';
     }
     const dblOn = !!(Gd.dbl && (ctx.getDouble ? ctx.getDouble() : true)); let backV = null;
