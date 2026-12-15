@@ -48,6 +48,7 @@ import { normHowSetting, effectiveHow } from './buildhow_logic.js';   // R202: �
 import { broModeOf, broFactor, onBuilt as broOnBuilt, createBroLog, broLine, BRO_MODES } from './brofart_logic.js';   // R203: broFart
 import { seqPlan, seqShould, seqStart, seqStep, toAxes as seqAxes, logLines as helpLog } from './buildhelp_logic.js';   // R142: sikkerhetsnett (hint, VIS MEG) og sekvensen over bygget
 import { REQ, cardKeyOf, requiredOf, needsBuild, applyRequired, reqEffective, safeResume, reqCardShould, createTryCounter, solvedLine, cardKindOf } from './buildreq_logic.js';   // R138: påkrevd bygg i Nivå 2; R139: Nivå 3 (trapp) og 4 (vippe)
+import { DAILY, dayKey, dailyOf, reqMet, doneToday, streakNow, afterPass, startedToday, markStarted, shareText as dailyShareText } from './dagens_logic.js';   // R261: Dagens bro
 import { SCHOOL, schoolProgress, schoolRead, schoolMark, schoolCardShould, schoolDoneShould, schoolUrl, schoolSiteParam, QUICK_SITE } from './byggeskole_logic.js';   // R95: Byggeskolen i menyen
 import { createSchoolView, schoolMenuHtml } from './byggeskole_view.js';
 import { BYGGING, buildingCards, movedNoticeShould } from './bygging_logic.js';   // R133: BYGGESKOLE og 3D-LAB ligger under VELG BRETT → BYGGING
@@ -247,6 +248,7 @@ let seq = null, seqPending = null, seqIn = null;
 const lab3dVisit = levelParam === SCHOOL.levelId && new URLSearchParams(location.search).get('lab3d') === '1';   // R130: åpnet fra 3D-LAB i menyen
 const lab3dMis = lab3dVisit ? new URLSearchParams(location.search).get('m') : null;   // R131: lenke rett til et 3D-oppdrag (?lab3d=1&m=tower3d)
 const schoolVisit = levelParam === SCHOOL.levelId && (lab3dVisit || new URLSearchParams(location.search).get('skole') === '1');   // R95: åpnet fra BYGGESKOLE: «sist spilte brett» beholdes
+const dagensVisit = schoolVisit && new URLSearchParams(location.search).get('dagens') === '1';   // R261
 const schoolSite = schoolVisit ? schoolSiteParam(new URLSearchParams(location.search).get('sted')) : '';   // R258: hurtiglenke rett til ett sted i Byggeskolen
 if (!schoolVisit) store.set('tlm.level', levelId);
 if (schoolVisit) { try { const u = new URL(location.href); u.searchParams.delete('skole'); u.searchParams.delete('sted'); u.searchParams.delete('lab3d'); u.searchParams.delete('m'); history.replaceState(null, '', u.pathname + u.search); } catch { /* ingen historikk */ } }
@@ -331,6 +333,7 @@ let repliesOn = store.get('tlm.replies', true);   // svar og tellere fra Claude 
 let storyOn = store.get('tlm.story', true);   // fortelling i nivåstart og avslutning (R8)
 let shaderWarm = store.get('tlm.shaderwarm', true);   // R35: full tegning av alt under forvarmingen (admin)
 let schoolCardOn = store.get('tlm.schoolcard', true);   // R95
+let menuDailyOn = store.get('tlm.menudaily', true) !== false;   // R261
 let menuLab8On = store.get('tlm.menulab8', true) !== false;   // R258
 let round2On = store.get('tlm.buildround2', true);   // R125: runde 2-brettene vises i brettvalget
 const levelsShown = () => visibleLevels(LEVELS, round2On);
@@ -1386,7 +1389,7 @@ if (hasGates(LEVEL)) { const gb = gatesBudget(LEVEL); logEv('gåte', `${gateView
 let buildSndLogged = false;   // R99: logg første bygglyd
 const buildSnd = (n) => (...a) => { if (!buildSndLogged && audio) { buildSndLogged = true; logEv('lyd', `første bygglyd: ${n}`); } return audio?.[n]?.(...a); };
 const buildAudio = Object.fromEntries(['crumb', 'bcreak', 'bbreak', 'bsplash', 'bhop', 'win', 'bplace', 'brod', 'battach', 'bknot', 'bpop', 'bstart', 'barrive', 'bstars', 'bspring', 'bpulley', 'bwarn', 'blive', 'bhelp', 'bseq', 'breq', 'bscan'].map((n) => [n, buildSnd(n)]));
-const bld = createBuildMode({ getWheels: () => buildWheels, getDblBtn: () => buildDblBtn, onSettings: () => { buildPanel(); $('help').classList.add('hide'); $('panel').classList.remove('hide'); }, onNameTap: () => { if ($('qpop')?.classList.contains('hide') ?? true) openFlagTab(''); }, getHelp: () => ({ on: buildHelpOn && needsBuild(LEVEL, buildRequiredOn), site: requiredOf(LEVEL)?.site || null }), getStars2: () => buildStars2, getMissing: () => missingOn, getView25: () => buildView25, getReal: () => buildReal, getObj: () => buildObj, getStory: () => buildStory, getBuildStyle: () => buildStyle, getBend: () => buildBend, getCorners: () => buildCorners, getTapAdj: () => buildTapAdj, getDouble: () => build25d, getCable: () => buildCable, getSpring: () => buildSpring, getInfoMode: () => effectiveInfo(buildInfo, helpLevelOf(buildLevelSet, difficulty)), getHow: () => effectiveHow(buildHow, helpLevelOf(buildLevelSet, difficulty)), getHelpLevel: () => helpLevelOf(buildLevelSet, difficulty), getHelpSetting: () => buildLevelSet, getGuide: () => buildGuideOn, getTpl: () => buildTplOn, getPrune: () => buildPrune, onGoLevel: (id) => goLevel(id), onOpen: (id) => schoolOnBuildOpen(id), onClose: () => { schoolV.hide(); seqTryStart(); if (winParked) { winParked = false; $('win').classList.remove('hide'); } }, onStagePass: (id, r) => schoolOnPass(id, r), onMenu: () => quitToMenu('bygg'), onStat: (name, data) => { if (name === 'build_try' && data) reqTries.tried(data.sted); sts.track(name, levelId, data); }, menuLabel: () => dft(lang, 'df.menu'), scene, LEVEL, player, $, T, logEv, toast, TOUCH, buzz, audio: buildAudio, getSlow: () => buildSlow, getStrength: () => buildStrength, getWorld: () => buildWorld, getBuildTex: () => buildTex, getTexLow: () => texLow, getSeeHint: () => buildSeeHint, getDbl: () => buildDbl, getFine: () => buildFine, getStress: () => buildStress, getBreakFx: () => buildBreakFx, getLego: () => buildLego, store, levelId, getBudget: () => buildBudget, getBonus: () => buildBonus, getBonusStep: () => buildBonusStep, getLoads: () => buildLoads, getLabFree: () => labFree, getShare: () => buildShare, getGhost: () => buildGhost, getCap: () => buildCap, getTruss: () => buildTruss, getAxial: () => buildAxial, getGrid: () => buildGrid, getGridHint: () => DIF.gridHint, getSquareTip: () => squareTipOn, getGridGuide: () => gridGuide, getGridMax: () => buildGridMax, getGridStress: () => buildGridStress, getGridPeak: () => buildGridPeak, getGridDeck: () => buildGridDeck, getGridGamma: () => buildGridGamma, getGridSlow: () => buildGridSlow, getStage: () => ({ on: gridStage, lock: gridLock, massK: gridMassK, budgetK: gridBudgetK }), getPlayGrid: () => gridPlay, getBuildUx: () => buildUx, getLoupe: () => buildLoupe, getLoupeZoom: () => buildLoupeZoom, getLoupeSize: () => buildLoupeSize, getBuildNext: () => buildNext, getAutoNextLoad: () => autoNextLoad, getLabHint: () => labHintOn, getLabPieces: () => labPiecesOn, getPartsStart: () => partsStart, getMirror: () => buildMirror, getSwapSteel: () => buildSwapSteel, getBrace: () => buildBrace, getLite: () => buildLite, getClear: () => buildClear, getLive: () => buildLive, getLiveStiff: () => buildLiveStiff, getLiveAnts: () => ({ on: buildLiveAnts && antsOn, load: buildLiveAntLoad }), getAnts: () => LEVEL.antList || [], getGhostW: () => buildGhostW, getCard: () => buildCard, getSpan: () => ({ on: buildSpan, expert: difficulty === 'expert', help: helpLevel }), getTruss2: () => ({ mode: buildTruss2, expert: difficulty === 'expert' }), getBuxHelp: () => ({ labels: DIF.gridHint && buildUxLand, suggest: difficulty === 'beginner' && buildUxLand }), getPlayLock: () => gridPlayLock, getVersion: () => VERSION, getCode: () => store.get('tlm.tcode', ''), getCrumbs: () => (crumbsOn ? Math.max(crumbCount(LEVEL), getBest(store)[levelId]?.crumbs || 0) : 0), onSolved: (id) => { if (setGoalFlag(LEVEL, id)) logEv('delmål', `bygget ${id} klart`); if (requiredOf(LEVEL)?.site === id && !reqLogged.has(id)) { reqLogged.add(id); if (needsBuild(LEVEL, buildRequiredOn)) seqPending = id; logEv('bygg', needsBuild(LEVEL, buildRequiredOn) ? solvedLine(reqTries.solved(id)) : `valgfritt bygg ${id}: bestått etter ${reqTries.solved(id)} forsøk`); } }, isPlay: () => mode === 'play', isMenu: () => menuOpen, isBoss: () => bossFighting(), isWon: () => won, isOv: () => ov.active, getSnap: () => buildSnap, setSnap: (v) => { buildSnap = v; store.set('tlm.buildsnap', v); }, allParts: () => buildAll, onChange: () => saveProgress() });   // R24: byggeskjermen (build.js, build_logic.js)
+const bld = createBuildMode({ getWheels: () => buildWheels, onWin: (w) => dailyOnWin(w), getDblBtn: () => buildDblBtn, onSettings: () => { buildPanel(); $('help').classList.add('hide'); $('panel').classList.remove('hide'); }, onNameTap: () => { if ($('qpop')?.classList.contains('hide') ?? true) openFlagTab(''); }, getHelp: () => ({ on: buildHelpOn && needsBuild(LEVEL, buildRequiredOn), site: requiredOf(LEVEL)?.site || null }), getStars2: () => buildStars2, getMissing: () => missingOn, getView25: () => buildView25, getReal: () => buildReal, getObj: () => buildObj, getStory: () => buildStory, getBuildStyle: () => buildStyle, getBend: () => buildBend, getCorners: () => buildCorners, getTapAdj: () => buildTapAdj, getDouble: () => build25d, getCable: () => buildCable, getSpring: () => buildSpring, getInfoMode: () => effectiveInfo(buildInfo, helpLevelOf(buildLevelSet, difficulty)), getHow: () => effectiveHow(buildHow, helpLevelOf(buildLevelSet, difficulty)), getHelpLevel: () => helpLevelOf(buildLevelSet, difficulty), getHelpSetting: () => buildLevelSet, getGuide: () => buildGuideOn, getTpl: () => buildTplOn, getPrune: () => buildPrune, onGoLevel: (id) => goLevel(id), onOpen: (id) => schoolOnBuildOpen(id), onClose: () => { schoolV.hide(); seqTryStart(); if (winParked) { winParked = false; $('win').classList.remove('hide'); } }, onStagePass: (id, r) => schoolOnPass(id, r), onMenu: () => quitToMenu('bygg'), onStat: (name, data) => { if (name === 'build_try' && data) reqTries.tried(data.sted); sts.track(name, levelId, data); }, menuLabel: () => dft(lang, 'df.menu'), scene, LEVEL, player, $, T, logEv, toast, TOUCH, buzz, audio: buildAudio, getSlow: () => buildSlow, getStrength: () => buildStrength, getWorld: () => buildWorld, getBuildTex: () => buildTex, getTexLow: () => texLow, getSeeHint: () => buildSeeHint, getDbl: () => buildDbl, getFine: () => buildFine, getStress: () => buildStress, getBreakFx: () => buildBreakFx, getLego: () => buildLego, store, levelId, getBudget: () => buildBudget, getBonus: () => buildBonus, getBonusStep: () => buildBonusStep, getLoads: () => buildLoads, getLabFree: () => labFree, getShare: () => buildShare, getGhost: () => buildGhost, getCap: () => buildCap, getTruss: () => buildTruss, getAxial: () => buildAxial, getGrid: () => buildGrid, getGridHint: () => DIF.gridHint, getSquareTip: () => squareTipOn, getGridGuide: () => gridGuide, getGridMax: () => buildGridMax, getGridStress: () => buildGridStress, getGridPeak: () => buildGridPeak, getGridDeck: () => buildGridDeck, getGridGamma: () => buildGridGamma, getGridSlow: () => buildGridSlow, getStage: () => ({ on: gridStage, lock: gridLock, massK: gridMassK, budgetK: gridBudgetK }), getPlayGrid: () => gridPlay, getBuildUx: () => buildUx, getLoupe: () => buildLoupe, getLoupeZoom: () => buildLoupeZoom, getLoupeSize: () => buildLoupeSize, getBuildNext: () => buildNext, getAutoNextLoad: () => autoNextLoad, getLabHint: () => labHintOn, getLabPieces: () => labPiecesOn, getPartsStart: () => partsStart, getMirror: () => buildMirror, getSwapSteel: () => buildSwapSteel, getBrace: () => buildBrace, getLite: () => buildLite, getClear: () => buildClear, getLive: () => buildLive, getLiveStiff: () => buildLiveStiff, getLiveAnts: () => ({ on: buildLiveAnts && antsOn, load: buildLiveAntLoad }), getAnts: () => LEVEL.antList || [], getGhostW: () => buildGhostW, getCard: () => buildCard, getSpan: () => ({ on: buildSpan, expert: difficulty === 'expert', help: helpLevel }), getTruss2: () => ({ mode: buildTruss2, expert: difficulty === 'expert' }), getBuxHelp: () => ({ labels: DIF.gridHint && buildUxLand, suggest: difficulty === 'beginner' && buildUxLand }), getPlayLock: () => gridPlayLock, getVersion: () => VERSION, getCode: () => store.get('tlm.tcode', ''), getCrumbs: () => (crumbsOn ? Math.max(crumbCount(LEVEL), getBest(store)[levelId]?.crumbs || 0) : 0), onSolved: (id) => { if (setGoalFlag(LEVEL, id)) logEv('delmål', `bygget ${id} klart`); if (requiredOf(LEVEL)?.site === id && !reqLogged.has(id)) { reqLogged.add(id); if (needsBuild(LEVEL, buildRequiredOn)) seqPending = id; logEv('bygg', needsBuild(LEVEL, buildRequiredOn) ? solvedLine(reqTries.solved(id)) : `valgfritt bygg ${id}: bestått etter ${reqTries.solved(id)} forsøk`); } }, isPlay: () => mode === 'play', isMenu: () => menuOpen, isBoss: () => bossFighting(), isWon: () => won, isOv: () => ov.active, getSnap: () => buildSnap, setSnap: (v) => { buildSnap = v; store.set('tlm.buildsnap', v); }, allParts: () => buildAll, onChange: () => saveProgress() });   // R24: byggeskjermen (build.js, build_logic.js)
 
 // R130: 3D-laben (grid3d_view.js, grid3d_ctl.js, grid3d_cam.js, grid3d_world.js). Egen skjerm som dekker spillet (3D-verdenen pauses som under byggeskjermen); bestått bygg står i rommet (bare tegnet, ingen kollisjon).
 let lab3dTex = null, lab3dWorld = null;
@@ -2348,6 +2351,7 @@ const SETTINGS = [
   fl('squaretip', 'hjelp', 'Byggeskjerm (R119): hint når bygget har en firkant uten diagonal: «En firkant gir etter. Legg inn en diagonal, så blir den stiv.» Gjelder rutenett-bygging i alle steder (broene og Byggeskolen)', true, () => squareTipOn, kp('tlm.squaretip', (v) => { squareTipOn = v; logEv('bygg', v ? 'firkant-hint på' : 'firkant-hint av'); })),
   fl('fagverkcard', 'hjelp', 'Badebro (R119): første gang du bygger på «Bygg 5: Broen over badekaret» uten at Byggeskolen · Fagverk er bestått, vises «Prøv Byggeskolen · Fagverk først» (TIL BYGGESKOLEN / HOPP OVER). Én gang, aldri på Ekspert', true, () => fagverkCardOn, kp('tlm.fagverkcard', (v) => { fagverkCardOn = v; logEv('byggeskole', v ? 'fagverk-kort på' : 'fagverk-kort av'); })),
   fl('buildmoved', 'hjelp', 'Flyttet-varsel (R133): første gang hovedmenyen vises etter at BYGGESKOLE og 3D-LAB ble flyttet til VELG BRETT → BYGGING, vises et lite kort som kan lukkes med OK. Vises bare én gang, aldri for helt nye spillere. Av = ingen varsel', true, () => movedNoticeOn, kp('tlm.buildmoved', (v) => { movedNoticeOn = v; logEv('byggeskole', `flyttet-varsel ${v ? 'på' : 'av'}`); })),
+  fl('menudaily', 'spill', 'Hovedmeny: knappen DAGENS BRO (ett sted i Byggeskolen hver dag, med ett krav og en rekke)', true, () => menuDailyOn, kp('tlm.menudaily', (v) => { menuDailyOn = v; logEv('dagens', `knappen DAGENS BRO ${v ? 'på' : 'av'}`); })),
   fl('menulab8', 'spill', 'Hovedmeny: hurtigknappen LAB 8, som åpner Byggeskolen rett på sted 8 (Materialer)', true, () => menuLab8On, kp('tlm.menulab8', (v) => { menuLab8On = v; logEv('byggeskole', `hurtigknapp LAB 8 ${v ? 'på' : 'av'}`); })),
   fl('schoolcard', 'spill', 'Byggeskole (R95): vis et lite kort første gang du åpner byggeskjermen i et vanlig byggebrett («Ny til bygging? Prøv BYGGESKOLE først»). Vises bare én gang, aldri på Ekspert', true, () => schoolCardOn, kp('tlm.schoolcard', (v) => { schoolCardOn = v; logEv('byggeskole', v ? 'første-møte-kort på' : 'første-møte-kort av'); })),
   fl('gridstage', 'spill', 'Bygglab, rutenett (R74): hvert sted har et mål (last som må over), et budsjett og stjerner etter pris; tyngre last enn i klassisk modus. Av = fri rutenett-bygging uten krav', true, () => gridStage, kp('tlm.gridstage', (v) => { gridStage = v; logEv('bygg', v ? 'rutenett-oppdrag på' : 'rutenett-oppdrag av'); })),
@@ -3616,7 +3620,7 @@ function render(now, dt) {
   if (atmos) atmos.update(now / 1000, { rays: raysOn && !lowOn && variant.raysFactor > 0.3, ao: aoOn, clutter: clutterOn, plan: mode === 'plan', cam: camera.position });
   ov.applyCamera(); camera.updateMatrixWorld(); ov.update(dt, now); bld.update(CINE.on ? 0 : dt, mode === 'play' && !won && !menuOpen && !ov.active);   // kinomodus: byggetiden går bare i cine.step / cine.build.step
   if (!lab3dAuto && mode === 'play' && !won && !menuOpen && !ov.active && !bld.active && !bossFighting() && (player.onGround || player.state === 'ground')) { lab3dAuto = true; labAuto.done = true; if (lab3dV.open(lab3dMis)) { logEv('bygg3d', 'åpnet fra menyen'); const sv = store.get('tlm.lab3d', null); if (sv && sv.passed && lab3dV.ctl && !lab3dWorld) lab3dShow(lab3dV.ctl); } }   // R130
-  if (labAutoOpen({ lab: isLab(LEVEL), on: labStart || !!schoolSite, done: labAuto.done || lab3dVisit, playing: mode === 'play' && !won && !menuOpen && !ov.active && !bossFighting(), onGround: player.onGround || player.state === 'ground' }) && (schoolSite ? bld.open(schoolSite, { force: true, free: true }) : bld.open())) { labAuto.done = true; logEv('bygglab', schoolSite ? `byggeskjermen åpnet ved start rett på ${schoolSite} (hurtiglenke)` : 'byggeskjermen åpnet ved start'); }   // R67
+  if (labAutoOpen({ lab: isLab(LEVEL), on: labStart || !!schoolSite, done: labAuto.done || lab3dVisit, playing: mode === 'play' && !won && !menuOpen && !ov.active && !bossFighting(), onGround: player.onGround || player.state === 'ground' }) && (schoolSite ? bld.open(schoolSite, { force: true, free: true }) : bld.open())) { labAuto.done = true; if (dagensVisit) dailyStart(); logEv('bygglab', schoolSite ? `byggeskjermen åpnet ved start rett på ${schoolSite} (hurtiglenke)` : 'byggeskjermen åpnet ved start'); }   // R67
   updateFades(dt); updateOffscreen();
   heroSeen(bossMesh && bossOn && !LEVEL.bossS.gone && camBossK > 0.05 && mode === 'play' && !viewFirst);
   sun.target.position.set(player.x, player.y, player.z);
@@ -3852,6 +3856,56 @@ function openChanges() {
 const schoolV = createSchoolView({ T, logEv });
 const r2Summary = () => (buildStars2 ? r2SummaryOf(store, SCHOOL.levelId) : null);   // R126: «Runde 2: n/m» på menyknappen
 const schoolProg = () => schoolProgress(passRead(store, SCHOOL.levelId));
+
+// ---- R261: Dagens bro (dagens_logic.js): ett sted i Byggeskolen per dag, ett krav, rekke og deling ----
+const dailyState = () => store.get(DAILY.key, null);
+const dailyReqText = (req) => T('daily.req.' + req);
+const dailySiteText = (d) => T('daily.site', { n: d.n, name: T('lab.name.' + d.name) });
+function dailySub() {
+  const k = dayKey(), d = dailyOf(k), st = dailyState(), n = streakNow(st, k);
+  if (!d) return '';
+  return (doneToday(st, k) ? T('daily.done') : `${dailySiteText(d)} · ${dailyReqText(d.req)}`) + (n > 0 ? ` · 🔥 ${T(n === 1 ? 'daily.streak1' : 'daily.streakN', { n })}` : '');
+}
+function openDaily() {
+  const d = dailyOf(dayKey()); if (!d) return;
+  logEv('dagens', `åpnet dagens bro ${d.key}: ${d.site}, krav ${d.req}`); schoolMark(store, { opened: true }); saveProgress();
+  location.href = schoolUrl(location.pathname, d.site) + '&dagens=1';
+}
+let dailyChipText = '';
+function dailyChip(text) {
+  let el = $('dailyChip'); if (!el) { el = document.createElement('div'); el.id = 'dailyChip'; document.body.appendChild(el); setInterval(() => el.classList.toggle('hide', !dailyChipText || !!bld.result), 400); }   // skjules mens resultatet vises, så det ikke dekker teksten
+  dailyChipText = text; el.textContent = text; el.classList.toggle('hide', !text || !!bld.result);
+}
+// kalles når byggeskjermen har åpnet dagens sted: første gang i dag tømmes stedet (det gamle bygget lagres som kode)
+function dailyStart() {
+  const k = dayKey(), d = dailyOf(k); if (!d || d.site !== schoolSite) return;
+  let st = dailyState();
+  if (!startedToday(st, k)) {
+    if (bld.hasBuilt()) { try { store.set('tlm.dagens.stash', { site: d.site, key: k, code: bld.exportText() }); } catch { /* ok */ } bld.clearBuild(); logEv('dagens', `dagens sted tømt, forrige bygg lagret (${d.site})`); }
+    st = markStarted(st, k); store.set(DAILY.key, st); logEv('dagens', `startet ${k}: ${d.site}, krav ${d.req}`);
+  }
+  if (d.req === 'convoy') bld.setLoad('convoy');
+  dailyChip(doneToday(st, k) ? '' : `🌉 ${T('daily.title')}: ${dailyReqText(d.req)}`);
+  if (!doneToday(st, k)) toast(`${T('daily.title')}: ${dailyReqText(d.req)}`);
+}
+function dailyOnWin(w) {
+  if (!dagensVisit) return; const k = dayKey(), d = dailyOf(k); if (!d || w.site !== d.site) return;
+  const st0 = dailyState(), was = doneToday(st0, k);
+  if (!reqMet(d.req, w)) { if (!was) { toast(T('daily.miss', { req: dailyReqText(d.req) })); logEv('dagens', `holdt, men kravet ${d.req} er ikke nådd (${w.stars} stjerner, last ${w.load})`); } return; }
+  const st = afterPass(st0, k, w); store.set(DAILY.key, st); dailyChip('');
+  if (!was) { logEv('dagens', `bestått ${k}: ${d.site}, krav ${d.req}, kostnad ${w.cost}, ${w.stars} stjerner, rekke ${st.streak}`); dailyCard(d, st); }
+}
+function dailyCard(d, st) {
+  let el = $('dailyCard'); if (!el) { el = document.createElement('div'); el.id = 'dailyCard'; document.body.appendChild(el); }
+  const n = streakNow(st, d.key);
+  el.innerHTML = `<div class="card"><h3>🌉 ${T('daily.passed')}</h3><p>${dailySiteText(d)} · ${dailyReqText(d.req)}</p><p class="big">🔥 ${T(n === 1 ? 'daily.streak1' : 'daily.streakN', { n })}</p><p>${T('daily.tomorrow')}</p><button id="dailyShare">${T('daily.share')}</button><button id="dailyClose">${T('daily.close')}</button></div>`;
+  el.classList.remove('hide');
+  $('dailyClose').onclick = () => el.classList.add('hide');
+  $('dailyShare').onclick = async () => {
+    const r = st.res || {}, text = dailyShareText({ key: d.key, title: T('daily.title'), site: dailySiteText(d), req: dailyReqText(d.req), cost: r.cost, stars: r.stars, streak: n, code: bld.exportText() });
+    const how = await shareText(text, T('daily.title')); logEv('dagens', `resultat ${how}`); if (how === 'kopiert') toast(T('daily.copied')); else if (how === 'vis') toast(T('daily.nocopy'));
+  };
+}
 function openSchool(from, site = '') {
   logEv('byggeskole', `åpnet fra ${from}${site ? ' rett til ' + site : ''}`); schoolMark(store, { opened: true }); saveProgress();
   try { location.href = schoolUrl(location.pathname, site); } catch { location.search = `?level=${SCHOOL.levelId}&skole=1`; }
@@ -3939,6 +3993,7 @@ function showStart(o = {}) {
   const bStart = `<button class="mbtn big" id="mStart">${ft(lang, 'fr.start')}</button>`;
   const rest = `<button class="mbtn ${has ? 'sec' : ''}" id="mNew">${T('menu.new')}</button>
     <button class="mbtn sec" id="mLevels">${dft(lang, 'df.pick')}${bl ? `<small>${bl}</small>` : ''}</button>
+    ${menuDailyOn ? `<button class="mbtn sec" id="mDaily">🌉 ${T('daily.btn')}<small>${dailySub()}</small></button>` : ''}
     ${menuLab8On ? `<button class="mbtn sec" id="mLab8">🔧 ${T('menu.lab8')}<small>${T('menu.lab8.sub')}</small></button>` : ''}
     <button class="mbtn sec" id="mToys">🧸 ${rwT(lang, 'rw.closet')}</button>
     ${menuVisible(testerCode(), validCode) ? `<div class="mrow"><button class="mbtn sec" id="mChg">${chg.buttonLabel(uncheckedCount(chgRows()), lang)}</button><button class="mbtn sec" id="mFix">${buttonLabel(uncheckedCount(fixList))}</button></div>` : `<button class="mbtn sec" id="mChg">${chg.buttonLabel(uncheckedCount(chgRows()), lang)}</button>`}
@@ -3960,6 +4015,7 @@ function showStart(o = {}) {
     svView.confirmWipe({ kind: 'new', plan: wipePlan('new', disk.keys('tlm.'), store), onCancel: showStart, onOk: pick });   // R86: vis hva som slettes FØR noe slettes (selve slettingen skjer i newGame)
   };
   $('mLevels').onclick = () => { unlockAudio(); openPicker(); };
+  if ($('mDaily')) $('mDaily').onclick = () => { unlockAudio(); openDaily(); };   // R261
   if ($('mLab8')) $('mLab8').onclick = () => { unlockAudio(); openSchool('hurtiglenke', QUICK_SITE); };   // R258
   if (!CINE.on && !store.get(BYGGING.seenKey, false)) {   // R133: engangsvarsel; helt nye spillere har aldri sett knappene, så for dem merkes det bare som sett
     const show = movedNoticeShould({ on: movedNoticeOn, seen: false, firstRun: isFirstRun(normCleared(store.get('tlm.cleared', {}))), cinema: CINE.on });

@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r261-dagens-bro', version: '2.340', date: '2026-12-15', title: 'Nytt: DAGENS BRO. Hver dag får du ett sted i Byggeskolen med ett krav. Klarer du det, vokser rekken din, og du kan dele resultatet.',
+    how: 'Hovedmenyen → DAGENS BRO. Bygg broen og trykk PRØV til kravet på det gule merket er nådd. Trykk DEL RESULTAT på kortet som kommer opp.', level: 'bygglab', spot: null },
   { id: 'r260-ryddet-byggemeny', version: '2.339', date: '2026-12-15', title: 'Ryddigere ⋯-meny på byggeskjermen i Byggeskolen: færre knapper, og ingenting ligger oppå menyen. DOBBEL BRO, trekanthjelp og «Nullstill alle steder» ligger nå i ⚙. LAB 8 åpner sted 8 for alle.',
     how: 'Hovedmenyen → LAB 8. Trykk ⋯ øverst: menyen får plass uten rulling. Trykk ⚙ INNSTILLINGER for DOBBEL BRO, trekanthjelp og nullstilling.', level: 'bygglab', spot: null },
   { id: 'r259-innstillinger-i-bygg', version: '2.338', date: '2026-12-14', title: 'Innstillingene kan nå åpnes rett fra byggeskjermen i Byggeskolen.',

@@ -82,6 +82,10 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R261 · Dagens bro (fra Rune) (v2.340)
+
+Knapp på hovedmenyen, dagens sted i Byggeskolen med ett krav (minst ★★ eller kolonnen), rekke og deling av resultat (`dagens_logic.js`). Mulig videre: flere kravtyper, og sjekk at ★★ kan nås i rutenett på alle 15 steder.
+
 ### [x] R260 · Ryddet ⋯-meny på byggeskjermen (fra Rune) (v2.339)
 
 Dobbeltknapper fjernet, speil bare når noe er bygget, menyen over de flytende knappene, DOBBEL BRO / trekanthjelp / nullstill alle flyttet til ⚙, og LAB 8 åpner uten lås. Sjekket på iPhone 14 i Playwright i sted 1 og 8.
