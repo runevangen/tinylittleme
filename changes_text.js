@@ -1,6 +1,7 @@
 // R146: NYTT-menyen på to språk. id (fra changes_data.js) → [kortere norsk tittel eller null (da brukes title i changes_data.js), engelsk tittel, engelsk «slik tester du»].
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
+  'r271-gear-paa-byggeskjermen': [null, 'The build screen has its own ⚙ button at the top right, so settings are one tap away.', 'Open Build School, any place. Tap the round ⚙ button at the top right. Close settings and you are back in the build.'],
   'r270-kode-i-innstillinger': [null, 'CODE and PASTE have moved from the ⋯ menu on the build screen to ⚙, so the menu is shorter.', 'Open Build School, any place, and build something. Tap ⋯, then ⚙. At the top are «CODE: copy the build» and «PASTE code».'],
   'r268-kabelhengere': [null, 'Suspension bridge (place 10): a bridge hung from CABLE only now also holds in Engineer physics.', 'Open Build School, place 10. Build the road with PENCIL in four parts. Choose CABLE, hang an arc between the tower tops and tie three hangers down to the road. Tap TRY.'],
   'r267-taarn-holder': [null, 'Towers now work in both physics modes: a wooden bridge hung from two towers with STRING holds on place 9, and Suspension bridge (place 10) has SHOW SOLUTION.', 'Open Build School, place 9. Build the road in four parts, put a PENCIL up from each edge and a PENCIL down to the fixing point behind it. Tie STRING from the tower tops to the joints in the road and tap TRY.'],

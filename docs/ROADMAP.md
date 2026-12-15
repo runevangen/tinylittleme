@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R271 · ⚙ rett på byggeskjermen (Fra tester: Rune) (v2.352)
+Rund ⚙-knapp øverst til høyre i byggeskjermen (`data-bx="gear"` i `buildux_view.js`), skjult under PRØV og når menyen er åpen.
+
 ### [x] R270 · KODE og LIM INN fra ⋯-menyen til ⚙ (Fra tester: Rune) (v2.351)
 Menyen i byggeskjermen har bare speil, last, NULLSTILL STED, TILPASS, ⚙, MENY og LUKK. KODE og LIM INN står øverst i ⚙ mens du bygger.
 
