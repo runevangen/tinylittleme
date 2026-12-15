@@ -82,6 +82,13 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [ ] R269 · Rett festene på alle steder i Byggeskolen (Fra tester: Rune) – prøvd i v2.350, ikke lagt ut
+Mål: fjerne feilen der stavenden i veiens feste dyttes ut av kanten (feste av tre bærer 62 % av bruddgrensen uten last). Prøvd 15. des, tre varianter, alle med `site.grid.rock` på alle 15 steder:
+1. Stavenden kolliderer ikke med kanten (som Hengebro i R268): 6 testfiler slår ut. Kanten bar også stavenden, så noe blir svakere (eksempelbroen på Fagverk bærer ikke ballen, kongestolpen på sted 8 får leddbrudd) og noe sterkere (svakt bygg på Trapp vinner, en ramme uten diagonaler holder: da forsvinner poenget med trekanter).
+2. Festet følger staven når den løftes opp på kanten ved start: 10 testfiler slår ut. Veien ligger da et hakk over kanten, og lasten slår festet i stykker når den kjører på.
+3. Variant 1 med sterkere feste (×1,6 og ×2,5): de samme 6 filene slår ut, så styrken er ikke årsaken.
+Konklusjon: dette er ikke en innstilling av last og budsjett, men en ny modell av festet og ny innstilling av fasit, eksempelbroer, stjernebevis og hint på de fleste stedene. Bør kjøres som egen runde (runneren), sted for sted, hvis det skal gjøres.
+
 ### [x] R268 · Kabel-hengere i Ingeniør på Hengebro (Fra tester: Rune) (v2.349)
 Funn: stavenden i veiens feste dyttes ut av kanten i fysikken, så et feste av tre bærer 62 % av bruddgrensen uten last (stål 9 %). Rettet på Hengebro med `site.grid.rock` (stive staver boltet i festene). Ikke gjort: samme rettelse på de andre stedene; den gjør Ingeniør lettere overalt og krever ny innstilling av vanskelighetsgraden (testene låser dagens).
 
