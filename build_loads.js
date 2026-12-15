@@ -5,15 +5,16 @@
 //   r: radius (enheter), speed: fart den vil holde (enheter/s), acc / accAir: hvor raskt den når farten på bakken / i lufta (per s)
 //   hop: hoppfart når den støter mot noe, fric: friksjon mot underlaget (lav = ruller)
 // Et brett kan kreve laster (data i scenen: site.loads = ['ball', 'car']): da må alle prøves og bestås, i valgfri rekkefølge. Uten krav er valget fritt.
+// R277: alle laster vises som figuren med sekk (sekken er vekten); id-ene og fysikken er de samme som før (ball ruller lett, car har to støttepunkt, robot går i rykk).
 export const DEFAULT_LOAD = 'figure';
 export const LOADS = {
-  figure: { name: 'Testfigur', en: 'Test figure', icon: '🟡', color: '#ffd23f', mass: 1, r: 0.4, speed: 3.4, acc: 14, accAir: 3, hop: 11.5, fric: 0.1, snd: 'Tripp!' },
-  ball: { name: 'Tennisball', en: 'Tennis ball', icon: '🎾', color: '#d6e84a', mass: 0.6, r: 0.45, speed: 4.2, acc: 5, accAir: 0.8, hop: 6.5, fric: 0.02, roll: true, snd: 'Boing!' },
-  car: { name: 'Leke-bil', en: 'Toy car', icon: '🚗', color: '#e0453a', mass: 14, r: 0.5, speed: 5, acc: 6, accAir: 1.5, hop: 4.5, fric: 0.02, wheels: true, axle: 1.1, wr: 0.36, snd: 'Brrmm!' },   // R257: to hjul (radius wr) med stiv aksel (axle) mellom
-  robot: { name: 'Robot', en: 'Wind-up robot', icon: '🤖', color: '#8fa3b8', mass: 1.8, r: 0.45, speed: 2.6, acc: 10, accAir: 2, hop: 8, fric: 0.1, wobble: true, snd: 'Knirk-knirk!' },
+  figure: { name: 'Liten sekk', en: 'Small pack', icon: '🎒', color: '#ffd23f', mass: 1, r: 0.4, speed: 3.4, acc: 14, accAir: 3, hop: 11.5, fric: 0.1, snd: 'Tripp!' },
+  ball: { name: 'Lett sekk', en: 'Light pack', icon: '🎒', color: '#d6e84a', mass: 0.6, r: 0.45, speed: 4.2, acc: 5, accAir: 0.8, hop: 6.5, fric: 0.02, roll: true, snd: 'Boing!' },
+  car: { name: 'Tung sekk', en: 'Heavy pack', icon: '🎒', color: '#e0453a', mass: 14, r: 0.5, speed: 5, acc: 6, accAir: 1.5, hop: 4.5, fric: 0.02, wheels: true, axle: 1.1, wr: 0.36, snd: 'Brrmm!' },   // R257: to hjul (radius wr) med stiv aksel (axle) mellom
+  robot: { name: 'Sekk', en: 'Pack', icon: '🎒', color: '#8fa3b8', mass: 1.8, r: 0.45, speed: 2.6, acc: 10, accAir: 2, hop: 8, fric: 0.1, wobble: true, snd: 'Knirk-knirk!' },
 };
 // R257: ekstralaster (valgfri ekstraprøve i Byggeskolen: teller ikke som krav). Kolonnen er tre leke-biler etter hverandre: alle må over.
-LOADS.convoy = { ...LOADS.car, name: 'Kolonne', en: 'Convoy', icon: '🚗🚗🚗', convoy: 3, extra: true, snd: 'Brrmm! Brrmm! Brrmm!' };
+LOADS.convoy = { ...LOADS.car, name: 'Tre med sekk', en: 'Three with packs', icon: '🎒🎒🎒', convoy: 3, extra: true, snd: 'Brrmm! Brrmm! Brrmm!' };
 export const LOAD_IDS = Object.keys(LOADS).filter((id) => !LOADS[id].extra);
 export const EXTRA_LOADS = Object.keys(LOADS).filter((id) => LOADS[id].extra);
 // R257: kolonne: flere like kjøretøy etter hverandre (gap = avstand mellom midtpunktene, max = flest mulig)

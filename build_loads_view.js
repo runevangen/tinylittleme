@@ -35,6 +35,29 @@ const DRAW = {
 };
 export function drawLoad(g, f, c, sc) { const id = DRAW[f.load] ? f.load : 'figure'; DRAW[id](g, c, f.r * sc, f.roll || 0); }
 export const drawnLoads = Object.keys(DRAW);
+// R277: figuren med sekk. c = skjermpunkt for midten av kula fysikken bruker (radius r piksler). o = { size, t, lean }:
+// size = sekkens størrelse i forhold til figuren (sackSize i build_sack_logic.js), t = tid/vei (beina går), lean = helning i radianer (bakke eller tung sekk).
+// Sekken tegnes bak figuren (figuren går mot høyre), med lokk, reim og en lapp; stor sekk får figuren til å lene seg fram.
+export function drawSackFigure(g, c, r, o = {}) {
+  const size = Number.isFinite(o.size) ? o.size : 0.7, t = o.t || 0, lean = (o.lean || 0) + Math.min(0.32, Math.max(0, size - 0.9) * 0.3);
+  g.save(); g.translate(c.x, c.y); g.rotate(lean); g.lineJoin = 'round'; g.lineCap = 'round';
+  // bein (går)
+  const sw = Math.sin(t * 9) * r * 0.35; g.strokeStyle = '#3b2b00'; g.lineWidth = Math.max(2, r * 0.22);
+  for (const k of [1, -1]) { g.beginPath(); g.moveTo(k * r * 0.2, r * 0.75); g.lineTo(k * r * 0.2 + k * sw, r * 1.0); g.stroke(); }
+  // sekken
+  const sw2 = r * size * 0.78, sh = r * size * 0.95, sx0 = -r * 0.62 - sw2 * 0.62, sy0 = r * 0.55 - sh;
+  g.fillStyle = '#8a5a2b'; g.strokeStyle = '#3b2410'; g.lineWidth = 2; g.beginPath(); g.roundRect(sx0 - sw2 / 2, sy0 - sh * 0.5 + sh * 0.5, sw2, sh, Math.min(sw2, sh) * 0.32); g.fill(); g.stroke();
+  g.fillStyle = '#a8713a'; g.beginPath(); g.roundRect(sx0 - sw2 / 2, sy0, sw2, sh * 0.34, Math.min(sw2, sh) * 0.28); g.fill(); g.stroke();   // lokk
+  g.fillStyle = '#ffd23f'; g.beginPath(); g.roundRect(sx0 - sw2 * 0.13, sy0 + sh * 0.26, sw2 * 0.26, sh * 0.16, 2); g.fill();   // spenne
+  if (size > 1.05) { g.fillStyle = '#c9864a'; g.beginPath(); g.roundRect(sx0 - sw2 * 0.3, sy0 + sh * 0.55, sw2 * 0.6, sh * 0.26, 3); g.fill(); g.stroke(); }   // lomme på stor sekk
+  // reim over skulderen
+  g.strokeStyle = '#3b2410'; g.lineWidth = Math.max(2, r * 0.16); g.beginPath(); g.moveTo(-r * 0.62, -r * 0.5); g.quadraticCurveTo(r * 0.1, -r * 0.2, -r * 0.45, r * 0.55); g.stroke();
+  // kroppen: den gule runde fyren som ser fremover
+  arc(g, 0, 0, r); g.fillStyle = '#ffd23f'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#3b2b00'; g.stroke();
+  g.fillStyle = '#3b2b00'; for (const ex of [0.25, 0.62]) { arc(g, (ex - 0.1) * r, -r * 0.2, Math.max(1.5, r * 0.12)); g.fill(); }
+  if (size > 1.2) { g.strokeStyle = '#3b2b00'; g.lineWidth = 1.5; g.beginPath(); g.arc(r * 0.35, r * 0.32, r * 0.18, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); arc(g, r * 0.95, -r * 0.55, Math.max(1.5, r * 0.1)); g.fillStyle = '#9fd8ff'; g.fill(); }   // anstrengt munn og en svettedråpe
+  g.restore();
+}
 export const loadColor = (id) => loadParams(id).color;
 // R257: bilen med to hjul som står på veibanen. cp = carPose(...) fra build_juice_logic.js ({ u, wr, axle, wheels: [{ u, v }, { u, v }] }); sx = verdens- til skjermpunkt.
 export function drawCar(g, cp, sx, sc) {

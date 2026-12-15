@@ -51,14 +51,14 @@ assert.ok(!V({ expert: true, help: 'none' })); assert.ok(V({ expert: true, help:
 // oppdragskort: setning med last, gap/høyde og knappenavn
 const cb = ghostCard(by('bro.level.json', 'bro1'), T); assert.equal(cb.kind, 'bridge'); assert.match(cb.full, /^Bygg en bro så figuren kommer over gapet \(35 cm\)\.$/); assert.equal(cb.tap, 'Trykk BYGG.'); assert.equal(cb.title, 'OPPDRAG');
 const clL = JSON.parse(fs.readFileSync('levels/leke.level.json', 'utf8')); applyRequired(clL, false);   // R141: dagens (lette) Nivå 7 har klassisk sted med last (ball og bil)
-const cl = ghostCard(clL.build.sites[0], T); assert.match(cl.full, /tennisballen og leke-bilen/); assert.equal(cl.icon, '🎾🚗');
-const c6 = ghostCard(by('bygglab.level.json', 'lab6'), T); assert.match(c6.full, /tennisballen, leke-bilen og roboten/);
+const cl = ghostCard(clL.build.sites[0], T); assert.match(cl.full, /figuren med lett sekk og figuren med tung sekk/); assert.equal(cl.icon, '🎒🎒');   // R277: lastene er figuren med sekk
+const c6 = ghostCard(by('bygglab.level.json', 'lab6'), T); assert.match(c6.full, /figuren med lett sekk, figuren med tung sekk og figuren med sekk/);
 const ct = ghostCard(by('trapp.level.json', 'trapp1'), T); assert.match(ct.full, /^Bygg en trapp så figuren kommer opp på hylla \(30 cm opp\)\.$/);
 const cv = ghostCard(by('vippe.level.json', 'vippe1'), T); assert.match(cv.full, /planke over gapet \(33 cm\).*10 cm høyere/);
 assert.equal(ghostCard(by('bro.level.json', 'bro1'), T, { touch: false }).tap, 'Trykk BYGG (B).', 'taster bare på tastatur');
 assert.ok(!/\b(Space|Enter|\[|tast)/i.test(cb.full + cb.tap), 'ingen taster i touch-teksten');
 assert.match(ghostCard(by('bro.level.json', 'bro1'), Te).full, /^Build a bridge so the figure can cross the gap \(35 cm\)\.$/);
-assert.equal(cb.short, 'Bro over 35 cm'); assert.equal(loadsText({ loads: ['robot'] }, T), 'roboten'); assert.deepEqual(loadIds({}), ['figure']);
+assert.equal(cb.short, 'Bro over 35 cm'); assert.equal(loadsText({ loads: ['robot'] }, T), 'figuren med sekk'); assert.deepEqual(loadIds({}), ['figure']);
 for (const { s } of all) { const c = ghostCard(s, T); assert.ok(c.full.length > 20 && c.short.length > 4 && !/undefined|\{/.test(c.full + c.short), `${s.id}: kortet er ferdig utfylt`); }
 // kortet krymper etter første BYGG
 assert.ok(!cardCompact([], 'bro:bro1')); let seen = cardMark([], 'bro:bro1'); assert.ok(cardCompact(seen, 'bro:bro1')); assert.ok(!cardCompact(seen, 'bro:x')); assert.deepEqual(cardMark(seen, 'bro:bro1'), seen);

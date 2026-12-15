@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R277 · Figuren med sekk som vokser (Fra tester: Rune) (v2.358)
+Alle laster tegnes som figuren med sekk (`drawSackFigure`, størrelse fra vekt og trinn). Sekk-stige etter bestått sted: samme bygg, `massK` × 1,5 / 2,5 / 4 / 7 / 12 (`build_sack_logic.js`, `sackStep` i `build.js`); ekstrarundene rører ikke bokføringen. Rekord i `tlm.sack`. Valg `buildsack`. Funn: sted 1 (lett last) bærer alle fem trinn med to trestaver, sted 7 (tung last) ryker på trinn 4. Åpent (neste skritt, avtalt med Rune): la stjernene følge sekken (krever at hvert av de 15 stedene sjekkes for hva som er oppnåelig innen budsjett), jevnere vanskelighet på steder med lett last, og sekk-merket på stedskortet.
+
 ### [x] R276 · Fast valglinje for valgt stav (Fra tester: Rune) (v2.357)
 Knappene som fløt rundt det valgte (rolle, stål, kopier, ✕) dokkes på én rad over kostnadslinjen med CSS (`selbar_view.js`, `selbarSlots` regner plassene; `selStep` i `build.js`). Kostnadslinjen viser det valgte. KOPIER i lim inn-modus følger fortsatt kopien. Åpent: TREKANT-hjelpen og «Hull i gulvet» flyter fortsatt på brettet.
 

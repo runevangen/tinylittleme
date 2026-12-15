@@ -1,0 +1,27 @@
+// R277: figuren med sekk som vokser. Ren logikk (ingen DOM, ingen three.js, kjøres i node: test_sack.mjs).
+// Lasten i byggeskjermen tegnes som figuren med en sekk på ryggen; sekken er vekten (større sekk = tyngre last).
+// Etter en bestått prøve kommer figuren igjen av seg selv med større sekk, til broen ryker eller største sekk er båret over.
+// Ekstrarundene endrer ikke stjerner, budsjett eller rekorder: de gir et eget sekk-merke per sted (lagres i tlm.sack).
+// Fysikken er den samme som før: en større sekk er bare massK ganger tyngre last (build_phys.js, opts.massK).
+export const SACK = { key: 'tlm.sack', k: [1, 1.5, 2.5, 4, 7, 12], max: 5, lvSize: 0.2 };   // trinn 0 = stedets egen last; 1–5 = større sekker (vekt ganger k)
+export const sackK = (lv) => SACK.k[Math.max(0, Math.min(SACK.max, Math.round(+lv) || 0))];
+// hvor stor sekken tegnes i forhold til figuren (radius r = 1): vokser med logaritmen av vekten, så både lett ball og tung bil ser riktige ut
+// lv (ekstratrinnet) legger litt til, så sekken vokser synlig for hver runde også når lasten er lett
+export const sackSize = (mass, lv = 0) => { const m = Number.isFinite(+mass) && +mass > 0 ? +mass : 1; return +Math.max(0.7, Math.min(2.8, 0.7 + 0.3 * Math.log2(1 + m) + SACK.lvSize * Math.max(0, Math.min(SACK.max, +lv || 0)))).toFixed(3); };
+// skal en ekstrarunde starte etter en ferdig runde? on = valget, lv = trinnet som nettopp ble kjørt (0 = stedets prøve),
+// won = lasten kom over, solved = stedet er bestått (alle laster), over = over budsjett, replay = avspilling, grid = rutenett-bygg
+export function sackNext({ on, lv = 0, won, solved, over, replay, grid }) {
+  if (!on || !won || replay || !grid) return null;
+  if (lv === 0 && (!solved || over)) return null;
+  return lv < SACK.max ? lv + 1 : null;
+}
+// resultatet av en stige: best = største ekstrasekk broen bar (0–3), broke = røk på neste, full = bar den største
+export const sackResult = (lv, won) => { const best = Math.max(0, won ? lv : lv - 1); return { best, broke: !won, full: best >= SACK.max }; };
+// lagring: { stedId: trinn }. Bare kjente trinn, og bare det beste beholdes.
+export function cleanSack(o) { const out = {}; if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) { const n = Math.round(+v); if (typeof k === 'string' && k && n >= 1 && n <= SACK.max) out[k] = n; } return out; }
+export function saveSack(store, siteId, best) {
+  const all = cleanSack(store.get(SACK.key, {})), was = all[siteId] || 0; if (!siteId || best <= was) return { best: was, isNew: false };
+  all[siteId] = Math.min(SACK.max, best); store.set(SACK.key, all); return { best: all[siteId], isNew: true };
+}
+export const sackBest = (store, siteId) => cleanSack(store.get(SACK.key, {}))[siteId] || 0;
+export const sackPips = (n) => '🎒'.repeat(Math.max(0, Math.min(SACK.max, n | 0)));
