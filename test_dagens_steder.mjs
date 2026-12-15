@@ -40,7 +40,7 @@ for (const s of sites) {
   const B = BL.createBuild(JSON.parse(JSON.stringify(s)), {}, []); B.gridDeck = false; GL.setMode(B, 'grid');
   const ids = GL.gridAnchors(s).map((_, i) => 'a' + (i + 1)); for (const [u, v] of sol.nodes) ids.push(GL.gAddNode(B, u, v).node.id);
   for (const [a, b, m] of sol.rods) assert.ok(GL.gAddRod(B, ids[a], ids[b], m).ok, `${s.id}: staven kan bygges`);
-  const st = starsFor(s, B.placed, B.links), stg = GS.stageOf(s), def = GL.simDefAuto(B).def;
+  const st = starsFor(s, B.placed, B.links), stg = GS.stageIn(GS.stageOf(s), true), def   /* Familie: stedets famMassK gjelder (sted 8) */ = GL.simDefAuto(B).def;
   assert.ok(st.stars >= 2, `${s.id}: minst ★★ (fikk ${st.stars}, kostnad ${st.cost})`); assert.ok(st.cost <= stg.budget, `${s.id}: innen budsjett (${st.cost} av ${stg.budget})`);
   for (const l of stg.loads) assert.equal(BP.runSim(def, { load: l, massK: stg.massK, strength: 1, ...fam }).result, 'won', `${s.id}: ${l} kommer over`);
   const mats = sol.rods.map((r) => r[2]), win = { load: stg.loads[0], stars: st.stars, over: false, mats };

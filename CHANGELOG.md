@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.345** – Testen for Dagens bro (`test_dagens_steder.mjs`) bruker nå Familie-lasten på sted 8 (`famMassK`), slik spillet gjør. Avklaring om tårn (både til å henge broen i og til å bære den nedenfra) er skrevet i `BACKLOG.md`. Ingen endring i spillet.
 - **2.344** – R264 (fra Rune): flere krav i Dagens bro. Nytt: «få ★★★» (alle steder) og «bygg bare i tre» (sted 1, 2, 3, 4, 6 og 10), i tillegg til «få minst ★★» og «få hele kolonnen over». `test_dagens_steder.mjs` krever at hvert krav kan nås der det gis. Avklaringer av to tester-ønsker er skrevet inn i `BACKLOG.md`. Filer: `dagens_logic.js`, `build.js`, `i18n.js`, testene.
 - **2.343** – To ønsker fra tester (Rune, Byggeskolen sted 11) lagt i `BACKLOG.md`: støtte under broen, og nytt design på sted 11 etter mønster av sted 8. Ingen endring i spillet.
 - **2.342** – R263 (fra Rune): sjekket at Dagens bro kan bestås på alle 15 steder. Ny test `test_dagens_steder.mjs` bygger et kjent rutenett-bygg per sted og krever minst ★★ innen budsjettet med alle stedets laster over (Familie-fysikk), og kolonnen over på sted 5 og 6. Ingen endring i spillet. Filer: `test_dagens_steder.mjs` (ny), `package.json`.
