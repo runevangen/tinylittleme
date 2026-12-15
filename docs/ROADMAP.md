@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R268 · Kabel-hengere i Ingeniør på Hengebro (Fra tester: Rune) (v2.349)
+Funn: stavenden i veiens feste dyttes ut av kanten i fysikken, så et feste av tre bærer 62 % av bruddgrensen uten last (stål 9 %). Rettet på Hengebro med `site.grid.rock` (stive staver boltet i festene). Ikke gjort: samme rettelse på de andre stedene; den gjør Ingeniør lettere overalt og krever ny innstilling av vanskelighetsgraden (testene låser dagens).
+
 ### [x] R267 · Sterkere heng fra tårn (Fra tester: Rune) (v2.348)
 Funn: heng i snor var ikke for svakt; stavenden i festet bak på kanten ble dyttet ut av underlaget, så leddet røk før lasten kom (Ingeniør). Rettet med `rock`-merke på ledd i ekstra fester. Tårnbro av tre med snor holder i begge fysikker på sted 9 (budsjett 14 → 16). Hengebro (sted 10) har fått fasit: bærekabel i bue med hengere av tre. Kjent: hengere av kabel alene holder i Familie, ikke i Ingeniør (vei-festet av tre ryker).
 

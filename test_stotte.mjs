@@ -46,4 +46,13 @@ for (const m of ['familie', 'ingenior']) { assert.equal(run(deck, m), false, `${
 { const h = sites.find((q) => q.lab.key === 'henge'), sol = h.grid.solution; assert.ok(sol && gridGhostOf(h), 'Hengebro har en løsning som kan tegnes'); assert.equal(GL.mainAnchors(h).length, 4); assert.ok(sol.rods.some((r) => r[2] === 'cable' && (r[0] === 2 || r[1] === 3)), 'kabelen henger i tårntoppene (ankre 2 og 3)');
   const hrun = (m) => { const B = BL.createBuild(JSON.parse(JSON.stringify(h)), {}, []); B.gridDeck = false; GL.setMode(B, 'grid'); assert.ok(applySpec(B, sol).ok, 'kan bygges'); const g = GS.stageIn(GS.stageOf(h), m === 'familie'); return g.loads.every((l) => BP.runSim(GL.simDefAuto(B).def, { load: l, massK: g.massK, ...famOptsOf(m) }).result === 'won'); };
   for (const m of ['familie', 'ingenior']) assert.equal(hrun(m), true, `Hengebro ${m}: løsningen holder`); }
+// 6) R268: på Hengebro er stive staver boltet i festene. Hengere av bare kabel holder da i begge fysikker; en flat kabel eller en flat rad av tre er fortsatt ikke en bro
+{ const h = sites.find((q) => q.lab.key === 'henge'); assert.equal(h.grid.rock, true, 'Hengebro har boltede fester'); for (const q of sites) if (q !== h) assert.ok(!q.grid?.rock, `${q.id}: ikke boltet (som før)`);
+  const D4 = [[-st, 0], [0, 0], [st, 0]], deck = (m) => [[0, 4, m], [4, 5, m], [5, 6, m], [6, 1, m]], arc = [[-st, 2 * st], [0, st], [st, 2 * st]], main2 = [[2, 7, 'cable'], [7, 8, 'cable'], [8, 9, 'cable'], [9, 3, 'cable']];
+  const hrun = (spec, m) => { const B = BL.createBuild(JSON.parse(JSON.stringify(h)), {}, []); B.gridDeck = false; GL.setMode(B, 'grid'); assert.ok(applySpec(B, spec).ok, 'kan bygges'); const g = GS.stageIn(GS.stageOf(h), m === 'familie'); return { won: g.loads.every((l) => BP.runSim(GL.simDefAuto(B).def, { load: l, massK: g.massK, ...famOptsOf(m) }).result === 'won'), B }; };
+  for (const m of ['familie', 'ingenior']) {
+    assert.equal(hrun({ nodes: [...D4, ...arc], rods: [...deck('wood'), ...main2, [7, 4, 'cable'], [8, 5, 'cable'], [9, 6, 'cable']] }, m).won, true, `${m}: bærekabel med hengere av kabel holder`);
+    assert.equal(hrun({ nodes: D4, rods: deck('cable') }, m).won, false, `${m}: en flat kabel er ikke en bro`); assert.equal(hrun({ nodes: D4, rods: deck('wood') }, m).won, false, `${m}: en flat rad av tre holder ikke`);
+  }
+  const { B } = hrun({ nodes: D4, rods: [[0, 4, 'wood'], [4, 5, 'wood'], [5, 6, 'wood'], [6, 1, 'cable']] }, 'ingenior'), fx = B.links.filter((l) => l.kind === 'hinge' && !l.b); assert.equal(fx.length, 2); assert.deepEqual(fx.map((l) => !!l.rock), [true, false], 'bare stive staver er boltet; kabel er som før'); }
 console.log('test_stotte ok');

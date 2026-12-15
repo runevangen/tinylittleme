@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r268-kabelhengere', version: '2.349', date: '2026-12-15', title: 'Hengebro (sted 10): en bro som henger i bare KABEL holder nå også i Ingeniør-fysikken.',
+    how: 'Åpne Byggeskolen → sted 10. Bygg veien med BLYANT i fire deler. Velg KABEL, heng en bue mellom tårntoppene og fest tre hengere ned til veien. Trykk PRØV.', level: 'bygglab', spot: null },
   { id: 'r267-taarn-holder', version: '2.348', date: '2026-12-15', title: 'Tårn virker nå i begge fysikker: en tre-bro hengt i to tårn med SNOR holder på sted 9, og Hengebro (sted 10) har fått VIS LØSNING.',
     how: 'Åpne Byggeskolen → sted 9. Bygg veien i fire deler, sett en BLYANT opp fra hver kant og en BLYANT ned til festet bak. Fest SNOR fra tårntoppene til knutene i veien og trykk PRØV.', level: 'bygglab', spot: null },
   { id: 'r266-fester-i-bakken', version: '2.347', date: '2026-12-15', title: 'Sted 9 (Bred bro) har fått tre nye fester: ett i bakken midt under broen og ett bak på hver kant. Bygg søyle eller skråstøtter nedenfra, eller tårn å henge broen i.',

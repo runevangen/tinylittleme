@@ -4001,6 +4001,7 @@
        "v": 7
       }
      ],
+     "rock": true,
      "stars": {
       "three": {
        "cost": 24,

@@ -3754,6 +3754,7 @@
               35
             ]
           ],
+          "rock": true,
           "stars": {
             "three": {
               "cost": 24,
