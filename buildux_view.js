@@ -71,7 +71,7 @@ export const buxCss = () => landCss() + mirrorCss() + `
 #bld .bxsheet .loads,#bld .bxsheet .share,#bld .bxsheet .lab{position:static;display:flex;flex-wrap:wrap;gap:8px;padding:0;pointer-events:auto}
 #bld .bxsheet .lab .nm{flex:1 1 100%;order:-1;min-height:44px}
 #bld .bxsheet .lab button[data-lb="prev"],#bld .bxsheet .lab button[data-lb="next"]{flex:1 1 40%;font-size:22px}
-#bld .bxsheet .bxshare.bxempty,#bld .bxsheet .bxgrid button[data-bx="settings"]{display:none!important}   /* R272: ⚙ står som egen knapp på byggeskjermen */
+#bld .bxsheet .bxshare.bxempty,#bld .bxsheet .bxgrid button[data-bx="settings"],#bld .bxsheet .bxgrid button[data-bx="fit"],#bld .bxsheet .bxgrid button[data-bx="menu"]{display:none!important}   /* R272: ⚙ står som egen knapp på byggeskjermen */
 #bld .bxsheet .share button.bmode,#bld .bxsheet .share button.bguide,#bld .bxsheet .share button[data-s="copy"],#bld .bxsheet .share button[data-s="paste"]{display:none!important}
 #bld .bxsheet .loads:empty{display:none}
 #bld .bxsheet .bxclose{height:54px;border-radius:14px;border:2px solid #3df0b0;background:#1f7a52;color:#fff;font:800 16px system-ui}

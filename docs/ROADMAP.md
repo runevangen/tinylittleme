@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R274 · TILPASS og MENY ut av ⋯-menyen (Fra tester: Rune) (v2.355)
+Skjult i arket med CSS (`buildux_view.js`). Igjen: last, NULLSTILL STED, LUKK. Hovedmenyen nås med tilbake-pilen og så «Tilbake» (to trykk).
+
 ### [x] R273 · Fester på sted 6 og 8 (Fra tester: Rune) (v2.354)
 Samme tre ekstra fester som sted 9. Sted 6: tre-vei i fire deler + vifte fra bakken bærer ball, bil og robot i begge fysikker (kostnad 10, ★★); tårnbro koster 16 (over budsjett 11). Sted 8: tre holder aldri, stål-vei holder alene; støtter er valgfrie. Rettet: `gridExport`/`gridImport` har ekstra fester sist, så koder fra før festene kom leses likt.
 
