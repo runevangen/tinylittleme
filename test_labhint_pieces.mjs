@@ -7,7 +7,7 @@ register('data:text/javascript,' + encodeURIComponent(`export async function res
 const P = await import('./labpieces_logic.js'), BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), GS = await import('./grid_stage.js'), F = await import('./build_family.js'), I18 = await import('./i18n.js');
 const read = (f) => fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8');
 const lab = JSON.parse(read('levels/bygglab.level.json')), sites = lab.build.sites.filter((s) => s.lab), withSol = sites.filter((s) => s.grid && s.grid.solution);
-assert.ok(withSol.length >= 3, 'minst sted 5, 6 og 8 har løsning som data');
+assert.ok(withSol.length >= 14, 'R265: alle steder unntatt Hengebro har løsning som data'); for (const s of withSol) assert.ok(s.grid.solution.rods.length >= 2, `${s.id}: minst to biter`);
 const mkB = (site) => { const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); delete B.rg.maxRods; return B; };
 const tl = (l) => (k, v) => I18.tl(l, k, v);
 
@@ -30,7 +30,7 @@ for (const site of withSol) {
   // 4) ANGRE tar bort siste bit, og tilstanden følger
   assert.ok(G.gUndo(B)); st = P.pieceState(B, site); assert.equal(st.doneN, n - 1); assert.equal(P.nextPiece(st).n, n, `${id}: ANGRE: siste bit er neste igjen`);
   // 5) egne staver fra før: bare det som mangler legges, det som er gjort er avkrysset
-  const B2 = mkB(site), p0 = pcs[1]; assert.ok(P.addPiece(B2, p0).ok); const s2 = P.pieceState(B2, site); assert.deepEqual(s2.done.map(Boolean).slice(0, 3), [false, true, false], `${id}: bit 2 er avkrysset`); assert.equal(P.nextPiece(s2).n, 1, 'neste ubygde er bit 1');
+  const B2 = mkB(site), p0 = pcs[1]; assert.ok(P.addPiece(B2, p0).ok); const s2 = P.pieceState(B2, site); assert.deepEqual(s2.done.map(Boolean).slice(0, 3), [false, true, false].slice(0, n), `${id}: bit 2 er avkrysset`);   /* R265: løsninger med to biter finnes nå */ assert.equal(P.nextPiece(s2).n, 1, 'neste ubygde er bit 1');
   let guard = 0; while (!P.pieceState(B2, site).finished && guard++ < 30) assert.ok(P.addPiece(B2, P.nextPiece(P.pieceState(B2, site))).ok);
   assert.equal(guard, n - 1, `${id}: bare de som manglet ble lagt`); assert.equal(B2.rg.rods.filter((r) => !r.deck).length, n, 'ingen dobbelt');
   // 6) en bit som ikke går, endrer ingenting

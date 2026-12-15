@@ -1509,6 +1509,27 @@
       ],
       "massK": 1,
       "budget": 8
+     },
+     "solution": {
+      "name": "to deler av tre",
+      "nodes": [
+       [
+        0,
+        0
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        1,
+        "wood"
+       ]
+      ]
      }
     },
     "ref": {
@@ -1693,6 +1714,27 @@
       ],
       "massK": 1,
       "budget": 8
+     },
+     "solution": {
+      "name": "to deler av tre opp til kanten",
+      "nodes": [
+       [
+        -0.75,
+        1.25
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        1,
+        "wood"
+       ]
+      ]
      }
     },
     "ref": {
@@ -1958,6 +2000,27 @@
       ],
       "massK": 1,
       "budget": 9
+     },
+     "solution": {
+      "name": "to deler av tre opp til kanten",
+      "nodes": [
+       [
+        -1.625,
+        0
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        1,
+        "wood"
+       ]
+      ]
      }
     },
     "ref": {
@@ -2082,6 +2145,27 @@
       ],
       "massK": 2,
       "budget": 7
+     },
+     "solution": {
+      "name": "to deler av tre",
+      "nodes": [
+       [
+        0,
+        0
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        1,
+        "wood"
+       ]
+      ]
      }
     },
     "ref": {
@@ -3099,6 +3183,27 @@
       ],
       "massK": 12,
       "budget": 9
+     },
+     "solution": {
+      "name": "to deler av stål",
+      "nodes": [
+       [
+        0,
+        0
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "steel"
+       ],
+       [
+        2,
+        1,
+        "steel"
+       ]
+      ]
      }
     },
     "ref": {
@@ -3680,6 +3785,27 @@
       "massK": 3,
       "famMassK": 4,
       "budget": 14
+     },
+     "solution": {
+      "name": "to deler av stål",
+      "nodes": [
+       [
+        -1.75,
+        0
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "steel"
+       ],
+       [
+        2,
+        1,
+        "steel"
+       ]
+      ]
      }
     },
     "ref": {
@@ -3998,6 +4124,27 @@
       "massK": 6,
       "budget": 11,
       "maxRods": 3
+     },
+     "solution": {
+      "name": "to deler av stål",
+      "nodes": [
+       [
+        -1.75,
+        0
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "steel"
+       ],
+       [
+        2,
+        1,
+        "steel"
+       ]
+      ]
      }
     },
     "ref": {
@@ -4147,6 +4294,27 @@
       "massK": 14,
       "budget": 11,
       "maxRods": 3
+     },
+     "solution": {
+      "name": "to deler av stål",
+      "nodes": [
+       [
+        -1.75,
+        0
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "steel"
+       ],
+       [
+        2,
+        1,
+        "steel"
+       ]
+      ]
      }
     },
     "ref": {
@@ -4295,6 +4463,27 @@
       "massK": 10,
       "budget": 14,
       "maxRods": 3
+     },
+     "solution": {
+      "name": "to deler av stål",
+      "nodes": [
+       [
+        0,
+        0
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "steel"
+       ],
+       [
+        2,
+        1,
+        "steel"
+       ]
+      ]
      }
     },
     "ref": {
@@ -4474,6 +4663,27 @@
       "massK": 8,
       "budget": 12,
       "maxRods": 3
+     },
+     "solution": {
+      "name": "to deler av stål opp til kanten",
+      "nodes": [
+       [
+        -1.625,
+        0
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "steel"
+       ],
+       [
+        2,
+        1,
+        "steel"
+       ]
+      ]
      }
     },
     "ref": {
@@ -4600,6 +4810,27 @@
       "massK": 10,
       "budget": 14,
       "maxRods": 2
+     },
+     "solution": {
+      "name": "to deler av stål",
+      "nodes": [
+       [
+        0,
+        0
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "steel"
+       ],
+       [
+        2,
+        1,
+        "steel"
+       ]
+      ]
      }
     },
     "ref": {

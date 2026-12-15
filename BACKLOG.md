@@ -129,7 +129,7 @@ Rune spør i rapporten (Byggeskolen, sted 5, Tau og gummi): hvordan løser man s
 Avklart 15. des: Rune vil kunne feste i bakken under broen (stolpe ned til bakken eller veggen), og i tillegg ha flere måter å bygge støttebygg på, for eksempel tårn. Tårn skal kunne brukes både til å henge broen i (feste for tau/kabel) og til å bære den nedenfra (søyle midt i spennet).
 
 ### [ ] Fra tester: Rune · Byggeskolen sted 11 (Få staver): nytt design etter mønster av sted 8 (v2.339)
-Avklart 15. des: det gjelder ikke bare sted 11. Alle byggesteder skal ha den nyeste funksjonaliteten (det sted 8 har og de andre mangler). Første skritt: liste over hva sted 8 har som de 14 andre mangler.
+Avklart 15. des: det gjelder ikke bare sted 11. Alle byggesteder skal ha den nyeste funksjonaliteten (det sted 8 har og de andre mangler). Gjort i v2.346 (R265): virkelighets-utseende på alle 15 og VIS LØSNING i rutenett på 14. Ikke valgt ennå: oppdrag med figur og egen forklaring ved tap per sted. Gjenstår: kabel-løsning for Hengebro.
 
 ### [ ] Fra tester: Rune · Dodraugen: noe skummelt som ser på deg fra høye steder (v2.283)
 Rune foreslår: når man står øverst på høye plasser, for eksempel doen, kan en «dodraug» dukke opp og se litt skummelt på deg. Idé, ikke feil. Må vurderes mot aldersvennlighet (barnevennlig, ikke redd), og kan gjøres som en liten overraskelse (kikker fram, forsvinner). Se `docs/ROADMAP.md` for nærmeste figur-/overraskelsespunkt.

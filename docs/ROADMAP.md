@@ -82,6 +82,10 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R265 · Alle steder i Byggeskolen får det sted 8 har (Fra tester: Rune) (v2.346)
+
+Virkelighets-utseende på alle 15 steder og VIS LØSNING i rutenett på 14. Gjenstår: kabel-løsning for Hengebro (holder i Familie, faller i Ingeniør), oppdrag med figur og egen forklaring ved tap per sted (ikke valgt nå).
+
 ### [x] R264 · Flere krav i Dagens bro (fra Rune) (v2.344)
 
 «Få ★★★» og «bygg bare i tre» er lagt til. Bare tre gis kun på steder der et tre-bygg er prøvd i `test_dagens_steder.mjs`.

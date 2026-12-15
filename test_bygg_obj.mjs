@@ -34,9 +34,9 @@ assert.deepEqual(objPlan('rope', 100, 10), [], 'tau tegnes som lag langs kurven'
 for (const m of ['wood', 'steel', 'rope']) { const s = objIconSvg(m); assert.match(s, /^<svg [^>]*viewBox="0 0 38 14"/); assert.ok(s.endsWith('</svg>')); assert.ok(!/NaN|undefined/.test(s), `${m} ikon uten NaN`); assert.ok(s.length < 2200, `${m} ikon er liten`); }
 assert.ok(objIconSvg('wood').includes('#ec8fa5') && objIconSvg('wood').includes('#f7d94f')); assert.ok(objIconSvg('steel').includes('#9eacbb')); assert.ok(objIconSvg('rope').includes('stroke-dasharray'));
 assert.equal(objIconSvg('cable'), null); assert.equal(objIconSvg(null), null);
-// bare piloten: valget følger R251-stedet; andre steder uendret
+// R265: valget følger R251-stedene, som nå er alle steder i Byggeskolen (piloten var bare sted 8); av i ⚙ gir vanlig visning
 const L8 = JSON.parse(read('levels/bygglab.level.json')), sites = L8.buildSites || L8.build.sites;
-for (const s of sites) assert.equal(objOn({ on: true, real: realOn({ on: true, site: s }) }), !!(s.lab && s.lab.key === 'materialer'), `${s.id}`);
+for (const s of sites) { assert.equal(objOn({ on: true, real: realOn({ on: true, site: s }) }), !!s.lab, `${s.id}`); assert.equal(objOn({ on: true, real: realOn({ on: false, site: s }) }), false, `${s.id}: av`); }
 // fysikk, priser og koder urørt; ingen enkeltsted i visningskoden; delt kode og hekter
 const strip = (x) => x.replace(/\/\/.*$/gm, '');
 assert.ok(!/build_phys|build_materials|TLM1|rodPrice|GRID_MAT/.test(strip(read('bygg_obj_logic.js') + read('bygg_obj_view.js'))), 'ingen fysikk/pris/kode');

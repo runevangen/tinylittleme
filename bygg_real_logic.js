@@ -3,7 +3,7 @@
 // (blyant = tre, jernlist = stål, snor = tau) med egenskapen som undertekst. Fysikk, priser, koder og delekoden (TLM1) er uendret: `mat` er fortsatt wood/steel/rope.
 // Alt ligger her og i bygg_real_view.js, så andre Bygglab-steder kan få det senere ved å legge nøkkelen i REAL.keys.
 export const REAL = {
-  keys: ['materialer'],            // Bygglab-steder (lab.key) som får dioramaet og gjenstandene i piloten
+  keys: ['bro', 'trapp', 'vippe', 'fagverk', 'tau', 'last', 'taaler', 'materialer', 'bred', 'henge', 'faa', 'tung', 'hull', 'skraa', 'slutt'],   // R265 (fra Rune): alle femten steder i Byggeskolen (piloten var bare sted 8)
   gridLine: 0.035, gridLineOff: 0.07,   // rutenettlinjene blir en svak hjelpeflate når dioramaet er på
   dotAlpha: 0.16, dotAlphaOff: 0.28,    // rutenettpunktene (de må fortsatt kunne ses og treffes)
   wallAlpha: 0.42, propAlpha: 0.5, glowAlpha: 0.2,   // dempet: bak byggeflaten

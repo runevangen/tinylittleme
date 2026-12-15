@@ -9,11 +9,11 @@ import { tl } from './i18n.js';
 const read = (f) => fs.readFileSync(f, 'utf8');
 const L = JSON.parse(read('levels/bygglab.level.json')), sites = L.buildSites || L.build.sites, s8 = sites.find((s) => s.lab && s.lab.key === 'materialer');
 assert.ok(s8, 'sted 8 finnes');
-// valget: bare piloten, bare når på
+// valget: alle steder i Byggeskolen (R265; piloten var bare sted 8), bare når på
 assert.equal(realOn({ on: true, site: s8 }), true); assert.equal(realOn({ on: false, site: s8 }), false);
-for (const s of sites) if (s !== s8) assert.equal(realOn({ on: true, site: s }), false, `${s.id} er uendret`);
+assert.equal(sites.length, 15); for (const s of sites) { assert.equal(realOn({ on: true, site: s }), true, `${s.id} har virkelighets-utseendet (R265)`); assert.equal(realOn({ on: false, site: s }), false, `${s.id}: av i ⚙ gir vanlig visning`); }
 assert.equal(realOn({ on: true, site: { id: 'bro1' } }), false, 'vanlige brett uendret'); assert.equal(realOn({ on: true, site: null }), false);
-assert.deepEqual(REAL.keys, ['materialer']);
+assert.deepEqual(REAL.keys, ['bro', 'trapp', 'vippe', 'fagverk', 'tau', 'last', 'taaler', 'materialer', 'bred', 'henge', 'faa', 'tung', 'hull', 'skraa', 'slutt'], 'R265: alle femten steder');
 // gjenstander: alle tre materialer, interne verdier uendret
 assert.deepEqual(Object.keys(REAL_ITEMS).sort(), [...GRID_MATS].filter((m) => m !== 'cable').sort()); assert.deepEqual(BUX_MAT_IDS, ['wood', 'steel', 'rope']);
 const T = (lang) => (k) => tl(lang, k);
