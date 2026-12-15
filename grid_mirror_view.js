@@ -30,7 +30,9 @@ export function createMirrorUI(ctx) {
   let paste = null, planKey = '', planVal = null, lblSig = '', bubSig = '', selKey = '', selVal = null;
   const B = () => ctx.getB(), site = () => ctx.site(), G = () => B().rg;
   const enabled = () => ctx.getOn() !== false;
+  const built = () => { try { const B = ctx.getB?.(); return !B || (B.placed?.length || 0) + (B.links?.length || 0) > 0; } catch { return true; } };   // R260: speil-knappene vises først når noe er bygget
   const avail = () => enabled() && grid.on() && !ctx.isSim();
+  const availSheet = () => avail() && built();
   const sel = () => {   // feltet som kopieres: følger valgt knute/stav (bufret mens ingenting endres)
     if (!avail()) return null; const g = G(), k = `${grid.selNode}|${grid.selRod}|${g.rods.length}|${g.nodes.length}`;
     if (k !== selKey) { selKey = k; selVal = (grid.selNode || grid.selRod) ? selectField(g, grid.selNode, grid.selRod) : null; } return selVal;
@@ -133,8 +135,8 @@ export function createMirrorUI(ctx) {
   }
   // tekster og synlighet i ⋯-arket
   function sync() {
-    const sec = q('.bxmir'); if (!sec) return; const sig = `${ctx.lang?.()}|${avail()}`; if (sig === lblSig) return; lblSig = sig;
-    sec.classList.toggle('show', avail()); sec.querySelector('small').textContent = T('mir.sec');
+    const sec = q('.bxmir'); if (!sec) return; const sig = `${ctx.lang?.()}|${availSheet()}`; if (sig === lblSig) return; lblSig = sig;
+    sec.classList.toggle('show', availSheet()); sec.querySelector('small').textContent = T('mir.sec');
     q('[data-bx="mirrorAdd"]').textContent = T('mir.add'); q('[data-bx="mirrorFlip"]').textContent = T('mir.flip'); q('.bxcopyx')?.setAttribute('aria-label', T('mir.cancel'));
   }
   const invalidate = () => { lblSig = ''; bubSig = ''; };

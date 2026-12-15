@@ -94,6 +94,7 @@ export function createTrussHelp(ctx) {
     grid.select(null, r.rod); cache.sig = ''; rowSig = ''; ctx.trayRender?.(); ctx.onChange?.(); return true;
   }
   function help() { toast(T('trh.help')); logEv('bygg', 'trekant- og diagonalhjelp: ? trykket'); return true; }
+  function setHidden(v) { if (!!v === hidden) return hidden; return toggleHidden(); }   // R260: styres fra ⚙
   function toggleHidden() { hidden = !hidden; shSig = ''; set(TH.key, hidden ? 1 : 0); rowSig = ''; logEv('bygg', `trekanthjelp ${hidden ? 'skjult' : 'vist'} (⋯)`); return hidden; }
 
   root.addEventListener('click', (e) => {
@@ -169,7 +170,7 @@ export function createTrussHelp(ctx) {
   }
   function reset() { prev = null; lastSel = null; idx = 0; qIdx = 0; cache.sig = ''; rowSig = ''; lastShowSig = ''; usedSinceTry = []; }
   return {
-    frame, draw, tapAt, useTri, useDiag, help, toggleHidden, onResult, reset, active, recompute,
+    frame, draw, tapAt, useTri, useDiag, help, toggleHidden, setHidden, onResult, reset, active, recompute,
     get hidden() { return hidden; }, get budgetNow() { return ctx.getBudget ? ctx.getBudget() : null; }, get stats() { return stats; }, get idx() { return idx; }, get qIdx() { return qIdx; }, setIdx: (i) => { idx = i; }, get cache() { return cache; },
   };
 }

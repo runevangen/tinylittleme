@@ -82,6 +82,10 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R260 · Ryddet ⋯-meny på byggeskjermen (fra Rune) (v2.339)
+
+Dobbeltknapper fjernet, speil bare når noe er bygget, menyen over de flytende knappene, DOBBEL BRO / trekanthjelp / nullstill alle flyttet til ⚙, og LAB 8 åpner uten lås. Sjekket på iPhone 14 i Playwright i sted 1 og 8.
+
 ### [x] R259 · ⚙ Innstillinger fra byggeskjermen (fra Rune) (v2.338)
 
 ⋯-menyen på byggeskjermen (og på låste steder) har ⚙ INNSTILLINGER, som åpner det vanlige innstillingspanelet over byggeskjermen. Opprydding i ⋯-menyen er foreslått og venter på Runes valg.

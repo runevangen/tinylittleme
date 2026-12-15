@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r260-ryddet-byggemeny', version: '2.339', date: '2026-12-15', title: 'Ryddigere ⋯-meny på byggeskjermen i Byggeskolen: færre knapper, og ingenting ligger oppå menyen. DOBBEL BRO, trekanthjelp og «Nullstill alle steder» ligger nå i ⚙. LAB 8 åpner sted 8 for alle.',
+    how: 'Hovedmenyen → LAB 8. Trykk ⋯ øverst: menyen får plass uten rulling. Trykk ⚙ INNSTILLINGER for DOBBEL BRO, trekanthjelp og nullstilling.', level: 'bygglab', spot: null },
   { id: 'r259-innstillinger-i-bygg', version: '2.338', date: '2026-12-14', title: 'Innstillingene kan nå åpnes rett fra byggeskjermen i Byggeskolen.',
     how: 'Åpne Byggeskolen, hvilket som helst sted. Trykk ⋯ øverst og så ⚙ INNSTILLINGER. Trykk Lukk: byggingen din står som før.', level: 'bygglab', spot: null },
   { id: 'r258-lab8-knapp', version: '2.337', date: '2026-12-14', title: 'Ny hurtigknapp på hovedmenyen: LAB 8 åpner Byggeskolen rett på sted 8 (Materialer).',

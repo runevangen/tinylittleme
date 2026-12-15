@@ -57,7 +57,7 @@ export const buxCss = () => landCss() + mirrorCss() + `
 #bld .bux .bxdel{position:absolute;display:none;width:52px;height:52px;border-radius:50%;border:3px solid #fff;background:#d6422f;color:#fff;font:800 24px/1 system-ui;padding:0;margin:-26px 0 0 -26px;z-index:4;box-shadow:0 3px 10px #0008;pointer-events:auto}
 #bld .bux .bxdel.show{display:block}
 #bld.sim .bux .bxdel{display:none}
-#bld .bxsheet{position:absolute;inset:0;z-index:4;align-items:flex-end;justify-content:center;background:#0009}
+#bld .bxsheet{position:absolute;inset:0;z-index:40;align-items:flex-end;justify-content:center;background:#0009}
 #bld.bux.bxopen .bxsheet{display:flex}
 #bld .bxsheet .card>*{flex:0 0 auto}
 #bld .bxsheet .card{width:min(460px,100%);max-height:86%;overflow:auto;background:#17203a;border:2px solid #6ab8ff;border-radius:18px 18px 0 0;padding:12px 12px calc(${SAFE_B} + 8px);display:flex;flex-direction:column;gap:10px;color:#fff}
@@ -73,7 +73,7 @@ export const buxCss = () => landCss() + mirrorCss() + `
 #bld .bxsheet .loads:empty{display:none}
 #bld .bxsheet .bxclose{height:54px;border-radius:14px;border:2px solid #3df0b0;background:#1f7a52;color:#fff;font:800 16px system-ui}
 #bld .bxsheet .bxtrh{display:none}
-#bld.bux.gtrok .bxsheet .bxtrh{display:block}
+#bld .bxsheet .lab .nm,#bld .bxsheet .lab button[data-lb="prev"],#bld .bxsheet .lab button[data-lb="next"],#bld .bxsheet .lab button[data-lb="all"]{display:none}
 #bld .bxsheet .bxgrid button{border:2px solid #6ab8ff;background:#121a2ce6;color:#cfe8ff;pointer-events:auto}
 @media (orientation:landscape) and (max-height:520px){
 #bld .bux .bxtop{height:42px}
@@ -149,7 +149,7 @@ export function createBuildUx(ctx) {
     for (const k of ['slow', 'pause']) { const b = q(`.bxgo [data-bx="${k}"]`); b.textContent = k === 'pause' ? T(info.speed === 'pause' ? 'grid.resume' : 'grid.pause') : T('grid.slow'); b.classList.toggle('on', info.speed === k); b.disabled = !!info.done; b.setAttribute('aria-pressed', info.speed === k ? 'true' : 'false'); }
     q('.bxst').textContent = T('bux.sheet');
     q('.bxloads small').textContent = T('bux.sec.load'); q('.bxshare small').textContent = T('bux.sec.share'); q('.bxlab small').textContent = T('bux.sec.lab');
-    q('[data-bx="fit"]').textContent = '⤢ ' + T('bux.fit'); q('[data-bx="dots"]').textContent = T(grid.dots ? 'bux.dotsOn' : 'bux.dotsOff'); { const bd = q('[data-bx="dbl"]'); if (bd) { bd.textContent = T(ctx.hasDouble?.() ? 'd25.btnOn' : 'd25.btn'); bd.style.display = ctx.getDouble?.() === false ? 'none' : ''; } } q('.bxreset').textContent = T('build.reset'); q('[data-bx="menu"]').textContent = T('build.menu'); q('[data-bx="settings"]').textContent = '⚙ ' + T('bux.settings'); q('[data-bx="close"]').textContent = T('bux.close');
+    q('[data-bx="fit"]').textContent = '⤢ ' + T('bux.fit'); q('[data-bx="dots"]').textContent = T(grid.dots ? 'bux.dotsOn' : 'bux.dotsOff'); { const bd = q('[data-bx="dbl"]'); if (bd) { bd.textContent = T(ctx.hasDouble?.() ? 'd25.btnOn' : 'd25.btn'); const dOn = ctx.getDouble?.() !== false && (ctx.getDblBtn?.() !== false || !!ctx.hasDouble?.()); bd.style.display = dOn ? '' : 'none'; const ds = q('.bxd25'); if (ds?.style) ds.style.display = dOn ? '' : 'none';   /* R260: DOBBEL BRO vises bare når den er slått på i ⚙ (eller broen alt er dobbel) */ } } q('.bxreset').textContent = T('build.reset'); q('[data-bx="menu"]').textContent = T('build.menu'); q('[data-bx="settings"]').textContent = '⚙ ' + T('bux.settings'); q('[data-bx="close"]').textContent = T('bux.close');
     q('.bxreset').style.display = info.lab ? 'none' : ''; q('[data-bx="sugg"]').textContent = T(land.skipped ? 'buxl.suggOff' : 'buxl.suggOn');
     q('.bxdel').setAttribute('aria-label', T('bux.del'));
     q('.bxloads').style.display = root.querySelector('.bxloads .loads')?.children.length ? '' : 'none'; q('.bxlab').style.display = info.lab ? '' : 'none';

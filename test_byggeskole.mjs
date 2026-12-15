@@ -34,7 +34,7 @@ assert.equal(SL.schoolBadge(SL.schoolProgress([])).kind, 'recommended'); assert.
   assert.equal(SL.schoolUrl('/spill/'), '/spill/?level=bygglab&skole=1');
   // R258: hurtiglenke rett til ett sted
   assert.equal(SL.QUICK_SITE, 'lab8'); assert.equal(SL.schoolUrl('/spill/', 'lab8'), '/spill/?level=bygglab&skole=1&sted=lab8'); assert.equal(SL.schoolUrl('/spill/', 'tull'), '/spill/?level=bygglab&skole=1', 'ukjent sted slippes ikke gjennom'); assert.equal(SL.schoolSiteParam('lab15'), 'lab15'); assert.equal(SL.schoolSiteParam('lab16'), ''); assert.equal(SL.schoolSiteParam(null), '');
-  { const main = fs.readFileSync(new URL('./main.js', import.meta.url), 'utf8'); assert.match(main, /id=\"mLab8\"/); assert.match(main, /openSchool\('hurtiglenke', QUICK_SITE\)/); assert.match(main, /bld\.open\(schoolSite, \{ force: true \}\)/); assert.match(main, /fl\('menulab8', 'spill'/); } }
+  { const main = fs.readFileSync(new URL('./main.js', import.meta.url), 'utf8'); assert.match(main, /id=\"mLab8\"/); assert.match(main, /openSchool\('hurtiglenke', QUICK_SITE\)/); assert.match(main, /bld\.open\(schoolSite, \{ force: true, free: true \}\)/); assert.match(main, /fl\('menulab8', 'spill'/); } }
 
 // 4) DOM: menyknapp og kort (stubb)
 {
