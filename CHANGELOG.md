@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.343** – To ønsker fra tester (Rune, Byggeskolen sted 11) lagt i `BACKLOG.md`: støtte under broen, og nytt design på sted 11 etter mønster av sted 8. Ingen endring i spillet.
 - **2.342** – R263 (fra Rune): sjekket at Dagens bro kan bestås på alle 15 steder. Ny test `test_dagens_steder.mjs` bygger et kjent rutenett-bygg per sted og krever minst ★★ innen budsjettet med alle stedets laster over (Familie-fysikk), og kolonnen over på sted 5 og 6. Ingen endring i spillet. Filer: `test_dagens_steder.mjs` (ny), `package.json`.
 - **2.341** – R262 (fra tester): mykere risting når broen ryker i PRØV. Utslaget er redusert fra 14 til 4 piksler, svingningen er roligere, flere brudd legges ikke sammen og starter ikke ristingen på nytt, og broen gynger ikke lenger etter et brudd. Filer: `build_juice_logic.js`, `build.js`.
 - **2.340** – R261 (fra Rune): DAGENS BRO. Ny knapp på hovedmenyen åpner dagens sted i Byggeskolen (likt for alle samme dag, stokkede runder på 15 dager) med ett krav: minst ★★, eller hele kolonnen over (bare sted 5 og 6). Bestått gir en dag i rekken (🔥), og DEL RESULTAT kopierer eller deler dato, sted, stjerner, kostnad og byggekode. Kan slås av i ⚙ → Spill (`tlm.menudaily`). Filer: `dagens_logic.js` (ny), `test_dagens.mjs` (ny), `main.js`, `build.js`, `index.html`, `i18n.js`, `settings_text.js`.
