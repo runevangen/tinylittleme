@@ -82,6 +82,10 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R262 · Mykere risting ved sammenbrudd (Fra tester) (v2.341)
+
+Meldt fra Byggeskolen sted 9: bildet hakket når broen brøt sammen. Ristingen fra R257 er dempet (4 px, roligere, ingen opphoping), og gyngingen stopper ved første brudd. Venter på bekreftelse fra mobil før saken lukkes.
+
 ### [x] R261 · Dagens bro (fra Rune) (v2.340)
 
 Knapp på hovedmenyen, dagens sted i Byggeskolen med ett krav (minst ★★ eller kolonnen), rekke og deling av resultat (`dagens_logic.js`). Mulig videre: flere kravtyper, og sjekk at ★★ kan nås i rutenett på alle 15 steder.

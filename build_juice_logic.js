@@ -5,7 +5,7 @@
 //  3) bil med hjul: bilen tegnes med to hjul som står på veibanen under seg, så den heller og følger broen når den gir etter.
 //     (Fysikken har fortsatt én kule som last. Ekte hjul er et eget valg: opts.wheels i build_phys.js.)
 // Ingen tilfeldighet: flisene får fart fra en fast tallrekke, så samme prøve ser lik ut hver gang.
-export const JUICE_DEF = Object.freeze({ on: true, shake: 1, bits: 7, maxBits: 90, life: 1.3, grav: 22, decay: 0.2, maxPx: 14 });
+export const JUICE_DEF = Object.freeze({ on: true, shake: 1, bits: 7, maxBits: 90, life: 1.3, grav: 22, decay: 0.16, maxPx: 4 });
 export const JUICE = { ...JUICE_DEF };
 const num = (v, lo, hi, d) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, +v)) : d);
 export function setJuiceCfg(c = {}) {
@@ -16,7 +16,7 @@ export function setJuiceCfg(c = {}) {
 export const resetJuiceCfg = () => Object.assign(JUICE, JUICE_DEF);
 
 // hvor mye hver hendelse rister (piksler ved shake = 1)
-export const KICK = { break: 5, linkbreak: 4, bracebreak: 3, brofall: 9, splash: 8 };
+export const KICK = { break: 2.5, linkbreak: 2, bracebreak: 1.5, brofall: 4, splash: 3.5 };   // R262 (fra tester): mykere, så bildet ikke hakker når mye ryker samtidig
 export const BIT_COL = { wood: ['#c89b5a', '#8a5a2b', '#e6c38d'], steel: ['#9aa7b5', '#5c6875', '#d5dde6'], rope: ['#d8c79a', '#a8946a', '#f1e6c4'], water: ['#7cc7ff', '#bfe6ff', '#4a90e2'] };
 export const bitMat = (m) => (m === 'steel' ? 'steel' : m === 'rope' || m === 'cable' ? 'rope' : m === 'water' ? 'water' : 'wood');
 
@@ -36,7 +36,7 @@ export function createJuice(cfg = JUICE) {
     // en hendelse fra fysikken: { type, u, v }. mat = materialet til det som røk (wood, steel, rope). Returnerer true når den ga noe.
     hit(e, mat = 'wood') {
       if (!cfg.on || !e) return false; const k = KICK[e.type]; if (!k) return false;
-      amp = Math.min(cfg.maxPx, amp + k * cfg.shake); age = 0;
+      const was = amp; amp = Math.min(cfg.maxPx, Math.max(amp, k * cfg.shake)); if (!was) age = 0;   // R262: flere brudd legges ikke sammen, og en ny risting starter ikke svingningen på nytt (det ga rykk)
       if (e.type === 'splash') spawn(e.u, e.v, 'water', cfg.bits * 2, true);
       else if (Number.isFinite(e.u) && Number.isFinite(e.v)) spawn(e.u, e.v, mat, cfg.bits, false);
       return true;
@@ -47,7 +47,7 @@ export function createJuice(cfg = JUICE) {
       for (let i = bits.length - 1; i >= 0; i--) if (bits[i].t > cfg.life) bits.splice(i, 1);
     },
     // forskyvningen av bildet nå (piksler)
-    offset() { return amp ? { dx: amp * Math.sin(age * 61), dy: amp * Math.cos(age * 47) } : { dx: 0, dy: 0 }; },
+    offset() { return amp ? { dx: amp * Math.sin(age * 31), dy: amp * Math.sin(age * 23) } : { dx: 0, dy: 0 }; },
     get amp() { return amp; },
     bits: () => bits.map((b) => ({ u: b.u, v: b.v, rot: b.rot, len: b.len, col: b.col, a: Math.max(0, 1 - b.t / cfg.life), drop: b.drop })),
     clear() { amp = 0; age = 0; bits.length = 0; },

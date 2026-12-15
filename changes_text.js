@@ -1,6 +1,7 @@
 // R146: NYTT-menyen på to språk. id (fra changes_data.js) → [kortere norsk tittel eller null (da brukes title i changes_data.js), engelsk tittel, engelsk «slik tester du»].
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
+  'r262-mykere-risting': [null, 'The picture shakes much more gently when the bridge breaks in TRY, so it no longer stutters.', 'Open Build School, place 9. Build a bridge that is too weak and tap TRY. The picture only trembles a little when parts break. Shake can be turned off in ⚙ → Game.'],
   'r261-dagens-bro': [null, 'New: DAILY BRIDGE. Every day you get one place in Build School with one requirement. Make it, and your streak grows, and you can share the result.', 'Main menu, DAILY BRIDGE. Build the bridge and tap TRY until the requirement on the yellow badge is met. Tap SHARE RESULT on the card that appears.'],
   'r260-ryddet-byggemeny': [null, 'Tidier ⋯ menu on the build screen in Build School: fewer buttons, and nothing covers the menu. DOUBLE BRIDGE, triangle help and "Reset all places" are now in ⚙. LAB 8 opens place 8 for everyone.', 'Main menu, LAB 8. Tap ⋯ at the top: the menu fits without scrolling. Tap ⚙ SETTINGS for DOUBLE BRIDGE, triangle help and reset.'],
   'r259-innstillinger-i-bygg': [null, 'Settings can now be opened straight from the build screen in Build School.', 'Open Build School, any place. Tap ⋯ at the top and then ⚙ SETTINGS. Tap Close: your build is still there.'],
