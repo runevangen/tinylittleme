@@ -948,7 +948,7 @@ export function createBuildMode({ getSack = () => true, getWheels = () => false,
         for (const seg of p.segs) {
           if (!seg.length) continue; const pts = seg.map((q) => sx(q.u, q.v));
           const gx = gR(p.id), gk = gx ? gWidthK(gx.kind) : 1;   // R73: strekk tynnere, trykk tykkere
-          if (tilt25()) rodDepth25(g2, pts[0], pts[pts.length - 1], t.h * sc * gk, t.color, () => { g2.beginPath(); pts.forEach((q, i) => (i ? g2.lineTo(q.x, q.y) : g2.moveTo(q.x, q.y))); if (pts.length === 1) g2.lineTo(pts[0].x + 0.1, pts[0].y); });   // R137: dybde og skygge også under prøven og i replay
+          if (tilt25()) rodDepth25(g2, pts[0], pts[pts.length - 1], t.h * sc * gk, t.color, () => { g2.beginPath(); pts.forEach((q, i) => (i ? g2.lineTo(q.x, q.y) : g2.moveTo(q.x, q.y))); if (pts.length === 1) g2.lineTo(pts[0].x + 0.1, pts[0].y); }, false, !!(objSim && isObjMat(parseRod(p.type)?.mat) && !deckIds.has(p.id)));   // R137: dybde og skygge også under prøven og i replay. R279: gjenstander får bare skygge
           if (simPass.has(p.id)) g2.globalAlpha = 0.62;   // R157: bjelker og tau ligger bak veibanen: lasten går foran dem
           const bodyCol = solid && SOLID.tint && p.warn > 0 ? warnCss(t.color, p.warn) : gx ? gStressCss(gx.r, gamma) : stressOn ? tint(t.color, lm.parts.get(p.id), 0.8) : mixCol(t.color, Math.min(1, Math.max(0, (p.stress - 0.35) / 0.65)));
           const objW = t.h * sc * gk, a0 = pts[0], a1 = pts[pts.length - 1], dev = pts.length > 2 ? Math.max(...pts.map((q) => Math.abs((q.x - a0.x) * (a1.y - a0.y) - (q.y - a0.y) * (a1.x - a0.x)) / (Math.hypot(a1.x - a0.x, a1.y - a0.y) || 1))) : 0;

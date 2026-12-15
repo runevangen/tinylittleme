@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R279 · Fjern brun bakside rundt gjenstander (Fra tester: Rune) (v2.360)
+`rodDepth25` har fått `shadowOnly`; brukes når staven tegnes som gjenstand (`grid_view.js` og prøven i `build.js`). Veibanen og vanlige bjelker (uten gjenstander) har baksiden som før.
+
 ### [x] R278 · Gulv ved å trykke staven en gang til (Fra tester: Rune) (v2.359)
 Trykk på allerede valgt stav kaller `rodAgain` (bytter rolle med `roleToggle`; snor/kabel gir melding). Gjelder berøring i den nye byggeskjermen og `grid.tap`.
 

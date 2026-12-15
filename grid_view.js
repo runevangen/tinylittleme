@@ -224,7 +224,7 @@ export function createGridUI(ctx) {
       const drop = ropeDrop(r.mat, pb.x - pa.x, pb.y - pa.y), cab = drop > 0, cx = (pa.x + pb.x) / 2, cy = (pa.y + pb.y) / 2 + drop;   // R127/R246: tau og kabel henger ned (kvadratisk kurve), mest når de ligger vannrett; fysikken har samme slakk (ropeLen)
       const seg = () => { g2.beginPath(); g2.moveTo(pa.x, pa.y); if (cab) g2.quadraticCurveTo(cx, cy, pb.x, pb.y); else g2.lineTo(pb.x, pb.y); };
       if (skelOnly) continue;   // R219: bare skjelett: stavene tegnes som gule linjer etterpå
-      if (t25) rodDepth25(g2, pa, pb, w, mcol, seg);   // R137: tykkelse og skygge (samme linje som før)
+      if (t25) rodDepth25(g2, pa, pb, w, mcol, seg, false, !!(ctx.getObj?.() && isObjMat(r.mat)));   // R279: gjenstander får bare skygge, ingen brun bakside   // R137: tykkelse og skygge (samme linje som før)
       if (ctx.getObj?.() && isObjMat(r.mat)) { if (r.mat === 'rope') drawObjRope(g2, pa, pb, w, seg, { sel: isSel }); else drawObjRod(g2, pa, pb, w, r.mat, { sel: isSel }); continue; }   // R253: staven tegnes som gjenstanden (blyant, jernlist, snor)
       if (sp.real && !cab) { drawRealRod(g2, pa, pb, w, r.mat, mcol, isSel); continue; }   // R219: ekte materialtegning (skjelettet legges over etterpå)
       g2.strokeStyle = isSel ? '#ffffff' : '#1a1208'; g2.lineWidth = w + (isSel ? 6 : beam ? 3 : 4); seg(); g2.stroke();

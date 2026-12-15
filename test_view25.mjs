@@ -50,7 +50,7 @@ const dv = V.depthVec(10); assert.ok(dv.y < 0 && dv.x > 0, 'dybden går bakover:
 assert.ok(V.rodDepth(3) >= 5 && V.rodDepth(40) <= 13); assert.ok(V.EXTRA_STROKES_PER_ROD <= 4, 'budsjett: høyst 4 ekstra strøk per stav (ingen nye shadere, samme lerret)');
 // (6) delt kode, valg og logg
 const bv = read('grid_view.js'), main = read('main.js'), b = read('build.js'), idx = read('index.html');
-assert.match(bv, /rodDepth25/); assert.match(bv, /nodeBall25/); assert.ok(!/lab\d/.test(bv), 'ingen egen kode for Bygglab (R101)');
+assert.match(bv, /rodDepth25/); assert.match(read('build_view25_view.js'), /if \(shadowOnly\) return;/, 'R279: gjenstander får bare skygge, ingen bakside'); assert.match(bv, /nodeBall25/); assert.ok(!/lab\d/.test(bv), 'ingen egen kode for Bygglab (R101)');
 assert.match(main, /fl\('buildview25', 'spill'[^\n]*, true, \(\) => buildView25/, 'valget buildview25 i ⚙ → Spill, standard på');
 assert.match(main, /logEv\('bygg', `visning 2,5D/); assert.match(b, /visning 2,5D/); assert.match(main, /getView25: \(\) => buildView25/);
 for (const f of ['build_view25', 'build_view25_view']) assert.ok(idx.includes(`'${f}'`), f + ' i files i index.html');

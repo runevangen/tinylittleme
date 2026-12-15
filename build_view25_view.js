@@ -2,11 +2,13 @@
 import { depthVec, rodDepth, SLAB_DEPTH, shadeHex, TILT } from './build_view25.js';
 
 // dybde og skygge bak en stav (kalles FØR selve staven tegnes). pa/pb er skjermpunkter, w tykkelsen, col materialfargen, path() tegner banen (rett eller kabelkurve)
-export function rodDepth25(g2, pa, pb, w, col, path, slab = false) {
+// shadowOnly (R279): bare skyggen under, ingen bakside. Brukes når staven tegnes som en gjenstand (blyant, jernlist, snor): gjenstanden er smalere enn
+// den gamle bjelken, så baksiden stakk ut på begge sider og så ut som en brun glorie.
+export function rodDepth25(g2, pa, pb, w, col, path, slab = false, shadowOnly = false) {
   const dz = slab ? SLAB_DEPTH * TILT.k : rodDepth(w), v = depthVec(dz), side = shadeHex(col, slab ? 0.8 : 0.5);
   g2.save(); g2.lineCap = slab ? 'butt' : 'round'; g2.lineJoin = 'round';
   g2.globalAlpha = 0.16; g2.strokeStyle = '#000'; g2.lineWidth = w + 6; g2.translate(0, dz * 1.4 + 3); path(); g2.stroke(); // myk skygge under bygget
-  g2.restore(); g2.save(); g2.lineCap = slab ? 'butt' : 'round'; g2.lineJoin = 'round'; g2.strokeStyle = side;
+  g2.restore(); if (shadowOnly) return; g2.save(); g2.lineCap = slab ? 'butt' : 'round'; g2.lineJoin = 'round'; g2.strokeStyle = side;
   for (const k of [1, 0.66, 0.33]) { g2.save(); g2.translate(v.x * k, v.y * k); g2.lineWidth = w + 2; path(); g2.stroke(); g2.restore(); }
   g2.restore();
 }
