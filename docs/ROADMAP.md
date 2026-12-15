@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R270 · KODE og LIM INN fra ⋯-menyen til ⚙ (Fra tester: Rune) (v2.351)
+Menyen i byggeskjermen har bare speil, last, NULLSTILL STED, TILPASS, ⚙, MENY og LUKK. KODE og LIM INN står øverst i ⚙ mens du bygger.
+
 ### [ ] R269 · Rett festene på alle steder i Byggeskolen (Fra tester: Rune) – prøvd i v2.350, ikke lagt ut
 Mål: fjerne feilen der stavenden i veiens feste dyttes ut av kanten (feste av tre bærer 62 % av bruddgrensen uten last). Prøvd 15. des, tre varianter, alle med `site.grid.rock` på alle 15 steder:
 1. Stavenden kolliderer ikke med kanten (som Hengebro i R268): 6 testfiler slår ut. Kanten bar også stavenden, så noe blir svakere (eksempelbroen på Fagverk bærer ikke ballen, kongestolpen på sted 8 får leddbrudd) og noe sterkere (svakt bygg på Trapp vinner, en ramme uten diagonaler holder: da forsvinner poenget med trekanter).

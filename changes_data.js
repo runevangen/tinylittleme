@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r270-kode-i-innstillinger', version: '2.351', date: '2026-12-15', title: 'KODE og LIM INN er flyttet fra ⋯-menyen i byggeskjermen til ⚙, så menyen er kortere.',
+    how: 'Åpne Byggeskolen → et sted og bygg noe. Trykk ⋯ → ⚙. Øverst står «KODE: kopier bygget» og «LIM INN kode».', level: 'bygglab', spot: null },
   { id: 'r268-kabelhengere', version: '2.349', date: '2026-12-15', title: 'Hengebro (sted 10): en bro som henger i bare KABEL holder nå også i Ingeniør-fysikken.',
     how: 'Åpne Byggeskolen → sted 10. Bygg veien med BLYANT i fire deler. Velg KABEL, heng en bue mellom tårntoppene og fest tre hengere ned til veien. Trykk PRØV.', level: 'bygglab', spot: null },
   { id: 'r267-taarn-holder', version: '2.348', date: '2026-12-15', title: 'Tårn virker nå i begge fysikker: en tre-bro hengt i to tårn med SNOR holder på sted 9, og Hengebro (sted 10) har fått VIS LØSNING.',

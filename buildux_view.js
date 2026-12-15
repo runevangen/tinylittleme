@@ -69,7 +69,8 @@ export const buxCss = () => landCss() + mirrorCss() + `
 #bld .bxsheet .loads,#bld .bxsheet .share,#bld .bxsheet .lab{position:static;display:flex;flex-wrap:wrap;gap:8px;padding:0;pointer-events:auto}
 #bld .bxsheet .lab .nm{flex:1 1 100%;order:-1;min-height:44px}
 #bld .bxsheet .lab button[data-lb="prev"],#bld .bxsheet .lab button[data-lb="next"]{flex:1 1 40%;font-size:22px}
-#bld .bxsheet .share button.bmode,#bld .bxsheet .share button.bguide{display:none!important}
+#bld .bxsheet .bxshare.bxempty{display:none!important}
+#bld .bxsheet .share button.bmode,#bld .bxsheet .share button.bguide,#bld .bxsheet .share button[data-s="copy"],#bld .bxsheet .share button[data-s="paste"]{display:none!important}
 #bld .bxsheet .loads:empty{display:none}
 #bld .bxsheet .bxclose{height:54px;border-radius:14px;border:2px solid #3df0b0;background:#1f7a52;color:#fff;font:800 16px system-ui}
 #bld .bxsheet .bxtrh{display:none}
@@ -297,7 +298,8 @@ export function createBuildUx(ctx) {
   }
 
   // ---- knapper ----
-  function sheet(open) { root.classList.toggle('bxopen', !!open && on()); invalidate(); if (open) logEv('byggux', 'meny åpnet'); }
+  function sheet(open) { root.classList.toggle('bxopen', !!open && on()); invalidate(); if (open) logEv('byggux', 'meny åpnet');
+    if (open) try { const sh = root.querySelector('.bxshare'); if (sh?.querySelectorAll) sh.classList.toggle('bxempty', ![...sh.querySelectorAll('button')].some((b) => getComputedStyle(b).display !== 'none')); } catch { /* uten DOM (tester): ingenting å skjule */ } }   // R270: seksjonen skjules når KODE/LIM INN (nå i ⚙) var det eneste i den
   // R252: materialknapp: bare tillatte stoffer velges; ellers kort melding (med knappene) og logg
   function pickM(id) {
     const ok = allowedNow(); if (!ok.includes(id)) { const r = matRejectInfo(id, ok); toast(T(r.key, { mat: T('grid.mat.' + id), list: r.mats.map((m) => T('grid.mat.' + m)).join(', ') })); buzz?.(12); logEv('material_avvist', r.log); return; }
