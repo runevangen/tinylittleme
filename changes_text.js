@@ -1,6 +1,7 @@
 // R146: NYTT-menyen på to språk. id (fra changes_data.js) → [kortere norsk tittel eller null (da brukes title i changes_data.js), engelsk tittel, engelsk «slik tester du»].
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
+  'r273-fester-sted-6-og-8': [null, 'Place 6 (Load) and place 8 (Materials) have the same fixing points as place 9: one in the ground under the bridge and one behind each edge.', 'Open Build School, place 6. Build the road with PENCIL in four parts, and drag three bars from the grey base in the gap up to the joints in the road. Tap TRY for each load.'],
   'r272-kortere-meny': [null, 'The ⋯ menu on the build screen is shorter: the mirror buttons have moved to ⚙, and ⚙ is only its own button on the screen.', 'Open Build School, any place, and build something. Tap ⋯ to see the short menu. Tap ⚙ at the top right: MIRROR AND ADD and FLIP are there.'],
   'r271-gear-paa-byggeskjermen': [null, 'The build screen has its own ⚙ button at the top right, so settings are one tap away.', 'Open Build School, any place. Tap the round ⚙ button at the top right. Close settings and you are back in the build.'],
   'r270-kode-i-innstillinger': [null, 'CODE and PASTE have moved from the ⋯ menu on the build screen to ⚙, so the menu is shorter.', 'Open Build School, any place, and build something. Tap ⋯, then ⚙. At the top are «CODE: copy the build» and «PASTE code».'],

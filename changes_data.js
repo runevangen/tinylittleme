@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r273-fester-sted-6-og-8', version: '2.354', date: '2026-12-15', title: 'Sted 6 (Last) og sted 8 (Materialer) har fått de samme festene som sted 9: ett i bakken under broen og ett bak på hver kant.',
+    how: 'Åpne Byggeskolen → sted 6. Bygg veien med BLYANT i fire deler, og dra tre staver fra den grå sokkelen i hullet opp til knutene i veien. Trykk PRØV for hver last.', level: 'bygglab', spot: null },
   { id: 'r272-kortere-meny', version: '2.353', date: '2026-12-15', title: 'Menyen (⋯) i byggeskjermen er kortere: speil-knappene er flyttet til ⚙, og ⚙ står bare som egen knapp på skjermen.',
     how: 'Åpne Byggeskolen → et sted og bygg noe. Trykk ⋯ og se den korte menyen. Trykk ⚙ øverst til høyre: der står SPEIL OG LEGG TIL og SNU.', level: 'bygglab', spot: null },
   { id: 'r271-gear-paa-byggeskjermen', version: '2.352', date: '2026-12-15', title: 'Byggeskjermen har fått en egen ⚙-knapp øverst til høyre, så du når innstillingene med ett trykk.',

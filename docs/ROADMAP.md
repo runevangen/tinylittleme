@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R273 · Fester på sted 6 og 8 (Fra tester: Rune) (v2.354)
+Samme tre ekstra fester som sted 9. Sted 6: tre-vei i fire deler + vifte fra bakken bærer ball, bil og robot i begge fysikker (kostnad 10, ★★); tårnbro koster 16 (over budsjett 11). Sted 8: tre holder aldri, stål-vei holder alene; støtter er valgfrie. Rettet: `gridExport`/`gridImport` har ekstra fester sist, så koder fra før festene kom leses likt.
+
 ### [x] R272 · Kortere ⋯-meny: ⚙ og speil ut (Fra tester: Rune) (v2.353)
 ⚙ skjules i arket (egen knapp på skjermen). Speil-knappene skjules i arket og står øverst i ⚙ mens du bygger (`bld.bux.mirror('add'|'flip')`, `mirrorOk()`). Igjen i menyen: last, NULLSTILL STED, TILPASS, MENY, LUKK.
 

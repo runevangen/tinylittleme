@@ -301,9 +301,10 @@ export const gridClone = clone;
 
 // ---------- kode (deling) ----------
 // [2, stedets id, knuter [[u, v] i tusendeler, uten ankrene], staver [[a, b, materiale]] (a og b = nummer i listen ankre + knuter)]
+const exNodeTest = (site) => { const ex = extraAnchors(site); return (n) => ex.some((e) => same(e.u, n.u) && same(e.v, n.v)); };
 export function gridExport(B) {
   const G = B.rg; if (!G) return null;
-  const order = [...G.nodes.filter((n) => n.fixed), ...G.nodes.filter((n) => n.deck), ...userNodes(G)], ix = new Map(order.map((n, i) => [n.id, i]));   // ankre, dekk, så det du la til
+  const isEx = exNodeTest(B.site), order = [...G.nodes.filter((n) => n.fixed && !isEx(n)), ...G.nodes.filter((n) => n.deck), ...userNodes(G), ...G.nodes.filter((n) => n.fixed && isEx(n))], ix = new Map(order.map((n, i) => [n.id, i]));   // ankre, dekk, det du la til, og SIST ekstra fester (R273: koder laget før stedet fikk ekstra fester leses som før)
   const nodes = userNodes(G).map((n) => [Math.round(n.u * 1000), Math.round(n.v * 1000)]);
   const rods = userRods(G).map((r) => [ix.get(r.a), ix.get(r.b), GRID_MATS.indexOf(r.mat), ...(roleCode(r.role) ? [roleCode(r.role)] : [])]);   // R157: fjerde tall = valgt rolle (1 gulv, 2 bjelke); gamle koder har tre
   const body = toB64(JSON.stringify([G.deck ? CODE_GRID_DECK : CODE_GRID, B.site.id, nodes, rods])), code = `${CODE_PREFIX}${body}.${fnv(body)}`;
@@ -329,10 +330,11 @@ export function gridImport(code, B) {
     const p = pts.find((z) => same(z.u, q[0] / 1000) && same(z.v, q[1] / 1000)); if (!p || nodeAt(G, p.u, p.v)) return bad('verdi');
     G.nodes.push({ id: 'kn' + G.n++, u: p.u, v: p.v });
   }
+  const isEx = exNodeTest(B.site), order = [...G.nodes.filter((n) => !(n.fixed && isEx(n))), ...G.nodes.filter((n) => n.fixed && isEx(n))];   // R273: samme rekkefølge som gridExport (ekstra fester sist)
   for (const q of j[3]) {
     if (!Array.isArray(q) || (q.length !== 3 && q.length !== 4) || !q.every((x) => Number.isInteger(x))) return bad('format');
     if (q.length === 4 && !roleFromCode(q[3])) return bad('verdi');
-    const a = G.nodes[q[0]], b = G.nodes[q[1]], mat = GRID_MATS[q[2]]; if (!a || !b || !mat || q[0] < 0 || q[1] < 0) return bad('verdi');
+    const a = order[q[0]], b = order[q[1]], mat = GRID_MATS[q[2]]; if (!a || !b || !mat || q[0] < 0 || q[1] < 0) return bad('verdi');
     const c = rodCheck(G, a.id, b.id, maxLenOf(B)); if (!c.ok) return bad('verdi');
     G.rods.push({ id: 'st' + G.r++, a: a.id, b: b.id, mat, ...(q.length === 4 ? { role: roleFromCode(q[3]) } : {}) });
   }
