@@ -152,6 +152,7 @@ export function createSim(def, opts = {}) {
         for (const x of na) { const q = pin(P[x].x, P[x].y); if (x === link.pa) link.pb = q; const c = { a: x, b: q, rest: 0, k: 1, type: 'eq', link }; cons.push(c); link.cons.push(c); }
       }
     }
+    if (l.kind === 'hinge' && !(bi >= 0) && l.rock) for (const c of link.cons) P[c.a].rock = true;   // R267: ekstra feste oppå kanten (`rock`, settes av rutenettet for `site.grid.extra`): stavenden er boltet i underlaget og skal ikke dyttes ut av det (ellers ryker leddet før lasten kommer). Vanlige ankre er som før
     links.push(link);
   }
 
@@ -237,7 +238,7 @@ export function createSim(def, opts = {}) {
 
   // start: løft deler som ligger delvis inne i underlaget rett opp (ellers skyter de av gårde)
   for (const B of bodies) {
-    let lift = 0; for (const i of B.idx) for (const bx of boxes) { const p = P[i]; if (p.x > bx.x0 - p.r && p.x < bx.x1 + p.r && p.y < bx.y1 + p.r && p.y > bx.y0) lift = Math.max(lift, bx.y1 + p.r - p.y); }
+    let lift = 0; for (const i of B.idx) for (const bx of boxes) { const p = P[i]; if (p.rock) continue; if (p.x > bx.x0 - p.r && p.x < bx.x1 + p.r && p.y < bx.y1 + p.r && p.y > bx.y0) lift = Math.max(lift, bx.y1 + p.r - p.y); }
     if (lift > 0 && lift < 1) for (const i of B.idx) { P[i].y += lift; P[i].py = P[i].y; }
   }
   for (const id of def.loadPass || []) { const y = bodyOf.get(id); if (y !== undefined) for (const V of veh) noCol.add(`${y},${V.bi}`); }   // R102: støttestaver (steile) stopper ikke lasten
@@ -335,7 +336,7 @@ export function createSim(def, opts = {}) {
         const A = bbox[i], B = bbox[j]; if (A.x1 < B.x0 || B.x1 < A.x0 || A.y1 < B.y0 || B.y1 < A.y0 || noColide(i, j)) continue;
         for (const ia of bodies[i].idx) for (const ib of bodies[j].idx) collidePair(P[ia], P[ib]);
       }
-      for (const p of P) if (p.w) for (const bx of boxes) collideBox(p, bx);
+      for (const p of P) if (p.w && !p.rock) for (const bx of boxes) collideBox(p, bx);
     }
     for (const c of cons) if (c.link) c.f = (c.type === 'pin' ? Math.hypot(c.lx, c.ly) : c.type === 'spring' ? Math.max(0, -c.lam) : Math.abs(c.lam)) / (h * h);   // fjær: bare strekk får den til å ryke
     for (const B of bodies) if (B.kind === 'chain') for (const g of B.groups) { const r = moments(g, h); g.mf += (r.m - g.mf) * MOM_FILTER; g.at = r.at; g.ax = r.ax; }   // R49a1: bøyemoment (glattet)

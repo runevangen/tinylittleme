@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R267 · Sterkere heng fra tårn (Fra tester: Rune) (v2.348)
+Funn: heng i snor var ikke for svakt; stavenden i festet bak på kanten ble dyttet ut av underlaget, så leddet røk før lasten kom (Ingeniør). Rettet med `rock`-merke på ledd i ekstra fester. Tårnbro av tre med snor holder i begge fysikker på sted 9 (budsjett 14 → 16). Hengebro (sted 10) har fått fasit: bærekabel i bue med hengere av tre. Kjent: hengere av kabel alene holder i Familie, ikke i Ingeniør (vei-festet av tre ryker).
+
 ### [x] R266 · Fester i bakken og tårn i Byggeskolen, prøvd på sted 9 (Fra tester: Rune) (v2.347)
 Ekstra fester (`site.grid.extra`, etter de vanlige ankrene så gamle byggedata gjelder): ett i bakken midt under broen, ett bak på hver kant. Søyle/skråstøtter nedenfra og tårn med bakstag kan bygges. Funn: på sted 11 og 13 (maks 3 staver) kan ikke støtter bygges, derfor sted 9. Heng i SNOR fra tårn holder i Familie, ikke i Ingeniør (samme svakhet som Hengebro). Gjenstår (ikke bestilt): flere steder, egne stjernekrav for støttebygg, sterkere heng i Ingeniør.
 

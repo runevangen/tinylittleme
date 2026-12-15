@@ -3798,7 +3798,7 @@
       ],
       "massK": 3,
       "famMassK": 4,
-      "budget": 14
+      "budget": 16
      },
      "solution": {
       "name": "tre-bro med to skråstøtter fra bakken",
@@ -4022,7 +4022,93 @@
      "mats": [
       "wood",
       "cable"
-     ]
+     ],
+     "solution": {
+      "name": "bærekabel i bue med hengere av tre",
+      "nodes": [
+       [
+        -1.75,
+        0
+       ],
+       [
+        0,
+        0
+       ],
+       [
+        1.75,
+        0
+       ],
+       [
+        -1.75,
+        3.5
+       ],
+       [
+        0,
+        1.75
+       ],
+       [
+        1.75,
+        3.5
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        4,
+        "wood"
+       ],
+       [
+        4,
+        5,
+        "wood"
+       ],
+       [
+        5,
+        6,
+        "wood"
+       ],
+       [
+        6,
+        1,
+        "wood"
+       ],
+       [
+        2,
+        7,
+        "cable"
+       ],
+       [
+        7,
+        8,
+        "cable"
+       ],
+       [
+        8,
+        9,
+        "cable"
+       ],
+       [
+        9,
+        3,
+        "cable"
+       ],
+       [
+        7,
+        4,
+        "wood"
+       ],
+       [
+        8,
+        5,
+        "wood"
+       ],
+       [
+        9,
+        6,
+        "wood"
+       ]
+      ]
+     }
     },
     "ref": {
      "placed": [

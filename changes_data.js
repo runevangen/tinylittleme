@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r267-taarn-holder', version: '2.348', date: '2026-12-15', title: 'Tårn virker nå i begge fysikker: en tre-bro hengt i to tårn med SNOR holder på sted 9, og Hengebro (sted 10) har fått VIS LØSNING.',
+    how: 'Åpne Byggeskolen → sted 9. Bygg veien i fire deler, sett en BLYANT opp fra hver kant og en BLYANT ned til festet bak. Fest SNOR fra tårntoppene til knutene i veien og trykk PRØV.', level: 'bygglab', spot: null },
   { id: 'r266-fester-i-bakken', version: '2.347', date: '2026-12-15', title: 'Sted 9 (Bred bro) har fått tre nye fester: ett i bakken midt under broen og ett bak på hver kant. Bygg søyle eller skråstøtter nedenfra, eller tårn å henge broen i.',
     how: 'Åpne Byggeskolen → sted 9. Bygg veien med BLYANT, og dra så staver fra den grå sokkelen i hullet opp til veien. Trykk PRØV. VIS LØSNING viser ett forslag.', level: 'bygglab', spot: null },
   { id: 'r265-alle-steder-som-sted8', version: '2.346', date: '2026-12-15', title: 'Alle steder i Byggeskolen ser nå ut som sted 8: hylle og ting i bakgrunnen, og BLYANT, JERNLIST og SNOR som materialer. VIS LØSNING med nummererte steg finnes på 14 av 15 steder.',

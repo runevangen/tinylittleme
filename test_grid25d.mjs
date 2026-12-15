@@ -101,7 +101,7 @@ X.setLegacyWind(true);   // R245: avsnitt 1–6 tester den gamle sidevind-fysikk
 // ---------- 5) R245: standard (buildwind av): ren 2D, bred bro er bare utseende ----------
 X.setLegacyWind(false);
 {
-  const st = stageOf('bred'); assert.ok(st && !st.wind && st.budget === 14 && st.massK === 3 && st.loads[0] === 'car', 'Bred bro: ingen sidevind, tyngre last (bil ×3)');
+  const st = stageOf('bred'); assert.ok(st && !st.wind && st.budget === 16 && st.massK === 3 && st.loads[0] === 'car', 'Bred bro: ingen sidevind, tyngre last (bil ×3), budsjett 16 (R267: plass til tårnbro)');
   assert.equal(sites.filter((s) => GS.stageOf(s)?.wind).length, 0, 'ingen sted har vind lenger'); assert.equal(X.windOf(st), 0);
   assert.equal(site('bred').lab.n, 9); assert.ok(GS.stageLocked(sites, new Set(), 'lab9') && !GS.stageLocked(sites, new Set(['lab8']), 'lab9'), 'rekkefølge og nøkkel (lab9) uendret: låst til Materialer er bestått');
   const run = (B, mat) => BP.runSim2(G.simDefAuto(B).def, { load: 'car', massK: st.massK, wind: X.windFor(B, st) }).result;

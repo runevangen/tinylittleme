@@ -125,10 +125,10 @@ export function derive(B) {
   }
   const local = (r, nid) => { const L = rodLen(G, r); return { x: nid === r.a ? -L / 2 : L / 2, y: 0 }; };
   const jk = (r) => (GRID_MAT[r.mat].joint || 1) * (brace.has(r.id) ? BRACE.joint : 1);   // leddets styrke følger det svakeste materialet i knuten
-  let k = 1;
+  let k = 1; const exA = extraAnchors(B.site);   // R267: ledd i ekstra fester merkes `rock` (fysikken dytter ikke stavenden ut av underlaget)
   for (const n of G.nodes) {
     const rs = rodsAt(G, n.id).sort((x, y) => order.get(x.id) - order.get(y.id)); if (!rs.length) continue;
-    if (n.fixed) { const kf = Math.max(...rs.map(jk)); for (const r of rs) links.push({ id: 'h' + k++, kind: 'hinge', a: r.id, la: local(r, n.id), b: null, lb: null, g: { u: n.u, v: n.v }, free: true, k: kf }); }   // R74: ved ankeret holder det sterkeste materialet (stål) på ankerleddene
+    if (n.fixed) { const kf = Math.max(...rs.map(jk)), rock = exA.some((e) => same(e.u, n.u) && same(e.v, n.v)); for (const r of rs) links.push({ id: 'h' + k++, kind: 'hinge', a: r.id, la: local(r, n.id), b: null, lb: null, g: { u: n.u, v: n.v }, free: true, k: kf, ...(rock ? { rock: true } : {}) }); }   // R74: ved ankeret holder det sterkeste materialet (stål) på ankerleddene
     else for (let i = 1; i < rs.length; i++) links.push({ id: 'h' + k++, kind: 'hinge', a: rs[0].id, la: local(rs[0], n.id), b: rs[i].id, lb: local(rs[i], n.id), g: null, free: true, k: jointK(G, rs[0], rs[i], jk) });
   }
   B.placed = placed.map(({ _a, _b, ...p }) => p); B.links = links; return B;

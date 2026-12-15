@@ -32,8 +32,18 @@ const deck = { nodes: [[0, 0]], rods: [[0, 2, 'wood'], [2, 1, 'wood']] }, pillar
 for (const m of ['familie', 'ingenior']) { assert.equal(run(deck, m), false, `${m}: tre-bro uten støtte faller`); assert.equal(run(pillar, m), true, `${m}: samme bro med søyle fra bakken holder`); }
 { const sol = s.grid.solution, gi = 2 + sol.nodes.findIndex((n) => n[0] === ground.u && n[1] === ground.v); assert.ok(gi >= 2 && sol.rods.filter((r) => r[0] === gi || r[1] === gi).length >= 2, 'VIS LØSNING bruker bakkefestet (to skråstøtter)'); assert.ok(gridGhostOf(s), 'løsningen kan tegnes'); for (const m of ['familie', 'ingenior']) assert.equal(run(sol, m), true, `${m}: løsningen holder`); }
 
-// 4) tårn: to tårn med bakstag og snor til midten holder tre-broen i Familie (i Ingeniør er snor for svak her: kjent, står i docs/NIVAER.md)
-const tower = { nodes: [[0, 0], [main[0].u, st], [main[1].u, st], [back[0].u, 0], [back[1].u, 0]].map(([u, v]) => [u, v]), rods: [[0, 2, 'wood'], [2, 1, 'wood'], [0, 3, 'wood'], [5, 3, 'rope'], [1, 4, 'wood'], [6, 4, 'rope'], [3, 2, 'rope'], [4, 2, 'rope']] };
-{ const bu = back.map((b) => b.u).sort((a, b) => a - b); tower.nodes[3] = [bu[0], 0]; tower.nodes[4] = [bu[1], 0]; }
-assert.equal(run(tower, 'familie'), true, 'Familie: tre-bro hengt i to tårn holder');
+// 4) tårn (R267): tre-bro hengt i to tårn av tre med bakstag av tre og snor til alle knutene holder i BEGGE fysikker
+{ const bu = back.map((b) => b.u).sort((a, b) => a - b), tower = { nodes: [[-st, 0], [0, 0], [st, 0], [main[0].u, st], [main[1].u, st], [bu[0], 0], [bu[1], 0]], rods: [[0, 2, 'wood'], [2, 3, 'wood'], [3, 4, 'wood'], [4, 1, 'wood'], [0, 5, 'wood'], [7, 5, 'wood'], [1, 6, 'wood'], [8, 6, 'wood'], [5, 2, 'rope'], [5, 3, 'rope'], [6, 3, 'rope'], [6, 4, 'rope']] };
+  for (const m of ['familie', 'ingenior']) assert.equal(run(tower, m), true, `${m}: tre-bro hengt i to tårn holder`);
+  // leddene i ekstra fester er merket `rock` (stavenden dyttes ikke ut av underlaget); vanlige ankre er som før
+  const B = BL.createBuild(JSON.parse(JSON.stringify(s)), {}, []); B.gridDeck = false; GL.setMode(B, 'grid'); assert.ok(applySpec(B, tower).ok);
+  const fixedLinks = B.links.filter((l) => l.kind === 'hinge' && !l.b); assert.equal(fixedLinks.filter((l) => l.rock).length, 2, 'to ledd i festene bak på kanten'); assert.ok(fixedLinks.filter((l) => l.rock).every((l) => Math.abs(l.g.u) > main[1].u), 'bare de ekstra festene'); assert.equal(fixedLinks.filter((l) => !l.rock).length, 4, 'vei-ankrene er umerket');
+  // et tårn alene med bakstag av tre står i ro uten last (før røk leddet etter 0,3 s i Ingeniør)
+  const T = BL.createBuild(JSON.parse(JSON.stringify(s)), {}, []); T.gridDeck = false; GL.setMode(T, 'grid'); assert.ok(applySpec(T, { nodes: [[main[0].u, st], [bu[0], 0]], rods: [[0, 2, 'wood'], [3, 2, 'wood']] }).ok);
+  const sim = BP.createSim(GL.simDefAuto(T).def, { load: 'car', massK: 3 }); let broke = 0; for (let i = 0; i < 60; i++) { sim.step(); broke += sim.drain().filter((e) => e.type === 'linkbreak' || e.type === 'break').length; } assert.equal(broke, 0, 'tårn med bakstag ryker ikke av seg selv'); }
+
+// 5) Hengebro (sted 10) har fått fasit som holder i begge fysikker: bærekabel i bue med hengere av tre
+{ const h = sites.find((q) => q.lab.key === 'henge'), sol = h.grid.solution; assert.ok(sol && gridGhostOf(h), 'Hengebro har en løsning som kan tegnes'); assert.equal(GL.mainAnchors(h).length, 4); assert.ok(sol.rods.some((r) => r[2] === 'cable' && (r[0] === 2 || r[1] === 3)), 'kabelen henger i tårntoppene (ankre 2 og 3)');
+  const hrun = (m) => { const B = BL.createBuild(JSON.parse(JSON.stringify(h)), {}, []); B.gridDeck = false; GL.setMode(B, 'grid'); assert.ok(applySpec(B, sol).ok, 'kan bygges'); const g = GS.stageIn(GS.stageOf(h), m === 'familie'); return g.loads.every((l) => BP.runSim(GL.simDefAuto(B).def, { load: l, massK: g.massK, ...famOptsOf(m) }).result === 'won'); };
+  for (const m of ['familie', 'ingenior']) assert.equal(hrun(m), true, `Hengebro ${m}: løsningen holder`); }
 console.log('test_stotte ok');

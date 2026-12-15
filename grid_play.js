@@ -4,7 +4,7 @@
 // Klassisk modus er standard. Valget huskes for vanlige brett for seg (nøklene under, med endelsen .play), så det man gjorde i Bygglab ikke slår om vanlige brett.
 // Låsen: rutenett er åpent i første byggested (bro1 i `bro`) og i alle brett etter at det er bestått (en stjerne i klassisk eller rutenett). Kostnad og stjerner er som i klassisk modus (site.stars).
 // BESTE viser begge moduser blandet, med et rutenett-merke på rader som er rutenett-bygg (koden bærer modusen).
-import { deckPoints, gridAnchors, roadAnchors, siteHasGrid, setMode, gAddNode, gAddRod, exportAny } from './grid_logic.js';
+import { deckPoints, gridAnchors, mainAnchors, roadAnchors, siteHasGrid, setMode, gAddNode, gAddRod, exportAny } from './grid_logic.js';
 import { fromB64 } from './build_logic.js';
 
 // sites = steder som er bevist med en kjent rutenett-løsning og en bot som går den (test_gridplay.mjs, tools/bot.mjs); verksted1 venter (hengebroen er for bratt for boten der)
@@ -56,7 +56,7 @@ export function rowSpec(site, mat = 'wood') {
 }
 // legger spesifikasjonen i et bygg (B må være laget med createBuild); 0 og 1 = ankrene, 2.. = nodes. Returnerer { ok, why }.
 export function applySpec(B, spec) {
-  setMode(B, 'grid'); const ids = ['a1', 'a2'];
+  setMode(B, 'grid'); const ids = mainAnchors(B.site).map((_, i) => 'a' + (i + 1));   // R266: alle hovedankrene først (to på vanlige steder, fire på Hengebro), så nodene; ekstra fester føres opp som node på samme punkt
   for (const [u, v] of spec.nodes) { const r = gAddNode(B, u, v); if (!r.ok) return { ok: false, why: 'node ' + r.why }; ids.push(r.node.id); }
   for (const [a, b, m] of spec.rods) { const r = gAddRod(B, ids[a], ids[b], m); if (!r.ok) return { ok: false, why: 'stav ' + r.why }; }
   return { ok: true };
