@@ -1478,6 +1478,8 @@ function failAt(why = 'fall') {
 }
 addEventListener('pagehide', saveProgress);
 for (const n of storeNotes) logEv('lagring', n);
+// R275: oppstartsvakten (index.html) lagret forrige mislykkede start: logg den nå som spillet er oppe, så årsaken kommer med i rapporten
+try { const bf = disk.get('tlm.bootfail', null); if (bf) { disk.remove('tlm.bootfail'); logEv('oppstart', `forrige start feilet (v${bf.v}, ${bf.ms} ms, forsøk ${bf.tries}): ${bf.msg}`); sts.track('js_error', statLv(), { msg: `oppstart v${bf.v}: ${bf.msg}` }); } } catch { /* uten lagring */ }
 if (requiredOf(LEVEL)?.expertEasy) logEv('bygg', `påkrevd bygg: ${buildRequiredOn ? 'på' : (buildRequiredPref ? 'av på Ekspert (den harde veien)' : 'av (valget)')} (${levelId})`);   // R141: Nivå 7–9: hvilket brett som er lastet (påkrevd bygg, eller den harde veien på Ekspert og når valget er av)
 if (resumed) logEv('gjenopptatt');
 logEv('grade', gradeMode + (gfxLow ? ' (enkel: ingen kantlys/fyll/filter)' : ''));   // R1: hvilken gradering som kjører (rapporten)

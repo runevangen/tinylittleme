@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R275 · Oppstartsvakt mot svart skjerm (Fra tester: Rune) (v2.356)
+Skallet (Tilbake · ⋯ · ⚙) ble stående uten at spillkoden startet. Vakt i `index.html`: feil før `__game` finnes, eller 60 s uten start, gir én ny innlasting med ferske filer (`tlm.bootfresh` gir filene et ekstra merke for denne versjonen); så melding med LAST PÅ NYTT. Feilen lagres i `tlm.bootfail` og logges som «oppstart» + `js_error` ved neste start. Årsaken er ikke bekreftet (trolig gammel og ny fil blandet etter utlegging): se etter «oppstart» i rapportene.
+
 ### [x] R274 · TILPASS og MENY ut av ⋯-menyen (Fra tester: Rune) (v2.355)
 Skjult i arket med CSS (`buildux_view.js`). Igjen: last, NULLSTILL STED, LUKK. Hovedmenyen nås med tilbake-pilen og så «Tilbake» (to trykk).
 

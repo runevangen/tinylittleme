@@ -1,6 +1,7 @@
 // R146: NYTT-menyen på to språk. id (fra changes_data.js) → [kortere norsk tittel eller null (da brukes title i changes_data.js), engelsk tittel, engelsk «slik tester du»].
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
+  'r275-oppstartsvakt': [null, 'Black screen at start: the game now reloads itself with fresh files, and shows RELOAD if it still does not start.', 'Close the game completely and open it again a few times. You should never be left on a black screen with dead buttons. If the message appears: tap the reload button.'],
   'r274-minste-meny': [null, 'The ⋯ menu on the build screen now only has load, RESET PLACE and CLOSE. FIT and MENU are gone.', 'Open Build School, any place, and tap ⋯. FIT is the ⤢ button on the left. To leave the build: the back arrow at the top left, then «Back».'],
   'r273-fester-sted-6-og-8': [null, 'Place 6 (Load) and place 8 (Materials) have the same fixing points as place 9: one in the ground under the bridge and one behind each edge.', 'Open Build School, place 6. Build the road with PENCIL in four parts, and drag three bars from the grey base in the gap up to the joints in the road. Tap TRY for each load.'],
   'r272-kortere-meny': [null, 'The ⋯ menu on the build screen is shorter: the mirror buttons have moved to ⚙, and ⚙ is only its own button on the screen.', 'Open Build School, any place, and build something. Tap ⋯ to see the short menu. Tap ⚙ at the top right: MIRROR AND ADD and FLIP are there.'],
