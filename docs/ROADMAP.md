@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R288 · Linja øverst bak (i) (Fra tester: Rune, skjermbilde) (v2.370)
+`#bld:has(.pkinfo.on) .hint` får luft på begge sider (`peakinfo_view.js`). Layout-testen har tilstanden «resultat».
+
 ### [x] R287 · Sekk-stigen sier hvor broen røk (Fra tester: Rune) (v2.369)
 Sted 8, to jernlister: ELEFANTSEKKEN brakk høyre jernlist ved festet, men det så ut som sekken satt fast. Nå: «{sekk}: {del} brakk {ved venstre/høyre feste / midt på broen} (✕)» i linja, ✕ blir stående, tips i beskjeden. `sackBreakInfo` (`build_sack_logic.js`), `build.js` `sackWhy`/`sackShort`.
 

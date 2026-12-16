@@ -7,6 +7,7 @@ export const peakInfoCss = () => `
 #bld .pkinfo,#bld .pkbub{display:none;position:absolute;z-index:6}
 #bld .pkinfo.on{display:flex;align-items:center;justify-content:center;left:max(10px,env(safe-area-inset-left));bottom:calc(${SAFE_B} + 108px);width:${PK.touch}px;height:${PK.touch}px;border-radius:50%;border:3px solid #ffd23f;background:#141b2e;color:#ffe9a8;font:800 22px/1 Georgia,serif;font-style:italic;padding:0;touch-action:manipulation}
 #bld .pkinfo.open{background:#2b3552}
+#bld:has(.pkinfo.on) .hint{padding-left:calc(max(10px,env(safe-area-inset-left)) + ${PK.touch + 8}px);padding-right:calc(max(10px,env(safe-area-inset-right)) + ${PK.touch + 8}px)}   /* R288 (fra Rune): linja øverst starter ikke bak (i); like mye luft på begge sider så den står midt på */
 #bld .pkbub.on{display:block;left:max(10px,env(safe-area-inset-left));bottom:calc(${SAFE_B} + 108px + ${PK.touch + 8}px);max-width:min(300px,calc(100vw - 24px));padding:10px 12px;border-radius:12px;border:2px solid #ffd23f;background:rgba(14,20,36,.96);color:#ffe9a8;font:700 14px/1.3 system-ui}
 @media (orientation:landscape) and (max-height:520px){
 #bld .pkinfo.on{left:calc(var(--bxl,80px) + 8px);bottom:auto;top:8px}

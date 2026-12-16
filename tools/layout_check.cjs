@@ -1,6 +1,6 @@
 // R282: layout-test for byggeskjermen (Playwright, ekte nettleser). Kjøres av `npm run boot` etter oppstartstesten, så en layoutfeil stopper push til main.
 // Åpner byggeskjermen i Byggeskolen (sted 8, og sted 10 med fire materialer) og på Hyllebroen, på iPhone 14, smal 360 px og liggende,
-// i tre tilstander: bygging, valgt stav og PRØV. Feiler hvis en synlig knapp (eller kostnadslinjen) dekker en annen, stikker utenfor skjermen,
+// i fire tilstander: bygging, valgt stav, PRØV og resultat (R288). Feiler hvis en synlig knapp (eller kostnadslinjen) dekker en annen, stikker utenfor skjermen,
 // dekker en knute i broen, eller hvis siden logger feil. Erstatter tools/live_buildlayout.cjs (utdatert siden v2.355, fjernet i v2.363). Tar ca. 3–4 min.
 // node tools/layout_check.cjs [utmappe for skjermbilder]   (playwright via NODE_PATH, f.eks. NODE_PATH=$(npm root -g)). Exit 1 ved feil.
 const { chromium, devices } = require('playwright');
@@ -20,11 +20,12 @@ const PAD = 2;   // px: knappene må holde seg så langt unna knutene
 // kjøres i siden: synlige knapper og kostnadslinjen, overlapp, utenfor skjermen og knuter som dekkes
 function measure(pad) {
   const vw = innerWidth, vh = innerHeight, boxes = [], txt = [];
-  for (const e of document.querySelectorAll('#bld button, #bld .bux .bxcost, #bld .bux .bxmat em, #bld .bxplate span')) {   // R284: tekst under materialene og i liggende kostnadsplate sjekkes også
+  for (const e of document.querySelectorAll('#bld button, #bld .bux .bxcost, #bld .bux .bxmat em, #bld .bxplate span, #bld .hint')) {   // R284: tekst under materialene og i liggende kostnadsplate sjekkes også
     const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0 || cs.pointerEvents === 'none' && e.tagName === 'BUTTON') continue;
     if (e.closest('.bxsheet') || e.closest('.modal') || e.closest('[hidden]')) continue;
     let hid = false; for (let p = e.parentElement; p && p.id !== 'bld'; p = p.parentElement) { const ps = getComputedStyle(p); if (ps.display === 'none' || ps.visibility === 'hidden') { hid = true; break; } } if (hid) continue;
     const b = e.getBoundingClientRect(); if (b.width < 2 || b.height < 2) continue;
+    if (e.matches('.bxcost')) { const top = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); if (top && !e.contains(top) && top.closest('.bnres')) continue; }   // R288: kostnadslinja bak resultatkortet er skjult med vilje
     if (e.tagName !== 'BUTTON' && !e.matches('.bxcost')) { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(); if (t.width >= 2) txt.push({ n: 'tekst«' + e.textContent.trim().slice(0, 14) + '»', x: t.x, y: t.y, w: t.width, h: t.height, el: e }); continue; }   // selve teksten, også det som renner ut av boksen
     boxes.push({ n: e.dataset.bx || e.dataset.cn || e.dataset.z || e.dataset.a || e.dataset.s || (e.className || e.tagName).toString().split(' ')[0], x: b.x, y: b.y, w: b.width, h: b.height, inside: [], el: e });
   }
@@ -48,7 +49,7 @@ function measure(pad) {
   const bad = []; let checks = 0;
   for (const [pn, url] of PLACES) for (const [vn, opts] of VIEWS) {
     const ctx = await b.newContext({ ...opts }), pg = await ctx.newPage(), errs = [];
-    await pg.addInitScript(() => { try { localStorage.setItem('tlm.schoolcard', 'false'); localStorage.setItem('tlm.fagverkcard', 'false'); } catch (e) { /* ok */ } });   // «Ny til bygging?»-kortet dekker skjermen første gang
+    await pg.addInitScript(() => { try { localStorage.setItem('tlm.schoolcard', 'false'); localStorage.setItem('tlm.fagverkcard', 'false'); localStorage.setItem('tlm.buildsack', 'false'); } catch (e) { /* ok */ } });   // «Ny til bygging?»-kortet dekker skjermen første gang
     pg.on('pageerror', (e) => errs.push(e.message.slice(0, 200))); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text().slice(0, 200)));
     pg.on('response', (r) => { if (r.status() >= 400) errs.push(r.status() + ' ' + r.url().slice(-60)); });
     await pg.goto(`http://localhost:${port}${url}`);
@@ -74,6 +75,8 @@ function measure(pad) {
     if (sel) { await pg.waitForTimeout(400); await check('valgt stav'); await pg.evaluate(() => window.__game.bld.roles.select(null)); }
     else if (st.grid) bad.push(`${tag}: fant ingen stav å velge`);
     await pg.evaluate(() => window.__game.bld.startTry()); await pg.waitForTimeout(500); await check('PRØV');
+    for (let i = 0; i < 30; i++) { await pg.waitForTimeout(500); if (await pg.evaluate(() => [...document.querySelectorAll('#bld button')].some((e) => /IGJEN/.test(e.textContent) && e.offsetParent))) break; }   // R288: resultatet (kortet og linja øverst med (i))
+    await pg.waitForTimeout(400); await check('resultat');
     if (errs.length) bad.push(`${tag}: feil i siden: ${errs.slice(0, 2).join(' | ')}`);
     await ctx.close();
   }

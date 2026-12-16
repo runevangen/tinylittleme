@@ -30,4 +30,5 @@ assert.match(bd, /createPeakInfo\(/); assert.match(bd, /peakInfoCss\(\)/); asser
 assert.ok(!/function drawSpanTags/.test(bd) && !/drawSpanTags\(/.test(bd), 'FRA/TIL-merkene er fjernet fra byggeskjermen');
 assert.ok(!/setHint\(simText\(\) \+ \(gSum/.test(bd), 'belastningsteksten står ikke lenger i hintet');
 assert.ok(!/q\.y - 46/.test(bd), 'den gule boblen over broen er fjernet');
+assert.ok(/#bld:has\(\.pkinfo\.on\) \.hint\{padding-left:calc\([^}]*\+ \d+px\);padding-right:/.test(css), 'R288: linja øverst får luft på begge sider når (i) vises, så den ikke starter bak knappen');
 console.log('test_peakinfo: ok');
