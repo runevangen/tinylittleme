@@ -10,7 +10,7 @@ export const landCss = () => `
 #bld .bux .bxmat button .bxlock{position:absolute;right:-2px;top:-2px;font-size:15px;line-height:1;text-decoration:none}
 #bld .bux .bxmat button{position:relative}
 #bld .bxprobe{display:block;position:absolute;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);pointer-events:none}
-#bld.bux .bxbanner.show{display:flex;position:absolute;left:8px;right:8px;top:calc(max(8px,env(safe-area-inset-top)) + 56px);z-index:3;align-items:center;gap:4px;padding:0 0 0 12px;min-height:48px;border-radius:14px;background:#2b3552f2;border:2px solid #ffd23f;color:#fff;font:700 13.5px/1.2 system-ui;pointer-events:auto}
+#bld.bux .bxbanner.show{display:flex;position:absolute;left:120px;right:62px;top:calc(max(8px,env(safe-area-inset-top)) + 96px);z-index:3;align-items:center;gap:4px;padding:0 0 0 12px;min-height:48px;border-radius:14px;background:#2b3552f2;border:2px solid #ffd23f;color:#fff;font:700 13.5px/1.2 system-ui;pointer-events:auto}
 #bld .bxbanner span{flex:1 1 auto}
 #bld .bxbanner button{flex:0 0 48px;width:48px;height:48px;border:0;background:none;color:#ffd23f;font:800 20px/1 system-ui;padding:0}
 #bld.bux.bxland .bux{display:contents}
@@ -18,6 +18,8 @@ export const landCss = () => `
 #bld.bux.bxland{--bxl:calc(var(--pw,80px) + env(safe-area-inset-left));--bxr:calc(var(--pw,80px) + env(safe-area-inset-right));--bxb:52px}
 #bld.bux.bxland .bux .bxtop,#bld.bux.bxland .bux .bxbot,#bld.bux.bxland .bux .bxrow,#bld.bux.bxland .bux .bxgo{display:contents}
 #bld.bux.bxland .bxrail{display:block;position:absolute;top:0;bottom:0;z-index:2;background:linear-gradient(#111a2ef2,#0b1020f2);pointer-events:auto}
+#bld.bux.bxland .cnrgrid,#bld.bux.bxland .bux .bxgear{display:none!important}   /* R282: høyre kolonne har ikke plass: RUTENETT og ⚙ ligger i ⋯ i liggende */
+#bld.bux.bxland .bxsheet .bxgrid button[data-bx="settings"]{display:block!important}
 #bld.bux.bxland .bxrail.l{left:0;width:var(--bxl);border-right:2px solid #6ab8ff66}
 #bld.bux.bxland .bxrail.r{right:0;width:var(--bxr);border-left:2px solid #6ab8ff66}
 /* venstre panel */

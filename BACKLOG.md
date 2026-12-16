@@ -23,7 +23,7 @@ Rangert etter verdi/innsats i rapporten. Kildegrunnlaget er svakt (søkesammendr
 ### [x] Ett samlet oppsett for bunnen av byggeskjermen (R281, v2.362)
 I dag er bunnen bygd i lag (grunnskjerm `buildux_view.js`, hjørneknapper R221, valglinje R276, én rad R280) der hvert lag overstyrer det forrige med CSS og `!important`. Forslag: én layoutmodul som regner ut plassene (ren logikk, testes i node) og eier CSS-en for stående, smal og liggende; de gamle lagene fjernes når den er på plass.
 
-### [ ] Fast layout-test i Playwright for byggeskjermen
+### [x] Fast layout-test i Playwright for byggeskjermen (R282, v2.363)
 `tools/live_buildlayout.cjs` er utdatert (leter etter ⌂ MENY, fjernet i v2.355, og feiler også på `main`). Lag den på nytt: iPhone 14 og 360 px, Bygglab-sted og Hyllebroen, i tre tilstander (bygging, valgt stav, PRØV), og sjekk at knappene ikke dekker hverandre, kostnadslinjen eller broen. Kjør den i `npm run boot`-løpet, så en layoutfeil stopper push til `main`.
 
 ## Idéer til sparring

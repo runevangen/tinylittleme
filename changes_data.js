@@ -2,6 +2,7 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r282-layout-rettet', version: '2.363', date: '2026-12-16', title: 'Byggeskjermen: ingen knapper oppå hverandre. Liggende: RUTENETT og ⚙ ligger i ⋯. MALER flytter til ⋯ når du har bygget noe.', how: 'Åpne Byggeskolen → sted 10 (Hengebro) og bygg en stav: MALER forsvinner fra hjørnet og ligger i ⋯. Snu telefonen: RUTENETT og ⚙ ligger i ⋯, og PRØV er fri.', level: 'bygglab', spot: null },
   { id: 'r280-en-rad-stripe', version: '2.361', date: '2026-12-16', title: 'Byggeskjermen: roligere bunn med én rad (materialer, ↶, PRØV), og stavene ser ut som seg selv under PRØV med en tynn farget stripe.',
     how: 'Åpne Byggeskolen → et sted. Nederst står bare kostnaden og én rad: materialene, ↶ og PRØV. Zoom med to fingre. Trykk på en stav: knappene for staven står der materialene var. Trykk PRØV: stavene har en tynn stripe i midten som blir rød nær brudd.', level: 'bygglab', spot: null },
   { id: 'r279-ingen-glorie', version: '2.360', date: '2026-12-15', title: 'Den brune kanten («glorien») rundt blyanter og jernlister i byggeskjermen er fjernet.',

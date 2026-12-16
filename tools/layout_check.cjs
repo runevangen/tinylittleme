@@ -1,0 +1,80 @@
+// R282: layout-test for byggeskjermen (Playwright, ekte nettleser). Kjøres av `npm run boot` etter oppstartstesten, så en layoutfeil stopper push til main.
+// Åpner byggeskjermen i Byggeskolen (sted 8, og sted 10 med fire materialer) og på Hyllebroen, på iPhone 14, smal 360 px og liggende,
+// i tre tilstander: bygging, valgt stav og PRØV. Feiler hvis en synlig knapp (eller kostnadslinjen) dekker en annen, stikker utenfor skjermen,
+// dekker en knute i broen, eller hvis siden logger feil. Erstatter tools/live_buildlayout.cjs (utdatert siden v2.355, fjernet i v2.363). Tar ca. 3–4 min.
+// node tools/layout_check.cjs [utmappe for skjermbilder]   (playwright via NODE_PATH, f.eks. NODE_PATH=$(npm root -g)). Exit 1 ved feil.
+const { chromium, devices } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const root = path.resolve(__dirname, '..'), out = process.argv[2] || null;
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.wav': 'audio/wav', '.svg': 'image/svg+xml' };
+const srv = http.createServer((q, r) => {
+  const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/^\/+/, '') || 'index.html');
+  const p = fs.existsSync(f) && fs.statSync(f).isDirectory() ? path.join(f, 'index.html') : f;
+  if (!p.startsWith(root) || !fs.existsSync(p)) { r.writeHead(404); r.end('mangler'); return; }
+  r.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); fs.createReadStream(p).pipe(r);
+});
+const VIEWS = [['iphone14', devices['iPhone 14']], ['smal360', { ...devices['iPhone 14'], viewport: { width: 360, height: 740 } }], ['liggende', devices['iPhone 14 landscape']]];
+const PLACES = [['lab8', '/?level=bygglab&skole=1&sted=lab8'], ['lab10', '/?level=bygglab&skole=1&sted=lab10'], ['hyllebroen', '/?level=bro&start=0']];
+const PAD = 2;   // px: knappene må holde seg så langt unna knutene
+
+// kjøres i siden: synlige knapper og kostnadslinjen, overlapp, utenfor skjermen og knuter som dekkes
+function measure(pad) {
+  const vw = innerWidth, vh = innerHeight, boxes = [];
+  for (const e of document.querySelectorAll('#bld button, #bld .bux .bxcost')) {
+    const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0 || cs.pointerEvents === 'none' && e.tagName === 'BUTTON') continue;
+    if (e.closest('.bxsheet') || e.closest('.modal') || e.closest('[hidden]')) continue;
+    let hid = false; for (let p = e.parentElement; p && p.id !== 'bld'; p = p.parentElement) { const ps = getComputedStyle(p); if (ps.display === 'none' || ps.visibility === 'hidden') { hid = true; break; } } if (hid) continue;
+    const b = e.getBoundingClientRect(); if (b.width < 2 || b.height < 2) continue;
+    boxes.push({ n: e.dataset.bx || e.dataset.cn || e.dataset.z || e.dataset.a || e.dataset.s || (e.className || e.tagName).toString().split(' ')[0], x: b.x, y: b.y, w: b.width, h: b.height, inside: [] });
+  }
+  const hit = [];
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    const a = boxes[i], c = boxes[j], ox = Math.min(a.x + a.w, c.x + c.w) - Math.max(a.x, c.x), oy = Math.min(a.y + a.h, c.y + c.h) - Math.max(a.y, c.y);
+    const within = (p, q) => p.x >= q.x - 1 && p.y >= q.y - 1 && p.x + p.w <= q.x + q.w + 1 && p.y + p.h <= q.y + q.h + 1;   // en knapp inni en annen (f.eks. lås-merket) er en del av den
+    if (ox > 1 && oy > 1 && !within(a, c) && !within(c, a)) hit.push(`${a.n}×${c.n}`);
+  }
+  const g = window.__game.bld, nodes = (g.gridNodes() || []).map((n) => g.screenPos(n.u, n.v)).filter(Boolean).filter((p) => p.x >= 0 && p.x <= vw && p.y >= 0 && p.y <= vh);
+  const covered = []; for (const p of nodes) for (const b of boxes) if (b.n !== 'bxcost' && p.x >= b.x - pad && p.x <= b.x + b.w + pad && p.y >= b.y - pad && p.y <= b.y + b.h + pad) covered.push(`${b.n}@${Math.round(p.x)},${Math.round(p.y)}`);
+  return { n: boxes.length, nodes: nodes.length, hit, outside: boxes.filter((q) => q.x < -0.5 || q.x + q.w > vw + 0.5 || q.y < -0.5 || q.y + q.h > vh + 0.5).map((q) => q.n), covered: [...new Set(covered)] };
+}
+
+(async () => {
+  await new Promise((ok) => srv.listen(0, ok)); const port = srv.address().port;
+  if (out) fs.mkdirSync(out, { recursive: true });
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const bad = []; let checks = 0;
+  for (const [pn, url] of PLACES) for (const [vn, opts] of VIEWS) {
+    const ctx = await b.newContext({ ...opts }), pg = await ctx.newPage(), errs = [];
+    await pg.addInitScript(() => { try { localStorage.setItem('tlm.schoolcard', 'false'); localStorage.setItem('tlm.fagverkcard', 'false'); } catch (e) { /* ok */ } });   // «Ny til bygging?»-kortet dekker skjermen første gang
+    pg.on('pageerror', (e) => errs.push(e.message.slice(0, 200))); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text().slice(0, 200)));
+    pg.on('response', (r) => { if (r.status() >= 400) errs.push(r.status() + ' ' + r.url().slice(-60)); });
+    await pg.goto(`http://localhost:${port}${url}`);
+    await pg.waitForFunction(() => window.__game && window.__game.LEVEL, null, { timeout: 120000 });
+    const tag = `${pn} ${vn}`;
+    if (!(await pg.evaluate(() => window.__game.bld.active))) {   // vanlig brett: gå til byggestedet og åpne byggeskjermen
+      await pg.evaluate(() => { const s = window.__game.LEVEL.buildSites?.[0], p = window.__game.player; if (s) { p.x = s.x; p.y = s.y + 1; p.z = s.z; p.vx = p.vz = p.vy = 0; p.onGround = true; } window.__game.tick(30); window.__game.bld.open(s?.id, { force: true }); });
+    }
+    await pg.waitForTimeout(2500);
+    const st = await pg.evaluate(() => { const g = window.__game.bld; return { active: g.active, grid: g.grid.on, ex: g.grid.on ? g.grid.example() : false }; });
+    if (!st.active) { bad.push(`${tag}: byggeskjermen åpnet ikke`); await ctx.close(); continue; }
+    await pg.waitForTimeout(600);
+    const check = async (state) => {
+      await pg.evaluate(() => new Promise((q) => requestAnimationFrame(() => requestAnimationFrame(q))));
+      const r = await pg.evaluate(measure, PAD); checks++;
+      const fails = [r.hit.length && 'overlapp: ' + r.hit.join(', '), r.outside.length && 'utenfor skjermen: ' + r.outside.join(', '), r.covered.length && 'dekker knute: ' + r.covered.join(', ')].filter(Boolean);
+      console.log(`${fails.length ? 'FEIL' : 'ok  '} ${tag} ${state} (${r.n} knapper, ${r.nodes} knuter)${fails.length ? ': ' + fails.join(' · ') : ''}`);
+      if (fails.length) bad.push(`${tag} ${state}: ${fails.join(' · ')}`);
+      if (out) await pg.screenshot({ path: `${out}/layout_${pn}_${vn}_${state}.png` });
+    };
+    await check('bygging');
+    const sel = await pg.evaluate(() => { const g = window.__game.bld; for (let i = 1; i <= 40; i++) if (g.roles.select('r' + i)) return 'r' + i; return null; });
+    if (sel) { await pg.waitForTimeout(400); await check('valgt stav'); await pg.evaluate(() => window.__game.bld.roles.select(null)); }
+    else if (st.grid) bad.push(`${tag}: fant ingen stav å velge`);
+    await pg.evaluate(() => window.__game.bld.startTry()); await pg.waitForTimeout(500); await check('PRØV');
+    if (errs.length) bad.push(`${tag}: feil i siden: ${errs.slice(0, 2).join(' | ')}`);
+    await ctx.close();
+  }
+  await b.close(); srv.close();
+  if (bad.length) { console.error(`LAYOUT-TEST FEILET (${bad.length} av ${checks} sjekker):\n` + bad.join('\n')); process.exit(1); }
+  console.log(`layout: ok (${checks} sjekker)`);
+})().catch((e) => { console.error('LAYOUT-TEST FEILET:', e.message); process.exit(1); });

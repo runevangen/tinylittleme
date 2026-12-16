@@ -21,7 +21,8 @@ const css = cornersCss();
 assert.match(css, /\.zoom\{[^}]*left:calc\(var\(--bxl/); assert.match(css, /\.cnrgrid\{[^}]*right:/);
 // R281: stående bunn eies av buildbot_view.js; her står bare liggende (alt etter første linje ligger i @media-blokken)
 assert.ok(!/\.bxundo|\.bxgo|\.bxbot/.test(css), 'hjørnemodulen flytter ikke ANGRE/PRØV lenger'); assert.ok(css.indexOf('@media') < css.indexOf('.zoom'), 'zoom-reglene gjelder bare liggende');
-assert.match(css, /bxsheet \[data-bx="dots"\]\{display:none\}/, 'RUTENETT finnes ikke to steder');
+assert.ok(!css.includes('[data-bx="dots"]'), 'R282: RUTENETT ligger i ⋯ (hjørneknappen er skjult i liggende med sidepaneler)');
+{ const land = fs.readFileSync('buildux_land_view.js', 'utf8'); assert.ok(land.includes('#bld.bux.bxland .cnrgrid,#bld.bux.bxland .bux .bxgear{display:none!important}'), 'R282: RUTENETT og ⚙ ligger i ⋯ i liggende'); }
 assert.ok(cornersMarkup().includes('data-cn="grid"'));
 
 // i18n på begge språk, innstilling, tekst, delt kode, modul i index.html

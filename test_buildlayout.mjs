@@ -1,5 +1,5 @@
 // R76: byggeskjermens toppoppsett: «Avslutt til meny» er en knapp i toppraden (ikke absolutt plassert over raden under), NULLSTILL-teksten får plass,
-// og knappene i toppraden (anslått bredde) går inn på smale skjermer uten å overlappe. Ekte layout sjekkes i tools/live_buildlayout.cjs (Playwright).
+// og knappene i toppraden (anslått bredde) går inn på smale skjermer uten å overlappe. Ekte layout sjekkes i tools/layout_check.cjs (Playwright, kjøres av npm run boot).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { makeT } from './i18n.js';

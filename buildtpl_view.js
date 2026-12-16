@@ -6,6 +6,9 @@ const SAFE_T = 'max(8px,env(safe-area-inset-top))';
 export const tplCss = () => `
 #bld .btpl,#bld .btplcard{display:none;position:absolute;z-index:6;box-sizing:border-box;font-family:system-ui}
 #bld.btpl-on .btpl{display:flex;align-items:center;justify-content:center;gap:6px;right:calc(env(safe-area-inset-right) + 10px);top:calc(${SAFE_T} + 150px);min-width:96px;height:44px;padding:0 14px;border-radius:22px;border:2px solid #ffd23f;background:#121a2cee;color:#ffe9a8;font:800 14px system-ui;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#bld.btpl-on.btpl-built:not(.btpl-open) .btpl{display:none}
+#bld .bxsheet .bxgrid button[data-bx="tpl"]{display:none}
+#bld.btpl-on.btpl-built .bxsheet .bxgrid button[data-bx="tpl"]{display:block}
 #bld.btpl-on.btpl-open .btpl{background:#ffd23f;color:#1b2234}
 #bld .btplcard{right:calc(env(safe-area-inset-right) + 10px);top:calc(${SAFE_T} + 200px);width:min(330px,calc(100% - 20px));max-height:calc(100% - ${SAFE_T} - 270px);overflow:auto;padding:8px;border-radius:16px;background:#0b1020f2;border:2px solid #ffd23f;color:#fff;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch}
 #bld.btpl-on.btpl-open .btplcard{display:flex}
@@ -84,6 +87,7 @@ export function createTemplates(ctx) {
     const b = B(), s = `${ctx.siteId?.() || ''}|${level()}|${ctx.getOn?.() !== false}|${ctx.screenOn?.() ? 1 : 0}|${ctx.isSim?.() ? 1 : 0}|${b ? b.placed.length + ':' + b.links.length + ':' + (b.rg ? b.rg.rods.length : 0) + ':' + b.have.length : ''}|${ctx.lang?.() || ''}`;
     if (s === sig) return; sig = s; list = compute();
     const on = list.length > 0; root.classList.toggle('btpl-on', on);
+    root.classList.toggle('btpl-built', !!b && (b.rg ? b.rg.rods.some((r) => !r.deck) : b.placed.length > 0));   // R282: når noe er bygget står MALER i ⋯ (knappen dekket knuter høyt oppe)
     btn.textContent = T('bt.btn'); btn.setAttribute?.('aria-label', T('bt.aria'));
     if (!on) { open = false; root.classList.remove('btpl-open'); } else if (open) render();
     const key = `${ctx.siteId?.() || ''}|${list.map((t) => t.id).join(',')}`;
