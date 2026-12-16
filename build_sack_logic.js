@@ -25,3 +25,12 @@ export function saveSack(store, siteId, best) {
 }
 export const sackBest = (store, siteId) => cleanSack(store.get(SACK.key, {}))[siteId] || 0;
 export const sackPips = (n) => '🎒'.repeat(Math.max(0, Math.min(SACK.max, n | 0)));
+// R287 (fra Rune): hvor broen røk i sekk-stigen. brk = første brudd i runden { kind, id, u, v }, anchors = stedets to hovedankre [{u,v}], partType = typen til delen (f.eks. 'rod_steel_350').
+// Gir { part: 'rod' | 'joint', mat, where: 'left' | 'right' | 'mid', u, v } eller null. «Ved et feste» = innenfor near (enheter) fra et anker.
+export const SACK_WHERE = { near: 1.2 };
+export function sackBreakInfo(brk, anchors, partType) {
+  if (!brk || !Number.isFinite(brk.u) || !Array.isArray(anchors) || anchors.length < 2) return null;
+  const [a, b] = [...anchors].sort((p, q) => p.u - q.u), joint = ['hinge', 'tape', 'rope', 'band', 'spring', 'pulley', 'pivot'].includes(brk.kind);
+  const m = /^rod_([a-z]+)_/.exec(partType || ''), where = Math.abs(brk.u - a.u) <= SACK_WHERE.near ? 'left' : Math.abs(brk.u - b.u) <= SACK_WHERE.near ? 'right' : 'mid';
+  return { part: joint || !m ? 'joint' : 'rod', mat: m && !joint ? m[1] : null, where, u: brk.u, v: brk.v };
+}

@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R287 · Sekk-stigen sier hvor broen røk (Fra tester: Rune) (v2.369)
+Sted 8, to jernlister: ELEFANTSEKKEN brakk høyre jernlist ved festet, men det så ut som sekken satt fast. Nå: «{sekk}: {del} brakk {ved venstre/høyre feste / midt på broen} (✕)» i linja, ✕ blir stående, tips i beskjeden. `sackBreakInfo` (`build_sack_logic.js`), `build.js` `sackWhy`/`sackShort`.
+
 ### [x] R286 · Tung last synker gjennom en hel bro (Fra tester: Rune) (v2.368)
 Sted 8, sekk-stigen: FJELLSEKK sank gjennom en hel jernlist. PUNCH-vakt i `build_phys.js`: krysser lastens midtpunkt en stav (eller åpningen i et knutepunkt), ryker staven/leddet synlig. Ellers uendret. Innstilling `tlm.buildpunch` (⚙ → Admin). Test: `test_tunnel.mjs`.
 

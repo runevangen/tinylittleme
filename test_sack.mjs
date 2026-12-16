@@ -39,5 +39,25 @@ const b = fs.readFileSync(new URL('./build.js', import.meta.url), 'utf8'), main 
 assert.ok(b.includes("from './build_sack_logic.js'") && b.includes('sackNext(') && b.includes('getSack'), 'build.js bruker sekk-stigen');
 assert.ok(/fl\('buildsack', 'spill'/.test(main) && main.includes('getSack'), 'valget i SETTINGS og koblet');
 assert.ok(fs.readFileSync(new URL('./index.html', import.meta.url), 'utf8').includes("'build_sack_logic'"), 'build_sack_logic ligger i files');
+// R287 (fra Rune): hvor broen røk i sekk-stigen
+{
+  const SL = await import('./build_sack_logic.js'), an = [{ u: -3.5, v: 0 }, { u: 3.5, v: 0 }];
+  assert.deepEqual(SL.sackBreakInfo({ kind: 'rod', id: 'st2', u: 2.9, v: -1.6 }, an, 'rod_steel_350'), { part: 'rod', mat: 'steel', where: 'right', u: 2.9, v: -1.6 }, 'jernlista brakk ved høyre feste');
+  assert.equal(SL.sackBreakInfo({ kind: 'buckle', id: 'st1', u: -3.0, v: 0 }, an, 'rod_wood_175').where, 'left');
+  assert.equal(SL.sackBreakInfo({ kind: 'rod', id: 'st1', u: 0.2, v: 0 }, an, 'rod_wood_175').where, 'mid');
+  assert.equal(SL.sackBreakInfo({ kind: 'hinge', id: 'h1', u: 3.4, v: 0 }, an, undefined).part, 'joint', 'et ledd som ryker er festet');
+  assert.equal(SL.sackBreakInfo(null, an, 'x'), null);
+  const src = fs.readFileSync(new URL('./build.js', import.meta.url), 'utf8');
+  assert.ok(/sackBreakInfo\(b0, mainAnchors\(active\)/.test(src) && /keep: true/.test(src) && /\+ sackWhy\(d\)/.test(src), 'byggeskjermen sier hvor den røk og merker stedet');
+  // Runes bro fra rapporten (sted 8, to jernlister uten støtte): ELEFANTSEKKEN bryter den høyre lista ved festet
+  const { register } = await import('node:module'); register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify(new URL('./lib/three.module.min.js', import.meta.url).href)},shortCircuit:true}; return n(s,c); }`));
+  const BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), GS = await import('./grid_stage.js'), F = await import('./build_family.js');
+  const site = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8')).build.sites.find((q) => q.id === 'lab8');
+  const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); delete B.rg.maxRods; G.gApplyImport(B, G.gridImport('TLM1.WzIsImxhYjgiLFtbMCwwXV0sW1swLDIsMV0sWzIsMSwxXV1d.oe7jyl', B));
+  const st = GS.stageIn(GS.stageOf(site), true), sim = BP.createSim(G.simDefAuto(B).def, { load: st.loads[0], massK: st.massK * SL.sackK(4), ...F.famOpts(site) }); let first = null;
+  while (sim.state.state === 'run' && sim.t < 30) { sim.step(); for (const e of sim.drain()) if (!first && (e.type === 'break' || e.type === 'linkbreak')) first = { kind: e.mode || (e.type === 'break' ? 'rod' : e.kind), id: e.id, u: e.u, v: e.v }; }
+  const info = SL.sackBreakInfo(first, G.mainAnchors(site), B.placed.find((p) => p.id === first?.id)?.type);
+  assert.ok(info && info.where === 'right' && info.part === 'rod' && info.mat === 'steel', 'Runes bro: jernlista brakk ved høyre feste: ' + JSON.stringify(info));
+}
 console.log('test_sack: ok');
 

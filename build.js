@@ -22,7 +22,7 @@ import { getBuildStars, recordBuildStars, getBonusUnlocks, recordBonus } from '.
 import { afterPass } from './autoload_logic.js';   // R136
 import { LOADS, DEFAULT_LOAD, offered, requiredLoads, afterWin, nextLoad, cleanPassed, loadParams } from './build_loads.js';   // R48: leker som testlast
 import { drawLoad, drawCar, drawBits, drawSackFigure } from './build_loads_view.js';
-import { SACK, sackK, sackSize, sackNext, sackResult, saveSack, sackBest, sackPips } from './build_sack_logic.js';   // R277: figuren med sekk som vokser
+import { SACK, sackK, sackSize, sackNext, sackResult, saveSack, sackBest, sackPips, sackBreakInfo } from './build_sack_logic.js';   // R277: figuren med sekk som vokser
 import { createSway } from './build_sway_logic.js';   // R257: broen gynger litt etter lasten (bare tegningen)
 import { createJuice, carPose, surfaceAt } from './build_juice_logic.js';   // R257: risting, flis og bil med hjul (bare tegningen)
 import { exportCode, importCode, applyImport } from './build_logic.js';   // R50: deling som kode
@@ -116,7 +116,7 @@ import { setRole } from './build_logic.js';
 import { meshBounds as partBounds } from './build_world.js';
 import { rodRole, rodCanSwitch, gSetRole, passAny, roleOfId, roleStats, floorRodIds, nodeOf as gNodeOf, rodLen as gRodLen, rodCostOf as gRodCostOf } from './grid_logic.js';
 import { selbarCss, createSelBar } from './selbar_view.js';   // R276: fast valglinje for det valgte
-import { roadRodIds, gridAnchors, gridStep, isGrid, simDef as gridSimDef, simDefAuto as gridSimDefAuto, loadPass as gridLoadPass, gUndo, gReset, wipe as gridWipe, exportAny, importAny, gApplyImport, gridSave, gridLoad, gridStats } from './grid_logic.js';
+import { roadRodIds, gridAnchors, mainAnchors, gridStep, isGrid, simDef as gridSimDef, simDefAuto as gridSimDefAuto, loadPass as gridLoadPass, gUndo, gReset, wipe as gridWipe, exportAny, importAny, gApplyImport, gridSave, gridLoad, gridStats } from './grid_logic.js';
 
 const css = `
 #bld{position:fixed;inset:0;z-index:7;display:none;background:linear-gradient(#26324bff,#141a2cff);touch-action:none;user-select:none;-webkit-user-select:none;color:#fff;font:600 14px system-ui}
@@ -1259,13 +1259,15 @@ export function createBuildMode({ getSack = () => true, getWheels = () => false,
       sack.save = { famRun, breaks: simBreaks.slice(), marks: simMarks.length }; famRun = null; return sackStart(nx);
     }
     if (nx) return sackStart(nx);
-    const res = sackResult(sack.lv, won), rec = saveSack(st0, active.id, res.best); sack.done = { ...res, tried: sack.lv, isNew: rec.isNew, record: rec.best };
+    const res = sackResult(sack.lv, won), rec = saveSack(st0, active.id, res.best), b0 = won ? null : simBreaks[0], brk = b0 ? sackBreakInfo(b0, mainAnchors(active), getB(active)?.placed?.find((p) => p.id === b0.id)?.type) : null; sack.done = { ...res, tried: sack.lv, isNew: rec.isNew, record: rec.best, brk };   // R287: hvor den røk
+    if (brk) { simMarks.push({ u: brk.u, v: brk.v, t0: tNow, keep: true }); logEv('bygg', `sekk-stige: ${sackName(sack.lv)} brakk ${brk.part === 'rod' ? brk.mat : 'festet'} (${brk.where}) ved ${brk.u.toFixed(1)}`); }
     logEv('bygg', `sekk-stige ferdig ${active.id}: bar ${res.best} av ${SACK.max} større sekker${res.broke ? `, røk på ${sackName(sack.lv)}` : ', bar den største'}${rec.isNew ? ' (ny sekk-rekord)' : ''}`);
     famRun = sack.save.famRun; simBreaks = sack.save.breaks; sack.save = null; sack.lv = 0; sim.state.state = 'won'; sim.state.reason = '';   // stedet ER bestått: resultatet er stedets prøve
     toast(sackLine()); if (res.full) audio?.bstars?.(3); return false;
   }
-  const sackLine = () => { const d = sack.done; if (!d) return ''; return d.full ? T('sack.full', { pips: sackPips(d.best) }) : d.best ? T('sack.broke', { best: sackName(d.best), name: sackName(d.tried), pips: sackPips(d.best) }) : T('sack.broke0', { name: sackName(d.tried) }); };
-  const sackShort = () => { const d = sack.done; return !d ? '' : d.full ? T('sack.shortFull', { pips: sackPips(d.best) }) : d.best ? T('sack.short', { best: sackName(d.best), pips: sackPips(d.best) }) : T('sack.short0'); };
+  const sackWhy = (d) => (d.brk ? ' ' + T('sack.why', { what: d.brk.part === 'rod' ? realMatName(T, d.brk.mat, realNow()) : T('sack.joint'), where: T('sack.at.' + d.brk.where) }) + ' ' + T('sack.tip.' + d.brk.where) : '');   // R287
+  const sackLine = () => { const d = sack.done; if (!d) return ''; return (d.full ? T('sack.full', { pips: sackPips(d.best) }) : d.best ? T('sack.broke', { best: sackName(d.best), name: sackName(d.tried), pips: sackPips(d.best) }) : T('sack.broke0', { name: sackName(d.tried) })) + sackWhy(d); };
+  const sackShort = () => { const d = sack.done; return !d ? '' : d.full ? T('sack.shortFull', { pips: sackPips(d.best) }) : (d.best ? T('sack.short', { best: sackName(d.best), pips: sackPips(d.best) }) : T('sack.short0')) + (d.brk ? ' ' + T('sack.whyShort', { name: sackName(d.tried), what: d.brk.part === 'rod' ? realMatName(T, d.brk.mat, realNow()) : T('sack.joint'), where: T('sack.at.' + d.brk.where) }) : ''); };   // R287: hvor den røk står igjen i linja
   function simText() { if (sack.lv && sim && !simDone) return T('sack.run', { name: sackName(sack.lv), n: sack.lv, of: SACK.max }); const t = simText0(), l = simDone ? sackShort() : ''; return l ? t + ' ' + l : t; }
   function simText0() {   // R48: teksten nevner lasten som prøves (testfiguren har egne, eldre tekster)
     const L = simLoad !== DEFAULT_LOAD, st = sim.state, nm = loadThe(simLoad);
