@@ -26,7 +26,7 @@ const toLevel = (scene) => { const i = path.join(tmpdir, 's.scene.json'), o = pa
 const SETS = ['boxes', 'hints', 'decor', 'holds', 'movables', 'collectibles', 'hazards', 'ants'];
 const norm = (L) => { const x = clone(L); delete x.rev; delete x.required; if (x.report) delete x.report.hard_solvable_by_graph; for (const k of SETS) if (Array.isArray(x[k])) x[k].sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1)); return x; };
 const CASES = [
-  { id: 'leke', site: 'leke1', gapCm: 40, loads: ['ball', 'car'], massK: 28, need: 'truss', gone: ['r1', 'r2', 'r3'], card: 'req.truss', swaps: { platta: 260 } },
+  { id: 'leke', site: 'leke1', gapCm: 40, loads: ['ball', 'car'], massK: 32, need: 'truss', gone: ['r1', 'r2', 'r3'], card: 'req.truss', swaps: { platta: 260 } },
   { id: 'stue', site: 'stue1', gapCm: 60, loads: ['car', 'robot', 'figure'], massK: 18, need: 'material', gone: ['hylle_1', 'hylle_2', 'hylle_3'], card: 'req.mat' },
   { id: 'verksted', site: 'verksted1', gapCm: 80, loads: ['robot', 'car', 'figure'], massK: 11, need: 'material', gone: [], goneScene: ['vegg_o'], card: 'req.mat' },
 ];

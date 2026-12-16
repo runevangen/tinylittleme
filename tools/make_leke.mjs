@@ -67,7 +67,7 @@ s.collectibles = autoCrumbs(s);
     { id: 'soldat', type: 'stomp', n: 1, label: 'Knus en tinnsoldat', en: 'Squash a tin soldier' },
     { id: 'bygg', type: 'flag', flag: 'leke1', label: 'Bygg en bro av trekanter over gapet (BYGG-knappen)', en: 'Build a bridge of triangles over the gap (BUILD button)' },
     { id: 'tarn', type: 'reach', on: 'n2', gate: true, label: 'Klatre klosstrappa langs veggen', en: 'Climb the block stairs along the wall' }];
-  s.build.sites = [gridSite({ id: 'leke1', label: 'Gapet mellom platta og tårnet (trekanter)', at: [275, 70], y: 40, gapCm: 40, loads: ['ball', 'car'], need: 'truss', route: easy.build.sites[0].ref.route })];
+  s.build.sites = [gridSite({ id: 'leke1', label: 'Gapet mellom platta og tårnet (trekanter)', at: [275, 70], y: 40, gapCm: 40, loads: ['ball', 'car'], massK: 32, need: 'truss', route: easy.build.sites[0].ref.route })];
   s.required = { site: 'leke1', expertEasy: true, note: 'R141: gapet mellom platta og tårnet er 40 cm og bare en bro av trekanter bærer ball og bil. `easyPatch` = dagens Nivå 7 (gapet 35 cm, trappa langs østveggen og hårgelé-trappa) når valget buildrequired er av og på Ekspert.',
     routeDrop: ['r1', 'r2', 'r3', 'r4', 'r5', 'maal'], routeAdd: ['k1', 'k2', 'k3', 'platta', 'tarn', 't1', 't2', 'm1', 'n1', 'n2', 'maal'], easyPatch: scenePatch(s, easy) };
   s.collectibles = autoCrumbs(s); s.required.easyPatch = scenePatch(s, easy);   // smulene regnes i det vanskelige brettet (ruta over bygget); det lette har sine egne

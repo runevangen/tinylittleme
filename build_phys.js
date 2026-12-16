@@ -25,7 +25,8 @@ export const G = 32;                    // tyngde (enheter/s²); en enhet = 5 cm
 export const FIG_R = 0.4;               // testfigurens radius
 export const FIG_SPEED = 3.4, FIG_HOP = 11.5;
 export const SETTLE = 0.25;              // først en rolig start så overlapp og tyngde setter seg
-export const MAX_T = 30;                // lengste prøve (s)
+export const MAX_T = 30;
+export const CLIMB = { k: 0.35, h: 1.0, near: 0.3, depth: 1.45 };   // R285 (fra Rune): lasten klatrer over en kant (f.eks. en stav som har bøyd seg ned ved festet): hopp nr. n på samme sted (innenfor near) er hop · (1 + k · n), men aldri mer enn h enheter høyere enn et vanlig hopp, og bare når lasten står høyst depth under veien (en bro som siger mer enn det taper fortsatt)                // lengste prøve (s)
 // materialer: tabellen står i build_materials.js (masse, stivhet, bøyekapasitet, E, trykk- og strekkstyrke, sprøhet, demping, friksjon)
 export const MATERIAL = { ...MATERIALS };
 export const LINK_SNAP = { tape: 1000, hinge: 6000, rope: 1100, band: BAND.snap, spring: SPRING.snap, pulley: PULLEY.snap, pivot: 30000 };   // kraft (masse·enhet/s²) som får koblingen til å ryke; en vekt henger med 1440, en kloss med 288, så tau og tape ryker av en hengende vekt, ledd holder
@@ -256,8 +257,8 @@ export function createSim(def, opts = {}) {
     // friksjon: demp sidelengs bevegelse mellom de to i dette steget
     const rx = (a.x - a.px) - (b.x - b.px), ry = (a.y - a.py) - (b.y - b.py), tn = rx * nx + ry * ny, tx = rx - tn * nx, ty = ry - tn * ny, tl = Math.hypot(tx, ty);
     if (tl > 1e-12) { const f = Math.min(1, ((a.ld || b.ld) ? LD.fric : ((a.fr ?? FRIC_DEFAULT) + (b.fr ?? FRIC_DEFAULT)) / 2) * pen / tl); a.x -= tx * f * a.w / ws; a.y -= ty * f * a.w / ws; b.x += tx * f * b.w / ws; b.y += ty * f * b.w / ws; }
-    if (a.ld) { if (ny > 0.5) a.ld.sup = true; if (nx < -0.5) a.ld.blk = true; }
-    if (b.ld) { if (-ny > 0.5) b.ld.sup = true; if (-nx < -0.5) b.ld.blk = true; }
+    if (a.ld) { if (ny > 0.5) { a.ld.sup = true; if (bodies[b.b]?.rope) a.ld.soft = true; } if (nx < -0.5) a.ld.blk = true; }   // soft (R285): står på snor/kabel (ikke fast fotfeste til å klatre fra)
+    if (b.ld) { if (-ny > 0.5) { b.ld.sup = true; if (bodies[a.b]?.rope) b.ld.soft = true; } if (-nx < -0.5) b.ld.blk = true; }
   }
   function collideBox(p, bx) {
     const cx = Math.min(bx.x1, Math.max(bx.x0, p.x)), cy = Math.min(bx.y1, Math.max(bx.y0, p.y)); let dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy), nx, ny, pen;
@@ -321,8 +322,8 @@ export function createSim(def, opts = {}) {
     const drive = state.state === 'run' && state.t >= SETTLE && !opts.hold;   // hold: figuren står stille (brukes til å finne hvor delene lander, se settledPlaced)
     for (const V of veh) {
       if (!V.live) { if (drive && state.t >= V.at) release(V); else continue; }
-      if (drive) { const stop = vx0(V) >= V.park, tgt = stop ? 0 : driveSpeed(loadId, state.t), ac = stop && V.sup ? 20 : V.sup ? LD.acc : LD.accAir; /* forbi parkeringsplassen (kolonnen): brems hardt */ for (const i of V.idx) P[i].vx += (tgt - P[i].vx) * Math.min(1, ac * h); if (V.sup && V.blk && V.hopCd <= 0 && LD.hop > 0) { for (const i of V.idx) P[i].vy = LD.hop; V.hopCd = 0.45; events.push({ type: 'hop', u: vx0(V), v: vy0(V) }); } }
-      V.hopCd -= h; V.sup = false; V.blk = false;
+      if (drive) { const stop = vx0(V) >= V.park, tgt = stop ? 0 : driveSpeed(loadId, state.t), ac = stop && V.sup ? 20 : V.sup ? LD.acc : LD.accAir; /* forbi parkeringsplassen (kolonnen): brems hardt */ for (const i of V.idx) P[i].vx += (tgt - P[i].vx) * Math.min(1, ac * h); if (V.sup && V.blk && V.hopCd <= 0 && LD.hop > 0) { const x = vx0(V); V.hopN = V.hopX !== undefined && Math.abs(x - V.hopX) < CLIMB.near && def.climb && !V.wasSoft && vy0(V) >= goal.v + WR - CLIMB.depth && !links.some((l) => l.broken) && !bodies.some((q) => q.broken || q.shattered) ? (V.hopN || 0) + 1 : 0; V.hopX = x; const hv = Math.min(LD.hop * (1 + CLIMB.k * V.hopN), Math.sqrt(LD.hop * LD.hop + 2 * G * CLIMB.h)); for (const i of V.idx) P[i].vy = hv; V.hopCd = 0.45; events.push({ type: 'hop', u: x, v: vy0(V), ...(V.hopN ? { climb: V.hopN } : {}) }); } /* R285: står lasten fast på samme sted, blir hvert hopp høyere (klatring over en kant), men bare så lenge broen er hel (ingen del eller kobling har røket) og den ikke har kjørt på snor/kabel (slakk vei er ikke en bro) */ }
+      V.hopCd -= h; if (V.soft) V.wasSoft = true; V.sup = false; V.blk = false; V.soft = false;
     }
     const calm = state.t < SETTLE;
     for (const p of P) { if (!p.w) continue; p.vy -= (p.g ?? G) * h; p.px = p.x; p.py = p.y; p.x += p.vx * h; p.y += p.vy * h; }

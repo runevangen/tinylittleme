@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R285 · Sekken klatrer over en liten kant (Fra tester: Rune) (v2.366)
+Sted 8, sekk-stigen: ELEFANTSEKKEN ble stående fast ved kanten der jernlista bøyde seg ned ved festet. `CLIMB` i `build_phys.js` (bare `def.climb` = rutenett-broer; ikke etter brudd, ikke etter snor/kabel, høyst 1,45 under veien, høyst +1 enhet hopp). Lekerommet: massK 28 → 32 (`tools/make_leke.mjs`, `tools/req_sites.mjs`). Test: `test_climb.mjs`.
+
 ### [x] R284 · Tekst under materialene i liggende (Fra tester: Rune) (v2.365)
 Liggende viser bare «pris ▮▮▯» under materialene (`buildux_view.js`). `tools/layout_check.cjs` sjekker nå tekst (materialtekst, kostnadsplate): innenfor skjermen og ikke under knapper.
 

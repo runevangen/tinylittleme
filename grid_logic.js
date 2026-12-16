@@ -175,7 +175,7 @@ export function loadPass(B) { if (!GRIDOPT.pass || !B.rg) return []; const roles
 export const passAny = (B) => (isGrid(B) ? loadPass(B) : classicPass(B.placed));
 export const roleOfId = (B, id) => { if (isGrid(B)) { const r = rodOf(B.rg, id); return r ? rodRole(B, r) : null; } const p = B.placed.find((q) => q.id === id); return p ? partRole(p) : null; };
 export const roleStats = (B) => roleCount(isGrid(B) ? B.rg.rods.filter((r) => !r.deck).map((r) => ({ role: rodRole(B, r), chosen: rodCanSwitch(r) && isChoice(r.role) })) : B.placed.map((p) => ({ role: partRole(p), chosen: isChoice(p.role) })));
-export const simDef = (B) => ({ site: B.site, placed: B.placed.map((p) => ({ id: p.id, type: p.type, u: p.u, v: p.v, rot: p.rot, ...(p.k > 1 ? { k: p.k } : {}) })), links: B.links, noCollide: noCollide(B) });
+export const simDef = (B) => ({ site: B.site, placed: B.placed.map((p) => ({ id: p.id, type: p.type, u: p.u, v: p.v, rot: p.rot, ...(p.k > 1 ? { k: p.k } : {}) })), links: B.links, noCollide: noCollide(B), climb: true });   // climb (R285): lasten kan klatre over en liten kant på rutenett-broer (ikke i klassisk bygging)
 // sendes til createSim/runSim; `run` brukes ikke lenger (beholdt så kallene er like). Returnerer { def, passed }: passed = at noen staver slipper lasten forbi
 export function simDefAuto(B) { const def = simDef(B), pass = loadPass(B); return pass.length ? { def: { ...def, loadPass: pass }, passed: true } : { def, passed: false }; }
 
