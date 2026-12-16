@@ -2641,7 +2641,12 @@ const marks = []; let qtabRefresh = () => {}, openFlagTab = () => {}, qPrefill =
     if (b.dataset.savecode) { const c = $('qcode'), v = cleanCode(c ? c.value : ''); if (!validCode(v)) { toast(T('fq.badCode')); return; } store.set('tlm.tcode', v); c.value = ''; toast(T('fq.codeSaved', { v })); logEv('kode', 'tester-kode lagret'); draw(); return; }
     if (b.dataset.send) { const c = $('qcode'); if (c && c.value.trim()) { store.set('tlm.tcode', cleanCode(c.value)); c.value = ''; } const tx = qtext(); sendToClaude(tx ? `${tag}: ${tx}` : '').then((r) => { if (r === 'ok') pop.classList.add('hide'); draw(); }); return; }
     if (b.dataset.copy) { doShare(true).then((r) => { toast(r === 'kopiert' ? T('fq.copied') : T('fq.copyFail')); if (r === 'kopiert') pop.classList.add('hide'); }); return; }
-    if (b.dataset.mark) { markHere(`${tag}: ${qtext()}`.replace(/: $/, '')); pop.classList.add('hide'); return; }
+    if (b.dataset.mark) {   // R283 (fra Rune): Meld feil lagrer OG sender til Claude i ett trykk (uten kode: lagres, og ber om koden)
+      const c = $('qcode'); if (c && c.value.trim()) { const v = cleanCode(c.value); if (validCode(v)) { store.set('tlm.tcode', v); c.value = ''; } }
+      const txt = `${tag}: ${qtext()}`.replace(/: $/, ''); markHere(txt, true);
+      if (!validCode(store.get('tlm.tcode', ''))) { toast(T('fq.markedNoCode')); logEv('flagg', 'meld feil uten tester-kode: lagret, ikke sendt'); draw(); $('qcode')?.focus(); return; }
+      pop.classList.add('hide'); sendToClaude(txt).then(() => draw()); return;
+    }
     if (b.dataset.backlog) { const tx = qtext(); if (!tx) { toast(T('fq.backlogEmpty')); $('qtext').focus(); return; } logEv('BACKLOGG', tx); updateMarkBadge(); toast(T('fq.backlogAdded', { n: unsent('BACKLOGG') })); pop.classList.add('hide'); return; }
     if (b.dataset.r) { const tx = qtext(); logEv('vurdering', `${b.dataset.r} · ${tag}${tx ? ' · ' + tx : ''}`); pop.classList.add('hide'); toast(T('fq.thanks', { r: b.textContent, tag: T('fq.tag.' + tag) })); }
   });
@@ -2663,7 +2668,7 @@ setInterval(syncFlagScreen, 250);
 const unsent = (type) => evLog.filter((e) => e.type === type && !e.sent).length, markCount = () => unsent('MARKERT');
 function updateMarkBadge() { const n = markCount() + unsent('BACKLOGG'), el = $('qcnt'); el.textContent = n; el.style.display = n ? 'flex' : 'none'; const h = $('repHead'); if (h) h.innerHTML = repHeadHtml(); }
 function repHeadHtml() { const f = markCount(), b = unsent('BACKLOGG'); return f || b ? `<b>${T('fq.head', { f })}${b ? T('fq.headBl', { b }) : ''}</b><br>${T('fq.headSend')} <button id="hSend">${T('fq.hSend')}</button> <button id="hShare">${T('fq.hShare')}</button> <button id="hCopy">${T('fq.hCopy')}</button>` : ''; }
-function markHere(text) { logEv('MARKERT', text || ''); marks.push(evLog[evLog.length - 1]); updateMarkBadge(); toast(T('fq.marked', { n: markCount() })); }
+function markHere(text, quiet = false) { logEv('MARKERT', text || ''); marks.push(evLog[evLog.length - 1]); updateMarkBadge(); if (!quiet) toast(T('fq.marked', { n: markCount() })); }
 function markSent() { for (const e of evLog) if (e.type === 'MARKERT' || e.type === 'BACKLOGG') e.sent = true; updateMarkBadge(); }
 const doShare = async (copyOnly) => { const t = reportText(); { const rb = $('reportBox'); if (rb) rb.value = t; } let r; if (copyOnly) { try { await navigator.clipboard.writeText(t); r = 'kopiert'; } catch { r = 'vis'; } } else r = await shareText(t, `tinylittleme v${VERSION} testrapport`); if (r === 'delt' || r === 'kopiert') markSent(); return r; };
 // Svar fra Claude og tellere (R36): hentes når spillet starter og når ⚑ åpnes; ⚑ lyser grønt når det er et ulest svar.

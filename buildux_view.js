@@ -37,6 +37,8 @@ export const buxCss = () => landCss() + mirrorCss() + `
 #bld .bux .bxbar.over i{background:#ff6a5a}
 #bld .bux .bxcost.over{color:#ff9a8a}
 #bld .bux .bxct{white-space:nowrap}
+@keyframes bxflash{0%,100%{color:inherit}20%,60%{color:#ff5a4e}}
+#bld .bxflash{animation:bxflash 1.4s ease-in-out 1}
 #bld:not(.bot) .bux .bxrow{display:flex;gap:10px;align-items:flex-start;justify-content:center}
 #bld.sim:not(.bot) .bux .bxrow.mats{display:none}
 #bld .bux .bxmat{display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
@@ -106,6 +108,13 @@ export function createBuildUx(ctx) {
   let glow = [], lastKey = '', st = null, ghost = null, tgt = null, lastTap = null, hand = null, handSeen = false, lastSig = '', opened = false, armed = null;   // armed: knuten som kan flyttes (valgt ved å trykke på en eksisterende knute)
   const wall = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
   const site = () => ctx.site(), B = () => ctx.getB(), G = () => B()?.rg, scale = () => ctx.view().scale;
+  // R283 (fra Rune): tom for staver (stavbudsjett) gir et tips om lange staver, og telleren ▬ n/max blinker
+  function errTxt(why) {
+    if (why === 'rods') { rodsFlash(); logEv('bygg', `stavbudsjett brukt opp (${G()?.maxRods || '?'} staver), tips om lang stav vist`); }
+    return errMsg(why);
+  }
+  const errMsg = (why) => T('grid.err.' + why, { n: COMMA(maxLenOf(B())), max: G()?.maxRods || '' });   // ren tekst (brukes også hvert bilde i spøkelsesstaven)
+  function rodsFlash() { for (const el of root.querySelectorAll('.bxct,.bxpc')) { el.classList.remove('bxflash'); void el.offsetWidth; el.classList.add('bxflash'); } }
   const wanted = () => !!ctx.getOn() && !!site() && buxSite({ levelId: ctx.levelId, site: site() });
   const on = () => wanted() && grid.on();
   const moved = new Map();
@@ -184,7 +193,7 @@ export function createBuildUx(ctx) {
   const gspec = () => (ctx.getGuide ? ctx.getGuide() : { on: false, glow: 'off' });
   function ghostText(g) {
     if (!g.ok && g.why && gspec().on) return T('bg.cant', { why: T('bg.r.' + g.why) });   // R200: «kan ikke festes her: <kort grunn>»
-    if (!g.ok && g.why && g.why !== 'out') return T('grid.err.' + g.why, { n: COMMA(maxLenOf(B())) });
+    if (!g.ok && g.why && g.why !== 'out') return errMsg(g.why);
     return T('grid.rodInfo', { mat: matName(T, g.mat, !!ctx.getReal?.()), len: COMMA(g.len), cost: g.cost });
   }
   function draw(sx, tNow, g2) {
@@ -275,7 +284,7 @@ export function createBuildUx(ctx) {
       grid.select(s.id, null); armed = s.id; buzz?.(5); return true;   // trykk på en eksisterende knute: valgt, og kan nå flyttes
     }   // trykk på en eksisterende knute: valgt, og kan nå flyttes
     if (g && g.show && g.ok) { commit(s.id, t); return true; }
-    if (g && g.show) { toast(gspec().on ? T('bg.cant', { why: T('bg.r.' + (g.why || 'same')) }) : T('grid.err.' + (g.why || 'same'), { n: COMMA(maxLenOf(B())) })); buzz?.(12); if (gspec().on) logEv('bygg', guideLine('ikke festet', g.why || 'same')); }
+    if (g && g.show) { toast(gspec().on && g.why !== 'rods' ? T('bg.cant', { why: T('bg.r.' + (g.why || 'same')) }) : errTxt(g.why || 'same')); buzz?.(12); if (gspec().on) logEv('bygg', guideLine('ikke festet', g.why || 'same')); }
     logEv('byggux', `spøkelsesstav avbrutt (${g && g.show ? g.why : 'ingen mål'})`); grid.select(null, null);
     return true;
   }
@@ -286,7 +295,7 @@ export function createBuildUx(ctx) {
   }
   function commit(fromId, t) {
     const b = B(), m = mat(), r = t.kind === 'node' ? gAddRod(b, fromId, t.node.id, m) : gAddRodTo(b, fromId, t.u, t.v, m);
-    if (!r.ok) { toast(T('grid.err.' + (r.why || 'same'), { n: COMMA(maxLenOf(b)) })); buzz?.(12); return false; }
+    if (!r.ok) { toast(errTxt(r.why || 'same')); buzz?.(12); return false; }
     land.act(); buzz?.(14); audio?.brod?.(m); logEv('byggux', `stav ${m} lengde ${COMMA(r.len)} kost ${r.cost}${r.newNode ? ', ny knute' : ''}`);
     const f = timerRod(timer, wall()); if (f.first) logEv('byggux', `første stav etter ${f.secs.toFixed(1)} s`);
     armed = null; grid.select(null, null); ctx.trayRender?.(); ctx.onChange?.(); return true;   // ingenting valgt: neste dra fra sluttknuten fortsetter kjeden
@@ -304,7 +313,7 @@ export function createBuildUx(ctx) {
     if (!near) { armed = null; grid.select(null, null); lastTap = { ...cur, added: false }; return; }
     const ex = nodeAt(G(), near.u, near.v); if (ex) { grid.select(ex.id, null); armed = ex.id; lastTap = { ...cur, added: false }; return; }
     const r = gAddNode(B(), near.u, near.v);
-    if (!r.ok) { toast(T('grid.err.' + (r.why || 'out'), { n: COMMA(maxLenOf(B())) })); lastTap = null; return; }
+    if (!r.ok) { toast(errTxt(r.why || 'out')); lastTap = null; return; }
     land.act(); buzz?.(10); audio?.bknot?.(); armed = null; grid.select(r.node.id, null); logEv('byggux', `knute ${r.node.id}`); lastTap = { ...cur, added: true }; ctx.trayRender?.(); ctx.onChange?.();
   }
 

@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R283 · Stavtips og «Meld feil og send» (Fra tester: Rune) (v2.364)
+Sted 11 «Få staver»: siste stav «festet seg ikke» fordi stavgrensen (3) var nådd med tre korte staver. Nå: egen beskjed med tips om lange staver og blinkende teller (`buildux_view.js` `errTxt`, gjelder alle steder med `maxRods`). ⚑ Meld feil sender til Claude i samme trykk (`main.js`). Test: `test_rodsfull.mjs`.
+
 ### [x] R282 · Layout-test for byggeskjermen (Fra tester: Rune) (v2.363)
 `tools/layout_check.cjs` i `npm run boot`: Byggeskolen sted 8 og 10 og Hyllebroen × iPhone 14, 360 px og liggende × bygging, valgt stav og PRØV; overlapp, utenfor skjermen og knuter som dekkes. Rettet det den fant: RUTENETT og ⚙ i ⋯ i liggende (`buildux_land_view.js`), MALER i ⋯ når noe er bygget (`buildtpl_view.js`, `btpl-built`), banneret «Snu telefonen» flyttet. Kjent, ikke rettet: i liggende stikker tekstene under materialene («stiv · lett 0,5») litt ut av panelet (tekst, ikke knapp, så testen ser det ikke).
 
