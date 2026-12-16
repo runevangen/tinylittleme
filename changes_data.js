@@ -2,6 +2,8 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r280-en-rad-stripe', version: '2.361', date: '2026-12-16', title: 'Byggeskjermen: roligere bunn med én rad (materialer, ↶, PRØV), og stavene ser ut som seg selv under PRØV med en tynn farget stripe.',
+    how: 'Åpne Byggeskolen → et sted. Nederst står bare kostnaden og én rad: materialene, ↶ og PRØV. Zoom med to fingre. Trykk på en stav: knappene for staven står der materialene var. Trykk PRØV: stavene har en tynn stripe i midten som blir rød nær brudd.', level: 'bygglab', spot: null },
   { id: 'r279-ingen-glorie', version: '2.360', date: '2026-12-15', title: 'Den brune kanten («glorien») rundt blyanter og jernlister i byggeskjermen er fjernet.',
     how: 'Åpne Byggeskolen → et sted, bygg noen staver og trykk PRØV. Stavene skal stå rene, uten et bredt brunt felt bak. Oransje og rødt viser fortsatt hvor hardt de jobber.', level: 'bygglab', spot: null },
   { id: 'r278-trykk-igjen-gulv', version: '2.359', date: '2026-12-15', title: 'Byggeskjermen: trykk på den valgte staven en gang til for å gjøre den til gulv (og en gang til for bjelke).',

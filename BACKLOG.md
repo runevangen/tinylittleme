@@ -18,6 +18,14 @@ Rangert etter verdi/innsats i rapporten. Kildegrunnlaget er svakt (søkesammendr
 - [~] **Kombineringsmotor** (v0.40, R41 v1.45): nål + trådsnelle → taubane i `physics.js`; svamp + vann, håndkle + håndkle og papirhaug ligger i regeltabellen `combos.js`. Gjenstår: egenskapstabell for tingene (BotW/Scribblenauts-stil) slik at nye kombinasjoner kan komme uten egen kode.
 - [ ] **Verifiser** hullene i kapittel 5 av rapporten (staminatall, fallterskler, coyote-verdier, single-slot) mot primærkilder når nettilgang finnes.
 
+## Kvalitet i byggeskjermen (fra Rune, 2026-12-16)
+
+### [ ] Ett samlet oppsett for bunnen av byggeskjermen
+I dag er bunnen bygd i lag (grunnskjerm `buildux_view.js`, hjørneknapper R221, valglinje R276, én rad R280) der hvert lag overstyrer det forrige med CSS og `!important`. Forslag: én layoutmodul som regner ut plassene (ren logikk, testes i node) og eier CSS-en for stående, smal og liggende; de gamle lagene fjernes når den er på plass.
+
+### [ ] Fast layout-test i Playwright for byggeskjermen
+`tools/live_buildlayout.cjs` er utdatert (leter etter ⌂ MENY, fjernet i v2.355, og feiler også på `main`). Lag den på nytt: iPhone 14 og 360 px, Bygglab-sted og Hyllebroen, i tre tilstander (bygging, valgt stav, PRØV), og sjekk at knappene ikke dekker hverandre, kostnadslinjen eller broen. Kjør den i `npm run boot`-løpet, så en layoutfeil stopper push til `main`.
+
 ## Idéer til sparring
 
 ### [~] Flytte objekter som hjelpemiddel (og risikoen for at de faller)

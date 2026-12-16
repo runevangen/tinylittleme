@@ -39,7 +39,7 @@ export function createSelBar({ root, T, logEv }) {
     const c = cost(); if (!c || !sel || root.classList.contains('sim') || root.classList.contains('bxopen')) { off(); return; }
     const shown = {}; let any = false; for (const k of Object.keys(SEL)) { const e = q(SEL[k]); shown[k] = !!e && e.classList.contains('show') && !(k === 'copy' && e.classList.contains('put')); any = any || shown[k]; }
     if (!any) { off(); return; }
-    const cr = c.getBoundingClientRect(), zr = q('.zoom')?.getBoundingClientRect(), tr = q('.bux .bxgo')?.getBoundingClientRect(), y = cr.top - SELBAR.h - 6;
+    const cr = c.getBoundingClientRect(), zr = q('.zoom')?.getBoundingClientRect(), tr = q('.bux .bxgo')?.getBoundingClientRect(), mr = root.classList.contains('onerow') ? q('.bux .bxrow.mats')?.getBoundingClientRect() : null, y = mr && mr.height ? mr.top + (mr.height - SELBAR.h) / 2 : cr.top - SELBAR.h - 6;   // R280: i én-rad-oppsettet bytter valglinjen ut materialraden
     // ledig felt: mellom zoom-knappene og PRØV hvis de står i veien for raden, ellers hele bredden
     const hit = (r) => !!r && r.width > 0 && r.bottom > y && r.top < y + SELBAR.h;
     const free = { l: hit(zr) && zr.left < innerWidth / 2 ? zr.right : 0, r: hit(tr) && tr.left > innerWidth / 2 ? tr.left : innerWidth };

@@ -6,11 +6,15 @@ export const OBJ = {
   minThick: 11,                     // minste tykkelse (px) så gjenstanden kan ses
   maxShapes: 12,                   // statisk tegnebudsjett: flate former per stav (ingen skygger, ingen gradient, ingen ny shader)
   tintAlpha: 0.5,                  // slitasje-/varselfarge (R250) legges over gjenstanden med denne dekningen
-  bendTol: 0.15,                   // en bøyd stav (mer enn denne andelen av tykkelsen fra korden) tegnes som før
+  bendTol: 0.15,
+  stripe: true,                    // R280: under prøven ser gjenstanden ut som seg selv; belastningen vises som en tynn stripe i midten (av = farget boks med kant som før)
+  stripeFrom: 0.15,                // stripen vises fra denne belastningen (0..1)                   // en bøyd stav (mer enn denne andelen av tykkelsen fra korden) tegnes som før
 };
 // skal stavene tegnes som gjenstander? (valget fra ⚙ og at stedet står i piloten, se bygg_real_logic.realOn)
 export const objOn = ({ on, real }) => !!on && !!real;
 export const isObjMat = (mat) => mat === 'wood' || mat === 'steel' || mat === 'rope';
+// R280: stripen i midten: bredde (px) og om den vises, etter belastning r (0..1) og tykkelse t
+export const stripeOf = (r, t, cfg = OBJ) => (Number.isFinite(r) && r > cfg.stripeFrom ? Math.max(2, t * (0.18 + 0.25 * Math.min(1, r))) : 0);
 export const objThick = (w) => Math.max(OBJ.minThick, w);
 const INK = '#2a1d10';
 

@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R280 · Én rad nederst i byggeskjermen og stripe under PRØV (Fra tester: Rune) (v2.361)
+Valgt fra kladd (Forslag 1 og B). `onerow_view.js` flytter de eksisterende knappene med CSS (stående, ny skjerm): kostnadslinje + én rad (materialer, ↶, PRØV); zoom, RUTENETT-hjørneknapp og byggefysikk-merket bort fra bunnen; valglinjen (R276) på radens plass; SAKTE/PAUSE/STOPP på raden under prøven; `BOTPX` bruker `onerowReserve`. Under prøven: `OBJ.stripe` (tynn stripe etter belastning, `stripeOf`), veien som gjenstand, ingen fortykkelse. Valg `tlm.buildonerow`. Test: `test_onerow.mjs`.
+
 ### [x] R279 · Fjern brun bakside rundt gjenstander (Fra tester: Rune) (v2.360)
 `rodDepth25` har fått `shadowOnly`; brukes når staven tegnes som gjenstand (`grid_view.js` og prøven i `build.js`). Veibanen og vanlige bjelker (uten gjenstander) har baksiden som før.
 
