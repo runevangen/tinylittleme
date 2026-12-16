@@ -1,6 +1,6 @@
 // R282: layout-test for byggeskjermen (Playwright, ekte nettleser). Kjøres av `npm run boot` etter oppstartstesten, så en layoutfeil stopper push til main.
 // Åpner byggeskjermen i Byggeskolen (sted 8, og sted 10 med fire materialer) og på Hyllebroen, på iPhone 14, smal 360 px og liggende,
-// i fire tilstander: bygging, valgt stav, PRØV og resultat (R288). Feiler hvis en synlig knapp (eller kostnadslinjen) dekker en annen, stikker utenfor skjermen,
+// i fem tilstander: bygging, valgt stav, VIS LØSNING åpen (R289, Byggeskolen), PRØV og resultat (R288). Feiler hvis en synlig knapp (eller kostnadslinjen) dekker en annen, stikker utenfor skjermen,
 // dekker en knute i broen, eller hvis siden logger feil. Erstatter tools/live_buildlayout.cjs (utdatert siden v2.355, fjernet i v2.363). Tar ca. 3–4 min.
 // node tools/layout_check.cjs [utmappe for skjermbilder]   (playwright via NODE_PATH, f.eks. NODE_PATH=$(npm root -g)). Exit 1 ved feil.
 const { chromium, devices } = require('playwright');
@@ -37,7 +37,7 @@ function measure(pad) {
     const within = (p, q) => p.x >= q.x - 1 && p.y >= q.y - 1 && p.x + p.w <= q.x + q.w + 1 && p.y + p.h <= q.y + q.h + 1;   // en knapp inni en annen (f.eks. lås-merket) er en del av den
     if (ox > 1 && oy > 1 && !within(a, c) && !within(c, a)) hit.push(`${a.n}×${c.n}`);
   }
-  const g = window.__game.bld, nodes = (g.gridNodes() || []).map((n) => g.screenPos(n.u, n.v)).filter(Boolean).filter((p) => p.x >= 0 && p.x <= vw && p.y >= 0 && p.y <= vh);
+  const g = window.__game.bld, nodes = (g.gridNodes() || []).concat(g.ghostNodes?.() || []).map((n) => g.screenPos(n.u, n.v)).filter(Boolean).filter((p) => p.x >= 0 && p.x <= vw && p.y >= 0 && p.y <= vh);
   const covered = []; for (const p of nodes) for (const b of boxes) if (b.n !== 'bxcost' && p.x >= b.x - pad && p.x <= b.x + b.w + pad && p.y >= b.y - pad && p.y <= b.y + b.h + pad) covered.push(`${b.n}@${Math.round(p.x)},${Math.round(p.y)}`);
   return { n: boxes.length, nodes: nodes.length, hit, outside: [...boxes, ...txt].filter((q) => q.x < -0.5 || q.x + q.w > vw + 0.5 || q.y < -0.5 || q.y + q.h > vh + 0.5).map((q) => q.n), covered: [...new Set(covered)] };
 }
@@ -49,7 +49,7 @@ function measure(pad) {
   const bad = []; let checks = 0;
   for (const [pn, url] of PLACES) for (const [vn, opts] of VIEWS) {
     const ctx = await b.newContext({ ...opts }), pg = await ctx.newPage(), errs = [];
-    await pg.addInitScript(() => { try { localStorage.setItem('tlm.schoolcard', 'false'); localStorage.setItem('tlm.fagverkcard', 'false'); localStorage.setItem('tlm.buildsack', 'false'); } catch (e) { /* ok */ } });   // «Ny til bygging?»-kortet dekker skjermen første gang
+    await pg.addInitScript(() => { try { localStorage.setItem('tlm.labfails', JSON.stringify({ lab8: 1, lab10: 1 })); localStorage.setItem('tlm.schoolcard', 'false'); localStorage.setItem('tlm.fagverkcard', 'false'); localStorage.setItem('tlm.buildsack', 'false'); } catch (e) { /* ok */ } });   // «Ny til bygging?»-kortet dekker skjermen første gang
     pg.on('pageerror', (e) => errs.push(e.message.slice(0, 200))); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text().slice(0, 200)));
     pg.on('response', (r) => { if (r.status() >= 400) errs.push(r.status() + ' ' + r.url().slice(-60)); });
     await pg.goto(`http://localhost:${port}${url}`);
@@ -74,6 +74,9 @@ function measure(pad) {
     const sel = await pg.evaluate(() => { const g = window.__game.bld; for (let i = 1; i <= 40; i++) if (g.roles.select('r' + i)) return 'r' + i; return null; });
     if (sel) { await pg.waitForTimeout(400); await check('valgt stav'); await pg.evaluate(() => window.__game.bld.roles.select(null)); }
     else if (st.grid) bad.push(`${tag}: fant ingen stav å velge`);
+    if (await pg.evaluate(() => !!document.querySelector('#bld .lhint.on'))) {   // R289: VIS LØSNING åpen (Byggeskolen; knappene og skissen skal ikke dekke hverandre)
+      await pg.click('#bld .lhint'); await pg.waitForTimeout(500); await check('løsning'); await pg.click('#bld .lhint'); await pg.waitForTimeout(300);
+    } else if (pn.startsWith('lab')) bad.push(`${tag}: VIS LØSNING kom ikke fram`);
     await pg.evaluate(() => window.__game.bld.startTry()); await pg.waitForTimeout(500); await check('PRØV');
     for (let i = 0; i < 30; i++) { await pg.waitForTimeout(500); if (await pg.evaluate(() => [...document.querySelectorAll('#bld button')].some((e) => /IGJEN/.test(e.textContent) && e.offsetParent))) break; }   // R288: resultatet (kortet og linja øverst med (i))
     await pg.waitForTimeout(400); await check('resultat');

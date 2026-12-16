@@ -48,6 +48,7 @@ const COMMA = (x) => String(+x.toFixed(2)).replace('.', ',');
 export const colRow = (site, p) => { const a = gridAnchors(site), st = gridStep(site); return { c: Math.round((p.u - (a[0]?.u ?? 0)) / st), r: Math.round(p.v / st) }; };
 
 export function createGridUI(ctx) {
+  let roadTag = null;   // R289: plassen til «VEI: lasten skal over her» (skjerm), så VIS LØSNING-lappene kan unngå den
   const { root, T, toast, logEv, buzz, audio, onChange } = ctx;   // ctx.store, ctx.guide (R75)
   let chipRod = null, chipAt = null;
   let mat = 'wood', selNode = null, selRod = null, gd = null, cursor = null, tHint = 0, dots = true;
@@ -190,11 +191,12 @@ export function createGridUI(ctx) {
     const p2 = new Map(Gd.nodes.map((n) => [n.id, posOf(n)]));
     // R100: veien går mellom de to ankrene (samme høyde). Uten fast dekk tegnes en blass «vei» her som peker ut hvor lasten skal over; staver du legger langs den blir veibane, resten er konstruksjonen som bærer
     const anAll = gridAnchors(S).slice().sort((a, b) => a.u - b.u), an2 = roadAnchors(S).slice().sort((a, b) => a.u - b.u), roadV = roadLevel(S);   // R266: veien går mellom de to FØRSTE ankrene; ekstra fester (bakke, bak på kanten, tårn) tegnes for seg
+    roadTag = null;
     if (roadV != null && !ctx.isSim()) {
       const pa = sx(an2[0].u, roadV), pb = sx(an2[1].u, roadV), dw = 16;
       g2.lineCap = 'butt'; g2.globalAlpha = 0.8; g2.strokeStyle = '#59606d'; g2.lineWidth = dw; g2.beginPath(); g2.moveTo(pa.x, pa.y); g2.lineTo(pb.x, pb.y); g2.stroke();
       g2.setLineDash([7, 6]); g2.strokeStyle = '#ffd23f'; g2.lineWidth = 2; g2.beginPath(); g2.moveTo(pa.x, pa.y); g2.lineTo(pb.x, pb.y); g2.stroke(); g2.setLineDash([]); g2.globalAlpha = 1; g2.lineCap = 'round';
-      if (!Gd.deck) tag(g2, T('grid.roadGhost'), (pa.x + pb.x) / 2, pa.y + 26);
+      if (!Gd.deck) { const tx = T('grid.roadGhost'); tag(g2, tx, (pa.x + pb.x) / 2, pa.y + 26); const w = g2.measureText(tx).width + 12; roadTag = { x0: (pa.x + pb.x) / 2 - w / 2, y0: pa.y + 13, x1: (pa.x + pb.x) / 2 + w / 2, y1: pa.y + 33 }; }   // R289: VIS LØSNING-lappene unngår denne
     }
     if (roadV != null) for (const e of extraAnchors(S)) {   // R266: fundament under fester som ikke er veien: en liten sokkel, så de leses som «her kan du feste» (søyle fra bakken, bakstag til et tårn)
       const q = sx(e.u, e.v), below = e.v < roadV - 1e-6, hh = below ? g2.canvas.height : 11;   // under veien: en steinsokkel som står på bunnen av hullet (festet svever ikke)
@@ -303,6 +305,7 @@ export function createGridUI(ctx) {
   const setDots = (v) => { dots = !!v; };
   const tap = (x, y) => { const n = pickNode(x, y); if (n) tapNode(n.id); else tapPoint(x, y); };   // samme veivalg som en ekte berøring (til tester)
   return {
+    get roadTag() { return roadTag; },   // R289
     on, enabledHere, down, move, up, release, tapPoint, del, draw, hint, sync, setMat, toggleMode, restoreMode, modeTip, example, simSync, setSpeed, get speed() { return speed; }, reset, clearSel, cancel, select, setDots, get dots() { return dots; }, get moving() { return !!gd && gd.moved; }, touchInto, holdInto,
     get mat() { return mat; }, get selNode() { return selNode; }, get selRod() { return selRod; },
     tapNode: (id) => tapNode(id), pickNode, tap,

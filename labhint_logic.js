@@ -86,3 +86,33 @@ export const logLines = {
 };
 export const hintShown = ({ toggled = false, ...rest } = {}) => !!toggled && hintAvailable(rest);
 export const KEYS = ['lab.hint.show', 'lab.hint.hide', 'lab.hint.note', 'lhstep.pt.left', 'lhstep.pt.right', 'lhstep.pt.anchor', 'lhstep.pt.node', 'lhstep.step.pick', 'lhstep.step.short', 'lhstep.step.go'];
+
+// R289: VIS LØSNING ryddet. Lappene på skissen («1 TRE») skal ikke ligge oppå hverandre, på knuter eller på knappene.
+// items: [{ x, y (midt på staven), nx, ny (normal, oppover), dx, dy (retning langs staven, lengde 1), w, ws (bredde for kort lapp, bare nummer), h }]
+// avoid: [{ x0, y0, x1, y1 }] (knuter, knapper). Gir [{ x, y, w, short }] i samme rekkefølge: full lapp der det er plass, ellers bare nummer.
+export const LH_LABEL = { near: [18, 34], nearS: [18, -18, 0, 34], far: [52, -34, 70, -52], along: [0, 0.3, -0.3, 0.45, -0.45], gap: 1 };
+const overlap = (a, b, g = 0) => a.x0 < b.x1 + g && a.x1 > b.x0 - g && a.y0 < b.y1 + g && a.y1 > b.y0 - g;
+export function placeLabels(items, avoid = [], L = LH_LABEL) {
+  const used = [...avoid], out = [];
+  const cands = (it, offs) => { const c = []; for (const o of offs) for (const t of L.along) c.push({ x: it.x + it.nx * o + it.dx * t * (it.len || 0), y: it.y + it.ny * o + it.dy * t * (it.len || 0) }); return c; };
+  const rect = (p, w, h) => ({ x0: p.x - w / 2, y0: p.y - h / 2, x1: p.x + w / 2, y1: p.y + h / 2 });
+  for (const it of items) {
+    const up = cands(it, L.near), ns = cands(it, L.nearS), dn = cands(it, L.far); let got = null;
+    for (const [cs, w, short] of [[up, it.w, false], [ns, it.ws, true], [dn, it.w, false], [dn, it.ws, true]]) {   // nær staven først (over den; under ligger veien og teksten om den), så kort lapp, så lenger unna
+      for (const p of cs) { const r = rect(p, w, it.h); if (!used.some((u) => overlap(r, u, L.gap))) { got = { x: p.x, y: p.y, w, short, r }; break; } }
+      if (got) break;
+    }
+    if (!got) {   // ingen ledig plass: bare nummeret der det dekker minst
+      const area = (r) => used.reduce((a, u) => a + Math.max(0, Math.min(r.x1, u.x1) - Math.max(r.x0, u.x0)) * Math.max(0, Math.min(r.y1, u.y1) - Math.max(r.y0, u.y0)), 0);
+      let best = Infinity; for (const p of ns.concat(dn)) { const r = rect(p, it.ws, it.h), a = area(r); if (a < best) { best = a; got = { x: p.x, y: p.y, w: it.ws, short: true, r }; } }
+    }
+    used.push(got.r); out.push({ x: got.x, y: got.y, w: got.w, short: got.short });
+  }
+  return out;
+}
+// R289: VIS LØSNING / LEGG TIL NESTE BIT står der de ikke dekker broen: under (i) ('top') eller nede til venstre over verktøyraden ('low').
+// pts: skjermpunkter langs løsningen og bygget; spots: { top, low } som rektangler. Velger plassen med færrest treff ('low' ved likt).
+export function lhSpot(pts, spots, m = 12) {
+  const hits = (r) => pts.reduce((n, p) => n + (p.x > r.x0 - m && p.x < r.x1 + m && p.y > r.y0 - m && p.y < r.y1 + m ? 1 : 0), 0);
+  return hits(spots.low) <= hits(spots.top) ? 'low' : 'top';
+}

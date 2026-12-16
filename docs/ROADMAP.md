@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R289 · Rydd VIS LØSNING (Fra tester: Rune) (v2.371)
+Hengebro (sted 10) på mobil: lappene lå oppå hverandre, «Tok mest» dekket skissen, og knappene dekket venstre tårn. Nå i delt kode: `placeLabels` (lapper uten overlapp, bare nummer når trangt), `lhSpot` (knappene nede til venstre når de ellers dekker broen), «Tok mest» skjult mens løsningen vises. Layout-testen har tilstanden «løsning».
+
 ### [x] R288 · Linja øverst bak (i) (Fra tester: Rune, skjermbilde) (v2.370)
 `#bld:has(.pkinfo.on) .hint` får luft på begge sider (`peakinfo_view.js`). Layout-testen har tilstanden «resultat».
 

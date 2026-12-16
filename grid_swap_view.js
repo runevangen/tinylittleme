@@ -69,7 +69,7 @@ export function createSwapUI(ctx) {
     g2.strokeStyle = color; g2.lineWidth = 2; g2.stroke(); g2.fillStyle = '#fff'; g2.fillText(text, x, y + 3); g2.textAlign = 'start';
   }
   function draw(sx, tNow, g2) {
-    sxFn = sx; if (!active()) return; const h = hintNow(); if (!h) return;
+    sxFn = sx; if (!active() || ctx.hideHint?.()) return; const h = hintNow(); if (!h) return;   // R289: skjult mens VIS LØSNING er åpen
     const g = G(), r = rodOf(g, h.id), a = r && nodeOf(g, r.a), b = r && nodeOf(g, r.b); if (!a || !b) return;
     const pa = sx(a.u, a.v), pb = sx(b.u, b.v), mx = (pa.x + pb.x) / 2, my = (pa.y + pb.y) / 2, k = 0.5 + 0.5 * Math.sin(tNow * 5);
     g2.save(); g2.lineCap = 'round'; g2.globalAlpha = 0.35 + 0.35 * k; g2.strokeStyle = '#ffd23f'; g2.lineWidth = 12 + 5 * k; g2.beginPath(); g2.moveTo(pa.x, pa.y); g2.lineTo(pb.x, pb.y); g2.stroke(); g2.globalAlpha = 1;

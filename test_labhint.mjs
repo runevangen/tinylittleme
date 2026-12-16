@@ -113,4 +113,21 @@ assert.ok(H.hintShown({ ...base, toggled: true }) && !H.hintShown({ ...base, tog
   assert.match(H.stepLog('lab8', st8[1]), /^vis løsning steg 2 steel/);
   const bs = fs.readFileSync('./build.js', 'utf8'); assert.ok(bs.includes('createLabSteps') && bs.includes("logEv('bygg', stepLog"), 'build.js bruker steg-linja og logger');
 }
+{ // R289: VIS LØSNING ryddet: lappene overlapper ikke, kort lapp (bare nummer) når det er trangt, knappene står der de ikke dekker broen
+  const ov = (a, b) => a.x - a.w / 2 < b.x + b.w / 2 && a.x + a.w / 2 > b.x - b.w / 2 && a.y - 10 < b.y + 10 && a.y + 10 > b.y - 10;
+  const it = (x, y) => ({ x, y, nx: 0, ny: -1, dx: 1, dy: 0, len: 40, w: 60, ws: 22, h: 20 });
+  const items = [it(100, 100), it(110, 100), it(120, 104), it(100, 96), it(105, 100)], pos = H.placeLabels(items, [{ x0: 90, y0: 60, x1: 130, y1: 70 }]);
+  assert.equal(pos.length, items.length);
+  for (let i = 0; i < pos.length; i++) for (let j = 0; j < i; j++) assert.ok(!ov(pos[i], pos[j]), `lapp ${i} og ${j} overlapper`);
+  assert.equal(pos[0].short, false, 'første lapp får full tekst'); assert.ok(pos.some((p) => p.short), 'trangt: noen får bare nummer');
+  for (const p of pos) assert.ok(!(p.x + p.w / 2 > 90 && p.x - p.w / 2 < 130 && p.y + 10 > 60 && p.y - 10 < 70), 'lappene unngår knappene');
+  const one = H.placeLabels([it(50, 50)]); assert.equal(one[0].y, 32, 'alene: rett over staven');
+  const top = { x0: 0, y0: 200, x1: 300, y1: 304 }, low = { x0: 0, y0: 600, x1: 300, y1: 704 };
+  assert.equal(H.lhSpot([{ x: 100, y: 250 }], { top, low }), 'low', 'broen ved knappene oppe: ned');
+  assert.equal(H.lhSpot([{ x: 100, y: 650 }], { top, low }), 'top', 'broen nede: knappene blir oppe');
+  assert.equal(H.lhSpot([], { top, low }), 'low');
+  const bs = fs.readFileSync('./build.js', 'utf8'), gs = fs.readFileSync('./grid_swap_view.js', 'utf8'), vs = fs.readFileSync('./labhint_view.js', 'utf8');
+  assert.ok(bs.includes('hideHint: () => lhOpen && lhAvail()') && gs.includes('ctx.hideHint?.()'), '«Tok mest» skjules mens løsningen vises');
+  assert.ok(vs.includes('placeLabels(') && vs.includes('#bld.lhlow') && bs.includes("classList.toggle('lhlow'"), 'delt kode: lapper og knappeplass');
+}
 console.log('test_labhint ok');

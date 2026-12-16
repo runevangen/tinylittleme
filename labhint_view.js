@@ -1,7 +1,7 @@
 // R233: VIS LØSNING i Byggeskolen (logikk i labhint_logic.js). En knapp i byggeskjermen og en blek ghost-bygging (løsning 1) tegnet over brettet.
 // Spillerens deler røres ikke: ghosten tegnes på lerretet av egne data. Ingen taster nevnes.
 import { corners, linkEnds, partType } from './build_logic.js';
-import { LABHINT } from './labhint_logic.js';
+import { LABHINT, placeLabels } from './labhint_logic.js';
 import { GRID_MAT } from './build_materials.js';
 
 export const lhCss = () => `
@@ -12,6 +12,8 @@ export const lhCss = () => `
 #bld .lhpc{display:none;position:absolute;z-index:6;left:10px;top:calc(max(8px,env(safe-area-inset-top)) + 214px);min-height:48px;min-width:48px;padding:0 14px;border-radius:14px;border:3px solid #ffd23f;background:#5a3fb8;color:#fff;font:800 14px/1.1 system-ui;margin:0;box-shadow:0 4px 14px #0007}
 #bld .lhpc.on{display:block}
 #bld.sim .lhpc{display:none}
+@media (orientation:portrait){#bld.lhlow .lhint,#bld.lhlow .lhpc{top:auto;bottom:calc(var(--lhb,170px) + 8px)}#bld.lhlow:has(.lhpc.on) .lhint{bottom:calc(var(--lhb,170px) + 64px)}}   /* R289: nede til venstre når de ellers dekker broen */
+@media (orientation:landscape){#bld.lhhigh .lhint,#bld.lhhigh .lhpc,#bld.bux.bxland.lhhigh .lhint{bottom:auto!important;top:var(--lhtop,100px)!important}}   /* R289: liggende: oppe under navnet og hjelpelinja når de nede dekker broen (vinner over sonene i buildzone_logic.js) */
 @media (orientation:landscape){#bld .lhpc{top:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 4px);left:calc(max(10px,env(safe-area-inset-left)) + 252px + 150px);min-height:44px;font-size:13px}#bld .lhint{top:auto;right:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 4px);left:calc(max(10px,env(safe-area-inset-left)) + 252px);min-height:44px;font-size:13px}}   /* R240: liggende: nederst mellom ANGRE/zoom og RUTENETT (før lå den strukket tvers over skjermen) */
 `;
 
@@ -71,12 +73,19 @@ export function drawGridGhost(g, gg, sx, o = {}) {
   if (T && steps.length) {
     const lbl = (st) => `${st.n} ${String(T('grid.mat.' + st.mat) || st.mat).toUpperCase()}`;
     g.font = '800 12px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    // R289: lappene plasseres så de ikke ligger oppå hverandre, på knuter eller på knappene (placeLabels); trangt: bare nummeret
+    const items = [], used = [];
     steps.forEach((st) => {
       const r = gg.rods[st.i]; if (!r) return; const a = sx(r.a.u, r.a.v), b = sx(r.b.u, r.b.v), dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1;
       let nx = -dy / L, ny = dx / L; if (ny > 0) { nx = -nx; ny = -ny; }   // normalen peker oppover på skjermen
-      const mx = (a.x + b.x) / 2 + nx * 18, my = (a.y + b.y) / 2 + ny * 18, w = g.measureText(lbl(st)).width + 12, on = st.i === hi, col = GRID_MAT[r.mat]?.color || '#c98a45';
+      items.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, nx, ny, dx: dx / L, dy: dy / L, len: L, w: g.measureText(lbl(st)).width + 12, ws: Math.max(22, g.measureText(String(st.n)).width + 12), h: 20 }); used.push({ st, r });
+    });
+    const nodes = gg.pts.map((p) => { const q = sx(p.u, p.v); return { x0: q.x - 10, y0: q.y - 10, x1: q.x + 10, y1: q.y + 10 }; });
+    const pos = placeLabels(items, nodes.concat(o.avoid || []));
+    used.forEach(({ st, r }, k) => {
+      const { x: mx, y: my, w, short } = pos[k], on = st.i === hi, col = GRID_MAT[r.mat]?.color || '#c98a45';
       g.fillStyle = on ? '#ffd23f' : 'rgba(30,22,64,.92)'; g.fillRect(mx - w / 2, my - 10, w, 20); g.lineWidth = 2; g.strokeStyle = col; g.strokeRect(mx - w / 2, my - 10, w, 20);
-      g.fillStyle = on ? '#2b1f00' : '#fff'; g.fillText(lbl(st), mx, my + 1);
+      g.fillStyle = on ? '#2b1f00' : '#fff'; g.fillText(short ? String(st.n) : lbl(st), mx, my + 1);
     });
     // knutene får bokstav (A, B, ...) inni ringen; ankrene har navn i steg-linja
     const na = gg.na || 0;
