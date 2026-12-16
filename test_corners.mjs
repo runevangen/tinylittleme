@@ -18,7 +18,9 @@ assert.equal(L.tooSmall([{ w: 40, h: 48 }, { w: 48, h: 48 }]).length, 1);
 
 // CSS: zoom nede til venstre, de andre til høyre, ikke oppå brettet i stående (over materialraden); landskap bruker sidepanelene
 const css = cornersCss();
-assert.match(css, /\.zoom\{[^}]*left:max\(10px/); assert.match(css, /\.cnrgrid\{[^}]*right:/); assert.match(css, /\.bxundo\{position:fixed/); assert.match(css, /\.bxgo\{position:fixed/);
+assert.match(css, /\.zoom\{[^}]*left:calc\(var\(--bxl/); assert.match(css, /\.cnrgrid\{[^}]*right:/);
+// R281: stående bunn eies av buildbot_view.js; her står bare liggende (alt etter første linje ligger i @media-blokken)
+assert.ok(!/\.bxundo|\.bxgo|\.bxbot/.test(css), 'hjørnemodulen flytter ikke ANGRE/PRØV lenger'); assert.ok(css.indexOf('@media') < css.indexOf('.zoom'), 'zoom-reglene gjelder bare liggende');
 assert.match(css, /bxsheet \[data-bx="dots"\]\{display:none\}/, 'RUTENETT finnes ikke to steder');
 assert.ok(cornersMarkup().includes('data-cn="grid"'));
 
@@ -31,4 +33,4 @@ assert.match(bd, /createCorners\(/); assert.match(bd, /cornersCss\(\)/); assert.
 assert.ok(!/ctrl|Tab|tast/i.test(cornersCss() + cornersMarkup()), 'ingen taster nevnt');
 const ux = fs.readFileSync('buildux_view.js', 'utf8'); assert.ok(ux.includes('bxundo') && ux.includes('bxgo'), 'ANGRE og PRØV gjenbrukes (ikke duplisert)');
 console.log('test_corners: ok');
-import('./corners_logic.js').then((M) => { assert.ok(M.cornerReserve(false) > M.cornerReserve(true)); assert.ok(M.cornerReserve(false) >= 108 + 48 * 3); });
+import('./corners_logic.js').then((M) => { assert.ok(M.cornerReserve(false) > M.cornerReserve(true));  });

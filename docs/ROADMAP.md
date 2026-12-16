@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R281 · Samlet oppsett for bunnen av byggeskjermen (Fra tester: Rune) (v2.362)
+En modul eier stående bunn: `buildbot_logic.js` (`botLayout`, `botReserve`, `botProblems`, testes i node) og `buildbot_view.js` (setter left/top/width/height på de eksisterende knappene, eier CSS-en under `#bld.bot`). Gamle bunnregler i `buildux_view.js` avgrenset med `#bld:not(.bot)`, `cornersCss` bare liggende, `onerow_view.js` og `tlm.buildonerow` fjernet, valglinjen får feltet fra oppsettet (`selBar.frame(sel, bot.selArea())`). Skjermbilder likt v2.361. Fire materialer på smal skjerm får nå plass. Ingen ny Playwright-test (valg fra Rune).
+
 ### [x] R280 · Én rad nederst i byggeskjermen og stripe under PRØV (Fra tester: Rune) (v2.361)
 Valgt fra kladd (Forslag 1 og B). `onerow_view.js` flytter de eksisterende knappene med CSS (stående, ny skjerm): kostnadslinje + én rad (materialer, ↶, PRØV); zoom, RUTENETT-hjørneknapp og byggefysikk-merket bort fra bunnen; valglinjen (R276) på radens plass; SAKTE/PAUSE/STOPP på raden under prøven; `BOTPX` bruker `onerowReserve`. Under prøven: `OBJ.stripe` (tynn stripe etter belastning, `stripeOf`), veien som gjenstand, ingen fortykkelse. Valg `tlm.buildonerow`. Test: `test_onerow.mjs`.
 

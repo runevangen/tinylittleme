@@ -35,14 +35,14 @@ export function createSelBar({ root, T, logEv }) {
   if (cost() && !q('.bux .bxcost .sbtxt')) { const s = document.createElement('span'); s.className = 'sbtxt'; cost().appendChild(s); }
   const off = () => { if (sig !== '') { sig = ''; txtSig = ''; root.classList.remove('selbar'); } if (lastOn) { lastOn = false; } };
   // sel: null eller { text } (det valgte, til kostnadslinjen). Kalles hver ramme etter at de andre knappene har fått sin tilstand.
-  function frame(sel) {
+  function frame(sel, area = null) {   // area: feltet fra det samlede oppsettet i stående (R281, buildbot_logic.js), ellers regnes det ut fra knappene
     const c = cost(); if (!c || !sel || root.classList.contains('sim') || root.classList.contains('bxopen')) { off(); return; }
     const shown = {}; let any = false; for (const k of Object.keys(SEL)) { const e = q(SEL[k]); shown[k] = !!e && e.classList.contains('show') && !(k === 'copy' && e.classList.contains('put')); any = any || shown[k]; }
     if (!any) { off(); return; }
-    const cr = c.getBoundingClientRect(), zr = q('.zoom')?.getBoundingClientRect(), tr = q('.bux .bxgo')?.getBoundingClientRect(), mr = root.classList.contains('onerow') ? q('.bux .bxrow.mats')?.getBoundingClientRect() : null, y = mr && mr.height ? mr.top + (mr.height - SELBAR.h) / 2 : cr.top - SELBAR.h - 6;   // R280: i én-rad-oppsettet bytter valglinjen ut materialraden
+    const cr = c.getBoundingClientRect(), zr = q('.zoom')?.getBoundingClientRect(), tr = q('.bux .bxgo')?.getBoundingClientRect(), y = area ? area.y : cr.top - SELBAR.h - 6;
     // ledig felt: mellom zoom-knappene og PRØV hvis de står i veien for raden, ellers hele bredden
     const hit = (r) => !!r && r.width > 0 && r.bottom > y && r.top < y + SELBAR.h;
-    const free = { l: hit(zr) && zr.left < innerWidth / 2 ? zr.right : 0, r: hit(tr) && tr.left > innerWidth / 2 ? tr.left : innerWidth };
+    const free = area ? { l: area.l, r: area.r } : { l: hit(zr) && zr.left < innerWidth / 2 ? zr.right : 0, r: hit(tr) && tr.left > innerWidth / 2 ? tr.left : innerWidth };
     const sl = selbarSlots(shown, free, y), s = JSON.stringify(sl); if (!sl) { off(); return; }
     if (s !== sig) { sig = s; root.classList.add('selbar'); root.style.setProperty('--sb-y', sl.y + 'px'); for (const k of sl.keys) { root.style.setProperty(`--sb-${k}-x`, sl[k].x + 'px'); root.style.setProperty(`--sb-${k}-w`, sl[k].w + 'px'); } }
     if (sel.text !== txtSig) { txtSig = sel.text; const t = q('.bux .bxcost .sbtxt'); if (t) t.textContent = sel.text; }

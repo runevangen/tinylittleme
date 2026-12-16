@@ -20,7 +20,7 @@ Rangert etter verdi/innsats i rapporten. Kildegrunnlaget er svakt (søkesammendr
 
 ## Kvalitet i byggeskjermen (fra Rune, 2026-12-16)
 
-### [ ] Ett samlet oppsett for bunnen av byggeskjermen
+### [x] Ett samlet oppsett for bunnen av byggeskjermen (R281, v2.362)
 I dag er bunnen bygd i lag (grunnskjerm `buildux_view.js`, hjørneknapper R221, valglinje R276, én rad R280) der hvert lag overstyrer det forrige med CSS og `!important`. Forslag: én layoutmodul som regner ut plassene (ren logikk, testes i node) og eier CSS-en for stående, smal og liggende; de gamle lagene fjernes når den er på plass.
 
 ### [ ] Fast layout-test i Playwright for byggeskjermen
