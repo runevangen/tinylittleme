@@ -34,6 +34,10 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 ## Åpne punkter
 
+### [ ] R286 · Tung last synker gjennom en hel bro (Fra tester: Rune)
+Melding v2.366, Byggeskolen sted 8: på den største sekken i sekk-stigen falt figuren gjennom broen, men broen var hel. Gjenskapt: byggekoden `TLM1.WzIsImxhYjgiLFtbMCwwXV0sW1swLDIsMV0sWzIsMSwxXSxbMywyLDFdXV0.y7q8vl` (to jernlister over gapet, jernlist-støtte fra (0,−3,5) til midten). Med `createSim` og stedets oppsett (stage `famMassK` · `sackK(5)` = FJELLSEKK ×12, `famOpts(site)`) synker lasten under staven (sentrum −0,93 ved u −1,4 mens staven ligger på v 0) og faller ved u ≈ 2,8, uten brudd-hendelser; stavene ligger hele og rette etterpå. Trinn 4 (×7) kommer over. Sannsynlig årsak: kontakten mellom en svært tung last og lette stavkuler (`collidePair` i `build_phys.js`, vekt etter invers masse, få iterasjoner) lar lasten gå gjennom staven.
+Mål: en last skal aldri gå gjennom en del som ikke har røket. Er broen for svak for lasten, skal den bøye seg/ryke synlig (brudd-hendelse), ikke slippe lasten gjennom. Ikke svekk eksisterende tester; balansen for vanlige laster skal være uendret (kjør hele `npm test`). Ny test (f.eks. i `test_climb.mjs` eller egen `test_tunnel.mjs`): koden over, sekk-trinn 0–5: ingen `fell` uten at en del eller kobling har røket først. Sjekk i Byggeskolen sted 8 med Playwright (iPhone 14).
+
 > **Byggedel-serien (R45–R50):** se `docs/BYGGING_INSPIRASJON.md` for bakgrunn. Mål: blande plattform og byggespill med god, deterministisk fysikk. Felles regler: mobil først, `walk_route` uendret grønn, det finnes alltid en vanskelig vei uten bygging, fysikken (`build_phys.js`) forblir deterministisk (samme bygg gir samme resultat, testet), ingen økning i tegnekall/shadere utover budsjettet, innstillinger i `SETTINGS`, `logEv('bygg', …)`. R49 (live-vekt) og R51 (dynamiske deler) og R52 (verksted) er med vilje IKKE med: de diskuteres først.
 
 
