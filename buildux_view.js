@@ -160,7 +160,7 @@ export function createBuildUx(ctx) {
       const real = !!ctx.getReal?.(), it = real ? realItem(m.id) : null, nm = matName(T, m.id, real);   // R251: gjenstand (blyant, jernlist, snor) i stedet for materialnavn på piloten
       b.querySelector('b').textContent = nm; b.style.setProperty('--mc', mi.color); { const box = b.parentNode, ok = !!slots[m.id]; if (box.style) box.style.display = ok ? '' : 'none'; box.setAttribute?.('data-slot', String(Math.min(slots[m.id] || 3, 3))); box.setAttribute?.('data-ok', ok ? '1' : '0'); } b.classList.toggle('on', mat() === m.id); b.setAttribute('aria-pressed', mat() === m.id ? 'true' : 'false'); b.setAttribute('aria-label', nm);
       const span = b.querySelector('span'); if (span) { const svg = it && ctx.getObj?.() ? objIconSvg(m.id) : null; if (svg) span.innerHTML = svg; else span.textContent = it ? it.icon : m.icon; }   // R253: samme tegning som på byggeflaten
-      em.textContent = matSub(T, m.id, real, land.isLand() || real ? `${COMMA(mi.price)} ${strengthBars(mi.strength)}` : `${COMMA(mi.price)} ${T('bux.perUnit')} ${strengthBars(mi.strength)}`); b.querySelector('b').classList.toggle('real', real); em.classList.toggle('real', real);
+      em.textContent = land.isLand() ? `${COMMA(mi.price)} ${strengthBars(mi.strength)}` : matSub(T, m.id, real, real ? `${COMMA(mi.price)} ${strengthBars(mi.strength)}` : `${COMMA(mi.price)} ${T('bux.perUnit')} ${strengthBars(mi.strength)}`); b.querySelector('b').classList.toggle('real', real); em.classList.toggle('real', real);
       b.setAttribute('aria-label', nm + (real && it ? ' (' + T(it.prop) + ')' : '') + ' ' + COMMA(mi.price) + ' ' + T('bux.perUnit'));
     }
     q('.bxundo').disabled = !info.canUndo; q('.bxundo').setAttribute('aria-label', T('build.undo'));

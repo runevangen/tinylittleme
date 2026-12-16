@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R284 · Tekst under materialene i liggende (Fra tester: Rune) (v2.365)
+Liggende viser bare «pris ▮▮▯» under materialene (`buildux_view.js`). `tools/layout_check.cjs` sjekker nå tekst (materialtekst, kostnadsplate): innenfor skjermen og ikke under knapper.
+
 ### [x] R283 · Stavtips og «Meld feil og send» (Fra tester: Rune) (v2.364)
 Sted 11 «Få staver»: siste stav «festet seg ikke» fordi stavgrensen (3) var nådd med tre korte staver. Nå: egen beskjed med tips om lange staver og blinkende teller (`buildux_view.js` `errTxt`, gjelder alle steder med `maxRods`). ⚑ Meld feil sender til Claude i samme trykk (`main.js`). Test: `test_rodsfull.mjs`.
 

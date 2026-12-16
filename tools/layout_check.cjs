@@ -19,15 +19,18 @@ const PAD = 2;   // px: knappene må holde seg så langt unna knutene
 
 // kjøres i siden: synlige knapper og kostnadslinjen, overlapp, utenfor skjermen og knuter som dekkes
 function measure(pad) {
-  const vw = innerWidth, vh = innerHeight, boxes = [];
-  for (const e of document.querySelectorAll('#bld button, #bld .bux .bxcost')) {
+  const vw = innerWidth, vh = innerHeight, boxes = [], txt = [];
+  for (const e of document.querySelectorAll('#bld button, #bld .bux .bxcost, #bld .bux .bxmat em, #bld .bxplate span')) {   // R284: tekst under materialene og i liggende kostnadsplate sjekkes også
     const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0 || cs.pointerEvents === 'none' && e.tagName === 'BUTTON') continue;
     if (e.closest('.bxsheet') || e.closest('.modal') || e.closest('[hidden]')) continue;
     let hid = false; for (let p = e.parentElement; p && p.id !== 'bld'; p = p.parentElement) { const ps = getComputedStyle(p); if (ps.display === 'none' || ps.visibility === 'hidden') { hid = true; break; } } if (hid) continue;
     const b = e.getBoundingClientRect(); if (b.width < 2 || b.height < 2) continue;
-    boxes.push({ n: e.dataset.bx || e.dataset.cn || e.dataset.z || e.dataset.a || e.dataset.s || (e.className || e.tagName).toString().split(' ')[0], x: b.x, y: b.y, w: b.width, h: b.height, inside: [] });
+    if (e.tagName !== 'BUTTON' && !e.matches('.bxcost')) { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(); if (t.width >= 2) txt.push({ n: 'tekst«' + e.textContent.trim().slice(0, 14) + '»', x: t.x, y: t.y, w: t.width, h: t.height, el: e }); continue; }   // selve teksten, også det som renner ut av boksen
+    boxes.push({ n: e.dataset.bx || e.dataset.cn || e.dataset.z || e.dataset.a || e.dataset.s || (e.className || e.tagName).toString().split(' ')[0], x: b.x, y: b.y, w: b.width, h: b.height, inside: [], el: e });
   }
   const hit = [];
+  const over = (a, c) => Math.min(a.x + a.w, c.x + c.w) - Math.max(a.x, c.x) > 1 && Math.min(a.y + a.h, c.y + c.h) - Math.max(a.y, c.y) > 1;
+  for (const t of txt) { for (const c of boxes) if (over(t, c) && !c.el?.contains?.(t.el)) hit.push(`${t.n}×${c.n}`); }
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
     const a = boxes[i], c = boxes[j], ox = Math.min(a.x + a.w, c.x + c.w) - Math.max(a.x, c.x), oy = Math.min(a.y + a.h, c.y + c.h) - Math.max(a.y, c.y);
     const within = (p, q) => p.x >= q.x - 1 && p.y >= q.y - 1 && p.x + p.w <= q.x + q.w + 1 && p.y + p.h <= q.y + q.h + 1;   // en knapp inni en annen (f.eks. lås-merket) er en del av den
@@ -35,7 +38,7 @@ function measure(pad) {
   }
   const g = window.__game.bld, nodes = (g.gridNodes() || []).map((n) => g.screenPos(n.u, n.v)).filter(Boolean).filter((p) => p.x >= 0 && p.x <= vw && p.y >= 0 && p.y <= vh);
   const covered = []; for (const p of nodes) for (const b of boxes) if (b.n !== 'bxcost' && p.x >= b.x - pad && p.x <= b.x + b.w + pad && p.y >= b.y - pad && p.y <= b.y + b.h + pad) covered.push(`${b.n}@${Math.round(p.x)},${Math.round(p.y)}`);
-  return { n: boxes.length, nodes: nodes.length, hit, outside: boxes.filter((q) => q.x < -0.5 || q.x + q.w > vw + 0.5 || q.y < -0.5 || q.y + q.h > vh + 0.5).map((q) => q.n), covered: [...new Set(covered)] };
+  return { n: boxes.length, nodes: nodes.length, hit, outside: [...boxes, ...txt].filter((q) => q.x < -0.5 || q.x + q.w > vw + 0.5 || q.y < -0.5 || q.y + q.h > vh + 0.5).map((q) => q.n), covered: [...new Set(covered)] };
 }
 
 (async () => {
