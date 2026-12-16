@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R290 · Oppdrag med figur på alle steder (Fra tester: Rune) (v2.372)
+Resten av sted 11-punktet: alle 15 Bygglab-steder har roboten og eget oppdrag (`story` i dataene, `STORY.keys`), og resultatkortet viser stedets forklaring ved tap (`loseKey` faller tilbake til `story.<sted>.lose`).
+
 ### [x] R289 · Rydd VIS LØSNING (Fra tester: Rune) (v2.371)
 Hengebro (sted 10) på mobil: lappene lå oppå hverandre, «Tok mest» dekket skissen, og knappene dekket venstre tårn. Nå i delt kode: `placeLabels` (lapper uten overlapp, bare nummer når trangt), `lhSpot` (knappene nede til venstre når de ellers dekker broen), «Tok mest» skjult mens løsningen vises. Layout-testen har tilstanden «løsning».
 

@@ -1202,6 +1202,10 @@
             15,
             100
           ],
+          "story": {
+            "key": "bro",
+            "fig": "robot"
+          },
           "solutions": [
             {
               "name": "lang planke",
@@ -1442,6 +1446,10 @@
             40,
             100
           ],
+          "story": {
+            "key": "trapp",
+            "fig": "robot"
+          },
           "solutions": [
             {
               "name": "trapp av seks klosser",
@@ -1672,6 +1680,10 @@
             32.5,
             100
           ],
+          "story": {
+            "key": "vippe",
+            "fig": "robot"
+          },
           "solutions": [
             {
               "name": "vippe",
@@ -1891,6 +1903,10 @@
             15,
             100
           ],
+          "story": {
+            "key": "fagverk",
+            "fig": "robot"
+          },
           "solutions": [
             {
               "name": "trekant, lav (sperrer 4 lange, 3 ut)",
@@ -2209,6 +2225,10 @@
             15,
             100
           ],
+          "story": {
+            "key": "tau",
+            "fig": "robot"
+          },
           "solutions": [
             {
               "name": "to korte planker, tape og tau",
@@ -2660,6 +2680,10 @@
             15,
             100
           ],
+          "story": {
+            "key": "last",
+            "fig": "robot"
+          },
           "solutions": [
             {
               "name": "lang planke",
@@ -2938,6 +2962,10 @@
             100
           ],
           "cap": 10,
+          "story": {
+            "key": "taaler",
+            "fig": "robot"
+          },
           "solutions": [
             {
               "name": "trekant (fagverk)",
@@ -3491,6 +3519,10 @@
             15,
             100
           ],
+          "story": {
+            "key": "bred",
+            "fig": "robot"
+          },
           "solutions": [
             {
               "name": "lang planke",
@@ -3705,6 +3737,10 @@
             15,
             100
           ],
+          "story": {
+            "key": "henge",
+            "fig": "robot"
+          },
           "solutions": [
             {
               "name": "lang planke",
@@ -3961,6 +3997,10 @@
             15,
             100
           ],
+          "story": {
+            "key": "faa",
+            "fig": "robot"
+          },
           "solutions": [
             {
               "name": "lang planke",
@@ -4129,6 +4169,10 @@
             15,
             100
           ],
+          "story": {
+            "key": "tung",
+            "fig": "robot"
+          },
           "solutions": [
             {
               "name": "lang planke",
@@ -4298,6 +4342,10 @@
             15,
             100
           ],
+          "story": {
+            "key": "hull",
+            "fig": "robot"
+          },
           "solutions": [
             {
               "name": "linjal",
@@ -4479,6 +4527,10 @@
             32.5,
             100
           ],
+          "story": {
+            "key": "skraa",
+            "fig": "robot"
+          },
           "solutions": [
             {
               "name": "skrå lang planke",
@@ -4664,6 +4716,10 @@
             15,
             100
           ],
+          "story": {
+            "key": "slutt",
+            "fig": "robot"
+          },
           "solutions": [
             {
               "name": "to linjaler teipet oppå hverandre",

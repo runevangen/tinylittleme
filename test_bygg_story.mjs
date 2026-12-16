@@ -1,4 +1,4 @@
-// R254: oppdrag med formål (pilot sted 8): data på stedet, tilstander, figurplan (budsjett), tekster på norsk og engelsk, valg, delt kode og at andre steder og fysikk er urørt.
+// R254: oppdrag med formål (pilot sted 8, alle 15 fra R290): data på stedet, tilstander, figurplan (budsjett), tekster på norsk og engelsk, valg, delt kode og at andre steder og fysikk er urørt.
 // Ekte FPS og følelse: testes på iPhone (ingen GPU i testmiljøet); her bevises budsjettet statisk.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -9,11 +9,11 @@ const sites = lvl.buildSites || lvl.build?.sites || [];
 const lab = sites.filter((s) => s.lab);
 assert.equal(lab.length, 15, 'alle Bygglab-steder finnes');
 const withStory = lab.filter((s) => s.lab.story);
-assert.deepEqual(withStory.map((s) => s.lab.key), ['materialer'], 'bare sted 8 har historie i piloten');
-const s8 = withStory[0];
+assert.equal(withStory.length, 15, 'R290: alle 15 steder har oppdrag'); assert.deepEqual(withStory.map((s) => s.lab.key), STORY.keys, 'nøklene følger STORY.keys');
+const s8 = withStory.find((s) => s.lab.key === 'materialer');
 assert.equal(s8.lab.story.fig, 'robot');
 assert.ok(storyOf(s8) && storyOn({ on: true, site: s8 }) && !storyOn({ on: false, site: s8 }), 'bryteren slår av');
-for (const s of lab) if (s !== s8) assert.equal(storyOn({ on: true, site: s }), false, `${s.lab.key} uendret`);
+for (const s of lab) { assert.equal(storyOn({ on: true, site: s }), true, `${s.lab.key} har oppdrag`); assert.equal(s.lab.story.fig, 'robot'); assert.equal(s.lab.story.key, s.lab.key); }
 assert.equal(storyOn({ on: true, site: null }), false);
 // tilstander
 assert.equal(storyState({ sim: false }), 'wait'); assert.equal(storyState({ sim: true, done: false }), 'run');
@@ -31,6 +31,13 @@ assert.notDeepEqual(figurePlan('won', 0.2).shapes, figurePlan('lost', 0.2).shape
 const i18n = read('i18n.js'), k = storyKeys(s8.lab.story);
 for (const key of [k.task, k.win, k.lose]) assert.equal(i18n.split(`'${key}'`).length - 1, 2, `${key} på begge språk`);
 assert.ok(/TRY/.test(i18n.split(`'${k.lose}'`)[2]) && /PRØV/.test(i18n.split(`'${k.lose}'`)[1]));
+{ // R290: hvert sted har egne tekster på begge språk, og forklaringen ved tap nevner knappen (PRØV/TRY), ikke taster
+  const loses = new Set();
+  for (const s of lab) { const kk = storyKeys(s.lab.story); for (const key of [kk.task, kk.win, kk.lose]) assert.equal(i18n.split(`'${key}'`).length - 1, 2, `${key} på begge språk`);
+    const nbL = i18n.split(`'${kk.lose}': '`)[1].split("'")[0], enL = i18n.split(`'${kk.lose}': '`)[2].split("'")[0];
+    assert.ok(/PRØV/.test(nbL) && /TRY/.test(enL), `${s.lab.key}: tap nevner PRØV/TRY`); assert.ok(!/\b(tast|Enter|mellomrom|key)\b/i.test(nbL + enL)); loses.add(nbL); }
+  assert.equal(loses.size, 15, 'egen forklaring ved tap per sted');
+}
 assert.equal(storyTask((x) => x, s8.lab.story, 'bygg'), `${k.task} bygg`);
 // fysikk, last, budsjett og stjerner uendret mot den gamle filen i git
 const rest = (o) => JSON.stringify(o, (key, v) => (key === 'story' ? undefined : v));
