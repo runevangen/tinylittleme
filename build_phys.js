@@ -26,6 +26,7 @@ export const FIG_R = 0.4;               // testfigurens radius
 export const FIG_SPEED = 3.4, FIG_HOP = 11.5;
 export const SETTLE = 0.25;              // først en rolig start så overlapp og tyngde setter seg
 export const MAX_T = 30;
+export const PUNCH = { on: true };   // R286 (fra Rune): en last skal aldri gå gjennom en hel del. Går lastens midtpunkt tvers gjennom en stav (fra den ene siden av linjen mellom to nabokuler til den andre i ett delsteg), er staven for svak for lasten: den ryker der (brudd-hendelse), i stedet for at lasten glipper gjennom og staven ligger hel igjen. opts.punch === false slår det av (⚙ Admin)
 export const CLIMB = { k: 0.35, h: 1.0, near: 0.3, depth: 1.45 };   // R285 (fra Rune): lasten klatrer over en kant (f.eks. en stav som har bøyd seg ned ved festet): hopp nr. n på samme sted (innenfor near) er hop · (1 + k · n), men aldri mer enn h enheter høyere enn et vanlig hopp, og bare når lasten står høyst depth under veien (en bro som siger mer enn det taper fortsatt)                // lengste prøve (s)
 // materialer: tabellen står i build_materials.js (masse, stivhet, bøyekapasitet, E, trykk- og strekkstyrke, sprøhet, demping, friksjon)
 export const MATERIAL = { ...MATERIALS };
@@ -317,6 +318,50 @@ export function createSim(def, opts = {}) {
     for (let i = 0; i < nb; i++) { const bb = bbox[i]; bb.x0 = bb.y0 = Infinity; bb.x1 = bb.y1 = -Infinity; for (const k of bodies[i].idx) { const p = P[k]; if (p.x < bb.x0) bb.x0 = p.x; if (p.x > bb.x1) bb.x1 = p.x; if (p.y < bb.y0) bb.y0 = p.y; if (p.y > bb.y1) bb.y1 = p.y; } bb.x0 -= 0.7; bb.y0 -= 0.7; bb.x1 += 0.7; bb.y1 += 0.7; }
   }
 
+  // R286: gjennomslag. For hver last-kule og hver stavbit (gruppe av kuler i en kjede som lasten kan støte mot): har lastens midtpunkt byttet side av linjen mellom to nabokuler i dette delsteget,
+  // og ligger krysningen innenfor stykket mellom dem, har lasten presset seg gjennom staven (kontakten mellom svært tung last og lette kuler holder ikke). Da ryker staven i det stykket (brudd-hendelse med punch),
+  // så det man ser stemmer med det som skjer: broen var for svak for lasten. Ingen endring når ingenting krysser (vanlige laster og bygg gir nøyaktig samme resultat som før).
+  const punchOn = opts.punch ?? PUNCH.on;
+  const side = (ax, ay, bx, by, x, y) => (bx - ax) * (y - ay) - (by - ay) * (x - ax);
+  function punchCheck() {
+    for (const V of veh) {
+      if (!V.live) continue;
+      for (const li of V.idx) {
+        const q = P[li];
+        for (let bi = 0; bi < fig; bi++) {
+          const B = bodies[bi]; if (B.kind !== 'chain' || B.frozen || noColide(bi, V.bi)) continue;
+          const bb = bbox[bi]; if (q.x < bb.x0 - q.r || q.x > bb.x1 + q.r || q.y < bb.y0 - q.r || q.y > bb.y1 + q.r) continue;
+          for (let gi = 0; gi < B.groups.length; gi++) {
+            const g = B.groups[gi];
+            for (let k = 0; k + 1 < g.idx.length; k++) {
+              const a = P[g.idx[k]], b = P[g.idx[k + 1]], s1 = side(a.x, a.y, b.x, b.y, q.x, q.y), s0 = side(a.px, a.py, b.px, b.py, q.px, q.py);
+              if (!(s0 * s1 < 0)) continue;
+              const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy; if (l2 < 1e-12) continue;
+              const tt = ((q.x - a.x) * dx + (q.y - a.y) * dy) / l2; if (tt < 0 || tt > 1) continue;
+              cutBars(B, g.idx[k], g.idx[k + 1]);
+              B.groups.splice(gi, 1, mkGroup(g.idx.slice(0, k + 1)), mkGroup(g.idx.slice(k + 1))); B.broken = true;
+              const u = a.x + tt * dx, v = a.y + tt * dy;
+              events.push({ type: 'break', id: B.id, u, v, t: state.t, m: +(g.mf || 0).toFixed(1), cap: +B.mcap.toFixed(1), punch: true });
+              if (bridge) { brLast = state.t; brDirty = true; brN++; events.push({ type: 'brobrudd', id: B.id, kind: 'punch', n: brN, u, v, t: state.t, r: 1 }); }
+              return;   // ett brudd per delsteg: lasten faller gjennom åpningen, neste delsteg ser på nytt
+            }
+          }
+        }
+        for (const l of links) {      // knutepunkt mellom to staver (ledd eller tape): presses lasten gjennom åpningen mellom endekulene, ryker koblingen
+          if (l.broken || l.hidden || !(l.b >= 0) || (l.kind !== 'hinge' && l.kind !== 'tape') || l.pa < 0 || l.pb < 0) continue;
+          const A = bodies[l.a], Bb = bodies[l.b]; if (A.kind !== 'chain' || Bb.kind !== 'chain' || A.frozen || Bb.frozen || noColide(l.a, V.bi) || noColide(l.b, V.bi)) continue;
+          const a = P[l.pa], b = P[l.pb]; if (Math.abs(q.x - a.x) > 2 || Math.abs(q.y - a.y) > 2) continue;
+          if (!(side(a.px, a.py, b.px, b.py, q.px, q.py) * side(a.x, a.y, b.x, b.y, q.x, q.y) < 0)) continue;
+          const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy; if (l2 < 1e-12) continue;
+          const tt = ((q.x - a.x) * dx + (q.y - a.y) * dy) / l2; if (tt < 0 || tt > 1) continue;
+          l.broken = true; const u = a.x + tt * dx, v = a.y + tt * dy;
+          events.push({ type: 'linkbreak', id: l.id, kind: l.kind, u, v, t: state.t, punch: true });
+          if (bridge) { brLast = state.t; brDirty = true; brN++; events.push({ type: 'brobrudd', id: l.id, kind: 'punch', n: brN, u, v, t: state.t, r: 1 }); }
+          return;
+        }
+      }
+    }
+  }
   function substep(h) {
     // fart og posisjon
     const drive = state.state === 'run' && state.t >= SETTLE && !opts.hold;   // hold: figuren står stille (brukes til å finne hvor delene lander, se settledPlaced)
@@ -339,6 +384,7 @@ export function createSim(def, opts = {}) {
       }
       for (const p of P) if (p.w && !p.rock) for (const bx of boxes) collideBox(p, bx);
     }
+    if (punchOn && state.t >= SETTLE) punchCheck();   // R286: lasten tvers gjennom en hel stav = staven ryker (før kreftene leses, mens px/py er posisjonene fra starten av delsteget)
     for (const c of cons) if (c.link) c.f = (c.type === 'pin' ? Math.hypot(c.lx, c.ly) : c.type === 'spring' ? Math.max(0, -c.lam) : Math.abs(c.lam)) / (h * h);   // fjær: bare strekk får den til å ryke
     for (const B of bodies) if (B.kind === 'chain') for (const g of B.groups) { const r = moments(g, h); g.mf += (r.m - g.mf) * MOM_FILTER; g.at = r.at; g.ax = r.ax; }   // R49a1: bøyemoment (glattet)
     for (const B of bodies) {      // R49a2: kraft langs delen (stavene) og knusing av klosser, glattet
