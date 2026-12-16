@@ -1,6 +1,7 @@
 // R146: NYTT-menyen på to språk. id (fra changes_data.js) → [kortere norsk tittel eller null (da brukes title i changes_data.js), engelsk tittel, engelsk «slik tester du»].
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
+  'r286-gjennomslag': [null, 'A heavy pack no longer sinks through a whole bridge: if the bridge is too weak, a bar or joint visibly breaks.', 'Build School → place 8: lay two iron strips across the gap and a support down from the middle, and tap TRY. Pass and let the pack ladder run: on the biggest packs the bridge breaks instead of the pack sinking through.'],
   'r285-klatring': [null, 'The pack climbs over a small edge where the bridge has bent down at the anchor, instead of getting stuck.', 'Build School → place 8: lay two iron strips across the gap and a support down from the middle, and tap TRY. Pass and let the pack ladder run: the big packs hop up the edge at the cliff.'],
   'r284-liggende-tekst': [null, 'Landscape build screen: the text under the materials no longer runs off the screen.', 'Build School → place 8, turn the phone: under each material only price and strength are shown, inside the panel.'],
   'r283-stavtips-meld-send': [null, 'Out of rods gives a tip about long rods, and ⚑ Report bug sends straight to Claude.', 'Build School → place 11: lay 3 short rods and try a fourth: the tip appears and ▬ 3/3 flashes. Tap ⚑, write something and tap Report bug and send to Claude.'],
