@@ -1,0 +1,46 @@
+// R292 (fra Rune): tiny GÅR over broen i Byggeskolen: saktere i fysikken, føttene på broen, hopp eller snubling ved kanter, skritt og knirk, hold-fart.
+import fs from 'node:fs';
+import { register } from 'node:module';
+import assert from 'node:assert/strict';
+register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify(new URL('./lib/three.module.min.js', import.meta.url).href)},shortCircuit:true}; return n(s,c); }`));
+const GP = await import('./grid_play.js'), S2 = await import('./stars2_data.js');
+const F = await import('./build_family.js'), BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), GS = await import('./grid_stage.js'), LD = await import('./build_loads.js'), W = await import('./build_walk_logic.js');
+const lab = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8')), site = lab.build.sites.find((s) => s.id === 'lab8');
+const enc = (o) => { const b = BL.toB64(JSON.stringify(o)); return BL.CODE_PREFIX + b + '.' + BL.fnv(b); };
+const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); delete B.rg.maxRods;
+G.gApplyImport(B, G.gridImport(enc([2, 'lab8', [[0, 0]], [[0, 2, 1], [2, 1, 1]]]), B));
+const def = G.simDefAuto(B).def, st = GS.stageIn(GS.stageOf(site), true);
+assert.equal(def.walk, undefined, 'bygget selv er likt: gangfarten er et valg for prøven (opts.walk, settes av build.js i Byggeskolen)');
+assert.match(fs.readFileSync(new URL('./build.js', import.meta.url), 'utf8'), /active\.lab \? \{ walk: true \}/, 'build.js slår på gange i Byggeskolen');
+assert.ok(LD.WALK.k > 0.3 && LD.WALK.k < 1 && LD.WALK.hop > 0.5 && LD.WALK.hop <= 1, 'gangfart og hopp er dempet, ikke av');
+assert.equal(LD.walkOf({}, {}), null, 'utenfor Byggeskolen: som før'); assert.equal(LD.walkOf({}, { walk: true }), LD.WALK);
+const run = (w) => { const sim = BP.createSim(def, { load: st.loads[0], massK: st.massK, ...F.famOpts(site), ...(w ? { walk: true } : {}) }); let n = 0, air = 0, creak = 0; while (sim.state.state === 'run' && sim.t < 60) { sim.step(); for (const e of sim.drain()) if (e.type === 'creak') creak++; if (sim.t > 1.2) { n++; if (!sim.pose().figure.supported) air++; } } return { res: sim.state.state, t: sim.t, air: air / Math.max(1, n), creak }; };
+const slow = run(true), fast = run(false);
+assert.equal(slow.res, 'won', `jernbroen holder også i gangfart: ${JSON.stringify(slow)}`);
+assert.ok(slow.t > fast.t * 1.35, `tiny bruker lengre tid (${slow.t.toFixed(1)} mot ${fast.t.toFixed(1)} s)`);
+assert.ok(slow.air < 0.1, `mest med beina på broen (${Math.round(slow.air * 100)} % i lufta)`);
+assert.ok(BP.creakGap(0.35) > BP.creakGap(0.7) && BP.creakGap(1.5) === BP.CREAK.fast && BP.CREAK.min < 0.6, 'knirker oftere med mer last');
+// føttene: et hopp tegnes lavt, snubling nesten i broen, et fall vises som det er
+const w = W.createWalker(); W.feetV(w, { v: 1, supported: true }, 0);
+assert.equal(W.onHop(w, 0, 1), 'hop'); assert.ok(W.feetV(w, { v: 3, supported: false }, 0.1, 1) <= 1 + W.WALKV.lift + 1e-9, 'hoppet tegnes lavt');
+W.onHop(w, 1, 1); assert.equal(W.onHop(w, 2, 1), 'stumble', 'hvert tredje hopp er en snubling'); assert.ok(W.leanOf(w, 2.2) > 0.1 && W.leanOf(w, 2 + W.WALKV.leanT) === 0, 'lener seg fram og retter seg opp');
+const w2 = W.createWalker(); W.onHop(w2, 0, 4); assert.equal(W.onHop(w2, 1, 4), 'stumble', 'stor sekk snubler oftere');
+assert.equal(W.feetV(w, { v: -2, supported: false }, 3, 1), -2, 'faller han, vises det');
+// skritt i takt med beina, tyngre med større sekk, lyd etter materialet
+const w3 = W.createWalker(); let steps = 0; for (let u = 0; u < 4.5; u += 0.05) if (W.stepTick(w3, u, true)) steps++;
+assert.ok(Math.abs(steps - 4.5 / W.WALKV.stride) <= 1.5, `ett skritt per ${W.WALKV.stride} (${steps})`);
+assert.ok(W.stepGain(4) > W.stepGain(1) && W.stepGain(99) === 1, 'tyngre skritt med større sekk');
+assert.equal(W.stepSurf('steel'), 'metal'); assert.equal(W.stepSurf('wood'), 'wood');
+assert.ok(Math.abs(Math.sin(W.legT(W.WALKV.stride) * 8)) < 1e-9, 'beina krysser ved hvert skritt');
+// hold-fart
+assert.equal(W.holdZone(10, 400), 'slow'); assert.equal(W.holdZone(390, 400), 'fast'); assert.equal(W.holdZone(200, 400), null);
+assert.ok(W.holdK('slow') < 1 && W.holdK('fast') > 1 && W.holdK(null) === 1);
+const i18n = fs.readFileSync(new URL('./i18n.js', import.meta.url), 'utf8'); for (const k of ['walk.hold', 'walk.slow', 'walk.fast']) assert.equal(i18n.split(`'${k}'`).length - 1, 2, `${k} på norsk og engelsk`);
+// alle fasit-broer og stjernebygg i Byggeskolen gir samme resultat i gangfart som i vanlig fart (slik spillet kjører prøven: stedets modus og laster)
+let nRef = 0; const diff = [];
+for (const s2 of lab.build.sites.filter((q) => q.lab)) { const d2 = S2.STARS2_DATA[s2.id] || {}; for (const k of ['solution', 'refCheap', 'refLight', 'refBonus']) { const spec = k === 'solution' ? s2.grid?.solution : d2[k]; if (!spec) continue;
+  const B2 = BL.createBuild(JSON.parse(JSON.stringify(s2)), {}, []); B2.gridDeck = false; G.setMode(B2, 'grid'); delete B2.rg.maxRods; if (!GP.applySpec(B2, spec).ok) continue; nRef++;
+  const d = G.simDefAuto(B2).def, st2 = GS.stageIn(GS.stageOf(s2), true), res = (w) => st2.loads.map((l) => BP.runSim(d, { load: l, massK: st2.massK, ...F.famOpts(s2), ...(w ? { walk: true } : {}) }).result).join(',');
+  const a = res(false), b = res(true); if (a !== b) diff.push(`${s2.id}:${k} ${a} → ${b}`); } }
+assert.ok(nRef >= 25, `fasit og stjernebygg er prøvd (${nRef})`); assert.deepEqual(diff, [], 'gangfarten endrer ikke utfallet for fasit og stjernebygg');
+console.log('tiny går over broen (R292) grønn');

@@ -12,7 +12,7 @@
 import { partType, layout, toWorldPt, PR } from './build_logic.js';
 import { MATERIALS, BAND, SPRING, PULLEY, materialOf, buckleLoad, tensionCap, crushCap, FRIC_DEFAULT, CRUSH_FILTER, AXIAL_CAL, ropeLen } from './build_materials.js';   // R49a2: materialtabell (inkl. R46-lekene)
 import { components, makeRigid, matchRigid } from './build_bridge.js';   // R255: bro-aktig fysikk (stiv bit, sammenhengende deler)
-import { loadParams, driveSpeed, isLoad, DEFAULT_LOAD, convoyCount, CONVOY } from './build_loads.js';   // R48: leker som testlast
+import { loadParams, driveSpeed, isLoad, DEFAULT_LOAD, convoyCount, CONVOY, walkOf } from './build_loads.js';   // R48: leker som testlast
 
 const MOM_FILTER = 0.03;                             // R49a1: glatting av momentet per delsteg (demper støt og numerisk støy)
 const TAPE_LAMINATE = 4;                            // R49a1: skjærstyrke for teip mellom parallelle planker (× LINK_SNAP.tape)
@@ -26,6 +26,9 @@ export const FIG_R = 0.4;               // testfigurens radius
 export const FIG_SPEED = 3.4, FIG_HOP = 11.5;
 export const SETTLE = 0.25;              // først en rolig start så overlapp og tyngde setter seg
 export const MAX_T = 30;
+// R292: broen knirker tidligere og oftere jo mer den belastes (bare lyd-hendelser, fysikken er lik)
+export const CREAK = { min: 0.35, gap: 0.9, fast: 0.25 };
+export const creakGap = (st) => Math.max(CREAK.fast, CREAK.gap - (CREAK.gap - CREAK.fast) * Math.min(1, (st - CREAK.min) / (1 - CREAK.min)));
 export const PUNCH = { on: true };   // R286 (fra Rune): en last skal aldri gå gjennom en hel del. Går lastens midtpunkt tvers gjennom en stav (fra den ene siden av linjen mellom to nabokuler til den andre i ett delsteg), er staven for svak for lasten: den ryker der (brudd-hendelse), i stedet for at lasten glipper gjennom og staven ligger hel igjen. opts.punch === false slår det av (⚙ Admin)
 export const CLIMB = { k: 0.35, h: 1.0, near: 0.3, depth: 1.45 };   // R285 (fra Rune): lasten klatrer over en kant (f.eks. en stav som har bøyd seg ned ved festet): hopp nr. n på samme sted (innenfor near) er hop · (1 + k · n), men aldri mer enn h enheter høyere enn et vanlig hopp, og bare når lasten står høyst depth under veien (en bro som siger mer enn det taper fortsatt)                // lengste prøve (s)
 // materialer: tabellen står i build_materials.js (masse, stivhet, bøyekapasitet, E, trykk- og strekkstyrke, sprøhet, demping, friksjon)
@@ -48,7 +51,7 @@ export const siteGoal = (site) => ({ u: site.goal?.u ?? site.w / 2 - 1, v: site.
 export function createSim(def, opts = {}) {
   const site = def.site, strength = opts.strength ?? 1, axialK = opts.axial ?? 1, boxes = siteBoxes(site);
   // R247: familiemodus (build_family.js). Uten opts.fam er alt under nøyaktig som før (Ingeniør).
-  const fam = opts.fam || null, famG = fam && fam.mass >= 0 && fam.mass < 1 ? G * fam.mass : null, graceN = fam ? Math.max(0, Math.round((fam.grace || 0) / DT)) : 0, hardK = fam ? Math.max(1, fam.hard || 1) : 1;
+  const fam = opts.fam || null, famG = fam && fam.mass >= 0 && fam.mass < 1 ? G * fam.mass : null, graceN = fam ? Math.max(0, Math.round((fam.grace || 0) / (walkOf(def, opts)?.k || 1) / DT)) : 0,   /* R292: går tiny saktere, varer nådetiden tilsvarende lenger (samme bro holder like mye) */ hardK = fam ? Math.max(1, fam.hard || 1) : 1;
   // R255: Bro (build_bridge.js). Uten opts.bridge er alt under nøyaktig som før. Brudd én om gangen (mest belastet først), og løse deler blir stive biter som faller.
   const bridge = opts.bridge || null; let brLast = -1e9, brStep = false, brDirty = false, brInit = false, brN = 0; const brRigid = [], brNode = [];
   const P = [], bodies = [], cons = [], noCol = new Set(), events = [];
@@ -214,11 +217,14 @@ export function createSim(def, opts = {}) {
   // testfiguren
   const st = siteStart(site), goal = siteGoal(site);
   const fig = bodies.length; bodies.push({ id: 'figur', kind: 'ball', idx: [], groups: [] });
-  const loadId = isLoad(opts.load) ? opts.load : DEFAULT_LOAD, LD = loadParams(loadId);   // R48: lasten har egen masse, radius, fart og friksjon
+  const loadId = isLoad(opts.load) ? opts.load : DEFAULT_LOAD, WK = walkOf(def, opts), LD = WK ? { ...loadParams(loadId), hop: loadParams(loadId).hop * WK.hop } : loadParams(loadId), WKK = WK ? WK.k : 1, maxTime = MAX_T / WKK;   // R48: lasten har egen masse, radius, fart og friksjon
   const massK = Number.isFinite(opts.massK) && opts.massK > 0 ? opts.massK : 1;   // R74: tung last i rutenett-brett (lasten veier massK ganger så mye; standard 1 = som før)
   // R257: lasten er ett eller flere kjøretøy. Et kjøretøy er én kule (figur, ball, robot) eller to hjul med en stiv aksel mellom (bilen: LD.axle og LD.wr), så vekten ligger på to punkter og bilen kan vippe og henge. Hjulene er et valg (opts.wheels, ⚙ Admin): de endrer hvor mye broene tåler, så standard er én kule som før, og bilen tegnes med hjul som følger veibanen (build_juice_logic.js).
   // Kolonne (opts.convoy > 1): flere like kjøretøy etter hverandre. Alle starter på samme sted, ett om gangen: nummer k slippes CONVOY.gap / farten sekunder etter den forrige (til da står den utenfor og er ikke med i regnestykket).
   // De støter ikke mot hverandre, og de parkerer etter hverandre forbi målet. Alle må over.
+  // R292 (fra Rune): i gangfart hopper tiny over slakt tau som før: fra litt før tauet til forbi det går han i vanlig fart
+  const ropeSpans = WK ? bodies.filter((b) => b.rope && b.idx?.length).map((b) => { const xs = b.idx.map((i) => P[i].x); return [Math.min(...xs) - WK.lead, Math.max(...xs) + WK.past]; }) : [];
+  const walkK = (x) => (WKK < 1 && !ropeSpans.some(([a, b]) => x > a && x < b) ? WKK : 1);
   const AX = opts.wheels && LD.axle > 0 && LD.wr > 0 ? LD.axle : 0, WR = AX ? LD.wr : LD.r, veh = [];
   const FAR = 1000, xs0 = AX ? [st.u - AX / 2, st.u + AX / 2] : [st.u], wOf = 1 / (LD.mass * massK / xs0.length);
   const mkVeh = (k) => {
@@ -367,7 +373,7 @@ export function createSim(def, opts = {}) {
     const drive = state.state === 'run' && state.t >= SETTLE && !opts.hold;   // hold: figuren står stille (brukes til å finne hvor delene lander, se settledPlaced)
     for (const V of veh) {
       if (!V.live) { if (drive && state.t >= V.at) release(V); else continue; }
-      if (drive) { const stop = vx0(V) >= V.park, tgt = stop ? 0 : driveSpeed(loadId, state.t), ac = stop && V.sup ? 20 : V.sup ? LD.acc : LD.accAir; /* forbi parkeringsplassen (kolonnen): brems hardt */ for (const i of V.idx) P[i].vx += (tgt - P[i].vx) * Math.min(1, ac * h); if (V.sup && V.blk && V.hopCd <= 0 && LD.hop > 0) { const x = vx0(V); V.hopN = V.hopX !== undefined && Math.abs(x - V.hopX) < CLIMB.near && def.climb && !V.wasSoft && vy0(V) >= goal.v + WR - CLIMB.depth && !links.some((l) => l.broken) && !bodies.some((q) => q.broken || q.shattered) ? (V.hopN || 0) + 1 : 0; V.hopX = x; const hv = Math.min(LD.hop * (1 + CLIMB.k * V.hopN), Math.sqrt(LD.hop * LD.hop + 2 * G * CLIMB.h)); for (const i of V.idx) P[i].vy = hv; V.hopCd = 0.45; events.push({ type: 'hop', u: x, v: vy0(V), ...(V.hopN ? { climb: V.hopN } : {}) }); } /* R285: står lasten fast på samme sted, blir hvert hopp høyere (klatring over en kant), men bare så lenge broen er hel (ingen del eller kobling har røket) og den ikke har kjørt på snor/kabel (slakk vei er ikke en bro) */ }
+      if (drive) { const stop = vx0(V) >= V.park, wk = walkK(vx0(V)), tgt = stop ? 0 : driveSpeed(loadId, state.t) * wk, ac = stop && V.sup ? 20 : (V.sup ? LD.acc : LD.accAir) / wk; /* R292: i gangfart er drivkraften fra stillestående den samme (acc / k), så tiny kommer opp bakker og over kanter som før */ /* forbi parkeringsplassen (kolonnen): brems hardt */ for (const i of V.idx) P[i].vx += (tgt - P[i].vx) * Math.min(1, ac * h); if (V.sup && V.blk && V.hopCd <= 0 && LD.hop > 0) { const x = vx0(V); V.hopN = V.hopX !== undefined && Math.abs(x - V.hopX) < CLIMB.near && def.climb && !V.wasSoft && vy0(V) >= goal.v + WR - CLIMB.depth && !links.some((l) => l.broken) && !bodies.some((q) => q.broken || q.shattered) ? (V.hopN || 0) + 1 : 0; V.hopX = x; const hv = Math.min(LD.hop * (1 + CLIMB.k * V.hopN), Math.sqrt(LD.hop * LD.hop + 2 * G * CLIMB.h)); for (const i of V.idx) P[i].vy = hv; V.hopCd = 0.45; events.push({ type: 'hop', u: x, v: vy0(V), ...(V.hopN ? { climb: V.hopN } : {}) }); } /* R285: står lasten fast på samme sted, blir hvert hopp høyere (klatring over en kant), men bare så lenge broen er hel (ingen del eller kobling har røket) og den ikke har kjørt på snor/kabel (slakk vei er ikke en bro) */ }
       V.hopCd -= h; if (V.soft) V.wasSoft = true; V.sup = false; V.blk = false; V.soft = false;
     }
     const calm = state.t < SETTLE;
@@ -481,7 +487,7 @@ export function createSim(def, opts = {}) {
         }
       }
       B.stress = Math.min(1.5, worst);
-      if (B.stress > 0.6 && state.t - B.creakT > 0.9) { B.creakT = state.t; events.push({ type: 'creak', id: B.id, stress: B.stress }); }
+      if (B.stress > CREAK.min && state.t - B.creakT > creakGap(B.stress)) { B.creakT = state.t; events.push({ type: 'creak', id: B.id, stress: B.stress }); }
     }
     if (!linksFirst) checkLinks();
     if (bridge && brDirty) { brDirty = false; bridgeUpdate(); }
@@ -510,8 +516,8 @@ export function createSim(def, opts = {}) {
     else state.won = 0;
     if (state.state === 'run') {
       const px = prog(); if (Math.abs(px - state.stuckX) > 0.4) { state.stuckX = px; state.stuckT = state.t; }
-      if (state.t - state.stuckT > 5) { state.state = 'lost'; state.reason = 'stuck'; events.push({ type: 'lose', why: 'stuck', u: F.x, v: F.y }); }
-      else if (state.t >= MAX_T) { state.state = 'lost'; state.reason = 'time'; events.push({ type: 'lose', why: 'time', u: F.x, v: F.y }); }
+      if (state.t - state.stuckT > 5 / WKK) { state.state = 'lost'; state.reason = 'stuck'; events.push({ type: 'lose', why: 'stuck', u: F.x, v: F.y }); }
+      else if (state.t >= maxTime) { state.state = 'lost'; state.reason = 'time'; events.push({ type: 'lose', why: 'time', u: F.x, v: F.y }); }
     }
     return state;
   }
@@ -561,7 +567,7 @@ export function settledPlaced(def, opts = {}) {
 
 // kjør en hel prøve uten visning (tester og bevis). Returnerer { result: 'won'|'lost', reason, t, breaks: [{id,u,v}], linkBreaks }
 export function runSim(def, opts = {}) {
-  const sim = createSim(def, opts), breaks = [], linkBreaks = [], warns = [], held = [], broBreaks = [], broFalls = []; const maxT = opts.maxT ?? MAX_T;
+  const sim = createSim(def, opts), breaks = [], linkBreaks = [], warns = [], held = [], broBreaks = [], broFalls = []; const maxT = opts.maxT ?? MAX_T / (walkOf(def, opts)?.k || 1);
   while (sim.state.state === 'run' && sim.t < maxT + 0.001) {
     sim.step();
     for (const e of sim.drain()) { if (e.type === 'break') breaks.push({ id: e.id, u: e.u, v: e.v, t: e.t, ...(e.mode ? { mode: e.mode } : {}) }); else if (e.type === 'linkbreak') linkBreaks.push({ id: e.id, kind: e.kind, u: e.u, v: e.v, t: e.t }); else if (e.type === 'warn') warns.push({ id: e.id, kind: e.kind, t: e.t, r: e.r }); else if (e.type === 'brobrudd') broBreaks.push({ id: e.id, kind: e.kind, n: e.n, t: e.t, r: e.r }); else if (e.type === 'brofall') broFalls.push({ ids: e.ids, n: e.n, t: e.t }); else if (e.type === 'held') held.push({ id: e.id, kind: e.kind, t: e.t, secs: e.secs, peak: e.peak }); }

@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R292 · Tiny går over broen, med skritt og knirk (Fra tester: Rune) (v2.374)
+Byggeskolen: gangfart 0,6 i fysikken (`WALK`, `def.walk` fra `simDef`), hopper over slakt tau som før. Føttene på broen, hopp eller snubling ved kanter, skritt etter materiale, knirk etter belastning (`CREAK`), hold venstre/høyre for saktere/fortere (`build_walk_logic.js`).
+
 ### [x] R291 · Tiny-figuren bærer sekken over broen (Fra tester: Rune, kladd variant B) (v2.373)
 `drawSackFigure` tegner tiny-figuren fra logoen; sekken vokser per trinn med `SACK.grow` = [1, 1,55, 2,2, 3, 3,9, 5]. Bare tegning, fysikken uendret.
 
