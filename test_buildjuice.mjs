@@ -109,4 +109,11 @@ const wide = { id: 'w', w: 13, h: 8, deck: [{ u0: -9.5, u1: -3.5 }, { u0: 3.5, u
   for (const k of ['buildjuice', 'buildfall', 'buildwheels', 'buildsway']) { assert.match(main, new RegExp(`fl\\('${k}', '(spill|admin)'`), `⚙-valget ${k}`); assert.match(st, new RegExp(`\\b${k}: \\[`), `${k}: tekst på norsk og engelsk`); }
   for (const f of ['build_juice_logic', 'build_sway_logic']) assert.ok(idx.includes(`'${f}'`), `${f} lastes i index.html`);
 }
+{ // R295: stål tegnes roligere (kritisk dempet, ingen forsterkning), tre/tau som før; en stålstav som får et sprett i fysikken svinger ikke over i tegningen
+  assert.equal(SW.swayMatOf('rod_steel_3'), 'steel'); assert.equal(SW.swayMatOf('rod_wood_2'), 'wood'); assert.equal(SW.swayMatOf('rod_rope_4'), 'rope');
+  const st = SW.swayFor('rod_steel_3'), wd = SW.swayFor('rod_wood_3');
+  assert.ok(st.zeta >= 1 && st.gain <= 1, 'stål: ingen oversving'); assert.deepEqual(wd, SW.SWAY, 'tre gynger som før');
+  const over = (type) => { const sw = SW.createSway(); let top = 0; for (let i = 0; i < 240; i++) { const v = i < 6 ? -0.2 : 0; const out = sw.apply({ parts: [{ id: 'a', type, kind: 'chain', segs: [[{ u: 0, v }]] }] }, 1 / 60); if (i > 12) top = Math.max(top, out.parts[0].segs[0][0].v); } return top; };
+  assert.ok(over('rod_steel_3') < 0.005, 'stål skyter ikke over etter et sprett: ' + over('rod_steel_3')); assert.ok(over('rod_wood_3') > 0.02, 'tre gynger fortsatt');
+}
 console.log('test_buildjuice ok');

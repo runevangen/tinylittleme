@@ -26,6 +26,9 @@ I dag er bunnen bygd i lag (grunnskjerm `buildux_view.js`, hjørneknapper R221, 
 ### [x] Fast layout-test i Playwright for byggeskjermen (R282, v2.363)
 `tools/live_buildlayout.cjs` er utdatert (leter etter ⌂ MENY, fjernet i v2.355, og feiler også på `main`). Lag den på nytt: iPhone 14 og 360 px, Bygglab-sted og Hyllebroen, i tre tilstander (bygging, valgt stav, PRØV), og sjekk at knappene ikke dekker hverandre, kostnadslinjen eller broen. Kjør den i `npm run boot`-løpet, så en layoutfeil stopper push til `main`.
 
+### [ ] Stålbroen roligere i selve fysikken (fra Rune, R295)
+R295 roet bare tegningen. Demping av stålkulene (`damp` 0,95 i `GRID_MAT.steel`) halverer svingningene på sted 8, men endrer utfallet for stue1, bad1, barn2 og verksted1; et stivere stål (flere delsteg, SUB 8) halverer nedbøyningen, men krever ny kalibrering (37 tester røde). Begge trenger at fasit- og stjernebyggene kalibreres på nytt.
+
 ## Idéer til sparring
 
 ### [~] Flytte objekter som hjelpemiddel (og risikoen for at de faller)

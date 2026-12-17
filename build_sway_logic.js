@@ -14,6 +14,12 @@ export function setSwayCfg(c = {}) {
   return SWAY;
 }
 export const resetSwayCfg = () => Object.assign(SWAY, SWAY_DEF);
+// R295 (fra tester: Rune, «trampoline, ikke jernbro»): gyngingen i tegningen følger materialet. Stål tegnes gjennom et kritisk dempet filter (hz 1, zeta 1, gain 1):
+// den tegnede stålbroen følger fysikken jevnt og roer seg uten å sprette, og tiny (som står på den tegnede broen) spretter heller ikke. Tre, tau og kabel gynger som før (null = felles verdier).
+// Bare tegningen: hva som holder og ryker er uendret (fysikkdemping av stål endret utfallet for flere fasitbroer, se docs/NIVAER.md). max = største avvik fra fysikkens punkt (enheter).
+export const SWAY_MAT = Object.freeze({ steel: { hz: 1, zeta: 1, gain: 1, max: 0.3 }, wood: null, rope: null, cable: null });
+export const swayMatOf = (type) => { const m = /^rod_(wood|steel|rope|cable)_/.exec(String(type || '')); return m ? m[1] : /ruler|weight|lego/.test(String(type || '')) ? 'steel' : 'wood'; };
+export const swayFor = (type, cfg = SWAY) => { const o = SWAY_MAT[swayMatOf(type)]; return o ? { hz: o.hz ?? cfg.hz, zeta: Math.max(cfg.zeta, o.zeta), gain: Math.min(cfg.gain, o.gain), max: Math.min(cfg.max, o.max) } : cfg; };
 
 // ett steg av fjæren: y følger målet `to`. Halv-implisitt Euler i små delsteg (stabil for alle bildefrekvenser). s = { y, vy }
 export function springStep(s, to, dt, hz, zeta) {
@@ -31,10 +37,11 @@ export function createSway(cfg = SWAY) {
       const d = Math.min(0.05, dt); let any = false;
       const parts = pose.parts.map((p) => {
         if (p.kind !== 'chain' || p.broken || p.fall || !p.segs || p.segs.length !== 1) { return p; }
+        const sc = swayFor(p.type, cfg);   // R295: etter materialet
         const seg = p.segs[0].map((q, k) => {
           const key = p.id + ':' + k; let s = st.get(key); if (!s) { s = { y: q.v, vy: 0 }; st.set(key, s); }
-          springStep(s, q.v, d, cfg.hz, cfg.zeta);
-          let off = (s.y - q.v) * cfg.gain; if (off > cfg.max) off = cfg.max; else if (off < -cfg.max) off = -cfg.max;
+          springStep(s, q.v, d, sc.hz, sc.zeta);
+          let off = (s.y - q.v) * sc.gain; if (off > sc.max) off = sc.max; else if (off < -sc.max) off = -sc.max;
           if (Math.abs(off) > peak) peak = Math.abs(off); if (Math.abs(off) > 1e-4) any = true;
           return off ? { u: q.u, v: q.v + off } : q;
         });
