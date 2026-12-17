@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R293 · Hull mellom to staver i knuten under prøven (Fra tester: Rune) (v2.375)
+Bare tegning: staven tegnes ut til endene (`chainEnds`, `build_chain_draw.js`).
+
 ### [x] R292 · Tiny går over broen, med skritt og knirk (Fra tester: Rune) (v2.374)
 Byggeskolen: gangfart 0,6 i fysikken (`WALK`, `def.walk` fra `simDef`), hopper over slakt tau som før. Føttene på broen, hopp eller snubling ved kanter, skritt etter materiale, knirk etter belastning (`CREAK`), hold venstre/høyre for saktere/fortere (`build_walk_logic.js`).
 

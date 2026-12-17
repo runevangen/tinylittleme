@@ -116,6 +116,7 @@ import { setRole } from './build_logic.js';
 import { meshBounds as partBounds } from './build_world.js';
 import { rodRole, rodCanSwitch, gSetRole, passAny, roleOfId, roleStats, floorRodIds, nodeOf as gNodeOf, rodLen as gRodLen, rodCostOf as gRodCostOf } from './grid_logic.js';
 import { selbarCss, createSelBar } from './selbar_view.js';
+import { chainEnds } from './build_chain_draw.js';   // R293 (fra tester: Rune)
 import { createWalker, onHop, feetV, leanOf, legT, stepTick, stepGain, stepSurf, partUnder, holdZone, holdK } from './build_walk_logic.js';   // R292: tiny går over broen (Byggeskolen)   // R276: fast valglinje for det valgte
 import { roadRodIds, gridAnchors, mainAnchors, gridStep, isGrid, simDef as gridSimDef, simDefAuto as gridSimDefAuto, loadPass as gridLoadPass, gUndo, gReset, wipe as gridWipe, exportAny, importAny, gApplyImport, gridSave, gridLoad, gridStats } from './grid_logic.js';
 
@@ -972,7 +973,7 @@ export function createBuildMode({ getSack = () => true, getWheels = () => false,
       if (t.pivot) { const m = p.pts[(p.pts.length - 1) / 2]; drawPivot({ u: m.u, v: m.v }, sx); }
       if (p.kind === 'chain') {
         for (const seg of p.segs) {
-          if (!seg.length) continue; const pts = seg.map((q) => sx(q.u, q.v));
+          if (!seg.length) continue; const pts = chainEnds(seg, p.pts).map((q) => sx(q.u, q.v));   // R293: staven tegnes helt ut til endene (kulene sitter en halv avstand inn), så det ikke ser ut som et hull ved knuten
           const gx = gR(p.id), gk = gx ? gWidthK(gx.kind) : 1;   // R73: strekk tynnere, trykk tykkere
           if (tilt25()) rodDepth25(g2, pts[0], pts[pts.length - 1], t.h * sc * gk, t.color, () => { g2.beginPath(); pts.forEach((q, i) => (i ? g2.lineTo(q.x, q.y) : g2.moveTo(q.x, q.y))); if (pts.length === 1) g2.lineTo(pts[0].x + 0.1, pts[0].y); }, false, !!(objSim && isObjMat(parseRod(p.type)?.mat) && !deckIds.has(p.id)));   // R137: dybde og skygge også under prøven og i replay. R279: gjenstander får bare skygge
           if (simPass.has(p.id)) g2.globalAlpha = 0.62;   // R157: bjelker og tau ligger bak veibanen: lasten går foran dem
