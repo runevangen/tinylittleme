@@ -35,27 +35,38 @@ const DRAW = {
 };
 export function drawLoad(g, f, c, sc) { const id = DRAW[f.load] ? f.load : 'figure'; DRAW[id](g, c, f.r * sc, f.roll || 0); }
 export const drawnLoads = Object.keys(DRAW);
-// R277: figuren med sekk. c = skjermpunkt for midten av kula fysikken bruker (radius r piksler). o = { size, t, lean }:
-// size = sekkens størrelse i forhold til figuren (sackSize i build_sack_logic.js), t = tid/vei (beina går), lean = helning i radianer (bakke eller tung sekk).
-// Sekken tegnes bak figuren (figuren går mot høyre), med lokk, reim og en lapp; stor sekk får figuren til å lene seg fram.
+// R277: figuren med sekk (R291: tiny-figuren fra logoen). c = skjermpunkt for midten av kula fysikken bruker (radius r piksler); føttene står på c.y + r.
+// o = { size, t, lean }: size = sekkens størrelse i forhold til kroppen (sackSize i build_sack_logic.js, 1 = vanlig, opptil SACK.maxSize),
+// t = tid/vei (beina går), lean = helning i radianer (bakke). Tung sekk får figuren til å lene seg fram, anstrenge seg og svette.
 export function drawSackFigure(g, c, r, o = {}) {
-  const size = Number.isFinite(o.size) ? o.size : 0.7, t = o.t || 0, lean = (o.lean || 0) + Math.min(0.32, Math.max(0, size - 0.9) * 0.3);
-  g.save(); g.translate(c.x, c.y); g.rotate(lean); g.lineJoin = 'round'; g.lineCap = 'round';
-  // bein (går)
-  const sw = Math.sin(t * 9) * r * 0.35; g.strokeStyle = '#3b2b00'; g.lineWidth = Math.max(2, r * 0.22);
-  for (const k of [1, -1]) { g.beginPath(); g.moveTo(k * r * 0.2, r * 0.75); g.lineTo(k * r * 0.2 + k * sw, r * 1.0); g.stroke(); }
-  // sekken
-  const sw2 = r * size * 0.78, sh = r * size * 0.95, sx0 = -r * 0.62 - sw2 * 0.62, sy0 = r * 0.55 - sh;
-  g.fillStyle = '#8a5a2b'; g.strokeStyle = '#3b2410'; g.lineWidth = 2; g.beginPath(); g.roundRect(sx0 - sw2 / 2, sy0 - sh * 0.5 + sh * 0.5, sw2, sh, Math.min(sw2, sh) * 0.32); g.fill(); g.stroke();
-  g.fillStyle = '#a8713a'; g.beginPath(); g.roundRect(sx0 - sw2 / 2, sy0, sw2, sh * 0.34, Math.min(sw2, sh) * 0.28); g.fill(); g.stroke();   // lokk
-  g.fillStyle = '#ffd23f'; g.beginPath(); g.roundRect(sx0 - sw2 * 0.13, sy0 + sh * 0.26, sw2 * 0.26, sh * 0.16, 2); g.fill();   // spenne
-  if (size > 1.05) { g.fillStyle = '#c9864a'; g.beginPath(); g.roundRect(sx0 - sw2 * 0.3, sy0 + sh * 0.55, sw2 * 0.6, sh * 0.26, 3); g.fill(); g.stroke(); }   // lomme på stor sekk
-  // reim over skulderen
-  g.strokeStyle = '#3b2410'; g.lineWidth = Math.max(2, r * 0.16); g.beginPath(); g.moveTo(-r * 0.62, -r * 0.5); g.quadraticCurveTo(r * 0.1, -r * 0.2, -r * 0.45, r * 0.55); g.stroke();
-  // kroppen: den gule runde fyren som ser fremover
-  arc(g, 0, 0, r); g.fillStyle = '#ffd23f'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#3b2b00'; g.stroke();
-  g.fillStyle = '#3b2b00'; for (const ex of [0.25, 0.62]) { arc(g, (ex - 0.1) * r, -r * 0.2, Math.max(1.5, r * 0.12)); g.fill(); }
-  if (size > 1.2) { g.strokeStyle = '#3b2b00'; g.lineWidth = 1.5; g.beginPath(); g.arc(r * 0.35, r * 0.32, r * 0.18, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); arc(g, r * 0.95, -r * 0.55, Math.max(1.5, r * 0.1)); g.fillStyle = '#9fd8ff'; g.fill(); }   // anstrengt munn og en svettedråpe
+  const size = Number.isFinite(o.size) ? o.size : 1, t = o.t || 0, u = (r * 2.3) / 100, lean = Math.min(0.42, Math.max(0, size - 1) * 0.11), sw = Math.sin(t * 8);
+  g.save(); g.translate(c.x, c.y + r); g.rotate(o.lean || 0); g.lineJoin = 'round'; g.lineCap = 'round';
+  for (const k of [1, -1]) {   // bein: mørkeblå bukse, brune sko
+    g.save(); g.translate(0, -40 * u); g.rotate(k * sw * 0.45);
+    g.fillStyle = k > 0 ? '#2c3c52' : '#35475a'; g.beginPath(); g.roundRect(-6 * u, 0, 12 * u, 38 * u, 5 * u); g.fill();
+    g.fillStyle = '#4a3322'; g.beginPath(); g.roundRect(-6 * u, 34 * u, 17 * u, 7 * u, 3 * u); g.fill(); g.restore();
+  }
+  g.translate(0, -40 * u); g.rotate(lean);   // overkroppen lener seg fram rundt hoftene
+  const w = 30 * u * size, h = 40 * u * size, x0 = -11 * u - w * 0.92, y0 = 6 * u - h;   // sekken bak ryggen: bunnen ved hoftene
+  g.fillStyle = '#8a5a2b'; g.strokeStyle = '#3b2410'; g.lineWidth = Math.max(1.5, 2.2 * u);
+  g.beginPath(); g.roundRect(x0, y0, w, h, Math.min(w, h) * 0.3); g.fill(); g.stroke();
+  g.fillStyle = '#a8713a'; g.beginPath(); g.roundRect(x0, y0, w, h * 0.3, Math.min(w, h) * 0.26); g.fill(); g.stroke();   // lokk
+  g.fillStyle = '#ffd23f'; g.beginPath(); g.roundRect(x0 + w * 0.42, y0 + h * 0.22, w * 0.16, h * 0.13, 2); g.fill();     // spenne
+  if (size > 1.25) { g.fillStyle = '#c9864a'; g.beginPath(); g.roundRect(x0 + w * 0.18, y0 + h * 0.55, w * 0.64, h * 0.28, 4); g.fill(); g.stroke(); }   // lomme
+  if (size > 2.5) { g.strokeStyle = '#6b4220'; g.lineWidth = Math.max(1, 1.5 * u); for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(x0 + w * i / 4, y0 + h * 0.34); g.lineTo(x0 + w * i / 4 - 3 * u, y0 + h * 0.5); g.stroke(); } }   // sømmer
+  g.fillStyle = '#2f7ff0'; g.strokeStyle = '#1b4fa8'; g.lineWidth = Math.max(1, 2 * u); g.beginPath(); g.roundRect(-11 * u, -34 * u, 24 * u, 38 * u, 9 * u); g.fill(); g.stroke();   // blå genser
+  g.strokeStyle = '#3b2410'; g.lineWidth = Math.max(1.5, 3.2 * u); g.beginPath(); g.moveTo(-10 * u, -30 * u); g.quadraticCurveTo(6 * u, -20 * u, -6 * u, 2 * u); g.stroke();   // reim
+  g.save(); g.translate(2 * u, -28 * u); g.rotate(0.35 + sw * 0.15 - lean * 0.6);   // arm som holder reima
+  g.fillStyle = '#2f7ff0'; g.beginPath(); g.roundRect(-4.5 * u, 0, 9 * u, 24 * u, 4.5 * u); g.fill(); g.fillStyle = '#e8b796'; g.beginPath(); g.arc(0, 26 * u, 4.5 * u, 0, 7); g.fill(); g.restore();
+  g.fillStyle = '#ffc21a'; g.beginPath(); g.roundRect(-13 * u, -38 * u, 28 * u, 8 * u, 4 * u); g.fill();   // gult skjerf med flagrende ende
+  g.beginPath(); g.moveTo(-10 * u, -34 * u); g.lineTo(-24 * u, -30 * u + Math.sin(t * 10) * 3 * u); g.lineTo(-22 * u, -24 * u + Math.sin(t * 10 + 1) * 3 * u); g.lineTo(-8 * u, -30 * u); g.closePath(); g.fill();
+  g.fillStyle = '#e8b796'; g.beginPath(); g.arc(3 * u, -52 * u, 15 * u, 0, 7); g.fill();   // hodet
+  g.fillStyle = '#5a3a22'; g.beginPath(); g.arc(1 * u, -56 * u, 15.5 * u, Math.PI * 0.95, Math.PI * 2.08); g.fill();   // hår
+  g.fillStyle = '#2a1a10'; g.beginPath(); g.arc(11 * u, -52 * u, Math.max(1.2, 2.2 * u), 0, 7); g.fill();   // øye
+  g.strokeStyle = '#7a2e2a'; g.lineWidth = Math.max(1, 1.8 * u); g.beginPath();
+  if (size < 2.2) g.arc(10 * u, -46 * u, 4 * u, 0.2, Math.PI - 0.6); else g.arc(10 * u, -42 * u, 3.5 * u, Math.PI + 0.6, -0.2);   // smil, eller anstrengt munn
+  g.stroke();
+  if (size >= 2.2) { g.fillStyle = '#9fd8ff'; g.beginPath(); g.ellipse(18 * u, -60 * u, 2 * u, 3 * u, 0.3, 0, 7); g.fill(); }   // svettedråpe
   g.restore();
 }
 export const loadColor = (id) => loadParams(id).color;

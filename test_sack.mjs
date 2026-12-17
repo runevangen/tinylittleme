@@ -10,7 +10,8 @@ assert.equal(sackK(0), 1); for (let l = 1; l <= SACK.max; l++) assert.ok(sackK(l
 // sekken tegnes større jo tyngre lasten er, også for de lasten som finnes i dag
 const sizes = ['ball', 'figure', 'robot', 'car'].map((id) => sackSize(LOADS[id].mass));
 for (let i = 1; i < sizes.length; i++) assert.ok(sizes[i] > sizes[i - 1], 'tyngre last = større sekk');
-assert.ok(sackSize(LOADS.car.mass * 3 * sackK(3), 3) > sackSize(LOADS.car.mass * 3), 'større trinn = større sekk'); assert.ok(sackSize(1e9, 9) <= 2.8 && sackSize(0) >= 0.7 && sackSize(NaN) > 0); for (let l = 1; l <= SACK.max; l++) assert.ok(sackSize(0.6 * sackK(l), l) > sackSize(0.6 * sackK(l - 1), l - 1) + 0.15, 'sekken vokser synlig for hver runde, også med lett last');
+assert.ok(sackSize(LOADS.car.mass * 3 * sackK(3), 3) > sackSize(LOADS.car.mass * 3), 'større trinn = større sekk'); assert.ok(sackSize(1e9, 9) <= SACK.maxSize && sackSize(0) >= 0.8 && sackSize(NaN) > 0); for (let l = 1; l <= SACK.max; l++) assert.ok(sackSize(0.6 * sackK(l), l) > sackSize(0.6 * sackK(l - 1), l - 1) + 0.15, 'sekken vokser synlig for hver runde, også med lett last');
+assert.ok(sackSize(sackK(5), 5) / sackSize(1, 0) >= 4.5, 'R291: FJELL-sekken er minst 4,5 ganger vanlig (variant B)');
 
 // når starter neste runde av seg selv?
 const base = { on: true, lv: 0, won: true, solved: true, over: false, replay: false, grid: true };

@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R291 · Tiny-figuren bærer sekken over broen (Fra tester: Rune, kladd variant B) (v2.373)
+`drawSackFigure` tegner tiny-figuren fra logoen; sekken vokser per trinn med `SACK.grow` = [1, 1,55, 2,2, 3, 3,9, 5]. Bare tegning, fysikken uendret.
+
 ### [x] R290 · Oppdrag med figur på alle steder (Fra tester: Rune) (v2.372)
 Resten av sted 11-punktet: alle 15 Bygglab-steder har roboten og eget oppdrag (`story` i dataene, `STORY.keys`), og resultatkortet viser stedets forklaring ved tap (`loseKey` faller tilbake til `story.<sted>.lose`).
 
