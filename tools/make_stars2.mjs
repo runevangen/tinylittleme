@@ -12,9 +12,10 @@ const mkB = (site) => { const B = BL.createBuild(JSON.parse(JSON.stringify(site)
 const tryB = (site, spec) => { const B = mkB(site), r = GP.applySpec(B, spec); return r.ok ? B : null; };
 const wins = (site, st, spec) => { const B = tryB(site, spec); return !!B && st.loads.every((l) => BP.runSim(G.simDefAuto(B).def, { load: l, massK: st.massK }).result === 'won') && B; };
 // spesifikasjon uten foreldreløse knuter (indeks 0 og 1 er ankrene)
+let NA = 2;   // antall ankre på stedet (R297: noen steder har fire, f.eks. lab10)
 function clean(spec) {
   const used = new Set(); for (const [a, b] of spec.rods) { used.add(a); used.add(b); }
-  const map = new Map([[0, 0], [1, 1]]); const nodes = []; spec.nodes.forEach((n, i) => { if (used.has(i + 2)) { map.set(i + 2, nodes.length + 2); nodes.push(n); } });
+  const map = new Map(Array.from({ length: NA }, (_, i) => [i, i])); const nodes = []; spec.nodes.forEach((n, i) => { if (used.has(i + NA)) { map.set(i + NA, nodes.length + NA); nodes.push(n); } });
   return { nodes, rods: spec.rods.map(([a, b, m]) => [map.get(a), map.get(b), m]) };
 }
 function pratt(site, rows, mat) {
@@ -39,7 +40,7 @@ const out = {};
 for (const [file] of sources) {
   const L = rd(file);
   for (const site of L.build.sites) {
-    const st = GS.stageOf(site); if (!st || !G.deckPoints(site)) continue;
+    const st = GS.stageOf(site); if (!st || !G.deckPoints(site)) continue; NA = site.grid?.anchors?.length || 2;
     if (st.wind) { console.log(site.id, 'vind: bare dobbel bro tåler den, hoppes over'); continue; }
     let start = null; for (const rows of [1, 2]) { const sp = pratt(site, rows, 'steel'); if (sp && wins(site, st, sp)) { start = sp; break; } } if (!start && site.ref?.grid) start = site.ref.grid.rods.some(() => true) ? site.ref.grid : null;
     const own = site.grid?.solution && wins(site, st, site.grid.solution) ? site.grid.solution : null;   // R246: stedets egen løsning (data) er også en startbro: en liten kongestolpe er ofte billigere enn minimert Pratt
@@ -51,6 +52,7 @@ for (const [file] of sources) {
     const light0 = pick('weight'), light = inBudget(light0) || !inBudget(cheap) ? light0 : minimise(site, st, cheap, sc('weight'), inBudget);   // R246: det letteste bygget skal også være innenfor budsjettet (ellers teller det ikke som bestått)
     const bonus = R2.bonusPoint(site), bn = bonus ? (s) => { const B = tryB(site, s); return !!B && R2.bonusHit(bonus, B.placed, B.links); } : null;
     let withBonus = null; if (bonus && bn(start)) withBonus = minimise(site, st, start, sc('cost'), bn);
+    if (withBonus && !tryB(site, withBonus)) withBonus = null;   // R297: et minimert smulebygg som ikke lar seg legge (sjelden) teller ikke
     if (withBonus) { const bb = tryB(site, withBonus), c = R2.measure(bb.placed, bb.links).cost; if (c > st.budget) { console.log(site.id, `smulen koster for mye (${c} av ${st.budget}): ingen smule på dette stedet`); withBonus = null; } }
     const mc = R2.measure(tryB(site, cheap).placed, tryB(site, cheap).links), ml = R2.measure(tryB(site, light).placed, tryB(site, light).links);
     const key = site.lab?.key ? site.id : site.id;

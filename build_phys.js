@@ -21,6 +21,13 @@ const AX_DELAY = 0.3, AX_STEPS = 3;                    // R49a2: knekking/strekk
 const BAND_DAMP = 0.06;                                // R49a2: demping langs et utstrukket gummistrikk per delsteg
 const COMP_K = 0.25;                                  // R49a1: hvor mange tapepunkter (veid) som skal til for å nå halv sammensatt virkning
 export const DT = 1 / 60, SUB = 2, ITER = 6;
+// R297 (fra Rune: «fysikk, fysikk og fysikk», trekanter skal bære): løseren er posisjonsbasert, og en lang kjede av staver blir myk som gummi når den får for få runder.
+// Ekstra runder bare for stavene og leddene (ikke for formtilpasningen) gjør et fagverk stivt: over et langt spenn (14) synker et trekantbygg av stål 0,05 av egen vekt mot 0,8 for en
+// flat rad. Prøve (R297): av som standard, slås på under ⚙ → Admin. Gjelder bare bygg i rutenettet i Byggeskolen (`site.lab`, R227). Kostnad: ca. 45 % mer regnetid per bilde.
+// Byggeskolens leksjoner er laget for den gamle fysikken (f.eks. «tre alene taper»), så de må lages på nytt før dette blir standard (se BACKLOG «Fysikk først»).
+export const STIFF = { on: false, sub: SUB, iter: ITER, xb: 6, cap: 1.3, ax: 1.3, link: 3, ease: 0.4 };   // xb: ekstra runder bare for staver og ledd; cap/ax/link: bruddgrensene (del, strekk/trykk, ledd) med stiv løser, kalibrert så alle fasitene i Byggeskolen holder
+export const setStiff = (on) => { STIFF.on = !!on; return STIFF.on; };   // ⚙ → Admin «Stiv fysikk (prøve)» (tlm.buildstiff)
+export const solverOf = (def, opts = {}) => (opts.solver ? opts.solver : STIFF.on && def?.site?.lab && def.placed?.some((p) => /^rod_/.test(p.type)) ? { sub: STIFF.sub, iter: STIFF.iter, cap: STIFF.cap, link: STIFF.link, xb: STIFF.xb, ax: STIFF.ax } : { sub: SUB, iter: ITER, cap: 1 });
 export const G = 32;                    // tyngde (enheter/s²); en enhet = 5 cm, men spillet skal føles tungt og lesbart
 export const FIG_R = 0.4;               // testfigurens radius
 export const FIG_SPEED = 3.4, FIG_HOP = 11.5;
@@ -49,7 +56,8 @@ export const siteGoal = (site) => ({ u: site.goal?.u ?? site.w / 2 - 1, v: site.
 
 // def: { site, placed: [{id,type,u,v,rot}], links: [...] (se build_logic.addLink) }, opts: { strength = 1 (skalerer brekkgrensene), load = 'figure' (testlast, se build_loads.js), hold }
 export function createSim(def, opts = {}) {
-  const site = def.site, strength = opts.strength ?? 1, axialK = opts.axial ?? 1, boxes = siteBoxes(site);
+  const SV = solverOf(def, opts), XB = SV.xb || 0, NSUB = SV.sub, NIT = SV.iter, FK = SUB / NSUB, momF = 1 - (1 - MOM_FILTER) ** FK, crF = 1 - (1 - CRUSH_FILTER) ** FK;   // R297: glattingen per delsteg skaleres, så tidskonstantene er de samme med flere delsteg
+  const site = def.site, strength = (opts.strength ?? 1) * (SV.cap || 1), axialK = (opts.axial ?? 1) * (SV.ax || 1), boxes = siteBoxes(site);
   // R247: familiemodus (build_family.js). Uten opts.fam er alt under nøyaktig som før (Ingeniør).
   const fam = opts.fam || null, famG = fam && fam.mass >= 0 && fam.mass < 1 ? G * fam.mass : null, graceN = fam ? Math.max(0, Math.round((fam.grace || 0) / (walkOf(def, opts)?.k || 1) / DT)) : 0,   /* R292: går tiny saktere, varer nådetiden tilsvarende lenger (samme bro holder like mye) */ hardK = fam ? Math.max(1, fam.hard || 1) : 1;
   // R255: Bro (build_bridge.js). Uten opts.bridge er alt under nøyaktig som før. Brudd én om gangen (mest belastet først), og løse deler blir stive biter som faller.
@@ -127,7 +135,7 @@ export function createSim(def, opts = {}) {
     const bi = l.b ? bodyOf.get(l.b) : -1; if (l.b && bi === undefined) continue;
     const A = bodies[ai].part, wa = toWorldPt(A, l.la.x, l.la.y), B = l.b ? bodies[bi].part : null;
     const wb = l.b ? toWorldPt(B, l.lb.x, l.lb.y) : { u: l.g.u, v: l.g.v };
-    const link = { id: l.id, oi: origLink.get(l.id) ?? 1e9, la: l.la, lb: l.lb, kind: l.kind, a: ai, b: bi, cons: [], broken: false, over: 0, snap: LINK_SNAP[l.kind] * strength * (l.k || 1), pa: -1, pb: -1, hidden: l.kind === 'pivot', wa, wb };
+    const link = { id: l.id, oi: origLink.get(l.id) ?? 1e9, la: l.la, lb: l.lb, kind: l.kind, a: ai, b: bi, cons: [], broken: false, over: 0, snap: LINK_SNAP[l.kind] * strength * (SV.link || 1) * (l.k || 1), pa: -1, pb: -1, hidden: l.kind === 'pivot', wa, wb };
     if (l.kind === 'band') {
       link.pa = nearest(ai, wa.u, wa.v, 1)[0]; link.pb = bi >= 0 ? nearest(bi, wb.u, wb.v, 1)[0] : pin(wb.u, wb.v);
       const c = { a: link.pa, b: link.pb, rest: dist(link.pa, link.pb), k: 1, type: 'band', link, lam: 0 }; cons.push(c); link.cons.push(c);
@@ -285,7 +293,7 @@ export function createSim(def, opts = {}) {
     pB1.x -= b1 * pB1.w * ex * s; pB1.y -= b1 * pB1.w * ey * s; if (B.j !== B.i) { pB2.x -= b2 * pB2.w * ex * s; pB2.y -= b2 * pB2.w * ey * s; }
   }
   // R49a2: gummistrikk = ekte fjær (XPBD): kraft = K · utstrekning, bare i strekk; uavhengig av masse og antall runder
-  let curH = DT / SUB;
+  let curH = DT / NSUB;
   function solveBand(c) {
     const a = P[c.a], b = P[c.b], dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy), ws = a.w + b.w; if (d < 1e-9 || !ws) return;
     const at = 1 / (BAND.K * curH * curH), nl = Math.min(0, c.lam + (-(d - c.rest) - at * c.lam) / (ws + at)), dl = nl - c.lam; c.lam = nl;
@@ -376,13 +384,14 @@ export function createSim(def, opts = {}) {
       if (drive) { const stop = vx0(V) >= V.park, wk = walkK(vx0(V), V), tgt = stop ? 0 : driveSpeed(loadId, state.t) * wk, ac = stop && V.sup ? 20 : (V.sup ? LD.acc : LD.accAir) / wk; /* R292: i gangfart er drivkraften fra stillestående den samme (acc / k), så tiny kommer opp bakker og over kanter som før */ /* forbi parkeringsplassen (kolonnen): brems hardt */ for (const i of V.idx) P[i].vx += (tgt - P[i].vx) * Math.min(1, ac * h); if (V.sup && V.blk && V.hopCd <= 0 && LD.hop > 0) { const x = vx0(V); V.hopN = V.hopX !== undefined && Math.abs(x - V.hopX) < CLIMB.near && def.climb && !V.wasSoft && vy0(V) >= goal.v + WR - CLIMB.depth - (WK ? WK.depth : 0) && !links.some((l) => l.broken) && !bodies.some((q) => q.broken || q.shattered) ? (V.hopN || 0) + 1 : 0; V.hopX = x; const hv = Math.min(LD.hop * (1 + CLIMB.k * V.hopN), Math.sqrt(LD.hop * LD.hop + 2 * G * CLIMB.h)); for (const i of V.idx) P[i].vy = hv; V.hopCd = 0.45; events.push({ type: 'hop', u: x, v: vy0(V), ...(V.hopN ? { climb: V.hopN } : {}) }); } /* R285: står lasten fast på samme sted, blir hvert hopp høyere (klatring over en kant), men bare så lenge broen er hel (ingen del eller kobling har røket) og den ikke har kjørt på snor/kabel (slakk vei er ikke en bro) */ }
       V.hopCd -= h; if (V.soft) V.wasSoft = true; V.sup = false; V.blk = false; V.soft = false;
     }
-    const calm = state.t < SETTLE;
+    const calm = state.t < SETTLE, ease = (NSUB > SUB || XB > 0) && state.t < SETTLE + STIFF.ease ? Math.max(0, (state.t - SETTLE) / STIFF.ease) : 1;   // R297: med stiv løser slippes broen mykt etter den rolige starten (ellers gir første fall et støt som knekker staver som holder)
     for (const p of P) { if (!p.w) continue; p.vy -= (p.g ?? G) * h; p.px = p.x; p.py = p.y; p.x += p.vx * h; p.y += p.vy * h; }
     updateBoxes(); curH = h; cl.fill(0); for (const c of cons) if (c.link || c.bar) { c.lam = 0; c.lx = 0; c.ly = 0; }
     for (const B of bodies) if (B.kind === 'chain') for (const i of B.idx) { P[i].sx = 0; P[i].sy = 0; }
-    for (let it = 0; it < ITER; it++) {
+    for (let it = 0; it < NIT; it++) {
       for (const B of bodies) for (const g of B.groups) matchGroup(g, B.alpha);
       for (const c of cons) if (!c.link || !c.link.broken) solveCon(c);
+      for (let e = 0; e < XB; e++) for (const c of cons) if ((c.bar || c.type === 'pin') && (!c.link || !c.link.broken)) solveCon(c);   // R297: ekstra runder bare for staver og ledd (fagverket blir stivt uten å endre bøyingen)
       for (const R of brRigid) matchRigid(P, R);   // R255: løse deler er stive biter (full formtilpasning)
       for (let i = 0; i < nb; i++) for (let j = i + 1; j < nb; j++) {
         const A = bbox[i], B = bbox[j]; if (A.x1 < B.x0 || B.x1 < A.x0 || A.y1 < B.y0 || B.y1 < A.y0 || noColide(i, j)) continue;
@@ -392,10 +401,10 @@ export function createSim(def, opts = {}) {
     }
     if (punchOn && state.t >= SETTLE) punchCheck();   // R286: lasten tvers gjennom en hel stav = staven ryker (før kreftene leses, mens px/py er posisjonene fra starten av delsteget)
     for (const c of cons) if (c.link) c.f = (c.type === 'pin' ? Math.hypot(c.lx, c.ly) : c.type === 'spring' ? Math.max(0, -c.lam) : Math.abs(c.lam)) / (h * h);   // fjær: bare strekk får den til å ryke
-    for (const B of bodies) if (B.kind === 'chain') for (const g of B.groups) { const r = moments(g, h); g.mf += (r.m - g.mf) * MOM_FILTER; g.at = r.at; g.ax = r.ax; }   // R49a1: bøyemoment (glattet)
+    for (const B of bodies) if (B.kind === 'chain') for (const g of B.groups) { const r = moments(g, h); g.mf += (r.m - g.mf) * momF; g.at = r.at; g.ax = r.ax; }   // R49a1: bøyemoment (glattet)
     for (const B of bodies) {      // R49a2: kraft langs delen (stavene) og knusing av klosser, glattet
-      if (B.kind === 'chain') { let c = 0, t = 0; for (const s of B.bars) if (!s.off) { const q = s.lam / (h * h); if (-q > c) c = -q; if (q > t) t = q; } const e = B.groups.length === 1 ? B.groups[0].ax || 0 : 0; B.ex = e; c += Math.max(0, e); t += Math.max(0, -e); B.nc += (c * AXIAL_CAL - B.nc) * CRUSH_FILTER; B.nt += (t * AXIAL_CAL - B.nt) * CRUSH_FILTER; }
-      else if (B.ccap && !B.shattered) B.cf += (cl[B.bi] / (h * h) / 2 - B.cf) * CRUSH_FILTER;
+      if (B.kind === 'chain') { let c = 0, t = 0; for (const s of B.bars) if (!s.off) { const q = s.lam / (h * h); if (-q > c) c = -q; if (q > t) t = q; } const e = B.groups.length === 1 ? B.groups[0].ax || 0 : 0; B.ex = e; c += Math.max(0, e); t += Math.max(0, -e); B.nc += (c * AXIAL_CAL - B.nc) * crF; B.nt += (t * AXIAL_CAL - B.nt) * crF; }
+      else if (B.ccap && !B.shattered) B.cf += (cl[B.bi] / (h * h) / 2 - B.cf) * crF;
     }
     for (const c of cons) if (c.type === 'band' && !c.link.broken) {      // R49a2: gummistrikket er litt dempet langs lengden (ellers spretter det evig)
       const a = P[c.a], b = P[c.b], dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy), ws = a.w + b.w; if (d <= c.rest || !ws) continue;
@@ -413,7 +422,7 @@ export function createSim(def, opts = {}) {
       for (const i of c.A) ra += ((P[i].x - P[i].px) * n1x + (P[i].y - P[i].py) * n1y) / h / c.A.length; for (const i of c.B) rb += ((P[i].x - P[i].px) * n2x + (P[i].y - P[i].py) * n2y) / h / c.B.length;
       const s = (ra - rb) / 2 * PULLEY.fric; for (const i of c.A) { P[i].px += n1x * s * h; P[i].py += n1y * s * h; } for (const i of c.B) { P[i].px -= n2x * s * h; P[i].py -= n2y * s * h; }
     }
-    for (const p of P) { if (!p.w) continue; p.vx = calm ? 0 : (p.x - p.px) / h; p.vy = calm ? 0 : (p.y - p.py) / h; const sp = Math.hypot(p.vx, p.vy); if (sp > 60) { p.vx *= 60 / sp; p.vy *= 60 / sp; } const dm = p.d || 0.9995; p.vx *= dm; p.vy *= dm; }
+    for (const p of P) { if (!p.w) continue; p.vx = calm ? 0 : (p.x - p.px) / h; p.vy = calm ? 0 : (p.y - p.py) / h; const sp = Math.hypot(p.vx, p.vy); if (sp > 60) { p.vx *= 60 / sp; p.vy *= 60 / sp; } const dm = (p.d || 0.9995) * (ease < 1 && !p.ld ? ease : 1); p.vx *= dm; p.vy *= dm; }
   }
 
   // R255: Bro. Deler som ikke lenger henger i et feste blir ÉN stiv bit (full formtilpasning) som faller og roterer under tyngdekraft. Festet = en kobling til underlaget (ankeret), en trinse (fast hjul), eller at delen hviler på dekket.
@@ -506,8 +515,8 @@ export function createSim(def, opts = {}) {
 
   function step() {
     if (state.state !== 'run') return state;
-    for (let s = 0; s < SUB; s++) substep(DT / SUB);
-    state.t += DT; if (state.t >= SETTLE) checkBreaks();
+    for (let s = 0; s < NSUB; s++) substep(DT / NSUB);
+    state.t += DT; if (state.t >= SETTLE + (NSUB > SUB || XB > 0 ? STIFF.ease : 0)) checkBreaks();
     // seier / tap
     // i mål: forhjulet (eller kula) er forbi målet og kjøretøyet står på noe
     const down = veh.find((V) => V.live && vy0(V) < -6), home = (V) => V.live && V.idx.some((i) => P[i].x >= goal.u) && vy0(V) >= goal.v + WR - 0.35 && V.sup;
