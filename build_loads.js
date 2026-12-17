@@ -25,7 +25,7 @@ export const loadParams = (id) => LOADS[id] || LOADS[DEFAULT_LOAD];
 
 // fart etter tid: roboten går i rykk (fjæra trekkes opp og slippes) og stopper helt et øyeblikk hver tredje sekund; de andre holder jevn fart
 // R292: i Byggeskolen går tiny (alle laster) saktere, så prøven blir spennende å se på: fart × k, hopp × hop, og tidsgrensen strekkes tilsvarende
-export const WALK = { k: 0.6, hop: 1, lead: 3, past: 0.4 };   // lead/past: rundt slakt tau går tiny i vanlig fart (hopper over som før)
+export const WALK = { k: 0.6, hop: 1, lead: 3, past: 0.4, down: 0.3, depth: 0.3 };   // lead/past: rundt slakt tau går tiny i vanlig fart (hopper over som før)
 export const walkOf = (def, opts) => (def?.walk || opts?.walk ? WALK : null);   // alle laster vises som tiny med sekk (R277), så alle går saktere
 export const WIND = { period: 1.1, pausePeriod: 3.2, pause: 0.5 };
 export function driveSpeed(id, t) {

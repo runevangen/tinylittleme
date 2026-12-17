@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R294 · Tiny går på alle brobrettene (Fra tester: Rune) (v2.376)
+Utrulling av R292 fra Byggeskolen til alle brett (`walk: true` i prøven). `WALK.down`/`WALK.depth` holder stjernebyggene like.
+
 ### [x] R293 · Hull mellom to staver i knuten under prøven (Fra tester: Rune) (v2.375)
 Bare tegning: staven tegnes ut til endene (`chainEnds`, `build_chain_draw.js`).
 

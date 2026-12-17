@@ -188,7 +188,7 @@ const bridge = (site, mat = 'wood', order = null) => {   // flatt dekke fra anke
   tap(-12, 6); assert.equal(bm.grid.selNode, null, 'trykk utenfor rutenettet tømmer valget');
   bm.grid.setMat('steel'); assert.equal(bm.grid.mat, 'steel'); tap(1.75, 1.75); assert.equal(bm.grid.info().rods.length, 4, 'tomt punkt uten valgt knute: bare en knute, ingen stav'); assert.equal(bm.grid.selNode, 'kn4');
   tap(1.75, 0); assert.equal(bm.grid.info().rods.length, 5, 'trykk en knute: stav av stål'); assert.equal(bm.grid.info().rods[4].mat, 'steel'); tap(-12, 6);
-  assert.ok(bm.startTry(), 'PRØV starter'); for (let i = 0; i < 2400 && bm.running; i++) bm.update(1 / 60, true); assert.equal(bm.result.state, 'won', 'figuren kommer over broen på rutenettet: ' + JSON.stringify(bm.result)); bm.stopTry();
+  assert.ok(bm.startTry(), 'PRØV starter'); for (let i = 0; i < 4800 && bm.running; i++) bm.update(1 / 60, true); assert.equal(bm.result.state, 'won', 'figuren kommer over broen på rutenettet: ' + JSON.stringify(bm.result)); bm.stopTry();
   assert.ok(bm.lastResult && bm.lastResult.stars >= 1, 'stjerner gis: ' + JSON.stringify(bm.lastResult));
   assert.ok(log.some(([t, d]) => t === 'bygg' && /^prøv bro/.test(d)), 'prøven logges');
   // kode, lagring og tilbake

@@ -11,7 +11,7 @@ const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck =
 G.gApplyImport(B, G.gridImport(enc([2, 'lab8', [[0, 0]], [[0, 2, 1], [2, 1, 1]]]), B));
 const def = G.simDefAuto(B).def, st = GS.stageIn(GS.stageOf(site), true);
 assert.equal(def.walk, undefined, 'bygget selv er likt: gangfarten er et valg for prøven (opts.walk, settes av build.js i Byggeskolen)');
-assert.match(fs.readFileSync(new URL('./build.js', import.meta.url), 'utf8'), /active\.lab \? \{ walk: true \}/, 'build.js slår på gange i Byggeskolen');
+assert.match(fs.readFileSync(new URL('./build.js', import.meta.url), 'utf8'), /walk: true,\s+\/\* R292\/R294/, 'build.js slår på gange for alle brobrett (R294)');
 assert.ok(LD.WALK.k > 0.3 && LD.WALK.k < 1 && LD.WALK.hop > 0.5 && LD.WALK.hop <= 1, 'gangfart og hopp er dempet, ikke av');
 assert.equal(LD.walkOf({}, {}), null, 'utenfor Byggeskolen: som før'); assert.equal(LD.walkOf({}, { walk: true }), LD.WALK);
 const run = (w) => { const sim = BP.createSim(def, { load: st.loads[0], massK: st.massK, ...F.famOpts(site), ...(w ? { walk: true } : {}) }); let n = 0, air = 0, creak = 0; while (sim.state.state === 'run' && sim.t < 60) { sim.step(); for (const e of sim.drain()) if (e.type === 'creak') creak++; if (sim.t > 1.2) { n++; if (!sim.pose().figure.supported) air++; } } return { res: sim.state.state, t: sim.t, air: air / Math.max(1, n), creak }; };
@@ -38,9 +38,11 @@ assert.ok(W.holdK('slow') < 1 && W.holdK('fast') > 1 && W.holdK(null) === 1);
 const i18n = fs.readFileSync(new URL('./i18n.js', import.meta.url), 'utf8'); for (const k of ['walk.hold', 'walk.slow', 'walk.fast']) assert.equal(i18n.split(`'${k}'`).length - 1, 2, `${k} på norsk og engelsk`);
 // alle fasit-broer og stjernebygg i Byggeskolen gir samme resultat i gangfart som i vanlig fart (slik spillet kjører prøven: stedets modus og laster)
 let nRef = 0; const diff = [];
-for (const s2 of lab.build.sites.filter((q) => q.lab)) { const d2 = S2.STARS2_DATA[s2.id] || {}; for (const k of ['solution', 'refCheap', 'refLight', 'refBonus']) { const spec = k === 'solution' ? s2.grid?.solution : d2[k]; if (!spec) continue;
-  const B2 = BL.createBuild(JSON.parse(JSON.stringify(s2)), {}, []); B2.gridDeck = false; G.setMode(B2, 'grid'); delete B2.rg.maxRods; if (!GP.applySpec(B2, spec).ok) continue; nRef++;
+// R294: også de vanlige brobrettene (stjernebyggene). «Eksempel»-broene (VIS EKSEMPEL) er svake med vilje og er ikke med; se docs/NIVAER.md.
+const allSites = [...lab.build.sites.filter((q) => q.lab), ...fs.readdirSync(new URL('./levels/', import.meta.url)).filter((f) => f.endsWith('.level.json') && f !== 'bygglab.level.json').flatMap((f) => JSON.parse(fs.readFileSync(new URL('./levels/' + f, import.meta.url), 'utf8')).build?.sites || [])];
+for (const s2 of allSites) { const d2 = S2.STARS2_DATA[s2.id] || {}; for (const k of ['solution', 'refCheap', 'refLight', 'refBonus']) { const spec = k === 'solution' ? s2.grid?.solution : d2[k]; if (!spec) continue;
+  const B2 = BL.createBuild(JSON.parse(JSON.stringify(s2)), {}, []); B2.gridDeck = false; G.setMode(B2, 'grid'); if (!B2.rg) continue; delete B2.rg.maxRods; if (!GP.applySpec(B2, spec).ok) continue; nRef++;
   const d = G.simDefAuto(B2).def, st2 = GS.stageIn(GS.stageOf(s2), true), res = (w) => st2.loads.map((l) => BP.runSim(d, { load: l, massK: st2.massK, ...F.famOpts(s2), ...(w ? { walk: true } : {}) }).result).join(',');
   const a = res(false), b = res(true); if (a !== b) diff.push(`${s2.id}:${k} ${a} → ${b}`); } }
-assert.ok(nRef >= 25, `fasit og stjernebygg er prøvd (${nRef})`); assert.deepEqual(diff, [], 'gangfarten endrer ikke utfallet for fasit og stjernebygg');
+assert.ok(nRef >= 40, `fasit og stjernebygg er prøvd (${nRef})`); assert.deepEqual(diff, [], 'gangfarten endrer ikke utfallet for fasit og stjernebygg');
 console.log('tiny går over broen (R292) grønn');
