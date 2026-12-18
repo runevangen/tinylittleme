@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R308 · LAB 8 og LAB 16 som to små knapper på én rad (Fra Rune) (v2.390)
+Uten undertekst; teksten ligger i `aria-label`.
+
 ### [x] R307 · Hurtigknapp LAB 16 på hovedmenyen (Fra Rune) (v2.389)
 Knapp under LAB 8 som åpner Byggeskolen rett på sted 16 (Langt spenn); kan slås av under ⚙ → Spill (`menulab16`).
 

@@ -4084,8 +4084,7 @@ function showStart(o = {}) {
   const rest = `<button class="mbtn ${has ? 'sec' : ''}" id="mNew">${T('menu.new')}</button>
     <button class="mbtn sec" id="mLevels">${dft(lang, 'df.pick')}${bl ? `<small>${bl}</small>` : ''}</button>
     ${menuDailyOn ? `<button class="mbtn sec" id="mDaily">🌉 ${T('daily.btn')}<small>${dailySub()}</small></button>` : ''}
-    ${menuLab8On ? `<button class="mbtn sec" id="mLab8">🔧 ${T('menu.lab8')}<small>${T('menu.lab8.sub')}</small></button>` : ''}
-    ${menuLab16On ? `<button class="mbtn sec" id="mLab16">🔧 ${T('menu.lab16')}<small>${T('menu.lab16.sub')}</small></button>` : ''}
+    ${menuLab8On || menuLab16On ? `<div class="mrow">${menuLab8On ? `<button class="mbtn sec" id="mLab8" aria-label="${T('menu.lab8.sub')}">🔧 ${T('menu.lab8')}</button>` : ''}${menuLab16On ? `<button class="mbtn sec" id="mLab16" aria-label="${T('menu.lab16.sub')}">🔧 ${T('menu.lab16')}</button>` : ''}</div>` : ''}
     <button class="mbtn sec" id="mToys">🧸 ${rwT(lang, 'rw.closet')}</button>
     ${menuVisible(testerCode(), validCode) ? `<div class="mrow"><button class="mbtn sec" id="mChg">${chg.buttonLabel(uncheckedCount(chgRows()), lang)}</button><button class="mbtn sec" id="mFix">${buttonLabel(uncheckedCount(fixList))}</button></div>` : `<button class="mbtn sec" id="mChg">${chg.buttonLabel(uncheckedCount(chgRows()), lang)}</button>`}
     <button class="mbtn sec" id="mSet">${T('menu.settings')}</button>
