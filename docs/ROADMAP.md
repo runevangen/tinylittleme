@@ -34,6 +34,37 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 ## Åpne punkter
 
+### [ ] R303 · Bygg i 3D-verdenen: kamera i sidevisning og gjennomsiktig byggeskjerm (Fra Rune, Brobygging 2.0)
+**Bakgrunn:** Rune testet «Frys og zoom» (R299, v2.381) og så at det bare er den vanlige byggeskjermen oppå et mørkt stillbilde av verden. Han vil bygge i selve 3D-verdenen: kameraet går til kløften, låser seg i sidevisning, og byggingen skjer oppå den ekte verdenen. Dette er første del; R304 (3D-tiny går over broen) og R305 (overgang inn og ut) bygger på avtalen her. Bare Byggeskolen (R227), og koden skal ligge i delte moduler.
+**Krav:**
+1. Nytt valg `buildworld` «Bygg i verden (prøve)» i `SETTINGS` (gruppe «Bygging og Byggeskolen», undergruppe «Byggeskolen og Bygglab», `tlm.buildworld`, av som standard), med tekst i `settings_text.js` (nb+en) og `docs/INNSTILLINGER.md`. Det **erstatter** «Frys og zoom»: fjern valget `buildfreeze`, `build_freeze.js`, `test_freeze.mjs` og koblingen i `main.js`/`index.html`/`package.json`/`settings_util.js` (en lagret `tlm.buildfreeze = true` slår på `buildworld` én gang).
+2. Ny ren logikkmodul `build_world_logic.js` (i `index.html`-lista) med minst: `worldOn({ on, lab, cine })` (bare Byggeskolen, ikke kinomodus) og `worldCam(site, view, W, H, fovDeg)` som gir 3D-kameraets posisjon og blikkpunkt (`{ pos:[x,y,z], look:[x,y,z], d }`) slik at planet `z = site.z` vises nøyaktig med samme mål som byggeskjermens visning (`toScreen` i `build_logic.js`: `view.scale` px per enhet, midtpunkt `view.cu, view.cv`, forskyvning `view.oy`; verdenspunkt = `site.x + u, site.y + v, site.z`, som `commitWorld` i `build.js`). Ren sidevisning (kamera rett foran, langs −z mot planet). Avstanden `d = H / (2 · view.scale · tan(fov/2))`.
+3. Når valget er på og du trykker BYGG i Byggeskolen: 3D-kameraet settes med `worldCam` hver gang visningen endres (åpning, dra, klyp-zoom, tilpass, bytte sted), 3D-verdenen **tegnes ekte** (ikke stillbilde) men spillet står stille (ingen `update`, figuren og maurene fryst), og R109-pausen (`buildPause3d`) gjelder ikke i denne modusen. Spillerfiguren skjules mens du bygger (R304 viser den igjen under PRØV).
+4. Byggeskjermen blir gjennomsiktig i denne modusen: ingen egen bakgrunnsgradient, ingen «virkeligheten»-diorama/vegg/gulv (`realV.back`), ingen 2,5D-tilt; rutenett, staver, knuter, ghost, tiny (2D), merker og alle knapper tegnes som før oppå verden. Knappene og spillets HUD (stikke, HOPP, GREP) skal ikke synes gjennom.
+5. Eksponer for R304/R305 og tester: `bld.world` = `{ get on(), get view(), get site(), cam() }` (cam() gir siste `worldCam`), og logg `logEv('bygg', 'R303 bygg i verden …')` ved åpning.
+6. Når du går ut: kameraet og figuren som før, valget av påvirker ingenting (alle eksisterende tester grønne, `test_paritet` uendret).
+7. Ny test `test_world.mjs` (i `npm test`): `worldCam` treffer (et punkt i planet projiseres til samme skjermpunkt som `toScreen`, innen 1 px, for flere visninger og skjermstørrelser, med THREE.PerspectiveCamera), `worldOn` bare i Byggeskolen, valget av som standard, `buildfreeze` borte.
+**Ferdig når:** på iPhone 14 (Playwright) med valget på viser sted 2 og sted 8 den ekte 3D-verdenen bak rutenettet, og ankerpunktene (knuter) ligger oppå kantene/hyllene i 3D-bildet (skjermbilde før og etter zoom); `npm test` og `npm run boot` grønne; NYTT-rad nb+en; versjon økt.
+
+### [ ] R304 · Bygg i 3D-verdenen: ekte 3D-tiny går over broen i PRØV (Fra Rune, Brobygging 2.0)
+**Bakgrunn:** Rune vil at den ekte 3D-figuren går over broen når du trykker PRØV i «Bygg i verden» (R303), ikke den tegnede 2D-figuren.
+**Krav:**
+1. Med `buildworld` på og PRØV i Byggeskolen: spillerens 3D-figur (`hero`, `player` i `main.js`) vises og følger fysikkfiguren i byggeskjermen hver ramme: posisjon `site.x + f.u`, `site.y + (tegnet fot-høyde)`, `site.z`, retning mot målet, gange-animasjon i takt med `legT`/skritt (R292), hopp, fall og jubel/sjokk der det finnes (R301-ansiktene kan erstattes av kroppsspråk). Sekken vises på 3D-figuren hvis det er enkelt, ellers står det i CHANGELOG som neste steg.
+2. 2D-tiny tegnes ikke i denne modusen (2D-sekk-figuren skjules), men alt annet i PRØV (staver som bøyer seg, merker, resultatkort, sekk-stige, filmkamera) virker som før.
+3. Bruk den delte fot-høyden fra `build_walk_logic.js` (`feetV`, `surfTop`, R298) så 3D-tiny aldri går gjennom en stav.
+4. Etter PRØV / ut av byggingen: figuren tilbake der den sto, ingen endring i spillets fysikk eller lagring.
+5. Test i `test_world.mjs` (eller egen) for den rene delen (fysikkfigur → 3D-posisjon/retning), og logg `R304 3D-tiny …`.
+**Ferdig når:** Playwright iPhone 14, sted 2 med fasit-broen: skjermbilder underveis viser 3D-figuren oppå blyantene og i mål; ingen 2D-tiny; tester og boot grønne; NYTT nb+en; versjon økt.
+
+### [ ] R305 · Bygg i 3D-verdenen: overgang inn og ut (kamerafart) (Fra Rune, Brobygging 2.0)
+**Bakgrunn:** Når du trykker BYGG i «Bygg i verden» (R303) skal kameraet fly fra spillkameraet til sidevisningen ved kløften, og tilbake når du går ut, så det føles som én verden.
+**Krav:**
+1. Ren logikk (i `build_world_logic.js` eller egen modul): myk overgang (ca. 0,7 s, ease-in-out) av kameraposisjon og blikkpunkt fra spillkameraet til `worldCam`, og tilbake ved TILBAKE.
+2. Byggeskjermens knapper og rutenett toner inn når kameraet er framme (ikke før), og ut før kameraet flyr tilbake.
+3. Under overgangen kan ingenting trykkes ved et uhell (trykk ignoreres til den er ferdig), og den kan ikke henge: er noe galt, hopper den rett til slutten.
+4. Test av den rene delen (start/slutt treffer eksakt, monoton, varighet) og logg `R305 overgang …`.
+**Ferdig når:** Playwright iPhone 14 viser bilder midt i overgangen inn og ut på sted 2; tester og boot grønne; NYTT nb+en; versjon økt.
+
 > **Byggedel-serien (R45–R50):** se `docs/BYGGING_INSPIRASJON.md` for bakgrunn. Mål: blande plattform og byggespill med god, deterministisk fysikk. Felles regler: mobil først, `walk_route` uendret grønn, det finnes alltid en vanskelig vei uten bygging, fysikken (`build_phys.js`) forblir deterministisk (samme bygg gir samme resultat, testet), ingen økning i tegnekall/shadere utover budsjettet, innstillinger i `SETTINGS`, `logEv('bygg', …)`. R49 (live-vekt) og R51 (dynamiske deler) og R52 (verksted) er med vilje IKKE med: de diskuteres først.
 
 
