@@ -154,5 +154,37 @@ const CASES = {
   { const c = { ...cfg, massK: 3 }; const b4 = mkB({ getStage: () => c }); b4.update(0.016, true); b4.open('bro', { force: true }); if (!b4.grid.on) b4.grid.toggle(); assert.equal(b4.stage.now.massK, 3, 'admin-faktor på lasten'); c.budgetK = 2; assert.equal(b4.stage.now.budget, 16, 'admin-faktor på budsjettet'); }
   // klassisk modus er uendret på samme sted: ingen kort, ingen krav, last som før
   { const b5 = mkB({ store: { get: (k, d) => d, set() {} } }); b5.update(0.016, true); b5.open('bro', { force: true }); assert.equal(b5.stage.now, null); assert.deepEqual(b5.stage.lines(), []); }
+  // R311: vanlig brett (sted uten lab.n, ett oppdrag): første bestått sier «Bestått!», aldri «alle rutenett-stedene»
+  { const one = mkSite('bro', 'hylle2'); delete one.lab; const n0 = log.length;
+    const bv = mkB({ LEVEL: { boxes: [], build: { sites: [one], parts: [] } }, levelId: 'gvanlig' }); bv.update(0.016, true); assert.ok(bv.open('hylle2', { force: true })); if (!bv.grid.on) bv.grid.toggle(); assert.ok(bv.grid.on && bv.stage.now, 'vanlig sted med oppdrag i rutenett');
+    rowTaps(bv, [W, W, W, W]); assert.equal(runTry(bv).state, 'won'); assert.equal(bv.stage.state.passed, true);
+    const ts = log.slice(n0).filter(([t]) => t === 'toast').map(([, m]) => m); assert.ok(ts.some((m) => /gstage\.passedHere/.test(m)), 'Bestått-toast: ' + JSON.stringify(ts)); assert.ok(!ts.some((m) => /gstage\.allDone/.test(m)), 'ikke «alle rutenett-stedene»');
+    assert.ok(log.slice(n0).some(([t, d]) => t === 'bygg' && d === 'bestått-melding hylle2: gstage.passedHere'), 'logges'); bv.stopTry(); }
+}
+// ---------- R311: meldingen etter første bestått og låskortets nummer ----------
+{
+  // Byggeskolen som før: neste sted etter nummer, siste sted gir «alle rutenett-stedene»
+  const l = GS.stagesOf(sites);
+  assert.deepEqual(GS.stagePassMsg({ lab: true, sites, id: l[0].id }), { key: 'gstage.unlocked', params: { n: l[1].lab.n } });
+  assert.deepEqual(GS.stagePassMsg({ lab: true, sites, id: l[l.length - 1].id }), { key: 'gstage.allDone', params: {} });
+  // alle de vanlige rutenett-brettene (ett sted hver): aldri «alle rutenett-stedene», bare «Bestått!»
+  const board = { bro2: 'hylle2', kjokkenbro2: 'kjk2', kjokken2: 'kjk6', stue: 'stue1', verksted: 'verksted1', badebro: 'bad1', barnerom2: 'barn2', leke: 'leke1' };
+  for (const [f, id] of Object.entries(board)) {
+    const L = JSON.parse(fs.readFileSync(new URL(`./levels/${f}.level.json`, import.meta.url), 'utf8')), ss = L.build.sites;
+    assert.ok(ss.some((s) => s.id === id), `${f}: stedet ${id} finnes`);
+    const m = GS.stagePassMsg({ lab: false, sites: ss, id }); assert.notEqual(m.key, 'gstage.allDone', `${f}/${id}: ikke «alle rutenett-stedene»`);
+    if (GS.stagesOf(ss).length === 1) assert.equal(m.key, 'gstage.passedHere', `${f}/${id}: bare ett oppdrag gir «Bestått!»`);
+  }
+  // vanlig brett med to oppdrag (uten lab.n): det første nevner neste byggested, det siste sier bare «Bestått!»
+  const two = [{ id: 'a', grid: { stage: { budget: 10, loads: ['ball'] } } }, { id: 'b', grid: { stage: { budget: 10, loads: ['ball'] } } }];
+  assert.equal(GS.stagesOf(two).length, 2, 'stubben har to oppdrag');
+  assert.equal(GS.stagePassMsg({ lab: false, sites: two, id: 'a' }).key, 'gstage.passedNext');
+  assert.equal(GS.stagePassMsg({ lab: false, sites: two, id: 'b' }).key, 'gstage.passedHere');
+  // låskortet: Byggeskolen bruker lab.n av alle lab-stedene, vanlige brett plassen blant brettets egne oppdrag (ikke «… av 0»)
+  assert.deepEqual(GS.stageMissN({ lab: true, sites, prevId: l[2].id, labCount: 16 }), { n: l[2].lab.n, of: 16 });
+  assert.deepEqual(GS.stageMissN({ lab: false, sites: two, prevId: 'a', labCount: 0 }), { n: 1, of: 2 });
+  // tekstene finnes på norsk og engelsk og nevner ikke taster
+  for (const lang of ['nb', 'en']) for (const k of ['gstage.passedHere', 'gstage.passedNext']) { assert.ok(I18.DICT_KEYS[lang].includes(k), `${lang} ${k}`); const t = I18.tl(lang, k); assert.ok(t && !/\b(tast|key|enter|space)\b/i.test(t) && !/rutenett-stedene|grid sites/.test(t), `${lang} ${k}: ${t}`); }
+  assert.equal(I18.tl('nb', 'gstage.passedHere'), 'Bestått! Broen holder.');
 }
 console.log('rutenett-oppdrag-tester grønne');
