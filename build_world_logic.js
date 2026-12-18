@@ -1,0 +1,41 @@
+// R303: Brobygging 2.0, «Bygg i verden»: byggeskjermen ligger gjennomsiktig oppå den ekte 3D-verdenen,
+// og 3D-kameraet står i ren sidevisning foran stedet slik at planet z = site.z vises med nøyaktig samme mål
+// som byggeskjermens visning (toScreen i build_logic.js). Ren logikk (testes i test_world.mjs); main.js setter kameraet.
+
+// skal «Bygg i verden» brukes nå? bare i Byggeskolen (R227), ikke i kinomodus, og bare når valget er på
+export const worldOn = ({ on = false, lab = false, cine = false } = {}) => !!on && !!lab && !cine;
+
+// Kameraet for en visning: byggeskjermens punkt (u, v) ligger i verden på (site.x + u, site.y + v, site.z) (som commitWorld i build.js),
+// og vises på skjermen ved x = W/2 + (u − cu)·scale, y = H/2 + oy − (v − cv)·scale (toScreen, uten 2,5D-tilt).
+// Skjermens midtpunkt (W/2, H/2) er da u = cu, v = cv + oy/scale. Kameraet står rett foran (+z) og ser langs −z mot planet,
+// så høyre på skjermen er +x og opp er +y. Avstanden d gir scale px per enhet i planet: d = H / (2 · scale · tan(fov/2)).
+export function worldCam(site, view, W, H, fovDeg = 50) {
+  if (!site || !view || !(view.scale > 0) || !(H > 0) || !(W > 0)) return null;
+  const t = Math.tan((Math.max(1, Math.min(170, fovDeg)) * Math.PI) / 360);
+  const d = H / (2 * view.scale * t);
+  const cx = (site.x || 0) + (view.cu || 0), cy = (site.y || 0) + (view.cv || 0) + (view.oy || 0) / view.scale, z = site.z || 0;
+  return { pos: [cx, cy, z + d], look: [cx, cy, z], d, fov: fovDeg, aspect: W / H };
+}
+
+// Standardverdier: liten synsvinkel (tele) gir nesten flatt sideriss, så hyllenes forkant (foran planet) ligger nær rutenettet.
+// Kameraet står da langt unna (forbi rommets fremre vegg): det som ligger helt foran planet skjules, og tåke og fjernplan flyttes med avstanden.
+export const WORLD = { fov: 10, hideDz: 1, fogNear: 15, fogFar: 150, farPad: 200, farMin: 400 };
+// ligger en boks (verdensgrenser) helt foran planet z = siteZ (mellom kameraet og byggeflaten)? da skjules den mens du bygger
+export const inFront = (minZ, siteZ, dz = WORLD.hideDz) => Number.isFinite(minZ) && minZ > (siteZ || 0) + dz;
+// tåke og fjernplan for kameraavstanden d (spillets tåke er laget for et følgekamera noen få enheter unna)
+export const worldFog = (d) => ({ near: d + WORLD.fogNear, far: d + WORLD.fogFar });
+export const worldFar = (d) => Math.max(WORLD.farMin, Math.ceil(d + WORLD.farPad));
+
+// en kort nøkkel for visningen, så kameraet bare settes på nytt når visningen eller skjermen er endret
+export const viewKey = (site, view, W, H, fovDeg) => (site && view ? `${site.id}|${view.scale.toFixed(4)}|${(view.cu || 0).toFixed(4)}|${(view.cv || 0).toFixed(4)}|${(view.oy || 0).toFixed(2)}|${W}x${H}|${fovDeg}` : '');
+
+// en lagret «Frys og zoom» (R299, fjernet) slår på «Bygg i verden» én gang
+export function migrateFreeze(store) {
+  if (!store) return false;
+  if (store.get('tlm.buildfreeze', null) === true && store.get('tlm.buildworld', null) == null) { store.set('tlm.buildworld', true); store.set('tlm.buildfreeze', false); return true; }
+  return false;
+}
+
+// CSS for byggeskjermen i denne modusen: ingen egen bakgrunn, og spillets egne knapper (stikke, HOPP, GREP …) synes ikke gjennom
+export const WORLD_CSS = `#bld.inworld{background:transparent}
+body.bldworld #hud,body.bldworld #fps,body.bldworld #xhair,body.bldworld #cues,body.bldworld #bubble,body.bldworld #stam,body.bldworld #offscreen,body.bldworld #compass,body.bldworld #hint,body.bldworld #stick,body.bldworld #btnGrab,body.bldworld #btnCarry,body.bldworld #btnCenter,body.bldworld #btnMap,body.bldworld #btnList,body.bldworld #btnTags,body.bldworld #ledNav,body.bldworld #btnFly,body.bldworld #btnJump,body.bldworld #tags,body.bldworld #flyHint,body.bldworld #bar,body.bldworld #ovhint,body.bldworld #minimap,body.bldworld #topband,body.bldworld #questLine,body.bldworld #soundPill,body.bldworld #goalChip{visibility:hidden!important}`;
