@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R297 · Trekanter bærer: stiv fysikk som prøve (Fra tester: Rune) (v2.379)
+Ekstra runder for staver og ledd i Byggeskolen bak valget «Stiv fysikk (prøve)» (Admin). Neste: leksjonene på nytt, så stiv fysikk kan bli standard (BACKLOG «Fysikk først»).
+
 ### [x] R296 · Sted 16: langt spenn der trekanter lønner seg (Fra tester: Rune) (v2.378)
 lab16 «Langt spenn», spenn 14, tre og tau, bil. Flate broer ryker, fagverket holder; budsjett romslig (fysikk først). `test_langt.mjs`.
 

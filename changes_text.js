@@ -2,6 +2,7 @@
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
   'r286-gjennomslag': [null, 'A heavy pack no longer sinks through a whole bridge: if the bridge is too weak, a bar or joint visibly breaks.', 'Build School → place 8: lay two iron strips across the gap and a support down from the middle, and tap TRY. Pass and let the pack ladder run: on the biggest packs the bridge breaks instead of the pack sinking through.'],
+  'r297-stiv-fysikk': [null, 'Trial: stiff physics in Build School. Triangles carry and bend little.', 'Tap ⚙, tap the title 7 times, turn on "Stiff physics" under Admin. Go to Build School, spot 8, build triangles and tap TRY.'],
   'r296-langt-spenn': [null, 'New spot 16 in Build School: Long span. Only triangles hold.', 'Go to Build School, spot 16. Build a flat bridge and tap TRY: it breaks. Build triangles and try again.'],
   'r295-rolig-stal': [null, 'Steel bridges no longer bounce like a trampoline when tiny walks across. Wood and rope sway as before.', 'Go to Build School, spot 8. Build a steel bridge and tap TRY. The bridge should sink calmly without bouncing.'],
   'r294-gange-alle': [null, 'Tiny now walks over the bridge on every bridge level, with footsteps and creaking, just like in Build School.', 'Go to the Shelf Bridge, build a bridge and tap TRY. Hold the left side of the screen: slower. Right side: faster.'],
