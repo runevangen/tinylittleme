@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R302 · Roboten venter ved flagget (Fra tester: Rune) (v2.384)
+Roboten sto i kløften (sted 2) eller på startkanten og hadde mistet rollen sin etter at tiny går over. Nå venter den på målsiden og jubler når tiny kommer fram.
+
 ### [x] R301 · Brobygging 2.0 del 2: ansikter i filmkameraet (Fra Rune) (v2.383)
 Spent og svett på broen, sjokkert ved brudd, fall eller fast, jubel i mål; kameraet tett på og en kort pause før neste runde. Neste (BACKLOG del 3): lagre et videoklipp av gangen.
 

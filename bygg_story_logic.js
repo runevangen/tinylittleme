@@ -26,7 +26,10 @@ export function storySpots(site) {
   const hw = site.w / 2, dk = Array.isArray(site.deck) && site.deck.length ? site.deck : [{ u0: -hw - 6, u1: -hw }, { u0: hw, u1: hw + 6 }];
   const L = dk.reduce((m, d) => (d.u0 < m.u0 ? d : m), dk[0]), R = dk.reduce((m, d) => (d.u1 > m.u1 ? d : m), dk[0]);
   const gapL = Math.max(L.u0, L.u1), gapR = Math.min(R.u1, R.u0);
-  return { start: { u: gapL - 0.6, v: L.top || 0 }, goal: { u: gapR + 0.55, v: R.top || 0 } };
+  const g = site.goal && Number.isFinite(site.goal.u) ? site.goal : { u: gapR + 0.55, v: R.top || 0 };
+  // R302: tiny er den som går over nå; roboten venter like før flagget på målsiden (ikke i kløften), jubler når tiny kommer fram og er trist hvis han ikke gjør det
+  const wait = { u: Math.min(g.u - 0.6, gapR + 1.0), v: Number.isFinite(g.v) ? g.v : R.top || 0 };   // like etter broenden, før flagget (lenger ut havner den utenfor bildet på mobil)
+  return { start: { u: gapL - 0.6, v: L.top || 0 }, goal: { u: gapR + 0.55, v: R.top || 0 }, wait };
 }
 
 const rect = (x0, y0, x1, y1, fill) => ({ pts: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], fill });
@@ -54,5 +57,5 @@ export function figurePlan(mood, t = 0) {
 }
 export const planShapeCount = (p) => (p ? p.shapes.length : 0);
 
-// hvor står figuren? før PRØV, under prøven og når man taper: på startkanten; i mål: på målkanten
-export const figureAt = (spots, mood) => (mood === 'won' ? spots.goal : spots.start);
+// hvor står figuren? R302: alltid ved flagget på målsiden og venter på tiny (gamle data uten wait: som før)
+export const figureAt = (spots, mood) => spots.wait || (mood === 'won' ? spots.goal : spots.start);

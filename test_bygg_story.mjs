@@ -21,7 +21,10 @@ assert.equal(storyState({ sim: true, done: true, won: true }), 'won'); assert.eq
 // plassering: start på venstre kant (før gapet), mål på høyre kant
 const sp = storySpots(s8), hw = s8.w / 2;
 assert.ok(sp.start.u < 0 && sp.goal.u > 0 && sp.start.u > -hw - 7 && sp.goal.u < hw + 7, `start ${sp.start.u}, mål ${sp.goal.u}`);
-assert.equal(figureAt(sp, 'wait'), sp.start); assert.equal(figureAt(sp, 'run'), sp.start); assert.equal(figureAt(sp, 'lost'), sp.start, 'taper man, blir figuren stående'); assert.equal(figureAt(sp, 'won'), sp.goal);
+for (const m of ['wait', 'run', 'won', 'lost']) assert.equal(figureAt(sp, m), sp.wait, `R302: roboten venter ved flagget (${m})`);
+assert.equal(figureAt({ start: sp.start, goal: sp.goal }, 'won'), sp.goal); assert.equal(figureAt({ start: sp.start, goal: sp.goal }, 'lost'), sp.start);
+{ const labs = JSON.parse(fs.readFileSync('levels/bygglab.level.json', 'utf8')).build.sites;
+  for (const q of labs) { const w = storySpots(q).wait; assert.ok(w.u < q.goal.u && w.u > storySpots(q).goal.u - 0.55 + 0.2 && w.v === q.goal.v, `${q.id}: roboten står før flagget på målsiden, ikke over gapet (${w.u}, ${w.v})`); } }
 // figuren: budsjett, hopp bare i mål, trist munn ved tap
 for (const m of ['wait', 'run', 'won', 'lost']) { const p = figurePlan(m, 0.3); assert.ok(planShapeCount(p) > 5 && planShapeCount(p) <= STORY.maxShapes, `${m}: ${planShapeCount(p)} former`); for (const q of p.shapes) { assert.ok(q.fill && q.pts.length >= 3 && q.pts.every((c) => c.every(Number.isFinite))); } }
 assert.equal(figurePlan('wait', 0.3).hop, 0); assert.equal(figurePlan('lost', 0.3).hop, 0); assert.ok(figurePlan('won', 0.1).hop > 0 && figurePlan('won', 0.1).hop <= STORY.hopH + 1e-9);
