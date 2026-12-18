@@ -102,6 +102,17 @@ for (const f of fs.readdirSync('levels')) {
   assert.equal(BL.topHit(B2, 0.3, 3, 0.95)?.id, 'c', 'selve delen vinner over nabodelens margen');
   assert.equal(BL.topHit(B2, 0.75, 3, 0.95)?.id, 'd', 'i skjøten vinner den øverste');
 }
+// R306: målet havner ikke under ⚙/i-raden: midtpunktet flyttes opp, og skalaen krymper bare hvis starten ellers forsvinner nederst
+{
+  const v0 = { scale: 35, cu: 0, cv: 3.2, oy: -118 }, H = 664, yOf = (v, w) => H / 2 + w.oy - (v - w.cv) * w.scale;
+  const a = BL.fitGoal(v0, H, { hiV: 5, loV: -0.3, minY: 225, maxY: 490 });
+  assert.ok(yOf(5, a) >= 225 - 1e-6 && a.scale === 35, 'målet flyttes ned under knappene uten å krympe');
+  assert.ok(yOf(-0.3, a) <= 490, 'starten synes fortsatt');
+  const b = BL.fitGoal(v0, H, { hiV: 5, loV: -0.3, minY: 225, maxY: 300 });
+  assert.ok(b.scale < 35 && yOf(5, b) >= 225 - 1e-6 && yOf(-0.3, b) <= 300 + 1e-6, 'for lite plass: skalaen krymper så begge får plass');
+  const c = BL.fitGoal(v0, H, { hiV: 0, loV: -0.3, minY: 100, maxY: 490 });
+  assert.deepEqual(c, v0, 'målet er allerede fritt: visningen er uendret');
+}
 // modulene er med i index.html
 const html = fs.readFileSync('index.html', 'utf8'); for (const m of ['build', 'build_logic', 'build_zoom', 'build_phys', 'build_stress']) assert.ok(html.includes(`'${m}'`), `${m} mangler i files`);
 console.log('bygg-tester grønne');

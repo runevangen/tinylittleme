@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import {
   PART_TYPES, partType, createBuild, inTray, addPart, place, rotate, remove, undo, reset, topHit, pickPad, raise, corners, serialize, restore,
-  addLink, linkTargets, removeLink, topLink, linkEnds, LINK_KINDS, twistRot, fitView, clampScale, toScreen, toWorld, canEnterBuild, nearestSite, initParts, partTypes, gotPartIds, stepParts, restoreParts, snapPoint, siteAnchors, ROT_STEP,
+  addLink, linkTargets, removeLink, topLink, linkEnds, LINK_KINDS, twistRot, fitView, fitGoal, clampScale, toScreen, toWorld, canEnterBuild, nearestSite, initParts, partTypes, gotPartIds, stepParts, restoreParts, snapPoint, siteAnchors, ROT_STEP,
 } from './build_logic.js';
 import { ZOOM_STEP, gridForScale, anchorRadius, zoomAbout, zoomStep, freeCenter, isDoubleTap, dblTapView, zoomLabel } from './build_zoom.js';   // R44
 import { capacity } from './build_capacity.js';
@@ -418,7 +418,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
   const dpr = () => Math.min(2, window.devicePixelRatio || 1);
   const gguide = createGridGuide({ root, T, store: gstore, logEv, getOn: () => getGridGuide() && !bux.wanted(), getHint: () => getGridHint(), onClose: () => grid.sync() });   // R75 (R92: den forenklede skjermen har egen hånd-animasjon)
   const grid = createGridUI({   // R72: rutenett-bygging (grid_view.js, grid_logic.js)
-    rodAgain: (id) => rodAgain(id), getDouble: () => getDouble(), getTilt: () => tilt25(), getReal: () => realNow(), getObj: () => objNow(), getStyle: () => getBuildStyle(), root, T, toast, logEv, buzz, audio, onChange, store: gstore, guide: gguide, getGuideOn: () => getGridGuide(), getB: () => (active ? getB(active) : null), site: () => active, view: () => view, toWorld: (x, y) => toWorld(view, W, H, x, y), loc: (e) => loc(e), now: () => tNow, botY: () => H - BOTPX(), isSim: () => !!sim, trayRender: () => trayRender(),
+    rodAgain: (id) => rodAgain(id), getDouble: () => getDouble(), getTilt: () => tilt25(), getWorld: () => inWorld(), getReal: () => realNow(), getObj: () => objNow(), getStyle: () => getBuildStyle(), root, T, toast, logEv, buzz, audio, onChange, store: gstore, guide: gguide, getGuideOn: () => getGridGuide(), getB: () => (active ? getB(active) : null), site: () => active, view: () => view, toWorld: (x, y) => toWorld(view, W, H, x, y), loc: (e) => loc(e), now: () => tNow, botY: () => H - BOTPX(), isSim: () => !!sim, trayRender: () => trayRender(),
     getOn: () => getGrid() && (!playHere() || getPlayGrid()), getHint: () => getGridHint(), getMaxLen: () => getGridMax(), getCable: () => getCable(), getPrune: () => getPrune(), getDeck: () => getGridDeck() && !stageHere() && !playHere(), stageOn: () => stageHere() || playHere(), locked: () => stageLockedFor(active) || playLockedFor(active), lockText: () => (stageLockedFor(active) ? stageLockText(sites, active.id, T) : T('gplay.locked')),
     startPan: (e, x, y) => { sel = null; gest = { kind: 'pan', x, y, cu: view.cu, cv: view.cv, t: e.timeStamp || performance.now(), tn: performance.now(), moved: false }; capture(e); },
   });
@@ -673,12 +673,15 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
   }
 
   // ---- R44: zoom ----
+  const GOAL_TOP_PX = 165;   // R306: målpunktet minst så langt under toppen (⚙/i-raden er ca. 106–150 px, roboten står over punktet)
   const fitNow = () => {   // R72: i rutenett-modus vises punktene minst 44 px fra hverandre (om stedet er bredt nok), midtstilt rundt dekket
     const sd = cbx.on() ? cbx.insets() : bux.on() ? bux.insets() : { l: 0, r: 0 };   // R93: sidepanelene i liggende format tar plass til siden (R96: også i klassisk skall)
     const v = fitView(active, W - sd.l - sd.r, H, 24, TOPPX(), BOTPX()); if (!grid.on()) return cbx.on() ? { ...v, cu: -(sd.l - sd.r) / (2 * v.scale) } : v;
     const an = mainAnchors(active), span = an.length === 2 ? Math.abs(an[1].u - an[0].u) + 2 : 0, fitSpan = span ? (W - sd.l - sd.r - 32) / span : Infinity;   // R296: et langt spenn (sted 16) skal ha begge ankrene på skjermen, selv om punktene da kommer litt tettere enn GRID_PX
     const sc = clampScale(Math.max(v.scale, Math.min(GRID_PX / gridStep(active), fitSpan))), free = (H - TOPPX() - BOTPX()) / sc;
-    return { ...v, scale: sc, cu: -(sd.l - sd.r) / (2 * sc), cv: Math.min(active.h / 2, Math.max(0.5, free / 2 - 1.2)), oy: (TOPPX() - BOTPX()) / 2 };
+    const fv = { ...v, scale: sc, cu: -(sd.l - sd.r) / (2 * sc), cv: Math.min(active.h / 2, Math.max(0.5, free / 2 - 1.2)), oy: (TOPPX() - BOTPX()) / 2 };
+    const gl = siteGoal(active), lo = Math.min(siteStart(active).v, ...an.map((a) => a.v));   // R306: målet (flagg og robot) under ⚙/i-raden, uten at starten forsvinner nederst
+    return fitGoal(fv, H, { hiV: gl.v, loV: lo - 0.3, minY: TOPPX() + GOAL_TOP_PX, maxY: H - Math.min(BOTPX(), 150) - 24 });   // BOTPX holder av plass til brettet; starten kan stå lavere enn det
   };
   const curGrid = () => gridForScale(view.scale, getFine());
   const gspec = () => guideSpec(getHelpLevel(), !!TOUCH, getGuide());   // R200: sonene og lyset følger byggehjelpen (R199) og innstillingen «Lysende festepunkter»

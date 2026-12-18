@@ -214,6 +214,15 @@ export function fitView(site, w, h, pad = 24, top = 0, bot = 0) {     // skala (
   const sc = Math.max(4, Math.min((w - pad * 2) / Math.max(1, site.w), (h - top - bot - pad * 2) / Math.max(1, site.h + 2)));
   return { scale: sc, cu: 0, cv: site.h / 2, oy: (top - bot) / 2 };
 }
+// R306: målet (flagg og robot) skal ikke havne under knappene øverst (⚙ og i). hiV = toppen av målet (enheter), loV = laveste punkt som må synes,
+// minY/maxY = fritt område på skjermen (px). Flytter midtpunktet opp; holder det ikke, krymper skalaen så begge får plass.
+export function fitGoal(view, H, { hiV, loV, minY, maxY, minScale = 4 }) {
+  const yOf = (v, cv, sc) => H / 2 + (view.oy || 0) - (v - cv) * sc;
+  if (!(hiV > loV) || yOf(hiV, view.cv, view.scale) >= minY) return view;
+  let sc = view.scale, cv = hiV - (H / 2 + (view.oy || 0) - minY) / sc;
+  if (yOf(loV, cv, sc) > maxY) { sc = Math.max(minScale, Math.min(sc, (maxY - minY) / (hiV - loV))); cv = hiV - (H / 2 + (view.oy || 0) - minY) / sc; }
+  return { ...view, scale: sc, cv };
+}
 export const clampScale = clampZoom;   // R44: grensene bor i build_zoom.js (maks økt fra 80)
 export const toScreen = (view, w, h, u, v) => {
   const p = (u - view.cu) * view.scale, q = (v - view.cv) * view.scale;

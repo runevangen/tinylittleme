@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R306 · Småting etter R303: målet under ⚙/i-raden og sokkelen i «Bygg i verden» (Fra Rune) (v2.388)
+Kontrollen av R303 fant to ting: på sted 2 sto flagget og roboten under ⚙-knappen, og på sted 8 gikk den grå sokkelen under det ekstra festet ned forbi 3D-gulvet. Nå flytter `fitGoal` (`build_logic.js`) visningen så målet står fritt, og sokkelen i «Bygg i verden» slutter ved gulvet (`grid_view.js`, `getWorld`).
+
 ### [x] R304 · Bygg i 3D-verdenen: ekte 3D-tiny går over broen i PRØV (Fra Rune, Brobygging 2.0) (v2.387)
 Med «Bygg i verden» går spillets ekte 3D-figur over broen i PRØV i stedet for 2D-tiny (`build_hero3d_logic.js`, `bld.world.fig()` i `build.js`, plassering og animasjon i `main.js`); fot-høyde fra `build_walk_logic.js`, sekk og kroppsspråk, figuren tilbake etterpå. Valg `buildhero3d` (på). Test: `test_hero3d.mjs`.
 

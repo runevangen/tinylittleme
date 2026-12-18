@@ -199,7 +199,7 @@ export function createGridUI(ctx) {
       if (!Gd.deck) { const tx = T('grid.roadGhost'); tag(g2, tx, (pa.x + pb.x) / 2, pa.y + 26); const w = g2.measureText(tx).width + 12; roadTag = { x0: (pa.x + pb.x) / 2 - w / 2, y0: pa.y + 13, x1: (pa.x + pb.x) / 2 + w / 2, y1: pa.y + 33 }; }   // R289: VIS LØSNING-lappene unngår denne
     }
     if (roadV != null) for (const e of extraAnchors(S)) {   // R266: fundament under fester som ikke er veien: en liten sokkel, så de leses som «her kan du feste» (søyle fra bakken, bakstag til et tårn)
-      const q = sx(e.u, e.v), below = e.v < roadV - 1e-6, hh = below ? g2.canvas.height : 11;   // under veien: en steinsokkel som står på bunnen av hullet (festet svever ikke)
+      const q = sx(e.u, e.v), below = e.v < roadV - 1e-6, wf = below && ctx.getWorld?.() ? sx(e.u, -(S.y || 0)).y : null, hh = below ? (wf === null ? g2.canvas.height : Math.max(10, wf - q.y - 3)) : 11;   // R306: i «Bygg i verden» står sokkelen på det ekte 3D-gulvet (y = 0), ikke ned til bunnen av skjermen   // under veien: en steinsokkel som står på bunnen av hullet (festet svever ikke)
       g2.fillStyle = '#1a1208'; g2.fillRect(q.x - 15, q.y + (below ? 3 : 5), 30, hh); g2.fillStyle = below ? '#6f7480' : '#7a6a58'; g2.fillRect(q.x - 13, q.y + (below ? 5 : 7), 26, below ? hh : 7); if (below) { g2.fillStyle = '#8b8f99'; g2.fillRect(q.x - 17, q.y + 3, 34, 8); }
     }
     for (const lo of anAll) for (const hi of anAll) if (hi !== lo && Math.abs(hi.u - lo.u) < 1e-6 && hi.v > lo.v + 1e-6) {   // R127: tårn (ankre rett over hverandre) tegnes som en stolpe, så Hengebro leses som to tårn
