@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R298 · Tiny går ikke gjennom staven før hoppet (Fra tester: Rune) (v2.380)
+På sted 2 «Trapp» ble tiny tegnet ved gulvet, gjennom den nederste blyanten, mens den usynlige fysikkfiguren hoppet opp på rampen. Rettet i delt gangtegning: tiny tegnes aldri under staven han er over.
+
 ### [x] R297 · Trekanter bærer: stiv fysikk som prøve (Fra tester: Rune) (v2.379)
 Ekstra runder for staver og ledd i Byggeskolen bak valget «Stiv fysikk (prøve)» (Admin). Neste: leksjonene på nytt, så stiv fysikk kan bli standard (BACKLOG «Fysikk først»).
 

@@ -23,14 +23,17 @@ export function onHop(w, t, size = 1) {
 }
 
 // tegnet høyde (v) for føttene: følger broen, et hopp tegnes lavt, og faller han, vises det som det er
-export function feetV(w, f, t, dt = 1 / 60) {
+// minV (R298, fra Rune): laveste tegnede høyde (midten av figuren) der han står på en stav. Hopper han i fysikken over en stav, holdes han aldri nede under den (ellers ser det ut som han går gjennom blyanten)
+export function feetV(w, f, t, dt = 1 / 60, minV = -Infinity) {
   let tgt = f.v;
   if (f.supported) w.base = f.v;
   else if (w.base !== null) {
     if (f.v < w.base - WALKV.fall) w.base = null;
     else { const cap = w.act === 'hop' && t - w.actT < 0.7 ? WALKV.lift : WALKV.stumble; if (f.v > w.base + cap) tgt = w.base + cap; }
   }
+  if (tgt < minV) tgt = Math.min(f.v, minV);
   if (w.dv === null || w.base === null) w.dv = tgt; else w.dv += (tgt - w.dv) * Math.min(1, WALKV.follow * dt);
+  if (w.dv < minV && minV <= f.v) w.dv = minV;
   return w.dv;
 }
 
@@ -50,6 +53,19 @@ export const stepGain = (size = 1) => Math.min(1, WALKV.gain0 + WALKV.gainK * si
 // underlaget under føttene → lydkanal (audio.step)
 export function stepSurf(mat) { return mat === 'steel' || mat === 'cable' ? 'metal' : mat === 'rope' ? 'soft' : 'wood'; }
 // delen tiny står på: høyeste kjede-del under føttene (eller null = bakken)
+// høyeste stavoverflate under punktet (x, under), eller null (R298)
+export function surfTop(x, under, parts = [], half = 0.45) {
+  let by = null;
+  for (const p of parts) {
+    if (p.kind !== 'chain' || p.broken) continue;
+    for (const s of p.segs || []) for (let i = 0; i + 1 < s.length; i++) {
+      const a = s[i], b = s[i + 1], lo = Math.min(a.u, b.u), hi = Math.max(a.u, b.u); if (x < lo || x > hi || hi - lo < 1e-9) continue;
+      const y = a.v + (b.v - a.v) * (x - a.u) / (b.u - a.u) + half; if (y <= under && (by === null || y > by)) by = y;
+    }
+  }
+  return by;
+}
+
 export function partUnder(x, under, parts = [], half = 0.45) {
   let best = null, by = -Infinity;
   for (const p of parts) {

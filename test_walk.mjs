@@ -45,4 +45,13 @@ for (const s2 of allSites) { const d2 = S2.STARS2_DATA[s2.id] || {}; for (const 
   const d = G.simDefAuto(B2).def, st2 = GS.stageIn(GS.stageOf(s2), true), res = (w) => st2.loads.map((l) => BP.runSim(d, { load: l, massK: st2.massK, ...F.famOpts(s2), ...(w ? { walk: true } : {}) }).result).join(',');
   const a = res(false), b = res(true); if (a !== b) diff.push(`${s2.id}:${k} ${a} → ${b}`); } }
 assert.ok(nRef >= 40, `fasit og stjernebygg er prøvd (${nRef})`); assert.deepEqual(diff, [], 'gangfarten endrer ikke utfallet for fasit og stjernebygg');
+// R298: tiny tegnes aldri under en stav han er over (hopp over blyantstart på sted 2)
+{ const parts = [{ kind: 'chain', segs: [[{ u: -3, v: 0.3 }, { u: 0, v: 0.6 }]] }];
+  assert.equal(W.surfTop(-1.5, 1, parts, 0.25), 0.7, 'surfTop finner staven');
+  assert.equal(W.surfTop(-1.5, 0.5, parts, 0.25), null, 'surfTop: ingen stav under punktet');
+  assert.equal(W.surfTop(2, 9, parts, 0.25), null, 'surfTop: utenfor staven');
+  const w = W.createWalker(); W.feetV(w, { v: 0.3, supported: true }, 0); W.onHop(w, 0.1);
+  const v = W.feetV(w, { v: 2.3, supported: false }, 0.2, 1 / 60, 1.1);
+  assert.ok(v >= 1.1, `tegnet høyde over staven (${v})`);
+  const v2 = W.feetV(W.createWalker(), { v: 0.3, supported: true }, 0, 1 / 60, -Infinity); assert.equal(v2, 0.3); }
 console.log('tiny går over broen (R292) grønn');

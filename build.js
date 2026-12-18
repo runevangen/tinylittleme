@@ -117,7 +117,7 @@ import { meshBounds as partBounds } from './build_world.js';
 import { rodRole, rodCanSwitch, gSetRole, passAny, roleOfId, roleStats, floorRodIds, nodeOf as gNodeOf, rodLen as gRodLen, rodCostOf as gRodCostOf } from './grid_logic.js';
 import { selbarCss, createSelBar } from './selbar_view.js';
 import { chainEnds } from './build_chain_draw.js';   // R293 (fra tester: Rune)
-import { createWalker, onHop, feetV, leanOf, legT, stepTick, stepGain, stepSurf, partUnder, holdZone, holdK } from './build_walk_logic.js';   // R292: tiny går over broen (Byggeskolen)   // R276: fast valglinje for det valgte
+import { createWalker, onHop, feetV, leanOf, legT, stepTick, stepGain, stepSurf, partUnder, surfTop, holdZone, holdK } from './build_walk_logic.js';   // R292: tiny går over broen (Byggeskolen)   // R276: fast valglinje for det valgte
 import { roadRodIds, gridAnchors, mainAnchors, gridStep, isGrid, simDef as gridSimDef, simDefAuto as gridSimDefAuto, loadPass as gridLoadPass, gUndo, gReset, wipe as gridWipe, exportAny, importAny, gApplyImport, gridSave, gridLoad, gridStats } from './grid_logic.js';
 
 const css = `
@@ -1364,7 +1364,7 @@ export function createBuildMode({ getSack = () => true, getWheels = () => false,
   function walkFig(f, i, sz) {
     if (!walkOn()) return { dy: 0, lean: 0, t: f.u };
     const w = walkerOf(i), t = sim.t, dt = Math.max(0, Math.min(0.1, t - (w.lt ?? t))); w.lt = t;
-    const dy = feetV(w, f, t, dt) - f.v;
+    const top = surfTop(f.u, f.v - f.r + 0.1, sim.pose().parts, 0.25), dy = feetV(w, f, t, dt, top === null ? -Infinity : top + f.r) - f.v;   // R298: aldri tegnet under en stav han er over
     if (!simDone && stepTick(w, f.u, f.supported)) { const p = partUnder(f.u, f.v - f.r + 0.7, sim.pose().parts); audio?.step?.(stepSurf(p ? warnMat(p.type, null) : 'wood'), stepGain(sz), 0); }
     return { dy, lean: leanOf(w, t), t: legT(f.u) };
   }
