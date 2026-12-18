@@ -29,6 +29,26 @@ export function trussSpec(half, m = {}, h = 2) {
   for (let i = 0; i < n - 1; i++) rods.push(i < (n - 1) / 2 ? [B(i), T(i + 1), md] : [T(i), B(i + 1), md]);
   return { nodes, rods };
 }
+// R310: fasiten (VIS LØSNING-data, `grid.solution`) for de 8 vanlige rutenett-brettene. Den består uten brudd i Ingeniør og i stiv Familie (test_boardfasit.mjs), er innenfor budsjettet
+// og har trekanter og stål, så den oppfyller både `need: 'truss'` og `need: 'material'`. Format som grid_play.applySpec (enheter): 0 og 1 er ankrene, 2.. er `nodes` i rekkefølge.
+// 60 og 80 cm (Hyllebroen, Kjøkkenbroen og stedene med samme oppdrag): en trekantbro (Warren) i stål med felt på `panel` enheter: veien nederst, toppen i høyde h, skråstag mellom.
+export function warrenSpec(half, { panel = 4, h = 2, deck = 'steel', top = 'steel', diag = 'steel' } = {}) {
+  const n = Math.round((2 * half) / panel), nodes = [], rods = [];
+  for (let i = 1; i < n; i++) nodes.push([-half + i * panel, 0]);
+  for (let i = 0; i < n; i++) nodes.push([-half + (i + 0.5) * panel, h]);
+  const B = (i) => (i === 0 ? 0 : i === n ? 1 : 1 + i), T = (i) => 2 + (n - 1) + i;
+  for (let i = 0; i < n; i++) rods.push([B(i), B(i + 1), deck]);
+  for (let i = 0; i + 1 < n; i++) rods.push([T(i), T(i + 1), top]);
+  for (let i = 0; i < n; i++) rods.push([B(i), T(i), diag], [T(i), B(i + 1), diag]);
+  const all = new Set([deck, top, diag]);
+  return { name: all.size === 1 && all.has('steel') ? 'trekantbro av stål' : 'trekantbro', nodes, rods };
+}
+// 40 cm (Badebroen, Barnerommet 2, Lekerommet; budsjett 30, for lite til Warren i stål): Badebroens målte fagverk (ref.grid): veien i stål, toppen og skråstagene i tre, stolper av tau
+export const SOL40 = { name: 'fagverk: stål i veien, tre i toppen, tau i stolpene', nodes: [[-2, 0], [0, 0], [2, 0], [-2, 2], [0, 2], [2, 2]],
+  rods: [[0, 2, 'steel'], [2, 3, 'steel'], [3, 4, 'steel'], [4, 1, 'steel'], [5, 6, 'wood'], [6, 7, 'wood'], [0, 5, 'wood'], [1, 7, 'wood'], [2, 5, 'rope'], [3, 6, 'rope'], [4, 7, 'rope'], [5, 3, 'wood'], [7, 3, 'wood']] };
+// fasiten i scene-mål (cm, 5 per enhet) til scenes/*.scene.json (tools/scene2level.mjs deler på 5 igjen)
+export const solutionCm = (spec, U = 5) => ({ name: spec.name, nodes: spec.nodes.map(([u, v]) => [u * U, v * U]), rods: spec.rods.map((r) => [...r]) });
+
 // en rett rad av staver mellom ankrene (ingen trekanter)
 export function rowSpecOf(half, mat = 'steel') {
   const n = half - 1, nodes = [], rods = [];
@@ -45,6 +65,7 @@ export const R2 = {
     stage: { loads: ['car', 'robot', 'figure'], massK: 18, budget: 80 },
     stars: { three: { cost: 40, parts: 12 }, two: { cost: 76, parts: 21 } },
     ref: trussSpec(6, { b: 'steel' }),
+    solution: warrenSpec(6),   // R310: fasit (VIS LØSNING-data)
     best: { nodes: [[-4, 0], [-2, 0], [0, 0], [2, 0], [4, 0], [-4, 2], [-2, 2], [0, 2], [2, 2], [4, 2]], rods: [[0, 2, 'steel'], [2, 3, 'steel'], [3, 4, 'steel'], [4, 5, 'steel'], [5, 6, 'steel'], [6, 1, 'steel'], [10, 11, 'steel'], [1, 11, 'steel'], [5, 10, 'steel'], [6, 11, 'wood'], [10, 6, 'steel']] },
   },
   kjokkenbro2: {
@@ -52,6 +73,7 @@ export const R2 = {
     stage: { loads: ['robot', 'car', 'figure'], massK: 11, budget: 110 },
     stars: { three: { cost: 50, parts: 17 }, two: { cost: 104, parts: 29 } },
     ref: trussSpec(8, { b: 'steel' }),
+    solution: warrenSpec(8),   // R310: fasit (VIS LØSNING-data)
     best: { nodes: [[-6, 0], [-4, 0], [-2, 0], [0, 0], [2, 0], [4, 0], [6, 0], [-6, 2], [-4, 2], [-2, 2], [0, 2], [2, 2], [4, 2], [6, 2]], rods: [[0, 2, 'steel'], [2, 3, 'steel'], [3, 4, 'steel'], [4, 5, 'steel'], [5, 6, 'steel'], [6, 7, 'steel'], [7, 8, 'steel'], [8, 1, 'steel'], [13, 14, 'steel'], [14, 15, 'steel'], [1, 15, 'steel'], [6, 13, 'wood'], [7, 14, 'wood'], [8, 15, 'wood'], [13, 7, 'steel'], [14, 8, 'wood']] },
   },
 };

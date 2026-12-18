@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { autoCrumbs } from './place_crumbs.mjs';
 import { applyEasyPatch, scenePatch } from './scene_patch.mjs';
-import { R2 } from '../round2_logic.js';
+import { R2, solutionCm } from '../round2_logic.js';
 const load = (n) => JSON.parse(fs.readFileSync(new URL(`../scenes/${n}.scene.json`, import.meta.url), 'utf8'));
 const save = (n, s) => { s.collectibles = autoCrumbs(s); fs.writeFileSync(new URL(`../scenes/${n}.scene.json`, import.meta.url), JSON.stringify(s, null, 2) + '\n'); };
 const kit = (s) => ({
@@ -175,7 +175,7 @@ const addShortcut = (s, k, { id, bottle, bottleAt, steps, stand, face, join, lab
     k.set('kjoleskap', { box: [0, 58, 0, 198, 0, 65] }); k.set('kjoleskap_handtak', { box: [49, 52, 70, 150, 65, 68] }); k.set('kjoleskap_fuge', { box: [0, 58, 118, 119, 65, 65.5] }); k.set('kakeboks', { box: [8, 30, 198, 216, 8, 30] });
     s.goal = { ...s.goal, x: 46, y: 198, z: 44 };
     s.build = { sites: [{ id: 'kjk6', label: 'Gapet fra hylla til kjøleskapet (stål)', at: [88, 15], y: 198, w: 120, h: 80, d: 20, anchors: [[-30, 0], [30, 0]], deck: [[-57.5, -30], [30, 57.5]], start: [-50, 0], goal: [50, 0], walkDir: -1,
-      grid: { step: 2, stars: JSON.parse(JSON.stringify(c.stars)), stage: JSON.parse(JSON.stringify(c.stage)) }, need: 'material',
+      grid: { step: 2, stars: JSON.parse(JSON.stringify(c.stars)), stage: JSON.parse(JSON.stringify(c.stage)), solution: solutionCm(c.solution) }, need: 'material',
       ref: { placed: [], links: [], surfaces: [], grid: JSON.parse(JSON.stringify(c.ref)), best: JSON.parse(JSON.stringify(c.best)), route: ['gulv', 'kasse', 'komfyrhandkle', 'komfyr_front', 'benk_o', 'brodrister', 'mikro', 'kjokkenhandkle', 'krydderhylle', 'hvitlok', 'overskap', 'hylle_over_vask', '@bro', 'kjoleskap'] } }],
       parts: [{ id: 'k1', type: 'plank_l', on: 'gulv', at: [320, 255] }, { id: 'k2', type: 'plank_s', on: 'gulv', at: [345, 230] }, { id: 'k3', type: 'block', on: 'gulv', at: [300, 278] }, { id: 'k4', type: 'weight', on: 'gulv', at: [338, 278] }] };
     s.required = { site: 'kjk6', ease: easeBoxes, easeGoal,

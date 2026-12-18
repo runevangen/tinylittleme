@@ -4,7 +4,7 @@
 // Vrien i runde 2: gapet er 12 (Hyllebroen) og 16 (Kjøkkenbroen) byggeenheter (60 og 80 cm, i dag 7), så tre alene ikke holder og fagverk i stål trengs; to mål i ulik høyde (flagget øverst og en lavere
 // hylle, begge teller for delmålet «Nå flagget»); variert last (bil, robot og figur etter hverandre) med tung vekt. Hver last kommer etter hverandre i samme prøve (build_loads.js).
 import fs from 'node:fs';
-import { R2 } from '../round2_logic.js';
+import { R2, solutionCm } from '../round2_logic.js';
 
 const load = (n) => JSON.parse(fs.readFileSync(new URL(`../scenes/${n}.scene.json`, import.meta.url), 'utf8'));
 const save = (n, s) => fs.writeFileSync(new URL(`../scenes/${n}.scene.json`, import.meta.url), JSON.stringify(s, null, 2) + '\n');
@@ -28,7 +28,7 @@ const set = (s, id, box, extra = {}) => { const o = s.objects.find((x) => x.id =
     { id: 'flagg', type: 'reach', on: 's2', also: ['balkong'], label: 'Nå flagget, eller den lave hylla', en: 'Reach the flag, or the low shelf', gate: true },
     { id: 'smuler', type: 'crumbs', n: 3, label: 'Samle 3 smuler', en: 'Collect 3 crumbs' }];
   s.build.sites = [{ id: C.site, label: 'Det store gapet mellom hyllene (runde 2)', at: [290, 80], y: 40, w: 120, h: 80, d: 20, anchors: [[-30, 0], [30, 0]], deck: [[-57.5, -30], [30, 57.5]], start: [-50, 0], goal: [50, 0],
-    grid: { step: 2, stars: C.stars, stage: C.stage }, ref: { placed: [], links: [], surfaces: [], grid: C.ref, best: C.best, route: ['gulv', 'a1', 'a2', 'a3', 'hylleA', '@bro', 'hylleB', 's1', 's2'] } }];
+    grid: { step: 2, stars: C.stars, stage: C.stage, solution: solutionCm(C.solution) }, ref: { placed: [], links: [], surfaces: [], grid: C.ref, best: C.best, route: ['gulv', 'a1', 'a2', 'a3', 'hylleA', '@bro', 'hylleB', 's1', 's2'] } }];
   s.build.parts = [{ id: 'd1', type: 'plank_s', on: 'a1', at: [70, 80] }, { id: 'd2', type: 'plank_l', on: 'gulv', at: [300, 170] }, { id: 'd3', type: 'block', on: 'gulv', at: [120, 180] }, { id: 'd4', type: 'weight', on: 'gulv', at: [200, 180] },
     { id: 'd5', type: 'plank_l', on: 'hylleA', at: [220, 80] }, { id: 'd6', type: 'pencil', on: 'gulv', at: [260, 215] }, { id: 'd7', type: 'lego', on: 'gulv', at: [150, 215] }, { id: 'd8', type: 'lego', on: 'gulv', at: [175, 215] }, { id: 'd9', type: 'book', on: 'gulv', at: [60, 215] }, { id: 'd10', type: 'sponge', on: 'gulv', at: [330, 215] }];
   save('bro2', s);
@@ -51,7 +51,7 @@ const set = (s, id, box, extra = {}) => { const o = s.objects.find((x) => x.id =
     { id: 'flagg', type: 'reach', on: 'topp2', also: ['skap_lav'], label: 'Nå flagget, eller den lave hylla', en: 'Reach the flag, or the low shelf', gate: true },
     { id: 'smuler', type: 'crumbs', n: 3, label: 'Samle 3 smuler', en: 'Collect 3 crumbs' }];
   s.build.sites = [{ id: C.site, label: 'Det store gapet mellom benken og kjøleskapet (runde 2)', at: [270, 80], y: 40, w: 140, h: 90, d: 20, anchors: [[-40, 0], [40, 0]], deck: [[-67.5, -40], [40, 67.5]], start: [-60, 0], goal: [60, 0],
-    grid: { step: 2, stars: C.stars, stage: C.stage }, ref: { placed: [], links: [], surfaces: [], grid: C.ref, best: C.best, route: ['gulv', 'skuff1', 'skuff2', 'skuff3', 'benk', '@bro', 'kjoleskap', 'topp1', 'topp2'] } }];
+    grid: { step: 2, stars: C.stars, stage: C.stage, solution: solutionCm(C.solution) }, ref: { placed: [], links: [], surfaces: [], grid: C.ref, best: C.best, route: ['gulv', 'skuff1', 'skuff2', 'skuff3', 'benk', '@bro', 'kjoleskap', 'topp1', 'topp2'] } }];
   s.build.parts = [{ id: 'p1', type: 'plank_l', on: 'gulv', at: [300, 170] }, { id: 'p2', type: 'plank_s', on: 'skuff1', at: [55, 80] }, { id: 'p3', type: 'block', on: 'gulv', at: [120, 180] }, { id: 'p4', type: 'weight', on: 'gulv', at: [200, 180] },
     { id: 'p5', type: 'plank_s', on: 'benk', at: [190, 80] }, { id: 'p6', type: 'pencil', on: 'gulv', at: [260, 215] }, { id: 'p7', type: 'lego', on: 'gulv', at: [150, 215] }, { id: 'p8', type: 'lego', on: 'gulv', at: [175, 215] }, { id: 'p9', type: 'book', on: 'gulv', at: [60, 215] }, { id: 'p10', type: 'sponge', on: 'gulv', at: [330, 215] }, { id: 'p11', type: 'ruler', on: 'gulv', at: [230, 230] }];
   save('kjokkenbro2', s);
