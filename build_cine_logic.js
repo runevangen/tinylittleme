@@ -1,0 +1,45 @@
+// R300: Brobygging 2.0 del 2, filmatisk gange (prøve): kameraet i byggeskjermen bytter vinkel mens tiny går over i PRØV.
+// Bildene: hele broen (wide), tett på tiny (close), følge langs broen (track) og nedenfra (low). Aldri samme bilde to ganger på rad,
+// og første bilde er et annet enn sist. Ryker noe eller tiny faller: tett på tiny. Ferdig: tilbake til hele broen.
+// Bare logikk (ingen DOM): build.js kaller step() hver ramme og bruker visningen den gir.
+
+export const CINE2 = { shotMin: 1.5, shotMax: 2.5, follow: 5, cut: 12, cutT: 0.3, close: 2.4, track: 1.6, low: 1.4, lead: 1.2, fallT: 1.4, maxScale: 220 };
+export const SHOTS = ['wide', 'close', 'track', 'low'];
+
+export const cineOn = ({ on = false, lab = false } = {}) => !!on && !!lab;
+
+// liten, deterministisk tilfeldighet (samme frø = samme rekkefølge, så tester og rapporter kan gjenta)
+export function rng(seed = 1) { let a = (seed >>> 0) || 1; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+// neste bilde: aldri det samme som forrige
+export function pickShot(prev, r) { const opts = SHOTS.filter((s) => s !== prev); return opts[Math.min(opts.length - 1, Math.floor(r * opts.length))]; }
+
+// visningen for et bilde: base = hele stedet (fitView), fig = tiny {u, v}, dir = gangretning (+1/-1)
+export function shotView(shot, base, fig, dir = 1) {
+  if (!base) return null; if (shot === 'wide' || !fig || !Number.isFinite(fig.u) || !Number.isFinite(fig.v)) return { ...base };
+  const sc = (k) => Math.min(CINE2.maxScale, Math.max(base.scale, base.scale * k));
+  if (shot === 'close') return { ...base, scale: sc(CINE2.close), cu: fig.u, cv: fig.v + 0.6 };
+  if (shot === 'track') return { ...base, scale: sc(CINE2.track), cu: fig.u + CINE2.lead * dir, cv: fig.v + 0.3 };
+  if (shot === 'low') return { ...base, scale: sc(CINE2.low), cu: fig.u + 0.5 * dir, cv: fig.v - 1.6 };
+  return { ...base };
+}
+
+const mix = (a, b, k) => a + (b - a) * k;
+// kameraet for én prøve. prevFirst = første bilde i forrige prøve (så neste prøve starter annerledes)
+export function createCineCam({ base, dir = 1, seed = 1, prevFirst = null }) {
+  const r = rng(seed), first = pickShot(prevFirst, r());
+  const st = { shot: first, t: 0, len: CINE2.shotMin + r() * (CINE2.shotMax - CINE2.shotMin), sinceCut: 0, view: { ...base }, list: [first], ev: null, evT: 0 };
+  function cut(shot) { if (shot === st.shot) return; st.shot = shot; st.t = 0; st.sinceCut = 0; st.len = CINE2.shotMin + r() * (CINE2.shotMax - CINE2.shotMin); st.list.push(shot); }
+  // fig = {u, v}, done = prøven er ferdig, broke = noe røk nå, fell = tiny faller
+  function step(dt, { fig = null, done = false, broke = false, fell = false } = {}) {
+    st.t += dt; st.sinceCut += dt;
+    if ((broke || fell) && !st.ev) { st.ev = broke ? 'brudd' : 'fall'; st.evT = 0; cut('close'); }
+    if (st.ev) { st.evT += dt; if (st.evT > CINE2.fallT && done) cut('wide'); }
+    else if (done) cut('wide');
+    else if (st.t >= st.len) cut(pickShot(st.shot, r()));
+    const tgt = shotView(st.shot, base, fig, dir), k = 1 - Math.exp(-(st.sinceCut < CINE2.cutT ? CINE2.cut : CINE2.follow) * dt);
+    st.view = { ...st.view, scale: mix(st.view.scale, tgt.scale, k), cu: mix(st.view.cu, tgt.cu, k), cv: mix(st.view.cv, tgt.cv, k), oy: base.oy };
+    return st.view;
+  }
+  return { step, get shot() { return st.shot; }, get list() { return st.list.slice(); }, first, base };
+}

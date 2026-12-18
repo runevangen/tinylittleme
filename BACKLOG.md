@@ -43,12 +43,14 @@ Se «Stålbroen roligere i selve fysikken» over: demping eller stivere stål, m
 Mål: brobyggingen blir en del av selve eventyret (tiny er krympet og skal opp til drikken som gjør ham stor igjen), ikke et eget minispill. Byggeskolen er testbenken for fysikken så lenge; først når broene føles riktige der, flyttes byggingen inn i verdenen.
 
 ### [ ] 1. Prototype: bygg der kløften er (zoom og frys)
+Startet: «Frys og zoom» (R299, v2.381) i Byggeskolen som valg under ⚙.
 På ett brett som allerede har en bro: kameraet zoomer inn på kløften og låser seg i sidevisning, og verden fryser mens du bygger (verden synes i bakgrunnen). Broen blir stående etterpå, så tiny kan gå over den igjen.
 - Lett og middels nivå: materialene ligger framme ved kløften. Vanskeligste nivå: tiny finner materialene selv i verdenen og kan bære 5–8 (ikke tungt eller tidkrevende; kan alltid gå tilbake og hente mer uten straff).
 - Ryker broen mens tiny går over, hopper han tilbake og broen er som før han gikk.
 - Stjerner som i dag (komme over, budsjett/få deler, noe ekstra).
 
 ### [ ] 2. Filmatisk gange over broen
+Startet: «Filmkamera» (R300, v2.382) i Byggeskolen som valg under ⚙. Igjen: ansikter (spent, sjokkert, jubel).
 Kameraet varierer fra gang til gang (tett på ansiktet, ovenfra, langs broen, nedenfra kløften), aldri samme to ganger på rad, så det blir dramatikk og lyst til å prøve igjen. Tiny ser spent, svett og bekymret ut på broen (mer jo tyngre sekk og mer knirk), jubler når han kommer over, og får et morsomt sjokkert ansikt når han faller.
 
 ### [ ] 3. Lagre et videoklipp av gangen

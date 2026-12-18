@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R300 · Brobygging 2.0 del 2: filmkamera i PRØV (prøve) (Fra Rune) (v2.382)
+Valget «Filmkamera»: kameraet i byggeskjermen bytter bilde mens tiny går (hele broen, tett på, følge, nedenfra), aldri likt to ganger på rad; tett på ved brudd og fall. Bare Byggeskolen. Neste: ansikter (sjokkert ved fall, jubel i mål).
+
 ### [x] R299 · Brobygging 2.0 del 1: frys og zoom (prøve) (Fra Rune) (v2.381)
 Valget «Frys og zoom» under ⚙ → Bygging: verden fryser og zoomer inn mot kløften, og byggeskjermen ligger oppå den frosne verdenen. Bare Byggeskolen. Neste: filmatisk gange (BACKLOG Brobygging 2.0 del 2).
 

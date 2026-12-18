@@ -2,6 +2,7 @@
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
   'r286-gjennomslag': [null, 'A heavy pack no longer sinks through a whole bridge: if the bridge is too weak, a bar or joint visibly breaks.', 'Build School → place 8: lay two iron strips across the gap and a support down from the middle, and tap TRY. Pass and let the pack ladder run: on the biggest packs the bridge breaks instead of the pack sinking through.'],
+  'r300-filmkamera': [null, 'Trial: film camera. The camera changes angle while tiny walks across the bridge.', 'Tap ⚙ and turn on "Film camera" under Building. Go to Build School, build a bridge and tap TRY. Watch the camera switch between the whole bridge, close-up and from below.'],
   'r299-frys-zoom': [null, 'Trial: the world freezes and zooms in on the gap while you build.', 'Tap ⚙ and turn on "Freeze and zoom" under Building. Go to Build School and tap BUILD at a spot. Watch the world zoom in and stay frozen behind the building screen.'],
   'r298-ikke-gjennom': [null, 'Tiny no longer walks through the pencil before hopping onto it.', 'Go to Build School, spot 2. Build the ramp and tap TRY. Tiny should walk on top of the pencil, not through it.'],
   'r297-stiv-fysikk': [null, 'Trial: stiff physics in Build School. Triangles carry and bend little.', 'Tap ⚙, tap the title 7 times, turn on "Stiff physics" under Admin. Go to Build School, spot 8, build triangles and tap TRY.'],
