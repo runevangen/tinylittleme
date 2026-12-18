@@ -1,5 +1,5 @@
 // R282: layout-test for byggeskjermen (Playwright, ekte nettleser). Kjøres av `npm run boot` etter oppstartstesten, så en layoutfeil stopper push til main.
-// Åpner byggeskjermen i Byggeskolen (sted 8, og sted 10 med fire materialer) og på Hyllebroen, på iPhone 14, smal 360 px og liggende,
+// Åpner byggeskjermen i Byggeskolen (sted 8, og sted 10 med fire materialer), på Hyllebroen og på Hyllebroen runde 2 (R314, langt navn), på iPhone 14, smal 360 px og liggende,
 // i fem tilstander: bygging, valgt stav, VIS LØSNING åpen (R289, Byggeskolen), PRØV og resultat (R288). Feiler hvis en synlig knapp (eller kostnadslinjen) dekker en annen, stikker utenfor skjermen,
 // dekker en knute i broen, eller hvis siden logger feil. Erstatter tools/live_buildlayout.cjs (utdatert siden v2.355, fjernet i v2.363). Tar ca. 3–4 min.
 // node tools/layout_check.cjs [utmappe for skjermbilder]   (playwright via NODE_PATH, f.eks. NODE_PATH=$(npm root -g)). Exit 1 ved feil.
@@ -14,7 +14,7 @@ const srv = http.createServer((q, r) => {
   r.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); fs.createReadStream(p).pipe(r);
 });
 const VIEWS = [['iphone14', devices['iPhone 14']], ['smal360', { ...devices['iPhone 14'], viewport: { width: 360, height: 740 } }], ['liggende', devices['iPhone 14 landscape']]];
-const PLACES = [['lab8', '/?level=bygglab&skole=1&sted=lab8'], ['lab10', '/?level=bygglab&skole=1&sted=lab10'], ['hyllebroen', '/?level=bro&start=0']];
+const PLACES = [['lab8', '/?level=bygglab&skole=1&sted=lab8'], ['lab10', '/?level=bygglab&skole=1&sted=lab10'], ['hyllebroen', '/?level=bro&start=0'], ['hyllebroen2', '/?level=bro2&start=0']];   // R314: Hyllebroen runde 2 har det lengste navnet (to linjer i toppraden)
 const PAD = 2;   // px: knappene må holde seg så langt unna knutene
 
 // kjøres i siden: synlige knapper og kostnadslinjen, overlapp, utenfor skjermen og knuter som dekkes
@@ -71,6 +71,10 @@ function measure(pad) {
       if (out) await pg.screenshot({ path: `${out}/layout_${pn}_${vn}_${state}.png` });
     };
     await check('bygging');
+    if (vn !== 'liggende') {   // R314: stedsnavnet i toppraden (stående) får plass (to linjer mellom ordene), ikke kuttet midt i et ord
+      const nm = await pg.evaluate(() => { const e = document.querySelector('#bld .bux .bxname b') || document.querySelector('#bld .cbx .cxname b'); if (!e || !e.offsetParent) return null; return { t: e.textContent, cut: e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2 }; });
+      if (nm && (nm.cut || nm.t.endsWith('…'))) bad.push(`${tag}: stedsnavnet er kuttet: «${nm.t}»`); else if (nm) console.log(`ok   ${tag} navn «${nm.t}»`);
+    }
     const sel = await pg.evaluate(() => { const g = window.__game.bld; for (let i = 1; i <= 40; i++) if (g.roles.select('r' + i)) return 'r' + i; return null; });
     if (sel) { await pg.waitForTimeout(400); await check('valgt stav'); await pg.evaluate(() => window.__game.bld.roles.select(null)); }
     else if (st.grid) bad.push(`${tag}: fant ingen stav å velge`);

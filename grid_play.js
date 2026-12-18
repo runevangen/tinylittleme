@@ -1,5 +1,5 @@
 // R82: rutenett-bygging i de vanlige byggebrettene (valgfri, MODUS-knappen). Ren logikk (ingen DOM, ingen three.js, kjøres i node: test_gridplay.mjs).
-// Bygglab har rutenett på alle åtte steder (data i brettet). I de vanlige brettene (bro, kjokkenbro, ...) er brettfilene uendret: ved oppstart får hvert sted som passer (to klippe-ankre på samme høyde og kjøredekk
+// Bygglab har rutenett på alle seksten steder (data i brettet). I de vanlige brettene (bro, kjokkenbro, ...) er brettfilene uendret: ved oppstart får hvert sted som passer (to klippe-ankre på samme høyde og kjøredekk
 // på begge sider = rutenett kan lage en bro mellom dem) et `grid`-felt i minnet. Trapp og vippe (ingen eller ett anker) passer ikke og får aldri MODUS-knappen.
 // Klassisk modus er standard. Valget huskes for vanlige brett for seg (nøklene under, med endelsen .play), så det man gjorde i Bygglab ikke slår om vanlige brett.
 // Låsen: rutenett er åpent i første byggested (bro1 i `bro`) og i alle brett etter at det er bestått (en stjerne i klassisk eller rutenett). Kostnad og stjerner er som i klassisk modus (site.stars).
@@ -8,6 +8,8 @@ import { deckPoints, gridAnchors, mainAnchors, roadAnchors, siteHasGrid, setMode
 import { fromB64 } from './build_logic.js';
 
 // sites = steder som er bevist med en kjent rutenett-løsning og en bot som går den (test_gridplay.mjs, tools/bot.mjs); verksted1 venter (hengebroen er for bratt for boten der)
+// R314: leke1 og stue1 ser døde ut (de påkrevde brettene har eget rutenett i fila, så `site.grid` finnes og de hoppes over), men de er i bruk
+// når det påkrevde bygget er av: på Ekspert (R141, den harde veien) og med ⚙ → Admin → Påkrevd bygg av. Da er stedet uten rutenett og får MODUS her. Beholdes, så oppførselen er uendret.
 export const PLAY = { sites: ['bro1', 'kjokken1', 'leke1', 'stue1'], div: 4, firstLevel: 'bro', firstSite: 'bro1', suffix: '.play', keys: ['tlm.gridmode', 'tlm.gridguide', 'tlm.gridmodetip'] };
 
 // kan rutenett lage en bro her? (to ankre på samme høyde og dekk på begge sider)

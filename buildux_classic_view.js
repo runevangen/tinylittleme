@@ -23,7 +23,7 @@ body.building #qbtn{z-index:30!important;pointer-events:auto!important}   /* R10
 #bld .cbx .cxtop{position:absolute;left:0;right:0;top:${SAFE_T};height:48px;display:flex;gap:8px;padding:0 8px;padding-right:max(52px,calc(env(safe-area-inset-right) + 52px));align-items:stretch;pointer-events:none;z-index:3}
 #bld .cbx .cxback,#bld .cbx .cxmore{flex:0 0 52px;height:48px;border-radius:14px;border:2px solid #6ab8ff;background:#121a2ce6;color:#cfe8ff;font:800 24px/1 system-ui;padding:0}
 #bld .cbx .cxname{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;border-radius:14px;background:#0b1020cc;border:2px solid #ffa940;color:#fff0d8;padding:0 6px;text-align:center;line-height:1.1}
-#bld .cbx .cxname b{font:800 13px system-ui;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bld .cbx .cxname b{font:800 12.5px/1.08 system-ui;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;word-break:normal;overflow-wrap:normal;hyphens:manual}
 #bld .cbx .cxname i{font:700 13px system-ui;font-style:normal;color:#ffd23f;letter-spacing:1px}
 /* kostnadslinje (stående: over delebrettet) */
 #bld .cbx .cxplate{position:absolute;left:0;right:0;bottom:calc(var(--cxs) + 178px);height:20px;display:flex;align-items:center;justify-content:center;gap:8px;color:#ffe9a8;font:800 13px system-ui;pointer-events:none;z-index:3}

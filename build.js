@@ -59,7 +59,7 @@ import { createRealView } from './bygg_real_view.js';
 import { VERSION } from './version.js';   // R256: versjonen vises også i byggeskjermen (Bygglab)
 import { objOn, isObjMat, OBJ } from './bygg_obj_logic.js';   // R253: staver som gjenstander (blyant, jernlist, snor)
 import { drawObjRod, drawObjRope } from './bygg_obj_view.js';
-import { storyOf, storyOn, storyState, storyTask, storyKeys } from './bygg_story_logic.js';   // R254: oppdrag med formål (figur og kort historie, sted 8)
+import { storyOf, storyOn, storyState, storyTask, storyKeys } from './bygg_story_logic.js';   // R254: oppdrag med formål (figur og kort historie, alle Byggeskole-steder)
 import { createStoryView } from './bygg_story_view.js';
 import { goalPlan, FLAGV } from './build_flag_logic.js';   // R145: målflagget i byggeskjermen
 import { drawGoalFlag } from './build_flag_view.js';   // R137: 2,5D-visning (skråkamera)
@@ -451,8 +451,8 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
   function wtrTick() { if (!wtr) return; if (!active) { wtr = null; clearTimeout(wtrTimer); root.classList.remove('wtrans'); return; } const a = transAt(wtr, nowS()); if (a.done) wtrEnd(a.why); }
   const wtrNow = () => { if (!wtr) return null; const a = transAt(wtr, nowS()); return { dir: wtr.dir, cam: a.cam, raw: a.raw }; };
   const worldCamNow = () => { if (!inWorld() || !view) return null; const f = getFov(), k = viewKey(active, view, W, H, f); if (k !== wcamKey) { wcamKey = k; wcam = worldCam(active, view, W, H, f); } return wcam; };   // settes på nytt bare når visningen (dra, klyp, tilpass, sted) eller skjermen endres
-  const realNow = () => !!active && !inWorld() && realOn({ on: getReal(), site: active });   // R251: dioramaet og gjenstandsnavnene gjelder bare piloten (sted 8)
-  const storyNow = () => !!active && storyOn({ on: getStory(), site: active });   // R254: oppdraget gjelder bare steder med historie i dataene (sted 8 i piloten)
+  const realNow = () => !!active && !inWorld() && realOn({ on: getReal(), site: active });   // R251: dioramaet og gjenstandsnavnene gjelder Byggeskole-stedene i REAL.keys (alle seksten, R296)
+  const storyNow = () => !!active && storyOn({ on: getStory(), site: active });   // R254: oppdraget gjelder steder med historie i dataene (alle seksten Byggeskole-steder, R296)
   const storyV = createStoryView(), storyLog = { id: '', won: null };
   const objNow = () => objOn({ on: getObj(), real: realNow() });   // R253: stavene som gjenstander (bare der dioramaet er på)
   const realV = createRealView(), realLast = { on: null };
@@ -644,7 +644,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
   }
   function size() { const vb = vpg.sync(); W = vb.width || innerWidth; H = vb.height || innerHeight; const d = dpr(); if (cv.width !== Math.round(W * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); } }
 
-  // R292: tiny går (bare Byggeskolen): én «walker» per figur, nullstilles når en ny prøve (eller neste sekk) starter. holdZ: venstre/høyre fingerhold under prøven
+  // R292/R294: tiny går (alle brobrett): én «walker» per figur, nullstilles når en ny prøve (eller neste sekk) starter. holdZ: venstre/høyre fingerhold under prøven
   let walkers = [], walkSim = null, holdZ = null, holdId = null, holdLogged = false, walkLogged = false;
   const walkOn = () => !!active && !!sim && !replaying;   // R294: alle brobrett
   const walkerOf = (i) => { if (walkSim !== sim) { walkSim = sim; walkers = []; } return (walkers[i] ||= createWalker()); };
@@ -1418,7 +1418,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
     const h = gSum.first, t = gSum.top; if (!t) return;
     logEv('bygg', `største belastning ${t.id} ${gPct(t.r)} % ${t.kind}${h ? `; brakk først ${h.id} ved ${(+h.t || 0).toFixed(1)} s` : ''}`);
   }
-  // R292: føttene på broen, hopp/snubling, skritt i takt med beina. Utenfor Byggeskolen (og i opptak): som før.
+  // R292/R294: føttene på broen, hopp/snubling, skritt i takt med beina, på alle brobrett. I opptak: som før.
   function walkFig(f, i, sz) {
     if (!walkOn()) return { dy: 0, lean: 0, t: f.u };
     const w = walkerOf(i), t = sim.t, dt = Math.max(0, Math.min(0.1, t - (w.lt ?? t))); w.lt = t;
