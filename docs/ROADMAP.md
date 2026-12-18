@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R299 · Brobygging 2.0 del 1: frys og zoom (prøve) (Fra Rune) (v2.381)
+Valget «Frys og zoom» under ⚙ → Bygging: verden fryser og zoomer inn mot kløften, og byggeskjermen ligger oppå den frosne verdenen. Bare Byggeskolen. Neste: filmatisk gange (BACKLOG Brobygging 2.0 del 2).
+
 ### [x] R298 · Tiny går ikke gjennom staven før hoppet (Fra tester: Rune) (v2.380)
 På sted 2 «Trapp» ble tiny tegnet ved gulvet, gjennom den nederste blyanten, mens den usynlige fysikkfiguren hoppet opp på rampen. Rettet i delt gangtegning: tiny tegnes aldri under staven han er over.
 

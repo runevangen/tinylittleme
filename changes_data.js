@@ -2,6 +2,7 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r299-frys-zoom', version: '2.381', date: '2026-12-18', title: 'Prøve: verden fryser og zoomer inn mot kløften når du bygger.', how: 'Trykk ⚙ og slå på «Frys og zoom» under «Bygging og Byggeskolen». Gå til Byggeskolen og trykk BYGG ved et sted. Se verden zoome inn og ligge frosset bak byggingen.', level: 'bygglab', spot: null },
   { id: 'r298-ikke-gjennom', version: '2.380', date: '2026-12-18', title: 'Tiny går ikke lenger gjennom blyanten før han hopper opp på den.', how: 'Gå til Byggeskolen, sted 2. Bygg rampen og trykk PRØV. Tiny skal gå oppå blyanten, ikke gjennom den.', level: 'bygglab', spot: null },
   { id: 'r297-stiv-fysikk', version: '2.379', date: '2026-12-18', title: 'Prøve: stiv fysikk i Byggeskolen. Trekanter bærer og bøyer seg lite.', how: 'Trykk ⚙, trykk 7 ganger på tittelen, slå på «Stiv fysikk» under Admin. Gå til Byggeskolen, sted 8, bygg trekanter og trykk PRØV.', level: 'bygglab', spot: null },
   { id: 'r296-langt-spenn', version: '2.378', date: '2026-12-18', title: 'Nytt sted 16 i Byggeskolen: Langt spenn. Bare trekanter holder.', how: 'Gå til Byggeskolen, sted 16. Bygg en flat bro og trykk PRØV: den ryker. Bygg trekanter og prøv igjen.', level: 'bygglab', spot: null },
