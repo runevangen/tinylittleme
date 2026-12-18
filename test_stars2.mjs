@@ -6,7 +6,7 @@ register('data:text/javascript,' + encodeURIComponent(`export async function res
 const BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), GS = await import('./grid_stage.js'), GP = await import('./grid_play.js'), BB = await import('./build_budget.js');
 const R2 = await import('./stars2_logic.js'), V = await import('./stars2_view.js'), D = await import('./stars2_data.js'), I18 = await import('./i18n.js'), SV = await import('./byggeskole_view.js');
 const rd = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8'), J = (f) => JSON.parse(rd(f));
-const LEVELS = { bygglab: J('./levels/bygglab.level.json'), badebro: J('./levels/badebro.level.json'), ...Object.fromEntries(['barnerom2', 'kjokken2', 'leke', 'stue', 'verksted'].map((id) => [id, J(`./levels/${id}.level.json`)])) };   // R142: også de påkrevde byggestedene i Nivå 5–9
+const LEVELS = { bygglab: J('./levels/bygglab.level.json'), badebro: J('./levels/badebro.level.json'), ...Object.fromEntries(['barnerom2', 'kjokken2', 'leke', 'stue', 'verksted', 'bro2', 'kjokkenbro2'].map((id) => [id, J(`./levels/${id}.level.json`)])) };   // R142: også de påkrevde byggestedene i Nivå 5–9; R312: og Runde 2-brettene (Hyllebroen, Kjøkkenbroen)
 const mk = (site) => { const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); return B; };
 const build = (site, spec) => { const B = mk(site), r = GP.applySpec(B, spec); assert.ok(r.ok, `${site.id}: bygget kan legges: ${r.why}`); return B; };
 const wins = (site, st, B) => st.loads.every((l) => BP.runSim(G.simDefAuto(B).def, { load: l, massK: st.massK }).result === 'won');
@@ -17,6 +17,23 @@ const ids = Object.keys(D.STARS2_DATA), lab = ids.filter((i) => D.STARS2_DATA[i]
 assert.ok(bad.includes('bad1'), 'Badebroen har runde 2'); assert.ok(lab.length >= 4, `minst fire Byggeskole-steder har runde 2 (${lab.length})`);
 assert.deepEqual(R2.sitesWith(LEVELS.bygglab.build.sites, 'bygglab').map((s) => s.id).sort(), lab.sort(), 'sitesWith finner stedene');
 assert.equal(R2.hasRound2({ id: 'lab2' }, 'bygglab'), false, 'steder uten veilinje har ikke runde 2'); assert.equal(R2.hasRound2({ id: 'lab1' }, 'badebro'), false, 'nivå må stemme');
+// R312: full dekning: alle 16 Byggeskole-steder og alle 8 vanlige rutenett-brett har runde 2 eller et dokumentert unntak (grunn i STARS2_SKIP og i docs/NIVAER.md)
+{
+  const SK = D.STARS2_SKIP || {}, niv = rd('./docs/NIVAER.md'), BOARDS = ['hylle2', 'kjk2', 'kjk6', 'stue1', 'verksted1', 'bad1', 'barn2', 'leke1'];
+  let nLab = 0, nBoard = 0;
+  for (const [lv, L] of Object.entries(LEVELS)) for (const site of L.build.sites) {
+    if (!GS.stageOf(site)) continue; const d = D.STARS2_DATA[site.id], sk = SK[site.id];
+    assert.ok(!!d !== !!sk, `${lv}/${site.id}: enten runde 2-data eller et unntak (ikke begge, ikke ingen)`);
+    assert.equal((d || sk).level, lv, `${site.id}: riktig nivå`);
+    if (sk) { assert.ok(typeof sk.why === 'string' && sk.why.length >= 20, `${site.id}: unntaket har en grunn`); assert.ok(!G.deckPoints(site) || GS.stageOf(site).wind, `${site.id}: unntak bare der det ikke finnes veilinje (eller vind): ellers skal stedet ha runde 2`); assert.match(niv, new RegExp(`\\b${site.id}\\b[^\\n]*runde 2|runde 2[^\\n]*\\b${site.id}\\b`, 'i'), `${site.id}: unntaket står i docs/NIVAER.md`); }
+    if (lv === 'bygglab') nLab++; else if (BOARDS.includes(site.id)) nBoard++;
+  }
+  assert.equal(nLab, 16, 'alle 16 Byggeskole-steder er sjekket'); assert.equal(nBoard, 8, 'alle 8 vanlige rutenett-brett er sjekket');
+  for (const id of BOARDS) assert.ok(D.STARS2_DATA[id], `${id}: vanlig rutenett-brett har runde 2`);
+  for (const id of Object.keys(SK)) assert.ok(!D.STARS2_DATA[id], `${id}: unntak og data samtidig`);
+  assert.deepEqual(Object.keys(SK).sort(), ['lab14', 'lab2', 'lab3'], 'bare Trapp, Vippe og Skrått er unntatt (ingen veilinje)');
+  assert.ok(R2.hasRound2({ id: 'hylle2' }, 'bro2') && R2.hasRound2({ id: 'kjk2' }, 'kjokkenbro2'), 'Runde 2-brettene får ekstra stjerner i spillet');
+}
 
 // ---------- 2) hvert sted: bevisbyggene består og tar stjernene; en overbygd bro tar dem ikke ----------
 let proofs = 0;
@@ -30,7 +47,7 @@ for (const id of ids) {
   // en rett rad uten smule-knute tar ikke smulen; et bestått bygg uten å ha bestått gir ingen ekstra stjerner
   assert.equal(R2.evaluate({ site, levelId: d.level, placed: Bc.placed, links: Bc.links, passed: false }).n, 0, `${id}: ikke bestått = ingen ekstra stjerner`);
   // overbygd: alt i stål med en tung ekstra rad gir verken billigst eller lettest
-  const heavySrc = d.refBonus || d.refCheap, hm = G.allowedMats(site).includes('steel') ? 'steel' : 'wood' /* R296: Langt spenn har ikke stål */, heavy = { nodes: heavySrc.nodes, rods: heavySrc.rods.map(([a, b]) => [a, b, hm]) }, Bh = build(site, heavy), eh = R2.evaluate({ site, levelId: d.level, placed: Bh.placed, links: Bh.links, passed: true });
+  const heavySrc = d.refBonus || d.refCheap, hasSteel = G.allowedMats(site).includes('steel') /* R296: Langt spenn har ikke stål */, heavy = { nodes: heavySrc.nodes, rods: heavySrc.rods.map(([a, b, m]) => [a, b, hasSteel ? 'steel' : m === 'cable' ? 'cable' /* R312: Hengebro (lab10) har tre og kabel: kabel byttes ikke til tre, som er billigere */ : 'wood']) }, Bh = build(site, heavy), eh = R2.evaluate({ site, levelId: d.level, placed: Bh.placed, links: Bh.links, passed: true });
   assert.ok(eh.m.weight >= el.m.weight && (eh.m.cost >= ec.m.cost), `${id}: stålbygget er verken billigere eller lettere`);
   assert.equal(JSON.stringify(R2.evaluate({ site, levelId: d.level, placed: Bc.placed, links: Bc.links, passed: true })), JSON.stringify(R2.evaluate({ site, levelId: d.level, placed: build(site, d.refCheap).placed, links: Bc.links, passed: true })), 'deterministisk');
   proofs++;
@@ -40,8 +57,8 @@ assert.ok(proofs >= 5);
 { const site = LEVELS.badebro.build.sites[0], B = build(site, D.STARS2_DATA.bad1.refCheap), a = R2.measure(B.placed, B.links), b = R2.measure(B.placed, B.links, { cost: 5, parts: 3 }); assert.equal(b.cost, a.cost + 5); assert.ok(b.weight > a.weight); assert.equal(b.parts, a.parts + 3); }
 
 // ---------- 3) smulepunktet er midt på spennet ----------
-for (const id of ids.filter((i) => D.STARS2_DATA[i].bonus)) { const d = D.STARS2_DATA[id], site = LEVELS[d.level].build.sites.find((s) => s.id === id), an = G.mainAnchors(site).slice().sort((a, b) => a.u - b.u), mid = (an[0].u + an[1].u) / 2;
-  assert.ok(Math.abs(d.bonus.u - mid) <= G.gridStep(site) / 2 + 1e-6, `${id}: smulen ligger midt på spennet`); assert.ok(d.bonus.v > an[0].v, `${id}: og over veien`); assert.deepEqual(d.bonus, R2.bonusPoint(site)); }
+for (const id of ids.filter((i) => D.STARS2_DATA[i].bonus)) { const d = D.STARS2_DATA[id], site = LEVELS[d.level].build.sites.find((s) => s.id === id), an = G.mainAnchors(site).slice().sort((a, b) => a.u - b.u), mid = (an[0].u + an[an.length - 1].u) / 2, roadV = Math.min(...an.map((x) => x.v));   // R312: Hengebro (lab10) har fire ankre (to tårntopper)
+  assert.ok(Math.abs(d.bonus.u - mid) <= G.gridStep(site) / 2 + 1e-6, `${id}: smulen ligger midt på spennet`); assert.ok(d.bonus.v > roadV, `${id}: og over veien`); assert.deepEqual(d.bonus, R2.bonusPoint(site)); }
 assert.equal(R2.bonusPoint({ id: 'x', anchors: [], grid: { step: 1 } }), null, 'uten veilinje ingen smule'); assert.equal(R2.bonusHit(null, [], []), false);
 
 // ---------- 4) beste-liste: lagres, sorteres, holder tre, tåler ødelagt data ----------
@@ -85,4 +102,4 @@ assert.equal(R2.bonusPoint({ id: 'x', anchors: [], grid: { step: 1 } }), null, '
   assert.ok(!/round2/.test(rd('./buildux_view.js')) || true);
   const ch = rd('./changes_data.js'); assert.match(ch, /r126-runde2/, 'NYTT-rad');
 }
-console.log(`test_stars2: ok (${ids.length} steder: ${lab.length} i Byggeskolen + Badebroen)`);
+console.log(`test_stars2: ok (${ids.length} steder: ${lab.length} i Byggeskolen + ${ids.length - lab.length} vanlige brett; unntak: ${Object.keys(D.STARS2_SKIP || {}).join(', ')})`);

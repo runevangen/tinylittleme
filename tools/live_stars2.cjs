@@ -42,11 +42,14 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
     const fin = await pg.evaluate(() => window.__game.bld.grid.info()); if (process.env.R2DEBUG) console.log('rods', JSON.stringify(fin.rods.map((r) => [r.a, r.b, r.mat])), JSON.stringify(fin.nodes.map((n) => [n.id, n.u, n.v])), JSON.stringify(spec));
     return fin.rods.length;
   }
-  for (const [level, site, nm] of [['bygglab', 'lab4', 'Byggeskole · Fagverk'], ['badebro', 'bad1', 'Badebroen']]) {
-    for (const land of [false, true]) {
+  // R312: også et nytt Byggeskole-sted (lab11) og et vanlig rutenett-brett som fikk runde 2 nå (Hyllebroen runde 2, hylle2), stående. R2ONLY=lab11,hylle2 kjører bare de stedene.
+  const only = (process.env.R2ONLY || '').split(',').filter(Boolean);
+  for (const [level, site, nm, lands] of [['bygglab', 'lab4', 'Byggeskole · Fagverk', [false, true]], ['badebro', 'bad1', 'Badebroen', [false, true]], ['bygglab', 'lab11', 'Byggeskole · sted 11', [false]], ['bro2', 'hylle2', 'Hyllebroen runde 2', [false]]]) {
+    if (only.length && !only.includes(site)) continue;
+    for (const land of lands) {
       const tag = `${nm} ${land ? 'liggende' : 'stående'}`, L = `${site}_${land ? 'l' : 'p'}`, W = land ? 844 : 390, H = land ? 390 : 844, D = STARS2_DATA[site];
       await session(level, ON, land, async (t, pg) => {
-        await t.run(60); if (level === 'bygglab') { for (let k = 0; k < 9 && (await t.site()) !== site; k++) { await pg.evaluate(() => window.__game.bld.lab.go(1)); await t.run(3); } } else { await t.open(site); await t.run(3); const sk = pg.locator('.skcard button[data-sk="skip"]').first(); if (await sk.count()) await sk.click(); await t.run(3); }
+        await t.run(60); if (level === 'bygglab') { for (let k = 0; k < 16 && (await t.site()) !== site; k++) { await pg.evaluate(() => window.__game.bld.lab.go(1)); await t.run(3); } } else { await t.open(site); await t.run(3); const sk = pg.locator('.skcard button[data-sk="skip"]').first(); if (await sk.count()) await sk.click(); await t.run(3); }
         ok(`${tag}: på stedet ${site}`, (await t.site()) === site, await t.site());
         for (let i = 0; i < 6 && (await pg.evaluate(() => window.__game.bld.bux.handOn)); i++) await pg.evaluate(() => { for (let k = 0; k < 10; k++) window.__game.bld.update(0.4, true); });
         const hint = await pg.evaluate(() => window.__game.bld.stage.lines().map((l) => l.t).join(' | ')); ok(`${tag}: infokortet nevner runde 2-målene`, /Runde 2/.test(hint) && /BILLIGST/.test(hint) && /LETTEST/.test(hint), hint);
@@ -55,7 +58,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
         let first = true;
         for (const [name, spec, want] of plan) {
           if (!spec) continue;
-          if (!first) if (level === 'bygglab') await pg.evaluate((id) => window.__game.bld.lab.resetSite(id), site); else { await t.tapVis('#bld .bxmore'); await t.tapVis('#bld .bxreset'); } await t.run(3); first = false;
+          if (!first) if (level === 'bygglab') await pg.evaluate((id) => window.__game.bld.lab.resetSite(id), site); else { await pg.evaluate(() => window.__game.bld.stopTry()); await t.run(3); /* R312: på et brett med påkrevd bro (hylle2) står første bestått-kort til PRØV IGJEN; lukk prøven før ⋯ → nullstill */ await t.tapVis('#bld .bxmore'); await t.tapVis('#bld .bxreset'); } await t.run(3); first = false;
           const n = await buildSpec(t, pg, spec); ok(`${tag}: ${name}: bygget lagt med ekte berøring (${n} staver)`, n >= spec.rods.length, String(n));
           if (name === 'smule') await t.sh(`1_bygd_${L}`);
           let res = null; const loads = await pg.evaluate(() => window.__game.bld.stage.now.loads);
@@ -75,8 +78,8 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
           if (name === 'billigst') await t.sh(`2_kort_${L}`);
         }
         const fin = await pg.evaluate((id) => JSON.parse(localStorage.getItem('tlm.best2') || '{}'), site), sv = Object.values(fin)[0] && Object.values(Object.values(fin)[0])[0];
-        ok(`${tag}: stjernene er samlet og lagret, beste-lista har flere bygg`, sv && sv.got.length >= 2 && sv.list.length >= (level === 'bygglab' ? 2 : 1), JSON.stringify(sv || fin).slice(0, 200));
-        if (level === 'bygglab') { const bar = await t.box('#bld .lab .nm'); ok(`${tag}: stedsraden viser ★n/3`, bar && /★[23]\/3/.test(bar.t), bar && bar.t); }
+        ok(`${tag}: stjernene er samlet og lagret, beste-lista har flere bygg`, sv && sv.got.length >= 2 && sv.list.length >= Math.min(new Set([D.refBonus, D.refCheap, D.refLight].filter(Boolean).map((x) => JSON.stringify(x))).size, level === 'bygglab' ? 2 : 1) /* R312: like bevisbygg gir én rad */, JSON.stringify(sv || fin).slice(0, 200));
+        if (level === 'bygglab') { const bar = await t.box('#bld .lab .nm'); ok(`${tag}: stedsraden viser ★n/${D.bonus ? 3 : 2}`, bar && new RegExp(`★[123]/${D.bonus ? 3 : 2}`).test(bar.t), bar && bar.t); }
         await t.sh(`3_slutt_${L}`);
       });
     }

@@ -36,11 +36,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Alle brobrett på samme nivå (R310–R317, fra Rune 18.12.2026):** sammenligningen av de 35 byggestedene (v2.392) viste at Byggeskolen og de vanlige brettene nå er to forskjellige spill. Rune vil ha «alt på samme nivå», og har bedt om utrulling (R227): stiv Familie-fysikk, hjelp/VIS MEG, Bygg i verden og 3D-tiny, filmkamera og ekstraprøve skal ut på de vanlige brobrettene. Rekkefølge: runde 1 er fasit, feil og hull (R310–R314); runde 2 er fysikk og funksjoner (R315–R317), når vi vet at brettene kan løses. Vanlige rutenett-brett: hylle2 (bro2), kjk2 (kjokkenbro2), kjk6 (kjokken2), stue1, verksted1, bad1 (badebro), barn2 (barnerom2), leke1. Klassiske steder: bro1, kjokken1, barn1, trapp1, trapp2a, kjokk1, vippe1, vippe2a, bad1 (bad2), kontroll.
 
-### [ ] R312 · Runde 2-stjerner på alle brobrett (Fra Rune)
-**Bakgrunn:** `stars2_data.js` (laget av `tools/make_stars2.mjs`) dekker lab1, lab4–9, lab16 og seks vanlige brett. Lab2, lab3, lab10–15, hylle2 og kjk2 mangler.
-**Krav:** (1) kjør/utvid `tools/make_stars2.mjs` så alle 16 Byggeskole-steder og alle 8 vanlige rutenett-brett får runde 2-data (bevisbygg som består); er et sted uegnet (f.eks. trapp/vippe uten spenn), skal grunnen stå i fila og i `docs/NIVAER.md`; (2) `test_stars2.mjs` krever full dekning (eller dokumentert unntak); (3) NYTT-rad.
-**Ferdig når:** alle steder har runde 2-stjerner eller et dokumentert unntak, og tester og boot er grønne.
-
 ### [ ] R313 · Hjelp og VIS MEG på alle brobrett (Fra Rune)
 **Bakgrunn:** hint, VIS MEG og telleren for mislykte forsøk (`helpSite`, `buildreq_logic.js:17`, build.js ~519) virker bare på stedet brettet krever. Hyllebroen runde 2, kjøkkenbroen runde 2, badebroen, Hyllebroen (bro1), kjøkkenbroen, trapp og vippe får ingen hjelp. Rune vil ha hjelp overalt.
 **Krav:** (1) hjelpen (hint etter mislykte forsøk og VIS MEG) gjelder alle byggesteder på vanlige brett, ikke bare det påkrevde; rutenett-steder bruker fasiten fra R310, klassiske steder sin `ref`; (2) VIS LØSNING i Byggeskolen er uendret; (3) delt kode (R101), ingen kode per brett; (4) tekst nevner knappene, ikke taster; (5) tester i node for hvilke steder som får hjelp; Playwright iPhone 14-skjermbilde av VIS MEG på Hyllebroen runde 2 og på vippe; (6) NYTT-rad.
@@ -106,6 +101,11 @@ Gå gjennom testrapportene fra iPhone (byggeskjerm R24–R26, delmål R23, intro
 Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backloggens «trenger spilletest» er krysset av eller oppdatert.
 
 ## Ferdige punkter
+
+### [x] R312 · Runde 2-stjerner på alle brobrett (Fra Rune) (v2.397)
+**Bakgrunn:** `stars2_data.js` (laget av `tools/make_stars2.mjs`) dekker lab1, lab4–9, lab16 og seks vanlige brett. Lab2, lab3, lab10–15, hylle2 og kjk2 mangler.
+**Krav:** (1) kjør/utvid `tools/make_stars2.mjs` så alle 16 Byggeskole-steder og alle 8 vanlige rutenett-brett får runde 2-data (bevisbygg som består); er et sted uegnet (f.eks. trapp/vippe uten spenn), skal grunnen stå i fila og i `docs/NIVAER.md`; (2) `test_stars2.mjs` krever full dekning (eller dokumentert unntak); (3) NYTT-rad.
+**Ferdig når:** alle steder har runde 2-stjerner eller et dokumentert unntak, og tester og boot er grønne.
 
 ### [x] R314 · Tekster og rydding etter sammenligningen (Fra Rune) (v2.395)
 **Bakgrunn:** utdaterte tekster og rester etter at Byggeskolen vokste.
