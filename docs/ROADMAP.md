@@ -46,11 +46,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 **Krav:** (1) hjelpen (hint etter mislykte forsøk og VIS MEG) gjelder alle byggesteder på vanlige brett, ikke bare det påkrevde; rutenett-steder bruker fasiten fra R310, klassiske steder sin `ref`; (2) VIS LØSNING i Byggeskolen er uendret; (3) delt kode (R101), ingen kode per brett; (4) tekst nevner knappene, ikke taster; (5) tester i node for hvilke steder som får hjelp; Playwright iPhone 14-skjermbilde av VIS MEG på Hyllebroen runde 2 og på vippe; (6) NYTT-rad.
 **Ferdig når:** hjelp og VIS MEG finnes på alle brobrett, og tester og boot er grønne.
 
-### [ ] R314 · Tekster og rydding etter sammenligningen (Fra Rune)
-**Bakgrunn:** utdaterte tekster og rester etter at Byggeskolen vokste.
-**Krav:** (1) ⚙-tekster: «alle ti Byggeskole-steder» → 16 (`main.js` ~2301, `buildux_logic.js:12`), «bare sted 8 (Materialer)» om diorama/gjenstander/historie (`main.js` ~2333–2335, `build.js` ~454) skal si at det gjelder alle Byggeskole-steder, og `gridstage` skal ikke si at det bare gjelder Bygglab; norsk og engelsk (`settings_text.js`), `docs/INNSTILLINGER.md`; (2) kommentarer som sier at tiny bare går i Byggeskolen (`build.js` ~647 og ~1421, `build_walk_logic.js:1`, `build_loads.js:27`) rettes; (3) fjern de døde `PLAY.sites`-oppføringene leke1 og stue1 (`grid_play.js:12`) uten å endre oppførsel; (4) lange stednavn i toppraden kuttes ikke midt i et ord på iPhone 14: bruk en kort versjon av navnet (f.eks. «Det store gapet» for hylle2) eller la teksten gå over to linjer; sjekk med layout-testen og et skjermbilde.
-**Ferdig når:** tekstene stemmer, navnet på Hyllebroen runde 2 er lesbart på iPhone 14, og tester og boot er grønne.
-
 ### [ ] R315 · Stiv Familie-fysikk på alle brobrett (Fra Rune, runde 2, etter R310)
 **Bakgrunn:** de vanlige brettene bruker Ingeniør med den gamle løseren. Samme fasit synker i snitt 2,3 ganger mer der (lab8: 1,1 m mot 3,0 m). Rune vil ha alt på samme nivå (utrulling etter R227).
 **Krav:** (1) `FAM.scope` = `'all'` som standard, og `solverOf` gir stiv løser på alle rutenett-steder med staver i Familie/Bro (ikke bare `site.lab`); (2) Ingeniør er fortsatt et valg i ⚙ (`buildphys`), og «Stiv fysikk» av gir den gamle; (3) fasitene fra R310 og alle Byggeskole-fasiter består; laster og budsjett kalibreres der det trengs, uten å svekke tester; (4) fysikkmerket vises på alle brobrett; (5) ytelse før/etter på det største brettet (kjk2/verksted1); (6) ⚙-tekster, `docs/INNSTILLINGER.md`, NYTT-rad.
@@ -111,6 +106,11 @@ Gå gjennom testrapportene fra iPhone (byggeskjerm R24–R26, delmål R23, intro
 Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backloggens «trenger spilletest» er krysset av eller oppdatert.
 
 ## Ferdige punkter
+
+### [x] R314 · Tekster og rydding etter sammenligningen (Fra Rune) (v2.395)
+**Bakgrunn:** utdaterte tekster og rester etter at Byggeskolen vokste.
+**Krav:** (1) ⚙-tekster: «alle ti Byggeskole-steder» → 16 (`main.js` ~2301, `buildux_logic.js:12`), «bare sted 8 (Materialer)» om diorama/gjenstander/historie (`main.js` ~2333–2335, `build.js` ~454) skal si at det gjelder alle Byggeskole-steder, og `gridstage` skal ikke si at det bare gjelder Bygglab; norsk og engelsk (`settings_text.js`), `docs/INNSTILLINGER.md`; (2) kommentarer som sier at tiny bare går i Byggeskolen (`build.js` ~647 og ~1421, `build_walk_logic.js:1`, `build_loads.js:27`) rettes; (3) fjern de døde `PLAY.sites`-oppføringene leke1 og stue1 (`grid_play.js:12`) uten å endre oppførsel; (4) lange stednavn i toppraden kuttes ikke midt i et ord på iPhone 14: bruk en kort versjon av navnet (f.eks. «Det store gapet» for hylle2) eller la teksten gå over to linjer; sjekk med layout-testen og et skjermbilde.
+**Ferdig når:** tekstene stemmer, navnet på Hyllebroen runde 2 er lesbart på iPhone 14, og tester og boot er grønne.
 
 ### [x] R311 · Feil melding «Alle rutenett-stedene er bestått!» på vanlige brett (Fra Rune) (v2.394)
 **Bakgrunn:** `stagePass` i `build.js` (~linje 1390) finner neste sted med `lab.n`. På vanlige brett er det 0, så første bestått viser alltid `gstage.allDone`, også når brettet bare har ett sted.
