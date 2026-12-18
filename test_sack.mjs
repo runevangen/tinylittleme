@@ -58,7 +58,12 @@ assert.ok(fs.readFileSync(new URL('./index.html', import.meta.url), 'utf8').incl
   const st = GS.stageIn(GS.stageOf(site), true), sim = BP.createSim(G.simDefAuto(B).def, { load: st.loads[0], massK: st.massK * SL.sackK(4), ...F.famOpts(site) }); let first = null;
   while (sim.state.state === 'run' && sim.t < 30) { sim.step(); for (const e of sim.drain()) if (!first && (e.type === 'break' || e.type === 'linkbreak')) first = { kind: e.mode || (e.type === 'break' ? 'rod' : e.kind), id: e.id, u: e.u, v: e.v }; }
   const info = SL.sackBreakInfo(first, G.mainAnchors(site), B.placed.find((p) => p.id === first?.id)?.type);
-  assert.ok(info && info.where === 'right' && info.part === 'rod' && info.mat === 'steel', 'Runes bro: jernlista brakk ved høyre feste: ' + JSON.stringify(info));
+  // R309: med stiv fysikk (standard) glir ikke leddene lenger fra hverandre, så lista brekker midt på (bøyning) i stedet for ved høyre feste (den myke fysikken, Runes rapport v2.366)
+  assert.ok(info && info.where === 'mid' && info.part === 'rod' && info.mat === 'steel' && Math.abs(first.u) < 3.5 - SL.SACK_WHERE.near, 'Runes bro: jernlista brakk midt på: ' + JSON.stringify(info));
+  BP.setStiff(false); { const s2 = BP.createSim(G.simDefAuto(B).def, { load: st.loads[0], massK: st.massK * SL.sackK(4), ...F.famOpts(site) }); let f2 = null;
+    while (s2.state.state === 'run' && s2.t < 30) { s2.step(); for (const e of s2.drain()) if (!f2 && (e.type === 'break' || e.type === 'linkbreak')) f2 = { kind: e.mode || (e.type === 'break' ? 'rod' : e.kind), id: e.id, u: e.u, v: e.v }; }
+    const i2 = SL.sackBreakInfo(f2, G.mainAnchors(site), B.placed.find((p) => p.id === f2?.id)?.type); assert.ok(i2 && i2.where === 'right' && i2.part === 'rod' && i2.mat === 'steel', 'myk fysikk (valget av): ved høyre feste som i rapporten: ' + JSON.stringify(i2)); }
+  BP.setStiff(true);
 }
 console.log('test_sack: ok');
 

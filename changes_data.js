@@ -2,6 +2,7 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r309-stiv-fysikk', version: '2.391', date: '2026-12-18', title: 'Broer av trekanter i Byggeskolen bærer og synker lite: stiv fysikk er standard, slutt på spaghetti-broer.', how: 'Trykk mer ▾ og LAB 16 på hovedmenyen. Bygg et fagverk av trekanter og trykk PRØV: broen står nesten rett mens figuren går over. En flat rad av tre ryker fortsatt.', level: 'bygglab', spot: null },
   { id: 'r309-legende', version: '2.391', date: '2026-12-18', title: 'Fargelinja «slapp … nær brudd» ligger ikke lenger oppå kostnaden under PRØV.', how: 'Trykk mer ▾ og LAB 16 på hovedmenyen. Bygg noe og trykk PRØV: fargelinja står over panelet, og «Kostnad … av …» kan leses.', level: 'bygglab', spot: null },
   { id: 'r308-lab-rad', version: '2.390', date: '2026-12-18', title: 'LAB 8 og LAB 16 er nå to små knapper side om side på hovedmenyen.', how: 'Åpne hovedmenyen og trykk «mer ▾». LAB 8 og LAB 16 står på samme rad; trykk en av dem for å gå rett til stedet.', level: 'bygglab', spot: null },
   { id: 'r307-lab16', version: '2.389', date: '2026-12-18', title: 'Ny knapp LAB 16 på hovedmenyen: rett til sted 16 (Langt spenn) i Byggeskolen.', how: 'Åpne hovedmenyen og trykk LAB 16 (under LAB 8). Byggeskjermen åpner på «16/16 Langt spenn».', level: 'bygglab', spot: null },

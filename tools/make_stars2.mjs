@@ -10,7 +10,11 @@ const rd = (f) => JSON.parse(fs.readFileSync(R + f, 'utf8'));
 const sources = [['levels/bygglab.level.json', null], ['levels/badebro.level.json', null], ...['barnerom2', 'kjokken2', 'leke', 'stue', 'verksted'].map((id) => [`levels/${id}.level.json`, null])];   // R142: også de påkrevde byggestedene i Nivå 5–9
 const mkB = (site) => { const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); return B; };
 const tryB = (site, spec) => { const B = mkB(site), r = GP.applySpec(B, spec); return r.ok ? B : null; };
-const wins = (site, st, spec) => { const B = tryB(site, spec); return !!B && st.loads.every((l) => BP.runSim(G.simDefAuto(B).def, { load: l, massK: st.massK }).result === 'won') && B; };
+const F = await import(R + 'build_family.js');
+// R309: i Byggeskolen kjøres prøven i Familie med stiv fysikk og gangfart (slik spillet gjør), så bevisbyggene må vinne både i Ingeniør og der (med Familie-lasten), ellers er stjernen ikke mulig i spillet
+const famSt = (site) => (F.famOn(site) ? GS.stageIn(GS.stageOf(site), true) : null);
+const wins = (site, st, spec) => { const B = tryB(site, spec); if (!B) return false; const d = G.simDefAuto(B).def, fs2 = famSt(site);
+  return st.loads.every((l) => BP.runSim(d, { load: l, massK: st.massK }).result === 'won') && (!fs2 || fs2.loads.every((l) => [false, true].every((w) => BP.runSim(d, { load: l, massK: fs2.massK, ...F.famOpts(site), ...(w ? { walk: true } : {}) }).result === 'won'))) && B; };
 // spesifikasjon uten foreldreløse knuter (indeks 0 og 1 er ankrene)
 let NA = 2;   // antall ankre på stedet (R297: noen steder har fire, f.eks. lab10)
 function clean(spec) {
@@ -36,8 +40,11 @@ function minimise(site, st, start, score, keep) {
   }
   return cur;
 }
-const out = {};
+// R309: STARS2_ONLY=bygglab (kommaliste med nivå-id) regner bare de nivåene på nytt og beholder resten av stars2_data.js som det er
+const only = (process.env.STARS2_ONLY || '').split(',').filter(Boolean);
+const out = only.length ? { ...(await import(R + 'stars2_data.js')).STARS2_DATA } : {};
 for (const [file] of sources) {
+  if (only.length && !only.includes(file.match(/levels\/(.+)\.level\.json/)[1])) continue;
   const L = rd(file);
   for (const site of L.build.sites) {
     const st = GS.stageOf(site); if (!st || !G.deckPoints(site)) continue; NA = site.grid?.anchors?.length || 2;

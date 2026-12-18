@@ -45,7 +45,7 @@ const SOL8 = 'TLM1.WzIsImxhYjgiLFtbLTE3NTAsMF0sWzAsMF0sWzE3NTAsMF0sWzAsMTc1MF1dL
   const st = GS.stageOf(s), o = { load: st.loads[0], massK: 7 };   // fast last for kongestolpe-testene (stedets last er endret i R249)
   const e1 = BP.runSim(d, o), e2 = BP.runSim(d, { ...o, fam: null });
   assert.equal(JSON.stringify(e1), JSON.stringify(e2), 'uten fam er alt som før'); assert.equal(e1.warns, undefined, 'Ingeniør har ingen varsler'); assert.equal(e1.result, 'lost', 'kongestolpen av tre ryker i Ingeniør');
-  const of = { ...o, massK: 12 };   // med faste fester (v2.315) er bil ×7 for lett til å gi varsel på dette bygget; ×12 er rett under der det ryker
+  const of = { ...o, massK: 9 };   // R309: med stiv fysikk (standard i Familie) ryker gulvet av tre på ×10; ×9 er rett under, med varsel og nådetid (før: ×12 med den myke fysikken)
   const f1 = BP.runSim(d, { ...of, ...F.famOptsOf('familie') }), f2 = BP.runSim(d, { ...of, ...F.famOptsOf('familie') });
   assert.equal(JSON.stringify(f1), JSON.stringify(f2), 'samme bygg og last gir samme utfall hver gang');
   assert.equal(f1.result, 'won', 'samme bygg holder i Familie'); assert.ok(f1.warns.length >= 1, 'med varsel'); assert.ok(f1.held.length >= 1, 'og «holdt på nådetid»'); assert.ok(f1.supports.some((q) => q.n > 0), 'gulvet er støttet');
@@ -62,11 +62,13 @@ const SOL8 = 'TLM1.WzIsImxhYjgiLFtbLTE3NTAsMF0sWzAsMF0sWzE3NTAsMF0sWzAsMTc1MF1dL
 {
   const s = siteOf('lab8'), d = G.simDefAuto(impB(s, KING8)).def, st = GS.stageOf(s), o = { load: st.loads[0], massK: 7 };   // fast last for kongestolpe-testene (stedets last er endret i R249)
   const run = (c) => BP.runSim(d, { ...o, fam: { mass: 0.15, grace: 0.6, hard: 1.3, floor: 0.15, floorMax: 3, ...c } });
-  const ok = run({}); assert.equal(ok.result, 'won'); assert.deepEqual(ok.linkBreaks, [], 'med nådetid ryker ingenting'); assert.equal(ok.held.length, 1);
-  const g0 = run({ grace: 0 }); assert.deepEqual(g0.linkBreaks.map((b) => b.id), ['h1'], 'uten nådetid ryker festet med en gang det er over grensen'); assert.equal(g0.held.length, 0); assert.equal(g0.warns.length, 1, 'varselet kommer likevel');
-  const h1 = run({ hard: 1 }); assert.deepEqual(h1.linkBreaks.map((b) => b.id), ['h1'], '«langt over» = 1 er det samme som ingen nådetid');
-  // full vekt, ingen nådetid og ingen støtte er Ingeniør: samme utfall og samme brudd
-  const eng = BP.runSim(d, o), same = run({ mass: 1, grace: 0, floor: 0 }); assert.equal(same.result, eng.result); assert.equal(same.t, eng.t); assert.deepEqual(same.breaks, eng.breaks); assert.deepEqual(same.linkBreaks, eng.linkBreaks);
+  // R309: med stiv fysikk er det gulvstaven (strekk), ikke festet, som går først på dette bygget (før: festet h1 med den myke fysikken)
+  const ok = run({}); assert.equal(ok.result, 'won'); assert.deepEqual([...ok.breaks, ...ok.linkBreaks], [], 'med nådetid ryker ingenting'); assert.ok(ok.held.length >= 1, 'holdt på nådetid');
+  const g0 = run({ grace: 0 }); assert.equal(g0.result, 'lost'); assert.deepEqual(g0.breaks.map((b) => b.id + ':' + b.mode), ['st1:tear'], 'uten nådetid ryker gulvstaven med en gang den er over grensen'); assert.equal(g0.held.length, 0); assert.equal(g0.warns.length, 1, 'varselet kommer likevel');
+  const h1 = run({ hard: 1 }); assert.deepEqual(h1.breaks, g0.breaks, '«langt over» = 1 er det samme som ingen nådetid');
+  // full vekt, ingen nådetid og ingen støtte er Ingeniør: samme utfall og samme brudd (med samme løser: Familie bruker den stive løseren, R309, så Ingeniør kjøres her med den)
+  const SV = BP.solverOf(d, { fam: {} }); assert.ok(SV.xb > 0 && SV.sub === BP.STIFF.sub, 'Familie i Byggeskolen bruker den stive løseren'); assert.equal(BP.solverOf(d, {}).xb || 0, 0, 'Ingeniør bruker den vanlige');
+  const eng = BP.runSim(d, { ...o, solver: SV }), same = run({ mass: 1, grace: 0, floor: 0 }); assert.equal(same.result, eng.result); assert.equal(same.t, eng.t); assert.deepEqual(same.breaks, eng.breaks); assert.deepEqual(same.linkBreaks, eng.linkBreaks);
   // tyngre last: over grensen for lenge eller langt over, da hjelper ikke nådetiden
   const heavy = BP.runSim(d, { ...o, massK: st.massK * 3, ...F.famOptsOf('familie') }); assert.equal(heavy.result, 'lost', 'tre ganger så tung last ryker også i Familie'); assert.ok(heavy.warns.length >= 1, 'men ikke uten varsel');
 }
@@ -74,7 +76,7 @@ const SOL8 = 'TLM1.WzIsImxhYjgiLFtbLTE3NTAsMF0sWzAsMF0sWzE3NTAsMF0sWzAsMTc1MF1dL
 // ---------- 4) lette staver og gulv styrket av støtte ----------
 {
   const s = siteOf('lab8'), st = GS.stageOf(s), o = { load: st.loads[0], massK: st.massK }, row = defOf(s, rowSpec(s, 'wood'));
-  const sag = (fam) => { const sim = BP.createSim(row, { ...o, ...(fam ? { fam } : {}) }); let lo = 0; for (let i = 0; i < 20 && sim.state.state === 'run'; i++) { sim.step(); for (const p of sim.pose().parts) if (p.kind === 'chain') for (const q of p.pts) lo = Math.min(lo, q.v); } return lo; };
+  const SV = BP.solverOf(row, { fam: {} }), sag = (fam) => { const sim = BP.createSim(row, { ...o, solver: SV, ...(fam ? { fam } : {}) });   /* R309: samme (stive) løser i begge, så bare Familie-verdiene sammenlignes */ let lo = 0; for (let i = 0; i < 20 && sim.state.state === 'run'; i++) { sim.step(); for (const p of sim.pose().parts) if (p.kind === 'chain') for (const q of p.pts) lo = Math.min(lo, q.v); } return lo; };
   const full = { mass: 1, grace: 0, hard: 1, floor: 0, floorMax: 3 };
   assert.ok(sag({ ...full, mass: 0.15 }) > sag(null) + 1e-6, 'lette staver siger mindre av egen vekt enn fulle'); assert.ok(Math.abs(sag(full) - sag(null)) < 1e-9, 'vekt 1, nådetid 0 og gulv 0 er Ingeniør');
   // støtte: flat rad har ingen, kongestolpen har støttet gulv
@@ -119,8 +121,8 @@ const SOL8 = 'TLM1.WzIsImxhYjgiLFtbLTE3NTAsMF0sWzAsMF0sWzE3NTAsMF0sWzAsMTc1MF1dL
   // Kjent unntak (docs/NIVAER.md): på lab4 (lett bil ×2) holder en flat rad av korte trestaver i Familie etter at festene i klippen ble faste (v2.315). Der vant en lang trestav allerede i Familie, og en rad av to i Ingeniør.
   assert.deepEqual(flatWin, ['lab4'], 'en flat rad av tre vinner ikke i Familie der den taper i Ingeniør (ett kjent unntak: lab4)');
   assert.deepEqual(refs.filter((r) => !r.e).map((r) => `${r.id}:${r.k}`), [], 'referansebyggene består i Ingeniør (som før)');
-  // Kjent unntak (står i docs/NIVAER.md): lab4 refBonus (hengende dekk i tau) gynger for mye med lette staver og når ikke fram i Familie. Stjernebeviset gjelder Ingeniør; stedet løses i Familie med løsningen og de to andre referansene.
-  assert.deepEqual(refs.filter((r) => !r.f).map((r) => `${r.id}:${r.k}`), ['lab4:refBonus'], 'referansebyggene består i Familie (ett kjent unntak)');
+  // R309: tools/make_stars2.mjs krever nå at bevisbyggene i Byggeskolen også vinner i Familie (stiv fysikk, med og uten gangfart), så det gamle unntaket (lab4 refBonus) er borte: lab4 har ikke lenger smule i runde 2
+  assert.deepEqual(refs.filter((r) => !r.f).map((r) => `${r.id}:${r.k}`), [], 'referansebyggene består i Familie');
   for (const s of sites) if (GS.stageOf(s) && s.grid?.solution) assert.ok(refs.some((r) => r.id === s.id && r.k === 'solution' && r.f && r.e), `${s.id}: løsningen holder i begge`);
 }
 
@@ -195,7 +197,7 @@ const SOL8 = 'TLM1.WzIsImxhYjgiLFtbLTE3NTAsMF0sWzAsMF0sWzE3NTAsMF0sWzAsMTc1MF1dL
     assert.ok(bm.importText(SOL8)); assert.ok(bm.startTry()); assert.ok(has(log, /byggefysikk familie \(vekt 0\.15/), 'modusen og verdiene logges ved PRØV'); adv(bm);
     if (process.env.DBG) console.log(log.filter(([t]) => t === 'bygg').map(([, d]) => d).join('\n')); assert.equal(bm.result.state, 'won', 'holder i Familie'); assert.equal(bm.fam.text(), 'fam.close', '«på hengende håret» under resultatet'); assert.ok(bm.fam.sum.close && bm.fam.sum.supported >= 1);
     assert.ok(has(log, /^varsel \S+ \(\w+, wood\) ved [\d.]+ s: \d+ % av grensen/), 'varselet logges'); assert.ok(has(log, /^holdt på nådetid \S+: over grensen i [\d.]+ s/), '«holdt på nådetid» logges'); assert.ok(has(log, /^byggefysikk familie: .*\d+ holdt på nådetid.*\(lab8, holdt\)/), 'oppsummeringen logges');
-    assert.deepEqual([...new Set(sounds)], ['wood'], 'tre knirker'); const info = bm.fam.info(); assert.match(info, /fam\.info\.mode\.familie/); assert.match(info, /fam\.info\.held/); assert.match(info, /fam\.info\.support/, '(i)-knappen sier hvorfor det holdt');
+    assert.ok(sounds.includes('wood') && sounds.every((m) => m === 'wood' || m === 'steel'), 'tre knirker (R309: med stiv fysikk tar stålgulvet også last og kan knirke; lyden følger materialet)'); const info = bm.fam.info(); assert.match(info, /fam\.info\.mode\.familie/); assert.match(info, /fam\.info\.held/); assert.match(info, /fam\.info\.support/, '(i)-knappen sier hvorfor det holdt');
     assert.match(bm.fam.line(), /^byggefysikk familie/, 'linja til testrapporten'); assert.ok(bm.fam.badge.el.classList.contains('hid'), 'merket ligger ikke over resultatkortet');
     bm.stopTry(); bm.update(0.016, true); assert.equal(bm.fam.text(), '', 'tilbake i bygging: teksten er borte'); assert.equal(bm.fam.sum, null); assert.ok(!bm.fam.badge.el.classList.contains('hid'), 'og merket er tilbake');
     // en flat rad av tre feiler også i Familie, og hintet «bytt til stål» kommer som før (R128)

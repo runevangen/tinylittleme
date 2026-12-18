@@ -59,7 +59,7 @@ const s8 = siteOf('lab8'), st8 = GS.stageOf(s8), defOf = (code) => G.simDefAuto(
 
 // ---------- 4) stav for stav, og løse deler faller som stive biter ----------
 {
-  const st = GS.stageIn(st8, true), d = defOf(SOL8), o = { load: st.loads[0], massK: st.massK, strength: 0.15 };
+  const st = GS.stageIn(st8, true), d = defOf(SOL8), o = { load: st.loads[0], massK: st.massK, strength: 0.08 };   // R309: stiv fysikk (standard i Familie/Bro) bærer mer; 0,08 gir fortsatt flere brudd og en løs bit (før: 0,15)
   const fam = BP.runSim(d, { ...o, ...F.famOptsOf('familie') }), bro = BP.runSim(d, { ...o, ...F.famOptsOf('bro') });
   const times = (r) => [...r.breaks.map((b) => b.t), ...r.linkBreaks.map((b) => b.t)].sort((a, b) => a - b), gaps = (a) => a.slice(1).map((t, i) => t - a[i]);
   assert.ok(Math.min(...gaps(times(fam))) < 0.05, 'Familie: flere brudd i samme øyeblikk (som før)');

@@ -392,7 +392,7 @@ let broGap = +store.get('tlm.buildbro_gap', BRO_DEF.gap), broRigid = store.get('
 setBroCfg({ gap: broGap, rigid: broRigid });
 let buildJuice = store.get('tlm.buildjuice', true) !== false, buildWheels = store.get('tlm.buildwheels', false) === true, buildPunch = store.get('tlm.buildpunch', true) !== false, buildFall = store.get('tlm.buildfall', true) !== false;   // R257
 let buildSway = store.get('tlm.buildsway', true) !== false;
-let buildStiff = store.get('tlm.buildstiff', false) === true;
+let buildStiff = store.get('tlm.buildstiff', true) !== false;   // R309: stiv fysikk er standard i Byggeskolen (Familie/Bro); av = den gamle, mykere fysikken
 migrateFreeze(store);   // R303: en lagret «Frys og zoom» (R299) slår på «Bygg i verden» én gang
 let buildInWorld = store.get('tlm.buildinworld', false) === true;   // R303: bygg i verden (prøve), av som standard
 let buildWorldFov = +store.get('tlm.buildworldfov', BWORLD.fov) || BWORLD.fov;   // R303: kameraets synsvinkel i bygg i verden (admin)
@@ -2389,7 +2389,7 @@ const SETTINGS = [
   rg('buildworldtransdur', 'admin', 'Bygg i verden: overgangens varighet i sekunder (R305)', BWTRANS.dur, 0.2, 2, 0.1, () => buildWorldTransDur, kp('tlm.buildworldtransdur', (v) => { buildWorldTransDur = +v; logEv('bygg', `R305 overgang: ${(+v).toFixed(1)} s`); })),
   fl('buildhero3d', 'bygging', 'Bygg i verden: ekte 3D-tiny går over broen i PRØV (R304). Av = den tegnede figuren som før', true, () => buildHero3d, kp('tlm.buildhero3d', (v) => { buildHero3d = v; logEv('bygg', `R304 3D-tiny ${v ? 'på' : 'av'}`); })),
   rg('buildworldfov', 'admin', 'Bygg i verden: kameraets synsvinkel i grader (R303). Liten vinkel gir nesten flatt sideriss, så hyllenes forkant ligger nær rutenettet; stor vinkel gir mer dybde', BWORLD.fov, 6, 50, 1, () => buildWorldFov, kp('tlm.buildworldfov', (v) => { buildWorldFov = +v; logEv('bygg', `R303 bygg i verden: synsvinkel ${v}°`); })),
-  fl('buildstiff', 'admin', 'Stiv fysikk (prøve, R297): staver og ledd i Byggeskolen får ekstra runder i fysikken, så trekanter (fagverk) bærer og bøyer seg lite, mens en flat rad henger. Leksjonene er laget for den vanlige fysikken, så noen svar kan endre seg', false, () => buildStiff, kp('tlm.buildstiff', (v) => { buildStiff = setStiff(v); logEv('bygg', `stiv fysikk ${v ? 'på' : 'av'}`); })),
+  fl('buildstiff', 'admin', 'Stiv fysikk (R297, standard fra R309): staver og ledd i Byggeskolen (Familie/Bro) får flere delsteg og ekstra runder i fysikken, så trekanter (fagverk) bærer og bøyer seg lite, mens en flat rad henger. Av = den gamle, mykere fysikken (broer siger og glir fra hverandre i knutene). Ingeniør er alltid som før', true, () => buildStiff, kp('tlm.buildstiff', (v) => { buildStiff = setStiff(v); logEv('bygg', `stiv fysikk ${v ? 'på' : 'av'}`); })),
   fl('buildwheels', 'admin', 'Bil med ekte hjul i PRØV (prøve): vekten ligger på to hjul med stiv aksel. Endrer hvor mye broene tåler, så stedene er ikke justert for dette', false, () => buildWheels, kp('tlm.buildwheels', (v) => { buildWheels = v; logEv('bygg', `bil med ekte hjul ${v ? 'på' : 'av'}`); })),
   fl('buildbreakfx', 'spill', 'Byggeskjerm: kort pause og sakte film når noe brekker i PRØV (med ring rundt bruddet)', true, () => buildBreakFx, kp('tlm.buildbreakfx', (v) => { buildBreakFx = v; })),
   fl('buildbudget', 'spill', 'Byggeskjerm: kostnad og stjerner (1-3 etter pris og antall deler; vises i byggeskjermen, delmålet og målskjermen)', true, () => buildBudget, kp('tlm.buildbudget', (v) => { buildBudget = v; })),

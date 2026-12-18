@@ -24,7 +24,9 @@ const run = (def, o) => {
 
 assert.equal(BP.PUNCH.on, true, 'vakten er på som standard');
 
-// 1) Runes bygg: sekk-trinn 0–5
+// 1) Runes bygg: sekk-trinn 0–5. R309: feilen (lasten glapp gjennom en hel stav) fantes bare i den gamle, myke fysikken (stavene glir fra hverandre), så denne delen kjører
+// med setStiff(false) for å gjenskape den. Med stiv fysikk (standard) sjekkes under at broen ryker synlig og ingen last går gjennom en hel stav.
+BP.setStiff(false);
 const B = mkB(site8), r = G.gridImport(CODE, B); assert.ok(r && r.ok !== false, 'byggekoden leses'); G.gApplyImport(B, r);
 const def = G.simDefAuto(B).def, st = GS.stageIn(GS.stageOf(site8), true), opt = (lv, x = {}) => ({ load: st.loads[0], massK: st.massK * SK.sackK(lv), ...F.famOpts(site8), ...x });
 for (let lv = 0; lv <= 5; lv++) {
@@ -37,11 +39,16 @@ for (let lv = 0; lv <= 5; lv++) {
     assert.deepEqual(run(def, opt(5)), a, 'deterministisk');
   }
 }
+// R309: med stiv fysikk (standard) går heller ingen sekk gjennom Runes bro: den ryker synlig (brudd før fallet) eller kommer over
+BP.setStiff(true);
+for (let lv = 0; lv <= 5; lv++) { const a = run(def, { ...opt(lv), walk: true }); assert.equal(a.through, false, `stiv, trinn ${lv}: ingen fall gjennom hel bro (${JSON.stringify(a)})`); if (lv <= 2) assert.equal(a.res, 'won', `stiv, trinn ${lv}: kommer over`); }
+BP.setStiff(false);
 // bruddet ligger der lasten var, og staven er brukket i posen (vises som to biter)
 { const sim = BP.createSim(def, opt(5)); let ev = null; while (sim.state.state === 'run' && sim.t < 30 && !ev) { sim.step(); ev = sim.drain().find((e) => e.type === 'break' && e.punch) || null; }
   assert.ok(ev && Number.isFinite(ev.u) && Number.isFinite(ev.v) && Math.abs(ev.u - sim.figure.x) < 1.5, 'bruddet ligger ved lasten');
   const part = sim.pose().parts.find((q) => q.id === ev.id); assert.ok(part.broken && part.segs.length === 2, 'staven er brukket i to'); }
 
+BP.setStiff(true);   // R309: resten med standard (stiv) fysikk
 // 2) alle Byggeskolens løsninger (Familie), sekk-trinn 0–5: aldri gjennom en hel bro, og der vakten ikke slår til er alt som før (balansen er uendret)
 let n = 0, punched = 0;
 for (const site of sites.filter((s) => s.grid && s.grid.solution)) {

@@ -25,7 +25,7 @@ export const KNOWN = {
   lab7: { nodes: [], rods: [[0, 1, S]] },
   lab8: { nodes: [[-1.75, 0]], rods: [[0, 2, S], [2, 1, S]] },
   lab9: { nodes: [[-1.75, 0]], rods: [[0, 2, S], [2, 1, S]] },
-  lab10: { nodes: [[-1.75, 0], [0, 0]], rods: [[0, 4, W], [4, 5, W], [5, 1, W]] },
+  lab10: { nodes: [[-1.75, 0], [0, 0], [1.75, 0], [0, 1.75]], rods: [[0, 4, W], [4, 5, W], [5, 6, W], [6, 1, W], [0, 7, W], [7, 1, W], [7, 5, W]] },   // R309: med stiv fysikk henger en flat rad av tre ikke lenger over 7 ruter; en kongestolpe av tre gjør det (fortsatt bare tre, ★★★)
   lab11: { nodes: [[-1.75, 0]], rods: [[0, 2, S], [2, 1, S]] },
   lab12: { nodes: [[-1.75, 0]], rods: [[0, 2, S], [2, 1, S]] },
   lab13: { nodes: [[0, 0]], rods: [[0, 2, S], [2, 1, S]] },

@@ -1,5 +1,5 @@
 // node test_stiff.mjs: R297 (fra Rune: «fysikk, fysikk og fysikk»), stiv fysikk (prøve) i Byggeskolen. Med STIFF på får staver og ledd ekstra runder i løseren (build_phys.js),
-// så et fagverk (trekanter) bøyer seg nesten ikke over et langt spenn, mens en flat rad henger. Av som standard: da er alt som før (de andre testene).
+// så et fagverk (trekanter) bøyer seg nesten ikke over et langt spenn, mens en flat rad henger. R309: på som standard (4 delsteg), bare i Familie/Bro; Ingeniør er som før.
 import fs from 'node:fs';
 import { register } from 'node:module';
 import assert from 'node:assert/strict';
@@ -7,11 +7,13 @@ register('data:text/javascript,' + encodeURIComponent(`export async function res
 const F = await import('./build_family.js'), BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), GS = await import('./grid_stage.js'), GP = await import('./grid_play.js');
 const sites = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8')).build.sites;
 const build = (s, spec) => { const B = BL.createBuild(JSON.parse(JSON.stringify(s)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); if (!B.rg) return null; delete B.rg.maxRods; return GP.applySpec(B, spec).ok ? G.simDefAuto(B).def : null; };
-assert.equal(BP.STIFF.on, false, 'av som standard');
+assert.equal(BP.STIFF.on, true, 'R309: på som standard'); assert.equal(BP.STIFF.sub, 4, 'R309: 4 delsteg');
+BP.setStiff(false);   // først: valget av og på
 { // valget: bare bygg i rutenettet i Byggeskolen
   const lab8 = sites.find((s) => s.id === 'lab8'), def = build(lab8, lab8.grid.solution);
   assert.equal(BP.solverOf(def).xb || 0, 0, 'av: ingen ekstra runder'); BP.setStiff(true);
-  assert.ok(BP.solverOf(def).xb > 0, 'på: ekstra runder i Byggeskolen'); assert.equal(BP.solverOf({ ...def, site: { ...def.site, lab: undefined } }).xb || 0, 0, 'på: vanlige brett er som før');
+  const fo = { fam: {} }; assert.ok(BP.solverOf(def, fo).xb > 0, 'på: ekstra runder i Byggeskolen (Familie/Bro)'); assert.equal(BP.solverOf({ ...def, site: { ...def.site, lab: undefined } }, fo).xb || 0, 0, 'på: vanlige brett er som før');
+  assert.equal(BP.solverOf(def).xb || 0, 0, 'R309: Ingeniør (uten opts.fam) er fysikken som før, også i Byggeskolen'); assert.equal(BP.solverOf(def).sub, BP.SUB);
   BP.setStiff(false);
 }
 // langt spenn (8 ruter à 1,75 på sted 8 sin form): fagverk mot flat rad, figur med sekk
@@ -30,12 +32,22 @@ const f = sag(flat), t = sag(truss); console.log('stiv: flat stål', JSON.string
 assert.equal(t.res, 'won', 'fagverket bærer figuren'); assert.ok(t.max < 0.4, 'fagverket bøyer seg lite: ' + t.max.toFixed(2)); assert.ok(f.max > 3 * t.max, 'en flat rad bøyer seg mye mer enn fagverket under figuren');
 // alle fasitene i Byggeskolen holder også med stiv fysikk (Ingeniør og Familie)
 const bad = [];
-for (const site of sites) { if (!site.grid?.solution) continue; const def = build(site, site.grid.solution); if (!def) continue; const st = GS.stageIn(GS.stageOf(site), true);
-  for (const fam of [false, true]) for (const l of st.loads) { const r = BP.runSim(def, fam ? { load: l, massK: st.massK, ...F.famOpts(site), walk: true } : { load: l, massK: st.massK }); if (r.result !== 'won') bad.push(`${site.id} ${fam ? 'familie' : 'ingeniør'} ${l} (${r.reason})`); } }
+for (const site of sites) { if (!site.grid?.solution) continue; const def = build(site, site.grid.solution); if (!def) continue; const stF = GS.stageIn(GS.stageOf(site), true), stE = GS.stageIn(GS.stageOf(site), false);   // R309: Ingeniør med sin egen last (famMassK gjelder bare Familie)
+  for (const fam of [false, true]) { const st = fam ? stF : stE; for (const l of st.loads) { const r = BP.runSim(def, fam ? { load: l, massK: st.massK, ...F.famOpts(site), walk: true } : { load: l, massK: st.massK }); if (r.result !== 'won') bad.push(`${site.id} ${fam ? 'familie' : 'ingeniør'} ${l} (${r.reason})`); } } }
 { // sted 16 (langt spenn): en flat rad av tre ryker også med stiv fysikk
   const l16 = sites.find((q) => q.id === 'lab16'), st = GS.stageIn(GS.stageOf(l16), true), d = []; for (let i = 1; i < 8; i++) d.push([-7 + i * 1.75, 0]); const ix = (i) => (i === 0 ? 0 : i === 8 ? 1 : 1 + i);
   const def = build(l16, { nodes: d, rods: Array.from({ length: 8 }, (_, i) => [ix(i), ix(i + 1), 'wood']) });
   for (const fam of [false, true]) assert.equal(BP.runSim(def, fam ? { load: 'car', massK: st.massK, ...F.famOpts(l16), walk: true } : { load: 'car', massK: st.massK }).result, 'lost', 'sted 16: flat trebro ryker');
+}
+{ // R309 (fra Rune, sted 16 v2.389): «veldig spaghetti». Fagverket hans av tre (toppgurt i 3,5, gulv i 1,75-ruter, 20 staver) synker høyst 0,5 med figuren og høyst 1,0 med bilen, og kommer over
+  const RUNE16 = 'TLM1.WzIsImxhYjE2IixbWy04NzUwLDBdLFsxNzUwLDBdLFstNTI1MCwwXSxbLTM1MDAsMF0sWy0xNzUwLDBdLFswLDBdLFszNTAwLDBdLFs1MjUwLDBdLFstNTI1MCwzNTAwXSxbLTE3NTAsMzUwMF0sWzE3NTAsMzUwMF0sWzUyNTAsMzUwMF0sWzE3NTAsMTA1MDBdXSxbWzIsMCwwXSxbMCw0LDBdLFs0LDUsMF0sWzUsNiwwXSxbNiw3LDBdLFs3LDMsMF0sWzMsOCwwXSxbOCw5LDBdLFs5LDEsMF0sWzEwLDExLDBdLFsxMSwxMiwwXSxbMTIsMTMsMF0sWzAsMTAsMF0sWzUsMTAsMF0sWzUsMTEsMF0sWzcsMTEsMF0sWzcsMTIsMF0sWzgsMTIsMF0sWzgsMTMsMF0sWzEsMTMsMF1dXQ.ntwo7i';
+  const l16 = sites.find((q) => q.id === 'lab16'), B16 = BL.createBuild(JSON.parse(JSON.stringify(l16)), {}, []); B16.gridDeck = false; G.setMode(B16, 'grid');
+  const r16 = G.gridImport(RUNE16, B16); assert.ok(r16 && r16.ok, 'Runes byggekode leses'); G.gApplyImport(B16, r16); const d16 = G.simDefAuto(B16).def, st16 = GS.stageIn(GS.stageOf(l16), true);
+  const sag16 = (load) => { const sim = BP.createSim(d16, { load, massK: st16.massK, ...F.famOpts(l16), walk: true }); let lo = 0; while (sim.state.state === 'run' && sim.t < 40) { sim.step(); for (const q of sim.pose().parts) if (q.kind === 'chain' && !q.broken) for (const pt of q.pts) if (Math.abs(pt.u) < 6.5 && pt.v < lo) lo = pt.v; } return { res: sim.state.state, max: -lo }; };
+  const fig = sag16('figure'), car = sag16('car'); console.log('Runes bro (sted 16): figur', fig.res, fig.max.toFixed(2), 'bil', car.res, car.max.toFixed(2));
+  assert.equal(fig.res, 'won'); assert.ok(fig.max <= 0.5, `figuren: synker høyst 0,5 (${fig.max.toFixed(2)})`);
+  assert.equal(car.res, 'won'); assert.ok(car.max <= 1.0, `bilen: synker høyst 1,0 (${car.max.toFixed(2)})`);
+  BP.setStiff(false); const old = sag16('car'); BP.setStiff(true); assert.ok(old.max > 2 * car.max, `den gamle, myke fysikken (valget av) gir spaghetti: ${old.max.toFixed(2)}`);
 }
 BP.setStiff(false);
 assert.deepEqual(bad, [], 'fasitene holder med stiv fysikk');

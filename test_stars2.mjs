@@ -61,8 +61,8 @@ assert.equal(R2.bonusPoint({ id: 'x', anchors: [], grid: { step: 1 } }), null, '
 }
 
 // ---------- 5) tekst og visning (nb og en), ingen taster ----------
-{
-  const site = LEVELS.bygglab.build.sites.find((s) => s.id === 'lab4'), B = build(site, D.STARS2_DATA.lab4.refBonus || D.STARS2_DATA.lab4.refCheap), ev = R2.evaluate({ site, levelId: 'bygglab', placed: B.placed, links: B.links, passed: true }), st = mem(), rec = R2.record(st, 'bygglab', 'lab4', ev, { ...ev.m, stars: 3, v: 't' });
+{   // R309: sted 1 (lab4 har ikke lenger smule i runde 2)
+  const site = LEVELS.bygglab.build.sites.find((s) => s.id === 'lab1'), B = build(site, D.STARS2_DATA.lab1.refBonus || D.STARS2_DATA.lab1.refCheap), ev = R2.evaluate({ site, levelId: 'bygglab', placed: B.placed, links: B.links, passed: true }), st = mem(), rec = R2.record(st, 'bygglab', 'lab1', ev, { ...ev.m, stars: 3, v: 't' });
   for (const lang of ['nb', 'en']) {
     const T = I18.makeT(() => lang).T, html = V.r2CardHtml(T, { ev, rec });
     assert.ok(html.includes('r2c') && html.includes('r2b'), `${lang}: chips og beste-liste vises`); assert.ok(!/\b(tast|Enter|Space|klikk)\b/i.test(html), 'ingen taster');
