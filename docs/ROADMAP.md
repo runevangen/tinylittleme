@@ -34,6 +34,20 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 ## Åpne punkter
 
+### [ ] R309 · Stiv fysikk blir standard i Byggeskolen: slutt på spaghetti-broer (Fra tester: Rune)
+**Bakgrunn:** Rune meldte fra sted 16 (Langt spenn, v2.389) at broen fortsatt er «veldig spaghetti». Fagverket hans (tre, toppgurt i 3,5 m, gulv i 1,75-ruter, 20 staver; koden ligger i testen under) synker 2,8 m med bilen og ca. 0,8 m med figuren i Familie-fysikken. Det kommer av at løseren regner for få runder: stavene glir 0,3–0,5 m fra hverandre i knutene, så hele fagverket faller sammen. Med stiv fysikk (R297, `STIFF` i `build_phys.js`) og 4 delsteg synker den 0,3 m med figuren og 0,8 m med bilen. Rune valgte at stiv fysikk blir standard, og at leksjonene kalibreres på nytt så alt er grønt. Fargelinja som lå oppå kostnaden (samme melding) er allerede rettet i v2.391 (R309a).
+Byggekoden fra rapporten (sted lab16): `TLM1.WzIsImxhYjE2IixbWy04NzUwLDBdLFsxNzUwLDBdLFstNTI1MCwwXSxbLTM1MDAsMF0sWy0xNzUwLDBdLFswLDBdLFszNTAwLDBdLFs1MjUwLDBdLFstNTI1MCwzNTAwXSxbLTE3NTAsMzUwMF0sWzE3NTAsMzUwMF0sWzUyNTAsMzUwMF0sWzE3NTAsMTA1MDBdXSxbWzIsMCwwXSxbMCw0LDBdLFs0LDUsMF0sWzUsNiwwXSxbNiw3LDBdLFs3LDMsMF0sWzMsOCwwXSxbOCw5LDBdLFs5LDEsMF0sWzEwLDExLDBdLFsxMSwxMiwwXSxbMTIsMTMsMF0sWzAsMTAsMF0sWzUsMTAsMF0sWzUsMTEsMF0sWzcsMTEsMF0sWzcsMTIsMF0sWzgsMTIsMF0sWzgsMTMsMF0sWzEsMTMsMF1dXQ.ntwo7i`
+
+**Krav:**
+1. `STIFF` i `build_phys.js`: `on: true` og `sub: 4` som standard. Stiv løser gjelder bare Familie/Bro (`opts.fam`) i Bygglab-steder med staver; Ingeniør er fysikken som før, helt uendret (som `build_family.js` lover). Juster gjerne `iter`, `xb`, `cap`, `link`, `ax` og `ease` hvis det trengs for at alt holder.
+2. `main.js`: `tlm.buildstiff` er standard på (`store.get('tlm.buildstiff', true) !== false`), valget under ⚙ → Admin heter «Stiv fysikk», og teksten sier at av = den gamle, mykere fysikken. Oppdater `docs/INNSTILLINGER.md` (og `settings_text.js` hvis valget har tekst der).
+3. Kalibrer leksjonene, ikke svekk testene: med stiv fysikk som standard feiler i dag `test_walk`, `test_stiff`, `test_tunnel`, `test_buildfamily`, `test_buildbridge`, `test_dagens_steder` (lab10 bil), `test_stotte` og `test_sack` (Runes bro i sekk-testen). Rett årsaken (steder, budsjett, sekk-stigen, gang-tempo, nådetid, bruddgrenser) så hver test måler det den skal. Bare når en test prøver en mekanisme som krever den gamle, myke fysikken (f.eks. `test_climb`, der kanten bare finnes fordi staven bøyer seg), kan testen kjøre den biten med `setStiff(false)`, med en kommentar som sier hvorfor. Alle fasitene i Byggeskolen (`grid.solution`), stjernebyggene (`stars2_data.js`) og Dagens bro skal holde.
+4. Ny test (i `test_stiff.mjs` eller egen fil i `npm test`): Runes bro over (lab16, Familie, `walk: true`) synker høyst 0,5 m med figuren og høyst 1,0 m med bilen, og kommer over. En flat trebro på sted 16 ryker fortsatt.
+5. Ytelse: 4 delsteg skal ikke gjøre spillet tregt på iPhone. Mål tiden for en prøve i node før og etter (skriv tallene i CHANGELOG) og sjekk at `test_perf`/`test_ytelse` er grønne.
+6. NYTT-rad (nb i `changes_data.js` og en i `changes_text.js`, level `bygglab`): broer av trekanter bærer og synker lite; prøv sted 16 med LAB 16.
+
+**Ferdig når:** `npm test` og `NODE_PATH=$(npm root -g) npm run boot` er grønne; Runes bro på sted 16 synker høyst 0,5 m med figuren (testen viser det); alle leksjonene i Byggeskolen kan fortsatt bestås; skjermbilde (iPhone 14) av Runes bro midt i PRØV på sted 16 viser et fagverk som står nesten rett.
+
 > **Byggedel-serien (R45–R50):** se `docs/BYGGING_INSPIRASJON.md` for bakgrunn. Mål: blande plattform og byggespill med god, deterministisk fysikk. Felles regler: mobil først, `walk_route` uendret grønn, det finnes alltid en vanskelig vei uten bygging, fysikken (`build_phys.js`) forblir deterministisk (samme bygg gir samme resultat, testet), ingen økning i tegnekall/shadere utover budsjettet, innstillinger i `SETTINGS`, `logEv('bygg', …)`. R49 (live-vekt) og R51 (dynamiske deler) og R52 (verksted) er med vilje IKKE med: de diskuteres først.
 
 
