@@ -49,7 +49,7 @@ function measure(pad) {
   const bad = []; let checks = 0;
   for (const [pn, url] of PLACES) for (const [vn, opts] of VIEWS) {
     const ctx = await b.newContext({ ...opts }), pg = await ctx.newPage(), errs = [];
-    await pg.addInitScript(() => { try { localStorage.setItem('tlm.labfails', JSON.stringify({ lab8: 1, lab10: 1 })); localStorage.setItem('tlm.schoolcard', 'false'); localStorage.setItem('tlm.fagverkcard', 'false'); localStorage.setItem('tlm.buildsack', 'false'); } catch (e) { /* ok */ } });   // «Ny til bygging?»-kortet dekker skjermen første gang
+    await pg.addInitScript(() => { try { localStorage.setItem('tlm.labfails', JSON.stringify({ lab8: 1, lab10: 1 })); localStorage.setItem('tlm.schoolcard', 'false'); localStorage.setItem('tlm.fagverkcard', 'false'); localStorage.setItem('tlm.buildsack', 'false'); localStorage.setItem('tlm.buildcine', 'false'); } catch (e) { /* ok */ } });   // «Ny til bygging?»-kortet dekker skjermen første gang; R318: filmkameraet (på som standard) zoomer med vilje tett på i PRØV, så knuter kan havne under knappene: testen sjekker den faste visningen
     pg.on('pageerror', (e) => errs.push(e.message.slice(0, 200))); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text().slice(0, 200)));
     pg.on('response', (r) => { if (r.status() >= 400) errs.push(r.status() + ' ' + r.url().slice(-60)); });
     await pg.goto(`http://localhost:${port}${url}`);

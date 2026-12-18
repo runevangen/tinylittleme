@@ -23,7 +23,7 @@ for (let seed = 1; seed < 12; seed++) {
 { const cam = C.createCineCam({ base, seed: 3, prevFirst: 'close' }); cam.step(1 / 60, { fig, broke: true }); assert.equal(cam.shot, 'close', 'noe røk: tett på'); }
 { const cam = C.createCineCam({ base, seed: 3, prevFirst: 'close' }); cam.step(1 / 60, { fig, fell: true }); assert.equal(cam.shot, 'close', 'faller: tett på'); }
 const main = fs.readFileSync('main.js', 'utf8'), b = fs.readFileSync('build.js', 'utf8');
-assert.ok(/tlm\.buildcine', false\) === true/.test(main) && /fl\('buildcine', 'bygging'/.test(main), 'valget: Bygging, av som standard');
+assert.ok(/tlm\.buildcine', true\) !== false/.test(main) && /fl\('buildcine', 'bygging'/.test(main), 'valget: Bygging, på som standard (R318)');
 assert.ok(/cineOn\(\{ on: getCine\(\), lab: !!lab \}\)/.test(b), 'build.js: bare i Byggeskolen');
 assert.ok(/camStart\(\);[^\n]*\n[^\n]*root\.classList\.add\('sim'\)/.test(b), 'kameraet startes før startSim returnerer');
 // R301: i mål: tett på til ferdig, så hele broen
@@ -40,3 +40,12 @@ assert.equal(C.faceOf({ won: true, ev: 'brudd' }).face, 'cheer', 'i mål: jubel'
 { const V = fs.readFileSync('build_loads_view.js', 'utf8'); assert.ok(/export function drawFace/.test(V) && /if \(o\.face\) drawFace/.test(V), 'figuren tegner ansiktet'); }
 assert.equal((b.match(/\.\.\.camFace\(sz, pose\.parts\)/g) || []).length, 2, 'begge figurtegningene får ansiktet');
 console.log('filmkamera (R300) grønn');
+
+// R318: sakte film og tett på når tiny passerer midten av broen (én gang per prøve)
+{ const cam = C.createCineCam({ base, seed: 5, prevFirst: 'close', mid: 0 }); assert.equal(cam.tempo, 1);
+  for (let i = 0; i < 30; i++) cam.step(1 / 60, { fig: { u: -2 + i * 0.01, v: 1 } }); assert.equal(cam.tempo, 1, 'før midten: vanlig fart');
+  cam.step(1 / 60, { fig: { u: 0.01, v: 1 } }); assert.equal(cam.shot, 'close', 'midt på: tett på'); assert.equal(cam.tempo, C.CINE2.slowK, 'midt på: sakte film');
+  for (let i = 0; i < 200; i++) cam.step(1 / 60, { fig: { u: 0.5 + i * 0.01, v: 1 } }); assert.equal(cam.tempo, 1, 'etter slowT: vanlig fart igjen'); assert.equal(cam.slows, 1, 'bare én gang'); }
+{ const cam = C.createCineCam({ base, dir: -1, seed: 5, mid: 0 }); cam.step(1 / 60, { fig: { u: 1, v: 1 } }); assert.equal(cam.tempo, 1); cam.step(1 / 60, { fig: { u: -0.1, v: 1 } }); assert.equal(cam.tempo, C.CINE2.slowK, 'motsatt gangretning'); }
+{ const cam = C.createCineCam({ base, seed: 5 }); for (let i = 0; i < 100; i++) cam.step(1 / 60, { fig: { u: -1 + i * 0.05, v: 1 } }); assert.equal(cam.slows, 0, 'uten mid: ingen sakte film'); }
+assert.ok(/cam\.tempo/.test(b) && /mid: Number\.isFinite\(S\.start\?\.u\)/.test(b), 'build.js: tempoet og midten brukes');

@@ -1290,10 +1290,10 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
   function camStart() {
     camStop(); if (!active || !view || !cineOn({ on: getCine(), lab: !!lab })) return;
     const S = active, dir = (S.goal?.u ?? 1) >= (S.start?.u ?? 0) ? 1 : -1;
-    cam = createCineCam({ base: { ...view }, dir, seed: 7 + 31 * ++camRuns, prevFirst: camFirst }); camFirst = cam.first; camNB = 0; camDoneT = 0; camFaceLast = null; camEndT = null;
+    cam = createCineCam({ base: { ...view }, dir, seed: 7 + 31 * ++camRuns, prevFirst: camFirst, mid: Number.isFinite(S.start?.u) && Number.isFinite(S.goal?.u) ? (S.start.u + S.goal.u) / 2 : null }); camFirst = cam.first; camNB = 0; camDoneT = 0; camFaceLast = null; camEndT = null;
   }
   function camStop() {
-    if (!cam) return; logEv('bygg', `R300 filmkamera ${active?.id || ''}: ${cam.list.join(' → ')}`); view = { ...cam.base }; cam = null;
+    if (!cam) return; logEv('bygg', `R300 filmkamera ${active?.id || ''}: ${cam.list.join(' → ')}${cam.slows ? ' (sakte film midt på)' : ''}`); view = { ...cam.base }; cam = null;
   }
   let camFaceLast = null, camEndT = null;
   const camHold = () => { if (!cam || replaying) return false; if (camEndT === null) camEndT = tNow; return tNow - camEndT < CINE2.holdT; };
@@ -1432,7 +1432,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
     g2.restore();
   }
   function stepSim(dt) {
-    if (!sim || simDone) return; simAcc += dt * (getSlow() ? 0.35 : 1) * (walkOn() ? holdK(holdZ) : 1) * (gSpeed === 'slow' ? getGridSlow() : 1) * (gSpeed === 'pause' ? 0 : 1) * breakTempo(tNow - breakAt, getBreakFx());   // R73: SLOW og PAUSE (rutenett)
+    if (!sim || simDone) return; simAcc += dt * (getSlow() ? 0.35 : 1) * (walkOn() ? holdK(holdZ) : 1) * (gSpeed === 'slow' ? getGridSlow() : 1) * (gSpeed === 'pause' ? 0 : 1) * breakTempo(tNow - breakAt, getBreakFx()) * (cam && !replaying ? cam.tempo : 1);   // R318: filmkameraets sakte film; R73: SLOW og PAUSE (rutenett)
     for (let n = 0; simAcc >= DT && n < 6 && !simDone; n++) {
       simAcc -= DT; sim.step();
       if (gPeaks && sim.axial && !replaying && !sack.lv) gPeaks.feed(sim.axial(), sim.t);   // R73: høyeste belastning per stav
