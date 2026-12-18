@@ -36,11 +36,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Alle brobrett på samme nivå (R310–R317, fra Rune 18.12.2026):** sammenligningen av de 35 byggestedene (v2.392) viste at Byggeskolen og de vanlige brettene nå er to forskjellige spill. Rune vil ha «alt på samme nivå», og har bedt om utrulling (R227): stiv Familie-fysikk, hjelp/VIS MEG, Bygg i verden og 3D-tiny, filmkamera og ekstraprøve skal ut på de vanlige brobrettene. Rekkefølge: runde 1 er fasit, feil og hull (R310–R314); runde 2 er fysikk og funksjoner (R315–R317), når vi vet at brettene kan løses. Vanlige rutenett-brett: hylle2 (bro2), kjk2 (kjokkenbro2), kjk6 (kjokken2), stue1, verksted1, bad1 (badebro), barn2 (barnerom2), leke1. Klassiske steder: bro1, kjokken1, barn1, trapp1, trapp2a, kjokk1, vippe1, vippe2a, bad1 (bad2), kontroll.
 
-### [ ] R311 · Feil melding «Alle rutenett-stedene er bestått!» på vanlige brett (Fra Rune)
-**Bakgrunn:** `stagePass` i `build.js` (~linje 1390) finner neste sted med `lab.n`. På vanlige brett er det 0, så første bestått viser alltid `gstage.allDone`, også når brettet bare har ett sted.
-**Krav:** (1) utenfor Byggeskolen vises en passende melding (f.eks. «Bestått!» eller ingen ekstra toast) i stedet for `gstage.allDone`; Byggeskolen er som før; (2) samme sjekk på `miss`-teksten (build.js ~595) som bruker `labSites.length`; (3) test i node for meldingsvalget (trekk logikken ut i en ren funksjon om nødvendig); (4) NYTT-rad.
-**Ferdig når:** første bestått på Hyllebroen runde 2 sier ikke «alle rutenett-stedene», testen er grønn, og tester og boot er grønne.
-
 ### [ ] R312 · Runde 2-stjerner på alle brobrett (Fra Rune)
 **Bakgrunn:** `stars2_data.js` (laget av `tools/make_stars2.mjs`) dekker lab1, lab4–9, lab16 og seks vanlige brett. Lab2, lab3, lab10–15, hylle2 og kjk2 mangler.
 **Krav:** (1) kjør/utvid `tools/make_stars2.mjs` så alle 16 Byggeskole-steder og alle 8 vanlige rutenett-brett får runde 2-data (bevisbygg som består); er et sted uegnet (f.eks. trapp/vippe uten spenn), skal grunnen stå i fila og i `docs/NIVAER.md`; (2) `test_stars2.mjs` krever full dekning (eller dokumentert unntak); (3) NYTT-rad.
@@ -116,6 +111,11 @@ Gå gjennom testrapportene fra iPhone (byggeskjerm R24–R26, delmål R23, intro
 Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backloggens «trenger spilletest» er krysset av eller oppdatert.
 
 ## Ferdige punkter
+
+### [x] R311 · Feil melding «Alle rutenett-stedene er bestått!» på vanlige brett (Fra Rune) (v2.394)
+**Bakgrunn:** `stagePass` i `build.js` (~linje 1390) finner neste sted med `lab.n`. På vanlige brett er det 0, så første bestått viser alltid `gstage.allDone`, også når brettet bare har ett sted.
+**Krav:** (1) utenfor Byggeskolen vises en passende melding (f.eks. «Bestått!» eller ingen ekstra toast) i stedet for `gstage.allDone`; Byggeskolen er som før; (2) samme sjekk på `miss`-teksten (build.js ~595) som bruker `labSites.length`; (3) test i node for meldingsvalget (trekk logikken ut i en ren funksjon om nødvendig); (4) NYTT-rad.
+**Ferdig når:** første bestått på Hyllebroen runde 2 sier ikke «alle rutenett-stedene», testen er grønn, og tester og boot er grønne.
 
 ### [x] R310 · Fasit og test for alle de vanlige rutenett-brettene (Fra Rune) (v2.393)
 **Bakgrunn:** alle 16 Byggeskole-steder har `grid.solution` som testes mot fysikken (`test_stiff.mjs`), men de 8 vanlige rutenett-brettene har ingen fasit. Ingen test sjekker at de kan løses, og hylle2 og kjk2 er ikke nevnt i noen test. Det må på plass før fysikken endres (R315).
