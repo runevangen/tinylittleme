@@ -33,7 +33,7 @@ const CODE = 'TLM1.WzIsImxhYjgiLFtbMCwwXV0sW1swLDIsMV0sWzIsMSwxXSxbMywyLDFdXV0.y
   const iPunch = L.findIndex((t) => /presset seg gjennom/.test(t)), sackLv = await pg.evaluate(() => window.__game.bld.sack());
   console.log(L.slice(-12).join('\n'));
   ok('staven ryker synlig (logg: presset seg gjennom) i sekk-stigen', iPunch >= 0); ok('bilde ved bruddet', shot);
-  ok('sekk-stigen kom til FJELLSEKK eller stoppet med brudd', sackLv.lv >= 5 || iPunch >= 0, JSON.stringify(sackLv));
+  ok('sekk-stigen kom til MONSTERSEKK (største, R319) eller stoppet med brudd', sackLv.lv >= 3 || iPunch >= 0, JSON.stringify(sackLv));
   await sh('3_slutt');
   ok('ingen konsollfeil', errs.length === 0, errs.slice(0, 3).join(' | '));
   await b.close(); srv.close(); process.exit(bad ? 1 : 0);

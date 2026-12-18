@@ -97,7 +97,7 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
-### [x] R313 · Hjelp og VIS MEG på alle brobrett (Fra Rune) (v2.398)
+### [x] R313 · Hjelp og VIS MEG på alle brobrett (Fra Rune) (v2.399)
 **Bakgrunn:** hint, VIS MEG og telleren for mislykte forsøk (`helpSite`, `buildreq_logic.js:17`, build.js ~519) virker bare på stedet brettet krever. Hyllebroen runde 2, kjøkkenbroen runde 2, badebroen, Hyllebroen (bro1), kjøkkenbroen, trapp og vippe får ingen hjelp. Rune vil ha hjelp overalt.
 **Krav:** (1) hjelpen (hint etter mislykte forsøk og VIS MEG) gjelder alle byggesteder på vanlige brett, ikke bare det påkrevde; rutenett-steder bruker fasiten fra R310, klassiske steder sin `ref`; (2) VIS LØSNING i Byggeskolen er uendret; (3) delt kode (R101), ingen kode per brett; (4) tekst nevner knappene, ikke taster; (5) tester i node for hvilke steder som får hjelp; Playwright iPhone 14-skjermbilde av VIS MEG på Hyllebroen runde 2 og på vippe; (6) NYTT-rad.
 **Ferdig når:** hjelp og VIS MEG finnes på alle brobrett, og tester og boot er grønne.
