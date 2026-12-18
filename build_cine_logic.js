@@ -3,8 +3,16 @@
 // og første bilde er et annet enn sist. Ryker noe eller tiny faller: tett på tiny. Ferdig: tilbake til hele broen.
 // Bare logikk (ingen DOM): build.js kaller step() hver ramme og bruker visningen den gir.
 
-export const CINE2 = { shotMin: 1.5, shotMax: 2.5, follow: 5, cut: 12, cutT: 0.3, close: 2.4, track: 1.6, low: 1.4, lead: 1.2, fallT: 1.4, maxScale: 220 };
+export const CINE2 = { shotMin: 1.5, shotMax: 2.5, follow: 5, cut: 12, cutT: 0.3, close: 2.4, track: 1.6, low: 1.4, lead: 1.2, fallT: 1.4, maxScale: 220, holdT: 1.2 };   // holdT: pause med jubel/sjokk før neste runde eller resultatet (R301)
 export const SHOTS = ['wide', 'close', 'track', 'low'];
+// R301: ansiktet til tiny i PRØV: rolig (calm), spent og svett (tense, k = hvor mye), sjokkert (shock) og jubel (cheer)
+export const FACE = { tense0: 0.15, sizeK: 0.35, stressK: 0.8 };
+export function faceOf({ won = false, lost = false, ev = null, size = 1, stress = 0 } = {}) {
+  if (won) return { face: 'cheer', k: 1 };
+  if (ev || lost) return { face: 'shock', k: 1 };
+  const k = Math.min(1, Math.max(0, (size - 1) * FACE.sizeK) + Math.max(0, stress) * FACE.stressK);
+  return k < FACE.tense0 ? { face: 'calm', k } : { face: 'tense', k: +k.toFixed(2) };
+}
 
 export const cineOn = ({ on = false, lab = false } = {}) => !!on && !!lab;
 
@@ -31,15 +39,17 @@ export function createCineCam({ base, dir = 1, seed = 1, prevFirst = null }) {
   const st = { shot: first, t: 0, len: CINE2.shotMin + r() * (CINE2.shotMax - CINE2.shotMin), sinceCut: 0, view: { ...base }, list: [first], ev: null, evT: 0 };
   function cut(shot) { if (shot === st.shot) return; st.shot = shot; st.t = 0; st.sinceCut = 0; st.len = CINE2.shotMin + r() * (CINE2.shotMax - CINE2.shotMin); st.list.push(shot); }
   // fig = {u, v}, done = prøven er ferdig, broke = noe røk nå, fell = tiny faller
-  function step(dt, { fig = null, done = false, broke = false, fell = false } = {}) {
+  function step(dt, { fig = null, done = false, broke = false, fell = false, won = false } = {}) {
     st.t += dt; st.sinceCut += dt;
-    if ((broke || fell) && !st.ev) { st.ev = broke ? 'brudd' : 'fall'; st.evT = 0; cut('close'); }
-    if (st.ev) { st.evT += dt; if (st.evT > CINE2.fallT && done) cut('wide'); }
+    if (won && !st.won && !st.ev) { st.won = true; cut('close'); }   // R301: i mål: tett på jubelen
+    if ((broke || fell) && !st.ev && !st.won) { st.ev = broke ? 'brudd' : 'fall'; st.evT = 0; cut('close'); }   // ryker eller faller: tett på
+    if (st.ev) st.evT += dt;
+    if (st.won || st.ev) { if (done && (st.won || st.evT > CINE2.fallT)) cut('wide'); }   // hold tett på til prøven er ferdig, så hele broen
     else if (done) cut('wide');
     else if (st.t >= st.len) cut(pickShot(st.shot, r()));
     const tgt = shotView(st.shot, base, fig, dir), k = 1 - Math.exp(-(st.sinceCut < CINE2.cutT ? CINE2.cut : CINE2.follow) * dt);
     st.view = { ...st.view, scale: mix(st.view.scale, tgt.scale, k), cu: mix(st.view.cu, tgt.cu, k), cv: mix(st.view.cv, tgt.cv, k), oy: base.oy };
     return st.view;
   }
-  return { step, get shot() { return st.shot; }, get list() { return st.list.slice(); }, first, base };
+  return { step, face: (o = {}) => faceOf({ ...o, ev: st.ev }), get ev() { return st.ev; }, get shot() { return st.shot; }, get list() { return st.list.slice(); }, first, base };
 }

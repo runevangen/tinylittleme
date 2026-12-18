@@ -50,7 +50,7 @@ På ett brett som allerede har en bro: kameraet zoomer inn på kløften og låse
 - Stjerner som i dag (komme over, budsjett/få deler, noe ekstra).
 
 ### [ ] 2. Filmatisk gange over broen
-Startet: «Filmkamera» (R300, v2.382) i Byggeskolen som valg under ⚙. Igjen: ansikter (spent, sjokkert, jubel).
+Startet: «Filmkamera» (R300, v2.382) i Byggeskolen som valg under ⚙. Ansikter (spent, sjokkert, jubel) lagt til i R301 (v2.383).
 Kameraet varierer fra gang til gang (tett på ansiktet, ovenfra, langs broen, nedenfra kløften), aldri samme to ganger på rad, så det blir dramatikk og lyst til å prøve igjen. Tiny ser spent, svett og bekymret ut på broen (mer jo tyngre sekk og mer knirk), jubler når han kommer over, og får et morsomt sjokkert ansikt når han faller.
 
 ### [ ] 3. Lagre et videoklipp av gangen

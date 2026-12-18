@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R301 · Brobygging 2.0 del 2: ansikter i filmkameraet (Fra Rune) (v2.383)
+Spent og svett på broen, sjokkert ved brudd, fall eller fast, jubel i mål; kameraet tett på og en kort pause før neste runde. Neste (BACKLOG del 3): lagre et videoklipp av gangen.
+
 ### [x] R300 · Brobygging 2.0 del 2: filmkamera i PRØV (prøve) (Fra Rune) (v2.382)
 Valget «Filmkamera»: kameraet i byggeskjermen bytter bilde mens tiny går (hele broen, tett på, følge, nedenfra), aldri likt to ganger på rad; tett på ved brudd og fall. Bare Byggeskolen. Neste: ansikter (sjokkert ved fall, jubel i mål).
 

@@ -26,4 +26,17 @@ const main = fs.readFileSync('main.js', 'utf8'), b = fs.readFileSync('build.js',
 assert.ok(/tlm\.buildcine', false\) === true/.test(main) && /fl\('buildcine', 'bygging'/.test(main), 'valget: Bygging, av som standard');
 assert.ok(/cineOn\(\{ on: getCine\(\), lab: !!lab \}\)/.test(b), 'build.js: bare i Byggeskolen');
 assert.ok(/camStart\(\);[^\n]*\n[^\n]*root\.classList\.add\('sim'\)/.test(b), 'kameraet startes før startSim returnerer');
+// R301: i mål: tett på til ferdig, så hele broen
+{ const cam = C.createCineCam({ base, seed: 2, prevFirst: 'close' }); cam.step(1 / 60, { fig }); cam.step(1 / 60, { fig, won: true }); assert.equal(cam.shot, 'close');
+  for (let i = 0; i < 300; i++) cam.step(1 / 60, { fig, won: true }); assert.equal(cam.shot, 'close', 'holder tett på jubelen'); cam.step(1 / 60, { fig, won: true, done: true }); assert.equal(cam.shot, 'wide'); }
+// R301: ansikter
+assert.deepEqual(C.faceOf({}), { face: 'calm', k: 0 }, 'liten sekk, rolig bro: rolig');
+assert.equal(C.faceOf({ size: 2 }).face, 'tense', 'stor sekk: spent');
+assert.ok(C.faceOf({ size: 1.2, stress: 0.9 }).k > C.faceOf({ size: 1.2, stress: 0.2 }).k, 'mer knirk: mer spent');
+assert.ok(C.faceOf({ size: 9, stress: 2 }).k <= 1);
+assert.equal(C.faceOf({ ev: 'fall', size: 3 }).face, 'shock', 'faller: sjokkert');
+assert.equal(C.faceOf({ won: true, ev: 'brudd' }).face, 'cheer', 'i mål: jubel');
+{ const cam = C.createCineCam({ base, seed: 5 }); assert.equal(cam.face({ size: 1 }).face, 'calm'); cam.step(1 / 60, { fig, broke: true }); assert.equal(cam.face({ size: 1 }).face, 'shock', 'noe røk: sjokkert'); assert.equal(cam.face({ won: true }).face, 'cheer'); }
+{ const V = fs.readFileSync('build_loads_view.js', 'utf8'); assert.ok(/export function drawFace/.test(V) && /if \(o\.face\) drawFace/.test(V), 'figuren tegner ansiktet'); }
+assert.equal((b.match(/\.\.\.camFace\(sz, pose\.parts\)/g) || []).length, 2, 'begge figurtegningene får ansiktet');
 console.log('filmkamera (R300) grønn');

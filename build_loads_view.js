@@ -56,18 +56,54 @@ export function drawSackFigure(g, c, r, o = {}) {
   if (size > 2.5) { g.strokeStyle = '#6b4220'; g.lineWidth = Math.max(1, 1.5 * u); for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(x0 + w * i / 4, y0 + h * 0.34); g.lineTo(x0 + w * i / 4 - 3 * u, y0 + h * 0.5); g.stroke(); } }   // sømmer
   g.fillStyle = '#2f7ff0'; g.strokeStyle = '#1b4fa8'; g.lineWidth = Math.max(1, 2 * u); g.beginPath(); g.roundRect(-11 * u, -34 * u, 24 * u, 38 * u, 9 * u); g.fill(); g.stroke();   // blå genser
   g.strokeStyle = '#3b2410'; g.lineWidth = Math.max(1.5, 3.2 * u); g.beginPath(); g.moveTo(-10 * u, -30 * u); g.quadraticCurveTo(6 * u, -20 * u, -6 * u, 2 * u); g.stroke();   // reim
-  g.save(); g.translate(2 * u, -28 * u); g.rotate(0.35 + sw * 0.15 - lean * 0.6);   // arm som holder reima
+  g.save(); g.translate(2 * u, -28 * u); g.rotate(o.face === 'cheer' ? -1.95 + Math.sin(t * 12) * 0.25 : o.face === 'shock' ? -2.2 + Math.sin(t * 30) * 0.08 : 0.35 + sw * 0.15 - lean * 0.6);   // arm som holder reima (R301: opp ved jubel og sjokk)
   g.fillStyle = '#2f7ff0'; g.beginPath(); g.roundRect(-4.5 * u, 0, 9 * u, 24 * u, 4.5 * u); g.fill(); g.fillStyle = '#e8b796'; g.beginPath(); g.arc(0, 26 * u, 4.5 * u, 0, 7); g.fill(); g.restore();
   g.fillStyle = '#ffc21a'; g.beginPath(); g.roundRect(-13 * u, -38 * u, 28 * u, 8 * u, 4 * u); g.fill();   // gult skjerf med flagrende ende
   g.beginPath(); g.moveTo(-10 * u, -34 * u); g.lineTo(-24 * u, -30 * u + Math.sin(t * 10) * 3 * u); g.lineTo(-22 * u, -24 * u + Math.sin(t * 10 + 1) * 3 * u); g.lineTo(-8 * u, -30 * u); g.closePath(); g.fill();
   g.fillStyle = '#e8b796'; g.beginPath(); g.arc(3 * u, -52 * u, 15 * u, 0, 7); g.fill();   // hodet
   g.fillStyle = '#5a3a22'; g.beginPath(); g.arc(1 * u, -56 * u, 15.5 * u, Math.PI * 0.95, Math.PI * 2.08); g.fill();   // hår
-  g.fillStyle = '#2a1a10'; g.beginPath(); g.arc(11 * u, -52 * u, Math.max(1.2, 2.2 * u), 0, 7); g.fill();   // øye
-  g.strokeStyle = '#7a2e2a'; g.lineWidth = Math.max(1, 1.8 * u); g.beginPath();
-  if (size < 2.2) g.arc(10 * u, -46 * u, 4 * u, 0.2, Math.PI - 0.6); else g.arc(10 * u, -42 * u, 3.5 * u, Math.PI + 0.6, -0.2);   // smil, eller anstrengt munn
-  g.stroke();
-  if (size >= 2.2) { g.fillStyle = '#9fd8ff'; g.beginPath(); g.ellipse(18 * u, -60 * u, 2 * u, 3 * u, 0.3, 0, 7); g.fill(); }   // svettedråpe
+  if (o.face) drawFace(g, u, o.face, o.k || 0, t);   // R301: ansikt i filmkameraet (Byggeskolen)
+  else {
+    g.fillStyle = '#2a1a10'; g.beginPath(); g.arc(11 * u, -52 * u, Math.max(1.2, 2.2 * u), 0, 7); g.fill();   // øye
+    g.strokeStyle = '#7a2e2a'; g.lineWidth = Math.max(1, 1.8 * u); g.beginPath();
+    if (size < 2.2) g.arc(10 * u, -46 * u, 4 * u, 0.2, Math.PI - 0.6); else g.arc(10 * u, -42 * u, 3.5 * u, Math.PI + 0.6, -0.2);   // smil, eller anstrengt munn
+    g.stroke();
+    if (size >= 2.2) { g.fillStyle = '#9fd8ff'; g.beginPath(); g.ellipse(18 * u, -60 * u, 2 * u, 3 * u, 0.3, 0, 7); g.fill(); }   // svettedråpe
+  }
   g.restore();
+}
+// R301: ansiktet (i koordinatene til drawSackFigure, hodet midt i (3u, -52u), radius 15u). face: calm | tense | shock | cheer, k 0–1 (hvor spent)
+export function drawFace(g, u, face, k = 0, t = 0) {
+  const lw = Math.max(1, 1.8 * u), ex = 11 * u, ey = -52 * u;
+  g.lineCap = 'round';
+  if (face === 'shock') {
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(ex, ey - 1 * u, 4.2 * u, 0, 7); g.fill();   // store øyne
+    g.strokeStyle = '#2a1a10'; g.lineWidth = Math.max(1, 1.1 * u); g.stroke();
+    g.fillStyle = '#2a1a10'; g.beginPath(); g.arc(ex + 0.8 * u, ey - 1 * u, Math.max(1, 1.6 * u), 0, 7); g.fill();
+    g.strokeStyle = '#3b2410'; g.lineWidth = lw; g.beginPath(); g.moveTo(ex - 4 * u, ey - 8 * u); g.lineTo(ex + 3 * u, ey - 10 * u); g.stroke();   // løftet bryn
+    g.fillStyle = '#5a1a18'; g.beginPath(); g.ellipse(10 * u, -43 * u, 2.6 * u, 3.6 * u, 0, 0, 7); g.fill();   // åpen munn: O
+    g.fillStyle = '#ffd23f'; g.font = `900 ${Math.max(9, 14 * u)}px system-ui, sans-serif`; g.textAlign = 'center'; g.fillText('!', 5 * u, -74 * u + Math.sin(t * 20) * u);
+    return;
+  }
+  if (face === 'cheer') {
+    g.strokeStyle = '#2a1a10'; g.lineWidth = lw; g.beginPath(); g.arc(ex, ey + 1 * u, 2.6 * u, Math.PI + 0.3, -0.3); g.stroke();   // glade øyne ^
+    g.fillStyle = '#5a1a18'; g.beginPath(); g.arc(10 * u, -46 * u, 4.6 * u, 0.1, Math.PI - 0.1); g.closePath(); g.fill();   // stort smil
+    g.fillStyle = '#ff8fa0'; g.beginPath(); g.arc(6 * u, -46 * u, 2.2 * u, 0, 7); g.fill();   // røde kinn
+    g.fillStyle = '#ffd23f'; for (const [x, y, s] of [[-14, -78, 1], [22, -80, 0.8], [6, -88, 0.7]]) { const p = 0.6 + 0.4 * Math.sin(t * 6 + x); g.beginPath(); g.arc(x * u, y * u, s * p * 2.4 * u, 0, 7); g.fill(); }   // gnister
+    return;
+  }
+  g.fillStyle = '#2a1a10'; g.beginPath(); g.arc(ex, ey, Math.max(1.2, 2.2 * u), 0, 7); g.fill();   // øye
+  g.strokeStyle = '#7a2e2a'; g.lineWidth = lw; g.beginPath();
+  if (face === 'tense') {
+    g.strokeStyle = '#3b2410'; g.beginPath(); g.moveTo(ex - 4 * u, ey - 5 * u - k * 2 * u); g.lineTo(ex + 3 * u, ey - 6 * u); g.stroke();   // bekymret bryn
+    g.strokeStyle = '#7a2e2a'; g.beginPath(); g.moveTo(6 * u, -44 * u);   // bølgete, sammenbitt munn
+    for (let i = 1; i <= 4; i++) g.lineTo((6 + i * 2) * u, (-44 + (i % 2 ? -1 : 1) * (0.6 + k)) * u);
+    g.stroke();
+    const n = k > 0.66 ? 3 : k > 0.33 ? 2 : 1;   // svettedråper som renner
+    g.fillStyle = '#9fd8ff'; for (let i = 0; i < n; i++) { const ph = (t * 0.9 + i * 0.37) % 1; g.beginPath(); g.ellipse((17 - i * 9) * u, (-64 + ph * 10 + i * 2) * u, 2 * u, 3 * u, 0.3, 0, 7); g.fill(); }
+    return;
+  }
+  g.arc(10 * u, -46 * u, 4 * u, 0.2, Math.PI - 0.6); g.stroke();   // rolig smil
 }
 export const loadColor = (id) => loadParams(id).color;
 // R257: bilen med to hjul som står på veibanen. cp = carPose(...) fra build_juice_logic.js ({ u, wr, axle, wheels: [{ u, v }, { u, v }] }); sx = verdens- til skjermpunkt.
