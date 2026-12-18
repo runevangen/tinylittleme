@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R309a · Fargelinja under PRØV lå oppå kostnaden (Fra tester: Rune) (v2.391)
+Legenden står over bunnpanelet i den nye byggeskjermen. Spaghetti-fysikken på sted 16 (samme melding) er ikke rettet ennå.
+
 ### [x] R308 · LAB 8 og LAB 16 som to små knapper på én rad (Fra Rune) (v2.390)
 Uten undertekst; teksten ligger i `aria-label`.
 

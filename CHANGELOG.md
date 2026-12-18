@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.391** – R309 del 1 (fra Rune, rapport fra sted 16): fargeforklaringen «slapp … nær brudd» under PRØV står over bunnpanelet i den nye byggeskjermen, ikke oppå «Kostnad … av …» (`build.js`, legenden). Fysikken (spaghetti på langt spenn) er ikke endret ennå.
 - **2.390** – R308 (fra Rune): LAB 8 og LAB 16 er to små knapper side om side på én rad (`.mrow`) i hovedmenyen, uten undertekst (teksten ligger i `aria-label`).
 - **2.389** – R307 (fra Rune): hurtigknapp **LAB 16** på hovedmenyen under LAB 8, åpner Byggeskolen rett på sted 16 (Langt spenn). Innstilling `menulab16` (⚙ → Spill, standard på), `QUICK_SITE16` i `byggeskole_logic.js`.
 - **2.388** – R306 (fra Rune: småting etter R303-kontrollen): (1) målet (flagg og robot) havner ikke lenger under ⚙/i-raden når et sted åpnes; `fitGoal` i `build_logic.js` flytter visningen så målpunktet står minst 165 px under toppen, og krymper bare hvis starten ellers forsvinner (sted 2 Trapp). (2) I «Bygg i verden» står den grå sokkelen under et ekstra feste i bakken på det ekte 3D-gulvet i stedet for å gå ned til bunnen av skjermen (sted 8). Delt kode (`build.js`, `grid_view.js`), gjelder Byggeskolen og brettene.
