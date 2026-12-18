@@ -36,6 +36,10 @@ export function migrateFreeze(store) {
   return false;
 }
 
-// CSS for byggeskjermen i denne modusen: ingen egen bakgrunn, og spillets egne knapper (stikke, HOPP, GREP …) synes ikke gjennom
+// Spillets elementer som ligger under byggeskjermen (z-index < 7) og ville synes gjennom når den er gjennomsiktig:
+// knapper, HUD, infokort (sted N/16), meldinger (toast), mål og merker. ⚑ (#qbtn/#qpop) ligger over byggeskjermen med vilje og står ikke her.
+export const WORLD_HIDDEN = ['hud', 'fps', 'xhair', 'cues', 'bubble', 'stam', 'offscreen', 'compass', 'hint', 'stick', 'btnGrab', 'btnCarry', 'btnCenter', 'btnMap', 'btnList', 'btnTags', 'ledNav', 'btnFly', 'btnJump', 'tags', 'flyHint', 'bar', 'ovhint', 'minimap', 'ovdots', 'topband', 'questLine', 'soundPill', 'goalChip',
+  'infocard', 'toast', 'goals', 'wayPeek', 'wmark', 'wcross', 'guideEdge', 'floodVig', 'fhVig', 'bossbar', 'btnBuild', 'btnBuildSpan', 'btnBuildCard'];
+// CSS for byggeskjermen i denne modusen: ingen egen bakgrunn, og spillets egne elementer (stikke, HOPP, GREP, infokort …) synes ikke gjennom
 export const WORLD_CSS = `#bld.inworld{background:transparent}
-body.bldworld #hud,body.bldworld #fps,body.bldworld #xhair,body.bldworld #cues,body.bldworld #bubble,body.bldworld #stam,body.bldworld #offscreen,body.bldworld #compass,body.bldworld #hint,body.bldworld #stick,body.bldworld #btnGrab,body.bldworld #btnCarry,body.bldworld #btnCenter,body.bldworld #btnMap,body.bldworld #btnList,body.bldworld #btnTags,body.bldworld #ledNav,body.bldworld #btnFly,body.bldworld #btnJump,body.bldworld #tags,body.bldworld #flyHint,body.bldworld #bar,body.bldworld #ovhint,body.bldworld #minimap,body.bldworld #topband,body.bldworld #questLine,body.bldworld #soundPill,body.bldworld #goalChip{visibility:hidden!important}`;
+${WORLD_HIDDEN.map(id => `body.bldworld #${id}`).join(',')}{visibility:hidden!important}`;

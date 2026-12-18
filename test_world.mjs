@@ -59,5 +59,10 @@ assert.ok(/realNow = \(\) => !!active && !inWorld\(\)/.test(b), 'ingen diorama i
 assert.ok(/const t25 = !!getView25\(\) && !inWorld\(\)/.test(b), 'ingen 2,5D i verden');
 assert.ok(/get on\(\) \{ return inWorld\(\); \}, get view\(\)/.test(b) && /cam: \(\) => worldCamNow\(\)/.test(b), 'bld.world = { on, view, site, cam() }');
 assert.ok(/#bld\.inworld\{background:transparent\}/.test(Wl.WORLD_CSS) && /body\.bldworld #stick/.test(Wl.WORLD_CSS) && /body\.bldworld #btnJump/.test(Wl.WORLD_CSS), 'gjennomsiktig, og spillets knapper synes ikke');
+// alt i spillet som ligger under byggeskjermen (z-index < 7) skjules, også infokortet «Sted N/16» og meldinger
+for (const id of ['infocard', 'toast', 'goals', 'stick', 'btnJump', 'btnGrab', 'hud', 'topband', 'btnBuild', 'btnBuildCard']) assert.ok(Wl.WORLD_CSS.includes(`body.bldworld #${id},`) || Wl.WORLD_CSS.includes(`body.bldworld #${id}{`), `#${id} synes ikke gjennom`);
+assert.ok(!Wl.WORLD_HIDDEN.includes('qbtn') && !Wl.WORLD_HIDDEN.includes('qpop'), '⚑ ligger over byggeskjermen og skal ikke skjules');
+{ const html = fs.readFileSync('index.html', 'utf8');
+  for (const m of html.matchAll(/#([A-Za-z]+)\{[^}]*position:fixed[^}]*z-index:([0-6])\b/g)) if (['infocard', 'toast'].includes(m[1])) assert.ok(Wl.WORLD_HIDDEN.includes(m[1]), `#${m[1]} (z-index ${m[2]}) skjules`); }
 assert.ok(/if \(bld\.active && bld\.world\.on\) \{ worldFrame\(dt\); return; \}/.test(main), 'verden tegnes ekte (R109-pausen gjelder ikke)');
 console.log(`bygg i verden (R303) grønn: ${n} punkter, største avvik ${worst.toFixed(4)} px`);
