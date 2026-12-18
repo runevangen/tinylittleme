@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.393** – R310 (fra Rune, alle brobrett på samme nivå): de 8 vanlige rutenett-brettene (hylle2, kjk2, kjk6, stue1, verksted1, bad1, barn2, leke1) har nå en fasit (`grid.solution`), og ny `test_boardfasit.mjs` sjekker at hver fasit består alle lastene både i Ingeniør og i stiv Familie-fysikk. Spillet er uendret.
 - **2.392** – R309 (fra Rune, rapport fra sted 16): stiv fysikk er standard i Byggeskolen (Familie/Bro i Bygglab-steder med staver; `STIFF` i `build_phys.js`, 4 delsteg). Runes fagverk på sted 16 synker 0,3 m med figuren og 0,75 m med bilen (før 0,8 og 2,8). Leksjonene er kalibrert på nytt, ny test i `test_stiff.mjs`. ⚙ → Admin «Stiv fysikk» (av = den gamle, mykere fysikken). Ingeniør er uendret.
 - **2.391** – R309 del 1 (fra Rune, rapport fra sted 16): fargeforklaringen «slapp … nær brudd» under PRØV står over bunnpanelet i den nye byggeskjermen, ikke oppå «Kostnad … av …» (`build.js`, legenden). Fysikken (spaghetti på langt spenn) er ikke endret ennå.
 - **2.390** – R308 (fra Rune): LAB 8 og LAB 16 er to små knapper side om side på én rad (`.mrow`) i hovedmenyen, uten undertekst (teksten ligger i `aria-label`).
