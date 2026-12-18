@@ -10,6 +10,12 @@ export const bhCss = () => `
 #bld.sim .bhelp{display:none}
 
 @media (orientation:landscape){#bld .bhelp{left:calc(env(safe-area-inset-left) + 96px);right:96px;top:max(8px,env(safe-area-inset-top));padding:5px 8px;font-size:13px;flex-direction:row;justify-content:center}#bld .bhelp button{min-height:40px;padding:0 12px;font-size:14px;white-space:nowrap}}
+/* R313: med det nye skallet (broer: .bux, klassiske steder: .cbx) ligger (i), søppelbøtta, ⚙ og MALER øverst: hjelpen legges som én rad under dem (stående)
+   og nede mellom zoom-knappene og PRØV (liggende), så den ikke dekker knapper, stedsnavnet eller hjelpelinja. Sjekkes av tools/layout_check.cjs (Hyllebroen, runde 2 og Vippe). */
+#bld.bux .bhelp,#bld.cbx .bhelp{top:calc(max(8px,env(safe-area-inset-top)) + 200px);bottom:auto;flex-direction:row;align-items:center;justify-content:center;gap:10px;padding:5px 8px;font-size:13px;text-align:left}
+#bld.bux .bhelp button,#bld.cbx .bhelp button{min-height:44px;padding:0 12px;font-size:15px;white-space:nowrap;flex:0 0 auto}
+@media (orientation:landscape){#bld.bux .bhelp,#bld.cbx .bhelp{top:auto;bottom:max(8px,env(safe-area-inset-bottom));left:calc(env(safe-area-inset-left) + 250px);right:calc(env(safe-area-inset-right) + 90px)}#bld.bux .bhelp button,#bld.cbx .bhelp button{min-height:40px;font-size:14px}
+  #bld.cbx .bhelp{top:calc(max(8px,env(safe-area-inset-top)) + 104px);bottom:auto;left:auto;right:calc(env(safe-area-inset-right) + 88px);width:170px;flex-direction:column;gap:6px;text-align:center;font-size:12px}}   /* klassisk liggende: delebrettet ligger nede, så hjelpen står til høyre for byggefeltet */
 `;
 
 // ctx: root, T, logEv, state() -> { level (0-2), text, show (bool: knappen) }, onShow() -> bool
