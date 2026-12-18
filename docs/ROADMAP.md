@@ -34,6 +34,48 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 ## Åpne punkter
 
+> **Alle brobrett på samme nivå (R310–R317, fra Rune 18.12.2026):** sammenligningen av de 35 byggestedene (v2.392) viste at Byggeskolen og de vanlige brettene nå er to forskjellige spill. Rune vil ha «alt på samme nivå», og har bedt om utrulling (R227): stiv Familie-fysikk, hjelp/VIS MEG, Bygg i verden og 3D-tiny, filmkamera og ekstraprøve skal ut på de vanlige brobrettene. Rekkefølge: runde 1 er fasit, feil og hull (R310–R314); runde 2 er fysikk og funksjoner (R315–R317), når vi vet at brettene kan løses. Vanlige rutenett-brett: hylle2 (bro2), kjk2 (kjokkenbro2), kjk6 (kjokken2), stue1, verksted1, bad1 (badebro), barn2 (barnerom2), leke1. Klassiske steder: bro1, kjokken1, barn1, trapp1, trapp2a, kjokk1, vippe1, vippe2a, bad1 (bad2), kontroll.
+
+### [ ] R310 · Fasit og test for alle de vanlige rutenett-brettene (Fra Rune)
+**Bakgrunn:** alle 16 Byggeskole-steder har `grid.solution` som testes mot fysikken (`test_stiff.mjs`), men de 8 vanlige rutenett-brettene har ingen fasit. Ingen test sjekker at de kan løses, og hylle2 og kjk2 er ikke nevnt i noen test. Det må på plass før fysikken endres (R315).
+**Krav:** (1) gi hvert av de 8 stedene en `grid.solution` i nivåfila (samme format som Bygglab: `nodes`, `rods` med materiale, `name`), innenfor stedets budsjett og materialer, og som oppfyller `need` (fagverk/materiale) der det står; (2) ny test `test_boardfasit.mjs` (i `npm test`) som kjører fasiten med alle lastene stedet krever både i Ingeniør (dagens fysikk) og i stiv Familie (`F.famOpts` med `FAM.scope='all'` midlertidig og `solverOf` som om stedet var et lab-sted), og krever bestått i begge; logg nedbøyningen; (3) `walk_route` grønn for endrede nivåfiler; (4) ingen endring i hvordan brettene spilles.
+**Ferdig når:** alle 8 har en fasit som består i begge fysikkene, testen er i `npm test`, og tester og boot er grønne.
+
+### [ ] R311 · Feil melding «Alle rutenett-stedene er bestått!» på vanlige brett (Fra Rune)
+**Bakgrunn:** `stagePass` i `build.js` (~linje 1390) finner neste sted med `lab.n`. På vanlige brett er det 0, så første bestått viser alltid `gstage.allDone`, også når brettet bare har ett sted.
+**Krav:** (1) utenfor Byggeskolen vises en passende melding (f.eks. «Bestått!» eller ingen ekstra toast) i stedet for `gstage.allDone`; Byggeskolen er som før; (2) samme sjekk på `miss`-teksten (build.js ~595) som bruker `labSites.length`; (3) test i node for meldingsvalget (trekk logikken ut i en ren funksjon om nødvendig); (4) NYTT-rad.
+**Ferdig når:** første bestått på Hyllebroen runde 2 sier ikke «alle rutenett-stedene», testen er grønn, og tester og boot er grønne.
+
+### [ ] R312 · Runde 2-stjerner på alle brobrett (Fra Rune)
+**Bakgrunn:** `stars2_data.js` (laget av `tools/make_stars2.mjs`) dekker lab1, lab4–9, lab16 og seks vanlige brett. Lab2, lab3, lab10–15, hylle2 og kjk2 mangler.
+**Krav:** (1) kjør/utvid `tools/make_stars2.mjs` så alle 16 Byggeskole-steder og alle 8 vanlige rutenett-brett får runde 2-data (bevisbygg som består); er et sted uegnet (f.eks. trapp/vippe uten spenn), skal grunnen stå i fila og i `docs/NIVAER.md`; (2) `test_stars2.mjs` krever full dekning (eller dokumentert unntak); (3) NYTT-rad.
+**Ferdig når:** alle steder har runde 2-stjerner eller et dokumentert unntak, og tester og boot er grønne.
+
+### [ ] R313 · Hjelp og VIS MEG på alle brobrett (Fra Rune)
+**Bakgrunn:** hint, VIS MEG og telleren for mislykte forsøk (`helpSite`, `buildreq_logic.js:17`, build.js ~519) virker bare på stedet brettet krever. Hyllebroen runde 2, kjøkkenbroen runde 2, badebroen, Hyllebroen (bro1), kjøkkenbroen, trapp og vippe får ingen hjelp. Rune vil ha hjelp overalt.
+**Krav:** (1) hjelpen (hint etter mislykte forsøk og VIS MEG) gjelder alle byggesteder på vanlige brett, ikke bare det påkrevde; rutenett-steder bruker fasiten fra R310, klassiske steder sin `ref`; (2) VIS LØSNING i Byggeskolen er uendret; (3) delt kode (R101), ingen kode per brett; (4) tekst nevner knappene, ikke taster; (5) tester i node for hvilke steder som får hjelp; Playwright iPhone 14-skjermbilde av VIS MEG på Hyllebroen runde 2 og på vippe; (6) NYTT-rad.
+**Ferdig når:** hjelp og VIS MEG finnes på alle brobrett, og tester og boot er grønne.
+
+### [ ] R314 · Tekster og rydding etter sammenligningen (Fra Rune)
+**Bakgrunn:** utdaterte tekster og rester etter at Byggeskolen vokste.
+**Krav:** (1) ⚙-tekster: «alle ti Byggeskole-steder» → 16 (`main.js` ~2301, `buildux_logic.js:12`), «bare sted 8 (Materialer)» om diorama/gjenstander/historie (`main.js` ~2333–2335, `build.js` ~454) skal si at det gjelder alle Byggeskole-steder, og `gridstage` skal ikke si at det bare gjelder Bygglab; norsk og engelsk (`settings_text.js`), `docs/INNSTILLINGER.md`; (2) kommentarer som sier at tiny bare går i Byggeskolen (`build.js` ~647 og ~1421, `build_walk_logic.js:1`, `build_loads.js:27`) rettes; (3) fjern de døde `PLAY.sites`-oppføringene leke1 og stue1 (`grid_play.js:12`) uten å endre oppførsel; (4) lange stednavn i toppraden kuttes ikke midt i et ord på iPhone 14: bruk en kort versjon av navnet (f.eks. «Det store gapet» for hylle2) eller la teksten gå over to linjer; sjekk med layout-testen og et skjermbilde.
+**Ferdig når:** tekstene stemmer, navnet på Hyllebroen runde 2 er lesbart på iPhone 14, og tester og boot er grønne.
+
+### [ ] R315 · Stiv Familie-fysikk på alle brobrett (Fra Rune, runde 2, etter R310)
+**Bakgrunn:** de vanlige brettene bruker Ingeniør med den gamle løseren. Samme fasit synker i snitt 2,3 ganger mer der (lab8: 1,1 m mot 3,0 m). Rune vil ha alt på samme nivå (utrulling etter R227).
+**Krav:** (1) `FAM.scope` = `'all'` som standard, og `solverOf` gir stiv løser på alle rutenett-steder med staver i Familie/Bro (ikke bare `site.lab`); (2) Ingeniør er fortsatt et valg i ⚙ (`buildphys`), og «Stiv fysikk» av gir den gamle; (3) fasitene fra R310 og alle Byggeskole-fasiter består; laster og budsjett kalibreres der det trengs, uten å svekke tester; (4) fysikkmerket vises på alle brobrett; (5) ytelse før/etter på det største brettet (kjk2/verksted1); (6) ⚙-tekster, `docs/INNSTILLINGER.md`, NYTT-rad.
+**Ferdig når:** alle brobrett bruker stiv Familie som standard, alle fasiter består, og tester og boot er grønne.
+
+### [ ] R316 · Bygg i verden og 3D-tiny på alle brobrett (Fra Rune, runde 2)
+**Bakgrunn:** `worldOn` (`build_world_logic.js:6`, main.js ~1406) og `heroOn` gjelder bare `bygglab`.
+**Krav:** (1) Bygg i verden (zoom inn i 3D-verdenen ved BYGG) og 3D-tiny i PRØV på alle brobrett når valget er på; (2) kameraet finner riktig utsnitt på hvert brett (store spenn som kjk2/verksted1 må få plass); (3) ingen endring i Byggeskolen; (4) Playwright iPhone 14: Hyllebroen runde 2 og verksted1, før og under PRØV; (5) NYTT-rad.
+**Ferdig når:** Bygg i verden virker på alle brobrett, og tester og boot er grønne.
+
+### [ ] R317 · Filmkamera og ekstraprøve på alle brobrett (Fra Rune, runde 2)
+**Bakgrunn:** filmkameraet (`cineOn`, `build_cine_logic.js:17`) og ekstraprøven med bilkolonnen (`build_loads.js:44`) er bare i Byggeskolen.
+**Krav:** (1) filmkameraet virker på alle brobrett når valget er på; (2) ekstraprøven tilbys på alle rutenett-brett, og teller ikke som krav; (3) delt kode; (4) tester i node for hvem som får dem; (5) NYTT-rad.
+**Ferdig når:** begge finnes på alle brobrett, og tester og boot er grønne.
+
 > **Byggedel-serien (R45–R50):** se `docs/BYGGING_INSPIRASJON.md` for bakgrunn. Mål: blande plattform og byggespill med god, deterministisk fysikk. Felles regler: mobil først, `walk_route` uendret grønn, det finnes alltid en vanskelig vei uten bygging, fysikken (`build_phys.js`) forblir deterministisk (samme bygg gir samme resultat, testet), ingen økning i tegnekall/shadere utover budsjettet, innstillinger i `SETTINGS`, `logEv('bygg', …)`. R49 (live-vekt) og R51 (dynamiske deler) og R52 (verksted) er med vilje IKKE med: de diskuteres først.
 
 ### [x] R108 · Fra tester: Rune · lasten kjører bare på veien (v2.89; erstatter R104-forsøket): stavene på veilinjen er vei, alle andre staver stopper ikke lasten. Test: `test_gridpass.mjs`.
