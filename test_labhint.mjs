@@ -8,7 +8,7 @@ import { labSitesOf, labTaskKey } from './bygglab_logic.js';
 import * as BP from './build_phys.js';
 
 const L = JSON.parse(fs.readFileSync('./levels/bygglab.level.json', 'utf8')), sites = labSitesOf(L);
-assert.equal(sites.length, 15, 'femten steder (R237)');
+assert.equal(sites.length, 16, 'seksten steder (R237, R296)');
 const nb = (k, v) => tl('nb', k, v), en = (k, v) => tl('en', k, v);
 
 // 1) forklaring og løsning på alle steder

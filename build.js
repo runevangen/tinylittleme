@@ -650,7 +650,8 @@ export function createBuildMode({ getSack = () => true, getWheels = () => false,
   const fitNow = () => {   // R72: i rutenett-modus vises punktene minst 44 px fra hverandre (om stedet er bredt nok), midtstilt rundt dekket
     const sd = cbx.on() ? cbx.insets() : bux.on() ? bux.insets() : { l: 0, r: 0 };   // R93: sidepanelene i liggende format tar plass til siden (R96: også i klassisk skall)
     const v = fitView(active, W - sd.l - sd.r, H, 24, TOPPX(), BOTPX()); if (!grid.on()) return cbx.on() ? { ...v, cu: -(sd.l - sd.r) / (2 * v.scale) } : v;
-    const sc = clampScale(Math.max(v.scale, GRID_PX / gridStep(active))), free = (H - TOPPX() - BOTPX()) / sc;
+    const an = mainAnchors(active), span = an.length === 2 ? Math.abs(an[1].u - an[0].u) + 2 : 0, fitSpan = span ? (W - sd.l - sd.r - 32) / span : Infinity;   // R296: et langt spenn (sted 16) skal ha begge ankrene på skjermen, selv om punktene da kommer litt tettere enn GRID_PX
+    const sc = clampScale(Math.max(v.scale, Math.min(GRID_PX / gridStep(active), fitSpan))), free = (H - TOPPX() - BOTPX()) / sc;
     return { ...v, scale: sc, cu: -(sd.l - sd.r) / (2 * sc), cv: Math.min(active.h / 2, Math.max(0.5, free / 2 - 1.2)), oy: (TOPPX() - BOTPX()) / 2 };
   };
   const curGrid = () => gridForScale(view.scale, getFine());

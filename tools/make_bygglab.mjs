@@ -1,6 +1,6 @@
 // Bygglab (R67): et prøverom som starter i byggemodus og samler alle byggestedene (R24-R50) i én lang, ryddig bane.
 // Skriver scenes/bygglab.scene.json. Bruk: node tools/make_bygglab.mjs && node tools/scene2level.mjs scenes/bygglab.scene.json levels/bygglab.level.json && node tools/walk_route.mjs levels/bygglab.level.json
-// Rommet (cm, x øst, z sør): én lang hylle (to sokler per sted, 17,5 cm over gulvet) med et gap midt på hvert sted. Femten steder (sted 11–15 = «Vanskelig»-serien, R237), 150 cm fra hverandre:
+// Rommet (cm, x øst, z sør): én lang hylle (to sokler per sted, 17,5 cm over gulvet) med et gap midt på hvert sted. Seksten steder (sted 11–15 = «Vanskelig»-serien, R237; sted 16 = Langt spenn, R296), 150 cm fra hverandre:
 //   1 bro (planker, tape) · 2 trapp (klosser) · 3 vippe · 4 fagverk (trekanter) · 5 tau og gummistrikk · 6 lasttest (ball, bil, robot) · 7 «Tåler X» · 8 materialer.
 // Den vanskelige veien uten bygging: gå på gulvet langs rommet (sokkelen står midt i rommet, gulvet er fritt på begge sider) og hopp opp på sokkelen etter gapet.
 // Hvert sted har et målflagg etter gapet og minst to kjente løsninger (`lab.solutions`, den første er også `ref` som test og bot bruker).
@@ -97,6 +97,11 @@ const SITES = [
     { name: 'to linjaler teipet oppå hverandre', placed: [P('p1', 'ruler', 0, 0.2), P('p2', 'ruler', 0, 0.6)], links: [tape('t1', 'p1', 0, 0.2, 'p2', 0, -0.2)], surfaces: [BRO('@bro', -5, 5, 0.8)] },
     { name: 'linjal med en blyant oppå', placed: [P('p1', 'ruler', 0, 0.2), P('p2', 'pencil', 0, 0.6)], links: [], surfaces: [BRO('@bro', -5, 5, 0.8)] },
   ] },
+  // R296 (fra Rune): sted 16, Langt spenn: dobbelt så langt som sted 8 (14 enheter, 8 ruter). En flat bjelke bøyer seg for mye eller ryker; trekanter (fagverk) lønner seg
+  { key: 'langt', gap: 14, h: 12, solutions: [
+    { name: 'to linjaler teipet med overlapp', placed: [P('p1', 'ruler', -2.5, 0.2), P('p2', 'ruler', 2.5, 0.6)], links: [tape('t1', 'p1', 2.5, 0.2, 'p2', -2.5, -0.2), tape('t2', 'p1', 4.5, 0.2, 'p2', -0.5, -0.2)], surfaces: [BRO('@bro', -7.5, 7.5, 0.8)] },
+    { name: 'to linjaler ende mot ende, hengt i to tau', placed: [P('p1', 'ruler', -3, 0.2), P('p2', 'ruler', 3, 0.2)], links: [tape('t1', 'p1', 4, 0, 'p2', -4, 0), gnd('r1', 'rope', 'p1', 0, 8), gnd('r2', 'rope', 'p2', 0, 8)], surfaces: [BRO('@bro', -8, 8, 0.4)] },   // (en rad uten tau ryker: R296)
+  ] },
 ];
 const W = STEP * SITES.length + 100;
 // R74: rutenett-oppdrag per sted (cm for ankre og trinn). Ankre i rutenett-modus: stedene uten to klipper på lik høyde (trapp, vippe) har egne.
@@ -116,6 +121,11 @@ const GRID_STAGES = {
   tung: { solution: { name: 'to deler av stål', nodes: [[-1.75 * U, 0]], rods: [[0, 2, 'steel'], [2, 1, 'steel']] }, /* R265: prøvd i begge byggefysikker */ stars: { three: { cost: 11, parts: 2 }, two: { cost: 11, parts: 3 } }, stage: { loads: ['car', 'robot'], massK: 14, budget: 11, maxRods: 3 } },
   hull: { solution: { name: 'to deler av stål', nodes: [[0, 0]], rods: [[0, 2, 'steel'], [2, 1, 'steel']] }, /* R265: prøvd i begge byggefysikker */ stars: { three: { cost: 14, parts: 2 }, two: { cost: 14, parts: 3 } }, stage: { loads: ['car'], massK: 10, budget: 14, maxRods: 3 } },
   skraa: { solution: { name: 'to deler av stål opp til kanten', nodes: [[-1.625 * U, 0]], rods: [[0, 2, 'steel'], [2, 1, 'steel']] }, /* R265: prøvd i begge byggefysikker */ step: 1.625 * U, anchors: [[-3.25 * U, 0], [3.25 * U, 3.5 * U]], stars: { three: { cost: 12, parts: 2 }, two: { cost: 12, parts: 3 } }, stage: { loads: ['car', 'robot'], massK: 8, budget: 12, maxRods: 3 } },
+  // R296: Langt spenn (14 enheter, 8 ruter). Bare tre og tau (`mats`): en flat stålbjelke er så stiv i fysikken at den holder for all last (målt opp til ×40), så stål er tatt bort her; da er det trekantene som bærer.
+  // Målt (test_langt.mjs): alle rette rader av tre (81 delinger) og stiger uten diagonaler (to rader med stolper) ryker, uansett pris. Fasit: Warren-fagverk av tre, 3,5 høyt, kostnad 30. Budsjettet (60) er romslig: prisen avgjør aldri bestått.
+  langt: { step: 1.75 * U, mats: ['wood', 'rope'], stars: { three: { cost: 30, parts: 19 }, two: { cost: 40, parts: 25 } }, stage: { loads: ['car'], massK: 1.4, famMassK: 7, budget: 60 }, loseKey: 'lab.lose.langt',
+    solution: { name: 'trekantbro (Warren) av tre', nodes: [[-5.25 * U, 0], [-3.5 * U, 0], [-1.75 * U, 0], [0, 0], [1.75 * U, 0], [3.5 * U, 0], [5.25 * U, 0], [-5.25 * U, 3.5 * U], [-1.75 * U, 3.5 * U], [1.75 * U, 3.5 * U], [5.25 * U, 3.5 * U]],
+      rods: [[0, 2, 'wood'], [2, 3, 'wood'], [3, 4, 'wood'], [4, 5, 'wood'], [5, 6, 'wood'], [6, 7, 'wood'], [7, 8, 'wood'], [8, 1, 'wood'], [9, 10, 'wood'], [10, 11, 'wood'], [11, 12, 'wood'], [0, 9, 'wood'], [3, 9, 'wood'], [3, 10, 'wood'], [5, 10, 'wood'], [5, 11, 'wood'], [7, 11, 'wood'], [7, 12, 'wood'], [1, 12, 'wood']] } },
   slutt: { solution: { name: 'to deler av stål', nodes: [[0, 0]], rods: [[0, 2, 'steel'], [2, 1, 'steel']] }, /* R265: prøvd i begge byggefysikker */ stars: { three: { cost: 14, parts: 2 }, two: { cost: 14, parts: 2 } }, stage: { loads: ['car', 'robot'], massK: 10, budget: 14, maxRods: 2 } },
 };
 const N = SITES.length;

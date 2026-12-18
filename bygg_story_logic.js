@@ -3,7 +3,7 @@
 // Historien og figuren ligger som DATA på stedet (`site.lab.story = { key, fig }`, laget av tools/make_bygglab.mjs), så flere steder kan få et oppdrag senere uten ny kode.
 // Fysikk, last, budsjett og stjerner røres ikke: dette er bare tegning og tekst. Tekster: i18n.js (`story.<key>.task`, `.win`, `.lose`).
 export const STORY = {
-  keys: ['bro', 'trapp', 'vippe', 'fagverk', 'tau', 'last', 'taaler', 'materialer', 'bred', 'henge', 'faa', 'tung', 'hull', 'skraa', 'slutt'],   // R290: alle 15 Bygglab-steder (lab.key) har historie (i tillegg må `lab.story` finnes i dataene)
+  keys: ['bro', 'trapp', 'vippe', 'fagverk', 'tau', 'last', 'taaler', 'materialer', 'bred', 'henge', 'faa', 'tung', 'hull', 'skraa', 'slutt', 'langt'],   // R290, R296: alle 16 Bygglab-steder (lab.key) har historie (i tillegg må `lab.story` finnes i dataene)
   maxShapes: 16,              // statisk tegnebudsjett: flate polygoner per bilde (ingen skygger, ingen gradienter)
   hopH: 0.55, hopHz: 2.4,     // hopp i mål: høyde (enheter) og frekvens
   figH: 1.5,                  // figurens høyde i brettets enheter

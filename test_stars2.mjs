@@ -30,7 +30,7 @@ for (const id of ids) {
   // en rett rad uten smule-knute tar ikke smulen; et bestått bygg uten å ha bestått gir ingen ekstra stjerner
   assert.equal(R2.evaluate({ site, levelId: d.level, placed: Bc.placed, links: Bc.links, passed: false }).n, 0, `${id}: ikke bestått = ingen ekstra stjerner`);
   // overbygd: alt i stål med en tung ekstra rad gir verken billigst eller lettest
-  const heavySrc = d.refBonus || d.refCheap, heavy = { nodes: heavySrc.nodes, rods: heavySrc.rods.map(([a, b]) => [a, b, 'steel']) }, Bh = build(site, heavy), eh = R2.evaluate({ site, levelId: d.level, placed: Bh.placed, links: Bh.links, passed: true });
+  const heavySrc = d.refBonus || d.refCheap, hm = G.allowedMats(site).includes('steel') ? 'steel' : 'wood' /* R296: Langt spenn har ikke stål */, heavy = { nodes: heavySrc.nodes, rods: heavySrc.rods.map(([a, b]) => [a, b, hm]) }, Bh = build(site, heavy), eh = R2.evaluate({ site, levelId: d.level, placed: Bh.placed, links: Bh.links, passed: true });
   assert.ok(eh.m.weight >= el.m.weight && (eh.m.cost >= ec.m.cost), `${id}: stålbygget er verken billigere eller lettere`);
   assert.equal(JSON.stringify(R2.evaluate({ site, levelId: d.level, placed: Bc.placed, links: Bc.links, passed: true })), JSON.stringify(R2.evaluate({ site, levelId: d.level, placed: build(site, d.refCheap).placed, links: Bc.links, passed: true })), 'deterministisk');
   proofs++;

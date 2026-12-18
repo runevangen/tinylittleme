@@ -48,7 +48,7 @@ const deckOf = (e, m) => [['a1', 'd1', e], ['d1', 'd2', m], ['d2', 'd3', m], ['d
 const lean = () => build([['d1', -s, 0], ['d3', s, 0], ['c1', -s, 2 * s], ['c3', s, 2 * s]], [['a1', 'd1', C], ['d1', 'd3', C], ['d3', 'a2', C], ['a3', 'c1', C], ['c1', 'c3', C], ['c3', 'a4', C], ['c1', 'd1', C], ['c3', 'd3', C]]);
 {
   assert.equal(henge.lab.n, 10); assert.equal(henge.lab.key, 'henge'); assert.ok(henge.grid.cable === true && henge.grid.mats.join() === 'wood,cable'); assert.ok(st && st.loads.join() === 'car' && st.massK >= 3 && st.budget > 0, 'oppdrag med tung bil');
-  assert.equal(sites.filter((q) => q.grid.cable).length, 1, 'bare Hengebro har kabel'); assert.equal(sites.filter((q) => q.grid.mats).length, 1);
+  assert.equal(sites.filter((q) => q.grid.cable).length, 1, 'bare Hengebro har kabel'); assert.deepEqual(sites.filter((q) => q.grid.mats).map((q) => q.lab.key), ['henge', 'langt'], 'egne materialer: Hengebro (tre og kabel) og Langt spenn (R296: tre og tau)');
   assert.ok(GS.stageLocked(sites, new Set(), 'lab10') && !GS.stageLocked(sites, new Set(['lab9']), 'lab10'), 'låst til Bred bro er bestått');
   assert.equal(henge.lab.solutions.length >= 2 && henge.lab.solutions[0].route.length >= 3, true, 'klassisk modus: vanlig bro med to løsninger');
   // består: dekk hengt opp i kabler (kabel i dekket også, så festene holder)

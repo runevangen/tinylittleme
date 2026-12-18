@@ -91,7 +91,7 @@ const SOL8 = 'TLM1.WzIsImxhYjgiLFtbLTE3NTAsMF0sWzAsMF0sWzE3NTAsMF0sWzAsMTc1MF1dL
 // ---------- 5) trinn: famMassK i nivå og scene ----------
 {
   assert.deepEqual(GS.stageIn({ massK: 2 }, true), { massK: 2 }); assert.equal(GS.stageIn({ massK: 2, famMassK: 4 }, true).massK, 4); assert.equal(GS.stageIn({ massK: 2, famMassK: 4 }, false).massK, 2, 'Ingeniør bruker den vanlige lasten');
-  const withK = sites.filter((s) => GS.stageOf(s)?.famMassK).map((s) => s.id); assert.deepEqual(withK, ['lab5', 'lab8', 'lab9'], 'tau-stedet, Materialer og den brede broa har tyngre last i Familie');
+  const withK = sites.filter((s) => GS.stageOf(s)?.famMassK).map((s) => s.id); assert.deepEqual(withK, ['lab5', 'lab8', 'lab9', 'lab16'], 'tau-stedet, Materialer, den brede broa og Langt spenn (R296) har tyngre last i Familie');
   for (const id of withK) { const st = GS.stageOf(siteOf(id)); assert.ok(st.famMassK > st.massK); assert.equal(GS.stageScaled(siteOf(id), { fam: true }).massK, st.famMassK); assert.equal(GS.stageScaled(siteOf(id), {}).massK, st.massK); }
   const scene = JSON.parse(read('scenes/bygglab.scene.json')); assert.equal((JSON.stringify(scene).match(/"famMassK":4/g) || []).length, 2, 'scenen har de samme verdiene (make_bygglab)'); assert.equal((JSON.stringify(scene).match(/"famMassK":14/g) || []).length, 1, 'sted 8 har bil ×14 i Familie');
   // sted 8 (Materialer): leksjonen «stål ytterst» gjelder også i Familie: kongestolpen av bare tre taper, løsningen med stål ytterst vinner (med margin på lasten til begge sider)

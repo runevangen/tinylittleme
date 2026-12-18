@@ -29,6 +29,39 @@ I dag er bunnen bygd i lag (grunnskjerm `buildux_view.js`, hjørneknapper R221, 
 ### [ ] Stålbroen roligere i selve fysikken (fra Rune, R295)
 R295 roet bare tegningen. Demping av stålkulene (`damp` 0,95 i `GRID_MAT.steel`) halverer svingningene på sted 8, men endrer utfallet for stue1, bad1, barn2 og verksted1; et stivere stål (flere delsteg, SUB 8) halverer nedbøyningen, men krever ny kalibrering (37 tester røde). Begge trenger at fasit- og stjernebyggene kalibreres på nytt.
 
+## Fysikk først (fra Rune, 2026-12-17: «fysikk, fysikk og fysikk»)
+Kostnad er ikke i fokus nå. Neste runder går til fysikken, testet i Byggeskolen.
+
+### [ ] Trekanter bærer som i virkeligheten
+Første steg (R297, v2.379): «Stiv fysikk (prøve)» under ⚙ → Admin. Årsak funnet: løseren er posisjonsbasert og får for få runder, så lange stavkjeder blir som gummi (sted 16: med vanlig fysikk taper aldri en flat stålbjelke, derfor har stedet bare tre og tau). Ekstra runder bare for staver og ledd gjør fagverket stivt. Neste: lage Byggeskolens leksjoner på nytt for stiv fysikk og gjøre den til standard. Med stiv fysikk endrer disse svar: tre alene taper (lab1), kongestolpe av tre ryker i Ingeniør, uten diagonaler gir bygget etter, tre i stedet for kabel feiler, flate trerader taper, svak tre-bro gir hint, Runes jernbro (test_sack), MONSTERSEKK/klatring og tunnel-trinn. Stjernebyggene lages på nytt med `node tools/make_stars2.mjs` (bare Byggeskolens rader; lab16 er lagt inn for hånd).
+En trekantbro (fagverk) skal tåle klart mer og bøye seg mindre enn en flat bjelke med samme materiale, fordi stavene bare trekkes eller presses. Mål: på et langt spenn (sted 16) ryker eller bøyer den flate broen seg for mye, mens fagverket holder. Se på stive knuter og stavenes bøying (`TRUSS_ALPHA`, `axial` i `build_phys.js`).
+
+### [ ] Stålet roes i selve fysikken
+Se «Stålbroen roligere i selve fysikken» over: demping eller stivere stål, med ny kalibrering av fasit- og stjernebyggene.
+
+## Brobygging 2.0 (fra Rune, 2026-12-17)
+Mål: brobyggingen blir en del av selve eventyret (tiny er krympet og skal opp til drikken som gjør ham stor igjen), ikke et eget minispill. Byggeskolen er testbenken for fysikken så lenge; først når broene føles riktige der, flyttes byggingen inn i verdenen.
+
+### [ ] 1. Prototype: bygg der kløften er (zoom og frys)
+På ett brett som allerede har en bro: kameraet zoomer inn på kløften og låser seg i sidevisning, og verden fryser mens du bygger (verden synes i bakgrunnen). Broen blir stående etterpå, så tiny kan gå over den igjen.
+- Lett og middels nivå: materialene ligger framme ved kløften. Vanskeligste nivå: tiny finner materialene selv i verdenen og kan bære 5–8 (ikke tungt eller tidkrevende; kan alltid gå tilbake og hente mer uten straff).
+- Ryker broen mens tiny går over, hopper han tilbake og broen er som før han gikk.
+- Stjerner som i dag (komme over, budsjett/få deler, noe ekstra).
+
+### [ ] 2. Filmatisk gange over broen
+Kameraet varierer fra gang til gang (tett på ansiktet, ovenfra, langs broen, nedenfra kløften), aldri samme to ganger på rad, så det blir dramatikk og lyst til å prøve igjen. Tiny ser spent, svett og bekymret ut på broen (mer jo tyngre sekk og mer knirk), jubler når han kommer over, og får et morsomt sjokkert ansikt når han faller.
+
+### [ ] 3. Lagre et videoklipp av gangen
+En knapp tar opp turen over broen som et kort klipp som kan deles (morsomme, uventede situasjoner). Må testes på iPhone. Alternativ: lagre bygget og gangen som data og spille av.
+
+### [ ] 4. Idéer til mer moro (velges senere)
+- Sakte film akkurat når broen begynner å gi etter.
+- Spøkelse av forrige forsøk, så du ser hvor det gikk galt.
+- Lyd som bygger spenning: knirk som blir tettere, et stille øyeblikk før bruddet, en komisk lyd når tiny lander.
+- Replay etter fall: kameraet viser staven som røk.
+- Små dyr på broen for stemning (en edderkopp, en bille som går over).
+- Belastning vises uten at materialet skifter farge eller får omriss (tre skal se ut som tre, jern som jern): f.eks. synlig bøy, små sprekker, støv eller gnister.
+
 ## Idéer til sparring
 
 ### [~] Flytte objekter som hjelpemiddel (og risikoen for at de faller)
@@ -148,3 +181,11 @@ Rune foreslår: når man står øverst på høye plasser, for eksempel doen, kan
 ### [~] Fra tester: Rune · «Når jeg flyttet skjermen så blir flagget med» (R235) (v2.283, Byggeskolen)
 Rune skriver i rapporten (Trapp, liggende): når han flyttet skjermen, ble flagget med. Rune bekreftet at det gjelder målflagget på brettet: det skal stå fast på terrenget når han drar/flytter utsnittet, men følger med. Sjekk i Playwright (Byggeskolen, Trapp, liggende) om flagget tegnes i skjermkoordinater i stedet for verdenskoordinater, og skriv som R-punkt. Følger R234 (liggende layout).
 
+## Lagre og dele broer (fra Rune, 2026-12-17, langt bak i køen)
+Spillet har ingen innlogging.
+### [ ] 1. Mine broer på telefonen
+Broene dine lagres lokalt på telefonen og kan åpnes igjen.
+### [ ] 2. Del en bro som kode eller lenke
+Bygger videre på byggekodene (TLM1): en kort kode eller lenke som en annen kan åpne og få samme bro.
+### [ ] 3. Del med andre spillere (senere)
+En felles liste (f.eks. populære broer, dagens bro) uten innlogging, med kallenavn. Krever en plan mot juks og upassende navn før det lages.

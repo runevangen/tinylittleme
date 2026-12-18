@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R296 · Sted 16: langt spenn der trekanter lønner seg (Fra tester: Rune) (v2.378)
+lab16 «Langt spenn», spenn 14, tre og tau, bil. Flate broer ryker, fagverket holder; budsjett romslig (fysikk først). `test_langt.mjs`.
+
 ### [x] R295 · Stålbroen spretter som en trampoline (Fra tester: Rune) (v2.377)
 Bare tegning: stål får et kritisk dempet filter i `build_sway_logic.js` (`SWAY_MAT`), tre/tau uendret. Fysikkdemping av stål (`damp` 0,95–0,99 i `GRID_MAT.steel`) roet broen, men endret utfallet for stue1, bad1, barn2 og verksted1 (bil/robot satt fast eller ball falt), så den venter (se backlog).
 

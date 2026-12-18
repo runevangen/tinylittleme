@@ -40,7 +40,7 @@ const judge = (k, B, won) => GS.judge(B.site, GS.stageOf(site(k)), B.placed, B.l
     const rope = row(() => 'rope'); assert.ok(!wins(k, rope, 1), `${k}: en rett rad av tau bærer ikke (selv med lett last)`); assert.deepEqual(RF.flatRopes(rope).length, chain.length - 1, `${k}: alle tauene ligger flatt`);
     // tauet midt i veien (et kort hull ved ankeret, 1,25, kan bilen hoppe over: da bærer ikke tauet, det er bare hull)
     // en rad av stål/tre der én stav er tau taper også (tauet er ikke vei: bilen faller ned i hullet)
-    for (const m of ['steel', 'wood']) { const mixed = row((i) => (i === 1 ? 'rope' : m)); assert.ok(!wins(k, mixed, 1), `${k}: ${m} med ett flatt tau midt i veien taper`); n++; }
+    for (const m of ['steel', 'wood'].filter((q) => G.allowedMats(s).includes(q))) { const mixed = row((i) => (i === 1 ? 'rope' : m)); assert.ok(!wins(k, mixed, 1), `${k}: ${m} med ett flatt tau midt i veien taper`); n++; }
   }
   assert.ok(n >= 14, 'prøvde alle steder: ' + n);
 }

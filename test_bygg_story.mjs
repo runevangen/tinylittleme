@@ -7,9 +7,9 @@ const read = (f) => fs.readFileSync(f, 'utf8');
 const lvl = JSON.parse(read('levels/bygglab.level.json'));
 const sites = lvl.buildSites || lvl.build?.sites || [];
 const lab = sites.filter((s) => s.lab);
-assert.equal(lab.length, 15, 'alle Bygglab-steder finnes');
+assert.equal(lab.length, 16, 'alle Bygglab-steder finnes (R296: 16)');
 const withStory = lab.filter((s) => s.lab.story);
-assert.equal(withStory.length, 15, 'R290: alle 15 steder har oppdrag'); assert.deepEqual(withStory.map((s) => s.lab.key), STORY.keys, 'nøklene følger STORY.keys');
+assert.equal(withStory.length, 16, 'R290, R296: alle 16 steder har oppdrag'); assert.deepEqual(withStory.map((s) => s.lab.key), STORY.keys, 'nøklene følger STORY.keys');
 const s8 = withStory.find((s) => s.lab.key === 'materialer');
 assert.equal(s8.lab.story.fig, 'robot');
 assert.ok(storyOf(s8) && storyOn({ on: true, site: s8 }) && !storyOn({ on: false, site: s8 }), 'bryteren slår av');
@@ -36,7 +36,7 @@ assert.ok(/TRY/.test(i18n.split(`'${k.lose}'`)[2]) && /PRØV/.test(i18n.split(`'
   for (const s of lab) { const kk = storyKeys(s.lab.story); for (const key of [kk.task, kk.win, kk.lose]) assert.equal(i18n.split(`'${key}'`).length - 1, 2, `${key} på begge språk`);
     const nbL = i18n.split(`'${kk.lose}': '`)[1].split("'")[0], enL = i18n.split(`'${kk.lose}': '`)[2].split("'")[0];
     assert.ok(/PRØV/.test(nbL) && /TRY/.test(enL), `${s.lab.key}: tap nevner PRØV/TRY`); assert.ok(!/\b(tast|Enter|mellomrom|key)\b/i.test(nbL + enL)); loses.add(nbL); }
-  assert.equal(loses.size, 15, 'egen forklaring ved tap per sted');
+  assert.equal(loses.size, 16, 'egen forklaring ved tap per sted');
 }
 assert.equal(storyTask((x) => x, s8.lab.story, 'bygg'), `${k.task} bygg`);
 // fysikk, last, budsjett og stjerner uendret mot den gamle filen i git

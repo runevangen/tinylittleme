@@ -26,8 +26,8 @@ const SOL = {   // R246: tau er ikke vei lenger, så løsningene er stål: på g
 
 // ---------- 1) stedene som data ----------
 {
-  assert.deepEqual(sites.slice(10).map((s) => s.lab.key), KEYS, 'sted 11–15 i rekkefølge'); assert.deepEqual(sites.slice(10).map((s) => s.lab.n), [11, 12, 13, 14, 15]);
-  assert.ok(sites.every((s) => s.lab.of === 15), 'of = 15 på alle');
+  assert.deepEqual(sites.slice(10, 15).map((s) => s.lab.key), KEYS, 'sted 11–15 i rekkefølge'); assert.deepEqual(sites.slice(10, 15).map((s) => s.lab.n), [11, 12, 13, 14, 15]);
+  assert.ok(sites.every((s) => s.lab.of === 16), 'of = 16 på alle (R296: sted 16 Langt spenn)');
   for (const k of KEYS) {
     const s = site(k), st = GS.stageOf(s); assert.ok(st && st.maxRods >= 2 && st.maxRods <= 5, `${k}: stavbudsjett`); assert.ok(st.budget <= 14, `${k}: trangt budsjett`);   // R246: uten tau som vei er stål eneste som holder; billigste stål-løsning koster 11 (gap 7) og 14 (gap 9), så budsjettet er satt like over
     assert.ok(s.grid.stars.three.cost <= s.grid.stars.two.cost && s.grid.stars.two.cost <= st.budget, `${k}: stjerner innenfor budsjettet`); assert.ok(s.grid.stars.two.parts <= st.maxRods, `${k}: stjerner innenfor stavbudsjettet`);

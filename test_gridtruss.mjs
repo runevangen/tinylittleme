@@ -6,10 +6,11 @@ import assert from 'node:assert/strict';
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify(new URL('./lib/three.module.min.js', import.meta.url).href)},shortCircuit:true}; return n(s,c); }`));
 const BM = await import('./build_materials.js'), BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), BB = await import('./build_budget.js'), GS = await import('./grid_stress.js'), EX = await import('./grid_example.js'), I18 = await import('./i18n.js');
 const lab = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8'));
-const gridSites = lab.build.sites.filter((s) => s.grid && !s.grid.anchors && !s.grid.stage?.maxRods),   // R237: steder med stavbudsjett har ikke eksempelbro;   // R74: de to med egne ankre (trapp, vippe) har ikke kjøredekk
+const gridSites = lab.build.sites.filter((s) => s.grid && !s.grid.anchors && !s.grid.stage?.maxRods && !s.grid.mats),   // R296: Langt spenn (bare tre og tau, 8 felt) prøves for seg under   // R237: steder med stavbudsjett har ikke eksempelbro;   // R74: de to med egne ankre (trapp, vippe) har ikke kjøredekk
   allGrid = lab.build.sites.filter((s) => s.grid), site = (k) => lab.build.sites.find((s) => s.lab.key === k);
 const mk = (s, deck = true) => { const B = BL.createBuild(s, {}, []); B.gridDeck = deck; G.setMode(B, 'grid'); return B; };
-assert.equal(allGrid.length, 15, 'R74 (R237): femten rutenettsteder i Bygglab'); assert.equal(gridSites.length, 7, 'sju av dem har to ankre på lik høyde');
+assert.equal(allGrid.length, 16, 'R74 (R237, R296): seksten rutenettsteder i Bygglab'); assert.equal(gridSites.length, 7, 'sju av dem har to ankre på lik høyde og vanlige materialer');
+{ const L16 = site('langt'), B16 = mk(L16), r16 = EX.applyExample(B16); assert.ok(r16.ok && B16.rg.rods.every((q) => G.allowedMats(L16).includes(q.mat)), 'R296: eksempelbroen på Langt spenn bruker bare tillatte materialer (tre)'); }
 
 // ---------- 1) farge-skala ----------
 {
@@ -46,7 +47,7 @@ assert.equal(allGrid.length, 15, 'R74 (R237): femten rutenettsteder i Bygglab');
     const top = G.gAddNode(B, d1.u, st).node; const r = G.gAddRod(B, d1.id, top.id, 'wood'); assert.ok(r.ok, JSON.stringify(r)); assert.equal(B.rg.rods.length, N + 1); assert.ok(G.gRemoveRod(B, r.rod.id)); assert.equal(G.gAddRod(B, d1.id, 'a1', 'wood').ok, false, 'dekket kan ikke dobles');
     assert.equal(G.gridStats(B).rods, 0, 'dekket teller ikke som det du la til'); assert.equal(G.gridStats(B).deck, N);
     // NULLSTILL: dekket står igjen
-    assert.equal(G.nodeOf(B.rg, top.id), undefined, 'R154: den løse knuten ble ryddet bort sammen med staven'); const top2 = G.gAddNode(B, d1.u, st).node; G.gAddRod(B, d1.id, top2.id, 'steel'); assert.ok(G.gReset(B)); assert.equal(B.rg.rods.length, N); assert.ok(B.rg.deck); assert.equal(G.gReset(B), false, 'bare dekket: ingenting å nullstille'); assert.ok(G.gUndo(B) && B.rg.rods.length === N + 1, 'ANGRE tar tilbake');
+    assert.equal(G.nodeOf(B.rg, top.id), undefined, 'R154: den løse knuten ble ryddet bort sammen med staven'); const top2 = G.gAddNode(B, d1.u, st).node; G.gAddRod(B, d1.id, top2.id, G.allowedMats(s).includes('steel') ? 'steel' : 'rope'); /* R296: Langt spenn har ikke stål */ assert.ok(G.gReset(B)); assert.equal(B.rg.rods.length, N); assert.ok(B.rg.deck); assert.equal(G.gReset(B), false, 'bare dekket: ingenting å nullstille'); assert.ok(G.gUndo(B) && B.rg.rods.length === N + 1, 'ANGRE tar tilbake');
   }
   // steder uten to ankre på samme høyde får ikke dekk, og uten valget (gridDeck) er alt som før
   assert.equal(G.deckPoints({ ...site('bro'), anchors: [{ u: -3.5, v: 0 }, { u: 3.5, v: 1 }] }), null); assert.equal(G.deckPoints({ ...site('bro'), anchors: [{ u: 0, v: 2 }] }), null);

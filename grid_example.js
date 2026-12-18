@@ -10,7 +10,7 @@ export function exampleSpec(site, opts = {}) {
   if (site?.grid?.stage?.maxRods) return null;   // R237: steder med stavbudsjett: eksempelbroen har flere staver enn du får bruke
   const d = deckPoints(site); if (!d) return null;
   const cols = [d.left, ...d.mid, d.right], N = cols.length - 1; if (N < EXAMPLE_MIN_PANELS) return null;
-  const st = gridStep(site), rows = opts.rows || 1, v = d.left.v + rows * st, steel = opts.top || 'steel', side = opts.side || 'steel';
+  const st = gridStep(site), rows = opts.rows || 1, v = d.left.v + rows * st, mat0 = !Array.isArray(site.grid?.mats) || site.grid.mats.includes('steel') ? 'steel' : 'wood', steel = opts.top || mat0, side = opts.side || mat0;   // R296: steder uten stål (`grid.mats`, Langt spenn, Hengebro) får eksempelet i tre
   const nodes = [], rods = [];
   for (let i = 1; i < N; i++) nodes.push([`t${i}`, cols[i].u, v]);
   for (let i = 1; i < N; i++) rods.push([`d${i}`, `t${i}`, side]);   // loddrette

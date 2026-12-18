@@ -16,7 +16,7 @@
     "note": "Bygglab (R67). Ti byggesteder i én bane; spillet åpner byggeskjermen ved start (valg i ⚙). Vanskelig vei uten bygging: gå på gulvet og hopp opp på sokkelen."
   },
   "room": {
-    "width": 2350,
+    "width": 2500,
     "depth": 200,
     "height": 240,
     "floor": {
@@ -39,10 +39,10 @@
     "z": 55
   },
   "goal": {
-    "x": 2316,
+    "x": 2466,
     "y": 15,
     "z": 100,
-    "on": "ped_b15",
+    "on": "ped_b16",
     "note": "Flagget etter siste sted."
   },
   "windows": [
@@ -78,7 +78,7 @@
       ],
       "confidence": 1,
       "photos": [],
-      "help": "Sted 1/15\nTrykk BYGG for å bygge her."
+      "help": "Sted 1/16\nTrykk BYGG for å bygge her."
     },
     {
       "id": "ped_b1",
@@ -145,7 +145,7 @@
       ],
       "confidence": 1,
       "photos": [],
-      "help": "Sted 2/15\nTrykk BYGG for å bygge her."
+      "help": "Sted 2/16\nTrykk BYGG for å bygge her."
     },
     {
       "id": "ped_b2",
@@ -212,7 +212,7 @@
       ],
       "confidence": 1,
       "photos": [],
-      "help": "Sted 3/15\nTrykk BYGG for å bygge her."
+      "help": "Sted 3/16\nTrykk BYGG for å bygge her."
     },
     {
       "id": "ped_b3",
@@ -279,7 +279,7 @@
       ],
       "confidence": 1,
       "photos": [],
-      "help": "Sted 4/15\nTrykk BYGG for å bygge her."
+      "help": "Sted 4/16\nTrykk BYGG for å bygge her."
     },
     {
       "id": "ped_b4",
@@ -346,7 +346,7 @@
       ],
       "confidence": 1,
       "photos": [],
-      "help": "Sted 5/15\nTrykk BYGG for å bygge her."
+      "help": "Sted 5/16\nTrykk BYGG for å bygge her."
     },
     {
       "id": "ped_b5",
@@ -413,7 +413,7 @@
       ],
       "confidence": 1,
       "photos": [],
-      "help": "Sted 6/15\nTrykk BYGG for å bygge her."
+      "help": "Sted 6/16\nTrykk BYGG for å bygge her."
     },
     {
       "id": "ped_b6",
@@ -480,7 +480,7 @@
       ],
       "confidence": 1,
       "photos": [],
-      "help": "Sted 7/15\nTrykk BYGG for å bygge her."
+      "help": "Sted 7/16\nTrykk BYGG for å bygge her."
     },
     {
       "id": "ped_b7",
@@ -547,7 +547,7 @@
       ],
       "confidence": 1,
       "photos": [],
-      "help": "Sted 8/15\nTrykk BYGG for å bygge her."
+      "help": "Sted 8/16\nTrykk BYGG for å bygge her."
     },
     {
       "id": "ped_b8",
@@ -614,7 +614,7 @@
       ],
       "confidence": 1,
       "photos": [],
-      "help": "Sted 9/15\nTrykk BYGG for å bygge her."
+      "help": "Sted 9/16\nTrykk BYGG for å bygge her."
     },
     {
       "id": "ped_b9",
@@ -681,7 +681,7 @@
       ],
       "confidence": 1,
       "photos": [],
-      "help": "Sted 10/15\nTrykk BYGG for å bygge her."
+      "help": "Sted 10/16\nTrykk BYGG for å bygge her."
     },
     {
       "id": "ped_b10",
@@ -748,7 +748,7 @@
       ],
       "confidence": 1,
       "photos": [],
-      "help": "Sted 11/15\nTrykk BYGG for å bygge her."
+      "help": "Sted 11/16\nTrykk BYGG for å bygge her."
     },
     {
       "id": "ped_b11",
@@ -815,7 +815,7 @@
       ],
       "confidence": 1,
       "photos": [],
-      "help": "Sted 12/15\nTrykk BYGG for å bygge her."
+      "help": "Sted 12/16\nTrykk BYGG for å bygge her."
     },
     {
       "id": "ped_b12",
@@ -882,7 +882,7 @@
       ],
       "confidence": 1,
       "photos": [],
-      "help": "Sted 13/15\nTrykk BYGG for å bygge her."
+      "help": "Sted 13/16\nTrykk BYGG for å bygge her."
     },
     {
       "id": "ped_b13",
@@ -949,7 +949,7 @@
       ],
       "confidence": 1,
       "photos": [],
-      "help": "Sted 14/15\nTrykk BYGG for å bygge her."
+      "help": "Sted 14/16\nTrykk BYGG for å bygge her."
     },
     {
       "id": "ped_b14",
@@ -1016,7 +1016,7 @@
       ],
       "confidence": 1,
       "photos": [],
-      "help": "Sted 15/15\nTrykk BYGG for å bygge her."
+      "help": "Sted 15/16\nTrykk BYGG for å bygge her."
     },
     {
       "id": "ped_b15",
@@ -1028,8 +1028,8 @@
         2325,
         0,
         15,
-        0,
-        200
+        60,
+        140
       ],
       "confidence": 1,
       "photos": []
@@ -1059,6 +1059,73 @@
       "box": [
         2312.8,
         2324,
+        35,
+        45,
+        99.5,
+        100.5
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "ped_a16",
+      "kind": "box",
+      "material": "wood",
+      "color": "#a98050",
+      "box": [
+        2325,
+        2365,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": [],
+      "help": "Sted 16/16\nTrykk BYGG for å bygge her."
+    },
+    {
+      "id": "ped_b16",
+      "kind": "box",
+      "material": "wood",
+      "color": "#b98a55",
+      "box": [
+        2435,
+        2475,
+        0,
+        15,
+        0,
+        200
+      ],
+      "confidence": 1,
+      "photos": []
+    },
+    {
+      "id": "flagg_stang_16",
+      "kind": "box",
+      "material": "plastic",
+      "color": "#f5f1e8",
+      "box": [
+        2461.2,
+        2462.8,
+        15,
+        45,
+        99.2,
+        100.8
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "flagg_duk_16",
+      "kind": "box",
+      "material": "fabric",
+      "color": "#e0453a",
+      "box": [
+        2462.8,
+        2474,
         35,
         45,
         99.5,
@@ -1136,7 +1203,7 @@
     "sites": [
       {
         "id": "lab1",
-        "label": "Sted 1/15",
+        "label": "Sted 1/16",
         "at": [
           150,
           100
@@ -1196,7 +1263,7 @@
         "lab": {
           "key": "bro",
           "n": 1,
-          "of": 15,
+          "of": 16,
           "flag": [
             212,
             15,
@@ -1341,7 +1408,7 @@
       },
       {
         "id": "lab2",
-        "label": "Sted 2/15",
+        "label": "Sted 2/16",
         "at": [
           300,
           100
@@ -1440,7 +1507,7 @@
         "lab": {
           "key": "trapp",
           "n": 2,
-          "of": 15,
+          "of": 16,
           "flag": [
             362,
             40,
@@ -1623,7 +1690,7 @@
       },
       {
         "id": "lab3",
-        "label": "Sted 3/15",
+        "label": "Sted 3/16",
         "at": [
           450,
           100
@@ -1674,7 +1741,7 @@
         "lab": {
           "key": "vippe",
           "n": 3,
-          "of": 15,
+          "of": 16,
           "flag": [
             512,
             32.5,
@@ -1780,7 +1847,7 @@
       },
       {
         "id": "lab4",
-        "label": "Sted 4/15",
+        "label": "Sted 4/16",
         "at": [
           600,
           100
@@ -1897,7 +1964,7 @@
         "lab": {
           "key": "fagverk",
           "n": 4,
-          "of": 15,
+          "of": 16,
           "flag": [
             662,
             15,
@@ -2122,7 +2189,7 @@
       },
       {
         "id": "lab5",
-        "label": "Sted 5/15",
+        "label": "Sted 5/16",
         "at": [
           750,
           100
@@ -2219,7 +2286,7 @@
         "lab": {
           "key": "tau",
           "n": 5,
-          "of": 15,
+          "of": 16,
           "flag": [
             812,
             15,
@@ -2609,7 +2676,7 @@
       },
       {
         "id": "lab6",
-        "label": "Sted 6/15",
+        "label": "Sted 6/16",
         "at": [
           900,
           100
@@ -2674,7 +2741,7 @@
         "lab": {
           "key": "last",
           "n": 6,
-          "of": 15,
+          "of": 16,
           "flag": [
             962,
             15,
@@ -2838,7 +2905,7 @@
       },
       {
         "id": "lab7",
-        "label": "Sted 7/15",
+        "label": "Sted 7/16",
         "at": [
           1050,
           100
@@ -2955,7 +3022,7 @@
         "lab": {
           "key": "taaler",
           "n": 7,
-          "of": 15,
+          "of": 16,
           "flag": [
             1112,
             15,
@@ -3173,7 +3240,7 @@
       },
       {
         "id": "lab8",
-        "label": "Sted 8/15",
+        "label": "Sted 8/16",
         "at": [
           1200,
           100
@@ -3233,7 +3300,7 @@
         "lab": {
           "key": "materialer",
           "n": 8,
-          "of": 15,
+          "of": 16,
           "flag": [
             1262,
             15,
@@ -3453,7 +3520,7 @@
       },
       {
         "id": "lab9",
-        "label": "Sted 9/15",
+        "label": "Sted 9/16",
         "at": [
           1350,
           100
@@ -3513,7 +3580,7 @@
         "lab": {
           "key": "bred",
           "n": 9,
-          "of": 15,
+          "of": 16,
           "flag": [
             1412,
             15,
@@ -3671,7 +3738,7 @@
       },
       {
         "id": "lab10",
-        "label": "Sted 10/15",
+        "label": "Sted 10/16",
         "at": [
           1500,
           100
@@ -3731,7 +3798,7 @@
         "lab": {
           "key": "henge",
           "n": 10,
-          "of": 15,
+          "of": 16,
           "flag": [
             1562,
             15,
@@ -3931,7 +3998,7 @@
       },
       {
         "id": "lab11",
-        "label": "Sted 11/15",
+        "label": "Sted 11/16",
         "at": [
           1650,
           100
@@ -3991,7 +4058,7 @@
         "lab": {
           "key": "faa",
           "n": 11,
-          "of": 15,
+          "of": 16,
           "flag": [
             1712,
             15,
@@ -4103,7 +4170,7 @@
       },
       {
         "id": "lab12",
-        "label": "Sted 12/15",
+        "label": "Sted 12/16",
         "at": [
           1800,
           100
@@ -4163,7 +4230,7 @@
         "lab": {
           "key": "tung",
           "n": 12,
-          "of": 15,
+          "of": 16,
           "flag": [
             1862,
             15,
@@ -4276,7 +4343,7 @@
       },
       {
         "id": "lab13",
-        "label": "Sted 13/15",
+        "label": "Sted 13/16",
         "at": [
           1950,
           100
@@ -4336,7 +4403,7 @@
         "lab": {
           "key": "hull",
           "n": 13,
-          "of": 15,
+          "of": 16,
           "flag": [
             2012,
             15,
@@ -4470,7 +4537,7 @@
       },
       {
         "id": "lab14",
-        "label": "Sted 14/15",
+        "label": "Sted 14/16",
         "at": [
           2100,
           100
@@ -4521,7 +4588,7 @@
         "lab": {
           "key": "skraa",
           "n": 14,
-          "of": 15,
+          "of": 16,
           "flag": [
             2162,
             32.5,
@@ -4628,7 +4695,7 @@
       },
       {
         "id": "lab15",
-        "label": "Sted 15/15",
+        "label": "Sted 15/16",
         "at": [
           2250,
           100
@@ -4710,7 +4777,7 @@
         "lab": {
           "key": "slutt",
           "n": 15,
-          "of": 15,
+          "of": 16,
           "flag": [
             2312,
             15,
@@ -4848,6 +4915,432 @@
               ]
             ]
           }
+        }
+      },
+      {
+        "id": "lab16",
+        "label": "Sted 16/16",
+        "at": [
+          2400,
+          100
+        ],
+        "y": 15,
+        "w": 100,
+        "h": 60,
+        "d": 20,
+        "anchors": [
+          [
+            -35,
+            0
+          ],
+          [
+            35,
+            0
+          ]
+        ],
+        "deck": [
+          [
+            -47.5,
+            -35
+          ],
+          [
+            35,
+            47.5
+          ]
+        ],
+        "start": [
+          -40,
+          0
+        ],
+        "goal": [
+          40,
+          0
+        ],
+        "ref": {
+          "placed": [
+            {
+              "id": "p1",
+              "type": "ruler",
+              "u": -2.5,
+              "v": 0.2,
+              "rot": 0
+            },
+            {
+              "id": "p2",
+              "type": "ruler",
+              "u": 2.5,
+              "v": 0.6,
+              "rot": 0
+            }
+          ],
+          "links": [
+            {
+              "id": "t1",
+              "kind": "tape",
+              "a": "p1",
+              "la": {
+                "x": 2.5,
+                "y": 0.2
+              },
+              "b": "p2",
+              "lb": {
+                "x": -2.5,
+                "y": -0.2
+              }
+            },
+            {
+              "id": "t2",
+              "kind": "tape",
+              "a": "p1",
+              "la": {
+                "x": 4.5,
+                "y": 0.2
+              },
+              "b": "p2",
+              "lb": {
+                "x": -0.5,
+                "y": -0.2
+              }
+            }
+          ],
+          "surfaces": [
+            {
+              "id": "@bro",
+              "u0": -7.5,
+              "u1": 7.5,
+              "top": 0.8
+            }
+          ]
+        },
+        "lab": {
+          "key": "langt",
+          "n": 16,
+          "of": 16,
+          "flag": [
+            2462,
+            15,
+            100
+          ],
+          "story": {
+            "key": "langt",
+            "fig": "robot"
+          },
+          "solutions": [
+            {
+              "name": "to linjaler teipet med overlapp",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "ruler",
+                  "u": -2.5,
+                  "v": 0.2,
+                  "rot": 0
+                },
+                {
+                  "id": "p2",
+                  "type": "ruler",
+                  "u": 2.5,
+                  "v": 0.6,
+                  "rot": 0
+                }
+              ],
+              "links": [
+                {
+                  "id": "t1",
+                  "kind": "tape",
+                  "a": "p1",
+                  "la": {
+                    "x": 2.5,
+                    "y": 0.2
+                  },
+                  "b": "p2",
+                  "lb": {
+                    "x": -2.5,
+                    "y": -0.2
+                  }
+                },
+                {
+                  "id": "t2",
+                  "kind": "tape",
+                  "a": "p1",
+                  "la": {
+                    "x": 4.5,
+                    "y": 0.2
+                  },
+                  "b": "p2",
+                  "lb": {
+                    "x": -0.5,
+                    "y": -0.2
+                  }
+                }
+              ],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -7.5,
+                  "u1": 7.5,
+                  "top": 0.8
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a16",
+                "@bro",
+                "ped_b16"
+              ]
+            },
+            {
+              "name": "to linjaler ende mot ende, hengt i to tau",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "ruler",
+                  "u": -3,
+                  "v": 0.2,
+                  "rot": 0
+                },
+                {
+                  "id": "p2",
+                  "type": "ruler",
+                  "u": 3,
+                  "v": 0.2,
+                  "rot": 0
+                }
+              ],
+              "links": [
+                {
+                  "id": "t1",
+                  "kind": "tape",
+                  "a": "p1",
+                  "la": {
+                    "x": 4,
+                    "y": 0
+                  },
+                  "b": "p2",
+                  "lb": {
+                    "x": -4,
+                    "y": 0
+                  }
+                },
+                {
+                  "id": "r1",
+                  "kind": "rope",
+                  "a": "p1",
+                  "la": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "b": null,
+                  "lb": null,
+                  "g": {
+                    "u": 0,
+                    "v": 8
+                  }
+                },
+                {
+                  "id": "r2",
+                  "kind": "rope",
+                  "a": "p2",
+                  "la": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "b": null,
+                  "lb": null,
+                  "g": {
+                    "u": 0,
+                    "v": 8
+                  }
+                }
+              ],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -8,
+                  "u1": 8,
+                  "top": 0.4
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a16",
+                "@bro",
+                "ped_b16"
+              ]
+            }
+          ]
+        },
+        "grid": {
+          "step": 8.75,
+          "stars": {
+            "three": {
+              "cost": 30,
+              "parts": 19
+            },
+            "two": {
+              "cost": 40,
+              "parts": 25
+            }
+          },
+          "stage": {
+            "loads": [
+              "car"
+            ],
+            "massK": 1.4,
+            "famMassK": 7,
+            "budget": 60
+          },
+          "mats": [
+            "wood",
+            "rope"
+          ],
+          "solution": {
+            "name": "trekantbro (Warren) av tre",
+            "nodes": [
+              [
+                -26.25,
+                0
+              ],
+              [
+                -17.5,
+                0
+              ],
+              [
+                -8.75,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                8.75,
+                0
+              ],
+              [
+                17.5,
+                0
+              ],
+              [
+                26.25,
+                0
+              ],
+              [
+                -26.25,
+                17.5
+              ],
+              [
+                -8.75,
+                17.5
+              ],
+              [
+                8.75,
+                17.5
+              ],
+              [
+                26.25,
+                17.5
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "wood"
+              ],
+              [
+                2,
+                3,
+                "wood"
+              ],
+              [
+                3,
+                4,
+                "wood"
+              ],
+              [
+                4,
+                5,
+                "wood"
+              ],
+              [
+                5,
+                6,
+                "wood"
+              ],
+              [
+                6,
+                7,
+                "wood"
+              ],
+              [
+                7,
+                8,
+                "wood"
+              ],
+              [
+                8,
+                1,
+                "wood"
+              ],
+              [
+                9,
+                10,
+                "wood"
+              ],
+              [
+                10,
+                11,
+                "wood"
+              ],
+              [
+                11,
+                12,
+                "wood"
+              ],
+              [
+                0,
+                9,
+                "wood"
+              ],
+              [
+                3,
+                9,
+                "wood"
+              ],
+              [
+                3,
+                10,
+                "wood"
+              ],
+              [
+                5,
+                10,
+                "wood"
+              ],
+              [
+                5,
+                11,
+                "wood"
+              ],
+              [
+                7,
+                11,
+                "wood"
+              ],
+              [
+                7,
+                12,
+                "wood"
+              ],
+              [
+                1,
+                12,
+                "wood"
+              ]
+            ]
+          },
+          "loseKey": "lab.lose.langt"
         }
       }
     ],
