@@ -107,7 +107,7 @@ import { createHow, howCss } from './buildhow_view.js';   // R202: «vis meg hvo
 import { howSteps } from './buildhow_logic.js';
 import { createTemplates, tplCss } from './buildtpl_view.js';   // R201: MALER (ferdige maler du trykker inn)
 import { drawGlow, drawPreview } from './buildguide_view.js';   // R142: hint og VIS MEG etter feilforsøk på et påkrevd bygg
-import { HELP, helpLevel, createFailBook, hintKey, showSpecOf, applyShowGrid, logLines as helpLog } from './buildhelp_logic.js';
+import { HELP, helpLevel, helpFor, refPartsReady, createFailBook, hintKey, showSpecOf, applyShowGrid, logLines as helpLog } from './buildhelp_logic.js';
 import { createGhostWorldView } from './buildghostw_view.js';   // R132: spøkelsesbro i verden
 import { ghostWorldVisible, ghostCard, cardCompact, cardMark, cardShow, cardOpacity, GHOST } from './buildghostw_logic.js';
 import { squareTipShould } from './badebro_logic.js';   // R119: firkant uten diagonal
@@ -514,14 +514,17 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
     return { skin, series, nextLocked, topState: tn ? tn.state : null, nextName: nx ? bnName(nx) : '', curName: bnName(active), prevName: prev ? bnName(prev) : '', phase, ...r, allDone: !!lab && stagesOf(sites).every((q) => gPass().has(q.id)) };
   }
   const bn = createBuildNext({ root, T, logEv, toast, state: bnState, goNext: (how) => { const s = bnState(), nx = s && s.series && s.series.next; return !!nx && !s.nextLocked && siteGoTo(nx); }, again: () => { if (sim) stopSim('resultatknapp'); }, back: () => { if (sim) stopSim('resultatknapp'); close('tilbake'); } });
-  // R142: sikkerhetsnett på det påkrevde bygget: hint etter 3 feilforsøk, VIS MEG etter 5 (buildhelp_logic.js). Tellingen lagres per brett og sted.
+  // R142: sikkerhetsnett på byggestedet: hint etter 3 feilforsøk, VIS MEG etter 5 (buildhelp_logic.js). Tellingen lagres per brett og sted. R313: alle steder på vanlige brett.
   const helpBook = createFailBook(store), helpLogged = new Set();
-  const helpSite = (s) => { const h = getHelp(); return !!(h && h.on && s && h.site === s.id); };
+  // R313: hjelpen gjelder alle byggesteder på vanlige brett (helpFor); lyden for nødvendig bygg (R196) gjelder fortsatt bare det påkrevde stedet (reqSite)
+  const reqSite = (s) => { const h = getHelp(); return !!(h && h.on && s && h.site === s.id); };
+  const helpSite = (s) => { const h = getHelp(); return !!h && helpFor({ on: h.on, site: s, required: h.site, all: h.all !== false, lab: !!lab }); };
   const helpFails = (s) => (helpSite(s) ? helpBook.count(levelId, s.id) : 0);
   function helpState() {
     if (!active || sim || !helpSite(active)) return null;
     const n = helpFails(active), lv = helpLevel(n, true); if (!lv) return { level: 0 };
-    return { level: lv, text: T(hintKey(active)), show: lv >= 2 && !!showSpecOf(active) };
+    const gOn = !!grid.on(), hint = T(hintKey(active, gOn)), can = lv >= 2 && !!showSpecOf(active, gOn), ready = can && refPartsReady(active, getB(active), gOn);   // R313: rutenett eller klassisk etter skjermen; klassisk VIS MEG først når delene er funnet
+    return { level: lv, text: can && !ready ? `${hint} ${T('bh.parts')}` : hint, show: ready };
   }
   // R233: VIS LØSNING i Byggeskolen: etter et mislykket forsøk kan første løsning (lab.solutions[0]) vises som blek ghost over brettet; spillerens deler røres ikke
   const labFails = createLabFails(store); let lhOpen = false, lhHi = -1, lhPc = false;   // R243: lhHi = uthevet steg
@@ -571,7 +574,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
   }
   const helpView = createBuildHelp({ root, T, logEv, state: helpState, onShow: () => showMe('knapp') });
   function showMe(how) {
-    if (!active || sim || !helpSite(active)) return false; const B = getB(active), sp = showSpecOf(active); if (!sp) return false;
+    if (!active || sim || !helpSite(active)) return false; const B = getB(active), sp = showSpecOf(active, !!grid.on()); if (!sp) return false;
     const n = helpFails(active); let ok = false;
     if (sp.kind === 'grid') { ok = applyShowGrid(B, active).ok; if (ok) { sel = null; selLink = null; } } else ok = placeRefFn(active.id);
     if (!ok) { toast(T('bh.none')); return false; }
@@ -1554,7 +1557,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
     if (grid.restoreMode()) { view = fitNow(); labels(); }   // R75: sist valgte modus huskes
     bux.reset(); cbx.reset(); how.reset(); trh.reset(); swp.reset(); bn.reset(); buxEnter();   // R92 (R96: cbx)
     logEv('bygg', `inn ${s.id}: ${B.have.length} deler, ${B.placed.length} plassert`);
-    if (helpSite(s)) { audio?.breq?.('open'); logEv('bygg', sndLog('breq', 'open')); }   // R196: nødvendig bygg åpner
+    if (reqSite(s)) { audio?.breq?.('open'); logEv('bygg', sndLog('breq', 'open')); }   // R196: nødvendig bygg åpner
     try { onOpen(s.id); } catch { /* R95: hekt for Byggeskolen */ }
     if (inWorld()) { root.classList.add('inworld'); document.body.classList.add('bldworld'); if (transOn()) wtrStart('in'); wcamKey = ''; const c = worldCamNow(); if (worldLogged !== s.id) { worldLogged = s.id; logEv('bygg', `R303 bygg i verden ${s.id}: kamera i sidevisning, avstand ${c ? c.d.toFixed(1) : '?'}, ${view.scale.toFixed(1)} px per enhet`); } }
     return true;
@@ -1570,7 +1573,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
     }
     wtr = null; clearTimeout(wtrTimer); root.classList.remove('wtrans');
     const B = getB(active);
-    if (helpSite(active)) audio?.breq?.('close');   // R196
+    if (reqSite(active)) audio?.breq?.('close');   // R196
     logEv('bygg', `ut (${why}): ${B.placed.length}/${B.have.length} plassert`);
     if (committed.has(active.id) && committed.get(active.id) !== sigOf(B)) { uncommitWorld(active, 'endret uten ny prøve'); solved.delete(active.id); }   // R26: et endret bygg må prøves på nytt før det står i verden
     resetRunState('ut'); closeModal(); nofloor.hide(); gguide.reset(); tool = null; linkFrom = null;

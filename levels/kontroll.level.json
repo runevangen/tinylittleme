@@ -846,7 +846,29 @@
       "u1": 5.5
      }
     ],
-    "en": "The hole between platform 2 and 3"
+    "en": "The hole between platform 2 and 3",
+    "stars": {
+     "three": {
+      "cost": 4,
+      "parts": 3
+     },
+     "two": {
+      "cost": 8,
+      "parts": 6
+     }
+    },
+    "ref": {
+     "placed": [
+      {
+       "id": "d2",
+       "type": "plank_l",
+       "u": 0,
+       "v": 0.25,
+       "rot": 0
+      }
+     ],
+     "links": []
+    }
    },
    {
     "id": "trapp1",
@@ -876,7 +898,43 @@
       "top": 3
      }
     ],
-    "en": "Up onto the shelf (stairs)"
+    "en": "Up onto the shelf (stairs)",
+    "stars": {
+     "three": {
+      "cost": 4,
+      "parts": 3
+     },
+     "two": {
+      "cost": 8,
+      "parts": 6
+     }
+    },
+    "ref": {
+     "placed": [
+      {
+       "id": "k1",
+       "type": "block",
+       "u": 0.5,
+       "v": 0.75,
+       "rot": 0
+      },
+      {
+       "id": "k2",
+       "type": "block",
+       "u": 2,
+       "v": 0.75,
+       "rot": 0
+      },
+      {
+       "id": "k3",
+       "type": "block",
+       "u": 2,
+       "v": 2.25,
+       "rot": 0
+      }
+     ],
+     "links": []
+    }
    }
   ],
   "parts": [

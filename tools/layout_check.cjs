@@ -1,5 +1,5 @@
 // R282: layout-test for byggeskjermen (Playwright, ekte nettleser). Kjøres av `npm run boot` etter oppstartstesten, så en layoutfeil stopper push til main.
-// Åpner byggeskjermen i Byggeskolen (sted 8, og sted 10 med fire materialer), på Hyllebroen og på Hyllebroen runde 2 (R314, langt navn), på iPhone 14, smal 360 px og liggende,
+// Åpner byggeskjermen i Byggeskolen (sted 8, og sted 10 med fire materialer), på Hyllebroen og på Hyllebroen runde 2 (R314, langt navn), på Vippe (R313, klassisk; hjelpelinjen med VIS MEG er framme på de vanlige brettene), på iPhone 14, smal 360 px og liggende,
 // i fem tilstander: bygging, valgt stav, VIS LØSNING åpen (R289, Byggeskolen), PRØV og resultat (R288). Feiler hvis en synlig knapp (eller kostnadslinjen) dekker en annen, stikker utenfor skjermen,
 // dekker en knute i broen, eller hvis siden logger feil. Erstatter tools/live_buildlayout.cjs (utdatert siden v2.355, fjernet i v2.363). Tar ca. 3–4 min.
 // node tools/layout_check.cjs [utmappe for skjermbilder]   (playwright via NODE_PATH, f.eks. NODE_PATH=$(npm root -g)). Exit 1 ved feil.
@@ -14,20 +14,20 @@ const srv = http.createServer((q, r) => {
   r.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); fs.createReadStream(p).pipe(r);
 });
 const VIEWS = [['iphone14', devices['iPhone 14']], ['smal360', { ...devices['iPhone 14'], viewport: { width: 360, height: 740 } }], ['liggende', devices['iPhone 14 landscape']]];
-const PLACES = [['lab8', '/?level=bygglab&skole=1&sted=lab8'], ['lab10', '/?level=bygglab&skole=1&sted=lab10'], ['hyllebroen', '/?level=bro&start=0'], ['hyllebroen2', '/?level=bro2&start=0']];   // R314: Hyllebroen runde 2 har det lengste navnet (to linjer i toppraden)
+const PLACES = [['lab8', '/?level=bygglab&skole=1&sted=lab8'], ['lab10', '/?level=bygglab&skole=1&sted=lab10'], ['hyllebroen', '/?level=bro&start=0'], ['hyllebroen2', '/?level=bro2&start=0'], ['vippe', '/?level=vippe&start=0']];   // R313: hjelpelinjen med VIS MEG er framme på Hyllebroen, runde 2 og Vippe (fem feilforsøk lagret), så den sjekkes mot knappene   // R314: Hyllebroen runde 2 har det lengste navnet (to linjer i toppraden)
 const PAD = 2;   // px: knappene må holde seg så langt unna knutene
 
 // kjøres i siden: synlige knapper og kostnadslinjen, overlapp, utenfor skjermen og knuter som dekkes
 function measure(pad) {
   const vw = innerWidth, vh = innerHeight, boxes = [], txt = [];
-  for (const e of document.querySelectorAll('#bld button, #bld .bux .bxcost, #bld .bux .bxmat em, #bld .bxplate span, #bld .hint')) {   // R284: tekst under materialene og i liggende kostnadsplate sjekkes også
+  for (const e of document.querySelectorAll('#bld button, #bld .bux .bxcost, #bld .bux .bxmat em, #bld .bxplate span, #bld .hint, #bld .bhelp span')) {   // R284: tekst under materialene og i liggende kostnadsplate sjekkes også
     const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0 || cs.pointerEvents === 'none' && e.tagName === 'BUTTON') continue;
     if (e.closest('.bxsheet') || e.closest('.modal') || e.closest('[hidden]')) continue;
     let hid = false; for (let p = e.parentElement; p && p.id !== 'bld'; p = p.parentElement) { const ps = getComputedStyle(p); if (ps.display === 'none' || ps.visibility === 'hidden') { hid = true; break; } } if (hid) continue;
     const b = e.getBoundingClientRect(); if (b.width < 2 || b.height < 2) continue;
     if (e.matches('.bxcost')) { const top = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); if (top && !e.contains(top) && top.closest('.bnres')) continue; }   // R288: kostnadslinja bak resultatkortet er skjult med vilje
-    if (e.tagName !== 'BUTTON' && !e.matches('.bxcost')) { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(); if (t.width >= 2) txt.push({ n: 'tekst«' + e.textContent.trim().slice(0, 14) + '»', x: t.x, y: t.y, w: t.width, h: t.height, el: e }); continue; }   // selve teksten, også det som renner ut av boksen
-    boxes.push({ n: e.dataset.bx || e.dataset.cn || e.dataset.z || e.dataset.a || e.dataset.s || (e.className || e.tagName).toString().split(' ')[0], x: b.x, y: b.y, w: b.width, h: b.height, inside: [], el: e });
+    if (e.tagName !== 'BUTTON' && !e.matches('.bxcost')) { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(); if (t.width >= 2) txt.push({ n: (e.closest('.bhelp') ? 'bh:' : '') + 'tekst«' + e.textContent.trim().slice(0, 14) + '»', x: t.x, y: t.y, w: t.width, h: t.height, el: e }); continue; }   // selve teksten, også det som renner ut av boksen
+    boxes.push({ n: (e.closest('.bhelp') ? 'bh:' : '') + (e.dataset.bh || e.dataset.bx || e.dataset.cn || e.dataset.z || e.dataset.a || e.dataset.s || (e.className || e.tagName).toString().split(' ')[0]), x: b.x, y: b.y, w: b.width, h: b.height, inside: [], el: e });
   }
   const hit = [];
   const over = (a, c) => Math.min(a.x + a.w, c.x + c.w) - Math.max(a.x, c.x) > 1 && Math.min(a.y + a.h, c.y + c.h) - Math.max(a.y, c.y) > 1;
@@ -49,7 +49,7 @@ function measure(pad) {
   const bad = []; let checks = 0;
   for (const [pn, url] of PLACES) for (const [vn, opts] of VIEWS) {
     const ctx = await b.newContext({ ...opts }), pg = await ctx.newPage(), errs = [];
-    await pg.addInitScript(() => { try { localStorage.setItem('tlm.labfails', JSON.stringify({ lab8: 1, lab10: 1 })); localStorage.setItem('tlm.schoolcard', 'false'); localStorage.setItem('tlm.fagverkcard', 'false'); localStorage.setItem('tlm.buildsack', 'false'); localStorage.setItem('tlm.buildcine', 'false'); } catch (e) { /* ok */ } });   // «Ny til bygging?»-kortet dekker skjermen første gang; R318: filmkameraet (på som standard) zoomer med vilje tett på i PRØV, så knuter kan havne under knappene: testen sjekker den faste visningen
+    await pg.addInitScript(() => { try { localStorage.setItem('tlm.labfails', JSON.stringify({ lab8: 1, lab10: 1 })); localStorage.setItem('tlm.reqfails', JSON.stringify({ bro: { bro1: 5 }, bro2: { hylle2: 5 }, vippe: { vippe1: 5 } })); localStorage.setItem('tlm.schoolcard', 'false'); localStorage.setItem('tlm.fagverkcard', 'false'); localStorage.setItem('tlm.buildsack', 'false'); localStorage.setItem('tlm.buildcine', 'false'); } catch (e) { /* ok */ } });   // «Ny til bygging?»-kortet dekker skjermen første gang; R318: filmkameraet (på som standard) zoomer med vilje tett på i PRØV, så knuter kan havne under knappene: testen sjekker den faste visningen
     pg.on('pageerror', (e) => errs.push(e.message.slice(0, 200))); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text().slice(0, 200)));
     pg.on('response', (r) => { if (r.status() >= 400) errs.push(r.status() + ' ' + r.url().slice(-60)); });
     await pg.goto(`http://localhost:${port}${url}`);
@@ -65,12 +65,14 @@ function measure(pad) {
     const check = async (state) => {
       await pg.evaluate(() => new Promise((q) => requestAnimationFrame(() => requestAnimationFrame(q))));
       const r = await pg.evaluate(measure, PAD); checks++;
+      if (pn === 'vippe' && vn === 'liggende') r.hit = r.hit.filter((h) => h.includes('bh:'));   // R313: klassisk liggende har gamle overlapp (verktøy-kolonnen, MALER over hjelpeteksten) som ikke er del av R313; her sjekkes bare hjelpelinjen
       const fails = [r.hit.length && 'overlapp: ' + r.hit.join(', '), r.outside.length && 'utenfor skjermen: ' + r.outside.join(', '), r.covered.length && 'dekker knute: ' + r.covered.join(', ')].filter(Boolean);
       console.log(`${fails.length ? 'FEIL' : 'ok  '} ${tag} ${state} (${r.n} knapper, ${r.nodes} knuter)${fails.length ? ': ' + fails.join(' · ') : ''}`);
       if (fails.length) bad.push(`${tag} ${state}: ${fails.join(' · ')}`);
       if (out) await pg.screenshot({ path: `${out}/layout_${pn}_${vn}_${state}.png` });
     };
     await check('bygging');
+    if (!pn.startsWith('lab') && !(await pg.evaluate(() => !!document.querySelector('#bld .bhelp.on [data-bh="show"]')))) bad.push(`${tag}: hjelpelinjen med VIS MEG kom ikke fram (R313)`);
     if (vn !== 'liggende') {   // R314: stedsnavnet i toppraden (stående) får plass (to linjer mellom ordene), ikke kuttet midt i et ord
       const nm = await pg.evaluate(() => { const e = document.querySelector('#bld .bux .bxname b') || document.querySelector('#bld .cbx .cxname b'); if (!e || !e.offsetParent) return null; return { t: e.textContent, cut: e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2 }; });
       if (nm && (nm.cut || nm.t.endsWith('…'))) bad.push(`${tag}: stedsnavnet er kuttet: «${nm.t}»`); else if (nm) console.log(`ok   ${tag} navn «${nm.t}»`);

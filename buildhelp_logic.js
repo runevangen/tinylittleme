@@ -1,13 +1,22 @@
 // R142: sikkerhetsnett og belønning for nødvendig bygging (plan: docs/PLAN_BYGG_TIDLIG.md). Ren logikk (ingen DOM), testes i node: test_buildhelp.mjs.
 //  1) FEILFORSØK: tapte prøver på det påkrevde stedet telles per brett og sted (lagres i `tlm.reqfails`, så hjelpen overlever en omstart). Etter 3: hint («Prøv en trekant her») og spøkelsesbroen uthevet.
 //     Etter 5: knappen VIS MEG som legger ut en ferdig løsning (stedets referansebygg `site.ref`). Koster ingen stjerner og logges.
+//     R313: gjelder alle byggesteder på de vanlige brettene (helpFor), ikke bare det påkrevde; rutenett-steder viser fasiten `grid.solution` (R310).
 //  2) SEKVENS: når det påkrevde bygget er bestått og du går ut av byggeskjermen, går figuren over bygget av seg selv (kameraet følger figuren). Avbrytes med stikka. Bygget blir stående i rommet (build.js: commitWorld).
 //  3) EKSTRA STJERNE for billig/lett bygg i Nivå 5–9 kommer fra runde 2 (stars2_data.js, laget av tools/make_stars2.mjs); Nivå 2–4 (planke, klosser, vippe) har bare de tre vanlige stjernene (R47).
 import { createBuild } from './build_logic.js';
 import { setMode, pushHistGrid, derive } from './grid_logic.js';
-import { applySpec } from './grid_play.js';
+import { applySpec, isPlaySite, rowSpec } from './grid_play.js';
 
 export const HELP = { hintAt: 3, showAt: 5, key: 'tlm.reqfails', seqMax: 10, seqStuck: 0.35, seqReach: 0.6, seqSkip: 1.2, seqPause: 0.5 };
+
+// R313 (fra Rune): hjelpen (hint etter feilforsøk og VIS MEG) gjelder alle byggesteder på de vanlige brettene, ikke bare stedet brettet krever.
+// on = valget buildhelp; required = id-en til det påkrevde stedet (eller null når kravet er av); all = valget buildhelpall (av = bare det påkrevde, som før R313).
+// Byggeskolen (`site.lab` / lab = true) har sin egen VIS LØSNING (R233) og får ikke denne hjelpen (uendret).
+export function helpFor({ on = true, site = null, required = null, all = true, lab = false } = {}) {
+  if (!on || !site || !site.id || lab || site.lab) return false;
+  return site.id === required || !!all;
+}
 
 // 0 = ingen hjelp ennå, 1 = hint, 2 = hint og VIS MEG
 export const helpLevel = (fails, on = true) => (!on ? 0 : fails >= HELP.showAt ? 2 : fails >= HELP.hintAt ? 1 : 0);
@@ -23,26 +32,41 @@ export function createFailBook(store) {
   };
 }
 
-// hva slags hint stedet får (tekstnøkkel `bh.hint.<kind>`)
-export function hintKind(site) {
+// hva slags hint stedet får (tekstnøkkel `bh.hint.<kind>`). R313: gridOn = om byggeskjermen står i rutenett nå (null = ukjent: rutenett-steder fra fila regnes som rutenett,
+// steder som bare får rutenett i minnet (Hyllebroen, kjøkkenbroen: `grid.play`) som klassiske)
+export function hintKind(site, gridOn = null) {
   if (!site) return 'any';
   if (site.need === 'truss') return 'truss';
   if (site.need === 'material') return 'mat';
   const t = ((site.ref && site.ref.placed) || []).map((p) => p.type || '').join(' ');
-  return /seesaw/.test(t) ? 'seesaw' : /block/.test(t) ? 'block' : /plank/.test(t) ? 'plank' : 'any';
+  const cl = /seesaw/.test(t) ? 'seesaw' : /block/.test(t) ? 'block' : /plank/.test(t) ? 'plank' : null;
+  const gridNow = gridOn === null ? !!(site.grid && !site.grid.play) : !!gridOn;
+  if (gridNow && site.grid) return site.grid.play ? 'any' : 'truss';   // R313: rutenett-steder uten `need` (Hyllebroen runde 2, kjøkkenbroen runde 2, badebroen) er fagverk; Hyllebroen og kjøkkenbroen i rutenett: «bind sidene sammen» (VIS MEG viser en rad)
+  return cl || (site.grid ? 'truss' : 'any');
 }
-export const hintKey = (site) => `bh.hint.${hintKind(site)}`;
+export const hintKey = (site, gridOn = null) => `bh.hint.${hintKind(site, gridOn)}`;
 
-// finnes en ferdig løsning å vise?
-export function showSpecOf(site) {
-  const ref = site && site.ref; if (!ref) return null;
-  if (ref.grid && ref.grid.rods && ref.grid.rods.length && !(ref.placed || []).length) return { kind: 'grid', spec: ref.grid };
-  if ((ref.placed || []).length) return { kind: 'classic' };
-  return null;
+// finnes en ferdig løsning å vise? R313: rutenett-løsningen er fasiten (`grid.solution`, R310: består i Ingeniør og stiv Familie, test_boardfasit.mjs), ellers `ref.grid`, ellers raden
+// som beviser rutenett på steder som bare får rutenett i minnet (rowSpec, test_gridplay.mjs); klassisk løsning er referansebygget (`ref.placed`).
+// gridOn: true = byggeskjermen står i rutenett (bare rutenett-løsning), false = klassisk (referansebygget, eller rutenett hvis stedet ikke har noe annet), null = som før R313.
+export function showSpecOf(site, gridOn = null) {
+  if (!site) return null;
+  const ref = site.ref || {}, classic = (ref.placed || []).length ? { kind: 'classic' } : null;
+  const sol = site.grid && site.grid.solution, ok = (g) => g && Array.isArray(g.nodes) && Array.isArray(g.rods) && g.rods.length > 0;
+  const spec = ok(sol) ? sol : ok(ref.grid) ? ref.grid : isPlaySite(site) ? rowSpec(site) : null, grid = spec ? { kind: 'grid', spec } : null;
+  if (gridOn === true) return grid;
+  return classic || grid;
 }
-// legger referansen i et rutenett-bygg B (ett steg for ANGRE, som SÅ SLIK). Retur { ok, rods }. Klassiske steder legges av build.js (placeRef).
+// R313: klassiske steder: har spilleren delene referansebygget trenger (samme regel som placeRef i build.js: én del av riktig type per referansedel)? Rutenett trenger ingen deler.
+export function refPartsReady(site, B, gridOn = null) {
+  const sp = showSpecOf(site, gridOn); if (!sp) return false; if (sp.kind === 'grid') return true;
+  const have = (B && B.have) || [], types = (B && B.types) || {}, used = new Set();
+  for (const p of site.ref.placed) { const id = have.find((h) => !used.has(h) && types[h] === p.type); if (!id) return false; used.add(id); }
+  return true;
+}
+// legger rutenett-løsningen i et rutenett-bygg B (ett steg for ANGRE, som SÅ SLIK). Retur { ok, rods }. Klassiske steder legges av build.js (placeRef).
 export function applyShowGrid(B, site) {
-  const sp = showSpecOf(site); if (!sp || sp.kind !== 'grid' || !B || !B.site) return { ok: false };
+  const sp = showSpecOf(site, true); if (!sp || sp.kind !== 'grid' || !B || !B.site) return { ok: false };
   const B2 = createBuild(JSON.parse(JSON.stringify(B.site)), {}, []); B2.gridDeck = B.gridDeck; setMode(B2, 'grid');
   const r = applySpec(B2, sp.spec); if (!r.ok || !B2.rg) return { ok: false };
   setMode(B, 'grid'); pushHistGrid(B); B.rg = B2.rg; derive(B); return { ok: true, rods: B2.rg.rods.filter((q) => !q.deck).length };
