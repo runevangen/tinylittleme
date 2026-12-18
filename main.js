@@ -53,7 +53,7 @@ import { broModeOf, broFactor, onBuilt as broOnBuilt, createBroLog, broLine, BRO
 import { seqPlan, seqShould, seqStart, seqStep, toAxes as seqAxes, logLines as helpLog } from './buildhelp_logic.js';   // R142: sikkerhetsnett (hint, VIS MEG) og sekvensen over bygget
 import { REQ, cardKeyOf, requiredOf, needsBuild, applyRequired, reqEffective, safeResume, reqCardShould, createTryCounter, solvedLine, cardKindOf } from './buildreq_logic.js';   // R138: påkrevd bygg i Nivå 2; R139: Nivå 3 (trapp) og 4 (vippe)
 import { DAILY, dayKey, dailyOf, reqMet, doneToday, streakNow, afterPass, startedToday, markStarted, shareText as dailyShareText } from './dagens_logic.js';   // R261: Dagens bro
-import { SCHOOL, schoolProgress, schoolRead, schoolMark, schoolCardShould, schoolDoneShould, schoolUrl, schoolSiteParam, QUICK_SITE } from './byggeskole_logic.js';   // R95: Byggeskolen i menyen
+import { SCHOOL, schoolProgress, schoolRead, schoolMark, schoolCardShould, schoolDoneShould, schoolUrl, schoolSiteParam, QUICK_SITE, QUICK_SITE16 } from './byggeskole_logic.js';   // R95: Byggeskolen i menyen
 import { createSchoolView, schoolMenuHtml } from './byggeskole_view.js';
 import { BYGGING, buildingCards, movedNoticeShould } from './bygging_logic.js';   // R133: BYGGESKOLE og 3D-LAB ligger under VELG BRETT → BYGGING
 import { createBuildingView, buildingGroupHtml } from './bygging_view.js';
@@ -339,6 +339,7 @@ let shaderWarm = store.get('tlm.shaderwarm', true);   // R35: full tegning av al
 let schoolCardOn = store.get('tlm.schoolcard', true);   // R95
 let menuDailyOn = store.get('tlm.menudaily', true) !== false;   // R261
 let menuLab8On = store.get('tlm.menulab8', true) !== false;   // R258
+let menuLab16On = store.get('tlm.menulab16', true) !== false;   // R307
 let round2On = store.get('tlm.buildround2', true);   // R125: runde 2-brettene vises i brettvalget
 const levelsShown = () => visibleLevels(LEVELS, round2On);
 let squareTipOn = store.get('tlm.squaretip', true), fagverkCardOn = store.get('tlm.fagverkcard', true);   // R119: firkant-hint i byggeren, og «Prøv Byggeskolen · Fagverk først» på Badebro
@@ -2369,6 +2370,7 @@ const SETTINGS = [
   fl('buildmoved', 'hjelp', 'Flyttet-varsel (R133): første gang hovedmenyen vises etter at BYGGESKOLE og 3D-LAB ble flyttet til VELG BRETT → BYGGING, vises et lite kort som kan lukkes med OK. Vises bare én gang, aldri for helt nye spillere. Av = ingen varsel', true, () => movedNoticeOn, kp('tlm.buildmoved', (v) => { movedNoticeOn = v; logEv('byggeskole', `flyttet-varsel ${v ? 'på' : 'av'}`); })),
   fl('menudaily', 'spill', 'Hovedmeny: knappen DAGENS BRO (ett sted i Byggeskolen hver dag, med ett krav og en rekke)', true, () => menuDailyOn, kp('tlm.menudaily', (v) => { menuDailyOn = v; logEv('dagens', `knappen DAGENS BRO ${v ? 'på' : 'av'}`); })),
   fl('menulab8', 'spill', 'Hovedmeny: hurtigknappen LAB 8, som åpner Byggeskolen rett på sted 8 (Materialer)', true, () => menuLab8On, kp('tlm.menulab8', (v) => { menuLab8On = v; logEv('byggeskole', `hurtigknapp LAB 8 ${v ? 'på' : 'av'}`); })),
+  fl('menulab16', 'spill', 'Hovedmeny: hurtigknappen LAB 16, som åpner Byggeskolen rett på sted 16 (Langt spenn)', true, () => menuLab16On, kp('tlm.menulab16', (v) => { menuLab16On = v; logEv('byggeskole', `hurtigknapp LAB 16 ${v ? 'på' : 'av'}`); })),
   fl('schoolcard', 'spill', 'Byggeskole (R95): vis et lite kort første gang du åpner byggeskjermen i et vanlig byggebrett («Ny til bygging? Prøv BYGGESKOLE først»). Vises bare én gang, aldri på Ekspert', true, () => schoolCardOn, kp('tlm.schoolcard', (v) => { schoolCardOn = v; logEv('byggeskole', v ? 'første-møte-kort på' : 'første-møte-kort av'); })),
   fl('gridstage', 'spill', 'Bygglab, rutenett (R74): hvert sted har et mål (last som må over), et budsjett og stjerner etter pris; tyngre last enn i klassisk modus. Av = fri rutenett-bygging uten krav', true, () => gridStage, kp('tlm.gridstage', (v) => { gridStage = v; logEv('bygg', v ? 'rutenett-oppdrag på' : 'rutenett-oppdrag av'); })),
   fl('gridlock', 'spill', 'Bygglab, rutenett (R74): neste sted åpnes i rutenett først når forrige er bestått. Av = alle steder åpne', true, () => gridLock, kp('tlm.gridlock', (v) => { gridLock = v; logEv('bygg', v ? 'rutenett-låsing på' : 'rutenett-låsing av'); })),
@@ -4083,6 +4085,7 @@ function showStart(o = {}) {
     <button class="mbtn sec" id="mLevels">${dft(lang, 'df.pick')}${bl ? `<small>${bl}</small>` : ''}</button>
     ${menuDailyOn ? `<button class="mbtn sec" id="mDaily">🌉 ${T('daily.btn')}<small>${dailySub()}</small></button>` : ''}
     ${menuLab8On ? `<button class="mbtn sec" id="mLab8">🔧 ${T('menu.lab8')}<small>${T('menu.lab8.sub')}</small></button>` : ''}
+    ${menuLab16On ? `<button class="mbtn sec" id="mLab16">🔧 ${T('menu.lab16')}<small>${T('menu.lab16.sub')}</small></button>` : ''}
     <button class="mbtn sec" id="mToys">🧸 ${rwT(lang, 'rw.closet')}</button>
     ${menuVisible(testerCode(), validCode) ? `<div class="mrow"><button class="mbtn sec" id="mChg">${chg.buttonLabel(uncheckedCount(chgRows()), lang)}</button><button class="mbtn sec" id="mFix">${buttonLabel(uncheckedCount(fixList))}</button></div>` : `<button class="mbtn sec" id="mChg">${chg.buttonLabel(uncheckedCount(chgRows()), lang)}</button>`}
     <button class="mbtn sec" id="mSet">${T('menu.settings')}</button>
@@ -4105,6 +4108,7 @@ function showStart(o = {}) {
   $('mLevels').onclick = () => { unlockAudio(); openPicker(); };
   if ($('mDaily')) $('mDaily').onclick = () => { unlockAudio(); openDaily(); };   // R261
   if ($('mLab8')) $('mLab8').onclick = () => { unlockAudio(); openSchool('hurtiglenke', QUICK_SITE); };   // R258
+  if ($('mLab16')) $('mLab16').onclick = () => { unlockAudio(); openSchool('hurtiglenke', QUICK_SITE16); };   // R307
   if (!CINE.on && !store.get(BYGGING.seenKey, false)) {   // R133: engangsvarsel; helt nye spillere har aldri sett knappene, så for dem merkes det bare som sett
     const show = movedNoticeShould({ on: movedNoticeOn, seen: false, firstRun: isFirstRun(normCleared(store.get('tlm.cleared', {}))), cinema: CINE.on });
     store.set(BYGGING.seenKey, true);

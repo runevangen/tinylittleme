@@ -82,6 +82,9 @@ Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backl
 
 ## Ferdige punkter
 
+### [x] R307 · Hurtigknapp LAB 16 på hovedmenyen (Fra Rune) (v2.389)
+Knapp under LAB 8 som åpner Byggeskolen rett på sted 16 (Langt spenn); kan slås av under ⚙ → Spill (`menulab16`).
+
 ### [x] R306 · Småting etter R303: målet under ⚙/i-raden og sokkelen i «Bygg i verden» (Fra Rune) (v2.388)
 Kontrollen av R303 fant to ting: på sted 2 sto flagget og roboten under ⚙-knappen, og på sted 8 gikk den grå sokkelen under det ekstra festet ned forbi 3D-gulvet. Nå flytter `fitGoal` (`build_logic.js`) visningen så målet står fritt, og sokkelen i «Bygg i verden» slutter ved gulvet (`grid_view.js`, `getWorld`).
 
