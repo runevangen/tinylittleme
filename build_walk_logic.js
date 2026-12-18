@@ -1,4 +1,4 @@
-// R292 (fra Rune): tiny GÅR over broen i Byggeskolen. Han flyr ikke: beina holdes på broen, ved en kant hopper han litt eller snubler
+// R292 (fra Rune), R294: tiny GÅR over broen på alle brobrett (Byggeskolen og de vanlige brettene). Han flyr ikke: beina holdes på broen, ved en kant hopper han litt eller snubler
 // og tar seg inn igjen, skrittene høres i takt med beina (tyngre med større sekk, lyd etter materialet), og broen knirker mer jo mer den belastes.
 // Hold fingeren på venstre del av skjermen under prøven: saktere. Høyre del: fortere. Slipp: vanlig fart.
 // Ren logikk (ingen DOM, ingen lyd): build.js tegner og spiller av. Fysikkfarten (WALK) ligger i build_loads.js.

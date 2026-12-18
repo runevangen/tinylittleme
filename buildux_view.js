@@ -26,7 +26,7 @@ export const buxCss = () => landCss() + mirrorCss() + `
 #bld .bux button{pointer-events:auto;font-family:system-ui}
 #bld .bux .bxback,#bld .bux .bxmore{flex:0 0 52px;height:48px;border-radius:14px;border:2px solid #6ab8ff;background:#121a2ce6;color:#cfe8ff;font:800 24px/1 system-ui;padding:0}
 #bld .bux .bxname{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;border-radius:14px;background:#0b1020cc;border:2px solid #3df0b0;color:#e8fff6;padding:0 6px;text-align:center;line-height:1.1}
-#bld .bux .bxname b{font:800 13px system-ui;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bld .bux .bxname b{font:800 12.5px/1.08 system-ui;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;word-break:normal;overflow-wrap:normal;hyphens:manual}
 #bld .bux .bxname i{font:700 13px system-ui;font-style:normal;color:#ffd23f;letter-spacing:1px}
 #bld:not(.bot) .bux .bxbot{position:absolute;left:0;right:0;bottom:${SAFE_B};padding:0 10px;display:flex;flex-direction:column;gap:6px;pointer-events:none;z-index:3}
 #bld .bux .bxcost{display:flex;align-items:center;gap:8px;color:#ffe9a8;font:800 13px system-ui;pointer-events:none}

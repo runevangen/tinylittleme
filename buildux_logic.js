@@ -9,7 +9,7 @@ import { pickEnd } from './buildguide_logic.js';   // R200: ved to like nære kn
 export const BUX = {
   levels: { bro: ['bro1'], kjokkenbro: ['kjokken1'], badebro: ['bad1'], bro2: ['hylle2'], kjokkenbro2: ['kjk2'], barnerom2: ['barn2'], kjokken2: ['kjk6'] },   // vanlige brett: byggestedene som får skjermen
   needLevels: ['leke', 'stue', 'verksted'],                        // R141: brett der det påkrevde stedet (site.need) får skjermen
-  labExceptions: {},                                              // R226: Bygglab-steder (lab.key) som IKKE får den nye skjermen, med begrunnelse (testen krever en tekst per unntak). Tom: alle ti steder har den
+  labExceptions: {},                                              // R226: Bygglab-steder (lab.key) som IKKE får den nye skjermen, med begrunnelse (testen krever en tekst per unntak). Tom: alle seksten steder har den
   snapPx: 30,        // fingeren snapper til en knute innen så mange px
   pointPx: 34,       // ... og til et rutenettpunkt innen så mange px (eller 0,62 rute, det som er størst)
   grabPx: 28,        // grep en knute (dra fra den) innen så mange px
