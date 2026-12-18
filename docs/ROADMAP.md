@@ -34,16 +34,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 ## Åpne punkter
 
-### [ ] R304 · Bygg i 3D-verdenen: ekte 3D-tiny går over broen i PRØV (Fra Rune, Brobygging 2.0)
-**Bakgrunn:** Rune vil at den ekte 3D-figuren går over broen når du trykker PRØV i «Bygg i verden» (R303), ikke den tegnede 2D-figuren.
-**Krav:**
-1. Med `buildworld` på og PRØV i Byggeskolen: spillerens 3D-figur (`hero`, `player` i `main.js`) vises og følger fysikkfiguren i byggeskjermen hver ramme: posisjon `site.x + f.u`, `site.y + (tegnet fot-høyde)`, `site.z`, retning mot målet, gange-animasjon i takt med `legT`/skritt (R292), hopp, fall og jubel/sjokk der det finnes (R301-ansiktene kan erstattes av kroppsspråk). Sekken vises på 3D-figuren hvis det er enkelt, ellers står det i CHANGELOG som neste steg.
-2. 2D-tiny tegnes ikke i denne modusen (2D-sekk-figuren skjules), men alt annet i PRØV (staver som bøyer seg, merker, resultatkort, sekk-stige, filmkamera) virker som før.
-3. Bruk den delte fot-høyden fra `build_walk_logic.js` (`feetV`, `surfTop`, R298) så 3D-tiny aldri går gjennom en stav.
-4. Etter PRØV / ut av byggingen: figuren tilbake der den sto, ingen endring i spillets fysikk eller lagring.
-5. Test i `test_world.mjs` (eller egen) for den rene delen (fysikkfigur → 3D-posisjon/retning), og logg `R304 3D-tiny …`.
-**Ferdig når:** Playwright iPhone 14, sted 2 med fasit-broen: skjermbilder underveis viser 3D-figuren oppå blyantene og i mål; ingen 2D-tiny; tester og boot grønne; NYTT nb+en; versjon økt.
-
 > **Byggedel-serien (R45–R50):** se `docs/BYGGING_INSPIRASJON.md` for bakgrunn. Mål: blande plattform og byggespill med god, deterministisk fysikk. Felles regler: mobil først, `walk_route` uendret grønn, det finnes alltid en vanskelig vei uten bygging, fysikken (`build_phys.js`) forblir deterministisk (samme bygg gir samme resultat, testet), ingen økning i tegnekall/shadere utover budsjettet, innstillinger i `SETTINGS`, `logEv('bygg', …)`. R49 (live-vekt) og R51 (dynamiske deler) og R52 (verksted) er med vilje IKKE med: de diskuteres først.
 
 
@@ -91,6 +81,9 @@ Gå gjennom testrapportene fra iPhone (byggeskjerm R24–R26, delmål R23, intro
 Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backloggens «trenger spilletest» er krysset av eller oppdatert.
 
 ## Ferdige punkter
+
+### [x] R304 · Bygg i 3D-verdenen: ekte 3D-tiny går over broen i PRØV (Fra Rune, Brobygging 2.0) (v2.387)
+Med «Bygg i verden» går spillets ekte 3D-figur over broen i PRØV i stedet for 2D-tiny (`build_hero3d_logic.js`, `bld.world.fig()` i `build.js`, plassering og animasjon i `main.js`); fot-høyde fra `build_walk_logic.js`, sekk og kroppsspråk, figuren tilbake etterpå. Valg `buildhero3d` (på). Test: `test_hero3d.mjs`.
 
 ### [x] R305 · Bygg i 3D-verdenen: overgang inn og ut (kamerafart) (Fra Rune, Brobygging 2.0) (v2.386)
 Med «Bygg i verden» flyr kameraet ca. 0,7 s (ease-in-out) fra spillkameraet til sidevisningen ved BYGG og tilbake ved TILBAKE (`build_world_trans.js`); knappene toner inn når kameraet er framme, trykk ignoreres under overgangen. Valg `buildworldtrans` (på), admin `buildworldtransdur`. Test: `test_world_trans.mjs`.
