@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import { register } from 'node:module';
 import assert from 'node:assert/strict';
+const OLDK = [1, 1.5, 2.5, 4, 7, 12];   // R319: vektene fra fem-trinnsstigen (testene måler fysikken ved disse vektene)
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify(new URL('./lib/three.module.min.js', import.meta.url).href)},shortCircuit:true}; return n(s,c); }`));
 const F = await import('./build_family.js'), BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), GS = await import('./grid_stage.js'), SK = await import('./build_sack_logic.js'), LP = await import('./labpieces_logic.js');
 const read = (f) => fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8');
@@ -28,10 +29,10 @@ assert.equal(BP.PUNCH.on, true, 'vakten er på som standard');
 // med setStiff(false) for å gjenskape den. Med stiv fysikk (standard) sjekkes under at broen ryker synlig og ingen last går gjennom en hel stav.
 BP.setStiff(false);
 const B = mkB(site8), r = G.gridImport(CODE, B); assert.ok(r && r.ok !== false, 'byggekoden leses'); G.gApplyImport(B, r);
-const def = G.simDefAuto(B).def, st = GS.stageIn(GS.stageOf(site8), true), opt = (lv, x = {}) => ({ load: st.loads[0], massK: st.massK * SK.sackK(lv), ...F.famOpts(site8), ...x });
+const def = G.simDefAuto(B).def, st = GS.stageIn(GS.stageOf(site8), true), opt = (lv, x = {}) => ({ load: st.loads[0], massK: st.massK * OLDK[lv], ...F.famOpts(site8), ...x });
 for (let lv = 0; lv <= 5; lv++) {
   const a = run(def, opt(lv)), b = run(def, opt(lv, { punch: false }));
-  assert.equal(a.through, false, `trinn ${lv} (×${SK.sackK(lv)}): lasten faller aldri gjennom en hel bro (${JSON.stringify(a)})`);
+  assert.equal(a.through, false, `trinn ${lv} (×${OLDK[lv]}): lasten faller aldri gjennom en hel bro (${JSON.stringify(a)})`);
   if (lv <= 4) { assert.equal(a.res, 'won', `trinn ${lv}: kommer over som før`); assert.deepEqual({ res: a.res, t: a.t, punch: a.punch }, { res: b.res, t: b.t, punch: 0 }, `trinn ${lv}: uendret`); }
   if (lv === 5) {
     assert.equal(b.through, true, 'uten vakten: gjenskaper feilen (faller gjennom uten brudd)');
@@ -55,7 +56,7 @@ for (const site of sites.filter((s) => s.grid && s.grid.solution)) {
   const Bs = mkB(site); let g = 0; while (!LP.pieceState(Bs, site).finished && g++ < 30) LP.addPiece(Bs, LP.nextPiece(LP.pieceState(Bs, site)));
   const d = G.simDefAuto(Bs).def, gst = GS.stageIn(GS.stageOf(site), true);
   for (const l of gst.loads) for (let lv = 0; lv <= 5; lv++) {
-    const o = { load: l, massK: gst.massK * SK.sackK(lv), ...F.famOpts(site) }, a = run(d, o); n++;
+    const o = { load: l, massK: gst.massK * OLDK[lv], ...F.famOpts(site) }, a = run(d, o); n++;
     assert.equal(a.through, false, `${site.id} ${l} trinn ${lv}: ingen fall gjennom hel bro`);
     if (a.punch) punched++; else { const b = run(d, { ...o, punch: false }); assert.deepEqual([a.res, a.t], [b.res, b.t], `${site.id} ${l} trinn ${lv}: uendret uten gjennomslag`); }
   }

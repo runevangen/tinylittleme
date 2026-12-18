@@ -11,7 +11,8 @@ assert.equal(sackK(0), 1); for (let l = 1; l <= SACK.max; l++) assert.ok(sackK(l
 const sizes = ['ball', 'figure', 'robot', 'car'].map((id) => sackSize(LOADS[id].mass));
 for (let i = 1; i < sizes.length; i++) assert.ok(sizes[i] > sizes[i - 1], 'tyngre last = større sekk');
 assert.ok(sackSize(LOADS.car.mass * 3 * sackK(3), 3) > sackSize(LOADS.car.mass * 3), 'større trinn = større sekk'); assert.ok(sackSize(1e9, 9) <= SACK.maxSize && sackSize(0) >= 0.8 && sackSize(NaN) > 0); for (let l = 1; l <= SACK.max; l++) assert.ok(sackSize(0.6 * sackK(l), l) > sackSize(0.6 * sackK(l - 1), l - 1) + 0.15, 'sekken vokser synlig for hver runde, også med lett last');
-assert.ok(sackSize(sackK(5), 5) / sackSize(1, 0) >= 4.5, 'R291: FJELL-sekken er minst 4,5 ganger vanlig (variant B)');
+assert.ok(sackSize(sackK(SACK.max), SACK.max) / sackSize(1, 0) >= 4.5, 'R291: største sekken er minst 4,5 ganger vanlig (variant B)');
+assert.equal(SACK.max, 3, 'R319: tre sekkrunder'); assert.equal(sackK(SACK.max), 12, 'R319: samme toppvekt som før'); assert.deepEqual(cleanSack({ a: 5, b: 4, c: 3 }), { a: 3, b: 3, c: 3 }, 'R319: gamle rekorder blir 3');
 
 // når starter neste runde av seg selv?
 const base = { on: true, lv: 0, won: true, solved: true, over: false, replay: false, grid: true };
@@ -23,7 +24,7 @@ assert.equal(sackNext({ ...base, over: true }), null, 'over budsjett: ingen ekst
 assert.equal(sackNext({ ...base, replay: true }), null); assert.equal(sackNext({ ...base, grid: false }), null);
 assert.equal(sackNext({ ...base, lv: 1 }), 2); assert.equal(sackNext({ ...base, lv: 2 }), 3); assert.equal(sackNext({ ...base, lv: SACK.max }), null, 'største sekk båret: ferdig'); assert.equal(SACK.k.length, SACK.max + 1);
 assert.equal(sackNext({ ...base, lv: 2, won: false }), null, 'broen røk: ferdig');
-assert.deepEqual(sackResult(2, false), { best: 1, broke: true, full: false }); assert.deepEqual(sackResult(SACK.max, true), { best: SACK.max, broke: false, full: true }); assert.deepEqual(sackResult(3, true), { best: 3, broke: false, full: false }); assert.deepEqual(sackResult(1, false), { best: 0, broke: true, full: false });
+assert.deepEqual(sackResult(2, false), { best: 1, broke: true, full: false }); assert.deepEqual(sackResult(SACK.max, true), { best: SACK.max, broke: false, full: true }); assert.deepEqual(sackResult(2, true), { best: 2, broke: false, full: false }); assert.deepEqual(sackResult(1, false), { best: 0, broke: true, full: false });
 
 // lagring: bare det beste per sted, bare gyldige trinn
 const mem = {}, store = { get: (k, d) => (k in mem ? mem[k] : d), set: (k, v) => { mem[k] = v; } };
@@ -55,12 +56,12 @@ assert.ok(fs.readFileSync(new URL('./index.html', import.meta.url), 'utf8').incl
   const BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), GS = await import('./grid_stage.js'), F = await import('./build_family.js');
   const site = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8')).build.sites.find((q) => q.id === 'lab8');
   const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); delete B.rg.maxRods; G.gApplyImport(B, G.gridImport('TLM1.WzIsImxhYjgiLFtbMCwwXV0sW1swLDIsMV0sWzIsMSwxXV1d.oe7jyl', B));
-  const st = GS.stageIn(GS.stageOf(site), true), sim = BP.createSim(G.simDefAuto(B).def, { load: st.loads[0], massK: st.massK * SL.sackK(4), ...F.famOpts(site) }); let first = null;
+  const st = GS.stageIn(GS.stageOf(site), true), sim = BP.createSim(G.simDefAuto(B).def, { load: st.loads[0], massK: st.massK * 7, ...F.famOpts(site) }); let first = null;
   while (sim.state.state === 'run' && sim.t < 30) { sim.step(); for (const e of sim.drain()) if (!first && (e.type === 'break' || e.type === 'linkbreak')) first = { kind: e.mode || (e.type === 'break' ? 'rod' : e.kind), id: e.id, u: e.u, v: e.v }; }
   const info = SL.sackBreakInfo(first, G.mainAnchors(site), B.placed.find((p) => p.id === first?.id)?.type);
   // R309: med stiv fysikk (standard) glir ikke leddene lenger fra hverandre, så lista brekker midt på (bøyning) i stedet for ved høyre feste (den myke fysikken, Runes rapport v2.366)
   assert.ok(info && info.where === 'mid' && info.part === 'rod' && info.mat === 'steel' && Math.abs(first.u) < 3.5 - SL.SACK_WHERE.near, 'Runes bro: jernlista brakk midt på: ' + JSON.stringify(info));
-  BP.setStiff(false); { const s2 = BP.createSim(G.simDefAuto(B).def, { load: st.loads[0], massK: st.massK * SL.sackK(4), ...F.famOpts(site) }); let f2 = null;
+  BP.setStiff(false); { const s2 = BP.createSim(G.simDefAuto(B).def, { load: st.loads[0], massK: st.massK * 7, ...F.famOpts(site) }); let f2 = null;
     while (s2.state.state === 'run' && s2.t < 30) { s2.step(); for (const e of s2.drain()) if (!f2 && (e.type === 'break' || e.type === 'linkbreak')) f2 = { kind: e.mode || (e.type === 'break' ? 'rod' : e.kind), id: e.id, u: e.u, v: e.v }; }
     const i2 = SL.sackBreakInfo(f2, G.mainAnchors(site), B.placed.find((p) => p.id === f2?.id)?.type); assert.ok(i2 && i2.where === 'right' && i2.part === 'rod' && i2.mat === 'steel', 'myk fysikk (valget av): ved høyre feste som i rapporten: ' + JSON.stringify(i2)); }
   BP.setStiff(true);
