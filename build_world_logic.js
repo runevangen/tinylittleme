@@ -32,7 +32,7 @@ export const viewKey = (site, view, W, H, fovDeg) => (site && view ? `${site.id}
 // en lagret «Frys og zoom» (R299, fjernet) slår på «Bygg i verden» én gang
 export function migrateFreeze(store) {
   if (!store) return false;
-  if (store.get('tlm.buildfreeze', null) === true && store.get('tlm.buildworld', null) == null) { store.set('tlm.buildworld', true); store.set('tlm.buildfreeze', false); return true; }
+  if (store.get('tlm.buildfreeze', null) === true && store.get('tlm.buildinworld', null) == null) { store.set('tlm.buildinworld', true); store.set('tlm.buildfreeze', false); return true; }
   return false;
 }
 

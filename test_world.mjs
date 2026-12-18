@@ -42,17 +42,17 @@ assert.equal(Wl.inFront(20, 0), true, 'fremre vegg skjules'); assert.equal(Wl.in
 { const c = Wl.worldCam(sites[1], views[3], 390, 664, Wl.WORLD.fov), f = Wl.worldFog(c.d); assert.ok(f.near > c.d && f.far > f.near, 'tåka starter bak planet'); assert.ok(Wl.worldFar(c.d) > c.d + 40, 'fjernplanet rekker bakveggen'); assert.equal(Wl.worldFar(1), 400); }
 // en lagret «Frys og zoom» slår på «Bygg i verden» én gang
 { const m = new Map([['tlm.buildfreeze', true]]), st = { get: (k, d) => (m.has(k) ? m.get(k) : d), set: (k, v) => m.set(k, v) };
-  assert.equal(Wl.migrateFreeze(st), true); assert.equal(m.get('tlm.buildworld'), true); assert.equal(Wl.migrateFreeze(st), false, 'bare én gang');
-  const m2 = new Map(), st2 = { get: (k, d) => (m2.has(k) ? m2.get(k) : d), set: (k, v) => m2.set(k, v) }; assert.equal(Wl.migrateFreeze(st2), false); assert.equal(m2.has('tlm.buildworld'), false); }
+  assert.equal(Wl.migrateFreeze(st), true); assert.equal(m.get('tlm.buildinworld'), true); assert.equal(Wl.migrateFreeze(st), false, 'bare én gang');
+  const m2 = new Map(), st2 = { get: (k, d) => (m2.has(k) ? m2.get(k) : d), set: (k, v) => m2.set(k, v) }; assert.equal(Wl.migrateFreeze(st2), false); assert.equal(m2.has('tlm.buildinworld'), false); }
 
 // valget: under Bygging, av som standard; «Frys og zoom» er borte
 const main = fs.readFileSync('main.js', 'utf8');
-assert.ok(/fl\('buildworld', 'bygging'/.test(main) && /tlm\.buildworld', false\) === true/.test(main), 'valget ligger under Bygging, av som standard');
+assert.ok(/fl\('buildinworld', 'bygging'/.test(main) && /tlm\.buildinworld', false\) === true/.test(main), 'valget ligger under Bygging, av som standard');
 assert.ok(!/buildfreeze'|build_freeze|freezeStart/.test(main), 'frys og zoom er fjernet fra main.js');
 assert.ok(!fs.existsSync('build_freeze.js') && !fs.existsSync('test_freeze.mjs'), 'build_freeze.js og test_freeze.mjs er borte');
 assert.ok(/'build_world_logic'/.test(fs.readFileSync('index.html', 'utf8')) && !/'build_freeze'/.test(fs.readFileSync('index.html', 'utf8')), 'index.html laster den nye modulen');
-assert.ok(/'buildworld'/.test(fs.readFileSync('settings_util.js', 'utf8')) && !/buildfreeze/.test(fs.readFileSync('settings_util.js', 'utf8')), 'undergruppen Byggeskolen og Bygglab');
-const st = await import('./settings_text.js'); assert.ok(st.SETTING_TEXT.buildworld?.length >= 2, 'tekst nb+en');
+assert.ok(/'buildinworld'/.test(fs.readFileSync('settings_util.js', 'utf8')) && !/buildfreeze/.test(fs.readFileSync('settings_util.js', 'utf8')), 'undergruppen Byggeskolen og Bygglab');
+const st = await import('./settings_text.js'); assert.ok(st.SETTING_TEXT.buildinworld?.length >= 2, 'tekst nb+en');
 // byggeskjermen: gjennomsiktig i denne modusen, ingen diorama/2,5D, og kamera-avtalen for R304/R305
 const b = fs.readFileSync('build.js', 'utf8');
 assert.ok(/realNow = \(\) => !!active && !inWorld\(\)/.test(b), 'ingen diorama i verden');
