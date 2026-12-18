@@ -44,15 +44,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 5. Test i `test_world.mjs` (eller egen) for den rene delen (fysikkfigur → 3D-posisjon/retning), og logg `R304 3D-tiny …`.
 **Ferdig når:** Playwright iPhone 14, sted 2 med fasit-broen: skjermbilder underveis viser 3D-figuren oppå blyantene og i mål; ingen 2D-tiny; tester og boot grønne; NYTT nb+en; versjon økt.
 
-### [ ] R305 · Bygg i 3D-verdenen: overgang inn og ut (kamerafart) (Fra Rune, Brobygging 2.0)
-**Bakgrunn:** Når du trykker BYGG i «Bygg i verden» (R303) skal kameraet fly fra spillkameraet til sidevisningen ved kløften, og tilbake når du går ut, så det føles som én verden.
-**Krav:**
-1. Ren logikk (i `build_world_logic.js` eller egen modul): myk overgang (ca. 0,7 s, ease-in-out) av kameraposisjon og blikkpunkt fra spillkameraet til `worldCam`, og tilbake ved TILBAKE.
-2. Byggeskjermens knapper og rutenett toner inn når kameraet er framme (ikke før), og ut før kameraet flyr tilbake.
-3. Under overgangen kan ingenting trykkes ved et uhell (trykk ignoreres til den er ferdig), og den kan ikke henge: er noe galt, hopper den rett til slutten.
-4. Test av den rene delen (start/slutt treffer eksakt, monoton, varighet) og logg `R305 overgang …`.
-**Ferdig når:** Playwright iPhone 14 viser bilder midt i overgangen inn og ut på sted 2; tester og boot grønne; NYTT nb+en; versjon økt.
-
 > **Byggedel-serien (R45–R50):** se `docs/BYGGING_INSPIRASJON.md` for bakgrunn. Mål: blande plattform og byggespill med god, deterministisk fysikk. Felles regler: mobil først, `walk_route` uendret grønn, det finnes alltid en vanskelig vei uten bygging, fysikken (`build_phys.js`) forblir deterministisk (samme bygg gir samme resultat, testet), ingen økning i tegnekall/shadere utover budsjettet, innstillinger i `SETTINGS`, `logEv('bygg', …)`. R49 (live-vekt) og R51 (dynamiske deler) og R52 (verksted) er med vilje IKKE med: de diskuteres først.
 
 
@@ -100,6 +91,9 @@ Gå gjennom testrapportene fra iPhone (byggeskjerm R24–R26, delmål R23, intro
 Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backloggens «trenger spilletest» er krysset av eller oppdatert.
 
 ## Ferdige punkter
+
+### [x] R305 · Bygg i 3D-verdenen: overgang inn og ut (kamerafart) (Fra Rune, Brobygging 2.0) (v2.386)
+Med «Bygg i verden» flyr kameraet ca. 0,7 s (ease-in-out) fra spillkameraet til sidevisningen ved BYGG og tilbake ved TILBAKE (`build_world_trans.js`); knappene toner inn når kameraet er framme, trykk ignoreres under overgangen. Valg `buildworldtrans` (på), admin `buildworldtransdur`. Test: `test_world_trans.mjs`.
 
 ### [x] R303 · Bygg i 3D-verdenen: kamera i sidevisning og gjennomsiktig byggeskjerm (Fra Rune, Brobygging 2.0) (v2.385)
 Valget «Bygg i verden (prøve)» (`tlm.buildinworld`) erstatter «Frys og zoom»: BYGG i Byggeskolen setter 3D-kameraet i sidevisning foran kløften (`worldCam` i `build_world_logic.js`) og byggeskjermen ligger gjennomsiktig oppå den ekte verdenen. Neste: R304 (3D-tiny går over i PRØV) og R305 (overgang inn og ut).
