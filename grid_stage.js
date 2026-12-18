@@ -51,6 +51,19 @@ export const stageIndex = (sites, id) => stagesOf(sites).findIndex((s) => s.id =
 // forrige oppdrag (null for det første)
 export const stagePrev = (sites, id) => { const l = stagesOf(sites), i = l.findIndex((s) => s.id === id); return i > 0 ? l[i - 1] : null; };
 export const stageNext = (sites, id) => { const l = stagesOf(sites), i = l.findIndex((s) => s.id === id); return i >= 0 && i < l.length - 1 ? l[i + 1] : null; };
+// R311: toasten etter første bestått. Byggeskolen (lab): neste sted etter nummer, ellers «alle rutenett-stedene» (som før).
+// Vanlige brett har ikke lab.n: der sies aldri «alle rutenett-stedene»; neste byggested i rekkefølge nevnes, ellers bare «Bestått!».
+export function stagePassMsg({ lab = false, sites, id } = {}) {
+  const l = stagesOf(sites), cur = l.find((s) => s.id === id);
+  if (lab) { const nx = l.find((q) => (q.lab?.n || 0) > (cur?.lab?.n || 0)); return nx ? { key: 'gstage.unlocked', params: { n: nx.lab?.n || 0 } } : { key: 'gstage.allDone', params: {} }; }
+  return stageNext(sites, id) ? { key: 'gstage.passedNext', params: {} } : { key: 'gstage.passedHere', params: {} };
+}
+// R311: nummeret til forrige sted på låskortet: Byggeskolen bruker lab.n av alle lab-stedene, vanlige brett plassen blant brettets oppdrag
+export function stageMissN({ lab = false, sites, prevId, labCount = 0 } = {}) {
+  const l = stagesOf(sites), i = l.findIndex((s) => s.id === prevId);
+  if (lab) return { n: i >= 0 ? l[i].lab?.n || 0 : 0, of: labCount };
+  return { n: i >= 0 ? i + 1 : 0, of: l.length };
+}
 // låst = det finnes et forrige oppdrag som ikke er bestått. lockOn = false: alt åpent.
 export function stageLocked(sites, passed, id, lockOn = true) {
   if (!lockOn) return false; const p = stagePrev(sites, id); return !!p && !(passed && passed.has(p.id));

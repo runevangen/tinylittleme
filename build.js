@@ -112,7 +112,7 @@ import { createGhostWorldView } from './buildghostw_view.js';   // R132: spøkel
 import { ghostWorldVisible, ghostCard, cardCompact, cardMark, cardShow, cardOpacity, GHOST } from './buildghostw_logic.js';
 import { squareTipShould } from './badebro_logic.js';   // R119: firkant uten diagonal
 import { hasEff, effScore, effRecord } from './build_eff_logic.js';   // R237: poeng for effektiv bygging (Vanskelig-serien)
-import { stageScaled, stageSite, stageOf, hasStage, overBudget, stagesOf, stagePrev, stageLocked, stageLockText, stageLines, passRead, passRecord, passClear } from './grid_stage.js';   // R74: rutenett-oppdrag: mål, budsjett, tung last, låsing
+import { stageScaled, stageSite, stageOf, hasStage, overBudget, stagesOf, stagePrev, stageLocked, stagePassMsg, stageMissN, stageLockText, stageLines, passRead, passRecord, passClear } from './grid_stage.js';   // R74: rutenett-oppdrag: mål, budsjett, tung last, låsing
 import { ROLEOPT, ROLE_FLOOR, ROLE_BEAM, partRole, partCanSwitch, classicDef, roleLine, roleWarnings, classicRamps } from './build_roles.js';   // R157: roller (gulv / bjelke / tau)
 import { createNoFloor, nofloorCss, nofloorMarkup, floorTargets } from './build_nofloor.js';   // R234
 import { ROLE_BTN_W, createRoleUI, roleCss, roleMarkup, darken, darkenInt, narrowQuad, drawFloorEdge, drawGap, BEAM_NARROW } from './build_roles_view.js';
@@ -592,7 +592,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
     const list = bnList(), series = seriesOf(list, active.id), prev = series && series.idx > 0 ? list[series.idx - 1] : null, nx = series && series.next;
     const cur = { id: active.id, name: bnName(active), n: lab ? labInfo().n : series ? series.n : 0, of: lab ? labSites.length : series ? series.of : 0 };
     const p = stL ? stagePrev(sites, active.id) : null;
-    const miss = stL && p ? { id: p.id, name: bnName(p), n: p.lab?.n || 0, of: labSites.length } : { name: T('blk.firstName'), level: PLAY.firstLevel };
+    const miss = stL && p ? { id: p.id, name: bnName(p), ...stageMissN({ lab: !!lab, sites, prevId: p.id, labCount: labSites.length }) } : { name: T('blk.firstName'), level: PLAY.firstLevel };   // R311: vanlige brett teller sine egne oppdrag
     return { siteId: active.id, kind: stL && p ? 'stage' : 'play', cur, miss, series, prevName: prev ? bnName(prev) : '', nextName: nx ? bnName(nx) : '' };
   }
   const blk = createBuildLock({ root, T, logEv, toast, state: blkState, back: () => close('tilbake'), menu: () => act.menu(), settings: () => act.settings(), prev: () => { const s = blkState(), l = bnList(), i = s && s.series ? s.series.idx : -1; if (i > 0) siteGoTo(l[i - 1]); },
@@ -1387,10 +1387,10 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
   }
   // R74: oppdraget bestått: husk det (neste sted åpnes), logg og si fra
   function stagePass(gst, res) {
-    const r = passRecord(st0, levelId, active.id); gPassCache = null; const nx = stagesOf(sites).find((q) => (q.lab?.n || 0) > (active.lab?.n || 0));
+    const r = passRecord(st0, levelId, active.id); gPassCache = null; const msg = stagePassMsg({ lab: !!lab || (active.lab?.n || 0) > 0, sites, id: active.id });   // R311: vanlige brett (uten lab.n) sier ikke «alle rutenett-stedene»
     logEv('bygg', `oppdrag bestått ${active.id}: ${res.stars} stjerner, kostnad ${res.cost} av ${gst.budget}, ${res.parts} staver, last ${gst.loads.join('+')}${gst.massK > 1 ? ' x' + gst.massK : ''}${r.first ? ', første gang' : ''}`);
     try { onStagePass(active.id, { first: r.first, stars: res.stars }); } catch { /* R95 */ }
-    grid.sync(); if (r.first) toast(nx ? T('gstage.unlocked', { n: nx.lab?.n || 0 }) : T('gstage.allDone'));
+    grid.sync(); if (r.first) { toast(T(msg.key, msg.params)); logEv('bygg', `bestått-melding ${active.id}: ${msg.key}`); }
   }
   // R119: en firkant uten diagonal i rutenett-bygget (hintet «Legg inn en diagonal»); logges én gang per bygg
   let tipSig = '';

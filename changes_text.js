@@ -1,6 +1,7 @@
 // R146: NYTT-menyen på to språk. id (fra changes_data.js) → [kortere norsk tittel eller null (da brukes title i changes_data.js), engelsk tittel, engelsk «slik tester du»].
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
+  'r311-bestatt-melding': [null, 'Regular bridge levels now say «Passed! The bridge holds.» when you beat the bridge, no longer «All grid sites are passed!».', 'Go to Shelf Bridge round 2 and tap BUILD at the bridge. Build a bridge that holds and tap TRY: the message says «Passed! The bridge holds.».'],
   'r309-stiv-fysikk': [null, 'Truss bridges in Build School carry and sag little: stiff physics is now standard, no more spaghetti bridges.', 'Tap more ▾ and LAB 16 on the main menu. Build a truss of triangles and tap TRY: the bridge stays almost straight while the figure walks across. A flat row of wood still breaks.'],
   'r309-legende': [null, 'The colour bar "slack … near breaking" no longer sits on top of the cost during TRY.', 'Tap more ▾ and LAB 16 on the main menu. Build something and tap TRY: the colour bar sits above the panel, and "Cost … of …" is readable.'],
   'r308-lab-rad': [null, 'LAB 8 and LAB 16 are now two small buttons side by side on the main menu.', 'Open the main menu and tap "more ▾". LAB 8 and LAB 16 sit on the same row; tap one to go straight to that spot.'],
