@@ -60,7 +60,7 @@ const SOL8 = 'TLM1.WzIsImxhYjgiLFtbLTE3NTAsMF0sWzAsMF0sWzE3NTAsMF0sWzAsMTc1MF1dL
 
 // ---------- 3) nådetid og «langt over» ----------
 {
-  const s = siteOf('lab8'), d = G.simDefAuto(impB(s, KING8)).def, st = GS.stageOf(s), o = { load: st.loads[0], massK: 7 };   // fast last for kongestolpe-testene (stedets last er endret i R249)
+  const s = siteOf('lab8'), d = G.simDefAuto(impB(s, KING8)).def, st = GS.stageOf(s), o = { load: st.loads[0], massK: 8.9 };   // fast last for kongestolpe-testene (stedets last er endret i R249). R323: ×8,9 (før ×7): blyantene tåler mer, og dette er rett over grensen der gulvstaven alene går uten nådetid
   const run = (c) => BP.runSim(d, { ...o, fam: { mass: 0.15, grace: 0.6, hard: 1.3, floor: 0.15, floorMax: 3, ...c } });
   // R309: med stiv fysikk er det gulvstaven (strekk), ikke festet, som går først på dette bygget (før: festet h1 med den myke fysikken)
   const ok = run({}); assert.equal(ok.result, 'won'); assert.deepEqual([...ok.breaks, ...ok.linkBreaks], [], 'med nådetid ryker ingenting'); assert.ok(ok.held.length >= 1, 'holdt på nådetid');

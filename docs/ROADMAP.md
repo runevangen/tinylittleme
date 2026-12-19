@@ -52,6 +52,18 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 ## Ferdige punkter
 
+### [x] R323 · Blyantene tåler mer (Fra Rune, etter R315) (v2.406)
+
+**Bakgrunn:** Rune synes blyantene (BLYANT i Byggeskolen) fortsatt er for skrøpelige. Målet er bedre og bedre fysikk og spillbarhet i bygging.
+
+**Krav:**
+1. Mål etter R315 (stiv fysikk overalt): hvor mye en typisk blyantbro tåler (bjelke, fagverk av trekanter, lang spenn som sted 16) mot de andre materialene (SNOR, tre, stål), med figuren og sekkene. Skriv tallene i CHANGELOG.
+2. Juster blyanten (styrke/stivhet/knekk) så en fornuftig bygd blyantbro bærer figuren og minst STOR SEKK uten å se skrøpelig ut, mens dårlige bygg (én lang blyant uten støtte) fortsatt kan ryke. Rekkefølgen mellom materialene skal være logisk.
+3. Fasitene (alle `grid.solution`, `test_boardfasit.mjs`, `test_stiff.mjs`) skal fortsatt holde; stjernegrenser og leksjoner kalibreres om ved behov.
+4. Test som holder blyanten på det nye nivået. NYTT-rad (norsk og engelsk), test i Byggeskolen.
+
+**Ferdig når:** måletall før/etter, testene grønne, Playwright iPhone 14 i Byggeskolen viser en blyantbro som bærer figuren rolig.
+
 ### [x] R322 · BETA 1 og BETA 2 med dato for siste endring (Fra Rune) (v2.405)
 
 **Bakgrunn:** Rune vil kalle Byggeskolen sted 8 og sted 16 for BETA 1 og BETA 2 fra nå av, og se når de sist ble endret. De er lekeplassen for nye byggeidéer; nye eksperimenter venter til alle broene er på samme nivå.
@@ -64,18 +76,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 5. NYTT-rad (norsk og engelsk).
 
 **Ferdig når:** knappene og toppraden viser BETA 1/BETA 2 med dato på iPhone 14, 360 px og liggende (skjermbilder), testen over er grønn, `npm test` og `npm run boot` grønne.
-
-### [ ] R323 · Blyantene tåler mer (Fra Rune, etter R315)
-
-**Bakgrunn:** Rune synes blyantene (BLYANT i Byggeskolen) fortsatt er for skrøpelige. Målet er bedre og bedre fysikk og spillbarhet i bygging.
-
-**Krav:**
-1. Mål etter R315 (stiv fysikk overalt): hvor mye en typisk blyantbro tåler (bjelke, fagverk av trekanter, lang spenn som sted 16) mot de andre materialene (SNOR, tre, stål), med figuren og sekkene. Skriv tallene i CHANGELOG.
-2. Juster blyanten (styrke/stivhet/knekk) så en fornuftig bygd blyantbro bærer figuren og minst STOR SEKK uten å se skrøpelig ut, mens dårlige bygg (én lang blyant uten støtte) fortsatt kan ryke. Rekkefølgen mellom materialene skal være logisk.
-3. Fasitene (alle `grid.solution`, `test_boardfasit.mjs`, `test_stiff.mjs`) skal fortsatt holde; stjernegrenser og leksjoner kalibreres om ved behov.
-4. Test som holder blyanten på det nye nivået. NYTT-rad (norsk og engelsk), test i Byggeskolen.
-
-**Ferdig når:** måletall før/etter, testene grønne, Playwright iPhone 14 i Byggeskolen viser en blyantbro som bærer figuren rolig.
 
 ### [ ] R324 · Flyt: fjern rykk og napp (Fra Rune, etter runde 2)
 
