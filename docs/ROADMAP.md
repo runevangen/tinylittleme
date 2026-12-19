@@ -36,6 +36,20 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Prinsipp (fra Rune 19.12.2026): bygging er samme spill.** Broer og bygging skal være en like viktig del som resten av spillet, ikke et eget spill. Fysikk, flyt og spillglede skal bli bedre og bedre (målet: minst 200 % bedre enn i dag). Spillet skal flyte: ingen rykk og napp, det skal se fint ut og være morsomt. Flyt, fysikk og spillforståelse går foran nye småfunksjoner. BETA 1 (sted 8) og BETA 2 (sted 16) er lekeplassen for nye byggeidéer, men nye eksperimenter der venter til alle broene har samme funksjoner, fysikk og spillforståelse (R310–R317 ferdig).
 
+### [ ] R325 · Vei-merket over kløften blir en tynn strek (Fra Rune)
+
+**Bakgrunn:** Skjermbilde v2.404, Byggeskolen sted 8 (BETA 1): over kløften ligger en grå «vei» med gul stiplet midtlinje og lappen «VEI: lasten skal over her» (R100/R289, `grid.roadGhost`, `grid_view.js`). Sammen med broen man bygger ser det ut som en ferdig vei som ligger der, og bildet blir rotete.
+
+**Krav:**
+1. Den grå veibanen-hjelpen over kløften erstattes av én tynn, svak stiplet linje som bare viser hvor lasten skal gå (fra start til mål, i høyden lasten går).
+2. Linja forsvinner langs de strekningene der det er lagt gulv (rolle gulv / dekket), så den aldri ligger oppå eller under broen man har bygd.
+3. Lappen «VEI: lasten skal over her» vises bare før første del er lagt (eller første gang per sted), ikke hele tiden; VIS LØSNING-lappene (R289) kolliderer fortsatt ikke med den.
+4. Faste veibaner som er en del av brettet (`grid.deckFixed`, der det står at veibanen ligger fast) er uendret, og det skal fortsatt være tydelig hvor lasten går for nye spillere.
+5. Delt kode (`grid_view.js`), så det gjelder alle brobrett; test i Byggeskolen (BETA 1 og et annet sted) og Hyllebroen runde 2. Layout-testen (`tools/layout_check.cjs`) grønn.
+6. NYTT-rad (norsk og engelsk) med test via Byggeskolen sted 8.
+
+**Ferdig når:** skjermbilder (iPhone 14) av sted 8 før bygging (tynn strek + lapp), etter noen deler (strek borte under gulvet, ingen lapp) og under PRØV; en node-test for hvilke strekninger linja tegnes på; `npm test` og `npm run boot` grønne.
+
 ## Ferdige punkter
 
 ### [x] R322 · BETA 1 og BETA 2 med dato for siste endring (Fra Rune) (v2.405)
