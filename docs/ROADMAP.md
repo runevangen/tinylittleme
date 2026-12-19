@@ -49,7 +49,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 **Ferdig når:** en node- eller Playwright-test går over en bygd bro med skjøter og knekk og krever at figuren aldri flytter seg bakover mer enn en liten toleranse mens stikken holdes framover; `npm test` og `npm run boot` grønne.
 
-### [ ] R320 · Tiny går, kryper eller drar seg opp bakker (Fra tester: Rune)
+## Ferdige punkter
+
+### [x] R320 · Tiny går, kryper eller drar seg opp bakker (Fra tester: Rune) (v2.400)
 
 **Bakgrunn:** I Byggeskolen sted 2 (Trapp) ser det ut som tiny sklir oppover skråplanken i PRØV: kroppen glir oppover uten at bevegelsen ser ut som gange. Rune vil at han går, hopper, kryper eller drar seg opp, etter hvor bratt det er (skjermbilde v2.398/2.399, sekkrunde «KJEMPESEKK 2 av 3»). Bare tegning og animasjon; fysikken (fart, krefter, hvilke broer som holder) skal være uendret.
 
@@ -121,8 +123,6 @@ Rune vil at LiDAR skal ligge i selve spillet, uten andre apper (ikke Polycam ell
 ### [ ] R27 · Spilletest-runde og justering (venter på brukerens testrapporter)
 Gå gjennom testrapportene fra iPhone (byggeskjerm R24–R26, delmål R23, intro R22, gulvdetaljer R13: flimmer og FPS) og juster verdier: kanthjelp (80 %), sikte-hjelp (bredde 0,7, fart 2), «Spenning» mot «Klassisk», straffenivå. Kan ikke kjøres av agentene uten rapporter; tas i samtale.
 Ferdig når: rapportene er gjennomgått, verdiene justert i `SETTINGS`, og backloggens «trenger spilletest» er krysset av eller oppdatert.
-
-## Ferdige punkter
 
 ### [x] R313 · Hjelp og VIS MEG på alle brobrett (Fra Rune) (v2.399)
 **Bakgrunn:** hint, VIS MEG og telleren for mislykte forsøk (`helpSite`, `buildreq_logic.js:17`, build.js ~519) virker bare på stedet brettet krever. Hyllebroen runde 2, kjøkkenbroen runde 2, badebroen, Hyllebroen (bro1), kjøkkenbroen, trapp og vippe får ingen hjelp. Rune vil ha hjelp overalt.
