@@ -5,6 +5,7 @@
 import { FIN, shimmyVel, shimmyMove, rollWanted, carefulFactor, swingParams, lagToward } from './finpuss.js';   // R39: finpuss av Prince
 import { ROUND_KINDS } from './toys_live.js';   // R18: kuleformede leker (ball, tennisball)
 import { COMBO, findCombo, comboHint, applyCombo, resetCombo } from './combos.js';   // R41: kombinasjoner (svamp + vann, håndkle + håndkle, papirhaug)
+import { builtStepLimit, builtStepMin, preOverlap } from './build_step3d_logic.js';   // R321: jevn gange over skjøter i en bygd bro
 
 // Felles bevegelsesvekt: klassisk og spenning er «umiddelbare» (som før); prince har treghet, oppbygging og tidsbruk.
 const SNAPPY = { stepUp: 0, faceCam: false, gaitMode: false, jumpBoost: 1, accel: 60, decel: 60, turnDecel: 60, jumpWindup: 0, mantleTime: 0, landMin: 10, landK: 0, landMax: 0.5, landSlow: 0.3, walkFactor: 0.4, hardLand: Infinity, knockV: Infinity };
@@ -854,7 +855,7 @@ function sub(p, inp, dt, L) {
   if (p.reach > 0 && p.cd <= 0 && !p.onGround && tryRope(p, L)) return;
 
   const wasGrounded = p.onGround, vyBefore = p.vy, px0 = p.x, pz0 = p.z;
-  p.onGround = false; p.groundBox = null;
+  p.gb0 = p.groundBox; p.onGround = false; p.groundBox = null;   // R321: gb0 = delen han sto på (trinn mellom bygde deler regnes fra designposen)
   p.stepOk = wasGrounded && !p.jumping && p.vy <= 0.5;
   const hx = moveX(p, p.vx * dt, L);
   const hz = moveZ(p, p.vz * dt, L);
@@ -896,17 +897,19 @@ function sub(p, inp, dt, L) {
 function stepOver(p, b, L) {
   if (!p.stepOk || b.dyn || P.stepUp <= 0) return false;
   const top = b.max[1], dy = top - p.y;
-  if (dy <= 0.002 || dy > P.stepUp) return false;   // R119: bare nær-null trinn (≤ 0,002) hoppes over; trinn på 0,005–0,02 (skrå stav i en rutenett-bro) er ellers en usynlig vegg
+  if (dy <= (b.built ? builtStepMin() : 0.002) || dy > (p.gb0?.built ? builtStepLimit(P.stepUp, p.gb0, b) : P.stepUp)) return false;   // R321: på bygde deler er også mikrotrinn (≤ 0,002, skjøt mellom to nesten flate staver) et trinn, ikke en vegg   // R321: fra en bygd del: + forskjellen i nedbøyning (live-vekt)   // R119: bare nær-null trinn (≤ 0,002) hoppes over; trinn på 0,005–0,02 (skrå stav i en rutenett-bro) er ellers en usynlig vegg
   for (const c of L.boxes) if (c !== b && c !== p.carry && !c.carried && overlaps(c, p.x, top + 0.002, p.z)) return false;
-  p.y = top; p.stepDy = (p.stepDy || 0) + dy; return true;
+  p.y = top; if (dy > 0.002) p.stepDy = (p.stepDy || 0) + dy; return true;
 }
 
 function moveX(p, d, L) {
   if (!d) return null;
+  const x0 = p.x, y0 = p.y;
   p.x += d;
   let hit = null;
   for (const b of L.boxes) {
     if (b === p.carry || !overlaps(b, p.x, p.y, p.z)) continue;
+    if (b.built && preOverlap(b, overlaps(b, x0, y0, p.z), y0)) continue;   // R321: en bygd del som har flyttet seg inn i figuren (live-vekt) dytter ham ikke sidelengs; moveY setter ham oppå
     if (stepOver(p, b, L)) continue;
     if (b.dyn) pushForPlayer(p, b, d, 0, L);
     if (b.round) { const g = sphereGap(b, p.x, p.y, p.z), w = Math.sqrt(Math.max(0, g.r * g.r - g.dy * g.dy - g.dz * g.dz)); p.x = d > 0 ? g.cx - w - HW : g.cx + w + HW; }
@@ -919,10 +922,12 @@ function moveX(p, d, L) {
 
 function moveZ(p, d, L) {
   if (!d) return null;
+  const z0 = p.z, y0 = p.y;
   p.z += d;
   let hit = null;
   for (const b of L.boxes) {
     if (b === p.carry || !overlaps(b, p.x, p.y, p.z)) continue;
+    if (b.built && preOverlap(b, overlaps(b, p.x, y0, z0), y0)) continue;   // R321
     if (stepOver(p, b, L)) continue;
     if (b.dyn) pushForPlayer(p, b, d, 2, L);
     if (b.round) { const g = sphereGap(b, p.x, p.y, p.z), w = Math.sqrt(Math.max(0, g.r * g.r - g.dy * g.dy - g.dx * g.dx)); p.z = d > 0 ? g.cz - w - HW : g.cz + w + HW; }

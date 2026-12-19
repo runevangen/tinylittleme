@@ -12,6 +12,7 @@ import { bendOf, captureRest, bendPose, weakest, showWeak, weakCss, BEND_DEF } f
 import { createSpringSound, createLiveSound, sndLog } from './audio_events_logic.js';   // R196: lyd på fjær, trinse, live-vekt
 import { liveState, liveStep, liveLimit, liveLoad, antStanding, maxLoad, FIG_LOAD, CARRY_LOAD, DEFL_RATE, DEFL_MAX, stiffOf } from './build_live_logic.js';   // R49b: live-vekt i verdenen   // R49a1: «Tåler X»-måler
 import { trussHelp, helpKey } from './build_truss.js';   // R49a2: ledd som kan svinge og slanke deler
+import { sagBoxes } from './build_step3d_logic.js';   // R321: jevn gange over skjøter i en bygd bro
 import { createSim2 as createSim, runSim, DT, siteBoxes, siteGoal, siteStart, FIG_R, settledPlaced } from './build_phys.js';
 import { stressCss, tint, loadMap, whyBroke, breakTempo, ringAt } from './build_stress.js';   // R45: lesbar svikt
 import { drawToyDetail, drawToyChain } from './build_toys_view.js';   // R46: leker som materialer
@@ -294,10 +295,8 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
     logEv('bygg', `live-vekt: grense ${site.id} tåler ca. ${e.cap.n} klosser (stivhet ${stiffOf(getLiveStiff())})`); return e.cap;
   }
   function liveMove(e, id, d) {              // flytt boksene og meshen til en del til nedbøyning d (enheter)
-    const q = e.parts.get(id); if (!q) return; const dd = d - q.applied; if (Math.abs(dd) < 1e-6) return;
-    const gb = player.groundBox, on = gb && q.boxes.includes(gb);
-    for (const b of q.boxes) { b.min[1] -= dd; b.max[1] -= dd; }
-    if (q.mesh) q.mesh.position.y -= dd; if (on) player.y -= dd;
+    const q = e.parts.get(id); if (!q) return; const dd = sagBoxes(q.boxes, d, q.applied, player); if (!dd) return;   // R321: boksene husker nedbøyningen (trinn mellom delene regnes fra designposen)
+    if (q.mesh) q.mesh.position.y -= dd;
     q.applied = d;
   }
   function liveRestore(site) {               // alt tilbake til designposen (valget slått av, eller bygget fjernet)
