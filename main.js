@@ -49,7 +49,8 @@ import { worldOn as buildWorldOn, WORLD_SCOPES as BW_SCOPES, migrateFreeze, WORL
 import { WTRANS as BWTRANS, blendCam as bwBlend, gameLook as bwGameLook } from './build_world_trans.js';   // R305: overgang inn og ut (kamerafart)   // R303: Brobygging 2.0, bygg i verden (erstatter R299 frys og zoom)
 import { heroPos as h3Pos, heroDir as h3Dir, heroYaw as h3Yaw, turnTo as h3Turn, heroPhase as h3Phase, packScale as h3Pack, heroMood as h3Mood, heroProxy as h3Proxy, heroLog as h3Log } from './build_hero3d_logic.js';   // R304: ekte 3D-tiny går over broen i PRØV   // R303: Brobygging 2.0, bygg i verden (erstatter R299 frys og zoom)
 import { gait3d } from './build_gait_logic.js';   // R320: gangart (kryper, går tungt, drar seg opp) også på 3D-tiny
-import { setStep3d, createBackWatch, backStep, backLine } from './build_step3d_logic.js';   // R321: jevn gange over skjøter i en bygd bro (fysikken i physics.js), logg hvis han likevel skyves bakover
+import { setStep3d, createBackWatch, backStep, backLine } from './build_step3d_logic.js';
+import { setBeamSolid, createInsideWatch, insideStep, insideLine } from './build_beamsolid_logic.js';   // R326: bjelker og skråstag i en bygd bro er faste for figuren; logg hvis han likevel havner inne i en bygd del   // R321: jevn gange over skjøter i en bygd bro (fysikken i physics.js), logg hvis han likevel skyves bakover
 import { SOLID_DEF, setSolidCfg } from './build_solid.js';   // R250: solide staver   // R247: familiemodus i byggeren
 import { normHowSetting, effectiveHow } from './buildhow_logic.js';   // R202: «vis meg hvordan»   // R199: byggehjelp i tre trinn som følger vanskelighetsgraden
 import { broModeOf, broFactor, onBuilt as broOnBuilt, createBroLog, broLine, BRO_MODES } from './brofart_logic.js';   // R203: broFart
@@ -410,6 +411,7 @@ let buildWorldFov = +store.get('tlm.buildworldfov', BWORLD.fov) || BWORLD.fov;  
 let worldPlayed = false;   // R305: har spillkameraet vært i bruk før «Bygg i verden» åpnet?
 let buildWorldTrans = store.get('tlm.buildworldtrans', true) !== false, buildWorldTransDur = +store.get('tlm.buildworldtransdur', BWTRANS.dur) || BWTRANS.dur;   // R305: kameraet flyr inn og ut (og varigheten, admin)
 let buildStep3d = store.get('tlm.buildstep3d', true) !== false; setStep3d({ on: buildStep3d }); const backWatch = createBackWatch();   // R321: på som standard
+let buildBeamSolid = store.get('tlm.buildbeamsolid', true) !== false; setBeamSolid({ on: buildBeamSolid }); const insideWatch = createInsideWatch();   // R326: på som standard
 let buildGait = store.get('tlm.buildgait', true) !== false;   // R320: tiny går, går tungt, kryper eller drar seg opp etter bratthet i PRØV (på som standard)
 let buildHero3d = store.get('tlm.buildhero3d', true) !== false;   // R304: bygg i verden: ekte 3D-tiny går over broen i PRØV (på som standard)
 let buildCine = store.get('tlm.buildcine', true) !== false;   // R300: filmkamera i PRØV (alle brobrett fra R317); R318: på som standard
@@ -2436,6 +2438,7 @@ const SETTINGS = [
   fl('buildfam_anchor', 'admin', 'Byggefysikk Familie: faste fester (festet i klippen ryker ikke; delene selv kan fortsatt ryke). Av = festene kan ryke som i Ingeniør', FAM_DEF.anchor, () => famAnchor, kp('tlm.buildfam_anchor', (v) => { famAnchor = v; setFamCfg({ anchor: v }); logEv('bygg', `byggefysikk familie: faste fester ${v ? 'på' : 'av'}`); })),
   rg('buildaxial', 'admin', 'Byggeskjerm: knekk-, strekk- og knusegrense langs delene (faktor, 1 = standard; Euler-lasten E·h³/L²)', 1, 0.3, 3, 0.1, () => buildAxial, kp('tlm.buildaxial', (v) => { buildAxial = v; }), { digits: 1 }),
   rg('buildstrength', 'admin', 'Byggeskjerm: hvor sterkt bygget er (faktor på brekkgrensene, 1 = standard)', 1, 0.5, 2, 0.1, () => buildStrength, kp('tlm.buildstrength', (v) => { buildStrength = v; }), { digits: 1 }),
+  fl('buildbeamsolid', 'admin', 'Faste bjelker i en bygd bro (R326): bjelker, skråstag og støtter du har bygd stopper figuren i verdenen (i stripa bak veibanen der de tegnes); du kan gå langs veibanen foran dem, tråkke over lave og stå på brede. Gjelder neste gang bygget settes i verden. Av = du går gjennom dem som før', true, () => buildBeamSolid, kp('tlm.buildbeamsolid', (v) => { buildBeamSolid = v; setBeamSolid({ on: v }); logEv('bygg', `R326 faste bjelker ${v ? 'på' : 'av'}`); })),
   fl('buildstep3d', 'admin', 'Jevn gange over en bygd bro (R321): skjøter og knekker mellom delene i en bro du har bygd er trinn, ikke vegger, også når broen gir etter (live-vekt), og en del som fjærer opp dytter deg aldri bakover. Av = som før', true, () => buildStep3d, kp('tlm.buildstep3d', (v) => { buildStep3d = v; setStep3d({ on: v }); logEv('bygg', `R321 jevn gange over bygd bro ${v ? 'på' : 'av'}`); })),
   fl('buildworld', 'admin', 'Byggeskjerm: et prøvd bygg står i verden som solid (figuren kan gå på det)', true, () => buildWorld, kp('tlm.buildworld', (v) => { buildWorld = v; })),
   fl('shaderwarm', 'admin', 'Forvarm alle shadere under oppstart (full tegning, også glass); av = bare renderer.compile', true, () => shaderWarm, kp('tlm.shaderwarm', (v) => { shaderWarm = v; })),
@@ -3240,6 +3243,7 @@ function update(dt) {
   step(player, inp, dt, LEVEL);
   variant.afterStep();
   { const gb = player.onGround ? player.groundBox : null, e = backStep(backWatch, { x: player.x, z: player.z, ix: inp.mx, iz: inp.mz, built: mode === 'play' && gb?.built ? gb.built : null }); if (e) logEv('bygg', backLine(e)); }   // R321: én linje per gang han skyves bakover på en bygd del
+  if (mode === 'play') { const e = insideStep(insideWatch, player, LEVEL.boxes, P.w / 2, P.h); if (e) logEv('bygg', insideLine(e)); }   // R326: én linje per gang figuren havner inne i en bygd del
   if (slickTrack && mode === 'play' && !won) for (const ev of slickTrack.update(player, dt)) slickEvent(ev);
   if (antsOn) for (const ev of stepAnts(LEVEL, player, dt, mode === 'play' && !won)) antEvent(ev);
   if (puzzlesOn || puzzleOpenIds(LEVEL).length) for (const ev of stepPuzzles(LEVEL, dt, puzzlesOn && mode === 'play' && !won)) puzzleEvent(ev);

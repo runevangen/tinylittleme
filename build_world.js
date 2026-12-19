@@ -3,6 +3,7 @@
 // Byggestedet er et sideriss: u går langs x (fra midten av stedet), v oppover fra site.y, og stedet har dybden `site.d` (enheter, standard DEPTH) i z.
 // Rotert planke/kloss gjøres om til smale «skiver» (en rampe av små trinn). Nedbøyning i fysikken (build_phys.js) er bare visuell: verden bruker designposen.
 import { partType, corners } from './build_logic.js';
+import { BEAMSOLID, beamStrip } from './build_beamsolid_logic.js';   // R326: bjelker er faste i stripa de tegnes i
 
 export const DEPTH = 4;           // dybden på bygget i verden (enheter, 20 cm): bred nok til at figuren kan gå på det
 export const SLAB = 0.12;         // bredden på en skive i en rampe (R116: smalere, så trinnene langs en skrå planke er under 0,12 og ikke blir en usynlig vegg)
@@ -32,8 +33,9 @@ function spanAt(cs, x) {
 }
 
 // én del -> liste av { u0, u1, v0, v1 } i byggestedets koordinater
-export function partSlabs(part) {
-  const cs = corners(part), us = cs.map((c) => c.u), vs = cs.map((c) => c.v);
+// hk (R326): høyden på delen ganges med hk (bjelker tegnes smalere: BEAM_NARROW)
+export function partSlabs(part, hk = 1) {
+  const cs = hk === 1 ? corners(part) : narrowCorners(part, hk), us = cs.map((c) => c.u), vs = cs.map((c) => c.v);
   const u0 = Math.min(...us), u1 = Math.max(...us), r = Math.abs(((part.rot || 0) % (Math.PI / 2) + Math.PI / 2) % (Math.PI / 2));
   if (r < TILT_EPS || Math.PI / 2 - r < TILT_EPS) return [{ u0, u1, v0: Math.min(...vs), v1: Math.max(...vs) }];
   const out = [], n = Math.min(MAX_SLABS, Math.max(1, Math.ceil((u1 - u0) / SLAB)));
@@ -47,6 +49,11 @@ export function partSlabs(part) {
   return out;
 }
 
+function narrowCorners(p, hk) {
+  const t = partType(p.type), hw = t.w / 2, hh = t.h * hk / 2, c = Math.cos(p.rot || 0), s = Math.sin(p.rot || 0);
+  return [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(([x, y]) => ({ u: p.u + x * c - y * s, v: p.v + x * s + y * c }));
+}
+
 // R30: støtta (fulcrum) under dreiepunktet til en vippe: en smal søyle fra underlaget (eller `site.drop` enheter ned, til gulvet i rommet) opp til undersiden av planken
 export function fulcrum(site, part, w = 1) {
   const hd = siteDepth(site) / 2, top = part.v - 0.3, bot = -(site.drop || 0);
@@ -56,9 +63,16 @@ export function fulcrum(site, part, w = 1) {
 
 // alle kollisjonsflater et bygg gir, i verdenskoordinater (samme format som `box()` i physics.js)
 // opts.skip (R119): id-er som ikke blir faste flater i verdenen (rutenett-bygg: stavene som bare bærer veien, loadPass i grid_logic.js; de tegnes, men figuren går på veien og gjennom fagverket)
+// opts.beams (R326): id-er med rollen BJELKE: faste flater bare i stripa bak veibanen der de tegnes (smalere høyde), merket `beam`. Fronten av veibanen er fri.
 export function buildSolids(site, placed, opts = {}) {
-  const hd = siteDepth(site) / 2, out = [], skip = opts && opts.skip;
+  const hd = siteDepth(site) / 2, out = [], skip = opts && opts.skip, beams = opts && opts.beams;
   for (const p of placed || []) {
+    if (beams && beams.has(p.id)) {
+      const t = partType(p.type), st = beamStrip(site.z, worldMeshDepth(site));
+      for (const s of partSlabs(p, BEAMSOLID.narrow)) out.push({ type: t.solid || 'wood', id: `bygg_${site.id}_${p.id}`, built: site.id, beam: true, material: 'wood', color: parseInt(String(t.color).slice(1), 16) || 0xc98a45,
+        min: [site.x + s.u0, site.y + s.v0, st.z0], max: [site.x + s.u1, site.y + s.v1, st.z1] });
+      continue;
+    }
     if (skip && skip.has(p.id)) continue;
     const t = partType(p.type);
     for (const s of partSlabs(p)) {

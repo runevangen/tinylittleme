@@ -12,7 +12,8 @@ import { bendOf, captureRest, bendPose, weakest, showWeak, weakCss, BEND_DEF } f
 import { createSpringSound, createLiveSound, sndLog } from './audio_events_logic.js';   // R196: lyd på fjær, trinse, live-vekt
 import { liveState, liveStep, liveLimit, liveLoad, antStanding, maxLoad, FIG_LOAD, CARRY_LOAD, DEFL_RATE, DEFL_MAX, stiffOf } from './build_live_logic.js';   // R49b: live-vekt i verdenen   // R49a1: «Tåler X»-måler
 import { trussHelp, helpKey } from './build_truss.js';   // R49a2: ledd som kan svinge og slanke deler
-import { sagBoxes } from './build_step3d_logic.js';   // R321: jevn gange over skjøter i en bygd bro
+import { sagBoxes } from './build_step3d_logic.js';
+import { splitPass } from './build_beamsolid_logic.js';   // R326: bjelker og skråstag er faste for figuren i verdenen   // R321: jevn gange over skjøter i en bygd bro
 import { createSim2 as createSim, runSim, DT, siteBoxes, siteGoal, siteStart, FIG_R, settledPlaced, STIFF } from './build_phys.js';
 import { stressCss, tint, loadMap, whyBroke, breakTempo, ringAt } from './build_stress.js';   // R45: lesbar svikt
 import { drawToyDetail, drawToyChain } from './build_toys_view.js';   // R46: leker som materialer
@@ -256,7 +257,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
     const D = worldDbl.get(site.id), WR = worldRoles.get(site.id);
     for (const p of worldPlaced.get(site.id) || []) {
       const t = partType(p.type);
-      if (!D && WR && WR.get(p.id) === ROLE_BEAM) {   // R157: bjelke i rommet: mørkere, smalere og litt bak veibanen (ingen kollisjon, kan ikke gripes). Samme antall tegnekall som før.
+      if (!D && WR && WR.get(p.id) === ROLE_BEAM) {   // R157: bjelke i rommet: mørkere, smalere og litt bak veibanen (R326: fast i samme stripe, build_world.js; kan ikke gripes). Samme antall tegnekall som før.
         const bd = hd * 0.36, bm = dress(tx ? new THREE.Mesh(tx.geometry(p.type, t.w, t.h * BEAM_NARROW, bd, p.id + 'b'), tx.material(p.type, darken(t.color))) : new THREE.Mesh(new THREE.BoxGeometry(t.w, t.h * BEAM_NARROW, bd), new THREE.MeshStandardMaterial({ color: darkenInt(parseInt(String(t.color).slice(1), 16) || 0xc98a45), roughness: 0.75 })));
         bm.position.set(site.x + p.u, site.y + p.v, site.z + (hd - bd) / 2 - 0.04); bm.rotation.z = p.rot || 0; bm.userData.role = ROLE_BEAM; g.add(bm); continue;
       }
@@ -362,7 +363,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
     const pass = passAny(B); worldRoles.set(site.id, new Map(B.placed.map((p) => [p.id, ROLEOPT.pass ? roleOfId(B, p.id) : ROLE_FLOOR])));   // R157: bare gulv blir faste flater; bjelker og tau tegnes uten kollisjon   // delene der de ender opp (klosser har falt på plass)
     const dbl = isGrid(B) && getDouble() && hasDouble(B); let n;
     if (dbl) { const sp = spacingOf(B.rg.dbl), road = ROLEOPT.pass ? floorRodIds(B) : (roadRodIds(B) || new Set()); worldDbl.set(site.id, { sp, road, lines: braceLines(site, B) }); clearBuilt(LEVEL, site.id); const bx = buildSolids25(site, wp, road, sp); for (const b of bx) LEVEL.boxes.push(b); n = bx.length; logEv('bygg', `dobbel bro står i verdenen: ${site.id}, to plan ${sp} fra hverandre, ${worldDbl.get(site.id).lines.length} tverrstag, ${n} flater`); }
-    else { worldDbl.delete(site.id); n = applyBuilt(LEVEL, site, wp, { skip: pass.length ? new Set(pass) : null }); }   // R119/R157: bare gulvet er fast i verdenen (begge byggere)
+    else { worldDbl.delete(site.id); const sp = splitPass(pass, (id) => worldRoles.get(site.id).get(id)); n = applyBuilt(LEVEL, site, wp, sp); if (sp.beams) logEv('bygg', `R326 bjelker faste i verden: ${site.id}, ${sp.beams.size} bjelker/skråstag i stripa bak veibanen`); }   // R119/R157: gulvet er fast i hele dybden; R326: bjelker er faste i stripa der de tegnes, tau stopper ingenting (begge byggere)
     liveSt.delete(site.id); committed.set(site.id, sigOf(B)); if (liftOut(LEVEL, player, site.id)) logEv('bygg', 'figuren løftet ut av bygget'); showWorld(site);
     logEv('bygg', `bygget står i verdenen (${why}): ${site.id}, ${B.placed.length} deler, ${n} flater, roller ${roleLine(roleStats(B))}`); return n;
   }

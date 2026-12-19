@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { register } from 'node:module';
 import assert from 'node:assert/strict';
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify(new URL('./lib/three.module.min.js', import.meta.url).href)},shortCircuit:true}; return n(s,c); }`));
-const S3 = await import('./build_step3d_logic.js'), PH = await import('./physics.js'), BW = await import('./build_world.js'), LV = await import('./build_live_logic.js');
+const BS = await import('./build_beamsolid_logic.js'), S3 = await import('./build_step3d_logic.js'), PH = await import('./physics.js'), BW = await import('./build_world.js'), LV = await import('./build_live_logic.js');
 const GP = await import('./grid_play.js'), BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js');
 
 // ---- ren logikk ----
@@ -85,7 +85,7 @@ function walk(L, site, wp, { from, to, dir, live = null, pauses = [] }) {
   S3.resetStep3d();
 }
 
-// 2) alle fasitene i Byggeskolen (sted 1–16, rutenett), som i spillet: delene der de lander (settledPlaced), bare gulvet er fast. Stiv og med live-vekt.
+// 2) alle fasitene i Byggeskolen (sted 1–16, rutenett), som i spillet: delene der de lander (settledPlaced), gulvet fast i hele dybden og bjelkene i stripa bak (R326). Stiv og med live-vekt.
 {
   const lab = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8'));
   let n = 0, oldBack = 0, oldStuck = 0; const lines = [];
@@ -93,7 +93,7 @@ function walk(L, site, wp, { from, to, dir, live = null, pauses = [] }) {
     const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); if (!B.rg) continue; delete B.rg.maxRods;
     if (!GP.applySpec(B, site.grid.solution).ok) continue;
     const wp = BP.settledPlaced(G.simDef(B)), pass = G.passAny(B), skip = pass.length ? new Set(pass) : null;
-    const level = () => { const L = JSON.parse(JSON.stringify(lab)); PH.initBodies(L); BW.applyBuilt(L, site, wp, { skip }); return L; };
+    const level = () => { const L = JSON.parse(JSON.stringify(lab)); PH.initBodies(L); BW.applyBuilt(L, site, wp, BS.splitPass(pass, (id) => G.roleOfId(B, id))); return L; };   // R326: som i spillet (bjelkene faste i stripa bak veibanen)
     const solids = BW.buildSolids(site, wp, { skip }), x0 = Math.min(...solids.map((b) => b.min[0])), x1 = Math.max(...solids.map((b) => b.max[0]));
     for (const live of [null, { cap: 2, k: 2 }]) for (const dir of [1, -1]) {
       const r = walk(level(), site, wp, dir > 0 ? { from: x0 + 1.5, to: x1 + 1, dir, live } : { from: x1 - 1.5, to: x0 - 1, dir, live }), tag = `${site.id} ${live ? 'live' : 'stiv'} ${dir > 0 ? '→' : '←'}`; n++;
