@@ -36,6 +36,20 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Alle brobrett på samme nivå (R310–R317, fra Rune 18.12.2026):** sammenligningen av de 35 byggestedene (v2.392) viste at Byggeskolen og de vanlige brettene nå er to forskjellige spill. Rune vil ha «alt på samme nivå», og har bedt om utrulling (R227): stiv Familie-fysikk, hjelp/VIS MEG, Bygg i verden og 3D-tiny, filmkamera og ekstraprøve skal ut på de vanlige brobrettene. Rekkefølge: runde 1 er fasit, feil og hull (R310–R314); runde 2 er fysikk og funksjoner (R315–R317), når vi vet at brettene kan løses. Vanlige rutenett-brett: hylle2 (bro2), kjk2 (kjokkenbro2), kjk6 (kjokken2), stue1, verksted1, bad1 (badebro), barn2 (barnerom2), leke1. Klassiske steder: bro1, kjokken1, barn1, trapp1, trapp2a, kjokk1, vippe1, vippe2a, bad1 (bad2), kontroll.
 
+### [ ] R320 · Tiny går, kryper eller drar seg opp bakker (Fra tester: Rune)
+
+**Bakgrunn:** I Byggeskolen sted 2 (Trapp) ser det ut som tiny sklir oppover skråplanken i PRØV: kroppen glir oppover uten at bevegelsen ser ut som gange. Rune vil at han går, hopper, kryper eller drar seg opp, etter hvor bratt det er (skjermbilde v2.398/2.399, sekkrunde «KJEMPESEKK 2 av 3»). Bare tegning og animasjon; fysikken (fart, krefter, hvilke broer som holder) skal være uendret.
+
+**Krav:**
+1. Gangarten velges etter brattheten under føttene (helningen på delen tiny står på, fortegn etter gangretningen): flatt/nedover = vanlig gange; slak oppoverbakke = korte, tunge skritt og tydelig foroverlening; bratt oppover (f.eks. over ca. 30°) = kryper på alle fire (hender ned mot planken); ved en kant eller knute der foten må opp (dagens «hop»/«climb»-hendelser fra fysikken) = lite hopp eller drar seg opp med armene. Terskler som konstanter i ren logikk-modul (node-testbar), f.eks. `build_walk_logic.js`.
+2. Beina og armene beveger seg i takt med farten langs broen (skrittlengde × fart), så han aldri glir med stille bein; står han stille, står han.
+3. Gjelder både den tegnede figuren i byggeskjermen og 3D-tiny (`build_hero3d_logic.js`, «Bygg i verden»), i delt kode, så alle Byggeskole-steder og brobrett får det (R101/R226). Tester i Byggeskolen: sted 2 (Trapp) og et flatt sted (f.eks. sted 16).
+4. Sekken følger kroppen (lener seg med, ligger på ryggen når han kryper). Ansiktene fra R301 og filmkameraet (R300/R318) virker som før.
+5. Logg med `logEv` når gangarten skifter første gang per prøve (f.eks. «R320 gangart lab2: kryper»), ikke hver ramme.
+6. NYTT-rad (norsk og engelsk) med test via Byggeskolen sted 2.
+
+**Ferdig når:** node-test for valg av gangart (flatt, slakt, bratt, kant, begge gangretninger) og at fysikken er uendret (samme resultat og tid i en eksisterende prøve); Playwright iPhone 14 i Byggeskolen sted 2 viser skjermbilder der tiny går med tydelige skritt i slak bakke og kryper i bratt; `npm test` og `npm run boot` grønne.
+
 ### [ ] R315 · Stiv Familie-fysikk på alle brobrett (Fra Rune, runde 2, etter R310)
 **Bakgrunn:** de vanlige brettene bruker Ingeniør med den gamle løseren. Samme fasit synker i snitt 2,3 ganger mer der (lab8: 1,1 m mot 3,0 m). Rune vil ha alt på samme nivå (utrulling etter R227).
 **Krav:** (1) `FAM.scope` = `'all'` som standard, og `solverOf` gir stiv løser på alle rutenett-steder med staver i Familie/Bro (ikke bare `site.lab`); (2) Ingeniør er fortsatt et valg i ⚙ (`buildphys`), og «Stiv fysikk» av gir den gamle; (3) fasitene fra R310 og alle Byggeskole-fasiter består; laster og budsjett kalibreres der det trengs, uten å svekke tester; (4) fysikkmerket vises på alle brobrett; (5) ytelse før/etter på det største brettet (kjk2/verksted1); (6) ⚙-tekster, `docs/INNSTILLINGER.md`, NYTT-rad.
