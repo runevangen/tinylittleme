@@ -64,6 +64,9 @@ En knapp tar opp turen over broen som et kort klipp som kan deles (morsomme, uve
 - Små dyr på broen for stemning (en edderkopp, en bille som går over).
 - Belastning vises uten at materialet skifter farge eller får omriss (tre skal se ut som tre, jern som jern): f.eks. synlig bøy, små sprekker, støv eller gnister.
 
+### [ ] Spilleren tar over filmkameraet (fra Rune, 2026-12-19)
+Mens tiny går over broen i PRØV, kan spilleren zoome med to fingre eller dra i skjermen selv. Da stopper filmkameraet (R300/R318), og bildet står der spilleren satte det resten av prøven, også i sekkrundene. Neste gang PRØV trykkes, starter filmkameraet igjen. Logges med `logEv` («filmkamera overstyrt»). Gjelder alle steder der filmkameraet er på (delt kode i `build.js`/`build_cine_logic.js`); test i Byggeskolen (BETA 2) på iPhone 14.
+
 ## Idéer til sparring
 
 ### [~] Flytte objekter som hjelpemiddel (og risikoen for at de faller)
