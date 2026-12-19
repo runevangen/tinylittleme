@@ -51,7 +51,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 **Ferdig når:** skjermbilder (iPhone 14) fra minst fire ulike 3D-bilder i en prøve i BETA 2, en node-test for bildevalget (aldri likt to ganger, overstyring stopper, tilbake til byggeskjermen etterpå), R324-målingen viser ingen nye hakk; `npm test` og `npm run boot` grønne.
 
-### [ ] R326 · Figuren går gjennom støtteplanker på en bygd bro (Fra tester: rune)
+## Ferdige punkter
+
+### [x] R326 · Figuren går gjennom støtteplanker på en bygd bro (Fra tester: rune) (v2.409)
 
 **Bakgrunn:** Tilbakemelding v2.406 (Byggeskolen, sted 16, iPhone, «Bygg i verden» på): når spilleren selv går med figuren på broen han har bygd i 3D-verdenen, kan han gå rett gjennom støtteplankene (bjelker/skråstaver, ikke gulvet). Rapportert ved (236,7; 3; 1) like etter at han gikk over broen (live-vekt og «trinn over hinder» i loggen). Mulig sammenheng med R321 (v2.401), som fjernet usynlige vegger og sidestøt ved skjøtene mellom bygde deler: det kan ha gjort at bjelker og skråstaver ikke lenger stopper figuren.
 
@@ -63,8 +65,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 5. NYTT-rad (norsk og engelsk) med test via Byggeskolen sted 16.
 
 **Ferdig når:** en test går mot en støtteplanke og krever at figuren ikke kommer gjennom, og R321-testene er fortsatt grønne; `npm test` og `npm run boot` grønne.
-
-## Ferdige punkter
 
 ### [x] R325 · Vei-merket over kløften blir en tynn strek (Fra Rune) (v2.408)
 
