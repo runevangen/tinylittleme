@@ -2,8 +2,10 @@
 // og 3D-kameraet står i ren sidevisning foran stedet slik at planet z = site.z vises med nøyaktig samme mål
 // som byggeskjermens visning (toScreen i build_logic.js). Ren logikk (testes i test_world.mjs); main.js setter kameraet.
 
-// skal «Bygg i verden» brukes nå? bare i Byggeskolen (R227), ikke i kinomodus, og bare når valget er på
-export const worldOn = ({ on = false, lab = false, cine = false } = {}) => !!on && !!lab && !cine;
+// skal «Bygg i verden» brukes nå? når valget er på, ikke i kinomodus. R316: på alle brobrett (scope 'all', standard);
+// scope 'lab' gir den gamle oppførselen (bare i Byggeskolen, R227). 3D-tiny (heroOn) følger med, siden den krever bygg i verden.
+export const WORLD_SCOPES = ['all', 'lab'];
+export const worldOn = ({ on = false, lab = false, cine = false, scope = 'all' } = {}) => !!on && !cine && (scope === 'lab' ? !!lab : true);
 
 // Kameraet for en visning: byggeskjermens punkt (u, v) ligger i verden på (site.x + u, site.y + v, site.z) (som commitWorld i build.js),
 // og vises på skjermen ved x = W/2 + (u − cu)·scale, y = H/2 + oy − (v − cv)·scale (toScreen, uten 2,5D-tilt).

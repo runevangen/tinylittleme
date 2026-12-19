@@ -1,4 +1,4 @@
-// R303: bygg i verden (Brobygging 2.0): kameraet i sidevisning treffer byggeskjermens visning, bare i Byggeskolen, av som standard
+// R303: bygg i verden (Brobygging 2.0): kameraet i sidevisning treffer byggeskjermens visning, av som standard; R316: på alle brobrett
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const THREE = await import('./lib/three.module.min.js');
@@ -8,10 +8,34 @@ const src = fs.readFileSync('build_logic.js', 'utf8');
 assert.ok(/return \{ x: w \/ 2 \+ p, y: h \/ 2 \+ \(view\.oy \|\| 0\) - q \};/.test(src), 'toScreen er som testen forventer');
 const toScreen = (view, w, h, u, v) => ({ x: w / 2 + (u - view.cu) * view.scale, y: h / 2 + (view.oy || 0) - (v - view.cv) * view.scale });
 
-// worldOn: bare i Byggeskolen, ikke i kinomodus, bare når valget er på
+// worldOn: ikke i kinomodus, bare når valget er på; R316: på alle brobrett som standard, 'lab' = bare i Byggeskolen (som før)
 assert.equal(Wl.worldOn({}), false, 'av som standard');
-assert.equal(Wl.worldOn({ on: true, lab: false }), false, 'bare i Byggeskolen');
+assert.equal(Wl.worldOn({ on: true, lab: false }), true, 'R316: også på vanlige brobrett');
+assert.equal(Wl.worldOn({ on: true, lab: false, scope: 'all' }), true);
+assert.equal(Wl.worldOn({ on: true, lab: false, scope: 'lab' }), false, 'scope lab: bare i Byggeskolen');
+assert.equal(Wl.worldOn({ on: true, lab: true, scope: 'lab' }), true, 'scope lab: Byggeskolen som før');
+assert.equal(Wl.worldOn({ on: true, lab: false, cine: true }), false, 'ikke i kinomodus på brobrett');
+assert.equal(Wl.worldOn({ on: false, lab: false }), false, 'av = av på brobrett');
+assert.deepEqual(Wl.WORLD_SCOPES, ['all', 'lab']);
+// R316: Byggeskolen er uendret for alle kombinasjoner (begge scope gir samme svar som før R316 når lab er sann)
+for (const on of [false, true]) for (const cine of [false, true]) for (const scope of ['all', 'lab']) assert.equal(Wl.worldOn({ on, lab: true, cine, scope }), on && !cine, `lab ${on} ${cine} ${scope}`);
+// R316: 3D-tiny følger bygg i verden på alle brobrett (heroOn krever bare world, ikke Byggeskolen)
+{ const H = await import('./build_hero3d_logic.js'); assert.equal(H.heroOn({ world: Wl.worldOn({ on: true, lab: false }), on: true, load: 'figure' }), true, '3D-tiny på brobrett'); assert.equal(H.heroOn({ world: Wl.worldOn({ on: true, lab: false, scope: 'lab' }), on: true }), false); }
+// R316: kameraet passer på alle brobrett: for hvert vanlig byggested og en visning som viser hele stedet (bredde w + marg) på iPhone 14 og liggende,
+// gir worldCam et kamera der stedets hjørner ligger innenfor skjermen, og fjernplanet rekker bak planet (store spenn som kjk2/verksted1)
+{ const lv = fs.readdirSync('levels').filter((f) => f.endsWith('.level.json') && f !== 'bygglab.level.json'); let m = 0;
+  for (const f of lv) for (const site of JSON.parse(fs.readFileSync(`levels/${f}`, 'utf8')).build?.sites || []) for (const [W, H] of [[390, 664], [844, 300], [360, 600]]) {
+    const scale = Math.min(W / (site.w + 2), H / ((site.h || 10) + 2)), view = { scale, cu: 0, cv: (site.h || 10) / 2, oy: 0 }, c = Wl.worldCam(site, view, W, H, Wl.WORLD.fov);
+    assert.ok(c && c.d > 0 && Number.isFinite(c.d), `${f} ${site.id}: kamera`);
+    assert.ok(Wl.worldFar(c.d) > c.d + 40 && Wl.worldFog(c.d).near > c.d, `${f} ${site.id}: fjernplan og tåke bak planet (d ${c.d.toFixed(0)})`);
+    const cam = new THREE.PerspectiveCamera(c.fov, W / H, 0.05, Wl.worldFar(c.d)); cam.position.set(...c.pos); cam.lookAt(...c.look); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+    for (const [u, v] of [[-site.w / 2, 0], [site.w / 2, 0], [-site.w / 2, site.h || 10], [site.w / 2, site.h || 10]]) {
+      const p = new THREE.Vector3(site.x + u, site.y + v, site.z || 0).project(cam); assert.ok(Math.abs(p.x) <= 1.0001 && Math.abs(p.y) <= 1.0001 && p.z < 1, `${f} ${site.id} ${W}x${H}: hjørnet (${u},${v}) på skjermen`); m++;
+    }
+  }
+  assert.ok(m >= 17 * 3 * 4, `alle vanlige byggesteder sjekket (${m})`); }
 assert.equal(Wl.worldOn({ on: true, lab: true, cine: true }), false, 'ikke i kinomodus');
+assert.ok(/scope: buildWorldScope/.test(fs.readFileSync('main.js', 'utf8')) && /sl\('buildworldscope', 'admin'/.test(fs.readFileSync('main.js', 'utf8')), 'R316: valget buildworldscope (admin) styrer hvor');
 assert.equal(Wl.worldOn({ on: false, lab: true }), false);
 assert.equal(Wl.worldOn({ on: true, lab: true }), true);
 
