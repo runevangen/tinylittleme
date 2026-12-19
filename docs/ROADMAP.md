@@ -36,7 +36,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Prinsipp (fra Rune 19.12.2026): bygging er samme spill.** Broer og bygging skal være en like viktig del som resten av spillet, ikke et eget spill. Fysikk, flyt og spillglede skal bli bedre og bedre (målet: minst 200 % bedre enn i dag). Spillet skal flyte: ingen rykk og napp, det skal se fint ut og være morsomt. Flyt, fysikk og spillforståelse går foran nye småfunksjoner. BETA 1 (sted 8) og BETA 2 (sted 16) er lekeplassen for nye byggeidéer, men nye eksperimenter der venter til alle broene har samme funksjoner, fysikk og spillforståelse (R310–R317 ferdig).
 
-### [ ] R327 · 3D-filmkamera når tiny går over broen (Fra Rune, prøve i BETA 2, etter R326)
+## Ferdige punkter
+
+### [x] R327 · 3D-filmkamera når tiny går over broen (Fra Rune, prøve i BETA 2, etter R326) (v2.410)
 
 **Bakgrunn:** Rune (19.12.2026, tenker høyt): når tiny går over broen i PRØV, kan bildet gå tilbake til den ekte 3D-verdenen, med et kamera som panorerer rundt på en filmatisk måte: spenning, litt action-film. I dag finnes «Bygg i verden» med ekte 3D-tiny i PRØV (R303/R304/R316) og et 2D-filmkamera i byggeskjermen (R300/R318). Dette punktet slår dem sammen til et filmkamera i 3D. Prøves i BETA 2 (sted 16) først, etter prinsippet om at BETA er lekeplassen.
 
@@ -50,8 +52,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 7. Oppdater datoen for BETA 2 i `beta_data.js`. NYTT-rad (norsk og engelsk) med test via BETA 2.
 
 **Ferdig når:** skjermbilder (iPhone 14) fra minst fire ulike 3D-bilder i en prøve i BETA 2, en node-test for bildevalget (aldri likt to ganger, overstyring stopper, tilbake til byggeskjermen etterpå), R324-målingen viser ingen nye hakk; `npm test` og `npm run boot` grønne.
-
-## Ferdige punkter
 
 ### [x] R326 · Figuren går gjennom støtteplanker på en bygd bro (Fra tester: rune) (v2.409)
 
