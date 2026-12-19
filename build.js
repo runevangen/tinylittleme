@@ -56,7 +56,9 @@ import { createDoubleView, D25_CSS, d25Markup } from './grid25d_view.js';
 import { setTilt25, tilt25, depthVec } from './build_view25.js';
 import { worldCam, viewKey, WORLD_CSS } from './build_world_logic.js';
 import { transBegin, transAt, transLog, WTRANS } from './build_world_trans.js';   // R305: overgang inn og ut (kamerafart)
-import { heroOn } from './build_hero3d_logic.js';   // R304: ekte 3D-tiny går over broen i PRØV (main.js plasserer figuren)   // R303: bygg i verden (gjennomsiktig byggeskjerm oppå 3D-verdenen)
+import { heroOn, heroPos as c3HeroPos } from './build_hero3d_logic.js';
+import { cine3dOn, CINE3D } from './build_cine3d_logic.js';   // R327: 3D-filmkamera i PRØV (BETA 2 først)
+import { createCine3dView, C3_CSS } from './build_cine3d_view.js';   // R304: ekte 3D-tiny går over broen i PRØV (main.js plasserer figuren)   // R303: bygg i verden (gjennomsiktig byggeskjerm oppå 3D-verdenen)
 import { REAL, realOn, matName as realMatName } from './bygg_real_logic.js';   // R251: Byggeskolen i virkeligheten (diorama og gjenstander som materialer)
 import { createRealView } from './bygg_real_view.js';
 import { VERSION } from './version.js';   // R256: versjonen vises også i byggeskjermen (Bygglab)
@@ -130,6 +132,7 @@ import { roadRodIds, gridAnchors, mainAnchors, gridStep, isGrid, simDef as gridS
 
 const css = `
 #bld.inworld{transition:opacity .2s ease}#bld.wtrans{opacity:0}
+${C3_CSS}
 #bld{position:fixed;inset:0;z-index:7;display:none;background:linear-gradient(#26324bff,#141a2cff);touch-action:none;user-select:none;-webkit-user-select:none;color:#fff;font:600 14px system-ui}
 body.building #bld{display:block}
 body.building #guideEdge{display:none!important}   /* R145: veiledningspila i verden skinner ikke gjennom byggeskjermen (så ut som et ekstra, blekt flagg) */
@@ -184,7 +187,7 @@ body.flagscr #bld .bt.top{right:max(46px,calc(env(safe-area-inset-right) + 46px)
 @media (orientation:landscape) and (max-height:520px){#bld .share{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px + 44px)}#bld.hasloads .share{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px + 88px)}#bld.sim .share{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px)}#bld .share button{height:34px}#bld .zoom{flex-direction:column;top:max(56px,calc(env(safe-area-inset-top) + 48px));gap:4px}#bld .zoom button{height:34px;width:48px;font-size:20px}#btnBuild{top:max(56px,calc(env(safe-area-inset-top) + 48px))}#btnBuildSpan{top:max(56px,calc(env(safe-area-inset-top) + 48px));right:250px;max-width:220px}#btnBuildCard{top:max(114px,calc(env(safe-area-inset-top) + 106px));right:12px;width:200px}#bld .tray{height:54px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px)}#bld .tools{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px)}#bld .loads{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px + 44px)}#bld .loads button{height:36px}#bld .tools button{height:34px}#bld .chip{height:40px}#bld button{height:40px}}
 `;
 
-export function createBuildMode({ getCine = () => false, getSack = () => true, getWheels = () => false, getPunch = () => true, onWin = null, getDblBtn = () => true, onSettings = null, onNameTap = null, getHelp = () => ({ on: false, site: null }), getStars2 = () => true, getMissing = () => true, getView25 = () => false, getReal = () => false, getObj = () => true, getStory = () => false, getDouble = () => true, getCable = () => true, getSpring = () => true, getInfoMode = () => 'full', getHow = () => 'steps', getHelpLevel = () => 'some', getHelpSetting = () => 'auto', getGuide = () => true, getTpl = () => true, getPrune = () => true, onGoLevel = () => {}, onMenu, onStat = () => {}, onOpen = () => {}, onClose = () => {}, onStagePass = () => {}, menuLabel = () => 'Avslutt til meny', scene, LEVEL, player, $, T, logEv, toast, isPlay, isMenu, isBoss, isWon, isOv, getSnap, setSnap, allParts, audio, buzz, onChange, TOUCH, getSlow = () => false, getStrength = () => 1, onSolved = () => {}, getWorld = () => true, getBuildTex = () => true, getTexLow = () => false, getSeeHint = () => true, getDbl = () => true, getFine = () => true, getStress = () => true, getBreakFx = () => true, getLego = () => true, store = null, levelId = '', getBudget = () => true, getBonus = () => true, getCrumbs = () => 0, getBonusStep = () => 1, getLoads = () => true, getAutoNextLoad = () => true, getShare = () => true, getGhost = () => true, getCap = () => true, getTruss = () => true, getAxial = () => 1, getVersion = () => '', getCode = () => '', netFetch = undefined, copyText = undefined, getLabFree = () => true, getGrid = () => true, getGridHint = () => true, getSquareTip = () => true, getGridGuide = () => true, getGridMax = () => 6.5, getGridStress = () => true, getGridPeak = () => true, getGridDeck = () => true, getGridGamma = () => 0.5, getGridSlow = () => 0.3, getStage = () => ({ on: false }), getPlayGrid = () => true, getPlayLock = () => true, getBuildUx = () => false, getLoupe = () => true, getLoupeZoom = () => 3, getLoupeSize = () => 100, getBuildNext = () => true, getBuxHelp = () => ({ labels: true, suggest: false }), getSpan = () => ({ on: true, expert: false, help: 'normal' }), getGhostW = () => true, getCard = () => true, getPartsStart = () => true, getMirror = () => true, getTruss2 = () => ({ mode: 'auto', expert: false }), getSwapSteel = () => true, getBrace = () => true, getLive = () => false, getLiveStiff = () => 1, getLiveAnts = () => ({ on: false, load: 0.15 }), getAnts = () => [], getBuildStyle = () => 'both', getBend = () => 2, getCorners = () => true, getTapAdj = () => 0, getLabHint = () => true, getLabPieces = () => true, getLite = () => true, getClear = () => true, getInWorld = () => false, getFov = () => 50, getWorldTrans = () => ({ on: false, dur: 0.7 }), getHero3d = () => true, getGait = () => true }) {
+export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta', getSack = () => true, getWheels = () => false, getPunch = () => true, onWin = null, getDblBtn = () => true, onSettings = null, onNameTap = null, getHelp = () => ({ on: false, site: null }), getStars2 = () => true, getMissing = () => true, getView25 = () => false, getReal = () => false, getObj = () => true, getStory = () => false, getDouble = () => true, getCable = () => true, getSpring = () => true, getInfoMode = () => 'full', getHow = () => 'steps', getHelpLevel = () => 'some', getHelpSetting = () => 'auto', getGuide = () => true, getTpl = () => true, getPrune = () => true, onGoLevel = () => {}, onMenu, onStat = () => {}, onOpen = () => {}, onClose = () => {}, onStagePass = () => {}, menuLabel = () => 'Avslutt til meny', scene, LEVEL, player, $, T, logEv, toast, isPlay, isMenu, isBoss, isWon, isOv, getSnap, setSnap, allParts, audio, buzz, onChange, TOUCH, getSlow = () => false, getStrength = () => 1, onSolved = () => {}, getWorld = () => true, getBuildTex = () => true, getTexLow = () => false, getSeeHint = () => true, getDbl = () => true, getFine = () => true, getStress = () => true, getBreakFx = () => true, getLego = () => true, store = null, levelId = '', getBudget = () => true, getBonus = () => true, getCrumbs = () => 0, getBonusStep = () => 1, getLoads = () => true, getAutoNextLoad = () => true, getShare = () => true, getGhost = () => true, getCap = () => true, getTruss = () => true, getAxial = () => 1, getVersion = () => '', getCode = () => '', netFetch = undefined, copyText = undefined, getLabFree = () => true, getGrid = () => true, getGridHint = () => true, getSquareTip = () => true, getGridGuide = () => true, getGridMax = () => 6.5, getGridStress = () => true, getGridPeak = () => true, getGridDeck = () => true, getGridGamma = () => 0.5, getGridSlow = () => 0.3, getStage = () => ({ on: false }), getPlayGrid = () => true, getPlayLock = () => true, getBuildUx = () => false, getLoupe = () => true, getLoupeZoom = () => 3, getLoupeSize = () => 100, getBuildNext = () => true, getBuxHelp = () => ({ labels: true, suggest: false }), getSpan = () => ({ on: true, expert: false, help: 'normal' }), getGhostW = () => true, getCard = () => true, getPartsStart = () => true, getMirror = () => true, getTruss2 = () => ({ mode: 'auto', expert: false }), getSwapSteel = () => true, getBrace = () => true, getLive = () => false, getLiveStiff = () => 1, getLiveAnts = () => ({ on: false, load: 0.15 }), getAnts = () => [], getBuildStyle = () => 'both', getBend = () => 2, getCorners = () => true, getTapAdj = () => 0, getLabHint = () => true, getLabPieces = () => true, getLite = () => true, getClear = () => true, getInWorld = () => false, getFov = () => 50, getWorldTrans = () => ({ on: false, dur: 0.7 }), getHero3d = () => true, getGait = () => true }) {
   initParts(LEVEL);
   const sfor = (s, b) => starsFor(s, b.placed, b.links, getDouble() ? extraOf(b) : undefined);   // R123: kostnad og stjerner inkluderer dobbel bro (planenes kopi og tverrstag)
   const sites = LEVEL.buildSites, parts = LEVEL.buildParts;
@@ -413,6 +416,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
   ${lab ? labMarkup() : ''}<div class="hint"></div>${liteMarkup()}${clearMarkup()}<div class="zoom"><button data-z="in" aria-label="+">+</button><button data-z="out" aria-label="−">−</button><button data-z="fit" aria-label="⤢">⤢</button></div><div class="tools"><button data-t="tape"></button><button data-t="hinge"></button><button data-t="rope"></button><button data-t="band"></button><button data-t="spring"></button><button data-t="pulley"></button></div><div class="loads"></div><div class="share"><button data-a="mode" class="bmode"></button><button data-a="gguide" class="bguide"></button><button data-s="replay"></button><button data-s="copy"></button><button data-s="paste"></button><button data-s="best"></button></div><div class="modal"><div class="box"><div class="mt"></div><textarea spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><div class="list"></div><div class="mb"><button data-m="use"></button><button data-m="close"></button></div></div></div><div class="tray"></div><div class="bt bot"><button data-a="rotl">↺</button><button data-a="rotr">↻</button><button data-a="snap"></button><button data-a="del"></button></div>${gridMarkup()}${cornersMarkup()}${guideMarkup()}${trhMarkup()}${swMarkup()}${buxMarkup()}${cbxMarkup()}${loupeMarkup()}${bnMarkup()}${blkMarkup()}${d25Markup()}${roleMarkup()}${nofloorMarkup()}<div class="bver" style="position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 3px);font:600 11px system-ui,sans-serif;color:#fff;opacity:.5;pointer-events:none;z-index:2">v${VERSION}</div>`;   // R256: versjonen vises i byggeskjermen; R72: modusknapp og materialvalg (rutenett)
   if (lab) root.classList.add('lab');
   document.body.appendChild(root);
+  const c3v = createCine3dView({ THREE, scene, logEv, root });   // R327: 3D-filmkamera (broen i 3D, kameraet, overtakelse)
   const cv = root.querySelector('canvas'), g2 = cv.getContext('2d'), tray = root.querySelector('.tray'), loadsEl = root.querySelector('.loads'), hintEl = root.querySelector('.hint'), modal = root.querySelector('.modal'), mTitle = modal.querySelector('.mt'), mText = modal.querySelector('textarea'), mList = modal.querySelector('.list'), sBtn = (k) => root.querySelector(`[data-s="${k}"]`);
   const btn = (a) => root.querySelector(`[data-a="${a}"]`);
   const spanRow = document.createElement('div'); spanRow.id = 'btnBuildSpan'; document.body.appendChild(spanRow);   // R118: «FRA ◀ … ▶ TIL» og gap under BYGG-knappen
@@ -993,7 +997,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
   function drawSim(S, sx) {
     const solid = !!sim.fam && SOLID.maxDeg > 0, realPose = sim.pose(), swPose = simBreaks.length ? realPose : sway.apply(realPose, frameDt),   /* R262: ingen gynging etter et brudd (fallende deler skal ikke henge etter) */ rawPose = simDone ? swPose : famPose(swPose, tNow), bk = solid ? 1 : bendK();   // R250: i Familie tegnes stavene solide (ingen overdrevet bøy)   // R247: deler i varsel rister og siger litt (bare tegningen)
     if (bendSim !== sim) { bendSim = sim; bendRest = captureRest(rawPose); weakSeen = false; if (bk > 1) logEv('bygg', `bøyning forsterket ${bk}× i prøven`); }
-    const pose0 = bendPose(rawPose, bendRest, bk), pose = solid ? solidPose(pose0, SOLID.maxDeg) : pose0, sc = view.scale, stressOn = getStress(), lm = loadMap(pose);   // R220: tegnet bøyning = hvile + forsterkning × virkelig forskyvning (fysikken er uendret)
+    const pose0 = bendPose(rawPose, bendRest, bk), pose = solid ? solidPose(pose0, SOLID.maxDeg) : pose0; c3Pose = c3v.on ? pose : null; const sc = view.scale, stressOn = getStress(), lm = loadMap(pose);   // R220: tegnet bøyning = hvile + forsterkning × virkelig forskyvning (fysikken er uendret)
     const gOn = !!gPeaks && !replaying && (getGridStress() || !!sim.bro) && isGrid(getB(active)), gamma = getGridGamma(), gLive = gOn && !simDone && sim.axial ? loadsNow(sim.axial()) : null;   // R73: farge etter belastning i rutenett-modus (nå under prøven, toppen etter)
     const gR = (id) => (gOn ? (simDone ? gPeaks.peaks.get(id) : gLive?.get(id)) : null);
     if (ghostVisible({ ghostRec, replaying, simDone, sim, on: getGhost() })) drawGhost(g2, ghostPose(ghostRec, Math.round(sim.t / DT)), sx, sc);   // R50: forrige prøve som spøkelse
@@ -1047,8 +1051,9 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
       g2.beginPath(); g2.arc(a.x, a.y, l.kind === 'hinge' ? 6 : 3.5, 0, 7); g2.fillStyle = l.kind === 'hinge' ? '#444' : LINK_COL[l.kind]; g2.fill(); g2.strokeStyle = '#fff'; g2.lineWidth = 1.5; g2.stroke();
     }
     // testfiguren: en rund fyr som ser fremover
+    c3Cars.length = 0; if (!c3v.on && heroFig?.car) heroFig = null;   /* R327: tiny på bilen bare i 3D-filmen */
     { const bx = siteBoxes(S); for (const [fi, f] of (pose.figures || [pose.figure]).entries()) { const sz = sackSize(loadParams(f.load).mass * simMassK, sack.lv);   // R277: lasten er figuren med sekk; sekken er vekten
-      if (f.load === 'car' || f.load === 'convoy') { const cp = carPose(f, bx, pose.parts, simPass), a = sx(cp.wheels[0].u, cp.wheels[0].v), b = sx(cp.wheels[1].u, cp.wheels[1].v), rr = Math.max(13, f.r * sc * 1.05); const wk = walkFig(f, fi, sz, false); drawSackFigure(g2, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + cp.wr * sc - rr - wk.dy * sc }, rr, { size: sz, t: wk.t, lean: Math.max(-0.5, Math.min(0.5, Math.atan2(b.y - a.y, b.x - a.x))) + wk.lean, ...camFace(sz, pose.parts) }); }
+      if (f.load === 'car' || f.load === 'convoy') { const cp = carPose(f, bx, pose.parts, simPass), a = sx(cp.wheels[0].u, cp.wheels[0].v), b = sx(cp.wheels[1].u, cp.wheels[1].v), rr = Math.max(13, f.r * sc * 1.05); const wk = walkFig(f, fi, sz, false); drawSackFigure(g2, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + cp.wr * sc - rr - wk.dy * sc }, rr, { size: sz, t: wk.t, lean: Math.max(-0.5, Math.min(0.5, Math.atan2(b.y - a.y, b.x - a.x))) + wk.lean, ...camFace(sz, pose.parts) }); if (c3v.on) c3Car(f, fi, cp, sz, pose.parts); }   // R327: bilen i 3D, og 3D-tiny står på taket
       else if (fi === 0 && heroOn({ world: inWorld(), on: getHero3d(), load: f.load })) { const un = f.v - f.r + 0.7, y1 = surfaceAt(f.u, un, [], pose.parts, simPass), y0 = surfaceAt(f.u, un, [], realPose.parts, simPass), lift = y1 !== null && y0 !== null ? Math.max(-0.4, Math.min(0.4, y1 - y0)) : 0, wk = walkFig(f, fi, sz), cf = camFace(sz, pose.parts); heroFig = { sim, u: f.u, v: f.v + lift + wk.dy, r: f.r, lean: wk.lean, t: wk.t, supported: !!f.supported || !!wk.gait?.onPlank, gait: wk.gait || null, vx: f.vx || 0, vy: f.vy || 0, size: sz, state: sim.state.state, done: simDone, face: cf.face || '', simT: sim.t }; }   // R304: 3D-tiny i stedet for 2D-figuren (samme fot-høyde, R292/R298)
       else if (SACK_DRAW) { const un = f.v - f.r + 0.7, y1 = surfaceAt(f.u, un, [], pose.parts, simPass), y0 = surfaceAt(f.u, un, [], realPose.parts, simPass), lift = y1 !== null && y0 !== null ? Math.max(-0.4, Math.min(0.4, y1 - y0)) : 0, wk = walkFig(f, fi, sz), c = sx(f.u, f.v + lift + wk.dy), rr = Math.max(13, f.r * sc * 1.05); drawSackFigure(g2, { x: c.x, y: c.y + f.r * sc - rr }, rr, { size: sz, t: wk.t, lean: wk.lean, gait: wk.gait, ...camFace(sz, pose.parts) }); }
       else { const un = f.v - f.r + 0.7, y1 = surfaceAt(f.u, un, [], pose.parts, simPass), y0 = surfaceAt(f.u, un, [], realPose.parts, simPass), lift = y1 !== null && y0 !== null ? Math.max(-0.4, Math.min(0.4, y1 - y0)) : 0; drawLoad(g2, f, sx(f.u, f.v + lift), sc); } } }
@@ -1094,6 +1099,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
   }
   const onCanvasDown = (e) => {
     if (!active) return; e.preventDefault(); const { x, y } = loc(e), B = getB(active); ptrs.set(e.pointerId, { x, y }); cbx.point(x, y); cbx.touch();   // R96
+    if (sim && c3v.active && c3v.down(e.pointerId, x, y, { hold: walkOn() && !simDone && !!holdZone(x, W), fig: c3Fig() })) { ptrs.delete(e.pointerId); return; }   // R327: to fingre i 3D-filmkameraet = klyp (spilleren tar over)
     if (ptrs.size === 2) { drag = drag && drag.fromTray ? drag : null; grid.cancel(); bux.cancel(); startGesture(); return; }
     const w = toWorld(view, W, H, x, y), hit = topHit(B, w.u, w.v, pickPad(view.scale));
     if (sim) { ptrs.delete(e.pointerId); if (walkOn() && !simDone) { const z = holdZone(x, W); if (z) { holdZ = z; holdId = e.pointerId; if (!holdLogged) { holdLogged = true; logEv('bygg', `holder ${z === 'slow' ? 'venstre (saktere)' : 'høyre (fortere)'} under prøven på ${active.id} (R292)`); } return; } } if (hit) logEv('bygg', tapAction({ sim: true }).log); return; }
@@ -1138,6 +1144,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
   }
   addEventListener('pointermove', (e) => {
     if (!active) return;
+    if (c3v.on) { const r3 = loc(e); if (c3v.move(e.pointerId, r3.x, r3.y, c3Fig())) return; }   // R327: dra = bue rundt tiny, klyp = avstand (filmkameraet stopper)
     if (cbx.on()) { const r0 = loc(e); cbx.point(r0.x, r0.y); }   // R96: spøkelseslinjen følger fingeren
     if (ptrs.has(e.pointerId)) { const r = loc(e); ptrs.set(e.pointerId, r); }
     if (ptrs.size >= 2 && gest?.kind === 'two') {
@@ -1158,7 +1165,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
     }
   });
   function up(e) {
-    if (!active) return; uncap(e.pointerId); ptrs.delete(e.pointerId); syncSnap(getB(active));
+    if (!active) return; uncap(e.pointerId); ptrs.delete(e.pointerId); c3v.up(e.pointerId); syncSnap(getB(active));
     if (bux.on() && bux.up(e)) return;
     if (grid.on() && grid.up(e)) return;
     if (gest?.kind === 'two' && ptrs.size < 2) {
@@ -1186,7 +1193,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
   for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, (e) => { if (e.pointerId === holdId) { holdZ = null; holdId = null; } });   // R292: slipp = vanlig fart
   addEventListener('blur', () => { holdZ = null; holdId = null; });
   // R109: avbrutt berøring (iOS sender pointercancel/touchcancel ved systemgester), mistet capture og blur: delen plasseres ikke, ingenting henger, valgt del beholdes
-  addEventListener('pointercancel', (e) => { if (!active) return; ptrs.delete(e.pointerId); touchReset('cancel', e); });
+  addEventListener('pointercancel', (e) => { if (!active) return; ptrs.delete(e.pointerId); c3v.up(e.pointerId); touchReset('cancel', e); });
   addEventListener('touchcancel', () => touchReset('cancel', null), { passive: true });
   addEventListener('lostpointercapture', (e) => { if (!active || e.target !== cv) return; capIds.delete(e.pointerId); if ((drag && drag.pid === e.pointerId) || (gest && ptrs.size <= 1 && gest.kind === 'two')) touchReset('lost', e); });
   addEventListener('blur', () => touchReset('blur', null));
@@ -1296,7 +1303,8 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
   // R300: filmatisk gange (prøve): kameraet bytter bilde mens tiny går. Alle brobrett (R317), valget «Filmkamera».
   let cam = null, camFirst = null, camRuns = 0, camNB = 0, camDoneT = 0;
   function camStart() {
-    camStop(); if (!active || !view || !cineOn({ on: getCine(), site: active })) return;   // R317: alle brobrett
+    camStop(); c3Start();   // R327: 3D-filmkamera (eget valg, uavhengig av 2D-filmkameraet)
+    if (!active || !view || !cineOn({ on: getCine(), site: active })) return;   // R317: alle brobrett
     const S = active, dir = (S.goal?.u ?? 1) >= (S.start?.u ?? 0) ? 1 : -1;
     cam = createCineCam({ base: { ...view }, dir, seed: 7 + 31 * ++camRuns, prevFirst: camFirst, mid: Number.isFinite(S.start?.u) && Number.isFinite(S.goal?.u) ? (S.start.u + S.goal.u) / 2 : null }); camFirst = cam.first; camNB = 0; camDoneT = 0; camFaceLast = null; camEndT = null;
   }
@@ -1315,6 +1323,37 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
     const f = sim.pose().figure || null, S = active, low = Math.min(S.start?.v ?? 0, S.goal?.v ?? 0) - 1;
     const broke = simBreaks.length > camNB; camNB = simBreaks.length;
     view = cam.step(dt, { fig: f ? { u: f.u, v: f.v } : null, done: simDone, broke, fell: (!!f && f.v < low) || sim.state.state === 'lost', won: sim.state.state === 'won' });
+  }
+  // R327: 3D-filmkamera. Starter med PRØV (og fortsetter i sekkrundene), glir tilbake til byggeskjermen når prøven er ferdig eller stoppet.
+  let c3NB = 0, c3EndT = null, c3Pose = null; const c3Cars = [];
+  function c3Car(f, fi, cp, sz, parts) {   // bilen (og kolonnen) tegnes i 3D-broen; på den første står 3D-tiny på taket (R301-ansiktene følger med)
+    c3Cars.push(cp); if (fi !== 0) return;
+    const w0 = cp.wheels[0], w1 = cp.wheels[1], top = (w0.v + w1.v) / 2 + cp.wr * 1.3, cf = camFace(sz, parts);
+    heroFig = { sim, u: (w0.u + w1.u) / 2, v: top, r: 0, lean: 0, t: 0, supported: true, gait: null, vx: 0, vy: 0, size: sz, state: sim.state.state, done: simDone, face: cf.face || '', simT: sim.t, car: true };
+  }
+  const c3Mode = () => { try { return getCine3d() || 'beta'; } catch { return 'beta'; } };
+  function c3Start() {
+    c3NB = 0; c3EndT = null; c3Pose = null; if (!active || replaying) return;
+    if (!cine3dOn({ mode: c3Mode(), site: active, world: inWorld(), hero: !!getHero3d(), replay: replaying }))   /* bil og kolonne: bilen tegnes i 3D og tiny står på taket */ { if (c3v.on) c3v.finish('av'); return; }
+    const S = active, dir = (S.goal?.u ?? 1) >= (S.start?.u ?? 0) ? 1 : -1, u0 = S.start?.u ?? -S.w / 2, u1 = S.goal?.u ?? S.w / 2;
+    const span = { x0: S.x + Math.min(u0, u1), x1: S.x + Math.max(u0, u1), y: S.y + Math.max(S.start?.v ?? 0, S.goal?.v ?? 0) }, hz = (S.z || 0) + 1;
+    const boxes = (LEVEL.boxes || []).filter((b) => !b.built && b.type !== 'floor' && b.min && b.max && !(b.min[2] > hz));   // møbler og vegger som kan stå i veien (det som ligger helt foran byggeflaten er skjult i Bygg i verden)
+    const floorY = Math.max(0, ...(LEVEL.boxes || []).filter((b) => b.type === 'floor').map((b) => b.max[1]));
+    const env = { site: { x: S.x, y: S.y, z: S.z || 0, w: S.w, h: S.h, d: worldMeshDepth(S) + 0.04, drop: S.drop }, span, room: LEVEL.room || null, floorY, boxes, aspect: W / Math.max(1, H), mid: (span.x0 + span.x1) / 2, side: -1 };   // side −1: de nære bildene tas fra baksiden (bjelkene/fagverket står i stripa mot byggekameraet, showWorld)
+    c3v.begin({ site: S, dir, env, hideGroup: worldMeshes.get(S.id) || null });
+  }
+  const c3Fig = () => (active && sim && heroFig && heroFig.sim === sim ? c3HeroPos(active, heroFig) : null);
+  const c3Hold = () => { if (!c3v.active || replaying) return false; if (c3EndT === null) c3EndT = tNow; return tNow - c3EndT < CINE3D.holdT; };   // pause med jubel eller sjokk før neste runde eller resultatet
+  function c3Step(dt) {
+    if (!c3v.on) return;
+    if (c3v.active && (!sim || simDone || replaying || !active)) c3v.finish(!sim ? 'stopp' : 'ferdig');
+    let fig = null, done = false, broke = false, fell = false, won = false, stress = 0;
+    if (sim && active && !replaying) {
+      const f = heroFig && heroFig.sim === sim ? heroFig : sim.pose().figure, S = active, low = Math.min(S.start?.v ?? 0, S.goal?.v ?? 0) - 1;
+      fig = f ? c3HeroPos(S, f) : null; const st = sim.state.state; done = st !== 'run'; won = st === 'won'; fell = (!!f && f.v < low) || st === 'lost';
+      broke = simBreaks.length > c3NB; c3NB = simBreaks.length; stress = c3Pose ? maxStress(c3Pose.parts || []) : 0;
+    }
+    c3v.frame(dt, { pose: c3Pose, cars: c3Cars, pass: simPass, depth: active ? worldMeshDepth(active) : 4, fig, done, broke, fell, won, stress });
   }
   function startSim() {
     if (blk.on()) return false;   // R111: ingen PRØV mens stedet er låst
@@ -1445,7 +1484,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
     g2.restore();
   }
   function stepSim(dt) {
-    if (!sim || simDone) return; simAcc += dt * (getSlow() ? 0.35 : 1) * (walkOn() ? holdK(holdZ) : 1) * (gSpeed === 'slow' ? getGridSlow() : 1) * (gSpeed === 'pause' ? 0 : 1) * breakTempo(tNow - breakAt, getBreakFx()) * (cam && !replaying ? cam.tempo : 1);   // R318: filmkameraets sakte film; R73: SLOW og PAUSE (rutenett)
+    if (!sim || simDone) return; simAcc += dt * (getSlow() ? 0.35 : 1) * (walkOn() ? holdK(holdZ) : 1) * (gSpeed === 'slow' ? getGridSlow() : 1) * (gSpeed === 'pause' ? 0 : 1) * breakTempo(tNow - breakAt, getBreakFx()) * Math.min(cam && !replaying ? cam.tempo : 1, c3v.on && !replaying ? c3v.tempo : 1);   /* R327: 3D-filmkameraets sakte film (ikke dobbelt) */   // R318: filmkameraets sakte film; R73: SLOW og PAUSE (rutenett)
     for (let n = 0; simAcc >= DT && n < 6 && !simDone; n++) {
       simAcc -= DT; sim.step();
       if (gPeaks && sim.axial && !replaying && !sack.lv) gPeaks.feed(sim.axial(), sim.t);   // R73: høyeste belastning per stav
@@ -1466,7 +1505,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
         else if (e.type === 'win') { audio?.barrive?.(); audio?.bstars?.(starsNow()); buzz?.([30, 40, 30]); if (!replaying && !sack.lv) { winRes = sfor(active, getB(active)); const gst = stageNow(); winOver = overBudget(gst, winRes.cost); try { onWin?.({ site: active.id, load: simLoad, mats: getB(active).placed.map((p) => parseRod(p.type)?.mat || 'annet'), stars: winRes.stars, cost: winRes.cost, parts: winRes.parts, over: winOver }); } catch { /* R261: Dagens bro får beskjed; feil der skal ikke stoppe prøven */ } const r = winOver ? { passed: passedOf(active), solved: false, left: [] } : afterWin(lsite(), passedOf(active), simLoad); if (winOver) logEv('bygg', `oppdrag: holdt, men over budsjett (${winRes.cost} av ${gst.budget}) ${active.id}`); else { passedL.set(active.id, { sig: sigOf(getB(active)), ids: r.passed }); logEv('bygg', `last ${simLoad} bestått (${r.passed.length}/${requiredLoads(lsite()).length || 1})`); } winSolved = !replaying && r.solved; if (!replaying && r.solved) { const rec = recordBuildStars(st0, levelId, active.id, winRes); starsCache = null; logEv('bygg', `stjerner ${winRes.stars} (kostnad ${winRes.cost}, ${winRes.parts} deler, modus ${isGrid(getB(active)) ? 'rutenett' : 'klassisk'}) ${active.id}${rec.first ? ', første gang' : rec.improved ? ', ny rekord' : ''}`); solved.add(active.id); if (gst) stagePass(gst, winRes); else if (stageHere()) stagePass({ loads: [simLoad], budget: stageOf(active)?.budget || 0, massK: 1 }, winRes); commitWorld(active, 'prøve klarte det'); r2Win(gst); if (starGoalOf(active.id) && winRes?.stars === 3 && !stageHere()) { onSolved(wideFlag(active.id)); logEv('bygg', `valgfritt delmål tre stjerner ${active.id}`); }   // R245: ikke lenger knyttet til dobbel bro   // R115: bestått i klassisk modus (Vippe, Trapp) teller også for låsingen av neste sted
  onSolved(active.id); } else if (!replaying && !winOver) { loadMore = nextLoad(lsite(), r.passed); loadAuto = false; const ap = afterPass({ on: getAutoNextLoad(), site: lsite(), passed: r.passed, current: simLoad }); loadCnt = { done: ap.done, total: ap.total }; if (ap.pick) { loadSel.set(active.id, ap.pick); loadAuto = true; } if (ap.next) logEv('bygg', `neste last: ${ap.next}${ap.pick ? ' (valgt automatisk)' : ' (valg beholdt)'} (${ap.done}/${ap.total})`); } } for (let i = 0; i < 46; i++) confetti.push({ u: e.u + (i % 9 - 4) * 0.3, v: e.v + 1 + (i % 5) * 0.2, vx: ((i * 37) % 13 - 6) * 0.4, vy: 5 + (i * 17) % 7, c: ['#ffd23f', '#3df0b0', '#ff6a5a', '#6ab8ff'][i % 4] }); }
       }
-      if (sim.state.state !== 'run' && camHold()) { simAcc = 0; break; }   // R301: kort pause med jubel eller sjokk (filmkamera)
+      if (sim.state.state !== 'run' && (camHold() | c3Hold())) { simAcc = 0; break; }   // R327: også 3D-filmkameraet   // R301: kort pause med jubel eller sjokk (filmkamera)
       if (sim.state.state !== 'run' && sackStep()) continue;   // R277: figuren kommer igjen med større sekk
       if (sim.state.state !== 'run') { simDone = true; if (!replaying && famRun) { famSum = famSummary(famRun, { won: sim.state.state === 'won', broke: simBreaks.map((b) => b.id), supports: sim.supports ? sim.supports() : [] }); logEv('bygg', `${famLogLine(famMode, famSum)} (${active.id}, ${sim.state.state === 'won' ? 'holdt' : 'tapte'})`); } if (!replaying) { bux.onResult(sim.state.state === 'won'); cbx.onResult(sim.state.state === 'won'); trh.onResult(sim.state.state === 'won'); } if (recorder) { recs.set(active.id, recorder.finish(sim.state)); logEv('bygg', `opptak lagret: ${recorder.rec.frames.length} steg`); recorder = null; if (winSolved) submitBest(); } shareSync(); if (!replaying) { const rs = sfor(active, getB(active)); onStat('build_try', { sted: active.id, modus: isGrid(getB(active)) ? 'rutenett' : 'klassisk', resultat: sim.state.state === 'won' ? 'vant' : 'tapte', kostnad: rs.cost, stjerner: rs.stars, deler: rs.parts }); helpAfterTry(sim.state.state === 'won'); lhAfterTry(sim.state.state === 'won'); } simWhy = sim.state.state === 'lost' ? whyBroke(simBreaks) : null; simHelp = sim.state.state === 'lost' && getTruss() ? helpOf(getB(active)) : null; if (!simWhy && simHelp?.joints.length) { const j = simHelp.joints[0]; simWhy = { key: 'build.why.floppy', kind: 'floppy', id: j.id, u: j.u, v: j.v, t: sim.t }; } if (simWhy) logEv('bygg', `forklaring: ${simWhy.kind} ${simWhy.id}`); peakFinish(); if (!replaying) swp.onResult(sim.state.state === 'won', gPeaks ? [...gPeaks.peaks].map(([id, p]) => ({ id, ...p })) : null, gSum?.first || null); logEv('bygg', `prøve ${sim.state.state === 'won' ? 'klarte det' : 'feilet: ' + sim.state.reason} etter ${sim.t.toFixed(1)} s${simMarks.length ? `, ${simMarks.length} brudd` : ''}`); { const fr = sim.state.state === 'lost' && !replaying ? flatRopes(getB(active)).length : 0; if (fr) logEv('bygg', `tau i veien bærer ikke: ${fr} flate tau (${active.id})`); } if (sim.state.state === 'won') toast(simText()); onChange?.(); }
     }
@@ -1574,6 +1613,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
   }
   function close(why, afterTrans = false) {
     if (!active) return;
+    if (c3v.on) c3v.end(why);   // R327: 3D-filmkameraet av med en gang (kameraet flyr fra sidevisningen)
     if (!afterTrans && inWorld()) {   // R305: TILBAKE (knapp eller tast) i bygg i verden: knappene toner ut og kameraet flyr tilbake før skjermen lukkes
       if (wtr) { if (why === 'tilbake' || why === 'tast') return; wtr = null; clearTimeout(wtrTimer); }   // trykk under overgangen ignoreres; andre grunner (meny, brett) lukker med en gang
       else if ((why === 'tilbake' || why === 'tast') && transOn()) {
@@ -1627,7 +1667,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
       logEv('bygg', `plukket ${ev.id} ${ev.n}/${ev.total}`); audio?.crumb?.(ev.n, ev.total); buzz?.(15);
       toast(T(getPartsStart() ? 'build.got2' : 'build.got', { name: T('build.p.' + ev.kind), n: ev.n, total: ev.total })); for (const b of builds.values()) addPart(b, ev.id); partsGoalCheck(); onChange?.();
     }
-    if (active) { stepSim(dt); camStep(dt); draw(); roleStep(); selStep(); helpView.sync(); lhView.sync(); lhPcView.sync(); }   // R157: GULV / BJELKE-knappen følger det valgte
+    if (active) { stepSim(dt); camStep(dt); c3Step(dt); draw(); roleStep(); selStep(); helpView.sync(); lhView.sync(); lhPcView.sync(); }   // R157: GULV / BJELKE-knappen følger det valgte
   }
 
   function placeRefFn(siteId) {   // R68: legger stedets referansebygg (site.ref) på brettet, som om du hadde plassert det selv (kinomodus og VIS MEG; deler av samme type tas fra de du har)
@@ -1656,7 +1696,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
     screenPos: (u, v) => (active && view ? toScreen(view, W, H, u, v) : null),   // til tester på mobil (Playwright)
     starsMap, bonusOpen, get lastResult() { return winRes; }, get round2() { return winR2; }, get cap() { return capRes; },
     live: { state: (id) => { const e = liveSt.get(id); return e ? { cap: e.cap, defl: [...e.st.defl], broken: [...e.st.broken], max: e.st.max, part: e.part || null } : null; } },   // R49b: til tester
-    world: { get on() { return inWorld(); }, get view() { return view ? { ...view } : null; }, get site() { return active; }, cam: () => worldCamNow(), get trans() { return wtrNow(); }, fig: () => (inWorld() && sim && heroFig && heroFig.sim === sim ? heroFig : null),   /* R304: 3D-tiny */ redraw: redrawWorld, texStats: () => (btex ? btex.stats() : null), commit: (id) => { const s = sites.find((q) => q.id === id); return s ? commitWorld(s, 'kode') : 0; }, uncommit: (id) => { const s = sites.find((q) => q.id === id); if (s) uncommitWorld(s, 'kode'); }, info: (id) => { const g = worldMeshes.get(id), bx = (LEVEL.boxes || []).filter((q) => q.built === id).map((q) => ({ id: q.id, min: q.min, max: q.max })), ms = []; g?.updateMatrixWorld?.(true); g?.children.forEach((m) => { const bb = new THREE.Box3().setFromObject(m); ms.push({ min: bb.min.toArray(), max: bb.max.toArray() }); }); return { boxes: bx, meshes: ms, placed: worldPlaced.get(id) || [] }; } },   // R116: til tester
+    world: { get on() { return inWorld(); }, get view() { return view ? { ...view } : null; }, get site() { return active; }, cam: () => worldCamNow(), cine3d: () => c3v.cam(), get trans() { return wtrNow(); }, fig: () => (inWorld() && sim && heroFig && heroFig.sim === sim ? heroFig : null),   /* R304: 3D-tiny */ redraw: redrawWorld, texStats: () => (btex ? btex.stats() : null), commit: (id) => { const s = sites.find((q) => q.id === id); return s ? commitWorld(s, 'kode') : 0; }, uncommit: (id) => { const s = sites.find((q) => q.id === id); if (s) uncommitWorld(s, 'kode'); }, info: (id) => { const g = worldMeshes.get(id), bx = (LEVEL.boxes || []).filter((q) => q.built === id).map((q) => ({ id: q.id, min: q.min, max: q.max })), ms = []; g?.updateMatrixWorld?.(true); g?.children.forEach((m) => { const bb = new THREE.Box3().setFromObject(m); ms.push({ min: bb.min.toArray(), max: bb.max.toArray() }); }); return { boxes: bx, meshes: ms, placed: worldPlaced.get(id) || [] }; } },   // R116: til tester
     isSolved: (id) => solved.has(id), inWorld: (id) => committed.has(id), worldCount: (id) => builtCount(LEVEL, id), get running() { return !!sim && !simDone; }, get result() { return sim ? { state: sim.state.state, reason: sim.state.reason, t: sim.t, marks: simMarks.length, why: simWhy ? { kind: simWhy.kind, id: simWhy.id } : null, hint: hintEl.textContent } : null; },
     peakText: () => (gSum && simDone && getGridPeak() ? peakLine() : ''), peakInfo: pki,
     fam: { get mode() { return active ? famModeFor(active) : null; }, get sum() { return famSum; }, get badge() { return famBadge; }, text: famText, info: famInfo, line: () => (active ? (famSum && sim && simDone ? famLogLine(famMode, famSum) : `byggefysikk ${famLike(famModeFor(active)) ? famModeFor(active) : 'ingeniør'}`) : ''), netKey: () => (active ? netLevelKey(bridgeLevel(levelId, active.id), famModeFor(active)) : '') },   // R247: til tester og rapport   // R230: teksten bak (i)-knappen
@@ -1664,6 +1704,8 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
     stage: { markPassed: (id) => { const r = passRecord(st0, levelId, id); gPassCache = null; return r.first; }, get now() { return stageNow(); }, locked: (id) => stageLockedFor(sites.find((q) => q.id === id)), get passed() { return [...gPass()]; }, get over() { return winOver; }, lines: () => (active && stageState(getB(active)) ? stageLines(stageState(getB(active)), T) : []), get state() { return active ? stageState(getB(active)) : null; } },   // R74
     nameTag: () => curName().short, nameLine: () => (active ? reportLine(curName()) : ''), nameInfo: () => curName(),   // R241
     gait: () => (sim && walkSim === sim && walkers[0]?.gait ? { ...gaitPose(walkers[0].gait, sim.t), seen: [...walkers[0].gait.seen], u: sim.pose().figure.u, v: walkers[0].gait.ly ?? sim.pose().figure.v } : null),   // R320: til tester
+    cine3d: () => ({ on: c3v.on, active: c3v.active, phase: c3v.phase, shot: c3v.shot, list: c3v.list, taken: c3v.taken, bits: c3v.count, cam: c3v.cam(), mode: c3Mode() }),   // R327: til tester
+    c3take: (kind = 'dra') => c3v.take(kind, c3Fig()),   // R327: til tester (det samme som et drag/klyp på skjermen)
     cine: () => (cam ? { shot: cam.shot, list: cam.list, scale: view?.scale, base: cam.base.scale } : null),   // R300: til tester
     sack: () => ({ on: !!getSack(), lv: sack.lv, done: sack.done, best: active ? sackBest(st0, active.id) : 0, massK: simMassK }),   // R277: til tester og rapport
     tapLine: () => vpg.line(),   // R231: trykk-diagnose til rapporten
