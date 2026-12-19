@@ -10,7 +10,7 @@
 // Delene og koblingene løses i en fast rekkefølge uavhengig av hvilken rekkefølge de ble plassert i (sortert etter geometri), så samme bygg gir alltid samme resultat uansett.
 // Fast tidssteg og fast rekkefølge: samme bygg gir alltid samme resultat (se test_buildphys.mjs).
 import { partType, layout, toWorldPt, PR } from './build_logic.js';
-import { MATERIALS, BAND, SPRING, PULLEY, materialOf, buckleLoad, tensionCap, crushCap, FRIC_DEFAULT, CRUSH_FILTER, AXIAL_CAL, ropeLen } from './build_materials.js';   // R49a2: materialtabell (inkl. R46-lekene)
+import { MATERIALS, BAND, SPRING, PULLEY, materialOf, buckleLoad, tensionCap, crushCap, FRIC_DEFAULT, CRUSH_FILTER, AXIAL_CAL, ropeLen, PENCIL, parseRod } from './build_materials.js';   // R49a2: materialtabell (inkl. R46-lekene)
 import { components, makeRigid, matchRigid } from './build_bridge.js';   // R255: bro-aktig fysikk (stiv bit, sammenhengende deler)
 import { loadParams, driveSpeed, isLoad, DEFAULT_LOAD, convoyCount, CONVOY, walkOf } from './build_loads.js';   // R48: leker som testlast
 
@@ -30,7 +30,7 @@ export const STIFF = { on: true, sub: 4, iter: ITER, xb: 6, cap: 1.5, ax: 1.4, l
 export const setStiff = (on) => { STIFF.on = !!on; return STIFF.on; };   // ⚙ → Admin «Stiv fysikk» (tlm.buildstiff, standard på fra R309)
 // R315: stiv løser på alle rutenett-steder (Byggeskolen og de vanlige brobrettene: `site.grid`, eller et rutenett-bygg, `def.climb`) og på Bygglab-stedene som før, når Familie/Bro gjelder (`opts.fam`)
 export const stiffSite = (def) => !!(def?.site && (def.site.lab || def.site.grid || def.climb));
-export const solverOf = (def, opts = {}) => (opts.solver ? opts.solver : STIFF.on && opts.fam && stiffSite(def) && def.placed?.some((p) => /^rod_/.test(p.type)) ? { sub: STIFF.sub, iter: STIFF.iter, cap: STIFF.cap, link: STIFF.link, xb: STIFF.xb, ax: STIFF.ax } : { sub: SUB, iter: ITER, cap: 1 });
+export const solverOf = (def, opts = {}) => (opts.solver ? opts.solver : STIFF.on && opts.fam && stiffSite(def) && def.placed?.some((p) => /^rod_/.test(p.type)) ? { sub: STIFF.sub, iter: STIFF.iter, cap: STIFF.cap, link: STIFF.link, xb: STIFF.xb, ax: STIFF.ax, pen: { comp: PENCIL.comp, tens: PENCIL.tens, bend: PENCIL.bend } } : { sub: SUB, iter: ITER, cap: 1 });
 export const G = 32;                    // tyngde (enheter/s²); en enhet = 5 cm, men spillet skal føles tungt og lesbart
 export const FIG_R = 0.4;               // testfigurens radius
 export const FIG_SPEED = 3.4, FIG_HOP = 11.5;
@@ -78,8 +78,9 @@ export function createSim(def, opts = {}) {
   for (const part of sorted) {
     const t = part.type, M = mat(t), lay = layout(t), bi = bodies.length, chain = isChain(t), rad = chain && M.d > 1 ? Math.max(PR, partType(t).h / 2) : PR;   // høye bjelker (dybde > 1) har tykke kuler så formen og kontakten stemmer med tegningen
     const idx = lay.map((q) => { const w = toWorldPt(part, q.x, q.y); const k = mk(w.u, w.v, 1 / M.m, rad, bi); P[k].lx = q.x; P[k].ly = q.y; P[k].sx = 0; P[k].sy = 0; if (M.damp) P[k].d = M.damp; if (famG !== null && chain && !partType(t).pivot) P[k].g = famG; return k; });
-    const bk = part.k > 1 ? part.k : 1, ty = partType(t), body = { id: part.id, bi, oi: orig.get(part.id), type: t, kind: chain ? 'chain' : 'rect', idx, groups: [], alpha: M.alpha ?? 1, mcap: (M.mcap || (M.snap || 99) * 100) * strength * bk, comp: 0, stress: 0, creakT: -9, broken: false, part,
-      pcr: chain ? (M.rope ? Infinity : buckleLoad(t, ty.w, ty.h) * strength * axialK * bk) : 0, tcap: chain ? tensionCap(t, ty.h) * strength * axialK * bk : 0, ccapC: chain ? (M.rope ? Infinity : crushCap(t, ty.h) * strength * axialK * bk) : 0, ccap: chain ? 0 : crushCap(t, Math.min(ty.w, ty.h)) * strength,   // R49a2: knekk-, strekk- og knusekapasitet
+    const pen = SV.pen && chain && parseRod(t)?.mat === 'wood' ? SV.pen : null;   // R323: BLYANT (tre-stav) tåler mer med stiv løser (build_materials.js PENCIL)
+    const bk0 = part.k > 1 ? part.k : 1, bk = bk0 * (pen ? pen.comp : 1), bkT = bk0 * (pen ? pen.tens : 1), bkM = bk0 * (pen ? pen.bend : 1), ty = partType(t), body = { id: part.id, bi, oi: orig.get(part.id), type: t, kind: chain ? 'chain' : 'rect', idx, groups: [], alpha: M.alpha ?? 1, mcap: (M.mcap || (M.snap || 99) * 100) * strength * bkM, comp: 0, stress: 0, creakT: -9, broken: false, part,
+      pcr: chain ? (M.rope ? Infinity : buckleLoad(t, ty.w, ty.h) * strength * axialK * bk) : 0, tcap: chain ? tensionCap(t, ty.h) * strength * axialK * bkT : 0, ccapC: chain ? (M.rope ? Infinity : crushCap(t, ty.h) * strength * axialK * bk) : 0, ccap: chain ? 0 : crushCap(t, Math.min(ty.w, ty.h)) * strength,   // R49a2: knekk-, strekk- og knusekapasitet
       rope: !!M.rope, frozen: false, brittle: M.brittle ?? 1, duct: M.duct || 0, nc: 0, nt: 0, cf: 0, shattered: false, bars: [], yielded: false };
     for (const i of idx) P[i].fr = M.fric ?? FRIC_DEFAULT;
     if (chain && member.has(part.id)) for (let k = 0; k + 1 < idx.length; k++) { const a = P[idx[k]], b = P[idx[k + 1]], c = { type: M.rope ? 'max' : 'bar', a: idx[k], b: idx[k + 1], rest: ropeLen(a, b, M), k: M.axial ?? 1, ...(M.rope && XB > 0 && STIFF.rope > 0 ? { cmp: STIFF.rope } : {}), bar: true, off: false, lam: 0 }; cons.push(c); body.bars.push(c); }   // R49a2: stav mellom nabokuler: delen kan ikke strekkes eller presses sammen, og kraften langs den (trykk/strekk) leses av her

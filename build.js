@@ -42,7 +42,7 @@ import { isLab, labSitesOf, labFill, labRegister, labTrayItems, labStepSite, lab
 import { labCss, labMarkup, labSync, LAB_TOP, LAB_TOP_LAND } from './bygglab_view.js';
 import { nameInfo, reportLine } from './buildname_logic.js';   // R241: brunavn og stedsnummer øverst, ⚑ med navn
 import { nameCss, nameBind } from './buildname_view.js';
-import { parseRod, SPRING, PULLEY } from './build_materials.js';
+import { parseRod, SPRING, PULLEY, PENCIL } from './build_materials.js';
 import { spanOf, spanSite, spanLine, spanArrowTarget, spanGuideShould, KEY_SEEN as SPAN_KEY, SPAN } from './buildspan_logic.js';   // R118: FRA og TIL
 import { createSpanView } from './buildspan_view.js';
 import { createTrussHelp, trhCss, trhMarkup } from './grid_truss_view.js';   // R122: TREKANT, DIAGONAL og ? (forslag i rutenett-bygging)
@@ -1326,7 +1326,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
     simLoad = curLoad(); effCache = null; winOver = false; loadMore = null; replaying = false; winSolved = false; winR2 = null; { const gc = getGhost() ? ghostChoice(recs.get(active.id), sim.pose()) : { rec: null, why: 'av' }; ghostRec = gc.rec; if (gc.why === 'endret') logEv('bygg', 'spøkelse skjult: delene er endret siden forrige prøve'); } recorder = createRecorder(sim, { load: simLoad }); simAcc = 0; simMarks = []; simBreaks = []; simWhy = null; simHelp = null; breakAt = -9; simDone = false; simT0 = tNow; confetti = []; sel = null; selLink = null; linkFrom = null; drag = null; gest = null; ptrs.clear();
     gPeaks = isGrid(B) ? createPeaks() : null; gSum = null; gSpeed = 'play'; grid.simSync('play', false); bux.onTry(); cbx.onTry(); swp.onTry(); holdZ = null; holdId = null;
     camStart();   // R300: filmkamera (før return under)
-    nofloor.hide(); audio?.bstart?.(); root.classList.add('sim'); labels(); logEv('bygg', `prøv ${active.id}: ${B.placed.length} deler, ${B.links.length} koblinger, last ${simLoad}, modus ${isGrid(B) ? 'rutenett' : 'klassisk'}, byggefysikk ${famMode}${famLike(famMode) ? ` (vekt ${FAM.mass}, nådetid ${FAM.grace} s, brudd ved ${FAM.hard}×, gulv +${Math.round(FAM.floor * 100)} % per støtte)` : ''}${famLike(famMode) && isGrid(B) ? `, stiv fysikk ${STIFF.on ? 'på' : 'av'}` : ''}${ghostRec ? ', med spøkelse' : ''}, glass ${loupe.takeShown()} visninger, resultatknapper ${bn.takeUsed()} trykk, roller ${roleLine(roleStats(B))}`); return true;
+    nofloor.hide(); audio?.bstart?.(); root.classList.add('sim'); labels(); logEv('bygg', `prøv ${active.id}: ${B.placed.length} deler, ${B.links.length} koblinger, last ${simLoad}, modus ${isGrid(B) ? 'rutenett' : 'klassisk'}, byggefysikk ${famMode}${famLike(famMode) ? ` (vekt ${FAM.mass}, nådetid ${FAM.grace} s, brudd ved ${FAM.hard}×, gulv +${Math.round(FAM.floor * 100)} % per støtte)` : ''}${famLike(famMode) && isGrid(B) ? `, stiv fysikk ${STIFF.on ? `på (blyant trykk x${PENCIL.comp}, strekk x${PENCIL.tens}, bøy x${PENCIL.bend})` : 'av'}` : ''}${ghostRec ? ', med spøkelse' : ''}, glass ${loupe.takeShown()} visninger, resultatknapper ${bn.takeUsed()} trykk, roller ${roleLine(roleStats(B))}`); return true;
   }
   const loadThe = (id) => T('build.loadThe.' + id);
   // R277: sekk-stigen. Etter bestått sted kommer figuren igjen med større sekk (samme bygg, tyngre last) til broen ryker eller største sekk er båret.

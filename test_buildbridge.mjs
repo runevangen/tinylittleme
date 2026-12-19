@@ -53,11 +53,15 @@ const s8 = siteOf('lab8'), st8 = GS.stageOf(s8), defOf = (code) => G.simDefAuto(
     assert.equal(BP.runSim(defOf(SOL8), o(m)).result, 'won', `${m}: løsningen i grid.solution vinner`);
     assert.equal(BP.runSim(defOf(KING8), o(m)).result, 'lost', `${m}: tre alene taper`);
   }
-  const r1 = BP.runSim(defOf(SOL8), o('bro')), r2 = BP.runSim(defOf(SOL8), o('bro')); assert.equal(JSON.stringify(r1), JSON.stringify(r2), 'samme bygg og last gir samme utfall'); assert.ok(r1.broBreaks.length >= 1, 'bruddet logges med nummer'); assert.equal(r1.broBreaks[0].n, 1);
+  const r1 = BP.runSim(defOf(SOL8), o('bro')), r2 = BP.runSim(defOf(SOL8), o('bro')); assert.equal(JSON.stringify(r1), JSON.stringify(r2), 'samme bygg og last gir samme utfall');
   const k1 = BP.runSim(defOf(KING8), o('bro')), k2 = BP.runSim(defOf(KING8), o('bro')); assert.equal(JSON.stringify(k1), JSON.stringify(k2));
+  // R323: blyantene tåler mer, så løsningen (stål i veien, blyant i toppen) kommer nå over uten brudd; bruddnummereringen sjekkes på tre alene, som ryker
+  const rb = r1.broBreaks.length ? r1 : k1; assert.ok(rb.broBreaks.length >= 1, 'bruddet logges med nummer'); assert.equal(rb.broBreaks[0].n, 1);
 }
 
 // ---------- 4) stav for stav, og løse deler faller som stive biter ----------
+// R323: blyantene tåler mer (PENCIL i build_materials.js). Denne delen prøver bruddporten (ett brudd om gangen, stive biter), ikke materialene, så den kjøres med de gamle blyantene
+const BMp = await import('./build_materials.js'); BMp.setPencilCfg({ comp: 1, tens: 1, bend: 1 });
 {
   const st = GS.stageIn(st8, true), d = defOf(SOL8), o = { load: st.loads[0], massK: st.massK, strength: 0.08 };   // R309: stiv fysikk (standard i Familie/Bro) bærer mer; 0,08 gir fortsatt flere brudd og en løs bit (før: 0,15)
   const fam = BP.runSim(d, { ...o, ...F.famOptsOf('familie') }), bro = BP.runSim(d, { ...o, ...F.famOptsOf('bro') });
@@ -86,6 +90,8 @@ const s8 = siteOf('lab8'), st8 = GS.stageOf(s8), defOf = (code) => G.simDefAuto(
   // gap 0: som Familie i takt, ingen forsinkelse (fortsatt en om gangen per steg)
   const g0 = BP.runSim(d, { ...o, ...F.famOptsOf('bro'), bridge: { gap: 0, rigid: true, order: true } }); assert.ok(g0.broBreaks.length >= 2);
 }
+
+BMp.resetPencilCfg();
 
 // ---------- 5) tekster, valg, dokumentasjon, fil i index.html ----------
 {

@@ -64,6 +64,16 @@ export const buckleRatio = (n, pcr) => (pcr > 0 ? Math.max(0, n) / pcr : 0);
 // pris: kostnad per enhet lengde (avrundet opp til hele poeng, minst 1). Tau bærer bare strekk (rope: true): ingen knekking, og i fysikken en ensidig avstandsbinding.
 // R74: tre i rutenett er svakt (egne verdier, planke/klassisk modus bruker `wood` over og er uendret): staver ×0,30 (strekk, trykk, knekk, bøy) og ledd 0,43 (var 1). Målt på trailer-broen (9 tre-staver, Pratt, sted «fagverk», last Leke-bil): største belastning 0,22 -> 0,72 og leddene i den brister; stål er uendret (ledd 3, tåler ca. 3,3× mer i stav).
 export const GRID_WOOD_K = 0.3, GRID_WOOD_JOINT = 0.43;
+// R323 (fra Rune, etter R315): BLYANT (tre-stav) var for skrøpelig i stiv Familie/Bro-fysikk. Med stiv løser (build_phys.js solverOf) får tre-staver ekstra kapasitet:
+//  comp trykk og knekk langs staven (det trekantene i et fagverk bruker: toppgurt og skråstaver i trykk) - mest
+//  tens strekk langs staven (gulvet i et fagverk, men også en flat rad som henger som et tau) - litt, så en flat rad av blyanter fortsatt ryker der den gjorde
+//  bend bøyemoment (det en lang stav alene bruker) - litt, så én lang blyant uten støtte fortsatt ryker under tunge sekker
+// Rekkefølgen holdes: JERNLIST (stål) > BLYANT > SNOR (bare strekk). Ingeniør, den gamle fysikken («Stiv fysikk» av) og 3D-fysikken er uendret. ⚙ → Admin: pencilcomp / pencilten / pencilbend (setPencilCfg).
+export const PENCIL_DEF = Object.freeze({ comp: 2.2, tens: 1.2, bend: 1.2 });
+export const PENCIL = { ...PENCIL_DEF };
+export const PENCIL_KEYS = ['comp', 'tens', 'bend'];
+export const setPencilCfg = (c = {}) => { for (const k of PENCIL_KEYS) if (c[k] !== undefined && Number.isFinite(+c[k]) && +c[k] >= 0.5 && +c[k] <= 4) PENCIL[k] = +c[k]; return PENCIL; };
+export const resetPencilCfg = () => Object.assign(PENCIL, PENCIL_DEF);
 export const GRID_MATS = ['wood', 'steel', 'rope', 'cable'];   // R127: kabel sist (koder og lagring teller etter denne rekkefølgen)
 export const GRID_MAT = {
   wood:  { joint: GRID_WOOD_JOINT, name: 'Tre', en: 'Wood', color: '#c98a45', h: 0.5, price: 0.5, m: 0.5, alpha: 0.12, mcap: 2200 * GRID_WOOD_K, E: 1000 * GRID_WOOD_K, st: 12000 * GRID_WOOD_K, sc: 14000 * GRID_WOOD_K, brittle: 1, duct: 0, fric: FRIC_DEFAULT, axial: 1 },
