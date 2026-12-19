@@ -18,31 +18,35 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null }
   mesh.count = 1; mesh.visible = false; scene.add(mesh);   // skjult, men i scenen: forvarmingen (main.js, R324) viser også skjulte ting og kompilerer den
   const colCache = new Map();
   const colOf = (type, beam) => { const k = type + (beam ? '|b' : ''); let c = colCache.get(k); if (!c) { const t = partType(type), hex = beam ? darken(t.color) : t.color; c = new THREE.Color(String(hex || '#c98a45')); colCache.set(k, c); } return c; };
-  let n = 0;
-  function put(x, y, z, ang, len, h, d, col, stress) {
+  let n = 0, no = 0, nCars = 0;
+  const obs = [], obsPool = [];   // R328: de bygde delene som skrå bokser (siktlinja i build_cine3d_logic.js); gjenbrukes, ingen nye objekter per bilde
+  function addObs(x, y, z, a, l, h, d) { let o = obsPool[no]; if (!o) { o = { x: 0, y: 0, z: 0, a: 0, l: 0, h: 0, d: 0 }; obsPool[no] = o; } o.x = x; o.y = y; o.z = z; o.a = a; o.l = l; o.h = h; o.d = d; obs[no++] = o; }
+  function put(x, y, z, ang, len, h, d, col, stress, solid = false) {
     if (n >= C3_MAX || !(len > 1e-4)) return;
+    if (solid) addObs(x, y, z, ang, len, Math.max(0.03, h), Math.max(0.03, d));
     Q.setFromAxisAngle(Z, ang); M.compose(P.set(x, y, z), Q, S.set(len, Math.max(0.03, h), Math.max(0.03, d))); mesh.setMatrixAt(n, M);
     C.copy(col); if (stress > 0.35) C.lerp(RED, Math.min(1, (stress - 0.35) / 0.65) * 0.8); mesh.setColorAt(n, C); n++;
   }
   // broen slik fysikken har den nå: pose = sim.pose() (bøyningen som tegnes), pass = id-er med rollen bjelke/tau (smalere, bak veibanen)
   const CAR_COL = new THREE.Color(0xe0483a), WHEEL_COL = new THREE.Color(0x2a2a30);
   function drawBridge(site, pose, pass, depth, cars = null) {
-    n = 0; if (!site || !pose) { mesh.count = 1; return 0; }
+    n = 0; no = 0; nCars = 0; obs.length = 0; if (!site || !pose) { mesh.count = 1; return 0; }
     const sx = site.x || 0, sy = site.y || 0, sz = site.z || 0, bd = depth * 0.36, bz = sz + (depth - bd) / 2 - 0.04;
     for (const p of pose.parts || []) {
       const t = partType(p.type), beam = !!pass && pass.has(p.id), col = colOf(p.type, beam), dep = beam ? bd : depth, z = beam ? bz : sz, hh = t.h * (beam ? BEAM_NARROW : 1);
       if (p.kind === 'chain') {
         for (const seg of p.segs || []) {
           const pts = chainEnds(seg, p.pts); if (!pts || pts.length < 2) continue;
-          for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i], b = pts[i + 1], du = b.u - a.u, dv = b.v - a.v, L = Math.hypot(du, dv); put(sx + (a.u + b.u) / 2, sy + (a.v + b.v) / 2, z, Math.atan2(dv, du), L + hh * 0.5, hh, dep, col, p.stress || 0); }
+          for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i], b = pts[i + 1], du = b.u - a.u, dv = b.v - a.v, L = Math.hypot(du, dv); put(sx + (a.u + b.u) / 2, sy + (a.v + b.v) / 2, z, Math.atan2(dv, du), L + hh * 0.5, hh, dep, col, p.stress || 0, true); }
         }
-      } else if (!p.broken) put(sx + p.u, sy + p.v, z, p.rot || 0, t.w, hh, dep, col, p.stress || 0);
+      } else if (!p.broken) put(sx + p.u, sy + p.v, z, p.rot || 0, t.w, hh, dep, col, p.stress || 0, true);
     }
     for (const l of pose.links || []) {   // tau, strikk, fjær og trinse: tynne snorer foran
       if (l.broken || !(l.kind === 'rope' || l.kind === 'band' || l.kind === 'spring' || l.kind === 'pulley')) continue;
       const a = l.a, b = l.w || l.b, du = b.u - a.u, dv = b.v - a.v; put(sx + (a.u + b.u) / 2, sy + (a.v + b.v) / 2, sz + depth / 2 - 0.1, Math.atan2(dv, du), Math.hypot(du, dv), 0.08, 0.08, colOf('rope', false), l.stress || 0);
     }
-    for (const cp of cars || []) {   // bilen (og kolonnen): kasse og fire hjul (lasten tegnes ellers bare på lerretet, som er tonet ut)
+    obs.length = no; nCars = (cars || []).length;
+    for (const cp of cars || []) {   // R328: bare en last som faktisk er et kjøretøy (c3Load = 'vehicle'): kasse og fire hjul. Tiny med sekk (også «Tung sekk») er 3D-tiny, aldri en bil
       const a = cp.wheels[0], b = cp.wheels[1], wr = cp.wr || 0.34, ang = Math.atan2(b.v - a.v, b.u - a.u), mu = (a.u + b.u) / 2, mv = (a.v + b.v) / 2, nx = -Math.sin(ang), ny = Math.cos(ang);
       put(sx + mu + nx * wr * 0.55, sy + mv + ny * wr * 0.55, sz, ang, Math.hypot(b.u - a.u, b.v - a.v) + wr * 1.8, wr * 1.5, 1.5, CAR_COL, 0);
       for (const w of cp.wheels) for (const dz of [-0.8, 0.8]) put(sx + w.u, sy + w.v, sz + dz, ang, wr * 2, wr * 2, 0.28, WHEEL_COL, 0);
@@ -54,17 +58,19 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null }
   let c3 = null, cur = null, site = null, runs = 0, hidden = null, logged = false, peak = 0;
   const touch = { two: null };
   function begin({ site: s, dir = 1, env = {}, hideGroup = null } = {}) {
-    if (c3 && c3.active) { c3.run(); return true; }   // ny sekkrunde: kameraet blir i 3D
+    if (c3 && c3.active) { c3.run(); hideAgain(hideGroup); return true; }   // ny sekkrunde: kameraet blir i 3D (R328: og et bygg som nå står i verdenen skjules, ellers står det to broer oppå hverandre)
     end('ny prøve', true);
-    site = s; c3 = createCine3d({ seed: 11 + 37 * ++runs, dir, env }); cur = null; logged = false; peak = 0;
+    site = s; c3 = createCine3d({ seed: 11 + 37 * ++runs, dir, env: { ...env, obs: env.obs || (() => obs) } }); cur = null; logged = false; peak = 0;
     hidden = hideGroup && hideGroup.visible ? hideGroup : null; if (hidden) hidden.visible = false;   // et bygg som alt står i verdenen skjules (3D-broen følger prøven)
     mesh.visible = true; root?.classList.add('c3');
     logEv('bygg', `R327 3D-filmkamera ${s?.id || ''}: inn (${CINE3D.inDur.toFixed(2)} s), første bilde ${shotName(c3.first)}`); return true;
   }
-  function logRun() { if (!c3 || logged) return; logged = true; logEv('bygg', cine3dLog(site?.id, c3.list, { taken: c3.taken, slows: c3.slows, runs: c3.runs }) + (peak ? `, ${peak} biter i 3D-broen` : '')); }
+  function hideAgain(g) { if (!g || !g.visible) return; if (hidden && hidden !== g) hidden.visible = true; hidden = g; g.visible = false; }   // R328: et bygg som kommer i verdenen under filmen (vunnet runde) skjules også
+  function logRun() { if (!c3 || logged) return; logged = true; logEv('bygg', cine3dLog(site?.id, c3.list, { taken: c3.taken, slows: c3.slows, runs: c3.runs, sight: c3.sight }) + (peak ? `, ${peak} biter i 3D-broen` : '')); }
   // ett bilde: broen fra posen, kameraet fra tiny. fig = [x, y, z] (føttene til 3D-tiny)
-  function frame(dt, { pose = null, cars = null, pass = null, depth = 4, fig = null, done = false, broke = false, fell = false, won = false, stress = 0 } = {}) {
+  function frame(dt, { pose = null, cars = null, pass = null, depth = 4, fig = null, done = false, broke = false, fell = false, won = false, stress = 0, hide = null } = {}) {
     if (!c3) return null;
+    if (c3.phase !== 'off') hideAgain(hide);
     if (c3.phase !== 'off' && pose) { const k = drawBridge(site, pose, pass, depth, cars); if (k > peak) peak = k; }
     cur = c3.step(dt, { fig, done, broke, fell, won, stress });
     if (c3.phase === 'off') end('ferdig');
@@ -103,6 +109,6 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null }
     begin, frame, finish, end, take, down, move, up, drawBridge, mesh,
     cam: () => (c3 && cur ? cur : null),
     get on() { return !!c3; }, get active() { return !!c3 && c3.active; }, get taken() { return c3 ? c3.taken : null; },
-    get tempo() { return c3 ? c3.tempo : 1; }, get list() { return c3 ? c3.list : []; }, get phase() { return c3 ? c3.phase : 'off'; }, get shot() { return c3 ? c3.shot : ''; }, get count() { return n; },
+    get tempo() { return c3 ? c3.tempo : 1; }, get list() { return c3 ? c3.list : []; }, get phase() { return c3 ? c3.phase : 'off'; }, get shot() { return c3 ? c3.shot : ''; }, get count() { return n; }, get obs() { return obs; }, get cars() { return nCars; }, get sight() { return c3 ? c3.sight : null; },
   };
 }

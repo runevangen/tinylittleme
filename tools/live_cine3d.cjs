@@ -2,6 +2,7 @@
 // node tools/live_cine3d.cjs <utmappe>   (NODE_PATH=$(npm root -g)). Trykker PRØV, lar prøven gå og tar et skjermbilde hver gang filmkameraet
 // har byttet til et nytt bilde (krever minst fire ulike 3D-bilder), sjekker at byggeskjermens tegning toner ut og knappene (STOPP …) blir,
 // ingen nye shaderprogram etter forvarmingen, at et drag på skjermen tar over kameraet, og at bildet går tilbake til byggeskjermen etterpå.
+// R328: hvert bilde skal se tiny (fri siktlinje mot hode og bryst, ingen bygd del som fyller bildet foran ham), og ingen bil i 3D (Tung sekk er tiny med sekk).
 // Ingen GPU her (swiftshader): ingen fps-krav; ekte fps og følelse testes på iPhone.
 const { chromium, devices } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -34,21 +35,27 @@ const CODE = 'TLM1.WzIsImxhYjE2IixbWy01MjUwLDBdLFstMzUwMCwwXSxbLTE3NTAsMF0sWzAsM
   const mid = await pg.evaluate(() => { const c = window.__game.bld.cine3d(); return { k: c.cam?.k, phase: c.phase, cls: document.getElementById('bld').classList.contains('c3') }; });
   ok('inn: bildet glir fra byggeskjermen', mid.phase === 'in' && mid.k > 0.02 && mid.k < 1 && mid.cls, JSON.stringify(mid));
   await pg.screenshot({ path: path.join(out, 'r327_1_inn.png') });
-  const shots = [], seen = new Set(); let last = '', steps = 0, info = null;
+  const shots = [], seen = new Set(), sights = []; let last = '', steps = 0, info = null;
   while (steps < 60 * 40) {
-    info = await pg.evaluate(() => { const B = window.__game.bld; let n = 0; for (; n < 600; n++) { B.update(1 / 60); const c = B.cine3d(); if (!c.active) break; if (c.shot !== window.__c3cur) { window.__c3cur = c.shot; window.__c3t = 0; } else if (c.cam && !c.cam.sw && ++window.__c3t === 12 && c.shot !== window.__c3last) { window.__c3last = c.shot; break; } } const c = B.cine3d(); let png = ''; if (c.active) { const g = window.__game; g.render(performance.now(), 0); png = g.renderer.domElement.toDataURL('image/png'); } return { n, png, ...c, cam: c.cam ? { k: c.cam.k, phase: c.cam.phase, pos: c.cam.pos.map((x) => +x.toFixed(2)) } : null, running: B.running }; });
+    info = await pg.evaluate(() => { const B = window.__game.bld; let n = 0; for (; n < 600; n++) { B.update(1 / 60); const c = B.cine3d(); if (!c.active) break; if (c.cam && c.cam.phase === 'run' && !c.cam.sw && !c.taken) { const q = B.c3sight(); window.__c3n = (window.__c3n || 0) + 1; if (q && (!q.clear || !q.frame || q.cover > 0.3)) { window.__c3bad = (window.__c3bad || 0) + 1; (window.__c3badL ||= []).push(`${c.shot} ${q.clear}/${q.cover} cut=${c.cam.cut} fig ${q.fig.join(',')}`); } if (q && q.cars) window.__c3cars = (window.__c3cars || 0) + 1; } if (c.shot !== window.__c3cur) { window.__c3cur = c.shot; window.__c3t = 0; } else if (c.cam && !c.cam.sw && ++window.__c3t === 12 && c.shot !== window.__c3last) { window.__c3last = c.shot; break; } } const c = B.cine3d(); let png = ''; if (c.active) { const g = window.__game; g.render(performance.now(), 0); png = g.renderer.domElement.toDataURL('image/png'); } return { n, png, ...c, sight: B.c3sight(), hero: window.__game.hero.root.visible, cam: c.cam ? { k: c.cam.k, phase: c.cam.phase, pos: c.cam.pos.map((x) => +x.toFixed(2)) } : null, running: B.running }; });
     steps += info.n; if (!info.active) break;
     if (info.shot !== last) {
       last = info.shot; await raf(2);
       const f = path.join(out, `r327_shot${shots.length + 1}_${info.shot}.png`); await pg.screenshot({ path: f });   // hele skjermen med knappene (filmen går videre i ekte bilder)
       if (info.png) fs.writeFileSync(path.join(out, `r327_shot${shots.length + 1}_${info.shot}_3d.png`), Buffer.from(info.png.split(',')[1], 'base64'));   // 3D-bildet nøyaktig i det bildet ble valgt
       shots.push(info.shot); seen.add(info.shot);
-      console.log(`   bilde ${shots.length}: ${info.shot} (kamera ${info.cam?.pos.join(', ')}, ${info.bits} biter i 3D-broen)`);
+      console.log(`   bilde ${shots.length}: ${info.shot} (kamera ${info.cam?.pos.join(', ')}, ${info.bits} biter i 3D-broen, R328: fri sikt ${info.sight?.clear}, i bildet ${info.sight?.frame}, dekket ${info.sight?.cover}, biler ${info.sight?.cars}, 3D-tiny ${info.hero})`);
+      sights.push(info);
       if (seen.size >= 4 && shots.length >= 5) break;
     }
   }
   ok('minst fire ulike 3D-bilder i prøven', seen.size >= 4, [...shots].join(' → '));
   ok('aldri samme bilde to ganger på rad', shots.every((s, i) => !i || s !== shots[i - 1]));
+  // R328: tiny synes i hvert bilde (fri siktlinje, ingen bjelke fyller bildet), 3D-tiny er med, og ingen bil står under ham
+  ok('R328: hvert bilde ser tiny (fri sikt, inne i bildet, bygde deler dekker høyst 30 % foran ham)', sights.every((q) => q.sight && q.sight.clear && q.sight.frame && q.sight.cover <= 0.3), sights.map((q) => `${q.shot}:${q.sight?.clear}/${q.sight?.frame}/${q.sight?.cover}`).join(' '));
+  ok('R328: ingen bil i 3D (Tung sekk er tiny med sekk), 3D-tiny synes', sights.every((q) => q.hero && q.sight && q.sight.cars === 0));
+  const tot = await pg.evaluate(() => ({ n: window.__c3n || 0, bad: window.__c3bad || 0, cars: window.__c3cars || 0, list: (window.__c3badL || []).slice(0, 8) }));
+  ok('R328: alle bilder i filmen (utenom sveip) har fri sikt til tiny og ingen bil', tot.n > 100 && tot.bad === 0 && tot.cars === 0, JSON.stringify(tot));
   const ui = await pg.evaluate(() => { const r = document.getElementById('bld'), cv = r.querySelector('canvas'), t = [...r.querySelectorAll('button')].find((b) => /STOPP/.test(b.textContent || '') && b.getBoundingClientRect().width > 0 && getComputedStyle(b).visibility !== 'hidden'); return { op: getComputedStyle(cv).opacity, tryVis: !!t, tryTxt: t?.textContent || '', bits: window.__game.bld.cine3d().bits, hero: window.__game.hero.root.visible }; });
   ok('byggeskjermens tegning er tonet ut, knappene blir', +ui.op < 0.05 && ui.tryVis, JSON.stringify(ui));
   ok('broen og 3D-tiny i 3D', ui.bits > 20 && ui.hero, JSON.stringify(ui));
@@ -86,6 +93,7 @@ const CODE = 'TLM1.WzIsImxhYjE2IixbWy01MjUwLDBdLFstMzUwMCwwXSxbLTE3NTAsMF0sWzAsM
   if (p1 !== p0) console.log('   shadere:', await pg.evaluate(() => window.__game.evLog.filter((e) => e.type === 'shadere' || /shader/i.test(e.detail || '')).slice(-6).map((e) => e.detail).join(' | ')));
   const logs = await pg.evaluate(() => window.__game.evLog.filter((e) => /^R327/.test(e.detail || '')).map((e) => e.detail));
   for (const l of logs) console.log('   logg:', l);
+  for (const l of logs.filter((l) => /siktlinje/.test(l))) console.log('   R328:', l);
   ok('bildene logget per prøve', logs.some((l) => /^R327 3D-filmkamera lab16: [a-zæøå]+ → /.test(l)) && logs.some((l) => /spilleren tok over/.test(l)));
   ok('ingen konsollfeil', errs.length === 0, errs.join(' | ').slice(0, 300));
   await ctx.close(); await b.close(); srv.close(); process.exitCode = bad ? 1 : 0;

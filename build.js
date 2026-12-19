@@ -57,7 +57,7 @@ import { setTilt25, tilt25, depthVec } from './build_view25.js';
 import { worldCam, viewKey, WORLD_CSS } from './build_world_logic.js';
 import { transBegin, transAt, transLog, WTRANS } from './build_world_trans.js';   // R305: overgang inn og ut (kamerafart)
 import { heroOn, heroPos as c3HeroPos } from './build_hero3d_logic.js';
-import { cine3dOn, CINE3D } from './build_cine3d_logic.js';   // R327: 3D-filmkamera i PRØV (BETA 2 først)
+import { cine3dOn, CINE3D, c3Load, wheelFeet, sightClear, coverFrac, inFrame } from './build_cine3d_logic.js';   // R327: 3D-filmkamera i PRØV (BETA 2 først)
 import { createCine3dView, C3_CSS } from './build_cine3d_view.js';   // R304: ekte 3D-tiny går over broen i PRØV (main.js plasserer figuren)   // R303: bygg i verden (gjennomsiktig byggeskjerm oppå 3D-verdenen)
 import { REAL, realOn, matName as realMatName } from './bygg_real_logic.js';   // R251: Byggeskolen i virkeligheten (diorama og gjenstander som materialer)
 import { createRealView } from './bygg_real_view.js';
@@ -1053,7 +1053,7 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
     // testfiguren: en rund fyr som ser fremover
     c3Cars.length = 0; if (!c3v.on && heroFig?.car) heroFig = null;   /* R327: tiny på bilen bare i 3D-filmen */
     { const bx = siteBoxes(S); for (const [fi, f] of (pose.figures || [pose.figure]).entries()) { const sz = sackSize(loadParams(f.load).mass * simMassK, sack.lv);   // R277: lasten er figuren med sekk; sekken er vekten
-      if (f.load === 'car' || f.load === 'convoy') { const cp = carPose(f, bx, pose.parts, simPass), a = sx(cp.wheels[0].u, cp.wheels[0].v), b = sx(cp.wheels[1].u, cp.wheels[1].v), rr = Math.max(13, f.r * sc * 1.05); const wk = walkFig(f, fi, sz, false); drawSackFigure(g2, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + cp.wr * sc - rr - wk.dy * sc }, rr, { size: sz, t: wk.t, lean: Math.max(-0.5, Math.min(0.5, Math.atan2(b.y - a.y, b.x - a.x))) + wk.lean, ...camFace(sz, pose.parts) }); if (c3v.on) c3Car(f, fi, cp, sz, pose.parts); }   // R327: bilen i 3D, og 3D-tiny står på taket
+      if (f.load === 'car' || f.load === 'convoy') { const cp = carPose(f, bx, pose.parts, simPass), a = sx(cp.wheels[0].u, cp.wheels[0].v), b = sx(cp.wheels[1].u, cp.wheels[1].v), rr = Math.max(13, f.r * sc * 1.05); const wk = walkFig(f, fi, sz, false); drawSackFigure(g2, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + cp.wr * sc - rr - wk.dy * sc }, rr, { size: sz, t: wk.t, lean: Math.max(-0.5, Math.min(0.5, Math.atan2(b.y - a.y, b.x - a.x))) + wk.lean, ...camFace(sz, pose.parts) }); if (c3v.on) c3Car(f, fi, cp, sz, pose.parts, wk); }   // R327/R328: i 3D-filmen går 3D-tiny med sekken på dekket (Tung sekk er tiny, ikke en bil)
       else if (fi === 0 && heroOn({ world: inWorld(), on: getHero3d(), load: f.load })) { const un = f.v - f.r + 0.7, y1 = surfaceAt(f.u, un, [], pose.parts, simPass), y0 = surfaceAt(f.u, un, [], realPose.parts, simPass), lift = y1 !== null && y0 !== null ? Math.max(-0.4, Math.min(0.4, y1 - y0)) : 0, wk = walkFig(f, fi, sz), cf = camFace(sz, pose.parts); heroFig = { sim, u: f.u, v: f.v + lift + wk.dy, r: f.r, lean: wk.lean, t: wk.t, supported: !!f.supported || !!wk.gait?.onPlank, gait: wk.gait || null, vx: f.vx || 0, vy: f.vy || 0, size: sz, state: sim.state.state, done: simDone, face: cf.face || '', simT: sim.t }; }   // R304: 3D-tiny i stedet for 2D-figuren (samme fot-høyde, R292/R298)
       else if (SACK_DRAW) { const un = f.v - f.r + 0.7, y1 = surfaceAt(f.u, un, [], pose.parts, simPass), y0 = surfaceAt(f.u, un, [], realPose.parts, simPass), lift = y1 !== null && y0 !== null ? Math.max(-0.4, Math.min(0.4, y1 - y0)) : 0, wk = walkFig(f, fi, sz), c = sx(f.u, f.v + lift + wk.dy), rr = Math.max(13, f.r * sc * 1.05); drawSackFigure(g2, { x: c.x, y: c.y + f.r * sc - rr }, rr, { size: sz, t: wk.t, lean: wk.lean, gait: wk.gait, ...camFace(sz, pose.parts) }); }
       else { const un = f.v - f.r + 0.7, y1 = surfaceAt(f.u, un, [], pose.parts, simPass), y0 = surfaceAt(f.u, un, [], realPose.parts, simPass), lift = y1 !== null && y0 !== null ? Math.max(-0.4, Math.min(0.4, y1 - y0)) : 0; drawLoad(g2, f, sx(f.u, f.v + lift), sc); } } }
@@ -1326,15 +1326,18 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
   }
   // R327: 3D-filmkamera. Starter med PRØV (og fortsetter i sekkrundene), glir tilbake til byggeskjermen når prøven er ferdig eller stoppet.
   let c3NB = 0, c3EndT = null, c3Pose = null; const c3Cars = [];
-  function c3Car(f, fi, cp, sz, parts) {   // bilen (og kolonnen) tegnes i 3D-broen; på den første står 3D-tiny på taket (R301-ansiktene følger med)
-    c3Cars.push(cp); if (fi !== 0) return;
-    const w0 = cp.wheels[0], w1 = cp.wheels[1], top = (w0.v + w1.v) / 2 + cp.wr * 1.3, cf = camFace(sz, parts);
-    heroFig = { sim, u: (w0.u + w1.u) / 2, v: top, r: 0, lean: 0, t: 0, supported: true, gait: null, vx: 0, vy: 0, size: sz, state: sim.state.state, done: simDone, face: cf.face || '', simT: sim.t, car: true };
+  // R328: lasten med hjul i 3D-filmen. «Tung sekk» (id car) er tiny med sekk (R277): ingen bil, 3D-tiny går med føttene på dekket der hjulene står.
+  // Bare en last som er et kjøretøy (c3Load = 'vehicle') tegnes som kasse med hjul, og da står ingen tiny oppå.
+  function c3Car(f, fi, cp, sz, parts, wk = null) {
+    if (c3Load(f.load) === 'vehicle') { c3Cars.push(cp); if (fi === 0 && heroFig?.car) heroFig = null; return; }
+    if (fi !== 0) return;
+    const ft = wheelFeet(cp), cf = camFace(sz, parts); if (!ft) return;
+    heroFig = { sim, u: ft.u, v: ft.v, r: 0, lean: wk?.lean || 0, t: wk?.t ?? ft.u, supported: !!f.supported, gait: null, vx: f.vx || 0, vy: f.vy || 0, size: sz, state: sim.state.state, done: simDone, face: cf.face || '', simT: sim.t, car: true };
   }
   const c3Mode = () => { try { return getCine3d() || 'beta'; } catch { return 'beta'; } };
   function c3Start() {
     c3NB = 0; c3EndT = null; c3Pose = null; if (!active || replaying) return;
-    if (!cine3dOn({ mode: c3Mode(), site: active, world: inWorld(), hero: !!getHero3d(), replay: replaying }))   /* bil og kolonne: bilen tegnes i 3D og tiny står på taket */ { if (c3v.on) c3v.finish('av'); return; }
+    if (!cine3dOn({ mode: c3Mode(), site: active, world: inWorld(), hero: !!getHero3d(), replay: replaying, load: simLoad }))   /* R328: kolonnen (flere tiny) blir i byggeskjermen */ { if (c3v.on) c3v.finish('av'); return; }
     const S = active, dir = (S.goal?.u ?? 1) >= (S.start?.u ?? 0) ? 1 : -1, u0 = S.start?.u ?? -S.w / 2, u1 = S.goal?.u ?? S.w / 2;
     const span = { x0: S.x + Math.min(u0, u1), x1: S.x + Math.max(u0, u1), y: S.y + Math.max(S.start?.v ?? 0, S.goal?.v ?? 0) }, hz = (S.z || 0) + 1;
     const boxes = (LEVEL.boxes || []).filter((b) => !b.built && b.type !== 'floor' && b.min && b.max && !(b.min[2] > hz));   // møbler og vegger som kan stå i veien (det som ligger helt foran byggeflaten er skjult i Bygg i verden)
@@ -1353,7 +1356,7 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
       fig = f ? c3HeroPos(S, f) : null; const st = sim.state.state; done = st !== 'run'; won = st === 'won'; fell = (!!f && f.v < low) || st === 'lost';
       broke = simBreaks.length > c3NB; c3NB = simBreaks.length; stress = c3Pose ? maxStress(c3Pose.parts || []) : 0;
     }
-    c3v.frame(dt, { pose: c3Pose, cars: c3Cars, pass: simPass, depth: active ? worldMeshDepth(active) : 4, fig, done, broke, fell, won, stress });
+    c3v.frame(dt, { pose: c3Pose, cars: c3Cars, pass: simPass, depth: active ? worldMeshDepth(active) : 4, fig, done, broke, fell, won, stress, hide: active ? worldMeshes.get(active.id) || null : null });   // R328: et bygg som kommer i verdenen under filmen skjules
   }
   function startSim() {
     if (blk.on()) return false;   // R111: ingen PRØV mens stedet er låst
@@ -1706,6 +1709,7 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
     gait: () => (sim && walkSim === sim && walkers[0]?.gait ? { ...gaitPose(walkers[0].gait, sim.t), seen: [...walkers[0].gait.seen], u: sim.pose().figure.u, v: walkers[0].gait.ly ?? sim.pose().figure.v } : null),   // R320: til tester
     cine3d: () => ({ on: c3v.on, active: c3v.active, phase: c3v.phase, shot: c3v.shot, list: c3v.list, taken: c3v.taken, bits: c3v.count, cam: c3v.cam(), mode: c3Mode() }),   // R327: til tester
     c3take: (kind = 'dra') => c3v.take(kind, c3Fig()),   // R327: til tester (det samme som et drag/klyp på skjermen)
+    c3sight: () => { const c = c3v.cam(), f = c3Fig(); if (!c || !f) return null; const asp = W / Math.max(1, H), hd = [f[0], f[1] + CINE3D.head, f[2]], low = [f[0], f[1] + (c.shot === 'face' ? CINE3D.head * 0.5 : 0.1), f[2]]; return { clear: sightClear(c.pos, f, c3v.obs), frame: inFrame(c.pos, c.look, c.fov, asp, hd) && inFrame(c.pos, c.look, c.fov, asp, low), cover: +coverFrac(c.pos, c.look, c.fov, W / Math.max(1, H), c3v.obs, { feetY: f[1] }).toFixed(2), fixes: c3v.sight, cars: c3v.cars, fig: f.map((x) => +x.toFixed(2)) }; },   // R328: til tester (siktlinja mot tiny og hvor mye bygde deler dekker bildet)
     cine: () => (cam ? { shot: cam.shot, list: cam.list, scale: view?.scale, base: cam.base.scale } : null),   // R300: til tester
     sack: () => ({ on: !!getSack(), lv: sack.lv, done: sack.done, best: active ? sackBest(st0, active.id) : 0, massK: simMassK }),   // R277: til tester og rapport
     tapLine: () => vpg.line(),   // R231: trykk-diagnose til rapporten
