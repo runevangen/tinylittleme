@@ -77,6 +77,11 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 ## Ferdige punkter
 
+### [x] R316 · Bygg i verden og 3D-tiny på alle brobrett (Fra Rune, runde 2) (v2.403)
+**Bakgrunn:** `worldOn` (`build_world_logic.js:6`, main.js ~1406) og `heroOn` gjelder bare `bygglab`.
+**Krav:** (1) Bygg i verden (zoom inn i 3D-verdenen ved BYGG) og 3D-tiny i PRØV på alle brobrett når valget er på; (2) kameraet finner riktig utsnitt på hvert brett (store spenn som kjk2/verksted1 må få plass); (3) ingen endring i Byggeskolen; (4) Playwright iPhone 14: Hyllebroen runde 2 og verksted1, før og under PRØV; (5) NYTT-rad.
+**Ferdig når:** Bygg i verden virker på alle brobrett, og tester og boot er grønne.
+
 ### [x] R317 · Filmkamera og ekstraprøve på alle brobrett (Fra Rune, runde 2) (v2.402)
 **Bakgrunn:** filmkameraet (`cineOn`, `build_cine_logic.js:17`) og ekstraprøven med bilkolonnen (`build_loads.js:44`) er bare i Byggeskolen.
 **Krav:** (1) filmkameraet virker på alle brobrett når valget er på; (2) ekstraprøven tilbys på alle rutenett-brett, og teller ikke som krav; (3) delt kode; (4) tester i node for hvem som får dem; (5) NYTT-rad.
@@ -113,11 +118,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 **Bakgrunn:** de vanlige brettene bruker Ingeniør med den gamle løseren. Samme fasit synker i snitt 2,3 ganger mer der (lab8: 1,1 m mot 3,0 m). Rune vil ha alt på samme nivå (utrulling etter R227).
 **Krav:** (1) `FAM.scope` = `'all'` som standard, og `solverOf` gir stiv løser på alle rutenett-steder med staver i Familie/Bro (ikke bare `site.lab`); (2) Ingeniør er fortsatt et valg i ⚙ (`buildphys`), og «Stiv fysikk» av gir den gamle; (3) fasitene fra R310 og alle Byggeskole-fasiter består; laster og budsjett kalibreres der det trengs, uten å svekke tester; (4) fysikkmerket vises på alle brobrett; (5) ytelse før/etter på det største brettet (kjk2/verksted1); (6) ⚙-tekster, `docs/INNSTILLINGER.md`, NYTT-rad.
 **Ferdig når:** alle brobrett bruker stiv Familie som standard, alle fasiter består, og tester og boot er grønne.
-
-### [ ] R316 · Bygg i verden og 3D-tiny på alle brobrett (Fra Rune, runde 2)
-**Bakgrunn:** `worldOn` (`build_world_logic.js:6`, main.js ~1406) og `heroOn` gjelder bare `bygglab`.
-**Krav:** (1) Bygg i verden (zoom inn i 3D-verdenen ved BYGG) og 3D-tiny i PRØV på alle brobrett når valget er på; (2) kameraet finner riktig utsnitt på hvert brett (store spenn som kjk2/verksted1 må få plass); (3) ingen endring i Byggeskolen; (4) Playwright iPhone 14: Hyllebroen runde 2 og verksted1, før og under PRØV; (5) NYTT-rad.
-**Ferdig når:** Bygg i verden virker på alle brobrett, og tester og boot er grønne.
 
 > **Byggedel-serien (R45–R50):** se `docs/BYGGING_INSPIRASJON.md` for bakgrunn. Mål: blande plattform og byggespill med god, deterministisk fysikk. Felles regler: mobil først, `walk_route` uendret grønn, det finnes alltid en vanskelig vei uten bygging, fysikken (`build_phys.js`) forblir deterministisk (samme bygg gir samme resultat, testet), ingen økning i tegnekall/shadere utover budsjettet, innstillinger i `SETTINGS`, `logEv('bygg', …)`. R49 (live-vekt) og R51 (dynamiske deler) og R52 (verksted) er med vilje IKKE med: de diskuteres først.
 
