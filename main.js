@@ -174,6 +174,7 @@ import { programCount, programKeys, warmRender, warmFades, setSunShadowLow, crea
 import { FLYT, lerpDt } from './flyt_logic.js';   // R324: flyt (forvarming før første bilde, jevn kamerafølging)   // R35: forvarming av alle shadervarianter, Lav profil uten ny kompilering
 import { shrinkSceneTextures, mergeStatic, mergeRigid, refsIn, movingNodes, sceneStats, overBudget, statsLine, createLowProfile, memLine, memOver, roomCaps, BUDGET, MEM_BUDGET } from './perf_budget.js';   // R15: tegnekall-budsjett, sammenslåing av statiske meshes, Lav profil
 import { GRIDOPT } from './grid_logic.js';
+import { ROADHINT } from './roadhint_logic.js';   // R325
 import { ROLE_GAP } from './build_roles.js';   // R157
 import { normZoom, normSizePct } from './build_loupe_logic.js';   // R106   // R102
 import { normAdj } from './build_viewport_logic.js';   // R231
@@ -350,7 +351,8 @@ let round2On = store.get('tlm.buildround2', true);   // R125: runde 2-brettene v
 const levelsShown = () => visibleLevels(LEVELS, round2On);
 let squareTipOn = store.get('tlm.squaretip', true), fagverkCardOn = store.get('tlm.fagverkcard', true);   // R119: firkant-hint i byggeren, og «Prøv Byggeskolen · Fagverk først» på Badebro
 let labStart = store.get('tlm.labstart', true), labFree = store.get('tlm.labfree', true), labAuto = { done: false };   // R67: Bygglab: åpne byggeskjermen ved start, ubegrenset mengde av alle deler
-GRIDOPT.pass = store.get('tlm.buildgridpass', true) !== false; GRIDOPT.ramp = store.get('tlm.buildrampwarn', true) !== false; { const g = +store.get('tlm.buildrolegap', ROLE_GAP); GRIDOPT.gap = Number.isFinite(g) && g >= 0.5 && g <= 6 ? g : ROLE_GAP; }   // R157: samme bryter styrer rollene (gulv / bjelke / tau) i begge byggere
+GRIDOPT.pass = store.get('tlm.buildgridpass', true) !== false; ROADHINT.thin = store.get('tlm.buildroadthin', true) !== false;   // R325
+ GRIDOPT.ramp = store.get('tlm.buildrampwarn', true) !== false; { const g = +store.get('tlm.buildrolegap', ROLE_GAP); GRIDOPT.gap = Number.isFinite(g) && g >= 0.5 && g <= 6 ? g : ROLE_GAP; }   // R157: samme bryter styrer rollene (gulv / bjelke / tau) i begge byggere
 let buildPause3d = store.get('tlm.buildpause3d', true), pause3dLogged = false;   // R109: 3D-verdenen tegnes ikke mens byggeskjermen dekker hele skjermen
 let buildLoupe = store.get('tlm.buildloupe', true), buildLoupeZoom = normZoom(store.get('tlm.buildloupezoom', 3.75)), buildLoupeSize = normSizePct(store.get('tlm.buildloupesize', 100));   // R106: hjørneglass i byggeskjermen
 let buildClear = store.get('tlm.buildclear', true);   // R239: «Slett alt»-ikonet i byggeskjermen
@@ -2370,6 +2372,7 @@ const SETTINGS = [
   fl('buildgridstress', 'spill', 'Byggeskjerm (rutenett, R73): stavene farges grønn, gul, oransje og rød etter belastning under og etter prøven (strekk tegnes tynnere enn trykk). Av = vanlig utseende', true, () => buildGridStress, kp('tlm.buildgridstress', (v) => { buildGridStress = v; })),
   fl('buildgridpeak', 'spill', 'Byggeskjerm (rutenett, R73): «største belastning» etter prøven: viser staven som brakk først, ellers den som var nærmest brudd', true, () => buildGridPeak, kp('tlm.buildgridpeak', (v) => { buildGridPeak = v; })),
   fl('buildgridpass', 'admin', 'Byggeskjerm (R108/R157): roller. Lasten og figuren går bare på GULV (veien i rutenett, flate planker, klosser); BJELKER og TAU bærer, men stopper ingenting, og de blir ikke faste flater i rommet. Velg en stav eller del og trykk GULV / BJELKE for å bytte. Av = alle staver og deler er faste som før, og knappen er borte', true, () => GRIDOPT.pass, kp('tlm.buildgridpass', (v) => { GRIDOPT.pass = v; logEv('bygg', v ? 'lasten kjører bare på veien' : 'alle staver stopper lasten'); })),
+  fl('buildroadthin', 'admin', 'Byggeskjerm (R325): vei-merket over kløften er én tynn stiplet linje som forsvinner der du har lagt gulv, og lappen «VEI» vises bare før første del. Av = den gamle grå veibanen med gul stripe hele tiden', true, () => ROADHINT.thin, kp('tlm.buildroadthin', (v) => { ROADHINT.thin = v; logEv('bygg', v ? 'vei-merket: tynn linje' : 'vei-merket: grå veibane'); })),
   fl('buildrampwarn', 'admin', 'Byggeskjerm (R218): varsel før PRØV når en bratt planke (over 30°) er en BJELKE, så figuren går gjennom den. Velg planken og trykk GULV for å gå på den. Av = ingen varsel', true, () => GRIDOPT.ramp, kp('tlm.buildrampwarn', (v) => { GRIDOPT.ramp = v; logEv('bygg', v ? 'varsel om bratte planker på' : 'varsel om bratte planker av'); })),
   rg('buildrolegap', 'admin', 'Byggeskjerm (R157): hopplengde for varselet «Hull i gulvet» (enheter). Lengre hull mellom gulvdeler markeres før prøven', ROLE_GAP, 0.5, 6, 0.1, () => GRIDOPT.gap, kp('tlm.buildrolegap', (v) => { GRIDOPT.gap = v; logEv('bygg', `hopplengde for gulvvarsel ${v}`); })),
   fl('buildgriddeck', 'admin', 'Byggeskjerm (rutenett, R73): nytt bygg i rutenett-modus starter med kjøredekk mellom de to ankrene (rett kjede som ikke kan slettes). Av = tomt rutenett som før', true, () => buildGridDeck, kp('tlm.buildgriddeck', (v) => { buildGridDeck = v; })),
