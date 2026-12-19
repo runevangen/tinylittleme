@@ -36,6 +36,19 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Alle brobrett på samme nivå (R310–R317, fra Rune 18.12.2026):** sammenligningen av de 35 byggestedene (v2.392) viste at Byggeskolen og de vanlige brettene nå er to forskjellige spill. Rune vil ha «alt på samme nivå», og har bedt om utrulling (R227): stiv Familie-fysikk, hjelp/VIS MEG, Bygg i verden og 3D-tiny, filmkamera og ekstraprøve skal ut på de vanlige brobrettene. Rekkefølge: runde 1 er fasit, feil og hull (R310–R314); runde 2 er fysikk og funksjoner (R315–R317), når vi vet at brettene kan løses. Vanlige rutenett-brett: hylle2 (bro2), kjk2 (kjokkenbro2), kjk6 (kjokken2), stue1, verksted1, bad1 (badebro), barn2 (barnerom2), leke1. Klassiske steder: bro1, kjokken1, barn1, trapp1, trapp2a, kjokk1, vippe1, vippe2a, bad1 (bad2), kontroll.
 
+### [ ] R321 · Figuren hopper bakover på en bygd bro i 3D-verdenen (Fra tester: rune)
+
+**Bakgrunn:** Tilbakemelding v2.399 (Byggeskolen, iPhone): når spilleren selv går med figuren over en bro han har bygd, oppfører figuren seg rart og hopper av og til en planke tilbake. Rapporten viser mange «trinn … over hinder» (0,04–0,10 høye) på rad på samme sted (rundt x 233,7, y 2,7) mens han går på broen; «Bygg i verden» var på, og kameraet byttet mellom utsikt og vanlig. Trolig: skjøtene mellom plankene i den bygde broen (kollisjonsboksene i 3D) gir små trinn/kanter som trinn-over-hinder-logikken eller kollisjonen skyver figuren tilbake fra.
+
+**Krav:**
+1. Gjenskap i Playwright (iPhone 14): Byggeskolen, bygg en bro med flere gulvdeler (f.eks. fasiten på et sted med skrå eller knekt dekke), gå over den med stikken i 3D-verdenen og logg posisjonen hver ramme; finn rykk bakover (x/z går motsatt av styringen) og hvilke trinn/kollisjoner som gir dem.
+2. Rett årsaken i delt kode (kollisjon/trinn for bygde deler i verdenen), så figuren går jevnt over skjøter og knekker mellom plankene uten å bli skjøvet bakover; små trinn (≤ trinnhøyden) tas jevnt.
+3. Ingen endring i hvordan andre hindringer og trapper i brettene oppfører seg (eksisterende tester for trinn/hinder grønne).
+4. Logg med `logEv` hvis figuren likevel blir skjøvet bakover på en bygd del (én linje per hendelse, ikke per ramme), så nye rapporter viser det.
+5. NYTT-rad (norsk og engelsk) med test via Byggeskolen.
+
+**Ferdig når:** en node- eller Playwright-test går over en bygd bro med skjøter og knekk og krever at figuren aldri flytter seg bakover mer enn en liten toleranse mens stikken holdes framover; `npm test` og `npm run boot` grønne.
+
 ### [ ] R320 · Tiny går, kryper eller drar seg opp bakker (Fra tester: Rune)
 
 **Bakgrunn:** I Byggeskolen sted 2 (Trapp) ser det ut som tiny sklir oppover skråplanken i PRØV: kroppen glir oppover uten at bevegelsen ser ut som gange. Rune vil at han går, hopper, kryper eller drar seg opp, etter hvor bratt det er (skjermbilde v2.398/2.399, sekkrunde «KJEMPESEKK 2 av 3»). Bare tegning og animasjon; fysikken (fart, krefter, hvilke broer som holder) skal være uendret.
