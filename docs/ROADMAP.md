@@ -49,7 +49,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 **Ferdig når:** en test går mot en støtteplanke og krever at figuren ikke kommer gjennom, og R321-testene er fortsatt grønne; `npm test` og `npm run boot` grønne.
 
-### [ ] R325 · Vei-merket over kløften blir en tynn strek (Fra Rune)
+## Ferdige punkter
+
+### [x] R325 · Vei-merket over kløften blir en tynn strek (Fra Rune) (v2.408)
 
 **Bakgrunn:** Skjermbilde v2.404, Byggeskolen sted 8 (BETA 1): over kløften ligger en grå «vei» med gul stiplet midtlinje og lappen «VEI: lasten skal over her» (R100/R289, `grid.roadGhost`, `grid_view.js`). Sammen med broen man bygger ser det ut som en ferdig vei som ligger der, og bildet blir rotete.
 
@@ -62,8 +64,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 6. NYTT-rad (norsk og engelsk) med test via Byggeskolen sted 8.
 
 **Ferdig når:** skjermbilder (iPhone 14) av sted 8 før bygging (tynn strek + lapp), etter noen deler (strek borte under gulvet, ingen lapp) og under PRØV; en node-test for hvilke strekninger linja tegnes på; `npm test` og `npm run boot` grønne.
-
-## Ferdige punkter
 
 ### [x] R324 · Flyt: fjern rykk og napp (Fra Rune, etter runde 2) (v2.407)
 
