@@ -13,6 +13,7 @@ import { darken, BEAM_NARROW } from './build_roles_view.js';
 import { isLite, chipShown, chipAlpha, chipText, chipFlag, ROW } from './buildlite_logic.js';   // R236: Lite tekst
 import { drawChip } from './buildlite_view.js';   // R157: bjelker tegnes mørkere og smalere
 import { GRIDOPT, rodRoles } from './grid_logic.js';
+import { ROADHINT, ROADHINT_STYLE, roadHintSpans, floorSpans, showRoadTag, userRodCount } from './roadhint_logic.js';   // R325
 import { styleParts, skelNodeRadius, nodeFill } from './buildstyle_logic.js';   // R219: Byggestil
 import { drawRealRod, drawSkelLine } from './buildstyle_view.js';
 import { allowedMats, gridAnchors, roadAnchors, extraAnchors, roadLevel, isGrid, setMode, isDeckRod, gridStep, siteHasGrid, latticePoints, nearestPoint, nodeOf, rodOf, nodeAt, rodLen, hitNode, hitRod, HIT, NODE_HIT_PX, gAddNode, gAddRod, gAddRodTo, gRemoveNode, gRemoveRod, gMoveNode, canMoveTo, maxLenOf } from './grid_logic.js';
@@ -48,6 +49,7 @@ const COMMA = (x) => String(+x.toFixed(2)).replace('.', ',');
 export const colRow = (site, p) => { const a = gridAnchors(site), st = gridStep(site); return { c: Math.round((p.u - (a[0]?.u ?? 0)) / st), r: Math.round(p.v / st) }; };
 
 export function createGridUI(ctx) {
+  const tagGone = new Set();   // R325: steder der vei-lappen er skjult (logges én gang)
   let roadTag = null;   // R289: plassen til «VEI: lasten skal over her» (skjerm), så VIS LØSNING-lappene kan unngå den
   const { root, T, toast, logEv, buzz, audio, onChange } = ctx;   // ctx.store, ctx.guide (R75)
   let chipRod = null, chipAt = null;
@@ -191,8 +193,17 @@ export function createGridUI(ctx) {
     const p2 = new Map(Gd.nodes.map((n) => [n.id, posOf(n)]));
     // R100: veien går mellom de to ankrene (samme høyde). Uten fast dekk tegnes en blass «vei» her som peker ut hvor lasten skal over; staver du legger langs den blir veibane, resten er konstruksjonen som bærer
     const anAll = gridAnchors(S).slice().sort((a, b) => a.u - b.u), an2 = roadAnchors(S).slice().sort((a, b) => a.u - b.u), roadV = roadLevel(S);   // R266: veien går mellom de to FØRSTE ankrene; ekstra fester (bakke, bak på kanten, tårn) tegnes for seg
+    const roles = GRIDOPT.pass ? rodRoles(B()) : null;   // R157: rollen styrer tegningen: gulv = veibane (lys kant), bjelke = mørkere og smalere, tau som før. Av (⚙ → Admin) = som før (veilinjen)
+    const onRoad = (r) => { if (roles) return roles.get(r.id) === 'gulv' && r.mat !== 'rope' && r.mat !== 'cable'; if (r.deck) return true; if (roadV == null || r.mat === 'rope' || r.mat === 'cable') return false; const a = p2.get(r.a), b = p2.get(r.b); return !!a && !!b && Math.abs(a.v - roadV) < 1e-6 && Math.abs(b.v - roadV) < 1e-6; };
     roadTag = null;
-    if (roadV != null && !ctx.isSim()) {
+    if (roadV != null && !ctx.isSim() && ROADHINT.thin && !Gd.deck) {   // R325: én tynn, svak stiplet linje der lasten skal gå, borte der det ligger gulv; lappen bare før første del
+      g2.lineCap = 'butt'; g2.setLineDash(ROADHINT_STYLE.dash); g2.strokeStyle = ROADHINT_STYLE.color; g2.lineWidth = ROADHINT_STYLE.width; g2.beginPath();
+      for (const [ua, ub] of roadHintSpans(an2[0].u, an2[1].u, floorSpans(Gd.rods, onRoad, (id) => p2.get(id)))) { const qa = sx(ua, roadV), qb = sx(ub, roadV); g2.moveTo(qa.x, qa.y); g2.lineTo(qb.x, qb.y); }
+      g2.stroke(); g2.setLineDash([]); g2.lineCap = 'round';
+      const pa = sx(an2[0].u, roadV), pb = sx(an2[1].u, roadV), n = userRodCount(Gd.rods, isDeckRod), key = S.id || S.name || '?';
+      if (showRoadTag({ fixedDeck: !!Gd.deck, userRods: n })) { const tx = T('grid.roadGhost'); tag(g2, tx, (pa.x + pb.x) / 2, pa.y + 26); const w = g2.measureText(tx).width + 12; roadTag = { x0: (pa.x + pb.x) / 2 - w / 2, y0: pa.y + 13, x1: (pa.x + pb.x) / 2 + w / 2, y1: pa.y + 33 }; tagGone.delete(key); }   // R289: VIS LØSNING-lappene unngår denne
+      else if (!tagGone.has(key)) { tagGone.add(key); logEv('bygg', 'R325: vei-lappen skjult etter første del'); }
+    } else if (roadV != null && !ctx.isSim()) {   // fast veibane (grid.deckFixed) eller ⚙ av: som før (R100)
       const pa = sx(an2[0].u, roadV), pb = sx(an2[1].u, roadV), dw = 16;
       g2.lineCap = 'butt'; g2.globalAlpha = 0.8; g2.strokeStyle = '#59606d'; g2.lineWidth = dw; g2.beginPath(); g2.moveTo(pa.x, pa.y); g2.lineTo(pb.x, pb.y); g2.stroke();
       g2.setLineDash([7, 6]); g2.strokeStyle = '#ffd23f'; g2.lineWidth = 2; g2.beginPath(); g2.moveTo(pa.x, pa.y); g2.lineTo(pb.x, pb.y); g2.stroke(); g2.setLineDash([]); g2.globalAlpha = 1; g2.lineCap = 'round';
@@ -207,8 +218,6 @@ export function createGridUI(ctx) {
     }
     const dblOn = !!(Gd.dbl && (ctx.getDouble ? ctx.getDouble() : true)); let backV = null;
     if (dblOn && t25) backV = bridgeBack25(g2, { rods: Gd.rods, nodes: Gd.nodes, p2, sx, matCol: (m) => GRID_MAT[m]?.color, z: backDepth25(sc) });   // R244: bakflaten FØR forsiden: én bred 3D-bro
-    const roles = GRIDOPT.pass ? rodRoles(B()) : null;   // R157: rollen styrer tegningen: gulv = veibane (lys kant), bjelke = mørkere og smalere, tau som før. Av (⚙ → Admin) = som før (veilinjen)
-    const onRoad = (r) => { if (roles) return roles.get(r.id) === 'gulv' && r.mat !== 'rope' && r.mat !== 'cable'; if (r.deck) return true; if (roadV == null || r.mat === 'rope' || r.mat === 'cable') return false; const a = p2.get(r.a), b = p2.get(r.b); return !!a && !!b && Math.abs(a.v - roadV) < 1e-6 && Math.abs(b.v - roadV) < 1e-6; };
     for (const r of Gd.rods) {
       const a = p2.get(r.a), b = p2.get(r.b); if (!a || !b) continue; const m = GRID_MAT[r.mat], pa = sx(a.u, a.v), pb = sx(b.u, b.v), beam = !!roles && roles.get(r.id) === 'bjelke', w = Math.max(r.mat === 'rope' ? 3 : beam ? 4 : 5, m.h * sc * (beam ? BEAM_NARROW : 1)), isSel = selRod === r.id, mcol = beam ? darken(m.color, 0.28) : m.color;
       g2.lineCap = 'round';
