@@ -36,7 +36,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Prinsipp (fra Rune 19.12.2026): bygging er samme spill.** Broer og bygging skal være en like viktig del som resten av spillet, ikke et eget spill. Fysikk, flyt og spillglede skal bli bedre og bedre (målet: minst 200 % bedre enn i dag). Spillet skal flyte: ingen rykk og napp, det skal se fint ut og være morsomt. Flyt, fysikk og spillforståelse går foran nye småfunksjoner. BETA 1 (sted 8) og BETA 2 (sted 16) er lekeplassen for nye byggeidéer, men nye eksperimenter der venter til alle broene har samme funksjoner, fysikk og spillforståelse (R310–R317 ferdig).
 
-### [ ] R328 · 3D-filmkameraet: tiny står på en bil, og bjelker dekker bildet (Fra Rune)
+## Ferdige punkter
+
+### [x] R328 · 3D-filmkameraet: tiny står på en bil, og bjelker dekker bildet (Fra Rune) (v2.411)
 
 **Bakgrunn:** Rune (v2.410, BETA 2): i 3D-filmkameraet fra R327 ser det ut som tiny står på en bil over broen. `build_cine3d_view.js` tegner lasten (`cars`) som en rød kasse med fire svarte hjul (`CAR_COL`/`WHEEL_COL`), og 3D-tiny plasseres oppå, selv om lasten er tiny med sekk. Skjermbildene fra `tools/live_cine3d.cjs` viser også at ansikt- og skulderbildet blokkeres av bjelkene i fagverket på sted 16.
 
@@ -48,8 +50,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 5. Oppdater BETA 2-datoen i `beta_data.js`. NYTT-rad (norsk og engelsk) med test via BETA 2.
 
 **Ferdig når:** `tools/live_cine3d.cjs` gir skjermbilder fra alle bildene i BETA 2 der tiny synes og ingen bil står under ham; node-test for at figur-last ikke gir bil, og for siktlinjesjekken; `npm test` og `npm run boot` grønne.
-
-## Ferdige punkter
 
 ### [x] R327 · 3D-filmkamera når tiny går over broen (Fra Rune, prøve i BETA 2, etter R326) (v2.410)
 
