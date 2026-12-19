@@ -36,6 +36,21 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Prinsipp (fra Rune 19.12.2026): bygging er samme spill.** Broer og bygging skal være en like viktig del som resten av spillet, ikke et eget spill. Fysikk, flyt og spillglede skal bli bedre og bedre (målet: minst 200 % bedre enn i dag). Spillet skal flyte: ingen rykk og napp, det skal se fint ut og være morsomt. Flyt, fysikk og spillforståelse går foran nye småfunksjoner. BETA 1 (sted 8) og BETA 2 (sted 16) er lekeplassen for nye byggeidéer, men nye eksperimenter der venter til alle broene har samme funksjoner, fysikk og spillforståelse (R310–R317 ferdig).
 
+### [ ] R327 · 3D-filmkamera når tiny går over broen (Fra Rune, prøve i BETA 2, etter R326)
+
+**Bakgrunn:** Rune (19.12.2026, tenker høyt): når tiny går over broen i PRØV, kan bildet gå tilbake til den ekte 3D-verdenen, med et kamera som panorerer rundt på en filmatisk måte: spenning, litt action-film. I dag finnes «Bygg i verden» med ekte 3D-tiny i PRØV (R303/R304/R316) og et 2D-filmkamera i byggeskjermen (R300/R318). Dette punktet slår dem sammen til et filmkamera i 3D. Prøves i BETA 2 (sted 16) først, etter prinsippet om at BETA er lekeplassen.
+
+**Krav:**
+1. Nytt valg i ⚙ → Bygging: «3D-filmkamera i PRØV» (på som standard i BETA 2, av andre steder inntil Rune ber om utrulling). Når det er på og man trykker PRØV, går visningen mykt (0,5–0,8 s) fra byggeskjermen til 3D-verdenen, der den ekte 3D-tiny går over den bygde broen med samme fysikk og resultat som i dag.
+2. Kameraet klipper og sveiper mellom bilder i 3D: bred side over kløften, bak tiny over skulderen, lavt nedenfra kløften opp mot broen, tett på ansiktet (R301-ansiktene) og en langsom bue rundt ham. Aldri samme bilde to ganger på rad; myke bevegelser (ingen rykk, jf. R324), og kameraet går aldri gjennom vegger eller brettet.
+3. Spenning: sakte film og tett på midt på broen og når noe knaker/bøyer mye eller ryker (som R318), kort pause med jubel eller sjokk i mål / ved fall, og lyd (skritt, knirk) som før.
+4. Spilleren kan ta over: zoomer eller drar man med fingrene, stopper filmkameraet resten av prøven (jf. BACKLOG «Spilleren tar over filmkameraet»).
+5. Etter prøven (og sekkrundene) går visningen mykt tilbake til byggeskjermen med resultatet. STOPP/SAKTE/PAUSE virker som før.
+6. Ytelse: ingen nye hakk (forvarm det som trengs; mål som i R324), og layout-testen grønn. Logg med `logEv` hvilke bilder som ble brukt per prøve.
+7. Oppdater datoen for BETA 2 i `beta_data.js`. NYTT-rad (norsk og engelsk) med test via BETA 2.
+
+**Ferdig når:** skjermbilder (iPhone 14) fra minst fire ulike 3D-bilder i en prøve i BETA 2, en node-test for bildevalget (aldri likt to ganger, overstyring stopper, tilbake til byggeskjermen etterpå), R324-målingen viser ingen nye hakk; `npm test` og `npm run boot` grønne.
+
 ### [ ] R326 · Figuren går gjennom støtteplanker på en bygd bro (Fra tester: rune)
 
 **Bakgrunn:** Tilbakemelding v2.406 (Byggeskolen, sted 16, iPhone, «Bygg i verden» på): når spilleren selv går med figuren på broen han har bygd i 3D-verdenen, kan han gå rett gjennom støtteplankene (bjelker/skråstaver, ikke gulvet). Rapportert ved (236,7; 3; 1) like etter at han gikk over broen (live-vekt og «trinn over hinder» i loggen). Mulig sammenheng med R321 (v2.401), som fjernet usynlige vegger og sidestøt ved skjøtene mellom bygde deler: det kan ha gjort at bjelker og skråstaver ikke lenger stopper figuren.
