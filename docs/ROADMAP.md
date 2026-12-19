@@ -36,6 +36,19 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Prinsipp (fra Rune 19.12.2026): bygging er samme spill.** Broer og bygging skal være en like viktig del som resten av spillet, ikke et eget spill. Fysikk, flyt og spillglede skal bli bedre og bedre (målet: minst 200 % bedre enn i dag). Spillet skal flyte: ingen rykk og napp, det skal se fint ut og være morsomt. Flyt, fysikk og spillforståelse går foran nye småfunksjoner. BETA 1 (sted 8) og BETA 2 (sted 16) er lekeplassen for nye byggeidéer, men nye eksperimenter der venter til alle broene har samme funksjoner, fysikk og spillforståelse (R310–R317 ferdig).
 
+### [ ] R326 · Figuren går gjennom støtteplanker på en bygd bro (Fra tester: rune)
+
+**Bakgrunn:** Tilbakemelding v2.406 (Byggeskolen, sted 16, iPhone, «Bygg i verden» på): når spilleren selv går med figuren på broen han har bygd i 3D-verdenen, kan han gå rett gjennom støtteplankene (bjelker/skråstaver, ikke gulvet). Rapportert ved (236,7; 3; 1) like etter at han gikk over broen (live-vekt og «trinn over hinder» i loggen). Mulig sammenheng med R321 (v2.401), som fjernet usynlige vegger og sidestøt ved skjøtene mellom bygde deler: det kan ha gjort at bjelker og skråstaver ikke lenger stopper figuren.
+
+**Krav:**
+1. Gjenskap i Playwright (iPhone 14): Byggeskolen sted 16, bygg fasiten (eller en bro med gulv og skrå støttestaver/bjelker over gulvet), gå med stikken mot en støtteplanke fra siden og langs broen; logg om figuren passerer gjennom staven.
+2. Bygde deler som ikke er gulv (bjelke, skråstag, støtte) skal være faste for figuren i 3D-verdenen: han stopper mot dem, kan klatre/hoppe over lave, og kan stå på dem der de er brede nok, slik andre ting i brettet oppfører seg.
+3. R321 skal fortsatt holde: ingen hopp bakover ved skjøtene i gulvet (`test_buildstep3d.mjs` og `tools/live_buildstep3d.cjs` grønne).
+4. Logg med `logEv` hvis figuren likevel havner inne i en bygd del (én linje per hendelse).
+5. NYTT-rad (norsk og engelsk) med test via Byggeskolen sted 16.
+
+**Ferdig når:** en test går mot en støtteplanke og krever at figuren ikke kommer gjennom, og R321-testene er fortsatt grønne; `npm test` og `npm run boot` grønne.
+
 ### [ ] R325 · Vei-merket over kløften blir en tynn strek (Fra Rune)
 
 **Bakgrunn:** Skjermbilde v2.404, Byggeskolen sted 8 (BETA 1): over kløften ligger en grå «vei» med gul stiplet midtlinje og lappen «VEI: lasten skal over her» (R100/R289, `grid.roadGhost`, `grid_view.js`). Sammen med broen man bygger ser det ut som en ferdig vei som ligger der, og bildet blir rotete.
