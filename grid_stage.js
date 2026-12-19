@@ -6,6 +6,7 @@
 // Stjerner (billigere = flere) kommer fra `site.grid.stars` (build_budget.starsFor). Bestått = alle lastene over OG kostnaden innenfor budsjettet.
 // Bestått sted åpner neste (bare for rutenett-bygging; klassisk modus er uendret). Hva som er bestått lagres i `tlm.gstage` = { brett: [sted-id] } (store.get/set som rewards.js).
 // Fysikken er uendret (build_phys.js), bare lasten kan veie massK ganger så mye (opts.massK), så samme bygg og last gir samme resultat hver gang.
+import { betaSiteName } from './beta_logic.js';   // R322
 import { isLoad, DEFAULT_LOAD } from './build_loads.js';
 import { starsFor, starText } from './build_budget.js';
 
@@ -106,4 +107,4 @@ export function stageLines(s, T) {
   if (s.ran && s.peak && !s.passed) out.push({ t: s.peak, c: '#ffd9a0' });
   return out;
 }
-export const stageLockText = (sites, id, T) => { const p = stagePrev(sites, id); return T('gstage.locked', { n: p?.lab?.n || 0, name: p ? T('lab.name.' + (p.lab?.key || p.id)) : '' }); };
+export const stageLockText = (sites, id, T) => { const p = stagePrev(sites, id); return T('gstage.locked', { n: p?.lab?.n || 0, name: p ? betaSiteName(p.id, T('lab.name.' + (p.lab?.key || p.id))) : '' }); };   // R322: «BETA 1 · Materialer»

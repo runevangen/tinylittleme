@@ -41,6 +41,7 @@ import { trayIds, foundCount, withBonus, goalReached, dropIds, logLine, PB } fro
 import { isLab, labSitesOf, labFill, labRegister, labTrayItems, labStepSite, labInfoOf, labNameKey, labTaskKey, labFlagStep, labReachedSave, labReachedLoad, labHome, labFar } from './bygglab_logic.js';   // R67: Bygglab
 import { labCss, labMarkup, labSync, LAB_TOP, LAB_TOP_LAND } from './bygglab_view.js';
 import { nameInfo, reportLine } from './buildname_logic.js';   // R241: brunavn og stedsnummer øverst, ⚑ med navn
+import { betaSiteName, isBeta, betaDate, betaTag } from './beta_logic.js';   // R322: sted 8 og 16 heter BETA 1 og BETA 2 (med dato for siste endring)
 import { nameCss, nameBind } from './buildname_view.js';
 import { parseRod, SPRING, PULLEY } from './build_materials.js';
 import { spanOf, spanSite, spanLine, spanArrowTarget, spanGuideShould, KEY_SEEN as SPAN_KEY, SPAN } from './buildspan_logic.js';   // R118: FRA og TIL
@@ -430,7 +431,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
     fit: () => zoomAct.fit(), speed: (k) => { if (active && sim && grid.on() && !simDone) gSpeed = grid.setSpeed(k); },
     undo: () => { if (active && gUndo(getB(active))) { audio?.bpop?.(); grid.clearSel(); trayRender(); onChange?.(); } },
     act: { back: () => act.back(), undo: () => act.undo(), try: () => act.try(), menu: () => act.menu(), reset: () => act.reset(), settings: () => act.settings(), tpl: () => tpl.toggle(true) },   // R282: MALER fra ⋯ når noe er bygget
-    info: () => { const b = getB(active), r = sfor(active, b), g = stageNow(), best = getBuildStars(st0, levelId)[active.id], li = lab ? labInfo() : null; return { sim: !!sim, done: !!sim && simDone, cost: r.cost, stars: r.stars, on: gridStats(b).rods > 0, best: best ? best.stars : 0, name: lab ? T(labNameKey(active)) : (active.label || active.id), nOf: li ? { n: li.n, of: li.of } : null, tag: curName().short, lab: !!lab, stageBudget: g ? g.budget : null, maxRods: g && g.maxRods ? g.maxRods : 0, rods: (gridStats(b) || {}).rods || 0 }; },
+    info: () => { const b = getB(active), r = sfor(active, b), g = stageNow(), best = getBuildStars(st0, levelId)[active.id], li = lab ? labInfo() : null; return { sim: !!sim, done: !!sim && simDone, cost: r.cost, stars: r.stars, on: gridStats(b).rods > 0, best: best ? best.stars : 0, name: lab ? labNm(active) : (active.label || active.id), nOf: li ? { n: li.n, of: li.of } : null, tag: curName().short, lab: !!lab, ...betaInfo(), stageBudget: g ? g.budget : null, maxRods: g && g.maxRods ? g.maxRods : 0, rods: (gridStats(b) || {}).rods || 0 }; },
   };
   const d25 = createDoubleView({ root, T, logEv, toast, buzz, getB: () => (active ? getB(active) : null), site: () => active, isSim: () => !!sim, onChange: () => { onChange?.(); labels(); } });   // R123
   const inWorld = () => !!active && !!getInWorld();   // R303: byggeskjermen er gjennomsiktig oppå den ekte 3D-verdenen (ingen diorama, ingen 2,5D)
@@ -487,7 +488,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
     getSnap: () => getSnap(), getSpeed: () => grid.speed, speed: (k) => { if (active && sim && !simDone) gSpeed = grid.setSpeed(k); },
     fit: () => zoomAct.fit(), cancelDrag: () => { drag = null; gest = null; ptrs.clear(); if (active) trayRender(); },
     act: { back: () => act.back(), undo: () => act.undo(), try: () => act.try(), menu: () => act.menu(), reset: () => act.reset(), snap: () => act.snap(), rotl: () => act.rotl(), rotr: () => act.rotr(), del: () => act.del() },
-    info: () => { const b = getB(active), r = sfor(active, b), best = getBuildStars(st0, levelId)[active.id], li = lab ? labInfo() : null; return { sim: !!sim, done: !!sim && simDone, cost: r.cost, parts: r.parts, stars: r.stars, on: b.placed.length > 0, best: best ? best.stars : 0, name: lab ? T(labNameKey(active)) : (active.label || active.id), nOf: li ? { n: li.n, of: li.of } : sites.length > 1 ? { n: sites.indexOf(active) + 1, of: sites.length } : null, tag: curName().short, lab: !!lab, budgetShown: !!getBudget() }; },
+    info: () => { const b = getB(active), r = sfor(active, b), best = getBuildStars(st0, levelId)[active.id], li = lab ? labInfo() : null; return { sim: !!sim, done: !!sim && simDone, cost: r.cost, parts: r.parts, stars: r.stars, on: b.placed.length > 0, best: best ? best.stars : 0, name: lab ? labNm(active) : (active.label || active.id), nOf: li ? { n: li.n, of: li.of } : sites.length > 1 ? { n: sites.indexOf(active) + 1, of: sites.length } : null, tag: curName().short, lab: !!lab, ...betaInfo(), budgetShown: !!getBudget() }; },
   };
   const cbx = createClassicUx(cbxCtx);
   const how = createHow({   // R202: eksempel første gang og steg-linje (buildhow_view.js, buildhow_logic.js): delt av begge byggeskjermene (R101)
@@ -503,7 +504,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
     afterApply: () => { sel = null; selLink = null; linkFrom = null; tool = null; grid.clearSel(); audio?.bpop?.(); cbx.act('mal'); trayRender(); labels(); onChange?.(); },
   });
   // R107: resultatkort og NESTE STED (buildnext_view.js, buildnext_logic.js): felles for begge skall (broer/Byggeskolen og klassiske steder)
-  const bnList = () => (lab ? labSites : sites), bnName = (s) => (lab ? T(labNameKey(s)) : (s.label || s.id));
+  const bnList = () => (lab ? labSites : sites), bnName = (s) => (lab ? labNm(s) : (s.label || s.id));
   function bnState() {
     if (!active || !getBuildNext()) return null;
     const skin = cbx.on() || bux.on() ? 'on' : null; if (!skin) return null;
@@ -1210,11 +1211,14 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
   function curName() {   // R241: «8/15 Materialer» for stedet som er oppe (Bygglab: sted n av 15; vanlige brett: stedets plass i brettet og navnet fra brettet)
     if (!active) return nameInfo({});
     const li = lab ? labInfo() : null;
-    return nameInfo({ n: li ? li.n : sites.indexOf(active) + 1, of: li ? li.of : sites.length, name: lab ? T(labNameKey(active)) : (active.label || active.id), id: active.id, levelId });
+    return nameInfo({ n: li ? li.n : sites.indexOf(active) + 1, of: li ? li.of : sites.length, name: lab ? labNm(active) : (active.label || active.id), id: active.id, levelId });
   }
+  // R322: navnet på et Bygglab-sted; sted 8 og 16 får «BETA 1 · Materialer» (datoen vises ved siden av: betaInfo)
+  function betaInfo() { const on = !!lab && !!active && isBeta(active.id), lg = T('beta.lang'); return { beta: on, betaDate: on ? betaDate(active.id, lg) : '', betaTag: on ? betaTag(active.id, lg) : '' }; }
+  function labNm(s, date = false) { return betaSiteName(s && s.id, T(labNameKey(s)), { date, lang: T('beta.lang') }); }
   function labLine() {   // oppgaven for stedet som hint-tekst: «Sted 3/8: Fagverk — bygg en bro av trekanter» (✓ når «Tåler X»-målet er nådd)
     const i = labInfo(), ok = i.cap && capRes && capRes.n >= i.cap ? ' ✓' : '';
-    return T('lab.line', { n: i.n, of: i.of, name: T(labNameKey(active)), task: (storyNow() ? storyTask(T, active.lab.story, T(labTaskKey(active), { n: i.cap })) : T(labTaskKey(active), { n: i.cap })) }) + ok;
+    return T('lab.line', { n: i.n, of: i.of, name: labNm(active), task: (storyNow() ? storyTask(T, active.lab.story, T(labTaskKey(active), { n: i.cap })) : T(labTaskKey(active), { n: i.cap })) }) + ok;
   }
   // R126: runde 2: når oppdraget er bestått i rutenett-modus: ekstra stjerner (billigst, lettest, smule) og beste-liste, lagret i tlm.best2
   function r2Win(gst) {
@@ -1225,7 +1229,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
     labUI();
   }
   const r2Tag = () => { if (!getStars2() || !active) return ''; const T0 = r2Targets(active, levelId); return T0 ? r2BarText(T, r2Read(st0, levelId, active.id).got.length, T0.bonus ? 3 : 2) : ''; };
-  function labUI() { if (lab && active) labSync(root, T, labInfo(), T(labNameKey(active)), lab.reached.has(active.id), r2Tag()); }
+  function labUI() { if (lab && active) labSync(root, T, labInfo(), labNm(active), lab.reached.has(active.id), r2Tag()); }
   function labGo(dir) {
     if (!lab || !active) return false;
     const next = labStepSite(labSites, active.id, dir); if (!next || next === active) return false;
