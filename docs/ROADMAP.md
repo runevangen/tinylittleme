@@ -36,7 +36,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Alle brobrett på samme nivå (R310–R317, fra Rune 18.12.2026):** sammenligningen av de 35 byggestedene (v2.392) viste at Byggeskolen og de vanlige brettene nå er to forskjellige spill. Rune vil ha «alt på samme nivå», og har bedt om utrulling (R227): stiv Familie-fysikk, hjelp/VIS MEG, Bygg i verden og 3D-tiny, filmkamera og ekstraprøve skal ut på de vanlige brobrettene. Rekkefølge: runde 1 er fasit, feil og hull (R310–R314); runde 2 er fysikk og funksjoner (R315–R317), når vi vet at brettene kan løses. Vanlige rutenett-brett: hylle2 (bro2), kjk2 (kjokkenbro2), kjk6 (kjokken2), stue1, verksted1, bad1 (badebro), barn2 (barnerom2), leke1. Klassiske steder: bro1, kjokken1, barn1, trapp1, trapp2a, kjokk1, vippe1, vippe2a, bad1 (bad2), kontroll.
 
-### [ ] R321 · Figuren hopper bakover på en bygd bro i 3D-verdenen (Fra tester: rune)
+## Ferdige punkter
+
+### [x] R321 · Figuren hopper bakover på en bygd bro i 3D-verdenen (Fra tester: rune) (v2.401)
 
 **Bakgrunn:** Tilbakemelding v2.399 (Byggeskolen, iPhone): når spilleren selv går med figuren over en bro han har bygd, oppfører figuren seg rart og hopper av og til en planke tilbake. Rapporten viser mange «trinn … over hinder» (0,04–0,10 høye) på rad på samme sted (rundt x 233,7, y 2,7) mens han går på broen; «Bygg i verden» var på, og kameraet byttet mellom utsikt og vanlig. Trolig: skjøtene mellom plankene i den bygde broen (kollisjonsboksene i 3D) gir små trinn/kanter som trinn-over-hinder-logikken eller kollisjonen skyver figuren tilbake fra.
 
@@ -48,8 +50,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 5. NYTT-rad (norsk og engelsk) med test via Byggeskolen.
 
 **Ferdig når:** en node- eller Playwright-test går over en bygd bro med skjøter og knekk og krever at figuren aldri flytter seg bakover mer enn en liten toleranse mens stikken holdes framover; `npm test` og `npm run boot` grønne.
-
-## Ferdige punkter
 
 ### [x] R320 · Tiny går, kryper eller drar seg opp bakker (Fra tester: Rune) (v2.400)
 
