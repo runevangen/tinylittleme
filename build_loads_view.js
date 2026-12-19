@@ -38,16 +38,28 @@ export const drawnLoads = Object.keys(DRAW);
 // R277: figuren med sekk (R291: tiny-figuren fra logoen). c = skjermpunkt for midten av kula fysikken bruker (radius r piksler); føttene står på c.y + r.
 // o = { size, t, lean }: size = sekkens størrelse i forhold til kroppen (sackSize i build_sack_logic.js, 1 = vanlig, opptil SACK.maxSize),
 // t = tid/vei (beina går), lean = helning i radianer (bakke). Tung sekk får figuren til å lene seg fram, anstrenge seg og svette.
+// R320: o.gait = gaitPose(...) fra build_gait_logic.js: beina i takt med distansen (står han, står beina), går tungt og lener seg i slak bakke,
+// kryper på alle fire i bratt bakke (sekken ligger på ryggen), drar seg opp med armene eller hopper ved en kant. Uten o.gait: som før.
 export function drawSackFigure(g, c, r, o = {}) {
-  const size = Number.isFinite(o.size) ? o.size : 1, t = o.t || 0, u = (r * 2.3) / 100, lean = Math.min(0.42, Math.max(0, size - 1) * 0.11), sw = Math.sin(t * 8);
-  g.save(); g.translate(c.x, c.y + r); g.rotate(o.lean || 0); g.lineJoin = 'round'; g.lineCap = 'round';
-  for (const k of [1, -1]) {   // bein: mørkeblå bukse, brune sko
-    g.save(); g.translate(0, -40 * u); g.rotate(k * sw * 0.45);
+  const p = o.gait || null, size = Number.isFinite(o.size) ? o.size : 1, t = o.t || 0, u = (r * 2.3) / 100;
+  const sw = p ? Math.sin(p.ph) * p.amp : Math.sin(t * 8), cr = p ? p.crawl : 0, tr = p ? p.trudge : 0;
+  const pk = p && p.pull >= 0 ? Math.sin(p.pull * Math.PI) : 0, hk = p && p.hop >= 0 ? Math.sin(p.hop * Math.PI) : 0;
+  const lean = Math.min(1.3, Math.min(0.42, Math.max(0, size - 1) * 0.11) * (1 - cr) + (p ? p.lean : 0) + 0.25 * pk);
+  const hip = (40 - 3 * tr - 19 * cr) * u + 4 * u * pk;
+  g.save(); g.translate(c.x, c.y + r); if (p && p.dir < 0) g.scale(-1, 1); if (p) g.rotate(-p.tilt); g.rotate(o.lean || 0); g.lineJoin = 'round'; g.lineCap = 'round';
+  for (const k of [1, -1]) {   // bein: mørkeblå bukse, brune sko (kryper: knærne på planken, beina bakover)
+    g.save(); g.translate(0, -hip); g.rotate(1.05 * cr + k * sw * (0.45 - 0.12 * tr - 0.23 * cr) - 0.55 * hk + 0.3 * pk * (k > 0 ? 1 : 0.4));
     g.fillStyle = k > 0 ? '#2c3c52' : '#35475a'; g.beginPath(); g.roundRect(-6 * u, 0, 12 * u, 38 * u, 5 * u); g.fill();
     g.fillStyle = '#4a3322'; g.beginPath(); g.roundRect(-6 * u, 34 * u, 17 * u, 7 * u, 3 * u); g.fill(); g.restore();
   }
-  g.translate(0, -40 * u); g.rotate(lean);   // overkroppen lener seg fram rundt hoftene
-  const w = 30 * u * size, h = 40 * u * size, x0 = -11 * u - w * 0.92, y0 = 6 * u - h;   // sekken bak ryggen: bunnen ved hoftene
+  g.translate(0, -hip); g.rotate(lean);   // overkroppen lener seg fram rundt hoftene
+  const cheer = o.face === 'cheer' || o.face === 'shock';
+  const armA = (k) => (cheer ? 0 : cr * (-lean - 0.2 + k * sw * 0.4) + tr * (1 - cr) * (0.2 + k * sw * 0.5 - lean * 0.6) + (1 - cr - tr * (1 - cr)) * (0.35 + k * sw * 0.15 - lean * 0.6));
+  const reach = (a) => a + (-2.3 - a) * pk + (-1.1 - a) * hk * (1 - pk);   // drar seg opp: armene langt fram og opp; hopp: armene opp
+  if (p && (cr > 0.05 || tr > 0.05 || pk > 0) && !cheer) {   // den andre armen (bak kroppen): to armer når han kryper, går tungt eller drar seg opp
+    g.save(); g.translate(0, -28 * u); g.rotate(reach(armA(-1))); g.fillStyle = '#2566c8'; g.beginPath(); g.roundRect(-4.5 * u, 0, 9 * u, 24 * u, 4.5 * u); g.fill(); g.fillStyle = '#d9a483'; g.beginPath(); g.arc(0, 26 * u, 4.5 * u, 0, 7); g.fill(); g.restore();
+  }
+  const w = 30 * u * size, h = 40 * u * size, x0 = -11 * u - w * 0.92, y0 = 6 * u - h;   // sekken bak ryggen: bunnen ved hoftene (følger kroppen: ligger på ryggen når han kryper)
   g.fillStyle = '#8a5a2b'; g.strokeStyle = '#3b2410'; g.lineWidth = Math.max(1.5, 2.2 * u);
   g.beginPath(); g.roundRect(x0, y0, w, h, Math.min(w, h) * 0.3); g.fill(); g.stroke();
   g.fillStyle = '#a8713a'; g.beginPath(); g.roundRect(x0, y0, w, h * 0.3, Math.min(w, h) * 0.26); g.fill(); g.stroke();   // lokk
@@ -56,10 +68,11 @@ export function drawSackFigure(g, c, r, o = {}) {
   if (size > 2.5) { g.strokeStyle = '#6b4220'; g.lineWidth = Math.max(1, 1.5 * u); for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(x0 + w * i / 4, y0 + h * 0.34); g.lineTo(x0 + w * i / 4 - 3 * u, y0 + h * 0.5); g.stroke(); } }   // sømmer
   g.fillStyle = '#2f7ff0'; g.strokeStyle = '#1b4fa8'; g.lineWidth = Math.max(1, 2 * u); g.beginPath(); g.roundRect(-11 * u, -34 * u, 24 * u, 38 * u, 9 * u); g.fill(); g.stroke();   // blå genser
   g.strokeStyle = '#3b2410'; g.lineWidth = Math.max(1.5, 3.2 * u); g.beginPath(); g.moveTo(-10 * u, -30 * u); g.quadraticCurveTo(6 * u, -20 * u, -6 * u, 2 * u); g.stroke();   // reim
-  g.save(); g.translate(2 * u, -28 * u); g.rotate(o.face === 'cheer' ? -1.95 + Math.sin(t * 12) * 0.25 : o.face === 'shock' ? -2.2 + Math.sin(t * 30) * 0.08 : 0.35 + sw * 0.15 - lean * 0.6);   // arm som holder reima (R301: opp ved jubel og sjokk)
+  g.save(); g.translate(2 * u, -28 * u); g.rotate(o.face === 'cheer' ? -1.95 + Math.sin(t * 12) * 0.25 : o.face === 'shock' ? -2.2 + Math.sin(t * 30) * 0.08 : p ? reach(armA(1)) : 0.35 + sw * 0.15 - lean * 0.6);   // arm som holder reima (R301: opp ved jubel og sjokk; R320: ned mot planken når han kryper)
   g.fillStyle = '#2f7ff0'; g.beginPath(); g.roundRect(-4.5 * u, 0, 9 * u, 24 * u, 4.5 * u); g.fill(); g.fillStyle = '#e8b796'; g.beginPath(); g.arc(0, 26 * u, 4.5 * u, 0, 7); g.fill(); g.restore();
   g.fillStyle = '#ffc21a'; g.beginPath(); g.roundRect(-13 * u, -38 * u, 28 * u, 8 * u, 4 * u); g.fill();   // gult skjerf med flagrende ende
   g.beginPath(); g.moveTo(-10 * u, -34 * u); g.lineTo(-24 * u, -30 * u + Math.sin(t * 10) * 3 * u); g.lineTo(-22 * u, -24 * u + Math.sin(t * 10 + 1) * 3 * u); g.lineTo(-8 * u, -30 * u); g.closePath(); g.fill();
+  const hl = p ? (lean - 0.25 * pk) * 0.75 : 0; if (hl) { g.translate(3 * u, -40 * u); g.rotate(-hl); g.translate(-3 * u, 40 * u); }   // R320: hodet løftes så han ser framover når han lener seg eller kryper
   g.fillStyle = '#e8b796'; g.beginPath(); g.arc(3 * u, -52 * u, 15 * u, 0, 7); g.fill();   // hodet
   g.fillStyle = '#5a3a22'; g.beginPath(); g.arc(1 * u, -56 * u, 15.5 * u, Math.PI * 0.95, Math.PI * 2.08); g.fill();   // hår
   if (o.face) drawFace(g, u, o.face, o.k || 0, t);   // R301: ansikt i filmkameraet (Byggeskolen)
