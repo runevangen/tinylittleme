@@ -14,7 +14,8 @@ export function faceOf({ won = false, lost = false, ev = null, size = 1, stress 
   return k < FACE.tense0 ? { face: 'calm', k } : { face: 'tense', k: +k.toFixed(2) };
 }
 
-export const cineOn = ({ on = false, lab = false } = {}) => !!on && !!lab;
+// R317: på alle brobrett (Byggeskolen og de vanlige brettene, rutenett og klassisk) når valget er på; site = stedet i byggeskjermen
+export const cineOn = ({ on = false, site = null } = {}) => !!on && !!site;
 
 // liten, deterministisk tilfeldighet (samme frø = samme rekkefølge, så tester og rapporter kan gjenta)
 export function rng(seed = 1) { let a = (seed >>> 0) || 1; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }

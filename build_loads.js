@@ -40,8 +40,10 @@ export function requiredLoads(site) {
   return out;
 }
 // hvilke laster som kan velges i byggeskjermen: de kravte hvis brettet krever noe; ellers alle (eller bare testfiguren når valget er slått av)
+// R257/R317: ekstraprøven (kolonnen) tilbys i Byggeskolen og på alle rutenett-brett (site.grid), ved siden av det stedet krever; den teller aldri som krav
+export const extrasFor = (site) => (site && (site.lab || site.grid) ? EXTRA_LOADS.slice() : []);
 export function offered(site, enabled = true) {
-  const req = requiredLoads(site).filter((id) => !LOADS[id].extra), extra = site && site.lab ? EXTRA_LOADS : [];   // R257: ekstraprøven (kolonnen) tilbys i Byggeskolen ved siden av det stedet krever
+  const req = requiredLoads(site).filter((id) => !LOADS[id].extra), extra = extrasFor(site);
   if (req.length) return [...req, ...extra];
   return enabled ? [...LOAD_IDS, ...extra] : [DEFAULT_LOAD];
 }

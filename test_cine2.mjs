@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const C = await import('./build_cine_logic.js');
-assert.equal(C.cineOn({}), false, 'av som standard'); assert.equal(C.cineOn({ on: true }), false, 'bare i Byggeskolen'); assert.equal(C.cineOn({ on: true, lab: true }), true);
+assert.equal(C.cineOn({}), false, 'ingen sted: av'); assert.equal(C.cineOn({ on: true }), false, 'utenfor byggeskjermen: av'); assert.equal(C.cineOn({ on: true, site: { id: 'lab1', lab: { key: 'bro' } } }), true); assert.equal(C.cineOn({ on: true, site: { id: 'bro2' } }), true, 'R317: alle brobrett'); assert.equal(C.cineOn({ on: false, site: { id: 'bro2' } }), false, 'valget av: av');
 for (const prev of [null, ...C.SHOTS]) for (let k = 0; k < 20; k++) { const s = C.pickShot(prev, k / 20); assert.ok(C.SHOTS.includes(s) && s !== prev, `aldri samme bilde to ganger (${prev} → ${s})`); }
 const base = { scale: 30, cu: 0, cv: 5, oy: 0 }, fig = { u: -3, v: 1 };
 assert.deepEqual(C.shotView('wide', base, fig), base);
@@ -24,7 +24,7 @@ for (let seed = 1; seed < 12; seed++) {
 { const cam = C.createCineCam({ base, seed: 3, prevFirst: 'close' }); cam.step(1 / 60, { fig, fell: true }); assert.equal(cam.shot, 'close', 'faller: tett på'); }
 const main = fs.readFileSync('main.js', 'utf8'), b = fs.readFileSync('build.js', 'utf8');
 assert.ok(/tlm\.buildcine', true\) !== false/.test(main) && /fl\('buildcine', 'bygging'/.test(main), 'valget: Bygging, på som standard (R318)');
-assert.ok(/cineOn\(\{ on: getCine\(\), lab: !!lab \}\)/.test(b), 'build.js: bare i Byggeskolen');
+assert.ok(/cineOn\(\{ on: getCine\(\), site: active \}\)/.test(b), 'build.js: alle brobrett (R317)');
 assert.ok(/camStart\(\);[^\n]*\n[^\n]*root\.classList\.add\('sim'\)/.test(b), 'kameraet startes før startSim returnerer');
 // R301: i mål: tett på til ferdig, så hele broen
 { const cam = C.createCineCam({ base, seed: 2, prevFirst: 'close' }); cam.step(1 / 60, { fig }); cam.step(1 / 60, { fig, won: true }); assert.equal(cam.shot, 'close');
