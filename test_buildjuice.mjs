@@ -70,7 +70,7 @@ const wide = { id: 'w', w: 13, h: 8, deck: [{ u0: -9.5, u1: -3.5 }, { u0: 3.5, u
   assert.deepEqual(LD.LOAD_IDS, ['figure', 'ball', 'car', 'robot'], 'de vanlige lastene er som før'); assert.deepEqual(LD.EXTRA_LOADS, ['convoy']); assert.ok(LD.isLoad('convoy'));
   assert.equal(LD.LOADS.convoy.convoy, 3); assert.equal(LD.LOADS.convoy.mass, LD.LOADS.car.mass, 'hver bil veier som leke-bilen');
   assert.deepEqual(LD.requiredLoads({ loads: ['ball', 'convoy', 'car'] }), ['ball', 'car'], 'kolonnen er aldri et krav');
-  assert.deepEqual(LD.offered({ loads: ['ball'] }), ['ball'], 'vanlige brett: uendret'); assert.deepEqual(LD.offered({}), LD.LOAD_IDS);
+  assert.deepEqual(LD.offered({ loads: ['ball'] }), ['ball'], 'klassisk sted på vanlige brett: uendret'); assert.deepEqual(LD.offered({ grid: {}, loads: ['ball'] }), ['ball', 'convoy'], 'R317: rutenett-brett får kolonnen'); assert.deepEqual(LD.offered({}), LD.LOAD_IDS);
   assert.deepEqual(LD.offered({ lab: { key: 'bro' }, loads: ['ball'] }), ['ball', 'convoy'], 'Byggeskolen: kolonnen tilbys ved siden av kravet');
   assert.deepEqual(LD.afterWin({ loads: ['ball'] }, [], 'convoy').solved, false, 'å klare kolonnen løser ikke stedet alene'); assert.equal(LD.afterWin({ loads: ['ball'] }, ['ball'], 'convoy').solved, true);
   assert.equal(LD.convoyCount(99), LD.CONVOY.max); assert.equal(LD.convoyCount('x'), 1);

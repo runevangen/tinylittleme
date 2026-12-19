@@ -1288,15 +1288,15 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
 
   // ---- PRØV (R25) ----
   function starsNow() { try { return sfor(active, getB(active)).stars; } catch { return 1; } }   // R99: melodien følger antall stjerner
-  // R300: filmatisk gange (prøve): kameraet bytter bilde mens tiny går. Bare i Byggeskolen, valget «Filmkamera».
+  // R300: filmatisk gange (prøve): kameraet bytter bilde mens tiny går. Alle brobrett (R317), valget «Filmkamera».
   let cam = null, camFirst = null, camRuns = 0, camNB = 0, camDoneT = 0;
   function camStart() {
-    camStop(); if (!active || !view || !cineOn({ on: getCine(), lab: !!lab })) return;
+    camStop(); if (!active || !view || !cineOn({ on: getCine(), site: active })) return;   // R317: alle brobrett
     const S = active, dir = (S.goal?.u ?? 1) >= (S.start?.u ?? 0) ? 1 : -1;
     cam = createCineCam({ base: { ...view }, dir, seed: 7 + 31 * ++camRuns, prevFirst: camFirst, mid: Number.isFinite(S.start?.u) && Number.isFinite(S.goal?.u) ? (S.start.u + S.goal.u) / 2 : null }); camFirst = cam.first; camNB = 0; camDoneT = 0; camFaceLast = null; camEndT = null;
   }
   function camStop() {
-    if (!cam) return; logEv('bygg', `R300 filmkamera ${active?.id || ''}: ${cam.list.join(' → ')}${cam.slows ? ' (sakte film midt på)' : ''}`); view = { ...cam.base }; cam = null;
+    if (!cam) return; logEv('bygg', `R300 filmkamera ${active?.id || ''}${lab ? '' : ` (brobrett ${levelId}, R317)`}: ${cam.list.join(' → ')}${cam.slows ? ' (sakte film midt på)' : ''}`); view = { ...cam.base }; cam = null;
   }
   let camFaceLast = null, camEndT = null;
   const camHold = () => { if (!cam || replaying) return false; if (camEndT === null) camEndT = tNow; return tNow - camEndT < CINE2.holdT; };
