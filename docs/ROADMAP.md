@@ -34,6 +34,45 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 ## Åpne punkter
 
+> **Prinsipp (fra Rune 19.12.2026): bygging er samme spill.** Broer og bygging skal være en like viktig del som resten av spillet, ikke et eget spill. Fysikk, flyt og spillglede skal bli bedre og bedre (målet: minst 200 % bedre enn i dag). Spillet skal flyte: ingen rykk og napp, det skal se fint ut og være morsomt. Flyt, fysikk og spillforståelse går foran nye småfunksjoner. BETA 1 (sted 8) og BETA 2 (sted 16) er lekeplassen for nye byggeidéer, men nye eksperimenter der venter til alle broene har samme funksjoner, fysikk og spillforståelse (R310–R317 ferdig).
+
+### [ ] R322 · BETA 1 og BETA 2 med dato for siste endring (Fra Rune)
+
+**Bakgrunn:** Rune vil kalle Byggeskolen sted 8 og sted 16 for BETA 1 og BETA 2 fra nå av, og se når de sist ble endret. De er lekeplassen for nye byggeidéer; nye eksperimenter venter til alle broene er på samme nivå.
+
+**Krav:**
+1. Knappene LAB 8 og LAB 16 på hovedmenyen (R308, side om side) heter BETA 1 og BETA 2 (norsk og engelsk), fortsatt små, side om side, minst 44 px treffflate, uten overlapp (layout-testen).
+2. Under hver knapp (eller i den) står datoen for siste endring av stedet, kort (f.eks. «19.12»), lesbar på iPhone 14 og 360 px. Datoen kommer fra data (f.eks. et felt `beta: { name, date }` på stedet i `levels/bygglab.level.json` eller en liten datamodul), ikke skrevet fast i UI-koden. Sett datoen til dagens dato (siste endring på stedene er R309/R318/R319/R320/R321, 18.–19.12.2026).
+3. Inne i Byggeskolen heter stedene også BETA 1 og BETA 2 i toppraden og stedslista (f.eks. «8/16 BETA 1 · <gammelt navn>» eller tilsvarende kort; ikke kutt ord), og Bro-modus (`BRO.sites`) virker som før.
+4. En test (node) sjekker at begge betastedene har navn og gyldig dato, og at datoen ikke er eldre enn siste CHANGELOG-linje som nevner `lab8`/`lab16`/«sted 8»/«sted 16»/BETA (så datoen huskes oppdatert). Skriv i `docs/NIVAER.md` at datoen oppdateres ved hver endring av betastedene.
+5. NYTT-rad (norsk og engelsk).
+
+**Ferdig når:** knappene og toppraden viser BETA 1/BETA 2 med dato på iPhone 14, 360 px og liggende (skjermbilder), testen over er grønn, `npm test` og `npm run boot` grønne.
+
+### [ ] R323 · Blyantene tåler mer (Fra Rune, etter R315)
+
+**Bakgrunn:** Rune synes blyantene (BLYANT i Byggeskolen) fortsatt er for skrøpelige. Målet er bedre og bedre fysikk og spillbarhet i bygging.
+
+**Krav:**
+1. Mål etter R315 (stiv fysikk overalt): hvor mye en typisk blyantbro tåler (bjelke, fagverk av trekanter, lang spenn som sted 16) mot de andre materialene (SNOR, tre, stål), med figuren og sekkene. Skriv tallene i CHANGELOG.
+2. Juster blyanten (styrke/stivhet/knekk) så en fornuftig bygd blyantbro bærer figuren og minst STOR SEKK uten å se skrøpelig ut, mens dårlige bygg (én lang blyant uten støtte) fortsatt kan ryke. Rekkefølgen mellom materialene skal være logisk.
+3. Fasitene (alle `grid.solution`, `test_boardfasit.mjs`, `test_stiff.mjs`) skal fortsatt holde; stjernegrenser og leksjoner kalibreres om ved behov.
+4. Test som holder blyanten på det nye nivået. NYTT-rad (norsk og engelsk), test i Byggeskolen.
+
+**Ferdig når:** måletall før/etter, testene grønne, Playwright iPhone 14 i Byggeskolen viser en blyantbro som bærer figuren rolig.
+
+### [ ] R324 · Flyt: fjern rykk og napp (Fra Rune, etter runde 2)
+
+**Bakgrunn:** Det rykker og napper fortsatt (Runes rapport v2.399: verste bilde 1390 ms, første bilder opptil 1206 ms, nye shadere etter forvarming, snitt 25 fps i flere rom). Rune vil at spillet flyter, flyter og flyter.
+
+**Krav:**
+1. Mål med Playwright (iPhone 14-oppløsning, swiftshader som grovt mål) og spillets egne fps-/hakktall: oppstart, gange i 3D (Byggeskolen og et vanlig brett), åpne byggeskjermen, PRØV med filmkamera og sakte film, Bygg i verden. Finn de største hakkene (shaderkompilering etter forvarming, tunge rammer, søppelinnsamling, store tegninger per ramme).
+2. Fjern de største: forvarm alle shadere som brukes i bygging/3D-tiny/filmkamera, unngå nye objekter per ramme i varme løkker, del opp tungt arbeid, og jevn ut kamerabevegelser.
+3. Mål før og etter i CHANGELOG (verste bilde, antall hakk over 50 ms, snitt-fps). Et testskript (f.eks. `tools/live_flyt.cjs`) feiler hvis antall hakk over et fast nivå øker igjen.
+4. Ingen endring i spillregler eller fysikk.
+
+**Ferdig når:** tydelig færre hakk og lavere verste bilde i målingene, testskriptet grønt, `npm test` og `npm run boot` grønne.
+
 > **Alle brobrett på samme nivå (R310–R317, fra Rune 18.12.2026):** sammenligningen av de 35 byggestedene (v2.392) viste at Byggeskolen og de vanlige brettene nå er to forskjellige spill. Rune vil ha «alt på samme nivå», og har bedt om utrulling (R227): stiv Familie-fysikk, hjelp/VIS MEG, Bygg i verden og 3D-tiny, filmkamera og ekstraprøve skal ut på de vanlige brobrettene. Rekkefølge: runde 1 er fasit, feil og hull (R310–R314); runde 2 er fysikk og funksjoner (R315–R317), når vi vet at brettene kan løses. Vanlige rutenett-brett: hylle2 (bro2), kjk2 (kjokkenbro2), kjk6 (kjokken2), stue1, verksted1, bad1 (badebro), barn2 (barnerom2), leke1. Klassiske steder: bro1, kjokken1, barn1, trapp1, trapp2a, kjokk1, vippe1, vippe2a, bad1 (bad2), kontroll.
 
 ## Ferdige punkter
