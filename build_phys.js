@@ -28,7 +28,9 @@ export const DT = 1 / 60, SUB = 2, ITER = 6;
 // (`site.lab`, R227) i Familie/Bro (`opts.fam`); Ingeniør er som før. Leksjonene, stjernebyggene og Dagens bro er kalibrert for den (test_stiff.mjs). Kostnad: ca. 4 ganger regnetiden per bilde i Byggeskolen.
 export const STIFF = { on: true, sub: 4, iter: ITER, xb: 6, cap: 1.5, ax: 1.4, link: 3, ease: 0.4, rope: 3e-4 };   // xb: ekstra runder bare for staver og ledd; cap/ax/link: bruddgrensene (del, strekk/trykk, ledd) med stiv løser, kalibrert så alle fasitene i Byggeskolen holder
 export const setStiff = (on) => { STIFF.on = !!on; return STIFF.on; };   // ⚙ → Admin «Stiv fysikk» (tlm.buildstiff, standard på fra R309)
-export const solverOf = (def, opts = {}) => (opts.solver ? opts.solver : STIFF.on && opts.fam && def?.site?.lab && def.placed?.some((p) => /^rod_/.test(p.type)) ? { sub: STIFF.sub, iter: STIFF.iter, cap: STIFF.cap, link: STIFF.link, xb: STIFF.xb, ax: STIFF.ax } : { sub: SUB, iter: ITER, cap: 1 });
+// R315: stiv løser på alle rutenett-steder (Byggeskolen og de vanlige brobrettene: `site.grid`, eller et rutenett-bygg, `def.climb`) og på Bygglab-stedene som før, når Familie/Bro gjelder (`opts.fam`)
+export const stiffSite = (def) => !!(def?.site && (def.site.lab || def.site.grid || def.climb));
+export const solverOf = (def, opts = {}) => (opts.solver ? opts.solver : STIFF.on && opts.fam && stiffSite(def) && def.placed?.some((p) => /^rod_/.test(p.type)) ? { sub: STIFF.sub, iter: STIFF.iter, cap: STIFF.cap, link: STIFF.link, xb: STIFF.xb, ax: STIFF.ax } : { sub: SUB, iter: ITER, cap: 1 });
 export const G = 32;                    // tyngde (enheter/s²); en enhet = 5 cm, men spillet skal føles tungt og lesbart
 export const FIG_R = 0.4;               // testfigurens radius
 export const FIG_SPEED = 3.4, FIG_HOP = 11.5;

@@ -99,7 +99,7 @@ const wide = { id: 'w', w: 13, h: 8, deck: [{ u0: -9.5, u1: -3.5 }, { u0: 3.5, u
 {
   F.resetFamCfg(); assert.equal(F.FAM_DEF.fall, true); const lab = JSON.parse(read('levels/bygglab.level.json')).build.sites.filter((s) => s.lab);
   for (const s of lab) { const o = F.famOpts(s); assert.ok(o.bridge && o.bridge.rigid, `${s.id}: stive biter`); }
-  assert.deepEqual(F.famOpts({ id: 'bro1' }), {}, 'vanlige brett: uendret (Ingeniør)');
+  assert.ok(F.famOpts({ id: 'bro1' }).bridge?.rigid, 'R315: vanlige brett har Familie, også stive biter'); F.setFamCfg({ scope: 'lab' }); assert.deepEqual(F.famOpts({ id: 'bro1' }), {}, 'scope lab: vanlige brett uendret (Ingeniør)'); F.resetFamCfg();
 }
 
 // ---------- 7) koblet inn i byggeskjermen, innstillinger og tekster ----------

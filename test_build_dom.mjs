@@ -13,6 +13,7 @@ globalThis.window = globalThis; globalThis.innerWidth = 390; globalThis.innerHei
 globalThis.addEventListener = (t, f) => { if (t === 'keydown') keys.push(f); }; globalThis.removeEventListener = () => {};
 globalThis.requestAnimationFrame = () => 0; globalThis.cancelAnimationFrame = () => {};
 const { createBuildMode } = await import('./build.js');
+const FAMC = await import('./build_family.js');
 const L = { boxes: [], build: { sites: [{ id: 's', x: 0, y: 2, z: 0, w: 11, h: 8, anchors: [{ u: -1.5, v: 0 }, { u: 1.5, v: 0 }] }], parts: [{ id: 'a', type: 'plank_s', x: 10, y: 1, z: 0 }, { id: 'b', type: 'plank_l', x: 30, y: 1, z: 0 }] } };
 const player = { x: 0, y: 2, z: 0, onGround: true, state: 'ground' }; const log = []; let play = true;
 const bm = createBuildMode({ scene: { add() {}, remove() {} }, LEVEL: L, player, $: () => mkEl(), T: (k) => k, logEv: (t, d) => log.push([t, d]), toast() {}, TOUCH: true, buzz() {}, audio: {}, isPlay: () => play, isMenu: () => false, isBoss: () => false, isWon: () => false, isOv: () => false, getSnap: () => true, setSnap() {}, allParts: () => false, onChange() {} });
@@ -39,6 +40,7 @@ assert.ok(bm.active, 'B åpner på tastatur'); for (const f of keys) f(key('Esca
 
 // R48: leker som testlast: valg uten tastatur, brettet krever ball og bil, løst først når begge har klart bygget, lagres og gjenopprettes
 {
+  FAMC.setFamCfg({ mode: 'ingenior' });   // R315: Familie er standard på alle brett nå; denne testen gjelder valg av last og lagring (ikke fysikken), med den løse planken fra før, i Ingeniør
   const L2 = { boxes: [], build: { sites: [{ id: 'q', x: 0, y: 2, z: 0, w: 6, h: 8, loads: ['ball', 'car'], anchors: [{ u: -1.5, v: 0 }, { u: 1.5, v: 0 }], start: { u: -4, v: 0 }, goal: { u: 4, v: 0 } }], parts: [{ id: 'p', type: 'plank_l', x: 10, y: 1, z: 0 }] } };
   const log2 = []; const solvedIds = [];
   const b2 = createBuildMode({ scene: { add() {}, remove() {} }, LEVEL: L2, player, $: () => mkEl(), T: (k) => k, logEv: (t, d) => log2.push([t, d]), toast() {}, TOUCH: true, buzz() {}, audio: {}, isPlay: () => true, isMenu: () => false, isBoss: () => false, isWon: () => false, isOv: () => false, getSnap: () => true, setSnap() {}, allParts: () => true, onSolved: (id) => solvedIds.push(id), getWorld: () => false });
@@ -55,6 +57,8 @@ assert.ok(bm.active, 'B åpner på tastatur'); for (const f of keys) f(key('Esca
   b2.stopTry(); b2.close('t');
   const b3 = createBuildMode({ scene: { add() {}, remove() {} }, LEVEL: JSON.parse(JSON.stringify(L2)), player, $: () => mkEl(), T: (k) => k, logEv() {}, toast() {}, TOUCH: true, buzz() {}, audio: {}, isPlay: () => true, isMenu: () => false, isBoss: () => false, isWon: () => false, isOv: () => false, getSnap: () => true, setSnap() {}, allParts: () => true, getWorld: () => false });
   b3.load(mid); assert.deepEqual(JSON.parse(JSON.stringify(b3.save())).loads, { q: ['ball'] }, 'bestått last gjenopprettes ved fortsett');
+
+  FAMC.resetFamCfg();
 }
 
 // R50: replay, kode og beste bygg i byggeskjermen (stjerner og løsning røres ikke av replay; nettkall bare med tester-kode)
@@ -70,8 +74,8 @@ assert.ok(bm.active, 'B åpner på tastatur'); for (const f of keys) f(key('Esca
   const run = () => { assert.ok(b4.startTry()); for (let i = 0; i < 2400 && b4.running; i++) b4.update(1 / 60, true); return b4.result.state; };
   assert.equal(run(), 'won'); await tick();
   const rec = b4.record('q'); assert.ok(rec && rec.frames.length > 30 && rec.result.state === 'won', 'opptaket lagres når prøven er ferdig'); assert.ok(log4.some(([t, d]) => /^opptak lagret/.test(d)));
-  assert.equal(calls.length, 1, 'ett nettkall etter vellykket bygg'); assert.ok(calls[0].url.endsWith('tlm_submit_bridge') && calls[0].body.lvl === 'tst:q' && calls[0].body.ver === '9.9' && calls[0].body.n_parts === 1 && calls[0].body.bcode.startsWith('TLM1.') && calls[0].body.c === 'tlm-7c3e8e5d', 'riktig kall: nivå:sted, versjon, deler, kode');
-  assert.ok(log4.some(([t, d]) => /^beste bygg sendt tst:q: nr 2/.test(d)) && toasts.some((m) => /build.share.rank/.test(m)), 'svaret logges og vises');
+  assert.equal(calls.length, 1, 'ett nettkall etter vellykket bygg'); assert.ok(calls[0].url.endsWith('tlm_submit_bridge') && calls[0].body.lvl === 'tst:q:fam' && calls[0].body.ver === '9.9' && calls[0].body.n_parts === 1 && calls[0].body.bcode.startsWith('TLM1.') && calls[0].body.c === 'tlm-7c3e8e5d', 'riktig kall: nivå:sted (R315: med :fam, Familie er standard på alle brett), versjon, deler, kode');
+  assert.ok(log4.some(([t, d]) => /^beste bygg sendt tst:q:fam: nr 2/.test(d)) && toasts.some((m) => /build.share.rank/.test(m)), 'svaret logges og vises');
   const starsBefore = JSON.stringify(b4.starsMap()), nBefore = log4.filter(([, d]) => /bestått|stjerner/.test(d)).length;
   b4.stopTry();
   // replay: spilles av uten ny simulering, rører ikke stjerner/bestått/nettet

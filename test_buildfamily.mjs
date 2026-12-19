@@ -25,13 +25,13 @@ const SOL8 = 'TLM1.WzIsImxhYjgiLFtbLTE3NTAsMF0sWzAsMF0sWzE3NTAsMF0sWzAsMTc1MF1dL
 // ---------- 1) valg og virkeområde ----------
 {
   F.resetFamCfg();
-  assert.deepEqual(F.FAM_MODES, ['familie', 'ingenior', 'bro']); assert.equal(F.FAM_DEF.mode, 'bro', 'Bro (prøve, R255) er standard, men gjelder bare sted 8; andre Bygglab-steder får Familie'); assert.equal(F.FAM_DEF.scope, 'lab', 'første runde: bare Bygglab');
+  assert.deepEqual(F.FAM_MODES, ['familie', 'ingenior', 'bro']); assert.equal(F.FAM_DEF.mode, 'bro', 'Bro (prøve, R255) er standard, men gjelder bare sted 8; andre Bygglab-steder får Familie'); assert.equal(F.FAM_DEF.scope, 'all', 'R315: Familie på alle brobrett (første runde, R227, var bare Bygglab)');
   assert.equal(F.FAM_DEF.mass, 0.15); assert.equal(F.FAM_DEF.grace, 0.6); assert.equal(F.FAM_DEF.floor, 0.15); assert.equal(F.FAM_DEF.floorMax, 3);
   assert.equal(F.normFamMode('tull'), 'bro'); assert.equal(F.normFamMode('ingenior'), 'ingenior');
   const labSite = siteOf('lab1'), other = { id: 'bro1' };
-  assert.equal(F.famModeFor(labSite), 'familie'); assert.equal(F.famModeFor(other), 'ingenior', 'vanlige brett har Ingeniør i første runde'); assert.equal(F.famModeFor(null), 'ingenior');
-  assert.deepEqual(F.famOpts(other), {}, 'Ingeniør sender ingenting til fysikken'); assert.deepEqual(F.famOpts(labSite), { fam: { mass: 0.15, grace: 0.6, hard: F.FAM_DEF.hard, floor: 0.15, floorMax: 3, anchor: true }, bridge: { gap: 0, rigid: true, order: false, free: true } }, 'R257: Familie sender også «løse deler faller som stive biter» (uten kø)'); F.setFamCfg({ fall: false }); assert.deepEqual(F.famOpts(labSite), { fam: { mass: 0.15, grace: 0.6, hard: F.FAM_DEF.hard, floor: 0.15, floorMax: 3, anchor: true } }, 'uten `fall`: som før R257'); F.setFamCfg({ fall: true }); assert.equal(F.FAM_DEF.anchor, true, 'faste fester i Familie');
-  F.setFamCfg({ scope: 'all' }); assert.equal(F.famModeFor(other), 'familie', 'én bryter (scope) slår Familie på overalt'); F.setFamCfg({ scope: 'lab' });
+  assert.equal(F.famModeFor(labSite), 'familie'); assert.equal(F.famModeFor(other), 'familie', 'R315: vanlige brett har Familie som standard'); assert.equal(F.famModeFor(null), 'ingenior');
+  F.setFamCfg({ scope: 'lab' }); assert.equal(F.famModeFor(other), 'ingenior', 'scope lab: vanlige brett har Ingeniør (første runde)'); assert.deepEqual(F.famOpts(other), {}, 'Ingeniør sender ingenting til fysikken'); F.setFamCfg({ scope: 'all' }); assert.deepEqual(F.famOpts(labSite), { fam: { mass: 0.15, grace: 0.6, hard: F.FAM_DEF.hard, floor: 0.15, floorMax: 3, anchor: true }, bridge: { gap: 0, rigid: true, order: false, free: true } }, 'R257: Familie sender også «løse deler faller som stive biter» (uten kø)'); F.setFamCfg({ fall: false }); assert.deepEqual(F.famOpts(labSite), { fam: { mass: 0.15, grace: 0.6, hard: F.FAM_DEF.hard, floor: 0.15, floorMax: 3, anchor: true } }, 'uten `fall`: som før R257'); F.setFamCfg({ fall: true }); assert.equal(F.FAM_DEF.anchor, true, 'faste fester i Familie');
+  F.setFamCfg({ scope: 'lab' }); assert.equal(F.famModeFor(other), 'ingenior'); F.setFamCfg({ scope: 'all' }); assert.equal(F.famModeFor(other), 'familie', 'én bryter (scope) slår Familie på overalt');
   F.setFamCfg({ mode: 'ingenior' }); assert.equal(F.famModeFor(labSite), 'ingenior'); assert.equal(F.famOn(labSite), false); assert.deepEqual(F.famOpts(labSite), {});
   F.setFamCfg({ mode: 'familie', mass: 99, grace: -4, hard: 0.2, floor: 9 }); assert.ok(F.FAM.mass <= 1 && F.FAM.grace >= 0 && F.FAM.hard >= 1 && F.FAM.floor <= 1, 'finjusteringene klemmes til trygge verdier');
   F.resetFamCfg(); assert.deepEqual({ ...F.FAM }, { ...F.FAM_DEF });
@@ -210,9 +210,12 @@ const SOL8 = 'TLM1.WzIsImxhYjgiLFtbLTE3NTAsMF0sWzAsMF0sWzE3NTAsMF0sWzAsMTc1MF1dL
     assert.ok(bm.importText(KING8)); assert.ok(bm.startTry()); assert.ok(has(log, /byggefysikk ingenior/)); adv(bm);
     assert.equal(bm.result.state, 'lost', 'ryker i Ingeniør (fysikken som før)'); assert.equal(bm.fam.text(), ''); assert.equal(sounds.length, 0); assert.ok(!has(log, /^varsel |^holdt på nådetid/)); assert.match(bm.fam.info(), /^fam\.info\.mode\.ingenior/); }
 
-  // Hyllebroen (vanlig brett): Ingeniør selv om valget står på Familie (første runde: bare Bygglab)
+  // R315: Hyllebroen (vanlig brett) har Familie som standard, og fysikkmerket vises; med scope 'lab' (første runde) er det Ingeniør, og merket sier det
   F.resetFamCfg();
-  { const bro = lvl('bro'); GP.ensurePlayGrid(bro.build.sites); const { bm } = mkBm(bro, 'bro'); bm.update(0.016, true); assert.ok(bm.open(bro.build.sites[0].id, { force: true })); assert.equal(bm.fam.mode, 'ingenior', 'Hyllebroen har Ingeniør'); assert.equal(bm.fam.badge.mode, null, 'merket vises ikke på vanlige brett før utrulling'); assert.ok(!/:fam$/.test(bm.fam.netKey())); }
+  { const bro = lvl('bro'); GP.ensurePlayGrid(bro.build.sites); const { bm } = mkBm(bro, 'bro'); bm.update(0.016, true); assert.ok(bm.open(bro.build.sites[0].id, { force: true })); bm.update(0.016, true); assert.equal(bm.fam.mode, 'familie', 'Hyllebroen har Familie (R315)'); assert.equal(bm.fam.badge.mode, 'familie', 'merket vises på vanlige brett (R315)'); assert.ok(/:fam$/.test(bm.fam.netKey()), 'egen besteliste for Familie'); }
+  F.setFamCfg({ scope: 'lab' });
+  { const bro = lvl('bro'); GP.ensurePlayGrid(bro.build.sites); const { bm } = mkBm(bro, 'bro'); bm.update(0.016, true); assert.ok(bm.open(bro.build.sites[0].id, { force: true })); bm.update(0.016, true); assert.equal(bm.fam.mode, 'ingenior', 'scope lab: Hyllebroen har Ingeniør'); assert.equal(bm.fam.badge.mode, 'ingenior', 'merket viser Ingeniør'); assert.ok(!/:fam$/.test(bm.fam.netKey())); }
+  F.resetFamCfg();
 }
 // ---------- måleren «Tåler» regner i samme byggefysikk som PRØV (v2.314) ----------
 {

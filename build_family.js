@@ -7,12 +7,13 @@
 //  3) gulvet styrkes av støtten: en gulvdel tåler `floor` mer for hver bjelke eller hvert tau som er festet i den, opp til `floorMax`.
 //  5) sammenbrudd (R257): det som løsner blir en stiv bit som faller og roterer (`fall`), som i Bro, men uten kø: bruddene kommer som før.
 //  4) faste fester (v2.315): festet i klippen (ankeret) ryker ikke (`anchor`); delene selv kan fortsatt ryke. Uten dette slapp det ytterste festet ofte idet lasten var over, også i bygg som ellers holdt.
-// Første runde (R227): Familie gjelder bare Bygglab-stedene (`site.lab`, Byggeskolen); alle andre brett bruker Ingeniør til Rune ber om utrulling. Det er ÉN bryter: FAM.scope ('lab' -> 'all').
+// Første runde (R227): Familie gjaldt bare Bygglab-stedene (`site.lab`, Byggeskolen). R315 (fra Rune, «alt på samme nivå»): utrullet, FAM.scope er 'all' som standard, så alle brobrett bruker Familie/Bro
+// (Ingeniør er fortsatt et valg i ⚙). Det er ÉN bryter: FAM.scope ('all' -> 'lab' gir den gamle oppførselen, bare Byggeskolen).
 import { BRO, broSite, broOpts } from './build_bridge.js';   // R255: Bro (prøve): Familie pluss stav for stav, stive biter som faller og kraftigere stressfarge
 // R255: «bro» er Familie med bro-aktig brudd og fall; den gjelder bare steder i BRO.sites (piloten: sted 8), andre Bygglab-steder faller tilbake til Familie. Fallback er alltid forrige fysikk.
 export const FAM_MODES = ['familie', 'ingenior', 'bro'];
 export const famLike = (m) => m === 'familie' || m === 'bro';   // bruker Familie-fysikken (lette staver, varsel, nådetid)
-export const FAM_DEF = Object.freeze({ mode: 'bro', scope: 'lab', mass: 0.15, grace: 0.6, hard: 1.3, floor: 0.15, floorMax: 3, anchor: true, fall: true });
+export const FAM_DEF = Object.freeze({ mode: 'bro', scope: 'all', mass: 0.15, grace: 0.6, hard: 1.3, floor: 0.15, floorMax: 3, anchor: true, fall: true });
 export const FAM = { ...FAM_DEF };
 export const normFamMode = (m) => (FAM_MODES.includes(m) ? m : FAM_DEF.mode);
 const num = (v, lo, hi, d) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, +v)) : d);
@@ -32,7 +33,7 @@ export const resetFamCfg = () => Object.assign(FAM, FAM_DEF);
 // er stedet et Bygglab-sted (Byggeskolen)?
 export const isLabSite = (site) => !!site && !!site.lab;
 // hvilken byggefysikk gjelder på dette stedet? 'familie' eller 'ingenior'
-export function famModeFor(site, cfg = FAM) { if (!famLike(cfg.mode) || !(cfg.scope === 'all' || isLabSite(site))) return 'ingenior'; return cfg.mode === 'bro' && broSite(site) ? 'bro' : 'familie'; }
+export function famModeFor(site, cfg = FAM) { if (!site || !famLike(cfg.mode) || !(cfg.scope === 'all' || isLabSite(site))) return 'ingenior'; return cfg.mode === 'bro' && broSite(site) ? 'bro' : 'familie'; }
 export const famOn = (site, cfg = FAM) => famLike(famModeFor(site, cfg));
 // verdiene fysikken får (createSim(def, { ...opts, ...famOpts(site) })). Ingeniør: ingenting, så fysikken er nøyaktig som før.
 export function famOpts(site, cfg = FAM) { return famOptsOf(famModeFor(site, cfg), cfg); }
