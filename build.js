@@ -13,7 +13,7 @@ import { createSpringSound, createLiveSound, sndLog } from './audio_events_logic
 import { liveState, liveStep, liveLimit, liveLoad, antStanding, maxLoad, FIG_LOAD, CARRY_LOAD, DEFL_RATE, DEFL_MAX, stiffOf } from './build_live_logic.js';   // R49b: live-vekt i verdenen   // R49a1: «Tåler X»-måler
 import { trussHelp, helpKey } from './build_truss.js';   // R49a2: ledd som kan svinge og slanke deler
 import { sagBoxes } from './build_step3d_logic.js';   // R321: jevn gange over skjøter i en bygd bro
-import { createSim2 as createSim, runSim, DT, siteBoxes, siteGoal, siteStart, FIG_R, settledPlaced } from './build_phys.js';
+import { createSim2 as createSim, runSim, DT, siteBoxes, siteGoal, siteStart, FIG_R, settledPlaced, STIFF } from './build_phys.js';
 import { stressCss, tint, loadMap, whyBroke, breakTempo, ringAt } from './build_stress.js';   // R45: lesbar svikt
 import { drawToyDetail, drawToyChain } from './build_toys_view.js';   // R46: leker som materialer
 import { isToy } from './build_toys.js';
@@ -752,7 +752,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
     // R230: FRA/TIL-merkene i byggeskjermen er fjernet (spennet vises i verden og på BYGG-knappen)
     setLiteOn(getLite()); lite.frame(); clr.sync(); lhStepsSync(); lhPlace(sx);   // R236: «Lite tekst»
     bot.sync();   // R281
-    famBadge.sync(active && (FAM.scope === 'all' || isLabSite(active)) ? famModeFor(active) : null, active?.id, !!sim && simDone, !!famText());   // R247
+    famBadge.sync(active ? famModeFor(active) : null, active?.id, !!sim && simDone, !!famText());   // R247
     { const pl = peakLine(), fi = pl || famSum ? famInfo() : '', tx = [pl, fi].filter(Boolean).join('\n'); pki.sync({ done: !!sim && simDone && !replaying, enabled: getGridPeak(), text: tx ? (isLite() && pl ? tx + '\n' + T('lite.legend') : tx) : '' }); }   // R230 (R236: med lite tekst ligger ikonforklaringen i samme (i))
     if (!sim && lhOpen && lhAvail() && !(grid.on() && gridGhostOf(S))) drawLabGhost(g2, ghostBuildOf(S), sx, view.scale, '');   // R233 (R240: løsningen i rutenett tegnes oppå bygget, se under)
     if (sim) { drawSim(S, sx); drawBudget(B); cbx.draw(sx, tNow, g2); return; }
@@ -1326,7 +1326,7 @@ export function createBuildMode({ getCine = () => false, getSack = () => true, g
     simLoad = curLoad(); effCache = null; winOver = false; loadMore = null; replaying = false; winSolved = false; winR2 = null; { const gc = getGhost() ? ghostChoice(recs.get(active.id), sim.pose()) : { rec: null, why: 'av' }; ghostRec = gc.rec; if (gc.why === 'endret') logEv('bygg', 'spøkelse skjult: delene er endret siden forrige prøve'); } recorder = createRecorder(sim, { load: simLoad }); simAcc = 0; simMarks = []; simBreaks = []; simWhy = null; simHelp = null; breakAt = -9; simDone = false; simT0 = tNow; confetti = []; sel = null; selLink = null; linkFrom = null; drag = null; gest = null; ptrs.clear();
     gPeaks = isGrid(B) ? createPeaks() : null; gSum = null; gSpeed = 'play'; grid.simSync('play', false); bux.onTry(); cbx.onTry(); swp.onTry(); holdZ = null; holdId = null;
     camStart();   // R300: filmkamera (før return under)
-    nofloor.hide(); audio?.bstart?.(); root.classList.add('sim'); labels(); logEv('bygg', `prøv ${active.id}: ${B.placed.length} deler, ${B.links.length} koblinger, last ${simLoad}, modus ${isGrid(B) ? 'rutenett' : 'klassisk'}, byggefysikk ${famMode}${famLike(famMode) ? ` (vekt ${FAM.mass}, nådetid ${FAM.grace} s, brudd ved ${FAM.hard}×, gulv +${Math.round(FAM.floor * 100)} % per støtte)` : ''}${ghostRec ? ', med spøkelse' : ''}, glass ${loupe.takeShown()} visninger, resultatknapper ${bn.takeUsed()} trykk, roller ${roleLine(roleStats(B))}`); return true;
+    nofloor.hide(); audio?.bstart?.(); root.classList.add('sim'); labels(); logEv('bygg', `prøv ${active.id}: ${B.placed.length} deler, ${B.links.length} koblinger, last ${simLoad}, modus ${isGrid(B) ? 'rutenett' : 'klassisk'}, byggefysikk ${famMode}${famLike(famMode) ? ` (vekt ${FAM.mass}, nådetid ${FAM.grace} s, brudd ved ${FAM.hard}×, gulv +${Math.round(FAM.floor * 100)} % per støtte)` : ''}${famLike(famMode) && isGrid(B) ? `, stiv fysikk ${STIFF.on ? 'på' : 'av'}` : ''}${ghostRec ? ', med spøkelse' : ''}, glass ${loupe.takeShown()} visninger, resultatknapper ${bn.takeUsed()} trykk, roller ${roleLine(roleStats(B))}`); return true;
   }
   const loadThe = (id) => T('build.loadThe.' + id);
   // R277: sekk-stigen. Etter bestått sted kommer figuren igjen med større sekk (samme bygg, tyngre last) til broen ryker eller største sekk er båret.

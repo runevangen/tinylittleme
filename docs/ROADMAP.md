@@ -77,6 +77,11 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 ## Ferdige punkter
 
+### [x] R315 · Stiv Familie-fysikk på alle brobrett (Fra Rune, runde 2, etter R310) (v2.404)
+**Bakgrunn:** de vanlige brettene bruker Ingeniør med den gamle løseren. Samme fasit synker i snitt 2,3 ganger mer der (lab8: 1,1 m mot 3,0 m). Rune vil ha alt på samme nivå (utrulling etter R227).
+**Krav:** (1) `FAM.scope` = `'all'` som standard, og `solverOf` gir stiv løser på alle rutenett-steder med staver i Familie/Bro (ikke bare `site.lab`); (2) Ingeniør er fortsatt et valg i ⚙ (`buildphys`), og «Stiv fysikk» av gir den gamle; (3) fasitene fra R310 og alle Byggeskole-fasiter består; laster og budsjett kalibreres der det trengs, uten å svekke tester; (4) fysikkmerket vises på alle brobrett; (5) ytelse før/etter på det største brettet (kjk2/verksted1); (6) ⚙-tekster, `docs/INNSTILLINGER.md`, NYTT-rad.
+**Ferdig når:** alle brobrett bruker stiv Familie som standard, alle fasiter består, og tester og boot er grønne.
+
 ### [x] R316 · Bygg i verden og 3D-tiny på alle brobrett (Fra Rune, runde 2) (v2.403)
 **Bakgrunn:** `worldOn` (`build_world_logic.js:6`, main.js ~1406) og `heroOn` gjelder bare `bygglab`.
 **Krav:** (1) Bygg i verden (zoom inn i 3D-verdenen ved BYGG) og 3D-tiny i PRØV på alle brobrett når valget er på; (2) kameraet finner riktig utsnitt på hvert brett (store spenn som kjk2/verksted1 må få plass); (3) ingen endring i Byggeskolen; (4) Playwright iPhone 14: Hyllebroen runde 2 og verksted1, før og under PRØV; (5) NYTT-rad.
@@ -113,11 +118,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 6. NYTT-rad (norsk og engelsk) med test via Byggeskolen sted 2.
 
 **Ferdig når:** node-test for valg av gangart (flatt, slakt, bratt, kant, begge gangretninger) og at fysikken er uendret (samme resultat og tid i en eksisterende prøve); Playwright iPhone 14 i Byggeskolen sted 2 viser skjermbilder der tiny går med tydelige skritt i slak bakke og kryper i bratt; `npm test` og `npm run boot` grønne.
-
-### [ ] R315 · Stiv Familie-fysikk på alle brobrett (Fra Rune, runde 2, etter R310)
-**Bakgrunn:** de vanlige brettene bruker Ingeniør med den gamle løseren. Samme fasit synker i snitt 2,3 ganger mer der (lab8: 1,1 m mot 3,0 m). Rune vil ha alt på samme nivå (utrulling etter R227).
-**Krav:** (1) `FAM.scope` = `'all'` som standard, og `solverOf` gir stiv løser på alle rutenett-steder med staver i Familie/Bro (ikke bare `site.lab`); (2) Ingeniør er fortsatt et valg i ⚙ (`buildphys`), og «Stiv fysikk» av gir den gamle; (3) fasitene fra R310 og alle Byggeskole-fasiter består; laster og budsjett kalibreres der det trengs, uten å svekke tester; (4) fysikkmerket vises på alle brobrett; (5) ytelse før/etter på det største brettet (kjk2/verksted1); (6) ⚙-tekster, `docs/INNSTILLINGER.md`, NYTT-rad.
-**Ferdig når:** alle brobrett bruker stiv Familie som standard, alle fasiter består, og tester og boot er grønne.
 
 > **Byggedel-serien (R45–R50):** se `docs/BYGGING_INSPIRASJON.md` for bakgrunn. Mål: blande plattform og byggespill med god, deterministisk fysikk. Felles regler: mobil først, `walk_route` uendret grønn, det finnes alltid en vanskelig vei uten bygging, fysikken (`build_phys.js`) forblir deterministisk (samme bygg gir samme resultat, testet), ingen økning i tegnekall/shadere utover budsjettet, innstillinger i `SETTINGS`, `logEv('bygg', …)`. R49 (live-vekt) og R51 (dynamiske deler) og R52 (verksted) er med vilje IKKE med: de diskuteres først.
 

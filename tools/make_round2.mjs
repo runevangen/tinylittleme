@@ -24,13 +24,14 @@ const obj = (s, id) => s.objects.find((o) => o.id === id);
     { id: 'flagg', type: 'reach', on: 'hylle', label: 'Kom opp på den høye hylla', en: 'Get up on the tall shelf', gate: true },
   ];
   // referansebygg (enheter): tårn av tre klosser ved u = -3 og to ramper på 30 grader; fysikken setter delene (BP.settledPlaced)
-  const p2 = { id: 'k7', type: 'plank_l', u: 0, v: 6.5, rot: +(Math.PI / 6).toFixed(4) };
+  // R315: Familie (lette planker) er standard på alle brett: den nederste rampen står 0,2 lenger inn mot tårnet og den øverste ligger 0,5 høyere, så begge ligger godt oppå kantene og ikke sklir ned når tiny går opp (holder i både Familie og Ingeniør)
+  const p2 = { id: 'k7', type: 'plank_l', u: 0, v: 7, rot: +(Math.PI / 6).toFixed(4) };
   s.build = {
     sites: [{
       id: 'trapp2a', label: 'Foran den høye hylla (tårn og ramper)', at: [285, 90], y: 0, w: 140, h: 70, d: 20,
       stars: { three: { cost: 7, parts: 5 }, two: { cost: 10, parts: 8 } },   // 3 stjerner = referansebygget (kostnad 7, 5 deler)
       anchors: [], deck: [[-85, 15], [15, 70, 45]], start: [-60, 0], goal: [45, 45],
-      ref: { placed: [{ id: 'k1', type: 'block', u: -3, v: 0.75, rot: 0 }, { id: 'k2', type: 'block', u: -3, v: 2.25, rot: 0 }, { id: 'k3', type: 'block', u: -3, v: 3.75, rot: 0 }, { id: 'k6', type: 'plank_l', u: -7, v: 2.5, rot: +(Math.PI / 6).toFixed(4) }, p2], links: [], surfaces: [{ id: '@r1', u0: -6, u1: -5.5, top: 3.7 }], route: ['gulv', '@r1', 'hylle'] },
+      ref: { placed: [{ id: 'k1', type: 'block', u: -3, v: 0.75, rot: 0 }, { id: 'k2', type: 'block', u: -3, v: 2.25, rot: 0 }, { id: 'k3', type: 'block', u: -3, v: 3.75, rot: 0 }, { id: 'k6', type: 'plank_l', u: -6.8, v: 2.5, rot: +(Math.PI / 6).toFixed(4) }, p2], links: [], surfaces: [{ id: '@r1', u0: -6, u1: -5.5, top: 3.7 }], route: ['gulv', '@r1', 'hylle'] },
     }],
     parts: [
       { id: 'k1', type: 'block', on: 'gulv', at: [100, 40] }, { id: 'k2', type: 'block', on: 'gulv', at: [140, 160] }, { id: 'k3', type: 'block', on: 'gulv', at: [180, 40] },

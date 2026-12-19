@@ -12,7 +12,7 @@ BP.setStiff(false);   // først: valget av og på
 { // valget: bare bygg i rutenettet i Byggeskolen
   const lab8 = sites.find((s) => s.id === 'lab8'), def = build(lab8, lab8.grid.solution);
   assert.equal(BP.solverOf(def).xb || 0, 0, 'av: ingen ekstra runder'); BP.setStiff(true);
-  const fo = { fam: {} }; assert.ok(BP.solverOf(def, fo).xb > 0, 'på: ekstra runder i Byggeskolen (Familie/Bro)'); assert.equal(BP.solverOf({ ...def, site: { ...def.site, lab: undefined } }, fo).xb || 0, 0, 'på: vanlige brett er som før');
+  const fo = { fam: {} }; assert.ok(BP.solverOf(def, fo).xb > 0, 'på: ekstra runder i Byggeskolen (Familie/Bro)'); assert.ok(BP.solverOf({ ...def, site: { ...def.site, lab: undefined } }, fo).xb > 0, 'R315: på: vanlige rutenett-brett får også stiv løser'); assert.equal(BP.solverOf({ ...def, climb: undefined, site: { ...def.site, lab: undefined, grid: undefined } }, fo).xb || 0, 0, 'R315: klassisk bygging utenfor Byggeskolen (ikke rutenett) er som før');
   assert.equal(BP.solverOf(def).xb || 0, 0, 'R309: Ingeniør (uten opts.fam) er fysikken som før, også i Byggeskolen'); assert.equal(BP.solverOf(def).sub, BP.SUB);
   BP.setStiff(false);
 }
