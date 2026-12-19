@@ -45,6 +45,7 @@ Mål: brobyggingen blir en del av selve eventyret (tiny er krympet og skal opp t
 ### [ ] 1. Prototype: bygg der kløften er (zoom og frys)
 Startet: «Frys og zoom» (R299, v2.381) i Byggeskolen som valg under ⚙.
 På ett brett som allerede har en bro: kameraet zoomer inn på kløften og låser seg i sidevisning, og verden fryser mens du bygger (verden synes i bakgrunnen). Broen blir stående etterpå, så tiny kan gå over den igjen.
+- [ ] **Spilleren tar over filmkameraet (fra Rune, 2026-12-19):** mens tiny går over broen i PRØV, kan spilleren zoome med to fingre eller dra i skjermen selv. Da stopper filmkameraet (R300/R318), og bildet står der spilleren satte det resten av prøven, også i sekkrundene. Neste gang PRØV trykkes, starter filmkameraet igjen. Logges med `logEv` («filmkamera overstyrt»). Gjelder alle steder der filmkameraet er på (delt kode i `build.js`/`build_cine_logic.js`); test i Byggeskolen (BETA 2) på iPhone 14.
 - Lett og middels nivå: materialene ligger framme ved kløften. Vanskeligste nivå: tiny finner materialene selv i verdenen og kan bære 5–8 (ikke tungt eller tidkrevende; kan alltid gå tilbake og hente mer uten straff).
 - Ryker broen mens tiny går over, hopper han tilbake og broen er som før han gikk.
 - Stjerner som i dag (komme over, budsjett/få deler, noe ekstra).
