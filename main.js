@@ -170,7 +170,8 @@ import { stepGlance as ggStep, glanceYaw as ggYaw, newState as ggNew, logLine as
 import { fovForAspect, effectiveFov, fovChosen, migrateCalm, camLine } from './camcalm_logic.js';
 import { followYaw, impactSpeed, landingClass, bossFrame, bossCamStep, angleDiff, anchorLook, shiftLookX, BOSS_HERO_X, BOSS_HERO_Y } from './camera_util.js';
 import { createShadowCull, createShadowPacer, movedBy, planWarm, chunkByKey, runSteps, transmissiveItems, SHADOW, TEX_MAX, ANT_Q, antQ, HERO_SHADOW, heroShadowNorm, heroShadowLod, HERO_LOD, heroLodNorm, heroLodPick } from './perf2_logic.js';   // R94: teksturtak, skyggeutvalg og -tempo, maurdetalj, oppstart i små steg
-import { programCount, programKeys, warmRender, warmFades, setSunShadowLow, createShaderWatch } from './shaderwarm.js';   // R35: forvarming av alle shadervarianter, Lav profil uten ny kompilering
+import { programCount, programKeys, warmRender, warmFades, setSunShadowLow, createShaderWatch } from './shaderwarm.js';
+import { FLYT, lerpDt } from './flyt_logic.js';   // R324: flyt (forvarming før første bilde, jevn kamerafølging)   // R35: forvarming av alle shadervarianter, Lav profil uten ny kompilering
 import { shrinkSceneTextures, mergeStatic, mergeRigid, refsIn, movingNodes, sceneStats, overBudget, statsLine, createLowProfile, memLine, memOver, roomCaps, BUDGET, MEM_BUDGET } from './perf_budget.js';   // R15: tegnekall-budsjett, sammenslåing av statiske meshes, Lav profil
 import { GRIDOPT } from './grid_logic.js';
 import { ROLE_GAP } from './build_roles.js';   // R157
@@ -462,7 +463,9 @@ const texMax = [512, 1024].includes(+store.get('tlm.texmax', TEX_MAX.def)) ? +st
 const antQv = antQ(store.get('tlm.antdetail', ANT_Q.def));   // R94: maurenes tessellering (som figuren); laster siden på nytt
 let heroShadow = heroShadowNorm(store.get('tlm.heroshadow', HERO_SHADOW.def));   // R210: figurens små deler kaster ikke skygge (full / lett)
 let shCullOn = store.get('tlm.shcull', true), shRadius = +store.get('tlm.shradius', SHADOW.radius) || SHADOW.radius, shEvery = Math.max(1, Math.min(4, +store.get('tlm.shevery', SHADOW.every) || SHADOW.every));   // R94: skyggekasterne begrenses til nærhet og størrelse; kartet tegnes sjeldnere når alt står stille
-let warmSpread = store.get('tlm.warmspread', true);   // R94: forvarmingen i små steg (ett per bilde)
+let warmSpread = store.get('tlm.warmspread', true);
+let flytMax = FLYT.maxOptions.includes(+store.get('tlm.flytmax', FLYT.firstMaxMs)) ? +store.get('tlm.flytmax', FLYT.firstMaxMs) : FLYT.firstMaxMs;   // R324: lengste ventetid før første bilde (ms)
+let flytFirst = store.get('tlm.flytfirst', FLYT.firstHold) !== false, flytCam = store.get('tlm.flytcam', FLYT.camSmooth) !== false;   // R324: forvarm før første bilde (lasteskjermen dekker), og dt-uavhengig kameraavstand   // R94: forvarmingen i små steg (ett per bilde)
 let heroLodMode = heroLodNorm(store.get('tlm.herolod', HERO_LOD.def));   // R211: LOD for figuren etter skjermstørrelse (auto / høy / lav); laster siden på nytt
 const heroQ = +store.get('tlm.herodetail', 0.6) || 0.6;   // R85: figurens tessellering (1 = full, 0,6 = standard: ca. 40 % færre trekanter i figuren; laster siden på nytt)
 const fdDens = +store.get('tlm.fdens', 1) || 1;   // R13: gulvdetaljer (floordetail.js): blyanter, perler, flekker, fugeskitt; tetthet etter rom og kvalitet (halvert med Lav profil «På», tom med Enkel grafikk)
@@ -2499,6 +2502,9 @@ const SETTINGS = [
     sl('shradius', 'admin', 'Skygger: kasterne tegnes innenfor denne avstanden fra figuren (enheter)', String(SHADOW.radius), [['12', '12 (nærmest)'], ['17', '17 (standard)'], ['26', '26 (alt i kartet)']], () => String(shRadius), (v) => { shRadius = +v; store.set('tlm.shradius', +v); logEv('ytelse', `skyggeradius ${v}`); shPacer.force(); }),
     sl('shevery', 'admin', 'Skygger: skyggekartet tegnes på nytt hvert n-te bilde når alt står stille (1 = hvert bilde)', String(SHADOW.every), [['1', 'Hvert bilde'], ['2', 'Hvert 2.'], ['3', 'Hvert 3. (standard)'], ['4', 'Hvert 4.']], () => String(shEvery), (v) => { shEvery = +v; store.set('tlm.shevery', +v); logEv('ytelse', `skyggetempo 1/${v}`); shPacer.force(); }),
     fl('warmspread', 'admin', 'Forvarming i små steg (ett per bilde) i stedet for ett langt stopp under oppstart', true, () => warmSpread, (v) => { warmSpread = v; store.set('tlm.warmspread', v); }),
+    fl('flytfirst', 'admin', `Flyt (R324): forvarm alle shadere før første bilde mens lasteskjermen vises (høyst ${flytMax / 1000} s, se neste valg), så spillet ikke hakker de første sekundene. Lasteskjermen lukkes når forvarmingen er ferdig (laster siden på nytt)`, FLYT.firstHold, () => flytFirst, (v) => { flytFirst = v; store.set('tlm.flytfirst', v); logEv('ytelse', `flyt: forvarming før første bilde ${v ? 'på' : 'av'}`); }),
+    sl('flytmax', 'admin', 'Flyt (R324): lengste ventetid på forvarmingen før første bilde (deretter fortsetter den i små steg mens du spiller; laster siden på nytt)', String(FLYT.firstMaxMs), FLYT.maxOptions.map((n) => [String(n), `${n / 1000} s${n === FLYT.firstMaxMs ? ' (standard)' : ''}`]), () => String(flytMax), (v) => { flytMax = +v; store.set('tlm.flytmax', flytMax); }),
+    fl('flytcam', 'admin', 'Flyt (R324): kameraavstanden (når noe er i veien) følger jevnt uansett bildefrekvens, uten byks etter et langt bilde', FLYT.camSmooth, () => flytCam, (v) => { flytCam = v; store.set('tlm.flytcam', v); logEv('ytelse', `flyt: jevn kameraavstand ${v ? 'på' : 'av'}`); }),
     sl('heroshadow', 'admin', 'Figurens skygge: små deler (knapper, lommer, fingre) kaster ikke skygge, så skyggekartet tegner mindre (laster siden på nytt)', HERO_SHADOW.def, [['lett', 'Lett (standard)'], ['full', 'Full']], () => heroShadow, (v) => { if (v === heroShadow) return; store.set('tlm.heroshadow', heroShadowNorm(v)); logEv('grafikk', `figurskygge valgt: ${v}`); setTimeout(() => location.reload(), 150); }),
     sl('herolod', 'grafikk', 'Figurens detaljer etter skjermstørrelse: Auto = færre trekanter på telefon (figuren er bare 100–150 px høy), Høy = alltid full tessellering, Lav = alltid færre (laster siden på nytt)', HERO_LOD.def, [['auto', 'Auto (standard)'], ['hoy', 'Høy'], ['lav', 'Lav']], () => heroLodMode, (v) => { if (v === heroLodMode) return; store.set('tlm.herolod', heroLodNorm(v)); logEv('grafikk', `figurlod valgt: ${v}`); setTimeout(() => location.reload(), 150); }),
     fl('fpsrunab', 'admin', 'Fps-runde: også A/B med skygge av og færre lys (bare for måling; trinnet «høy» gjentas med skygge av og med 4 lys)', FPSRUN.abDefault, () => frunAb, (v) => { frunAb = v; store.set('tlm.fpsrunab', v); }),
@@ -3494,6 +3500,9 @@ function applyLowProfile(on) {
   perfPending = true; perfFrames = 0; logEv('lav profil', on ? 'på (ingen skygge-kart, støv, korn, lysstråler eller ekstra lys)' : 'av');
 }
 if (lowMode === 'on') { lowP.decide(null, 9, 1, 'on'); applyLowProfile(true); }
+// R324: gjenbrukte vektorer for kameraet og høyden på gulvet (regnes én gang per brett, ikke hvert bilde)
+const camDirA = new THREE.Vector3(), camDirB = new THREE.Vector3(); let floorTopC = null;
+function floorTop() { const bx = LEVEL.boxes; if (!floorTopC || floorTopC.b !== bx || floorTopC.n !== bx.length) { let m = 0; for (const b of bx) if (b.type === 'floor' && b.max[1] > m) m = b.max[1]; floorTopC = { b: bx, n: bx.length, v: m }; } return floorTopC.v; }
 function render(now, dt) {
   if (lab3dV.active && buildPause3d && !window.__noPause3d) { lab3dV.redraw(); return; }   // R130: 3D-laben dekker hele skjermen: 3D-verdenen tegnes ikke bak den
   if (bld.active && bld.world.on) { worldFrame(dt); return; }   // R303: bygg i verden (R109-pausen gjelder ikke her)
@@ -3609,7 +3618,7 @@ function render(now, dt) {
     const ka = 1 - Math.pow(0.15, dt);
     camLook += (lookT - camLook) * ka; camPitchBias += (pitchT - camPitchBias) * ka;
     cam.target.y = camFocusY + 0.62 + camLook + cineH;
-    { const fl0 = Math.max(0, ...LEVEL.boxes.filter((b) => b.type === 'floor').map((b) => b.max[1])), ev = vcStep(vcSt, { level: viewLevel, height: player.y - fl0, speed: Math.hypot(player.vx, player.vz), onGround: player.onGround, input: Math.hypot(touch.x, touch.y) > 0.1 || keys.size > 0, play: mode === 'play' && !won && !menuOpen && !viewFirst && !CINE.on }, dt);
+    { const fl0 = floorTop(), ev = vcStep(vcSt, { level: viewLevel, height: player.y - fl0, speed: Math.hypot(player.vx, player.vz), onGround: player.onGround, input: Math.hypot(touch.x, touch.y) > 0.1 || keys.size > 0, play: mode === 'play' && !won && !menuOpen && !viewFirst && !CINE.on }, dt);
       vcX = vcExtra(vcSt, viewLevel, { fovManual }); if (ev) logEv('kamera', vcLog(ev === 'inn' ? `ut og opp (høyde ${(player.y - fl0).toFixed(1)})` : 'tilbake til vanlig')); }   // R213
     { const ev = ggStep(ggSt, { enabled: ggOn(glanceSet, DIF.goalGlance), grab: !!(touch.grab || held('ShiftLeft', 'ShiftRight', 'KeyE')), speed: Math.hypot(player.vx, player.vz), onGround: player.onGround, input: Math.hypot(touch.x, touch.y) > 0.1 || touch.jump || keys.size > 0 || performance.now() / 1000 - lastDrag < 0.6, play: mode === 'play' && !won && !menuOpen && !viewFirst && !CINE.on && !introSweep && !camAnim, climbing: player.state === 'climb' }, dt);   // R215
       if (ev === 'inn') { const t = nextTarget(); ggSt.diff = angDiff(cam.yaw, Math.atan2(-(t.x - player.x), -(t.z - player.z))); logEv('kamera', ggLog(`mot målet (${t.final ? 'siste mål' : t.label || 'neste'})`)); }
@@ -3617,7 +3626,7 @@ function render(now, dt) {
     const yawV = cam.yaw + ggYaw(ggSt);   // bare den tegnede retningen; cam.yaw (styringen) er uendret
     const SH = viewMode === 'shoulder', baseDist = ((SH ? shDist : cam.dist) + camBossDist) * vcX.dist;
     const sdx = (SH ? shSide * shOff * Math.cos(yawV) : 0) + camBossOx, sdz = (SH ? -shSide * shOff * Math.sin(yawV) : 0) + camBossOz;       // sideforskyvning: kameraet over skulderen
-    const dirAt = (pitch) => { const c = Math.cos(pitch); return new THREE.Vector3(Math.sin(yawV) * c, Math.sin(pitch), Math.cos(yawV) * c); };
+    const dirAt = (pitch) => { const c = Math.cos(pitch); return camDirA.set(Math.sin(yawV) * c, Math.sin(pitch), Math.cos(yawV) * c); };   // R324: gjenbrukt vektor (ingen nye objekter per bilde)
     // v0.86: kameraet blir inne i rommet (ikke utenfor veggen / over taket): bak et vindu eller en vegg ble figuren borte bak karmen eller veggen
     const RM = LEVEL.room, keepIn = !!RM && Number.isFinite(RM.x0) && player.x > RM.x0 && player.x < RM.x1 && player.z > RM.z0 && player.z < RM.z1;
     const inRoom = (x, y, z) => !keepIn || (x > RM.x0 + 0.4 && x < RM.x1 - 0.4 && z > RM.z0 + 0.4 && z < RM.z1 - 0.4 && y < (RM.height || 1e9) - 0.4);
@@ -3633,10 +3642,10 @@ function render(now, dt) {
     // v0.87: ser du selv oppover (dro kameraet ned) mens noe under hindrer kameraet, løftes kameraet som før, men blikket tiltes opp i stedet for å bli tvunget ned igjen (stå på et bord og se mot taket)
     const userUp = cam.pitch < 0.1 && performance.now() / 1000 - lastDrag < 8 && mode !== 'fly';
     camUpTilt += ((userUp ? Math.tan(Math.min(0.8, Math.max(0, camLift))) * cam.cur : 0) - camUpTilt) * (1 - Math.pow(0.1, dt));
-    const cp = Math.cos(pitchNow), dir = new THREE.Vector3(Math.sin(yawV) * cp, Math.sin(pitchNow), Math.cos(yawV) * cp);
+    const cp = Math.cos(pitchNow), dir = camDirB.set(Math.sin(yawV) * cp, Math.sin(pitchNow), Math.cos(yawV) * cp);
     let d = baseDist;
     for (; d > (SH ? 0.8 : 1.1); d -= 0.2) { if (clearPath(dir, d)) break; }
-    cam.cur += (d - cam.cur) * (d < cam.cur ? 0.5 : 0.08);
+    cam.cur = flytCam ? lerpDt(cam.cur, d, d < cam.cur ? 0.5 : 0.08, dt) : cam.cur + (d - cam.cur) * (d < cam.cur ? 0.5 : 0.08);   // R324: samme bane ved 30 og 60 fps, og ingen byks etter et langt bilde
     if (!window.__camLock) { camera.position.copy(cam.target).addScaledVector(dir, cam.cur); camera.position.x += sdx; camera.position.z += sdz;
     { let lk = [cam.target.x + sdx, cam.target.y + (SH ? 0.12 : 0) + camUpTilt, cam.target.z + sdz];
       if (camBossK > 0.02 && !SH) { const cp3 = [camera.position.x, camera.position.y, camera.position.z], h3 = [player.x, player.y + 0.6, player.z], a = shiftLookX(cp3, anchorLook(cp3, lk, h3, camera.fov, BOSS_HERO_Y[0], BOSS_HERO_Y[1]), h3, camera.fov, camera.aspect, BOSS_HERO_X), w = Math.min(1, camBossK); lk = lk.map((v, i) => v + (a[i] - v) * w); }   // sjefkamp: figuren holdes over knappene og under varselstripen selv om veggen drar kameraet tett inn
@@ -4196,8 +4205,7 @@ function warmUp() {
 }
 // R94: forvarming i små steg. Hvert steg (noen teksturer, en bit av scenen, noen utoningskopier) kjøres i sitt eget bilde, så ingen bilder blir lange (før: ett langt stopp, verste bilde 832 ms i Kjøkken).
 function warmUpSpread() {
-  const t0 = performance.now(); const hiddenAll = [];
-  scene.traverse((o) => { if (!o.visible && !o.isLight) hiddenAll.push(o); });
+  const t0 = performance.now();
   const texs = [], seen = new Set(), items = [];
   scene.traverse((o) => { if (o.isMesh || o.isPoints) items.push(o); for (const m of [].concat(o.material || [])) for (const k of ['map', 'emissiveMap', 'roughnessMap', 'normalMap', 'bumpMap', 'alphaMap', 'aoMap']) { const t = m[k]; if (t && !seen.has(t.source || t)) { seen.add(t.source || t); texs.push(t); } } });
   const progKey = (o) => [].concat(o.material || []).map((mt) => [mt.type, !!mt.map, !!mt.normalMap, !!mt.roughnessMap, !!mt.bumpMap, !!mt.alphaMap, mt.vertexColors, mt.transparent, mt.side, mt.flatShading, o.receiveShadow, o.isPoints, mt.customProgramCacheKey ? mt.customProgramCacheKey() : ''].join(',')).join('|');   // omtrent shadernøkkelen
@@ -4205,11 +4213,13 @@ function warmUpSpread() {
   const transItems = transmissiveItems(items);   // R135: three tegner først alt ugjennomsiktig til et eget mål (srgb-linear, ingen toneMapping) når et glass med transmission er i bildet: det gir egne shaderprogram per materiale. Tas med i hvert steg så variantene kompileres her og ikke midt i spillet
   const FSLICE = 6; warmProg.i = 0; warmProg.n = plan.length - 1;
   const withVisible = (only, fn) => {             // vis bare `only` (og lys): tegn: gjenopprett
-    const was = new Map(); const hidden = hiddenAll.filter((o) => !o.visible);
+    const was = new Map(); const hidden = [];
+    scene.traverse((o) => { if (!o.visible && !o.isLight) hidden.push(o); });   // R324: skjult NÅ (ikke bare da planen ble laget): figuren skjules av Bygg i verden mens forvarmingen pågår, og ble før aldri forvarmet (5 nye shadere i første PRØV)
     for (const o of hidden) o.visible = true;
     if (only) for (const o of items) { was.set(o, o.visible); if (!only.has(o)) o.visible = false; }
     const fc = []; scene.traverse((o) => { if (o.frustumCulled) { fc.push(o); o.frustumCulled = false; } });
-    try { fn(); } finally { for (const o of fc) o.frustumCulled = true; for (const [o, v] of was) o.visible = v; for (const o of hidden) o.visible = false; }
+    const sc = flytFirst; if (sc) { renderer.setScissor(0, 0, 1, 1); renderer.setScissorTest(true); }   // R324: prøvetegningen fyller bare én piksel (samme shadere, nesten ingen fyll), og bildet etterpå tegner over den
+    try { fn(); } finally { if (sc) { renderer.setScissorTest(false); renderer.setScissor(0, 0, innerWidth, innerHeight); } for (const o of fc) o.frustumCulled = true; for (const [o, v] of was) o.visible = v; for (const o of hidden) o.visible = false; }
   };
   const run = (s) => {
     warmProg.i++;
@@ -4226,14 +4236,27 @@ function warmUpSpread() {
       logEv('forvarming', `utoning: ${done.length} ting`);
     }
   };
-  runSteps(plan.filter((s) => s.kind !== 'done'), run, (fn) => requestAnimationFrame(() => setTimeout(fn, 0)), (r) => {
+  const nextStep = flytFirst && !CINE.on ? (fn) => { warmNext = fn; } : (fn) => requestAnimationFrame(() => setTimeout(fn, 0));   // R324: steget kjøres i frame() rett før bildet (ikke i et eget setTimeout som viste en halv scene)
+  runSteps(plan.filter((s) => s.kind !== 'done'), run, nextStep, (r) => {
     renderer.shadowMap.needsUpdate = true; shPacer.force(); shw.mark();
-    warmInfo = { ...r, ms: Math.round(performance.now() - t0), shaders: shw.base };
+    flytRelease('forvarming ferdig');
+    warmInfo = { ...r, ms: Math.round(performance.now() - t0), shaders: shw.base, hold: flytHoldMs };
     logEv('forvarming', `${warmInfo.ms} ms i ${r.steps} steg, verste steg ${Math.round(r.worst)} ms (${r.worstKind}) · ${shw.base} shadere${r.error ? ' · FEIL ' + r.error : ''}`);
     logEv('ytelse', `oppstart: verste steg ${Math.round(r.worst)} ms (${r.worstKind}), ${r.steps} steg`);
   });
 }
 let warmInfo = null; const warmProg = { i: 0, n: 0 };
+// R324: forvarming før første bilde. Til forvarmingen er ferdig (eller flytMax har gått) tegnes ikke 3D-scenen (spillet går som før bak lasteskjermen);
+// lasteskjermen dekker, og hvert forvarmingssteg får hele bildet sitt. Så lukkes lasteskjermen, og de første bildene i spillet er jevne.
+let warmNext = null, flytHold = flytFirst && warmSpread && !CINE.on, flytHoldMs = null;
+const flytT0 = performance.now();
+// alt i render() (figur, lys, utoning får riktig tilstand, så forvarmingen kompilerer de samme shaderne som spillet bruker) unntatt selve tegningen
+function renderDry(now, dt) { const rr = renderer.render; renderer.render = () => {}; try { render(now, dt); } finally { renderer.render = rr; } }
+function flytRelease(why) {
+  if (!flytHold) return; flytHold = false; flytHoldMs = Math.round(performance.now() - flytT0);
+  logEv('ytelse', `flyt: første bilde etter ${flytHoldMs} ms (${why}${why !== 'tidsfrist' ? '' : `, forvarmingen fortsetter: steg ${warmProg.i}/${warmProg.n}`})`);
+  logoUi.ready(why);
+}
 requestAnimationFrame(() => setTimeout(warmSpread ? warmUpSpread : warmUp, 50));
 // R217: Fps-runden. Trinnene bytter oppløsning, sola sin skyggekasting og antall lys (bare for måling) og setter alt tilbake når den er ferdig eller stoppet.
 function frunApply(step) {
@@ -4270,12 +4293,23 @@ let last = performance.now();
 function frame(now) {
   if (CINE.on) { cine.frame(now); requestAnimationFrame(frame); return; }   // R68: kinomodus: skriptet styrer tid og bilde; før det tar over går spillet vanlig (med skjult UI)
   const raw = now - last, dt = Math.max(0, Math.min(0.05, raw / 1000)); last = now;      // aldri negativ tid (første bilde kan ha et tidsstempel fra før oppstarten var ferdig)
+  let hold = false;
+  if (warmNext || flytHold) {   // R324: ett forvarmingssteg per bilde, før bildet tegnes. Mens flytHold: ingen 3D-tegning (lasteskjermen dekker); spillet går som før bak den
+    hold = flytHold;
+    if (warmNext) { const f = warmNext; warmNext = null; f(); }
+    if (flytHold && now - flytT0 > flytMax) flytRelease('tidsfrist');
+  }
+  if (hold) {   // bare spillogikk og render() uten tegning; ingen hakk-, fps- eller oppløsningsmåling (forvarmingsstegene er ikke hakk i spillet)
+    if (!window.__paused && !menuOpen && !ov.active && !bld.active && !lab3dV.active) update(dt);
+    showMeFrame(dt); stepCamAnim(dt); compassFrame(now); floodFrame(now, dt);
+    renderDry(now, dt); last = performance.now(); requestAnimationFrame(frame); return;   // neste bilde regnes fra nå
+  }
   if (raw > 90 && raw < 3000 && mode === 'play' && !menuOpen && clock - lastHitch > 2) {          // v0.97: hakking logges med det som skjedde like før, så vi ser årsaken i neste rapport
     lastHitch = clock; const near = evLog.filter((e) => e.c >= clock - 1.5 && e.type !== 'hakk' && e.type !== 'lav fps').slice(-3).map((e) => e.type).join(', ');
     logEv('hakk', `${Math.round(raw)} ms${near ? ' etter: ' + near : ''} · ${renderer.info.programs?.length ?? '?'} shadere, ${renderer.info.render.calls} tegnekall`);
   }
   if ((++shwN & 15) === 0) { const ev = shw.tick(); if (ev) { const near = evLog.filter((e) => e.c >= clock - 1.5 && e.type !== 'hakk' && e.type !== 'shadere').slice(-3).map((e) => e.type).join(', '); logEv('shadere', `${ev.from} til ${ev.to} (start ${ev.base})${ev.keys && ev.keys.length ? ' nye: ' + ev.keys.join(' ') : ''}${near ? ' etter: ' + near : ''}`); logEv('ytelse', `nytt shaderprogram etter forvarming: ${ev.to - ev.from} (${ev.keys && ev.keys.length ? ev.keys.join(' ') : 'ukjent'})${near ? ' etter: ' + near : ''}`); } }   // R35: hver ny shader etter forvarmingen logges med det som skjedde like før
-  if (!startProbe.done) { startProbe.markLoad(now - bootT0); if (startProbe.feed(raw)) logEv('ytelse', `${levelId}: ${startProbe.line()} (side ${Math.round(now)} ms etter navigasjonsstart)`); }   // R217
+  if (!startProbe.done) { startProbe.markLoad(now - bootT0); if (startProbe.feed(raw)) logEv('ytelse', `${levelId}: ${startProbe.line()}${flytHoldMs != null ? ` · forvarmet før første bilde: ${flytHoldMs} ms` : ''} (side ${Math.round(now)} ms etter navigasjonsstart)`); }   // R217
   frunFrame(raw);
   if (raw > 0 && raw < 2000) { perf.n++; perf.sum += raw; perf.worst = Math.max(perf.worst, raw); perf.win += raw; perf.winN++; if (perf.win > 500) { if (fpsOn) $('fps').textContent = `${Math.round(1000 * perf.winN / perf.win)} fps${renderer.getPixelRatio() < basePr - 0.01 ? ' · ' + renderer.getPixelRatio().toFixed(2) + '×' : ''}`; perf.win = perf.winN = 0; } }
   { const fr = fpsW.push(raw); if (fr && mode === 'play' && !menuOpen && fr.low && (fr.lowRuns === 1 || fr.lowRuns % 10 === 0)) logEv('lav fps', `${fr.fps.toFixed(0)} fps, verste ${Math.round(fr.worst)} ms`);

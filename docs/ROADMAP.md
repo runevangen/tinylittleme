@@ -52,6 +52,18 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 ## Ferdige punkter
 
+### [x] R324 · Flyt: fjern rykk og napp (Fra Rune, etter runde 2) (v2.407)
+
+**Bakgrunn:** Det rykker og napper fortsatt (Runes rapport v2.399: verste bilde 1390 ms, første bilder opptil 1206 ms, nye shadere etter forvarming, snitt 25 fps i flere rom). Rune vil at spillet flyter, flyter og flyter.
+
+**Krav:**
+1. Mål med Playwright (iPhone 14-oppløsning, swiftshader som grovt mål) og spillets egne fps-/hakktall: oppstart, gange i 3D (Byggeskolen og et vanlig brett), åpne byggeskjermen, PRØV med filmkamera og sakte film, Bygg i verden. Finn de største hakkene (shaderkompilering etter forvarming, tunge rammer, søppelinnsamling, store tegninger per ramme).
+2. Fjern de største: forvarm alle shadere som brukes i bygging/3D-tiny/filmkamera, unngå nye objekter per ramme i varme løkker, del opp tungt arbeid, og jevn ut kamerabevegelser.
+3. Mål før og etter i CHANGELOG (verste bilde, antall hakk over 50 ms, snitt-fps). Et testskript (f.eks. `tools/live_flyt.cjs`) feiler hvis antall hakk over et fast nivå øker igjen.
+4. Ingen endring i spillregler eller fysikk.
+
+**Ferdig når:** tydelig færre hakk og lavere verste bilde i målingene, testskriptet grønt, `npm test` og `npm run boot` grønne.
+
 ### [x] R323 · Blyantene tåler mer (Fra Rune, etter R315) (v2.406)
 
 **Bakgrunn:** Rune synes blyantene (BLYANT i Byggeskolen) fortsatt er for skrøpelige. Målet er bedre og bedre fysikk og spillbarhet i bygging.
@@ -76,18 +88,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 5. NYTT-rad (norsk og engelsk).
 
 **Ferdig når:** knappene og toppraden viser BETA 1/BETA 2 med dato på iPhone 14, 360 px og liggende (skjermbilder), testen over er grønn, `npm test` og `npm run boot` grønne.
-
-### [ ] R324 · Flyt: fjern rykk og napp (Fra Rune, etter runde 2)
-
-**Bakgrunn:** Det rykker og napper fortsatt (Runes rapport v2.399: verste bilde 1390 ms, første bilder opptil 1206 ms, nye shadere etter forvarming, snitt 25 fps i flere rom). Rune vil at spillet flyter, flyter og flyter.
-
-**Krav:**
-1. Mål med Playwright (iPhone 14-oppløsning, swiftshader som grovt mål) og spillets egne fps-/hakktall: oppstart, gange i 3D (Byggeskolen og et vanlig brett), åpne byggeskjermen, PRØV med filmkamera og sakte film, Bygg i verden. Finn de største hakkene (shaderkompilering etter forvarming, tunge rammer, søppelinnsamling, store tegninger per ramme).
-2. Fjern de største: forvarm alle shadere som brukes i bygging/3D-tiny/filmkamera, unngå nye objekter per ramme i varme løkker, del opp tungt arbeid, og jevn ut kamerabevegelser.
-3. Mål før og etter i CHANGELOG (verste bilde, antall hakk over 50 ms, snitt-fps). Et testskript (f.eks. `tools/live_flyt.cjs`) feiler hvis antall hakk over et fast nivå øker igjen.
-4. Ingen endring i spillregler eller fysikk.
-
-**Ferdig når:** tydelig færre hakk og lavere verste bilde i målingene, testskriptet grønt, `npm test` og `npm run boot` grønne.
 
 > **Alle brobrett på samme nivå (R310–R317, fra Rune 18.12.2026):** sammenligningen av de 35 byggestedene (v2.392) viste at Byggeskolen og de vanlige brettene nå er to forskjellige spill. Rune vil ha «alt på samme nivå», og har bedt om utrulling (R227): stiv Familie-fysikk, hjelp/VIS MEG, Bygg i verden og 3D-tiny, filmkamera og ekstraprøve skal ut på de vanlige brobrettene. Rekkefølge: runde 1 er fasit, feil og hull (R310–R314); runde 2 er fysikk og funksjoner (R315–R317), når vi vet at brettene kan løses. Vanlige rutenett-brett: hylle2 (bro2), kjk2 (kjokkenbro2), kjk6 (kjokken2), stue1, verksted1, bad1 (badebro), barn2 (barnerom2), leke1. Klassiske steder: bro1, kjokken1, barn1, trapp1, trapp2a, kjokk1, vippe1, vippe2a, bad1 (bad2), kontroll.
 
