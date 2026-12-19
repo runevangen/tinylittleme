@@ -36,7 +36,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Prinsipp (fra Rune 19.12.2026): bygging er samme spill.** Broer og bygging skal være en like viktig del som resten av spillet, ikke et eget spill. Fysikk, flyt og spillglede skal bli bedre og bedre (målet: minst 200 % bedre enn i dag). Spillet skal flyte: ingen rykk og napp, det skal se fint ut og være morsomt. Flyt, fysikk og spillforståelse går foran nye småfunksjoner. BETA 1 (sted 8) og BETA 2 (sted 16) er lekeplassen for nye byggeidéer, men nye eksperimenter der venter til alle broene har samme funksjoner, fysikk og spillforståelse (R310–R317 ferdig).
 
-### [ ] R322 · BETA 1 og BETA 2 med dato for siste endring (Fra Rune)
+## Ferdige punkter
+
+### [x] R322 · BETA 1 og BETA 2 med dato for siste endring (Fra Rune) (v2.405)
 
 **Bakgrunn:** Rune vil kalle Byggeskolen sted 8 og sted 16 for BETA 1 og BETA 2 fra nå av, og se når de sist ble endret. De er lekeplassen for nye byggeidéer; nye eksperimenter venter til alle broene er på samme nivå.
 
@@ -74,8 +76,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 **Ferdig når:** tydelig færre hakk og lavere verste bilde i målingene, testskriptet grønt, `npm test` og `npm run boot` grønne.
 
 > **Alle brobrett på samme nivå (R310–R317, fra Rune 18.12.2026):** sammenligningen av de 35 byggestedene (v2.392) viste at Byggeskolen og de vanlige brettene nå er to forskjellige spill. Rune vil ha «alt på samme nivå», og har bedt om utrulling (R227): stiv Familie-fysikk, hjelp/VIS MEG, Bygg i verden og 3D-tiny, filmkamera og ekstraprøve skal ut på de vanlige brobrettene. Rekkefølge: runde 1 er fasit, feil og hull (R310–R314); runde 2 er fysikk og funksjoner (R315–R317), når vi vet at brettene kan løses. Vanlige rutenett-brett: hylle2 (bro2), kjk2 (kjokkenbro2), kjk6 (kjokken2), stue1, verksted1, bad1 (badebro), barn2 (barnerom2), leke1. Klassiske steder: bro1, kjokken1, barn1, trapp1, trapp2a, kjokk1, vippe1, vippe2a, bad1 (bad2), kontroll.
-
-## Ferdige punkter
 
 ### [x] R315 · Stiv Familie-fysikk på alle brobrett (Fra Rune, runde 2, etter R310) (v2.404)
 **Bakgrunn:** de vanlige brettene bruker Ingeniør med den gamle løseren. Samme fasit synker i snitt 2,3 ganger mer der (lab8: 1,1 m mot 3,0 m). Rune vil ha alt på samme nivå (utrulling etter R227).
