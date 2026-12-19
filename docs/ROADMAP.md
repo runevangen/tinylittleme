@@ -36,6 +36,19 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Prinsipp (fra Rune 19.12.2026): bygging er samme spill.** Broer og bygging skal være en like viktig del som resten av spillet, ikke et eget spill. Fysikk, flyt og spillglede skal bli bedre og bedre (målet: minst 200 % bedre enn i dag). Spillet skal flyte: ingen rykk og napp, det skal se fint ut og være morsomt. Flyt, fysikk og spillforståelse går foran nye småfunksjoner. BETA 1 (sted 8) og BETA 2 (sted 16) er lekeplassen for nye byggeidéer, men nye eksperimenter der venter til alle broene har samme funksjoner, fysikk og spillforståelse (R310–R317 ferdig).
 
+### [ ] R328 · 3D-filmkameraet: tiny står på en bil, og bjelker dekker bildet (Fra Rune)
+
+**Bakgrunn:** Rune (v2.410, BETA 2): i 3D-filmkameraet fra R327 ser det ut som tiny står på en bil over broen. `build_cine3d_view.js` tegner lasten (`cars`) som en rød kasse med fire svarte hjul (`CAR_COL`/`WHEEL_COL`), og 3D-tiny plasseres oppå, selv om lasten er tiny med sekk. Skjermbildene fra `tools/live_cine3d.cjs` viser også at ansikt- og skulderbildet blokkeres av bjelkene i fagverket på sted 16.
+
+**Krav:**
+1. Når lasten er tiny (figuren, med eller uten sekk), tegnes ingen bil eller kasse i 3D: den ekte 3D-tiny går på broen med føttene på dekket, med sekken.
+2. Bil/kasse tegnes bare når lasten faktisk er en bil eller annen last, og da står ikke tiny oppå den. Finn hvorfor sted 16 sender `cars` med figur-last og rett det i delt kode.
+3. Ansikt- og skulderbildet (og de andre bildene) velger kameraplassering uten bygde deler mellom kamera og tiny: sjekk siktlinja mot 3D-broen og flytt kameraet (andre siden, høyere, nærmere) eller bytt bilde hvis den er blokkert. Ingen bilder der en bjelke fyller skjermen.
+4. Ingen nye hakk (R324-målingen), og R327-testene grønne.
+5. Oppdater BETA 2-datoen i `beta_data.js`. NYTT-rad (norsk og engelsk) med test via BETA 2.
+
+**Ferdig når:** `tools/live_cine3d.cjs` gir skjermbilder fra alle bildene i BETA 2 der tiny synes og ingen bil står under ham; node-test for at figur-last ikke gir bil, og for siktlinjesjekken; `npm test` og `npm run boot` grønne.
+
 ## Ferdige punkter
 
 ### [x] R327 · 3D-filmkamera når tiny går over broen (Fra Rune, prøve i BETA 2, etter R326) (v2.410)
