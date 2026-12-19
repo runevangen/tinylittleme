@@ -3,6 +3,8 @@
 // og første bilde er et annet enn sist. Ryker noe eller tiny faller: tett på tiny. Ferdig: tilbake til hele broen.
 // Bare logikk (ingen DOM): build.js kaller step() hver ramme og bruker visningen den gir.
 
+import { slowTempo } from './flyt_logic.js';   // R324: sakte film glir ut (ikke brått tilbake til full fart)
+
 export const CINE2 = { shotMin: 1.5, shotMax: 2.5, follow: 5, cut: 12, cutT: 0.3, close: 2.4, track: 1.6, low: 1.4, lead: 1.2, fallT: 1.4, maxScale: 220, holdT: 1.2, slowK: 0.35, slowT: 1.6 };   // R318: sakte film (slowK = tempo) i slowT sekunder når tiny passerer midten av broen   // holdT: pause med jubel/sjokk før neste runde eller resultatet (R301)
 export const SHOTS = ['wide', 'close', 'track', 'low'];
 // R301: ansiktet til tiny i PRØV: rolig (calm), spent og svett (tense, k = hvor mye), sjokkert (shock) og jubel (cheer)
@@ -53,5 +55,5 @@ export function createCineCam({ base, dir = 1, seed = 1, prevFirst = null, mid =
     st.view = { ...st.view, scale: mix(st.view.scale, tgt.scale, k), cu: mix(st.view.cu, tgt.cu, k), cv: mix(st.view.cv, tgt.cv, k), oy: base.oy };
     return st.view;
   }
-  return { step, face: (o = {}) => faceOf({ ...o, ev: st.ev }), get ev() { return st.ev; }, get shot() { return st.shot; }, get tempo() { return st.slowLeft > 0 && !st.ev ? CINE2.slowK : 1; }, get slows() { return st.slows; }, get list() { return st.list.slice(); }, first, base };
+  return { step, face: (o = {}) => faceOf({ ...o, ev: st.ev }), get ev() { return st.ev; }, get shot() { return st.shot; }, get tempo() { return st.slowLeft > 0 && !st.ev ? slowTempo(st.slowLeft, CINE2.slowK) : 1; }, get slows() { return st.slows; }, get list() { return st.list.slice(); }, first, base };
 }

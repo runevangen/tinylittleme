@@ -25,7 +25,8 @@ export function createVersionCheck({ version, $, logEv, toast, getScreen, getClo
   function renderCard() {
     const show = isOn() && (newer() || st.updating) && (st.updating || calm()) && getScreen() !== 'innstillinger';   // ⚙-panelet har egen knapp
     card.classList.toggle('hide', !show);
-    card.textContent = st.updating ? tl(lang(), 'vc.updating') : newer() ? cardText(st.remote, lang()) : '';
+    const txt = st.updating ? tl(lang(), 'vc.updating') : newer() ? cardText(st.remote, lang()) : '';
+    if (card.textContent !== txt) card.textContent = txt;   // R324: skriv bare når teksten endres (kjøres hvert halve sekund; en lik skriving gir likevel ny layout)
   }
   async function fetchText() {
     const r = await win.fetch(new URL('version.js', win.location.href).toString() + '?t=' + now() + '.' + Math.floor(Math.random() * 1e6), { cache: 'no-store' });

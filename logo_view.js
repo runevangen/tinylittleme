@@ -18,7 +18,7 @@ export function createLogo({ doc = document, win = window, logEv = () => {}, get
   function schedule() {
     if (st.closed) return; if (st.timer) win.clearTimeout(st.timer);
     const d = splashCloseDelay({ elapsed: now() - st.t0, menuShown: st.shown });
-    st.timer = win.setTimeout(() => closeSplash(st.shown ? 'menyen vises' : 'tidsfrist'), d);
+    st.timer = win.setTimeout(() => closeSplash(st.shown ? st.why || 'menyen vises' : 'tidsfrist'), d);
   }
   // kalles fra showStart: setter logoen inn i menyen (eller vanlig tekst når valget er av) og lukker lasteskjermen
   function menu(startEl) {
@@ -26,9 +26,11 @@ export function createLogo({ doc = document, win = window, logEv = () => {}, get
     const wrap = doc.createElement('div'); wrap.innerHTML = menuLogoHtml({ on, v: version });
     const n = wrap.firstElementChild; h.replaceWith(n);
     const img = n.querySelector('img'); if (img) img.addEventListener('error', () => { const t = doc.createElement('h1'); t.textContent = 'tinylittleme'; n.replaceWith(t); logEv('logo', 'menylogo lastet ikke: tekst brukes'); });
-    if (!st.closed) { st.shown = true; schedule(); }
+    if (!st.closed) { st.shown = true; st.why = 'menyen vises'; schedule(); }
   }
+  // R324: spillet er klart (forvarmingen før første bilde er ferdig): lasteskjermen lukkes når den har stått minst splashMinMs, ikke først etter splashMaxMs
+  function ready(why = 'spillet er klart') { if (st.closed) return; st.shown = true; st.why = why; schedule(); }
   const sp = splash();
   if (sp) { const im = sp.querySelector('img'); if (im) im.addEventListener('error', () => closeSplash('bildet lastet ikke', true)); if (!getOn()) closeSplash('valget er av', true); else schedule(); }
-  return { menu, closeSplash, st };
+  return { menu, ready, closeSplash, st };
 }

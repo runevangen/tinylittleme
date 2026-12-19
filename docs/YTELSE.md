@@ -229,3 +229,34 @@ Målt med `tools/perf_rank.cjs` (SwiftShader, iPhone 14, startposisjon; statiske
 **Startprøve (alltid på, ingen kostnad):** `startProbe` tar tid fra start av `main.js` til første bilde og de første 10 bildetidene, og logger `ytelse`: «oppstart: brettlasting X ms til første bilde; første 10 bilder: størst Y ms (bilde N), snitt Z ms». Samme linje står først under «Fps-runde» i rapporten. Hvis Y er rundt 349 ms og N er 1–2, er hakket første bilde (teksturopplasting og skyggekart); ligger det senere, se `hakk`-linjen og `shadere` rett etter.
 **Budsjett:** statisk er ingen rom over taket (Stue målt her 165 kall, 16 952 trekanter mot tak 193 og 25 300), så `perf_budget.js` er uendret. Skygge av og 4 lys kompilerer shadere på nytt (lysantall og skygge er en del av programnøkkelen): det logges som «nytt shaderprogram etter forvarming» i målingen og er ikke en feil i spillet.
 **Her (SwiftShader, ingen GPU, ca. 1 fps):** modusen kjører, tabellen og kortet vises (se Playwright `devices['iPhone 14']`, Stue, Barnerom 2, Bad 2), men fps-tallene er CPU-rasteriering og sier ingenting om iPhone. **Testes på iPhone:** Rune trykker FPS-RUNDE i Stue, Barnerom 2 og Bad 2 og sender rapporten; da står GPU/CPU-svaret i tabellen. Test: `test_fpsrun.mjs`.
+
+## R324 · Flyt: fjern rykk og napp
+**Bakgrunn:** Runes rapport v2.399: verste bilde 1390 ms, de første bildene opptil 1206 ms, nye shadere etter forvarming, snitt 25 fps i flere rom.
+
+**Måling:** `tools/live_flyt.cjs` (Playwright, iPhone 14-oppløsning, SwiftShader uten GPU, oppløsning 1×) spiller oppstart, gange i 3D (Byggeskolen sted 1 og Hyllebroen runde 2), byggeskjermen, åpne bygg med Bygg i verden og PRØV med filmkamera og sakte film, og teller bildetider og nye shaderprogram. Uten GPU er hvert bilde 130–400 ms, så «hakk» = bilde over 50 ms **og** over 2 × median (`flyt_logic.js` `frameStats`). Rådata: `docs/ytelse_r324_for.json`, `docs/ytelse_r324_etter.json` (standard, 5 s ventetid) og `docs/ytelse_r324_etter_20s.json` (`FLYT_LS=tlm.flytmax=20000`: forvarmingen rekker å bli ferdig før første bilde, slik den skal på en telefon med GPU).
+
+**Funn:**
+1. Det største hakket er oppstarten: første spillbilde kompilerer 27 shadere på én gang (3150–3550 ms her), og deretter kjører forvarmingen 15–17 steg à 350–700 ms *mens spillet vises* (de «første bildene» i rapporten). Forvarmingssteget tegnet også en halv scene i et eget `setTimeout`, og de lange bildene fikk Auto-oppløsning til å senke oppløsningen (ny `setSize`) like etter start.
+2. Med standardoppsettet kom det ingen nye shadere etter forvarmingen i scenene (gange, byggeskjerm, Bygg i verden, PRØV med filmkamera og sakte film). Men forvarmingen viste bare det som var skjult *da planen ble laget*: skjules noe mens den pågår (Bygg i verden skjuler figuren når byggeskjermen åpner), ble det aldri forvarmet, og første PRØV i Byggeskolen kompilerte 5 nye shadere for 3D-tiny (målt etter første versjon av endringen). Nå samles det som er skjult på nytt i hvert steg.
+3. Hovedtråden bruker ca. 7 ms JS per bilde ved gange; resten er tegning. Allokering ved gange ca. 1,7 KB per bilde (CPU- og heap-profil i CDP). Små faste kostnader per bilde: gulvhøyden (`Math.max(...filter.map)`) og to nye `Vector3` per kamerasjekk, og versjonskortet skrev `textContent` hvert halve sekund.
+
+**Gjort:**
+- **Forvarming før første bilde** (`tlm.flytfirst`, standard på): stegene kjøres i `frame()` rett før bildet (ikke i et eget `setTimeout`), med prøvetegningen klippet til én piksel (`setScissor`, samme shadere, nesten ingen fyll). Til forvarmingen er ferdig (høyst `tlm.flytmax`, 5 s) gjøres alt i `render()` (figur, lys, utoning får riktig tilstand) unntatt selve tegningen (spillet går som før bak lasteskjermen, men uten hakk-, fps- og oppløsningsmåling). Så lukkes lasteskjermen (`logoUi.ready`, minst 0,7 s) i stedet for etter faste 6 s. Logg: `ytelse: flyt: første bilde etter N ms (forvarming ferdig | tidsfrist …)`.
+- **Forvarmingen viser det som er skjult nå** (ikke bare da planen ble laget), så 3D-tiny forvarmes selv om Bygg i verden skjuler figuren mens forvarmingen pågår.
+- **Ingen nye objekter per bilde i kameraet:** gjenbrukte vektorer, gulvhøyden hurtiglagret per brett (`floorTop`).
+- **Jevn kamerafølging:** kameraavstanden (når noe er i veien) bruker `lerpDt` (`tlm.flytcam`): samme bane ved 30 og 60 fps, ingen byks etter et langt bilde.
+- **Sakte film glir ut:** filmkameraets sakte film (R318) går tilbake til full fart med smoothstep de siste 0,35 s (`slowTempo`), ikke brått. Starten er fortsatt brå (kuttet til tett på skjer samtidig). Bare avspillingstempo; fysikken og stegene er de samme.
+- **Versjonskortet** skriver bare når teksten endres.
+
+**Før og etter (SwiftShader, første 10 spillbilder etter start):**
+
+| | Før: verste | Før: hakk | Etter (5 s): verste | Etter (5 s): hakk | Etter (forvarming ferdig før bildet): verste | hakk |
+|---|---|---|---|---|---|---|
+| Byggeskolen sted 1 | 3550 ms | 2 | 1167 ms* | 0 | 350 ms | 0 |
+| Hyllebroen runde 2 | 3150 ms | 4 | 1467 ms* | 1 | 417 ms | 0 |
+
+\* Her (SwiftShader) bruker forvarmingen 9–10 s, så 5 s-fristen går ut, og resten av stegene går i de første spillbildene (som før R324, men færre). På iPhone forventes forvarmingen å bli ferdig innen fristen (ekte tall: **testes på iPhone**, se rapportens `ytelse: flyt: første bilde etter …` og `oppstart: … første 10 bilder`).
+
+Gange, byggeskjerm, Bygg i verden og PRØV med filmkamera og sakte film: 0 nye shadere og 0 hakk etter (før: 0 nye shadere, 0 hakk; tallene her er SwiftShader og ujevne fra kjøring til kjøring, derfor har taket litt slakk). Snitt-fps her er CPU-rasterisering og sier ikke noe om iPhone: **ekte fps og følelse testes på iPhone**.
+
+**Vakt:** `node tools/live_flyt.cjs` (NODE_PATH=$(npm root -g)) feiler hvis et scenario får nye shadere etter forvarmingen eller flere hakk enn taket i `FLYT.budget` (`flyt_logic.js`). `test_flyt.mjs` (i `npm test`) holder logikken og hektene.
