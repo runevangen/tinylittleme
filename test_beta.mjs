@@ -53,4 +53,5 @@ assert.match(build, /function labNm\(s, date = false\) \{ return betaSiteName\(/
 assert.ok(!/19\.12/.test(main.split('betaBtn = ')[1].split('\n')[0]), 'datoen står ikke fast i UI-koden');
 assert.match(html, /'beta_data', 'beta_logic'/);
 assert.match(rd('docs/NIVAER.md'), /beta_data\.js/);
+assert.match(build, /stageLockedFor = \(site\) => [^\n]*!\(lab && isBeta\(site\.id\)\)/, 'R344: BETA-stedene er aldri låst');
 console.log('test_beta: OK');

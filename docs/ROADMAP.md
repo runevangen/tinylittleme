@@ -100,6 +100,10 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 ## Ferdige punkter
 
+### [x] R344 · BETA 1 og BETA 2 åpne for alle (Fra Rune) (v2.423)
+
+**Bakgrunn:** En ny spiller fikk BETA 2 låst («Bestå Mesterprøven først») og så bare stedet dempet. **Gjort:** BETA-stedene (lab8, lab16) låses aldri; resten av Byggeskolen låses opp som før.
+
 ### [x] R343 · «Bygg i verden» på som standard i Byggeskolen (Fra Rune, en annen tester så gammelt utseende) (v2.421)
 
 **Bakgrunn:** En annen tester så den gamle flate byggeskjermen i BETA-stedene, fordi «Bygg i verden» var av som standard og bare Rune hadde slått det på. **Gjort:** uten eget valg er det på i Byggeskolen og av på andre brett (`worldChoice`); eget valg under ⚙ gjelder overalt.

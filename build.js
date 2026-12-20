@@ -242,7 +242,7 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
   const pstore = playStore(st0), gstore = { get: (k, d) => (playHere() ? pstore : st0).get(k, d), set: (k, v) => (playHere() ? pstore : st0).set(k, v) };   
   let freeSite = null;   // R260: hurtiglenken (LAB 8) åpner stedet selv om det forrige ikke er bestått
   const playLockedFor = (site) => !!site && site.id !== freeSite && playLocked({ levelId, site, passed: firstPassed(getBuildStars(st0, PLAY.firstLevel)), lockOn: getPlayLock() });
-  const stageLockedFor = (site) => !!site && site.id !== freeSite && !!stageCfg().on && hasStage(site) && stageLocked(sites, gPass(), site.id, stageCfg().lock !== false);
+  const stageLockedFor = (site) => !!site && site.id !== freeSite && !(lab && isBeta(site.id)) /* R344: BETA 1 og BETA 2 er åpne for alle */ && !!stageCfg().on && hasStage(site) && stageLocked(sites, gPass(), site.id, stageCfg().lock !== false);
   let winOver = false, winR2 = null;   // R126: runde 2 for siste bestått prøve ({ ev, rec })
   const loadsOn = () => (getLoads() || !!lab || requiredLoads(lsite()).length > 0);
   const loadList = () => offered(lsite(), getLoads() || !!lab);

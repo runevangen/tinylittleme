@@ -1,6 +1,7 @@
 // R146: NYTT-menyen på to språk. id (fra changes_data.js) → [kortere norsk tittel eller null (da brukes title i changes_data.js), engelsk tittel, engelsk «slik tester du»].
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
+  'r344-beta-apen': [null, 'BETA 1 and BETA 2 are open to everyone, without passing the earlier places', 'Main menu → Build School → BETA 2 (or LAB 16). You can build right away, even as a new player.'],
   'r343-verden-standard': [null, 'Build School shows the 3D world behind the build screen for everyone, new players too', 'Main menu → Build School → BETA 2. Tap BUILD: the 3D world shows behind the bridge. Can be turned off under ⚙ → Building.'],
   'r338-ta-over-kamera': [null, 'You can take over the film camera in TRY: drag or pinch, and the view stays where you put it for the rest of the test.', 'Tap «more ▾» on the main menu and then BETA 2. Tap SHOW SOLUTION and then TRY. Drag with one finger or pinch with two: the film stops and the view stays where you put it, also in the sack rounds. Tap TRY again: the film camera takes over again.'],
   'r334-faerre-hakk': [null, 'Fewer stutters in BETA 2: the build screen and TRY run smoother, especially the moment the bridge is built and tiny starts walking.', 'Tap «more ▾» on the main menu and then BETA 2. Tap SHOW SOLUTION, ADD NEXT PIECE a few times and then TRY: the film and the sack rounds should run without big jerks.'],
