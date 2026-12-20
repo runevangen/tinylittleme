@@ -6,6 +6,7 @@ import { createCine3d, cine3dLog, CINE3D, shotName } from './build_cine3d_logic.
 import { partType } from './build_logic.js';
 import { chainEnds } from './build_chain_draw.js';
 import { BEAM_NARROW, darken } from './build_roles_view.js';
+import { walkStrip, bodyHits, C3SMOOTH } from './build_c3smooth_logic.js';   // R331: bjelkene står aldri i gangstripa til tiny; tid per bilde og «del i kroppen» til rapporten
 
 export const C3_MAX = 640;   // tak på antall biter i 3D-broen (en stav er 4–10 biter)
 export const C3_CSS = `#bld>canvas{transition:opacity .5s ease}#bld.c3>canvas{opacity:0}`;
@@ -31,7 +32,7 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null }
   const CAR_COL = new THREE.Color(0xe0483a), WHEEL_COL = new THREE.Color(0x2a2a30);
   function drawBridge(site, pose, pass, depth, cars = null) {
     n = 0; no = 0; nCars = 0; obs.length = 0; if (!site || !pose) { mesh.count = 1; return 0; }
-    const sx = site.x || 0, sy = site.y || 0, sz = site.z || 0, bd = depth * 0.36, bz = sz + (depth - bd) / 2 - 0.04;
+    const sx = site.x || 0, sy = site.y || 0, sz = site.z || 0, ws = walkStrip(sz, depth), bd = ws.d, bz = ws.z;   // R331: bjelkestripa utenfor gangstripa (før: bd = 0,36 × dybden, litt inn fra baksiden; samme når det er plass)
     for (const p of pose.parts || []) {
       const t = partType(p.type), beam = !!pass && pass.has(p.id), col = colOf(p.type, beam), dep = beam ? bd : depth, z = beam ? bz : sz, hh = t.h * (beam ? BEAM_NARROW : 1);
       if (p.kind === 'chain') {
@@ -56,23 +57,26 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null }
   }
 
   let c3 = null, cur = null, site = null, runs = 0, hidden = null, logged = false, peak = 0;
+  const perf = { n: 0, sum: 0, max: 0, slow: 0, hits: 0, last: 0 };   // R331: tid per bilde for filmens egen logikk (broen + kameraet), og bilder med en del i kroppen til tiny
   const touch = { two: null };
   function begin({ site: s, dir = 1, env = {}, hideGroup = null } = {}) {
     if (c3 && c3.active) { c3.run(); hideAgain(hideGroup); return true; }   // ny sekkrunde: kameraet blir i 3D (R328: og et bygg som nå står i verdenen skjules, ellers står det to broer oppå hverandre)
     end('ny prøve', true);
-    site = s; c3 = createCine3d({ seed: 11 + 37 * ++runs, dir, env: { ...env, obs: env.obs || (() => obs) } }); cur = null; logged = false; peak = 0;
+    site = s; c3 = createCine3d({ seed: 11 + 37 * ++runs, dir, env: { ...env, obs: env.obs || (() => obs) } }); cur = null; logged = false; peak = 0; perf.n = perf.sum = perf.max = perf.slow = perf.hits = 0;
     hidden = hideGroup && hideGroup.visible ? hideGroup : null; if (hidden) hidden.visible = false;   // et bygg som alt står i verdenen skjules (3D-broen følger prøven)
     mesh.visible = true; root?.classList.add('c3');
     logEv('bygg', `R327 3D-filmkamera ${s?.id || ''}: inn (${CINE3D.inDur.toFixed(2)} s), første bilde ${shotName(c3.first)}`); return true;
   }
   function hideAgain(g) { if (!g || !g.visible) return; if (hidden && hidden !== g) hidden.visible = true; hidden = g; g.visible = false; }   // R328: et bygg som kommer i verdenen under filmen (vunnet runde) skjules også
-  function logRun() { if (!c3 || logged) return; logged = true; logEv('bygg', cine3dLog(site?.id, c3.list, { taken: c3.taken, slows: c3.slows, runs: c3.runs, sight: c3.sight }) + (peak ? `, ${peak} biter i 3D-broen` : '')); }
+  function logRun() { if (!c3 || logged) return; logged = true; logEv('bygg', cine3dLog(site?.id, c3.list, { taken: c3.taken, slows: c3.slows, runs: c3.runs, sight: c3.sight }) + (peak ? `, ${peak} biter i 3D-broen` : '')); if (perf.n) logEv('bygg', `R331 jevn 3D-film ${site?.id || ''}: ${C3SMOOTH.on ? 'på' : 'av'}, ${c3.cuts} klipp (${c3.sightCuts} av dem for fri sikt, ${c3.catches} myke innhentinger), filmens logikk ${(perf.sum / perf.n).toFixed(1)} ms i snitt, maks ${perf.max.toFixed(1)} ms, ${perf.slow} bilder over 4 ms, ${perf.hits} bilder med en del i kroppen til tiny`); }
   // ett bilde: broen fra posen, kameraet fra tiny. fig = [x, y, z] (føttene til 3D-tiny)
   function frame(dt, { pose = null, cars = null, pass = null, depth = 4, fig = null, done = false, broke = false, fell = false, won = false, stress = 0, hide = null } = {}) {
     if (!c3) return null;
+    const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
     if (c3.phase !== 'off') hideAgain(hide);
     if (c3.phase !== 'off' && pose) { const k = drawBridge(site, pose, pass, depth, cars); if (k > peak) peak = k; }
     cur = c3.step(dt, { fig, done, broke, fell, won, stress });
+    if (t0) { const ms = performance.now() - t0; perf.n++; perf.sum += ms; perf.last = ms; if (ms > perf.max) perf.max = ms; if (ms > 4) perf.slow++; }
     if (c3.phase === 'off') end('ferdig');
     return cur;
   }
@@ -109,6 +113,7 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null }
     begin, frame, finish, end, take, down, move, up, drawBridge, mesh,
     cam: () => (c3 && cur ? cur : null),
     get on() { return !!c3; }, get active() { return !!c3 && c3.active; }, get taken() { return c3 ? c3.taken : null; },
-    get tempo() { return c3 ? c3.tempo : 1; }, get list() { return c3 ? c3.list : []; }, get phase() { return c3 ? c3.phase : 'off'; }, get shot() { return c3 ? c3.shot : ''; }, get count() { return n; }, get obs() { return obs; }, get cars() { return nCars; }, get sight() { return c3 ? c3.sight : null; },
+    get tempo() { return c3 ? c3.tempo : 1; }, get perf() { return { ...perf, cuts: c3 ? c3.cuts : 0, sightCuts: c3 ? c3.sightCuts : 0, catches: c3 ? c3.catches : 0 }; },
+    hits: (p) => { if (!c3 || !p) return 0; const n = bodyHits(p, obs); if (n) perf.hits++; return n; },   /* R331: main.js spør hvert bilde om en del står inne i kroppen til 3D-tiny (det som vises) */ get list() { return c3 ? c3.list : []; }, get phase() { return c3 ? c3.phase : 'off'; }, get shot() { return c3 ? c3.shot : ''; }, get count() { return n; }, get obs() { return obs; }, get cars() { return nCars; }, get sight() { return c3 ? c3.sight : null; },
   };
 }

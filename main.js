@@ -49,6 +49,7 @@ import { worldOn as buildWorldOn, WORLD_SCOPES as BW_SCOPES, migrateFreeze, WORL
 import { WTRANS as BWTRANS, blendCam as bwBlend, gameLook as bwGameLook } from './build_world_trans.js';   // R305: overgang inn og ut (kamerafart)   // R303: Brobygging 2.0, bygg i verden (erstatter R299 frys og zoom)
 import { HERO3D as H3C, heroPos as h3Pos, heroDir as h3Dir, heroYaw as h3Yaw, turnTo as h3Turn, heroPhase as h3Phase, packScale as h3Pack, heroMood as h3Mood, heroProxy as h3Proxy, heroLog as h3Log } from './build_hero3d_logic.js';   // R304: ekte 3D-tiny går over broen i PRØV   // R303: Brobygging 2.0, bygg i verden (erstatter R299 frys og zoom)
 import { gait3d } from './build_gait_logic.js';
+import { setC3Smooth, createFootSmooth } from './build_c3smooth_logic.js';   // R331: jevn 3D-film i PRØV (kameraet på fjær, 3D-tiny glattet og på dekket, ingen del i kroppen)
 import { MODES3D as C3_MODES } from './build_cine3d_logic.js';   // R327: 3D-filmkamera i PRØV (build.js og build_cine3d_view.js; kameraet settes i worldFrame)   // R320: gangart (kryper, går tungt, drar seg opp) også på 3D-tiny
 import { setStep3d, createBackWatch, backStep, backLine } from './build_step3d_logic.js';
 import { setBeamSolid, createInsideWatch, insideStep, insideLine } from './build_beamsolid_logic.js';   // R326: bjelker og skråstag i en bygd bro er faste for figuren; logg hvis han likevel havner inne i en bygd del   // R321: jevn gange over skjøter i en bygd bro (fysikken i physics.js), logg hvis han likevel skyves bakover
@@ -419,6 +420,7 @@ let buildStep3d = store.get('tlm.buildstep3d', true) !== false; setStep3d({ on: 
 let buildBeamSolid = store.get('tlm.buildbeamsolid', true) !== false; setBeamSolid({ on: buildBeamSolid }); const insideWatch = createInsideWatch();   // R326: på som standard
 let buildGait = store.get('tlm.buildgait', true) !== false;   // R320: tiny går, går tungt, kryper eller drar seg opp etter bratthet i PRØV (på som standard)
 let buildHero3d = store.get('tlm.buildhero3d', true) !== false;   // R304: bygg i verden: ekte 3D-tiny går over broen i PRØV (på som standard)
+let buildC3Smooth = store.get('tlm.c3smooth', true) !== false; setC3Smooth({ on: buildC3Smooth }); const h3Foot = createFootSmooth();   // R331: på som standard
 let buildCine3d = C3_MODES.includes(store.get('tlm.buildcine3d', 'beta')) ? store.get('tlm.buildcine3d', 'beta') : 'beta';   // R327: 3D-filmkamera i PRØV (standard: bare BETA 2)
 let buildCine = store.get('tlm.buildcine', true) !== false;   // R300: filmkamera i PRØV (alle brobrett fra R317); R318: på som standard
 setJuiceCfg({ on: buildJuice }); setFamCfg({ fall: buildFall }); setSwayCfg({ on: buildSway }); setStiff(buildStiff);
@@ -2450,6 +2452,7 @@ const SETTINGS = [
   fl('buildfam_anchor', 'admin', 'Byggefysikk Familie: faste fester (festet i klippen ryker ikke; delene selv kan fortsatt ryke). Av = festene kan ryke som i Ingeniør', FAM_DEF.anchor, () => famAnchor, kp('tlm.buildfam_anchor', (v) => { famAnchor = v; setFamCfg({ anchor: v }); logEv('bygg', `byggefysikk familie: faste fester ${v ? 'på' : 'av'}`); })),
   rg('buildaxial', 'admin', 'Byggeskjerm: knekk-, strekk- og knusegrense langs delene (faktor, 1 = standard; Euler-lasten E·h³/L²)', 1, 0.3, 3, 0.1, () => buildAxial, kp('tlm.buildaxial', (v) => { buildAxial = v; }), { digits: 1 }),
   rg('buildstrength', 'admin', 'Byggeskjerm: hvor sterkt bygget er (faktor på brekkgrensene, 1 = standard)', 1, 0.5, 2, 0.1, () => buildStrength, kp('tlm.buildstrength', (v) => { buildStrength = v; }), { digits: 1 }),
+  fl('c3smooth', 'admin', 'Jevn 3D-film i PRØV (R331): filmkameraet glir på en myk fjær (ingen rykk når tiny spretter), siktsjekken bytter ikke bilde fram og tilbake, og 3D-tiny glattes og står alltid oppå dekket, aldri inne i en bjelke. Av = som før R331 (til sammenligning)', true, () => buildC3Smooth, kp('tlm.c3smooth', (v) => { buildC3Smooth = v; setC3Smooth({ on: v }); logEv('bygg', `R331 jevn 3D-film ${v ? 'på' : 'av'}`); })),
   fl('buildbeamsolid', 'admin', 'Faste bjelker i en bygd bro (R326): bjelker, skråstag og støtter du har bygd stopper figuren i verdenen (i stripa bak veibanen der de tegnes); du kan gå langs veibanen foran dem, tråkke over lave og stå på brede. Gjelder neste gang bygget settes i verden. Av = du går gjennom dem som før', true, () => buildBeamSolid, kp('tlm.buildbeamsolid', (v) => { buildBeamSolid = v; setBeamSolid({ on: v }); logEv('bygg', `R326 faste bjelker ${v ? 'på' : 'av'}`); })),
   fl('buildstep3d', 'admin', 'Jevn gange over en bygd bro (R321): skjøter og knekker mellom delene i en bro du har bygd er trinn, ikke vegger, også når broen gir etter (live-vekt), og en del som fjærer opp dytter deg aldri bakover. Av = som før', true, () => buildStep3d, kp('tlm.buildstep3d', (v) => { buildStep3d = v; setStep3d({ on: v }); logEv('bygg', `R321 jevn gange over bygd bro ${v ? 'på' : 'av'}`); })),
   fl('buildworld', 'admin', 'Byggeskjerm: et prøvd bygg står i verden som solid (figuren kan gå på det)', true, () => buildWorld, kp('tlm.buildworld', (v) => { buildWorld = v; })),
@@ -4030,7 +4033,7 @@ let h3 = null;   // R304: 3D-tiny i PRØV: { sim, dir, yaw, airT, landT, mood, l
 function hero3dFrame(site, fig, dt) {   // fysikkfiguren fra byggeskjermen (build.js) → spillets egen figur, med spillets egen gange-, hopp- og fallanimasjon
   if (!fig || !site) { if (h3) { h3 = null; hero.root.visible = false; } return; }
   dt = Math.max(0, Math.min(0.1, dt || 0));
-  if (!h3 || h3.sim !== fig.sim) { const dir = h3Dir(site, fig); h3 = { sim: fig.sim, dir, yaw: h3Yaw(dir), airT: 0, landT: 1, mood: '', end: '' }; hero.yaw = h3.yaw; hero.yawPrev = h3.yaw; hero.pv = null; logEv('bygg', h3Log(site.id, 'går over broen', h3Pos(site, fig))); }
+  if (!h3 || h3.sim !== fig.sim) { const dir = h3Dir(site, fig); h3 = { sim: fig.sim, dir, yaw: h3Yaw(dir), airT: 0, landT: 1, mood: '', end: '' }; hero.yaw = h3.yaw; hero.yawPrev = h3.yaw; hero.pv = null; h3Foot.reset(); logEv('bygg', h3Log(site.id, 'går over broen', h3Pos(site, fig))); }
   const k3 = bld.world.cine3d?.(), c3Side = k3 && k3.k > 0.5 && k3.side < 0 ? -1 : 1;   // R327: i 3D-filmen vender tiny ansiktet litt mot den siden de nære bildene tas fra
   h3.dir = h3Dir(site, fig, h3.dir); h3.yaw = h3Turn(h3.yaw, h3Yaw(h3.dir, H3C.toCam * c3Side), dt);
   if (fig.supported) { if (h3.airT > 0) h3.landT = 0; h3.airT = 0; h3.landT += dt; } else h3.airT += dt;
@@ -4041,7 +4044,8 @@ function hero3dFrame(site, fig, dt) {   // fysikkfiguren fra byggeskjermen (buil
   const gph = fig.gait ? fig.gait.ph % (Math.PI * 2) : h3Phase(fig.u);   // R320: fasen fra distansen han faktisk går (samme som 2D-beina)
   hero.ph = gph - dt * (2.2 + sp); hero.gph = gph - Math.PI * sp * dt / (hero.stepLen || 0.3);   // skrittene i takt med 2D-beina (legT, R292), uansett styring
   poseHero(p, now, dt, 'build'); animateHero(p, now, dt); h3Gait(fig.gait, dt);
-  hero.yaw = h3.yaw; hero.root.rotation.y = h3.yaw; hero.root.position.set(p.x, p.y, p.z); hero.packG.scale.setScalar(h3Pack(fig.size));
+  const fp = h3Foot.step(dt, [p.x, p.y, p.z], { supported: !!fig.supported, obs: bld.world.c3obs?.() || null }) || [p.x, p.y, p.z];   // R331: glattet, oppå dekket og forbi deler i veien (i 3D-filmen)
+  hero.yaw = h3.yaw; hero.root.rotation.y = h3.yaw; hero.root.position.set(fp[0], fp[1], fp[2]); hero.packG.scale.setScalar(h3Pack(fig.size)); bld.world.c3hits?.(fp);
   hero.root.visible = true;
 }
 // R320: gangarten på 3D-tiny: lener seg og pumper med armene i slak bakke, kryper på alle fire i bratt bakke, drar seg opp med armene ved en kant.
