@@ -88,7 +88,7 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 ## Ferdige punkter
 
-### [x] R337 · Hakk og tiny i plankene når treet sprekker i BETA 2 (Fra tester: Rune, v2.419) (v2.421)
+### [x] R337 · Hakk og tiny i plankene når treet sprekker i BETA 2 (Fra tester: Rune, v2.419) (v2.422)
 
 **Bakgrunn:** Rapport fra Rune (v2.419, iPhone, Byggeskolen sted 16 BETA 2, tilbakemelding 7d494e6a, samme sak som 6ebf3256): PRØV går fint til trefagverket begynner å sprekke under de tyngre sekkene; da hakker det kraftig (verste bilde 113 ms, 6 bilder over 33 ms; i en rapport uten brudd var verste 32 ms), og tiny synker delvis ned i plankene. Loggen: 9 brudd, «bygg revnet st18», «bro_brudd løs del faller som stiv bit (8 kuler)», KJEMPESEKK brakk tre. Runes bygg: `TLM1.WzMsImxhYjE2IixbWy01MjUwLDE3NTBdLFstMzUwMCwxNzUwXSxbLTE3NTAsMTc1MF0sWzAsMTc1MF0sWzE3NTAsMTc1MF0sWzM1MDAsMTc1MF0sWzUyNTAsMTc1MF1dLFtbMiw5LDBdLFszLDEwLDBdLFs0LDExLDBdLFs1LDEyLDBdLFs2LDEzLDBdLFs3LDE0LDBdLFs4LDE1LDBdLFs5LDEwLDBdLFsxMCwxMSwwXSxbMTEsMTIsMF0sWzEyLDEzLDBdLFsxMywxNCwwXSxbMTQsMTUsMF0sWzAsOSwwXSxbMTUsMSwwXSxbOSwzLDBdLFsxMCw0LDBdLFsxMSw1LDBdLFsxMyw1LDBdLFsxNCw2LDBdLFsxNSw3LDBdXV0.557kcu`. Innstillinger: Bygg i verden på, kraftig vinkel, FOV 70, maur som last, trekanthjelp av, glass 1,5, lyd av.
 
@@ -99,6 +99,10 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 4. Mål før og etter med samme verktøy; tallene i CHANGELOG.
 
 **Ferdig når:** Playwright-målingen med Runes bygg viser ingen bilder over 50 ms rundt bruddene og 0 bilder med føtter under dekket; node-/live-test som fanger det; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk) med test i BETA 2 (lab16).
+
+### [x] R343 · «Bygg i verden» på som standard i Byggeskolen (Fra Rune, en annen tester så gammelt utseende) (v2.421)
+
+**Bakgrunn:** En annen tester så den gamle flate byggeskjermen i BETA-stedene, fordi «Bygg i verden» var av som standard og bare Rune hadde slått det på. **Gjort:** uten eget valg er det på i Byggeskolen og av på andre brett (`worldChoice`); eget valg under ⚙ gjelder overalt.
 
 ### [x] R338 · Spilleren tar over filmkameraet (fra Rune, BACKLOG 2026-12-19) (v2.420)
 

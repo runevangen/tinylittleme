@@ -708,7 +708,17 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
 
   // ---- R44: zoom ----
   const GOAL_TOP_PX = 165;   // R306: målpunktet minst så langt under toppen (⚙/i-raden er ca. 106–150 px, roboten står over punktet)
-  const fitNow = () => {   // R72: i rutenett-modus vises punktene minst 44 px fra hverandre (om stedet er bredt nok), midtstilt rundt dekket
+  // R343: på stående skjerm ligger (i) og søppelbøtta i en kolonne øverst til venstre, under TOPPX; den øverste knuten (ankeret) skal ligge under dem
+  let safeProbe = null;
+  const safeTopPx = () => { try { if (!safeProbe) { safeProbe = document.createElement('div'); safeProbe.style.cssText = 'position:fixed;top:0;left:0;width:0;visibility:hidden;pointer-events:none;height:max(8px,env(safe-area-inset-top))'; document.body.appendChild(safeProbe); } return safeProbe.getBoundingClientRect().height || 8; } catch (e) { return 8; } };
+  const leftColBottom = () => (bux.on() || cbx.on()) ? safeTopPx() + 100 + LITE.iBtn : 0;   // (i) og søppelbøtta: top max(8px, safe) + 100 px, høyde 48 (buildlite_view.js, buildclear_view.js)
+  const clearTopCol = (v) => {
+    if (!v || innerHeight <= 520) return v; const yb = leftColBottom(); if (!yb) return v;
+    const an = (grid.on() ? gridAnchors(active) : siteAnchors(active)) || []; if (!an.length) return v; const hi = Math.max(...an.map((a) => a.v)), lo = Math.min(siteStart(active).v, ...an.map((a) => a.v));
+    return fitGoal(v, H, { hiV: hi, loV: lo - 0.3, minY: yb + 10, maxY: H - BOTPX() - 8 });
+  };
+  const fitNow = () => clearTopCol(fitNow0());
+  const fitNow0 = () => {   // R72: i rutenett-modus vises punktene minst 44 px fra hverandre (om stedet er bredt nok), midtstilt rundt dekket
     const sd = cbx.on() ? cbx.insets() : bux.on() ? bux.insets() : { l: 0, r: 0 };   // R93: sidepanelene i liggende format tar plass til siden (R96: også i klassisk skall)
     const v = fitView(active, W - sd.l - sd.r, H, 24, TOPPX(), BOTPX()); if (!grid.on()) return cbx.on() ? { ...v, cu: -(sd.l - sd.r) / (2 * v.scale) } : v;
     const an = mainAnchors(active), span = an.length === 2 ? Math.abs(an[1].u - an[0].u) + 2 : 0, fitSpan = span ? (W - sd.l - sd.r - 32) / span : Infinity;   // R296: et langt spenn (sted 16) skal ha begge ankrene på skjermen, selv om punktene da kommer litt tettere enn GRID_PX
