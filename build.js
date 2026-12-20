@@ -29,7 +29,9 @@ import { createCineCam, cineOn, CINE2 } from './build_cine_logic.js';   // R300:
 import { createCamTake, takeAllowed, isTakeMove, takeLine, againLine, tipOnce } from './build_camtake_logic.js';   // R338: spilleren tar over filmkameraet (dra/klyp under PRØV)
 import { SACK, sackK, sackSize, sackNext, sackResult, saveSack, sackBest, sackPips, sackBreakInfo } from './build_sack_logic.js';   // R277: figuren med sekk som vokser
 import { createSway } from './build_sway_logic.js';   // R257: broen gynger litt etter lasten (bare tegningen)
-import { createJuice, carPose, surfaceAt } from './build_juice_logic.js';   // R257: risting, flis og bil med hjul (bare tegningen)
+import { createJuice, carPose, surfaceAt } from './build_juice_logic.js';
+import { STRAIN, createStrain, strainSpots, strainLog } from './build_strain_logic.js';   // R340: belastningen synes uten fargeskift (sprekker, gnister, frynser)
+import { drawStrain, drawStrainBits } from './build_strain_view.js';   // R257: risting, flis og bil med hjul (bare tegningen)
 import { exportCode, importCode, applyImport } from './build_logic.js';   // R50: deling som kode
 import { createRecorder, createReplay, ghostPose } from './build_replay.js';   // R50: replay og spøkelse
 import { drawGhost } from './build_replay_view.js';
@@ -883,6 +885,7 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
   let simRamp = false;   // R218: den pågående prøven har en bratt planke som er BJELKE (figuren går gjennom): hint-linjen sier det og nevner GULV
   let simPass = new Set();   // delene lasten går forbi i prøven som kjører
   const juice = createJuice(), sway = createSway(); let juiceT = 0, juiceLogged = false, frameDt = 0, swayLogged = false;   // R257
+  const strain = createStrain(); let strainNow = [];   // R340: stavene nær grensen akkurat nå (byggeskjermen og 3D-filmen)
   let roleWarnKey = '', roleWarnRes = { none: false, gaps: [] };
   function roleWarn(B, S = B.site) {
     let sum = 0; for (const p of B.placed) sum += p.u * 1.37 + p.v * 3.11 + (p.rot || 0) * 7.3 + (p.role === ROLE_BEAM ? 0.5 : p.role === ROLE_FLOOR ? 0.25 : 0);
@@ -1074,6 +1077,8 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
         if (p.type === 'weight') { const c = sx(p.u, p.v); g2.fillStyle = '#fff'; g2.font = `700 ${Math.max(9, sc * 0.5)}px system-ui`; g2.textAlign = 'center'; g2.fillText('kg', c.x, c.y + sc * 0.18); }
       }
     }
+    strainNow = !simDone && STRAIN.on ? strainSpots(pose.parts) : []; for (const sp of strain.step(frameDt, strainNow)) logEv('bygg', strainLog(sp));   // R340: sprekker og fliser (tre), gnister (stål), frynser (tau) like før brudd; ingen ny farge på staven
+    if (strainNow.length && !c3v.active) drawStrain(g2, strainNow, sx, sc, tNow);   // under 3D-filmen er byggeskjermen skjult: merkene tegnes bare i 3D
     for (const l of pose.links) {
       if (l.broken) continue; const a = sx(l.a.u, l.a.v), b = sx(l.b.u, l.b.v);
       if (l.kind === 'spring') { drawSpring(g2, a, b, { stress: l.stress, scale: sc }); continue; }   // R51
@@ -1095,6 +1100,7 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
     drawHold(g2);
     if (!swayLogged && sway.peak > 0.1) { swayLogged = true; logEv('bygg', `broen gynger etter lasten (bare tegningen) på ${active.id}`); }   // R48: testlasten (figur, ball, bil eller robot). R257: bilen har hjul som står på veibanen, og kolonnen tegner alle
     drawBits(g2, juice.bits(), sx, sc);   // R257: flis og vanndråper
+    if (strain.count && !c3v.active) drawStrainBits(g2, strain.bits(), sx, sc);   // R340: støv, gnister og fibre
     // brudd: rødt kryss der noe røk
     for (const m of simMarks) { const q = sx(m.u, m.v), k = 9 + 3 * Math.sin(tNow * 8); g2.strokeStyle = '#ff3b30'; g2.lineWidth = 4; g2.lineCap = 'round'; g2.beginPath(); g2.moveTo(q.x - k, q.y - k); g2.lineTo(q.x + k, q.y + k); g2.moveTo(q.x + k, q.y - k); g2.lineTo(q.x - k, q.y + k); g2.stroke(); }
     for (const m of simMarks) { const ring = ringAt(tNow - m.t0); if (!ring) continue; const q = sx(m.u, m.v); g2.beginPath(); g2.arc(q.x, q.y, ring.r, 0, 7); g2.strokeStyle = `rgba(255,59,48,${ring.a.toFixed(2)})`; g2.lineWidth = 4; g2.stroke(); }   // R45: ring der det røk
@@ -1406,7 +1412,7 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
       fig = f ? c3HeroPos(S, f) : null; const st = sim.state.state; done = st !== 'run'; won = st === 'won'; fell = (!!f && f.v < low) || st === 'lost';
       broke = simBreaks.length > c3NB; c3NB = simBreaks.length; stress = c3Pose ? maxStress(c3Pose.parts || []) : 0;
     }
-    c3v.frame(dt, { pose: c3Pose, cars: c3Cars, pass: simPass, depth: active ? worldMeshDepth(active) : 4, fig, done, broke, fell, won, stress, hide: active ? worldMeshes.get(active.id) || null : null, ip: c3PoseIp });   // R328: et bygg som kommer i verdenen under filmen skjules
+    c3v.frame(dt, { pose: c3Pose, cars: c3Cars, pass: simPass, depth: active ? worldMeshDepth(active) : 4, fig, done, broke, fell, won, stress, hide: active ? worldMeshes.get(active.id) || null : null, ip: c3PoseIp, strain: STRAIN.on ? { spots: strainNow, bits: strain.count ? strain.bits() : null } : null });   // R340: samme sprekker, gnister og frynser i 3D, og ingen rødfarge på staven   // R328: et bygg som kommer i verdenen under filmen skjules
   }
   function startSim() {
     if (blk.on()) return false;   // R111: ingen PRØV mens stedet er låst
@@ -1471,6 +1477,7 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
     sack = { lv: 0, done: null, save: null, grid: false }; simMassK = 1;   // R277
     spSnd.reset(); spLogged.clear();   // R196
     juice.clear(); sway.clear(); juiceLogged = false; swayLogged = false;   // R257
+    strain.clear(); strainNow = [];   // R340
     famRun = null; famSum = null;   // R247
     const stale = staleKeys({ sim, simAcc, simMarks, simDone, simBreaks, simWhy, simHelp, confetti, breakAt, loadMore, winSolved, winOver, replaying, recorder, ghostRec, gPeaks, gSum, gSpeed });
     ({ sim, simAcc, simMarks, simDone, simBreaks, simWhy, simHelp, confetti, breakAt, loadMore, winSolved, winOver, replaying, recorder, ghostRec, gPeaks, gSum, gSpeed } = blankRun());
@@ -1769,6 +1776,7 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
     camtake: () => ({ taken: ctk.taken, runs: ctk.runs, rounds: ctk.rounds, takes: ctk.takes, cam2: cam ? { taken: cam.taken, shot: cam.shot, list: cam.list } : null, view: view ? { ...view } : null }),   // R338: til tester
     cine3d: () => ({ on: c3v.on, active: c3v.active, phase: c3v.phase, shot: c3v.shot, list: c3v.list, taken: c3v.taken, bits: c3v.count, cam: c3v.cam(), mode: c3Mode() }),   // R327: til tester
     c3obs: () => c3v.obs.map((o) => ({ ...o })),   // R331: til målingen (de bygde delene i 3D-filmen)
+    strain: () => ({ on: STRAIN.on, spots: strainNow.map((q) => ({ id: q.id, mat: q.mat, k: +q.k.toFixed(2) })), bits: strain.count, made: strain.made, seen: strain.seen, c3: c3v.strainCount }),   // R340: til tester
     c3take: (kind = 'dra') => c3v.take(kind, c3Fig()),   // R327: til tester (det samme som et drag/klyp på skjermen)
     c3sight: () => { const c = c3v.cam(), f = c3Fig(); if (!c || !f) return null; const asp = W / Math.max(1, H), hd = [f[0], f[1] + CINE3D.head, f[2]], low = [f[0], f[1] + (c.shot === 'face' ? CINE3D.head * 0.5 : 0.1), f[2]]; return { clear: sightClear(c.pos, f, c3v.obs), frame: inFrame(c.pos, c.look, c.fov, asp, hd) && inFrame(c.pos, c.look, c.fov, asp, low), cover: +coverFrac(c.pos, c.look, c.fov, W / Math.max(1, H), c3v.obs, { feetY: f[1] }).toFixed(2), fixes: c3v.sight, cars: c3v.cars, fig: f.map((x) => +x.toFixed(2)) }; },   // R328: til tester (siktlinja mot tiny og hvor mye bygde deler dekker bildet)
     cine: () => (cam ? { shot: cam.shot, list: cam.list, scale: view?.scale, base: cam.base.scale } : null),   // R300: til tester
