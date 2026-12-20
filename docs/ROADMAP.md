@@ -60,6 +60,20 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 **Ferdig når:** Playwright (iPhone 14) i et Bygglab-sted viser at et drag/klyp under PRØV stopper filmkameraet til prøven er ferdig og at det starter igjen ved neste PRØV; node-test for tilstanden; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk).
 
+### [ ] R342 · Tiny går ekte på broen: hopper over sprekker og griper tak i kanter (Fra tester: Rune, v2.419, høyeste prioritet etter R337)
+
+**Bakgrunn:** Rune (samtale 20.12, etter rapporten i R337): spillgleden forsvinner når tiny hakker og går gjennom broen; det ser ikke ekte ut. Vi skal gå PÅ broen. R337 fjerner hakket og holder føttene oppå plankene. Dette punktet gjør bevegelsen troverdig når broen endrer seg under ham: «Er det en sprekk, hopper han over. Er det en høyde, må han gripe tak i noe. Dette skal se bra ut, mye bedre enn i dag.» Bygger på R320 (går, kryper, drar seg opp bakker) og R331 (jevn 3D-film).
+
+**Krav:**
+1. Tiny går alltid oppå dekket, i både 2D (byggeskjermen) og 3D (Bygg i verden og filmkameraet): aldri føtter eller kropp gjennom planker eller staver, heller ikke når de bøyer seg, ryker eller faller.
+2. Sprekk eller glipe i dekket foran ham (en stav har røket, eller et ledd har sklidd): han stopper kort, tar sats og hopper over hvis glipen er kort nok; ellers stopper han og ser bekymret ut, eller faller hvis gulvet forsvinner under ham. Ikke går rett gjennom luft.
+3. Høydeforskjell foran ham (et ledd har sunket, en kant står opp): små trinn går han, større trinn griper han tak i kanten og drar seg opp (synlig grep med hendene), og ned hopper han.
+4. Når han faller, griper han etter nærmeste stav eller kant innenfor rekkevidde og kan henge og dra seg opp (som R320-grepet), ellers faller han.
+5. Animasjonene er jevne (ingen rykk, jf. R324/R331), og de bruker R301-ansiktene (spent, sjokkert, jubel). Ingen bilder over 50 ms (jf. R337).
+6. Delt kode, testes i Byggeskolen (lab16 med Runes bygg fra R337, og et par andre steder); viktige hendelser logges med `logEv` (hopp over sprekk, grep, fall).
+
+**Ferdig når:** Playwright (iPhone 14) med Runes bygg i lab16 og et bygg som ryker på midten viser: 0 bilder med føtter eller kropp under dekket, minst ett hopp over en sprekk og ett grep i en kant, i en filmstripe som sendes Rune; node-tester for valgene (gå, hopp, grip, fall); `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk) med test i BETA 2.
+
 ### [ ] R339 · Broen blir stående i verden, og tiny hopper tilbake når den ryker (Fra Rune, Brobygging 2.0 del 1, kjøres etter R337/R338)
 
 **Bakgrunn:** Rune ba 20.12 om full kapasitet i neste runde. Brobygging 2.0 del 1 (BACKLOG) er delvis på plass: Bygg i verden (R303–R306, R316) og 3D-tiny i PRØV (R304). Det som gjenstår er at broen blir en del av verdenen: den står igjen etter bygging, og et brudd under gangen setter ikke spilleren tilbake til start.
