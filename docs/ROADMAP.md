@@ -36,7 +36,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Prinsipp (fra Rune 19.12.2026): bygging er samme spill.** Broer og bygging skal være en like viktig del som resten av spillet, ikke et eget spill. Fysikk, flyt og spillglede skal bli bedre og bedre (målet: minst 200 % bedre enn i dag). Spillet skal flyte: ingen rykk og napp, det skal se fint ut og være morsomt. Flyt, fysikk og spillforståelse går foran nye småfunksjoner. BETA 1 (sted 8) og BETA 2 (sted 16) er lekeplassen for nye byggeidéer, men nye eksperimenter der venter til alle broene har samme funksjoner, fysikk og spillforståelse (R310–R317 ferdig).
 
-### [ ] R334 · Det hakker mye i BETA 2 (Fra tester: Rune, v2.414, etter R333)
+## Ferdige punkter
+
+### [x] R334 · Det hakker mye i BETA 2 (Fra tester: Rune, v2.414, etter R333) (v2.419)
 
 **Bakgrunn:** Rapport fra Rune (v2.414, iPhone, BETA 2, tilbakemelding fef126e3): «hakker veldig mye», også etter R331 (jevn 3D-film). Rapporten viser 60 fps i snitt i byggeskjermen, men verste bilde 130 ms (målt da flagget ble åpnet), 71 shadere og 53 tegnekall. Runes innstillinger: Bygg i verden på, kraftig vinkel på byggeskjermen, synsfelt 70°, maur som last på, FPS vist. Prinsippet «bygging er samme spill»: alt skal flyte.
 
@@ -47,8 +49,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 4. Ingen endring i fysikk eller utseende utover det som trengs.
 
 **Ferdig når:** målingene før og etter står i CHANGELOG (tydelig færre lange bilder), `npm test` og `npm run boot` grønne, NYTT-rad med test i BETA 2.
-
-## Ferdige punkter
 
 ### [x] R333 · LEGG TIL NESTE BIT stopper med «dup» i BETA 2 (Fra tester: Rune, v2.414) (v2.418)
 
