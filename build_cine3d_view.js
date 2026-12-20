@@ -7,9 +7,11 @@ import { partType } from './build_logic.js';
 import { chainEnds } from './build_chain_draw.js';
 import { BEAM_NARROW, darken } from './build_roles_view.js';
 import { walkStrip, bodyHits, C3SMOOTH } from './build_c3smooth_logic.js';
+import { strainMarks, toSite, creakShake } from './build_strain_logic.js';   // R340: sprekker, fliser, frynser og gnister i 3D (samme som byggeskjermen)
 import { createBridgeIp, bitKey } from './build_brkflow_logic.js';   // R337: 3D-broen tegnes mellom fysikkstegene (ingen hopp i sakte film etter et brudd)   // R331: bjelkene står aldri i gangstripa til tiny; tid per bilde og «del i kroppen» til rapporten
 
 export const C3_MAX = 640;   // tak på antall biter i 3D-broen (en stav er 4–10 biter)
+export const C3_STRAIN_MAX = 400;   // R340: tak på merker og biter (sprekker, gnister, støv) i 3D; egen InstancedMesh med samme geometri og materiale (ingen ny shader)
 export const C3_CSS = `#bld>canvas{transition:opacity .5s ease}#bld.c3>canvas{opacity:0}`;
 
 export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, canTake = () => true, onTake = null }) {   // R338: canTake = valget «Ta over filmkameraet»; onTake(kind) etter en overtakelse (logg og hjelpetekst i build.js)
@@ -18,18 +20,53 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1), C = new THREE.Color(), RED = new THREE.Color(0xff4a3a);
   M.compose(P.set(0, -9999, 0), Q.identity(), S.set(1e-3, 1e-3, 1e-3)); mesh.setMatrixAt(0, M); mesh.setColorAt(0, C.set(0xc98a45));   // instanceColor finnes fra start (samme shadernøkkel hele tiden)
   mesh.count = 1; mesh.visible = false; scene.add(mesh);   // skjult, men i scenen: forvarmingen (main.js, R324) viser også skjulte ting og kompilerer den
+  const sMesh = new THREE.InstancedMesh(geo, mat, C3_STRAIN_MAX); sMesh.frustumCulled = false; sMesh.name = 'r340-belastning';   // R340: samme geo og materiale som broen = samme shaderprogram
+  sMesh.setMatrixAt(0, M); sMesh.setColorAt(0, C.set(0xc98a45)); sMesh.count = 1; sMesh.visible = false; scene.add(sMesh);
+  let ns = 0; const SC = new THREE.Color(), RIM = new THREE.Color(), WHITE = new THREE.Color(0xffffff);
+  function putS(x, y, z, ang, len, h, d, col) {
+    if (ns >= C3_STRAIN_MAX || !(len > 1e-4)) return;
+    Q.setFromAxisAngle(Z, ang); M.compose(P.set(x, y, z), Q, S.set(len, Math.max(0.012, h), Math.max(0.012, d))); sMesh.setMatrixAt(ns, M); sMesh.setColorAt(ns, col); ns++;
+  }
+  // R340: merkene på stavene (sprekk = mørkere tone av stavens egen farge, flis og frynse i stavens farge) og bitene (støv, gnister, fibre) foran på broen
+  function drawStrain3d(st, sx, sy, sz, depth, pass, t) {
+    ns = 0;
+    if (st && st.spots) for (const sp0 of st.spots) {
+      const beam = !!pass && pass.has(sp0.id), fz = beam ? walkStrip(sz, depth).z + walkStrip(sz, depth).d / 2 : sz + depth / 2, col = colOf(sp0.type, beam), sh = creakShake(sp0, t);
+      const sp = sh ? { ...sp0, u: sp0.u - Math.sin(sp0.ang) * sh, v: sp0.v + Math.cos(sp0.ang) * sh, h: sp0.h * (beam ? BEAM_NARROW : 1) } : beam ? { ...sp0, h: sp0.h * BEAM_NARROW } : sp0;
+      const bz0 = beam ? walkStrip(sz, depth).z - walkStrip(sz, depth).d / 2 : sz - depth / 2;   // baksiden: filmkameraet kan stå på begge sider
+      RIM.copy(col).lerp(WHITE, 0.45);   // R340: lyst, ferskt tre i kanten av sprekken (stavens egen farge, lysere), så sprekken synes også på mørke bjelker
+      for (const m of strainMarks(sp)) {
+        const p = m.p; SC.copy(col); if (m.kind === 'crack') SC.multiplyScalar(0.22); else if (m.kind === 'splinter') SC.copy(RIM);
+        for (let i = 0; i < 4; i += 2) {
+          const a = toSite(sp, p[i], p[i + 1]), b = toSite(sp, p[i + 2], p[i + 3]), du = b.u - a.u, dv = b.v - a.v, w = m.kind === 'crack' ? 0.06 : 0.07, L = Math.hypot(du, dv), ang = Math.atan2(dv, du), mx = sx + (a.u + b.u) / 2, my = sy + (a.v + b.v) / 2;
+          for (const [z, o] of [[fz, 1], [bz0, -1]]) {
+            if (m.kind === 'crack') putS(mx, my, z + o * 0.008, ang, L + w * 1.6, w * 2.2, 0.012, RIM);
+            putS(mx, my, z + o * 0.018, ang, L + w * 0.5, w, m.kind === 'crack' ? 0.02 : 0.06, SC);
+          }
+        }
+      }
+    }
+    if (st && st.bits) for (const b of st.bits) {
+      if (b.a <= 0.04) continue; SC.set(b.col); const k = b.kind === 'dust' ? 0.06 : b.kind === 'spark' ? 0.035 : 0.04, sz2 = sz + depth / 2 + 0.05 - (b.z + 0.5) * Math.min(1.2, depth * 0.3);
+      const ang = b.kind === 'spark' ? Math.atan2(b.dv, b.du) : b.rot, len = (b.kind === 'dust' ? k : b.len) * (0.4 + 0.6 * b.a);
+      putS(sx + b.u, sy + b.v, sz2, ang, len, k * (0.5 + 0.5 * b.a), k, SC);
+    }
+    sMesh.count = Math.max(1, ns); sMesh.visible = ns > 0; sMesh.instanceMatrix.needsUpdate = true; if (sMesh.instanceColor) sMesh.instanceColor.needsUpdate = true;
+    return ns;
+  }
   const colCache = new Map();
   const colOf = (type, beam) => { const k = type + (beam ? '|b' : ''); let c = colCache.get(k); if (!c) { const t = partType(type), hex = beam ? darken(t.color) : t.color; c = new THREE.Color(String(hex || '#c98a45')); colCache.set(k, c); } return c; };
   let n = 0, no = 0, nCars = 0;
   const obs = [], obsPool = [];   // R328: de bygde delene som skrå bokser (siktlinja i build_cine3d_logic.js); gjenbrukes, ingen nye objekter per bilde
   function addObs(x, y, z, a, l, h, d) { let o = obsPool[no]; if (!o) { o = { x: 0, y: 0, z: 0, a: 0, l: 0, h: 0, d: 0 }; obsPool[no] = o; } o.x = x; o.y = y; o.z = z; o.a = a; o.l = l; o.h = h; o.d = d; obs[no++] = o; }
   const bip = createBridgeIp(C3_MAX);
+  let plain = false;   // R340: belastningen synes som sprekker og gnister, ikke som rødfarge (staven beholder materialets farge)
   function put(x, y, z, ang, len, h, d, col, stress, solid = false, key = null) {
     if (n >= C3_MAX || !(len > 1e-4)) return;
     if (key !== null) { const q = bip.put(n, key, x, y, ang, len); x = q[0]; y = q[1]; ang = q[2]; len = q[3]; }   // R337
     if (solid) addObs(x, y, z, ang, len, Math.max(0.03, h), Math.max(0.03, d));
     Q.setFromAxisAngle(Z, ang); M.compose(P.set(x, y, z), Q, S.set(len, Math.max(0.03, h), Math.max(0.03, d))); mesh.setMatrixAt(n, M);
-    C.copy(col); if (stress > 0.35) C.lerp(RED, Math.min(1, (stress - 0.35) / 0.65) * 0.8); mesh.setColorAt(n, C); n++;
+    C.copy(col); if (!plain && stress > 0.35) C.lerp(RED, Math.min(1, (stress - 0.35) / 0.65) * 0.8); mesh.setColorAt(n, C); n++;
   }
   // broen slik fysikken har den nå: pose = sim.pose() (bøyningen som tegnes), pass = id-er med rollen bjelke/tau (smalere, bak veibanen)
   const CAR_COL = new THREE.Color(0xe0483a), WHEEL_COL = new THREE.Color(0x2a2a30);
@@ -76,11 +113,14 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
   function hideAgain(g) { if (!g || !g.visible) return; if (hidden && hidden !== g) hidden.visible = true; hidden = g; g.visible = false; }   // R328: et bygg som kommer i verdenen under filmen (vunnet runde) skjules også
   function logRun() { if (!c3 || logged) return; logged = true; logEv('bygg', cine3dLog(site?.id, c3.list, { taken: c3.taken, slows: c3.slows, runs: c3.runs, sight: c3.sight }) + (peak ? `, ${peak} biter i 3D-broen` : '')); if (perf.n) logEv('bygg', `R331 jevn 3D-film ${site?.id || ''}: ${C3SMOOTH.on ? 'på' : 'av'}, ${c3.cuts} klipp (${c3.sightCuts} av dem for fri sikt, ${c3.catches} myke innhentinger), filmens logikk ${(perf.sum / perf.n).toFixed(1)} ms i snitt, maks ${perf.max.toFixed(1)} ms, ${perf.slow} bilder over 4 ms, ${perf.hits} bilder med en del i kroppen til tiny`); }
   // ett bilde: broen fra posen, kameraet fra tiny. fig = [x, y, z] (føttene til 3D-tiny)
-  function frame(dt, { pose = null, cars = null, pass = null, depth = 4, fig = null, done = false, broke = false, fell = false, won = false, stress = 0, hide = null, ip = null } = {}) {
+  let tS = 0;
+  function frame(dt, { pose = null, cars = null, pass = null, depth = 4, fig = null, done = false, broke = false, fell = false, won = false, stress = 0, hide = null, ip = null, strain = null } = {}) {
     if (!c3) return null;
     const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
     if (c3.phase !== 'off') hideAgain(hide);
+    plain = !!strain; tS += dt > 0 ? dt : 0;
     if (c3.phase !== 'off' && pose) { const k = drawBridge(site, pose, pass, depth, cars, ip); if (k > peak) peak = k; }
+    if (c3.phase !== 'off' && strain) drawStrain3d(strain, site?.x || 0, site?.y || 0, site?.z || 0, depth, pass, tS); else if (sMesh.visible) { sMesh.visible = false; sMesh.count = 1; }
     cur = c3.step(dt, { fig, done, broke, fell, won, stress });
     if (t0) { const ms = performance.now() - t0; perf.n++; perf.sum += ms; perf.last = ms; if (ms > perf.max) perf.max = ms; if (ms > 4) perf.slow++; }
     if (c3.phase === 'off') end('ferdig');
@@ -88,7 +128,7 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
   }
   function finish(why = 'ferdig') { if (!c3 || !c3.finish()) return false; root?.classList.remove('c3'); logRun(); logEv('bygg', `R327 3D-filmkamera ${site?.id || ''}: tilbake til byggeskjermen (${why}, ${CINE3D.outDur.toFixed(2)} s)`); if (c3.phase === 'off') end(why, true); return true; }
   function end(why, quiet = false) {
-    if (!c3) return; logRun(); c3.stop(); c3 = null; cur = null; mesh.visible = false; mesh.count = 1; root?.classList.remove('c3');
+    if (!c3) return; logRun(); c3.stop(); c3 = null; cur = null; mesh.visible = false; mesh.count = 1; sMesh.visible = false; sMesh.count = 1; ns = 0; root?.classList.remove('c3');
     if (hidden) { hidden.visible = true; hidden = null; } pts.clear(); touch.two = null;
     if (!quiet) logEv('bygg', `R327 3D-filmkamera ${site?.id || ''}: av (${why})`);
   }
@@ -117,7 +157,7 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
   }
   function up(id) { pts.delete(id); if (pts.size < 2) touch.two = null; }
   return {
-    begin, frame, finish, end, take, down, move, up, drawBridge, mesh, get ipStats() { return bip.stats; },
+    begin, frame, finish, end, take, down, move, up, drawBridge, drawStrain3d, mesh, sMesh, get strainCount() { return ns; }, get ipStats() { return bip.stats; },
     cam: () => (c3 && cur ? cur : null),
     get on() { return !!c3; }, get active() { return !!c3 && c3.active; }, get taken() { return c3 ? c3.taken : null; },
     get tempo() { return c3 ? c3.tempo : 1; }, get perf() { return { ...perf, cuts: c3 ? c3.cuts : 0, sightCuts: c3 ? c3.sightCuts : 0, catches: c3 ? c3.catches : 0 }; },
