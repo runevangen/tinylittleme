@@ -60,6 +60,42 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 **Ferdig når:** Playwright (iPhone 14) i et Bygglab-sted viser at et drag/klyp under PRØV stopper filmkameraet til prøven er ferdig og at det starter igjen ved neste PRØV; node-test for tilstanden; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk).
 
+### [ ] R339 · Broen blir stående i verden, og tiny hopper tilbake når den ryker (Fra Rune, Brobygging 2.0 del 1, kjøres etter R337/R338)
+
+**Bakgrunn:** Rune ba 20.12 om full kapasitet i neste runde. Brobygging 2.0 del 1 (BACKLOG) er delvis på plass: Bygg i verden (R303–R306, R316) og 3D-tiny i PRØV (R304). Det som gjenstår er at broen blir en del av verdenen: den står igjen etter bygging, og et brudd under gangen setter ikke spilleren tilbake til start.
+
+**Krav:**
+1. Kartlegg først hva som finnes i dag (`build_world_logic.js`, `build.js`, Bygglab-stedene) og hva som skjer med broen etter bestått PRØV og etter at byggeskjermen lukkes.
+2. Etter bestått PRØV står broen igjen i 3D-verdenen (samme form og materiale), og tiny kan gå over den igjen med stikka. Den forsvinner ikke når du går fra og tilbake til stedet i samme økt.
+3. Ryker broen mens tiny går over den i verdenen (ikke i PRØV), hopper han tilbake til kanten han kom fra, og broen blir som før han gikk. Ingen straff, men det logges med `logEv`.
+4. Først i Byggeskolen (lab1–lab16) i delt kode; ut på de vanlige brettene bare når Rune ber om det. Ingen rykk (R324/R331).
+
+**Ferdig når:** Playwright (iPhone 14) i et Bygglab-sted viser broen igjen etter PRØV, at tiny går over den med stikka, og at et brudd setter ham tilbake på kanten med broen hel; node-test for tilstanden; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk).
+
+### [ ] R340 · Belastningen synes uten fargeskift: bøy, knirk og sprekker (Fra Rune, Brobygging 2.0 del 4, «Bygging er samme spill»)
+
+**Bakgrunn:** Fra Runes idéliste (BACKLOG Brobygging 2.0 del 4): belastning skal vises uten at materialet skifter farge eller får omriss (tre skal se ut som tre, jern som jern), for eksempel med synlig bøy, små sprekker, støv eller gnister. Det gjør det lettere å forstå hvorfor en bro ryker, og hvor.
+
+**Krav:**
+1. En stav som nærmer seg grensen viser det med materialets eget uttrykk: tre får små sprekker og fliser og støv like før det ryker, stål små gnister, tau knirk og frynser. Ingen nye farger på staven.
+2. Gjelder byggeskjermen under PRØV og 3D-verdenen (Bygg i verden), i delt kode, og testes i Byggeskolen.
+3. Billig nok for mobil: ingen nye shadere midt i PRØV, ingen bilder over 50 ms på iPhone 14-profilen (jf. R337).
+4. Valg i `SETTINGS` (standard på), registrert med `logEv`.
+
+**Ferdig når:** skjermbilder (iPhone 14) fra lab16 viser sprekker eller gnister på stavene med høyest belastning like før brudd; ytelsesmålingen er uendret innenfor 10 %; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk).
+
+### [ ] R341 · Lyd som bygger spenning på broen (Fra Rune, Brobygging 2.0 del 4)
+
+**Bakgrunn:** Fra Runes idéliste: knirk som blir tettere jo nærmere broen er bruddet, et stille øyeblikk rett før den ryker, og en komisk lyd når tiny lander.
+
+**Krav:**
+1. Knirket følger den høyeste belastningen på broen: svakt og sjeldent når broen tåler lasten godt, tettere og høyere nær grensen, og med egen klang per materiale (tre, stål, tau).
+2. Kort stillhet (ca. 0,3 s) rett før første brudd, så bruddlyden; en komisk landingslyd når tiny faller ned eller lander i mål.
+3. Lager lyd selv (WebAudio, ingen nye filer), følger «Lyd på» og volumet; ingen ekstra hakk.
+4. Delt kode, testes i Byggeskolen; logges med `logEv`.
+
+**Ferdig når:** node-test for hvordan knirket avhenger av belastningen; Playwright i lab16 viser ingen feil, og målingen viser ingen nye bilder over 50 ms; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk).
+
 ## Ferdige punkter
 
 ### [x] R334 · Det hakker mye i BETA 2 (Fra tester: Rune, v2.414, etter R333) (v2.419)
