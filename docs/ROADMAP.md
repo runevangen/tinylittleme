@@ -49,6 +49,42 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 **Ferdig når:** en node-test sjekker at byggevalgene kommer først når konteksten er bygging og at rekkefølgen ellers er uendret; skjermbilder på iPhone 14 av ⚙ fra et Bygglab-sted og fra vanlig spill er sett på; NYTT-rad (norsk og engelsk); `npm test` og `npm run boot` grønne.
 
+### [ ] R333 · LEGG TIL NESTE BIT stopper med «dup» i BETA 2 (Fra tester: Rune, v2.414)
+
+**Bakgrunn:** Rapport fra Rune (v2.414, iPhone, Byggeskolen sted 16 BETA 2, tilbakemelding f97d0de8): LEGG TIL NESTE BIT virker ikke. Loggen viser «vis løsning bit 1 feilet: dup» mange ganger på rad, mens byggekoden i rapporten er tom (`TLM1.WzMsImxhYjE2IixbXSxbXV0`). `addPiece` (`labpieces_logic.js`) feiler fordi `gAddRod` mener det allerede ligger en stav mellom de to knutene, men `boardKeys` (som hopper over veibanen og sammenligner materiale) sier at biten ikke ligger der, så knappen står fast på bit 1. I node (test_labhint_pieces.mjs og med veibane på) går alle 16 steder fint, så forskjellen ligger i spillets tilstand: Runes innstillinger var Bygg i verden på, kraftig vinkel, maur som last, trekanthjelp av. Mulige årsaker: veibane-staver (`deck`) eller usynlige/skjulte staver i `B.rg` som ikke er med i byggekoden, en stav med annet materiale på samme plass, eller at `getB(active)` er et annet brett enn det som tegnes.
+
+**Krav:**
+1. Gjenskap i Playwright (iPhone 14) i BETA 2 med Runes innstillinger og et tomt brett, og finn hvilken stav som gir «dup».
+2. Rett årsaken i delt kode, slik at LEGG TIL NESTE BIT legger alle bitene på alle Bygglab-steder (lab1–lab16), også med Bygg i verden på og etter PRØV/NULLSTILL.
+3. Står det allerede en stav på plassen (annet materiale eller veibanen), skal biten enten regnes som lagt eller byttes til riktig materiale, aldri stå fast. Ingen evig løkke med samme melding.
+4. Node-test som dekker tilfellet (med veibane og med en stav av annet materiale på samme plass).
+
+**Ferdig når:** Playwright-sjekken legger alle bitene i BETA 2 og et par andre Bygglab-steder med Runes innstillinger; den nye node-testen er grønn; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk) med test i BETA 2.
+
+### [ ] R334 · Det hakker mye i BETA 2 (Fra tester: Rune, v2.414, etter R333)
+
+**Bakgrunn:** Rapport fra Rune (v2.414, iPhone, BETA 2, tilbakemelding fef126e3): «hakker veldig mye», også etter R331 (jevn 3D-film). Rapporten viser 60 fps i snitt i byggeskjermen, men verste bilde 130 ms (målt da flagget ble åpnet), 71 shadere og 53 tegnekall. Runes innstillinger: Bygg i verden på, kraftig vinkel på byggeskjermen, synsfelt 70°, maur som last på, FPS vist. Prinsippet «bygging er samme spill»: alt skal flyte.
+
+**Krav:**
+1. Mål i Playwright (iPhone 14) i BETA 2 med Runes innstillinger: bygging, VIS LØSNING/LEGG TIL NESTE BIT, PRØV med 3D-filmen og sekkrundene. Tell lange bilder (over 33 ms og over 50 ms) og finn hva som skjer i de bildene (logEv «hakk … etter»).
+2. Finn og fjern årsakene (f.eks. ny kompilering av shadere, nye objekter per bilde, tegning av hele broen eller verdenen på nytt, skygger, maur som last, store DOM-endringer).
+3. Hakk-loggen i rapporten skal si hva som skjedde i det lange bildet tydelig nok til å finne årsaken neste gang.
+4. Ingen endring i fysikk eller utseende utover det som trengs.
+
+**Ferdig når:** målingene før og etter står i CHANGELOG (tydelig færre lange bilder), `npm test` og `npm run boot` grønne, NYTT-rad med test i BETA 2.
+
+### [ ] R335 · Fagverket i BETA 2 holder ikke (Fra tester: Rune, v2.414, etter R330)
+
+**Bakgrunn:** Rune (samtale, v2.414): etter R330 (trekanter bærer, v2.413) ryker fagverket han bygger i BETA 2 fortsatt. R330 målte at et fagverk bærer klart mer enn en flat rad (stål ×80 mot ×28, blyant ×14 mot ×4), men det var bygg laget av agenten, ikke Runes eget. Runes bygg er ikke med i rapportene (byggekoden var tom), så Rune sender en rapport med ⚑ rett etter PRØV, så bygget er med.
+
+**Krav:**
+1. Bruk Runes bygg fra en rapport (byggekoden `TLM1…`) når den finnes; ellers lag tre typiske fagverk slik en spiller tegner dem i BETA 2 (Pratt, Warren med vertikaler, høy og lav), med blyant og stål.
+2. Mål hva som ryker først (knute, stav, feste mot kanten) og hvorfor. Er det festene mot kanten (jf. R269) eller ledd i knutene, skal det stå tydelig.
+3. Juster slik at et fornuftig tegnet fagverk i BETA 2 holder figuren med sekk i første runde, uten at en flat rad blir sterk igjen (R330 skal holde).
+4. Gi spilleren forståelse: når et fagverk ryker, viser filmen/hintet hvilken del som ryker og hvorfor.
+
+**Ferdig når:** node-test med de typiske fagverkene (holder i første runde, flat rad ryker), tallene i CHANGELOG, `npm test` og `npm run boot` grønne, skjermbilder fra BETA 2 sett på, NYTT-rad.
+
 ## Ferdige punkter
 
 ### [x] R331 · 3D-filmen i PRØV hakker, spretter, og tiny går gjennom bjelker (Fra Rune, v2.411, etter R329 og R330) (v2.414)
