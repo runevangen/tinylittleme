@@ -3,7 +3,8 @@
 Testbrukere kan sende tilbakemelding rett fra spillet, uten å lime inn noe. Det gir en rask feedback-løkke: tester spiller → sender → Claude leser, grupperer og foreslår veikartpunkter.
 
 ## Slik bruker en tester det
-1. Få en **tester-kode** (f.eks. `rune` eller `tlm-e04949ec`) fra Rune. Store/små bokstaver spiller ingen rolle (4–24 tegn: bokstaver, tall, - og _).
+1. **Åpen for alle (R336):** har telefonen ingen tester-kode, lager spillet en egen kode første gang spilleren sender (`s-` + 10 tilfeldige tegn, ingen personopplysninger), så alle spillere kan sende med ⚑ og få svar i RETTELSER. Før det sender spillet ingenting. Kodefeltet i ⚑-boksen er borte; egen tester-kode legges i ⚙ → Test. Databasen godtar slike koder (`tlm_private.is_tester`), med høyst 40 meldinger per kode og 200 per time fra alle egne koder til sammen. AI-bildetolking er fortsatt bare for registrerte testere (`tlm_testers`).
+   Egen **tester-kode** (f.eks. `rune` eller `tlm-e04949ec`) fra Rune virker som før og erstatter den egne koden. Store/små bokstaver spiller ingen rolle (4–24 tegn: bokstaver, tall, - og _).
 2. I spillet: trykk ⚑ → skriv hva som skjedde (valgfritt) → skriv koden i feltet (bare første gang) → **📤 Send til Claude**. Alternativt ⚙ → Test → kode + «📤 Send til Claude», eller «📤 Send direkte» i ⚙-toppen.
 3. Rapporten (versjon, brett, enhet, endrede innstillinger, markeringer, siste hendelser) følger med. Sendte markeringer telles ikke som usendte etterpå.
 4. Uten nett ligger meldingen klar; trykk igjen når du er på nett. «Kopier tilbakemeldinger» virker som før.

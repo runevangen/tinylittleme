@@ -12,7 +12,7 @@ import { createMusic, themeFor, moodFor } from './music.js';
 import { VERSION } from './version.js';
 import { SPRING, PULLEY, setSpringCfg } from './build_materials.js';   // R51: fjær og trinse
 import { buildPayload, sendFeedback, validCode, cleanCode, reasonText, fetchInbox, markRead, unreadReplies, statsLines, checkReply } from './feedback_send.js';
-import { fetchChangeChecks, checkChange } from './feedback_send.js';
+import { fetchChangeChecks, checkChange, ensureCode } from './feedback_send.js';
 import { parseChangeChecks, pendingChecks } from './changes_logic.js';
 import { menuVisible, buttonLabel, uncheckedCount, parseGo, safePlacement, goUrl } from './fixes_logic.js';   // R80: Rettelser-menyen (fixes_logic.js, fixes_view.js)
 import { showFixes } from './fixes_view.js';
@@ -2702,7 +2702,7 @@ const marks = []; let qtabRefresh = () => {}, openFlagTab = () => {}, qPrefill =
   flagPrefillSet = () => { const el = $('qtext'); if (!el) return; const t = bld.active ? prefillText(T, bld.nameInfo()) : ''; if (!el.value || el.value === qPrefill) { el.value = t; if (t) logEv('flagg', `navn forhåndsutfylt: ${bld.nameTag()}`); } qPrefill = t; };
   openFlagTab = (from) => { qtab = startTab(from); pop.classList.remove('hide'); applyTab(true); flagPrefillSet(); };
   addEventListener('resize', () => { if (!pop.classList.contains('hide')) sizeBox(); }); window.visualViewport?.addEventListener('resize', () => { if (!pop.classList.contains('hide')) sizeBox(); });
-  const draw = () => { syncPrivNotes(); const qc = $('qcode'); if (qc) qc.style.display = validCode(store.get('tlm.tcode', '')) ? 'none' : 'block'; const qk = $('qsave'); if (qk) qk.style.display = qc ? qc.style.display : 'none'; const cb = pop.querySelector('.qc'); if (cb) { const n = unsent('MARKERT') + unsent('BACKLOGG'); cb.textContent = n ? T('fq.copyN', { n }) : T('fq.copy'); } pop.querySelectorAll('[data-tag]').forEach((b) => b.classList.toggle('on', b.dataset.tag === tag)); };
+  const draw = () => { syncPrivNotes(); const qc = $('qcode'); if (qc) qc.style.display = validCode(store.get('tlm.tcode', '')) || !CINE.on ? 'none' : 'block';   /* R336: ingen kode å skrive inn; egen tester-kode legges i ⚙ → Test */ const qk = $('qsave'); if (qk) qk.style.display = qc ? qc.style.display : 'none'; const cb = pop.querySelector('.qc'); if (cb) { const n = unsent('MARKERT') + unsent('BACKLOGG'); cb.textContent = n ? T('fq.copyN', { n }) : T('fq.copy'); } pop.querySelectorAll('[data-tag]').forEach((b) => b.classList.toggle('on', b.dataset.tag === tag)); };
   pop.innerHTML = qpopHtml(); pop.dataset.tab = qtab;
   addPrivNote($('qprivhost'), '⚑');
   const qtext = () => { const el = $('qtext'), v = userText(el.value, qPrefill); el.value = ''; return v; };
@@ -2718,7 +2718,7 @@ const marks = []; let qtabRefresh = () => {}, openFlagTab = () => {}, qPrefill =
     if (b.dataset.mark) {   // R283 (fra Rune): Meld feil lagrer OG sender til Claude i ett trykk (uten kode: lagres, og ber om koden)
       const c = $('qcode'); if (c && c.value.trim()) { const v = cleanCode(c.value); if (validCode(v)) { store.set('tlm.tcode', v); c.value = ''; } }
       const txt = `${tag}: ${qtext()}`.replace(/: $/, ''); markHere(txt, true);
-      if (!validCode(store.get('tlm.tcode', ''))) { toast(T('fq.markedNoCode')); logEv('flagg', 'meld feil uten tester-kode: lagret, ikke sendt'); draw(); $('qcode')?.focus(); return; }
+      if (CINE.on && !validCode(store.get('tlm.tcode', ''))) { toast(T('fq.markedNoCode')); logEv('flagg', 'meld feil uten tester-kode: lagret, ikke sendt'); draw(); $('qcode')?.focus(); return; }   // R336: utenfor kinomodus lager sendToClaude en egen kode
       pop.classList.add('hide'); sendToClaude(txt).then(() => draw()); return;
     }
     if (b.dataset.backlog) { const tx = qtext(); if (!tx) { toast(T('fq.backlogEmpty')); $('qtext').focus(); return; } logEv('BACKLOGG', tx); updateMarkBadge(); toast(T('fq.backlogAdded', { n: unsent('BACKLOGG') })); pop.classList.add('hide'); return; }
@@ -2783,7 +2783,8 @@ setTimeout(() => refreshInbox(false), 4000);
 let sending = false, sendState = '';
 async function sendToClaude(body) {
   if (sending) return 'opptatt';
-  const code = store.get('tlm.tcode', '');
+  const ac = CINE.on ? { code: store.get('tlm.tcode', ''), made: false } : ensureCode(store), code = ac.code;   // R336: ⚑ er åpen for alle; mangler koden, lages en egen kode for telefonen (først når spilleren sender)
+  if (ac.made) logEv('tester', 'egen kode laget for ⚑ (åpen for alle, R336)');
   if (!validCode(code)) { toast(T('fq.needCode')); return 'kode'; }
   const built = buildPayload({ code, version: VERSION, level: levelLabel, kind: 'rapport', body, report: reportText(), ua: shortDevice(navigator.userAgent) });
   if (built.error) { toast(reasonText(built.error, lang)); return built.error; }
