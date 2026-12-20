@@ -48,18 +48,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 **Ferdig når:** Playwright-målingen med Runes bygg viser ingen bilder over 50 ms rundt bruddene og 0 bilder med føtter under dekket; node-/live-test som fanger det; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk) med test i BETA 2 (lab16).
 
-### [ ] R338 · Spilleren tar over filmkameraet (fra Rune, BACKLOG 2026-12-19)
-
-**Bakgrunn:** Rune ønsker at han selv kan styre kameraet mens tiny går over broen i PRØV. I dag styrer filmkameraet (R300/R318/R327, `build_cine3d_*`, `build_c3smooth_logic.js`) alt.
-
-**Krav:**
-1. Zoomer spilleren med to fingre eller drar i skjermen under PRØV, stopper filmkameraet, og bildet står der spilleren satte det resten av prøven, også i sekkrundene (spilleren kan fortsatt zoome og dra).
-2. Neste gang PRØV trykkes, starter filmkameraet igjen.
-3. Ingen rykk i overgangen (bruk R331-glattingen); fungerer med stikke/fingre uten tastatur; gjelder alle Bygglab-steder (delt kode), testes i Byggeskolen.
-4. Logges med `logEv` («filmkamera tatt over»). En kort hjelpetekst første gang er valgfri og skal nevne fingrene, ikke taster.
-
-**Ferdig når:** Playwright (iPhone 14) i et Bygglab-sted viser at et drag/klyp under PRØV stopper filmkameraet til prøven er ferdig og at det starter igjen ved neste PRØV; node-test for tilstanden; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk).
-
 ### [ ] R342 · Tiny går ekte på broen: hopper over sprekker og griper tak i kanter (Fra tester: Rune, v2.419, høyeste prioritet etter R337)
 
 **Bakgrunn:** Rune (samtale 20.12, etter rapporten i R337): spillgleden forsvinner når tiny hakker og går gjennom broen; det ser ikke ekte ut. Vi skal gå PÅ broen. R337 fjerner hakket og holder føttene oppå plankene. Dette punktet gjør bevegelsen troverdig når broen endrer seg under ham: «Er det en sprekk, hopper han over. Er det en høyde, må han gripe tak i noe. Dette skal se bra ut, mye bedre enn i dag.» Bygger på R320 (går, kryper, drar seg opp bakker) og R331 (jevn 3D-film).
@@ -115,6 +103,17 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 ### [x] R343 · «Bygg i verden» på som standard i Byggeskolen (Fra Rune, en annen tester så gammelt utseende) (v2.421)
 
 **Bakgrunn:** En annen tester så den gamle flate byggeskjermen i BETA-stedene, fordi «Bygg i verden» var av som standard og bare Rune hadde slått det på. **Gjort:** uten eget valg er det på i Byggeskolen og av på andre brett (`worldChoice`); eget valg under ⚙ gjelder overalt.
+### [x] R338 · Spilleren tar over filmkameraet (fra Rune, BACKLOG 2026-12-19) (v2.420)
+
+**Bakgrunn:** Rune ønsker at han selv kan styre kameraet mens tiny går over broen i PRØV. I dag styrer filmkameraet (R300/R318/R327, `build_cine3d_*`, `build_c3smooth_logic.js`) alt.
+
+**Krav:**
+1. Zoomer spilleren med to fingre eller drar i skjermen under PRØV, stopper filmkameraet, og bildet står der spilleren satte det resten av prøven, også i sekkrundene (spilleren kan fortsatt zoome og dra).
+2. Neste gang PRØV trykkes, starter filmkameraet igjen.
+3. Ingen rykk i overgangen (bruk R331-glattingen); fungerer med stikke/fingre uten tastatur; gjelder alle Bygglab-steder (delt kode), testes i Byggeskolen.
+4. Logges med `logEv` («filmkamera tatt over»). En kort hjelpetekst første gang er valgfri og skal nevne fingrene, ikke taster.
+
+**Ferdig når:** Playwright (iPhone 14) i et Bygglab-sted viser at et drag/klyp under PRØV stopper filmkameraet til prøven er ferdig og at det starter igjen ved neste PRØV; node-test for tilstanden; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk).
 
 ### [x] R334 · Det hakker mye i BETA 2 (Fra tester: Rune, v2.414, etter R333) (v2.419)
 

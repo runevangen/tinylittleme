@@ -3,7 +3,7 @@
 // og første bilde er et annet enn sist. Ryker noe eller tiny faller: tett på tiny. Ferdig: tilbake til hele broen.
 // Bare logikk (ingen DOM): build.js kaller step() hver ramme og bruker visningen den gir.
 
-import { slowTempo } from './flyt_logic.js';   // R324: sakte film glir ut (ikke brått tilbake til full fart)
+import { slowTempo, SLOW_OUT } from './flyt_logic.js';   // R324: sakte film glir ut (ikke brått tilbake til full fart)
 
 export const CINE2 = { shotMin: 1.5, shotMax: 2.5, follow: 5, cut: 12, cutT: 0.3, close: 2.4, track: 1.6, low: 1.4, lead: 1.2, fallT: 1.4, maxScale: 220, holdT: 1.2, slowK: 0.35, slowT: 1.6 };   // R318: sakte film (slowK = tempo) i slowT sekunder når tiny passerer midten av broen   // holdT: pause med jubel/sjokk før neste runde eller resultatet (R301)
 export const SHOTS = ['wide', 'close', 'track', 'low'];
@@ -37,13 +37,14 @@ export function shotView(shot, base, fig, dir = 1) {
 
 const mix = (a, b, k) => a + (b - a) * k;
 // kameraet for én prøve. prevFirst = første bilde i forrige prøve (så neste prøve starter annerledes)
-export function createCineCam({ base, dir = 1, seed = 1, prevFirst = null, mid = null }) {   // R318: mid = u midt på broen (sakte film og tett på der)
+export function createCineCam({ base, dir = 1, seed = 1, prevFirst = null, mid = null, from = null }) {   // R338: from = bildet akkurat nå (filmen glir derfra, ingen hopp til base)   // R318: mid = u midt på broen (sakte film og tett på der)
   const r = rng(seed), first = pickShot(prevFirst, r());
-  const st = { shot: first, t: 0, len: CINE2.shotMin + r() * (CINE2.shotMax - CINE2.shotMin), sinceCut: 0, view: { ...base }, list: [first], ev: null, evT: 0, midDone: !Number.isFinite(mid), slowLeft: 0, slows: 0 };
+  const st = { shot: first, t: 0, len: CINE2.shotMin + r() * (CINE2.shotMax - CINE2.shotMin), sinceCut: 0, view: { ...(from || base) }, taken: null, list: [first], ev: null, evT: 0, midDone: !Number.isFinite(mid), slowLeft: 0, slows: 0 };
   function cut(shot) { if (shot === st.shot) return; st.shot = shot; st.t = 0; st.sinceCut = 0; st.len = CINE2.shotMin + r() * (CINE2.shotMax - CINE2.shotMin); st.list.push(shot); }
   // fig = {u, v}, done = prøven er ferdig, broke = noe røk nå, fell = tiny faller
   function step(dt, { fig = null, done = false, broke = false, fell = false, won = false } = {}) {
     st.t += dt; st.sinceCut += dt; st.slowLeft = Math.max(0, st.slowLeft - dt);
+    if (st.taken) { if (won && !st.won && !st.ev) st.won = true; if ((broke || fell) && !st.ev && !st.won) { st.ev = broke ? 'brudd' : 'fall'; st.evT = 0; } if (st.ev) st.evT += dt; return st.view; }   // R338: spilleren styrer bildet (ingen nye bilder, ingen sakte film); ansiktet følger fortsatt
     if (!st.midDone && fig && Number.isFinite(fig.u) && dir * (fig.u - mid) >= 0) { st.midDone = true; if (!st.ev && !st.won && !done) { st.slowLeft = CINE2.slowT; st.slows++; cut('close'); st.len = CINE2.slowT; } }   // R318: midt på broen: tett på i sakte film
     if (won && !st.won && !st.ev) { st.won = true; cut('close'); }   // R301: i mål: tett på jubelen
     if ((broke || fell) && !st.ev && !st.won) { st.ev = broke ? 'brudd' : 'fall'; st.evT = 0; cut('close'); }   // ryker eller faller: tett på
@@ -55,5 +56,7 @@ export function createCineCam({ base, dir = 1, seed = 1, prevFirst = null, mid =
     st.view = { ...st.view, scale: mix(st.view.scale, tgt.scale, k), cu: mix(st.view.cu, tgt.cu, k), cv: mix(st.view.cv, tgt.cv, k), oy: base.oy };
     return st.view;
   }
-  return { step, face: (o = {}) => faceOf({ ...o, ev: st.ev }), get ev() { return st.ev; }, get shot() { return st.shot; }, get tempo() { return st.slowLeft > 0 && !st.ev ? slowTempo(st.slowLeft, CINE2.slowK) : 1; }, get slows() { return st.slows; }, get list() { return st.list.slice(); }, first, base };
+  // R338: spilleren tar over (dra eller klyp): bildet står der det er, filmen velger ikke flere bilder, og en sakte film glir ut
+  function take(kind = 'dra', view = null) { if (st.taken) return false; st.taken = kind; if (view) st.view = { ...view }; st.slowLeft = Math.min(st.slowLeft, SLOW_OUT); return true; }
+  return { step, take, get taken() { return st.taken; }, face: (o = {}) => faceOf({ ...o, ev: st.ev }), get ev() { return st.ev; }, get shot() { return st.shot; }, get tempo() { return st.slowLeft > 0 && !st.ev ? slowTempo(st.slowLeft, CINE2.slowK) : 1; }, get slows() { return st.slows; }, get list() { return st.list.slice(); }, first, base };
 }

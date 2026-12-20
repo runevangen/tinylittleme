@@ -5,7 +5,7 @@
 // tett på i sakte film. Zoomer eller drar du, tar du over kameraet resten av prøven. Etter prøven (og sekkrundene) glir bildet tilbake til byggeskjermen.
 // build_cine3d_view.js kobler dette til build.js (broen i 3D, berøring), og main.js setter kameraet (blandet med sidevisningen via k).
 
-import { slowTempo } from './flyt_logic.js';   // R324: sakte film glir mykt tilbake til full fart
+import { slowTempo, SLOW_OUT } from './flyt_logic.js';   // R324: sakte film glir mykt tilbake til full fart
 import { LOADS } from './build_loads.js';
 import { C3SMOOTH, damp3 } from './build_c3smooth_logic.js';   // R331: jevn film (fjær i stedet for rykk, hysterese i siktsjekken)
 
@@ -360,7 +360,8 @@ export function createCine3d({ seed = 1, dir = 1, env = {} } = {}) {
         const c = st.cur && st.cur !== w.from ? st.cur : (st.cur = { pos: [0, 0, 0], look: [0, 0, 0], fov: 0 });
         for (let i = 0; i < 3; i++) { const dr = i === 0 ? ff[0] - w.f0[0] : 0; c.pos[i] = lerp(w.from.pos[i] + dr, tg.pos[i], e); c.look[i] = lerp(w.from.look[i] + dr, tg.look[i], e); } c.fov = lerp(w.from.fov, tg.fov, e);
       } else st.cur = { pos: lerp3(st.sw.from.pos, tg.pos, e), look: lerp3(st.sw.from.look, tg.look, e), fov: lerp(st.sw.from.fov, tg.fov, e) };
-      if (st.sw.t >= st.sw.dur) { st.sw = null; if (sm && st.prev && dt > 0) for (let i = 0; i < 3; i++) { st.vP[i] = (st.cur.pos[i] - st.prev.pos[i]) / dt; st.vL[i] = (st.cur.look[i] - st.prev.look[i]) / dt; } }   // R331: fjæra tar over med farten sveipen hadde (ingen rykk i farten)
+      if (sm && st.prev && dt > 0) for (let i = 0; i < 3; i++) { st.vP[i] = (st.cur.pos[i] - st.prev.pos[i]) / dt; st.vL[i] = (st.cur.look[i] - st.prev.look[i]) / dt; }   // R331: fjæra tar over med farten sveipen hadde (ingen rykk i farten); R338: hvert bilde, så også en overtakelse midt i sveipen fortsetter mykt
+      if (st.sw.t >= st.sw.dur) st.sw = null;
     } else if (!st.cur) st.cur = { pos: tg.pos.slice(), look: tg.look.slice(), fov: tg.fov };
     else if (sm) { damp3(st.cur.pos, tg.pos, st.vP, C3SMOOTH.camT, dt); damp3(st.cur.look, tg.look, st.vL, C3SMOOTH.lookT, dt); st.cur.fov = lerp(st.cur.fov, tg.fov, 1 - Math.exp(-CINE3D.follow * dt)); }   // R331: kritisk dempet fjær: farten endres mykt
     else { const k = 1 - Math.exp(-CINE3D.follow * dt); st.cur = { pos: lerp3(st.cur.pos, tg.pos, k), look: lerp3(st.cur.look, tg.look, k), fov: lerp(st.cur.fov, tg.fov, k) }; }
@@ -395,7 +396,7 @@ export function createCine3d({ seed = 1, dir = 1, env = {} } = {}) {
     const c = st.cur, f = ok3(fig) ? fig : c ? c.look : [0, 0, 0];
     const v = c ? [c.pos[0] - f[0], c.pos[1] - f[1] - CINE3D.head * 0.7, c.pos[2] - f[2]] : [0, 1.5, 5], L = Math.hypot(v[0], v[1], v[2]) || 5;
     st.taken = kind || 'dra'; st.take = { yaw: Math.atan2(v[0], v[2]), pitch: clamp(Math.asin(clamp(v[1] / L, -1, 1)), -0.15, 1.2), dist: clamp(L, CINE3D.takeMin, CINE3D.takeMax) };
-    st.sw = null; st.slowLeft = 0; return true;
+    st.sw = null; st.slowLeft = Math.min(st.slowLeft, SLOW_OUT); return true;   // R338: fjæra fortsetter fra farten kameraet har (ingen rykk), og sakte film glir ut (ikke brått til full fart)
   }
   function orbit(dx, dy) { if (!st.taken) return; st.take.yaw -= (dx || 0) * CINE3D.takeRot; st.take.pitch = clamp(st.take.pitch + (dy || 0) * CINE3D.takePitch, -0.15, 1.2); }
   function zoom(f) { if (!st.taken || !(f > 0)) return; st.take.dist = clamp(st.take.dist / f, CINE3D.takeMin, CINE3D.takeMax); }
@@ -403,7 +404,7 @@ export function createCine3d({ seed = 1, dir = 1, env = {} } = {}) {
     step, run, finish, stop, take, orbit, zoom, first,
     get phase() { return st.phase; }, get k() { return st.k; }, get shot() { return st.shot; }, get list() { return st.list.slice(); }, get taken() { return st.taken; },
     get slows() { return st.slows; }, get sight() { return { variant: st.fixV, shot: st.fixS, blind: st.blind }; }, get cuts() { return st.cuts; }, get catches() { return st.catches; }, get sightCuts() { return st.sightCuts; }, get runs() { return st.runs; },
-    get tempo() { return st.slowLeft > 0 && !st.taken ? slowTempo(st.slowLeft, CINE3D.slowK) : 1; },
+    get tempo() { return st.slowLeft > 0 ? slowTempo(st.slowLeft, CINE3D.slowK) : 1; },   // R338: etter en overtakelse glir en sakte film ut på SLOW_OUT
     get active() { return st.phase === 'in' || st.phase === 'run'; },
   };
 }
