@@ -45,3 +45,52 @@ assert.match(P.pieceLabel(P.piecesOf(withSol[0])[1], 7, tl('nb')), /^Bit 2 av 7:
 for (const l of ['nb', 'en']) for (const k of P.KEYS) assert.ok(I18.tl(l, k) && I18.tl(l, k) !== k, `${l}: ${k}`);
 assert.ok(read('index.html').includes("'labpieces_logic'"), 'labpieces_logic står i files i index.html'); assert.ok(/fl\('labpieces'/.test(read('main.js')));
 console.log('test_labhint_pieces ok (' + withSol.length + ' steder)');
+
+// 10) R333: veibanen på (som i spillet): bitene langs veien regnes som lagt (dekket ligger der), biter over dekk-knuter legges ledd for ledd, og ALLE steder blir ferdige uten «dup»/«over»
+const mkD = (site, keepMax = false) => { const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = true; G.setMode(B, 'grid'); if (!keepMax) delete B.rg.maxRods; return B; };
+let deckSites = 0;
+for (const site of withSol) for (const keepMax of [false, true]) {
+  const B = mkD(site, keepMax), n = P.piecesOf(site).length; if (G.hasDeck(B.rg)) deckSites += keepMax ? 0 : 1;
+  const st0 = P.pieceState(B, site), laid0 = st0.doneN; let guard = 0, last = null;
+  while (!P.pieceState(B, site).finished && guard++ < 40) {
+    const p = P.nextPiece(P.pieceState(B, site)), h0 = B.history.length; assert.notEqual(p.n, last, `${site.id}: samme bit to ganger på rad (evig løkke)`); last = p.n;
+    const r = P.addPiece(B, p); assert.ok(r.ok, `${site.id} (veibane${keepMax ? ', stavbudsjett' : ''}): bit ${p.n} legges (${r.why})`); assert.equal(B.history.length, Math.min(60, h0 + 1), `${site.id}: bit ${p.n} er ett ANGRE-trinn`);
+    assert.ok(P.pieceState(B, site).done[p.n - 1], `${site.id}: bit ${p.n} er lagt etterpå`);
+  }
+  assert.ok(P.pieceState(B, site).finished, `${site.id}: ferdig med veibane`); assert.ok(guard <= n - laid0, `${site.id}: bare bitene som manglet`);
+  assert.equal(B.rg.rods.filter((r) => r.deck).length, G.createGrid(site, true).rods.filter((r) => r.deck).length, `${site.id}: veibanen er urørt`);
+  // ingen to staver mellom samme knuter
+  const seen = new Set(); for (const r of B.rg.rods) { const k = [r.a, r.b].sort().join('|'); assert.ok(!seen.has(k), `${site.id}: dobbel stav ${k}`); seen.add(k); }
+  // ANGRE tar bort siste bit og den er neste igjen
+  if (guard > 0) { assert.ok(G.gUndo(B)); assert.equal(P.pieceState(B, site).doneN, n - 1, `${site.id}: ANGRE med veibane`); }
+  // NULLSTILL: veibanen står, bitene kan legges på nytt
+  G.gReset?.(B); let g2 = 0; while (!P.pieceState(B, site).finished && g2++ < 40) assert.ok(P.addPiece(B, P.nextPiece(P.pieceState(B, site))).ok, `${site.id}: etter NULLSTILL`); assert.ok(P.pieceState(B, site).finished);
+}
+assert.ok(deckSites >= 10, `R333: de fleste stedene har veibane (${deckSites})`);
+// lab16 (BETA 2, Runes rapport): første bit ligger langs veibanen og regnes som lagt med en gang
+{ const s16 = withSol.find((s) => s.id === 'lab16'), B = mkD(s16), st = P.pieceState(B, s16); assert.ok(st.done[0], 'lab16: bit 1 (langs veien) er dekket av veibanen'); assert.ok(st.next > 0); }
+
+// 11) R333: en egen stav av annet materiale på samme plass byttes til riktig materiale (ett ANGRE-trinn, ingen dobbel stav); står det riktig stav, regnes den som lagt
+for (const site of withSol) {
+  const B = mkB(site), pcs = P.piecesOf(site), p = pcs[0], other = G.allowedMats(site).find((m) => m !== p.mat); if (!other) continue;
+  assert.ok(P.addPiece(B, { ...p, mat: other }).ok, `${site.id}: stav av ${other} lagt`); let st = P.pieceState(B, site); assert.equal(st.done[0], false, `${site.id}: feil materiale er ikke lagt`); assert.equal(P.nextPiece(st).n, 1);
+  const rods = B.rg.rods.length, h0 = B.history.length, r = P.addPiece(B, p); assert.ok(r.ok && r.swapped === 1 && r.added === 0, `${site.id}: byttet (${JSON.stringify(r)})`);
+  assert.equal(B.rg.rods.length, rods, `${site.id}: ingen ny stav`); assert.equal(B.history.length, h0 + 1); st = P.pieceState(B, site); assert.ok(st.done[0], `${site.id}: bit 1 er lagt etter bytte`);
+  assert.ok(G.gUndo(B)); assert.equal(P.pieceState(B, site).done[0], false, `${site.id}: ANGRE gir tilbake det gamle materialet`);
+}
+// 12) R333: en egen knute midt på biten: biten legges i to ledd rundt den (ikke «over»)
+{
+  const site = withSol.find((s) => P.piecesOf(s).some((p) => Math.hypot(p.a.u - p.b.u, p.a.v - p.b.v) >= 3.4)); assert.ok(site, 'et sted med en lang bit');
+  const p = P.piecesOf(site).find((q) => Math.hypot(q.a.u - q.b.u, q.a.v - q.b.v) >= 3.4), B = mkB(site), mid = { u: (p.a.u + p.b.u) / 2, v: (p.a.v + p.b.v) / 2 }, np = G.nearestPoint(site, mid.u, mid.v);
+  if (Math.hypot(np.u - mid.u, np.v - mid.v) < 1e-3) { assert.ok(G.gAddNode(B, mid.u, mid.v).ok); const r = P.addPiece(B, p); assert.ok(r.ok && r.added === 2, `${site.id}: to ledd rundt knuten (${JSON.stringify(r)})`); assert.ok(P.pieceState(B, site).done[p.n - 1]); }
+}
+// 13) R333: stavbudsjett brukt opp: egen melding, ingen endring, og samme feil logges bare én gang
+{
+  const site = withSol.find((s) => s.grid.stage?.maxRods), B = mkB(site); B.rg.maxRods = 0.5;   // ingen staver igjen (grensen > 0, men allerede nådd)
+  const p = P.nextPiece(P.pieceState(B, site)), rods = B.rg.rods.length, h = B.history.length, r = P.addPiece(B, p);
+  assert.equal(r.ok, false); assert.equal(r.why, 'rods'); assert.equal(B.rg.rods.length, rods); assert.equal(B.history.length, h, 'ingenting endret');
+  assert.equal(P.failKey('rods'), 'lhpc.fail.rods'); assert.equal(P.failKey('dup'), 'lhpc.fail');
+  const memo = { last: '' }; assert.equal(P.failOnce(memo, p, 'rods', 'x'), true); assert.equal(P.failOnce(memo, p, 'rods', 'x'), false, 'samme feil logges ikke igjen'); assert.equal(P.failOnce(memo, p, 'rods', 'y'), true, 'ny tilstand logges')
+}
+assert.ok(/failOnce\(lhPcFail/.test(read('build.js')) && /failKey\(r\.why\)/.test(read('build.js')), 'build.js bruker failKey/failOnce');
+console.log('test_labhint_pieces R333 ok (veibane på ' + deckSites + ' steder)');

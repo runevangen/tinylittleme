@@ -33,7 +33,7 @@ import { createRecorder, createReplay, ghostPose } from './build_replay.js';   /
 import { drawGhost } from './build_replay_view.js';
 import { ghostChoice } from './build_ghost.js';   // R78
 import { createLabHint, createLabSteps, createLabPieces, drawPieceGhost, drawPieceChecks, lhStepsCss, drawLabGhost, drawGridGhost, lhCss } from './labhint_view.js';   // R233: VIS LØSNING (Byggeskolen)
-import { pieceState, nextPiece, addPiece, pieceAvailable, pieceLabel, costLine, doneLine, pieceLog } from './labpieces_logic.js';   // R248: LEGG TIL NESTE BIT
+import { pieceState, nextPiece, addPiece, pieceAvailable, pieceLabel, costLine, doneLine, pieceLog, failKey, failOnce } from './labpieces_logic.js';   // R248: LEGG TIL NESTE BIT
 import { createLabFails, hintAvailable, lhSpot, ghostBuildOf, gridGhostOf, solutionSteps, stepText, stepsLine, stepLog, nextStep, logLines as lhLog } from './labhint_logic.js';
 import { submitBridge, bestBridges, bridgeLevel, netReady, standing } from './build_net.js';   // R50: beste bygg på nett
 import { createBuildTex } from './build_tex.js';   // R117: teksturer på bygde deler i verdenen
@@ -542,10 +542,11 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
   // R248: LEGG TIL NESTE BIT: hvert trykk legger neste stav i løsningen på det ekte brettet (samme gAddNode/gAddRod som vanlig bygging); neste stav står blek med tall og navn
   const lhPcAble = () => !!active && lhOpen && lhAvail() && grid.on() && getLabPieces() && pieceAvailable(getB(active));
   const lhPcOn = () => lhPc && lhPcAble();
+  const lhPcFail = { last: '' };   // R333: siste feil (bit:grunn:brett) så den ikke logges om og om igjen
   const lhPcView = createLabPieces({ root, T, state: () => ({ show: lhPcAble() && !pieceState(getB(active)).finished }), onAdd: () => {
     if (!lhPcAble()) return; const B = getB(active), st = pieceState(B), p = nextPiece(st); if (!p) return;
-    const r = addPiece(B, p); if (!r.ok) { toast(T('lhpc.fail')); buzz?.(12); logEv('bygg', `vis løsning bit ${p.n} feilet: ${r.why}`); return; }
-    lhPc = true; sel = null; selLink = null; grid.clearSel?.(); audio?.brod?.(p.mat); buzz?.(14); logEv('bygg', pieceLog(active.id, p, st.total) + ` kost ${pieceState(B).cost}`);
+    const r = addPiece(B, p); if (!r.ok) { toast(T(failKey(r.why))); buzz?.(12); if (failOnce(lhPcFail, p, r.why, `${active.id}:${B.rg.rods.length}:${B.rg.nodes.length}`)) logEv('bygg', `vis løsning bit ${p.n} feilet: ${r.why} (${active.id}, ${B.rg.rods.filter((q) => !q.deck).length} staver)`); return; }   // R333: samme feil logges én gang
+    lhPcFail.last = ''; lhPc = true; sel = null; selLink = null; grid.clearSel?.(); audio?.brod?.(p.mat); buzz?.(14); logEv('bygg', pieceLog(active.id, p, st.total) + ` kost ${pieceState(B).cost}` + (r.swapped ? `, byttet ${r.swapped}` : '') + (r.added > 1 ? `, ${r.added} ledd` : ''));
     resetRunState('bit'); labels(); trayRender(); draw(); lhPcView.sync(); onChange?.();
   } });
   const lhPcTexts = () => { const B = getB(active), st = pieceState(B), p = nextPiece(st); return [p ? pieceLabel(p, st.total, T) : doneLine(T), costLine(st, T)]; };
