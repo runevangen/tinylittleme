@@ -36,18 +36,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Prinsipp (fra Rune 19.12.2026): bygging er samme spill.** Broer og bygging skal være en like viktig del som resten av spillet, ikke et eget spill. Fysikk, flyt og spillglede skal bli bedre og bedre (målet: minst 200 % bedre enn i dag). Spillet skal flyte: ingen rykk og napp, det skal se fint ut og være morsomt. Flyt, fysikk og spillforståelse går foran nye småfunksjoner. BETA 1 (sted 8) og BETA 2 (sted 16) er lekeplassen for nye byggeidéer, men nye eksperimenter der venter til alle broene har samme funksjoner, fysikk og spillforståelse (R310–R317 ferdig).
 
-### [ ] R330 · Trekanter bærer som i virkeligheten (Fra Rune, backlog «Fysikk først», etter R329)
-
-**Bakgrunn:** Et fagverk (trekanter) skal tåle klart mer og bøye seg mindre enn en flat bjelke av samme materiale, fordi stavene bare trekkes eller presses. Stiv fysikk (R297/R309/R315) er standard, men det er ikke målt om fagverket nå slår den flate bjelken tydelig nok på lange spenn. Relevante steder i koden: `TRUSS_ALPHA` og `axial` i `build_phys.js`, materialene i `build_materials.js`.
-
-**Krav:**
-1. Mål (node, stiv fysikk): flat bjelke mot fagverk med samme materiale og omtrent samme pris på et langt spenn (sted 16) og et middels spenn, for tre, stål og blyant: største last før brudd og nedbøyning. Skriv tallene i CHANGELOG.
-2. Juster fysikken (stive knuter, stavenes bøying, kapasitet langs staven) så fagverket tåler klart mer (mål: minst omtrent dobbelt så mye) og bøyer seg tydelig mindre enn den flate bjelken, mens en flat bjelke på et kort spenn fortsatt kan holde.
-3. Kalibrer fasit, eksempelbroer, stjernebevis og hint på nytt der utfallet endres; leksjonene i Byggeskolen som lærer bort trekanter skal fortsatt lære det.
-4. Ingen nye hakk, og paritet mellom Byggeskolen og brettene.
-
-**Ferdig når:** en node-test viser at fagverket bærer minst omtrent dobbelt og bøyer seg mindre enn flat bjelke på sted 16, tallene står i CHANGELOG, `npm test` og `npm run boot` er grønne, og skjermbilder fra BETA 2 (sted 16) med fagverk og flat bjelke i PRØV er sett på.
-
 ### [ ] R331 · 3D-filmen i PRØV hakker, spretter, og tiny går gjennom bjelker (Fra Rune, v2.411, etter R329 og R330)
 
 **Bakgrunn:** Rune (v2.411, BETA 2): når han trykker PRØV, hakker og spretter både 3D-filmen og tinys bevegelse mye. Han liker det filmen prøver på, men gjennomføringen er dårlig. Når tiny går over broen, går han av og til gjennom materialet (bjelkene). Gjelder 3D-filmkameraet fra R327/R328 (`build_cine3d_logic.js`, `build_cine3d_view.js`, 3D-tiny via `build_hero3d_logic.js` og `c3Car`/`heroFig` i `build.js`). Prinsippet «bygging er samme spill»: alt skal flyte.
@@ -76,6 +64,18 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 **Ferdig når:** en node-test sjekker at byggevalgene kommer først når konteksten er bygging og at rekkefølgen ellers er uendret; skjermbilder på iPhone 14 av ⚙ fra et Bygglab-sted og fra vanlig spill er sett på; NYTT-rad (norsk og engelsk); `npm test` og `npm run boot` grønne.
 
 ## Ferdige punkter
+
+### [x] R330 · Trekanter bærer som i virkeligheten (Fra Rune, backlog «Fysikk først», etter R329) (v2.413)
+
+**Bakgrunn:** Et fagverk (trekanter) skal tåle klart mer og bøye seg mindre enn en flat bjelke av samme materiale, fordi stavene bare trekkes eller presses. Stiv fysikk (R297/R309/R315) er standard, men det er ikke målt om fagverket nå slår den flate bjelken tydelig nok på lange spenn. Relevante steder i koden: `TRUSS_ALPHA` og `axial` i `build_phys.js`, materialene i `build_materials.js`.
+
+**Krav:**
+1. Mål (node, stiv fysikk): flat bjelke mot fagverk med samme materiale og omtrent samme pris på et langt spenn (sted 16) og et middels spenn, for tre, stål og blyant: største last før brudd og nedbøyning. Skriv tallene i CHANGELOG.
+2. Juster fysikken (stive knuter, stavenes bøying, kapasitet langs staven) så fagverket tåler klart mer (mål: minst omtrent dobbelt så mye) og bøyer seg tydelig mindre enn den flate bjelken, mens en flat bjelke på et kort spenn fortsatt kan holde.
+3. Kalibrer fasit, eksempelbroer, stjernebevis og hint på nytt der utfallet endres; leksjonene i Byggeskolen som lærer bort trekanter skal fortsatt lære det.
+4. Ingen nye hakk, og paritet mellom Byggeskolen og brettene.
+
+**Ferdig når:** en node-test viser at fagverket bærer minst omtrent dobbelt og bøyer seg mindre enn flat bjelke på sted 16, tallene står i CHANGELOG, `npm test` og `npm run boot` er grønne, og skjermbilder fra BETA 2 (sted 16) med fagverk og flat bjelke i PRØV er sett på.
 
 ### [x] R329 · Stålbroen roligere i selve fysikken (Fra Rune, backlog «Fysikk først») (v2.412)
 
