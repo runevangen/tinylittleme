@@ -65,7 +65,7 @@ function play({ take = null, seed = 1, stopAt = null } = {}) {
     t += dt;
     if (!finished) {
       acc += v.tempo; while (acc >= 1 && sim.state.state === 'run') { acc -= 1; sim.step(); }
-      if (sim.state.state !== 'run') { if (endT === null) endT = t; if (t - endT > C.CINE3D.holdT) { if (rounds === 0 && sim.state.state === 'won') { rounds++; endT = null; sim = BP.createSim(G.simDef(B), { load: 'figure', walk: true, massK: 1.5 }); v.begin({ site, dir: 1, env }); } else { finished = true; v.finish('ferdig'); } } }
+      if (sim.state.state !== 'run') { if (endT === null) endT = t; if (t - endT > C.CINE3D.holdT) { if (rounds === 0 && sim.state.state === 'won') { rounds++; endT = null; sim = BP.createSim(G.simDef(B), { load: 'figure', walk: true, massK: 1.5 }); v.begin({ site, dir: 1, env, round: true }); } else { finished = true; v.finish('ferdig'); } } }
       if (stopAt !== null && t >= stopAt && !finished) { finished = true; v.finish('stopp'); }
     }
     const pose = sim.pose(), f = pose.figure, fig = H3.heroPos(site, f), br = sim.breaks().length > nb; nb = sim.breaks().length;
@@ -114,7 +114,8 @@ for (const kind of ['dra', 'klyp']) {
   assert.ok(r.logs.some((l) => l.includes(`spilleren tok over (${kind})`)), `${kind}: logget`);
   const after = r.rec.cams.slice(i2 + 2).filter((c) => c.phase === 'run');
   assert.ok(after.length > 60 && after.every((c) => c.shot === 'spiller'), `${kind}: filmkameraet stopper resten av prøven`);
-  assert.ok(r.rec.tempo.slice(i2 + 2).every((x) => x === 1), `${kind}: ingen sakte film etter overtakelse`);
+  assert.ok(r.rec.tempo.slice(i2 + 30).every((x) => x === 1), `${kind}: ingen sakte film etter overtakelse (R338: en sakte film glir ut på ${C.SLOW_OUT ?? 0.35} s)`);
+  for (let i = i2 + 1; i < i2 + 30; i++) assert.ok(r.rec.tempo[i] >= r.rec.tempo[i - 1] - 1e-9, `${kind}: tempoet stiger mykt etter overtakelsen`);
   assert.equal(r.rec.phases[r.rec.phases.length - 1], 'off', `${kind}: tilbake til byggeskjermen etterpå`);
 }
 { // STOPP midt i: glir tilbake med en gang
@@ -131,7 +132,7 @@ for (const kind of ['dra', 'klyp']) {
 // ---- koblingene ----
 {
   const bj = fs.readFileSync(new URL('./build.js', import.meta.url), 'utf8'), mj = fs.readFileSync(new URL('./main.js', import.meta.url), 'utf8');
-  assert.ok(/c3Start\(\)/.test(bj) && /c3Step\(dt\)/.test(bj) && /c3v\.tempo/.test(bj) && /c3Hold\(\)/.test(bj), 'build.js: start, steg, sakte film og pause');
+  assert.ok(/c3Start\(round\)/.test(bj) && /c3Step\(dt\)/.test(bj) && /c3v\.tempo/.test(bj) && /c3Hold\(\)/.test(bj), 'build.js: start, steg, sakte film og pause');
   assert.ok(/c3v\.down\(/.test(bj) && /c3v\.move\(/.test(bj) && /c3v\.up\(/.test(bj), 'build.js: berøring (ta over)');
   assert.ok(/sl\('buildcine3d', 'bygging'/.test(mj) && /bld\.world\.cine3d\?\.\(\)/.test(mj) && /bwBlend\(v, \{ pos: k3\.pos/.test(mj), 'main.js: valg i ⚙ → Bygging og kameraet blandet med sidevisningen');
   const ih = fs.readFileSync(new URL('./index.html', import.meta.url), 'utf8'); assert.ok(ih.includes("'build_cine3d_logic'") && ih.includes("'build_cine3d_view'"), 'index.html laster modulene');
