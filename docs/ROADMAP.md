@@ -61,6 +61,20 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 **Ferdig når:** en node-test viser at fagverket bærer minst omtrent dobbelt og bøyer seg mindre enn flat bjelke på sted 16, tallene står i CHANGELOG, `npm test` og `npm run boot` er grønne, og skjermbilder fra BETA 2 (sted 16) med fagverk og flat bjelke i PRØV er sett på.
 
+### [ ] R331 · 3D-filmen i PRØV hakker, spretter, og tiny går gjennom bjelker (Fra Rune, v2.411, etter R329 og R330)
+
+**Bakgrunn:** Rune (v2.411, BETA 2): når han trykker PRØV, hakker og spretter både 3D-filmen og tinys bevegelse mye. Han liker det filmen prøver på, men gjennomføringen er dårlig. Når tiny går over broen, går han av og til gjennom materialet (bjelkene). Gjelder 3D-filmkameraet fra R327/R328 (`build_cine3d_logic.js`, `build_cine3d_view.js`, 3D-tiny via `build_hero3d_logic.js` og `c3Car`/`heroFig` i `build.js`). Prinsippet «bygging er samme spill»: alt skal flyte.
+
+**Krav:**
+1. Mål først i BETA 2 (Playwright, iPhone 14, og R324-flytmålingen): bildetid og hakk (lange bilder), hvor mye kameraet hopper mellom bilder (posisjon og retning), og hvor mye 3D-tiny hopper i høyde og plass fra bilde til bilde. Skriv tallene i CHANGELOG.
+2. Kameraet glir jevnt: ingen brå hopp innenfor et bilde, myke overganger mellom bilder (bare bevisste klipp), og siktlinjesjekken fra R328 skal ikke få kameraet til å rykke fram og tilbake (hysterese, glatting).
+3. 3D-tiny beveger seg jevnt: fot-høyden og plasseringen glattes (fysikkens små sprett skal ikke vises som rykk), og ganglaget (R320) brukes også i 3D.
+4. Tiny går aldri gjennom bjelker eller dekket: han står på det han går på, og deler som står i veien foran ham skjules eller gjøres gjennomsiktige i filmen, eller tiny plasseres riktig i forhold til dybden.
+5. Finn og fjern det som gir hakk (f.eks. nye objekter per bilde, tegning av hele broen på nytt, skygger, ny kompilering av materialer).
+6. Paritet: samme kode for alle brett der 3D-filmen er på.
+
+**Ferdig når:** målingene før og etter står i CHANGELOG (hakk og hopp tydelig redusert), skjermbilder/kort bildeserie fra BETA 2 viser jevn film uten at tiny går gjennom bjelker, en node-test dekker glattingen, og `npm test` og `npm run boot` er grønne.
+
 ## Ferdige punkter
 
 ### [x] R328 · 3D-filmkameraet: tiny står på en bil, og bjelker dekker bildet (Fra Rune) (v2.411)
