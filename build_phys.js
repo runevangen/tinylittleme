@@ -10,7 +10,7 @@
 // Delene og koblingene løses i en fast rekkefølge uavhengig av hvilken rekkefølge de ble plassert i (sortert etter geometri), så samme bygg gir alltid samme resultat uansett.
 // Fast tidssteg og fast rekkefølge: samme bygg gir alltid samme resultat (se test_buildphys.mjs).
 import { partType, layout, toWorldPt, PR } from './build_logic.js';
-import { MATERIALS, BAND, SPRING, PULLEY, materialOf, buckleLoad, tensionCap, crushCap, FRIC_DEFAULT, CRUSH_FILTER, AXIAL_CAL, ropeLen, PENCIL, parseRod } from './build_materials.js';   // R49a2: materialtabell (inkl. R46-lekene)
+import { MATERIALS, BAND, SPRING, PULLEY, materialOf, buckleLoad, tensionCap, crushCap, FRIC_DEFAULT, CRUSH_FILTER, AXIAL_CAL, ropeLen, PENCIL, parseRod, steelCalmSub } from './build_materials.js';   // R49a2: materialtabell (inkl. R46-lekene)
 import { components, makeRigid, matchRigid } from './build_bridge.js';   // R255: bro-aktig fysikk (stiv bit, sammenhengende deler)
 import { loadParams, driveSpeed, isLoad, DEFAULT_LOAD, convoyCount, CONVOY, walkOf } from './build_loads.js';   // R48: leker som testlast
 
@@ -60,6 +60,7 @@ export const siteGoal = (site) => ({ u: site.goal?.u ?? site.w / 2 - 1, v: site.
 // def: { site, placed: [{id,type,u,v,rot}], links: [...] (se build_logic.addLink) }, opts: { strength = 1 (skalerer brekkgrensene), load = 'figure' (testlast, se build_loads.js), hold }
 export function createSim(def, opts = {}) {
   const SV = solverOf(def, opts), XB = SV.xb || 0, NSUB = SV.sub, NIT = SV.iter, FK = SUB / NSUB, momF = 1 - (1 - MOM_FILTER) ** FK, crF = 1 - (1 - CRUSH_FILTER) ** FK;   // R297: glattingen per delsteg skaleres, så tidskonstantene er de samme med flere delsteg
+  const SCALM = XB > 0 ? steelCalmSub(DT / NSUB) : 1;   // R329: stålet dempes i selve fysikken (bare med stiv løser; build_materials.js STEEL_CALM)
   const SUPW = Math.max(0, Math.round(NSUB / SUB) - 1);   // R309: «står på broen» i posen gjelder samme tidsvindu som med 2 delsteg (siste halve bilde), ellers ser figuren mer i lufta ut med flere delsteg
   const site = def.site, strength = (opts.strength ?? 1) * (SV.cap || 1), axialK = (opts.axial ?? 1) * (SV.ax || 1), boxes = siteBoxes(site);
   // R247: familiemodus (build_family.js). Uten opts.fam er alt under nøyaktig som før (Ingeniør).
@@ -77,7 +78,7 @@ export function createSim(def, opts = {}) {
   const sorted = [...def.placed].sort((a, b) => (a.type < b.type ? -1 : a.type > b.type ? 1 : 0) || q6(a.u) - q6(b.u) || q6(a.v) - q6(b.v) || q6(a.rot) - q6(b.rot) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   for (const part of sorted) {
     const t = part.type, M = mat(t), lay = layout(t), bi = bodies.length, chain = isChain(t), rad = chain && M.d > 1 ? Math.max(PR, partType(t).h / 2) : PR;   // høye bjelker (dybde > 1) har tykke kuler så formen og kontakten stemmer med tegningen
-    const idx = lay.map((q) => { const w = toWorldPt(part, q.x, q.y); const k = mk(w.u, w.v, 1 / M.m, rad, bi); P[k].lx = q.x; P[k].ly = q.y; P[k].sx = 0; P[k].sy = 0; if (M.damp) P[k].d = M.damp; if (famG !== null && chain && !partType(t).pivot) P[k].g = famG; return k; });
+    const idx = lay.map((q) => { const w = toWorldPt(part, q.x, q.y); const k = mk(w.u, w.v, 1 / M.m, rad, bi); P[k].lx = q.x; P[k].ly = q.y; P[k].sx = 0; P[k].sy = 0; if (M.damp) P[k].d = M.damp; if (SCALM < 1 && /^rod_steel_/.test(t)) P[k].sc = 1;   /* R329: hel stålstav dempes (en brukket eller fallende bit faller fritt) */ if (famG !== null && chain && !partType(t).pivot) P[k].g = famG; return k; });
     const pen = SV.pen && chain && parseRod(t)?.mat === 'wood' ? SV.pen : null;   // R323: BLYANT (tre-stav) tåler mer med stiv løser (build_materials.js PENCIL)
     const bk0 = part.k > 1 ? part.k : 1, bk = bk0 * (pen ? pen.comp : 1), bkT = bk0 * (pen ? pen.tens : 1), bkM = bk0 * (pen ? pen.bend : 1), ty = partType(t), body = { id: part.id, bi, oi: orig.get(part.id), type: t, kind: chain ? 'chain' : 'rect', idx, groups: [], alpha: M.alpha ?? 1, mcap: (M.mcap || (M.snap || 99) * 100) * strength * bkM, comp: 0, stress: 0, creakT: -9, broken: false, part,
       pcr: chain ? (M.rope ? Infinity : buckleLoad(t, ty.w, ty.h) * strength * axialK * bk) : 0, tcap: chain ? tensionCap(t, ty.h) * strength * axialK * bkT : 0, ccapC: chain ? (M.rope ? Infinity : crushCap(t, ty.h) * strength * axialK * bk) : 0, ccap: chain ? 0 : crushCap(t, Math.min(ty.w, ty.h)) * strength,   // R49a2: knekk-, strekk- og knusekapasitet
@@ -428,7 +429,7 @@ export function createSim(def, opts = {}) {
       for (const i of c.A) ra += ((P[i].x - P[i].px) * n1x + (P[i].y - P[i].py) * n1y) / h / c.A.length; for (const i of c.B) rb += ((P[i].x - P[i].px) * n2x + (P[i].y - P[i].py) * n2y) / h / c.B.length;
       const s = (ra - rb) / 2 * PULLEY.fric; for (const i of c.A) { P[i].px += n1x * s * h; P[i].py += n1y * s * h; } for (const i of c.B) { P[i].px -= n2x * s * h; P[i].py -= n2y * s * h; }
     }
-    for (const p of P) { if (!p.w) continue; p.vx = calm ? 0 : (p.x - p.px) / h; p.vy = calm ? 0 : (p.y - p.py) / h; const sp = Math.hypot(p.vx, p.vy); if (sp > 60) { p.vx *= 60 / sp; p.vy *= 60 / sp; } const dm = (p.d || 0.9995) * (ease < 1 && !p.ld ? ease : 1); p.vx *= dm; p.vy *= dm; }
+    for (const p of P) { if (!p.w) continue; p.vx = calm ? 0 : (p.x - p.px) / h; p.vy = calm ? 0 : (p.y - p.py) / h; const sp = Math.hypot(p.vx, p.vy); if (sp > 60) { p.vx *= 60 / sp; p.vy *= 60 / sp; } const dm = (p.sc && !bodies[p.b].broken && !bodies[p.b].frozen ? Math.min(SCALM, p.d || 0.9995) : p.d || 0.9995) * (ease < 1 && !p.ld ? ease : 1); p.vx *= dm; p.vy *= dm; }
     for (const V of veh) if (V.hopCap > 0) { V.hopCap -= h; V.hopV -= G * h; for (const i of V.idx) if (P[i].vy > V.hopV) P[i].vy = V.hopV; }   // R309: med stiv løser fjærer staven tilbake når lasten hopper av den; hoppet blir ikke høyere enn et vanlig hopp i lufta (ellers spretter tiny som på en trampoline)
   }
 

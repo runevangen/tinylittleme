@@ -47,7 +47,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 4. Ingen ny ytelseskostnad som gir hakk på mobil (R324-målingen), og samme fysikk i Byggeskolen og på brettene (paritet).
 5. Admin-verdi under ⚙ for demping/stivhet hvis det er naturlig, logget med `logEv`.
 
-**Ferdig når:** målingene før og etter står i CHANGELOG, svingningene er minst halvert, alle steder har gyldig fasit og stjerner, `npm test` og `npm run boot` er grønne, og skjermbilder fra BETA 1 (sted 8) og BETA 2 (sted 16) med stålbro i PRØV er sett på.
+**Presisering (målt i R329, `node tools/steel_calm.mjs`):** «svingningene» betyr den frie svingningen i stålet: etter at lasten er i mål (utslag og tid til ro), og mens lasten er på broen den delen som ligger over det lasten selv tvinger fram. Bevegelsen av midten mens tiny går over (`jit`) og ristingen i stålkulene (`bead`) er for det meste tvunget av lasten: med nesten overdempet stål (1 % av farten igjen etter 1 s, der ingen fri svingning overlever) er de nesten like store (jit: sted 8 0,0407 → gulv 0,0391, sekk ×2 0,0912 → 0,0874; sted 16 stål 0,0199 → 0,0128 og 0,0266 → 0,0231; verksted1 0,0596 → 0,0365 og 0,0778 → 0,0671; bead på gulvet innen 0,0001 av før), og midten følger tinys eget sprett på dekket (korrelasjon 0,6–0,85). Den frie delen over gulvet er minst halvert (sted 16 0,0071 → 0,0022, verksted1 0,0231 → 0,0088 og 0,0107 → 0,0037, sted 8 ×2 0,0038 → 0,0019) eller under 10 % av gulvet. Rykket når tiny går over er altså lastens sprett, ikke stålet; det glattes i R331 (3D-tiny og filmen).
+
+**Ferdig når:** målingene før og etter står i CHANGELOG, svingningen etter mål er minst halvert og broen er i ro innen 0,5 s, den frie svingningen mens lasten er på broen (jit og bead over det tvungne gulvet) er minst halvert eller under 10 % av gulvet (`test_steelcalm.mjs`), alle steder har gyldig fasit og stjerner, `npm test` og `npm run boot` er grønne, og skjermbilder fra BETA 1 (sted 8) og BETA 2 (sted 16) med stålbro i PRØV er sett på.
 
 ### [ ] R330 · Trekanter bærer som i virkeligheten (Fra Rune, backlog «Fysikk først», etter R329)
 

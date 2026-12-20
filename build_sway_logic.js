@@ -16,7 +16,7 @@ export function setSwayCfg(c = {}) {
 export const resetSwayCfg = () => Object.assign(SWAY, SWAY_DEF);
 // R295 (fra tester: Rune, «trampoline, ikke jernbro»): gyngingen i tegningen følger materialet. Stål tegnes gjennom et kritisk dempet filter (hz 1, zeta 1, gain 1):
 // den tegnede stålbroen følger fysikken jevnt og roer seg uten å sprette, og tiny (som står på den tegnede broen) spretter heller ikke. Tre, tau og kabel gynger som før (null = felles verdier).
-// Bare tegningen: hva som holder og ryker er uendret (fysikkdemping av stål endret utfallet for flere fasitbroer, se docs/NIVAER.md). max = største avvik fra fysikkens punkt (enheter).
+// Bare tegningen: hva som holder og ryker er uendret (fysikkdemping av stål endret utfallet for flere fasitbroer, se docs/NIVAER.md). R329: med stiv fysikk dempes stålet nå også i selve fysikken (build_materials.js STEEL_CALM), uten at fasitene endrer utfall. max = største avvik fra fysikkens punkt (enheter).
 export const SWAY_MAT = Object.freeze({ steel: { hz: 1, zeta: 1, gain: 1, max: 0.3 }, wood: null, rope: null, cable: null });
 export const swayMatOf = (type) => { const m = /^rod_(wood|steel|rope|cable)_/.exec(String(type || '')); return m ? m[1] : /ruler|weight|lego/.test(String(type || '')) ? 'steel' : 'wood'; };
 export const swayFor = (type, cfg = SWAY) => { const o = SWAY_MAT[swayMatOf(type)]; return o ? { hz: o.hz ?? cfg.hz, zeta: Math.max(cfg.zeta, o.zeta), gain: Math.min(cfg.gain, o.gain), max: Math.min(cfg.max, o.max) } : cfg; };
