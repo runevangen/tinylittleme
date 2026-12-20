@@ -36,20 +36,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Prinsipp (fra Rune 19.12.2026): bygging er samme spill.** Broer og bygging skal være en like viktig del som resten av spillet, ikke et eget spill. Fysikk, flyt og spillglede skal bli bedre og bedre (målet: minst 200 % bedre enn i dag). Spillet skal flyte: ingen rykk og napp, det skal se fint ut og være morsomt. Flyt, fysikk og spillforståelse går foran nye småfunksjoner. BETA 1 (sted 8) og BETA 2 (sted 16) er lekeplassen for nye byggeidéer, men nye eksperimenter der venter til alle broene har samme funksjoner, fysikk og spillforståelse (R310–R317 ferdig).
 
-### [ ] R331 · 3D-filmen i PRØV hakker, spretter, og tiny går gjennom bjelker (Fra Rune, v2.411, etter R329 og R330)
-
-**Bakgrunn:** Rune (v2.411, BETA 2): når han trykker PRØV, hakker og spretter både 3D-filmen og tinys bevegelse mye. Han liker det filmen prøver på, men gjennomføringen er dårlig. Når tiny går over broen, går han av og til gjennom materialet (bjelkene). Gjelder 3D-filmkameraet fra R327/R328 (`build_cine3d_logic.js`, `build_cine3d_view.js`, 3D-tiny via `build_hero3d_logic.js` og `c3Car`/`heroFig` i `build.js`). Prinsippet «bygging er samme spill»: alt skal flyte.
-
-**Krav:**
-1. Mål først i BETA 2 (Playwright, iPhone 14, og R324-flytmålingen): bildetid og hakk (lange bilder), hvor mye kameraet hopper mellom bilder (posisjon og retning), og hvor mye 3D-tiny hopper i høyde og plass fra bilde til bilde. Skriv tallene i CHANGELOG.
-2. Kameraet glir jevnt: ingen brå hopp innenfor et bilde, myke overganger mellom bilder (bare bevisste klipp), og siktlinjesjekken fra R328 skal ikke få kameraet til å rykke fram og tilbake (hysterese, glatting).
-3. 3D-tiny beveger seg jevnt: fot-høyden og plasseringen glattes (fysikkens små sprett skal ikke vises som rykk), og ganglaget (R320) brukes også i 3D.
-4. Tiny går aldri gjennom bjelker eller dekket: han står på det han går på, og deler som står i veien foran ham skjules eller gjøres gjennomsiktige i filmen, eller tiny plasseres riktig i forhold til dybden.
-5. Finn og fjern det som gir hakk (f.eks. nye objekter per bilde, tegning av hele broen på nytt, skygger, ny kompilering av materialer).
-6. Paritet: samme kode for alle brett der 3D-filmen er på.
-
-**Ferdig når:** målingene før og etter står i CHANGELOG (hakk og hopp tydelig redusert), skjermbilder/kort bildeserie fra BETA 2 viser jevn film uten at tiny går gjennom bjelker, en node-test dekker glattingen, og `npm test` og `npm run boot` er grønne.
-
 ### [ ] R332 · ⚙ viser det som hører til der du er øverst: bygging først når du bygger (Fra Rune, etter R330 og R331)
 
 **Bakgrunn:** Rune ønsker at innstillingsknappen ⚙ er litt dynamisk: når han er inne på en bro (byggeskjermen, Byggeskolen/Bygglab, PRØV), skal bro- og bygginnstillingene komme øverst. Resten ligger under som i dag. I dag ligger mange byggevalg spredt, mest i gruppen «spill» (over 100 valg), og bare 7 i gruppen «bygging», så de er vanskelige å finne på mobil.
@@ -64,6 +50,20 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 **Ferdig når:** en node-test sjekker at byggevalgene kommer først når konteksten er bygging og at rekkefølgen ellers er uendret; skjermbilder på iPhone 14 av ⚙ fra et Bygglab-sted og fra vanlig spill er sett på; NYTT-rad (norsk og engelsk); `npm test` og `npm run boot` grønne.
 
 ## Ferdige punkter
+
+### [x] R331 · 3D-filmen i PRØV hakker, spretter, og tiny går gjennom bjelker (Fra Rune, v2.411, etter R329 og R330) (v2.414)
+
+**Bakgrunn:** Rune (v2.411, BETA 2): når han trykker PRØV, hakker og spretter både 3D-filmen og tinys bevegelse mye. Han liker det filmen prøver på, men gjennomføringen er dårlig. Når tiny går over broen, går han av og til gjennom materialet (bjelkene). Gjelder 3D-filmkameraet fra R327/R328 (`build_cine3d_logic.js`, `build_cine3d_view.js`, 3D-tiny via `build_hero3d_logic.js` og `c3Car`/`heroFig` i `build.js`). Prinsippet «bygging er samme spill»: alt skal flyte.
+
+**Krav:**
+1. Mål først i BETA 2 (Playwright, iPhone 14, og R324-flytmålingen): bildetid og hakk (lange bilder), hvor mye kameraet hopper mellom bilder (posisjon og retning), og hvor mye 3D-tiny hopper i høyde og plass fra bilde til bilde. Skriv tallene i CHANGELOG.
+2. Kameraet glir jevnt: ingen brå hopp innenfor et bilde, myke overganger mellom bilder (bare bevisste klipp), og siktlinjesjekken fra R328 skal ikke få kameraet til å rykke fram og tilbake (hysterese, glatting).
+3. 3D-tiny beveger seg jevnt: fot-høyden og plasseringen glattes (fysikkens små sprett skal ikke vises som rykk), og ganglaget (R320) brukes også i 3D.
+4. Tiny går aldri gjennom bjelker eller dekket: han står på det han går på, og deler som står i veien foran ham skjules eller gjøres gjennomsiktige i filmen, eller tiny plasseres riktig i forhold til dybden.
+5. Finn og fjern det som gir hakk (f.eks. nye objekter per bilde, tegning av hele broen på nytt, skygger, ny kompilering av materialer).
+6. Paritet: samme kode for alle brett der 3D-filmen er på.
+
+**Ferdig når:** målingene før og etter står i CHANGELOG (hakk og hopp tydelig redusert), skjermbilder/kort bildeserie fra BETA 2 viser jevn film uten at tiny går gjennom bjelker, en node-test dekker glattingen, og `npm test` og `npm run boot` er grønne.
 
 ### [x] R330 · Trekanter bærer som i virkeligheten (Fra Rune, backlog «Fysikk først», etter R329) (v2.413)
 
