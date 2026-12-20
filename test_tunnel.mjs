@@ -64,10 +64,10 @@ for (const site of sites.filter((s) => s.grid && s.grid.solution)) {
 assert.ok(n >= 80 && punched < n / 4, `løsningene: ${n} prøver, ${punched} med gjennomslag`);
 // R323: blyantene (tre-staver) tåler mer, så i stigen ryker broene nå før lasten presser seg gjennom en stav. Vakten sjekkes derfor på de to løsningene der den slo til
 // med de gamle blyantene (PENCIL comp/tens/bend = 1: sted 8 og sted 10, bil, største sekk): staven ryker synlig ved lasten, og ingen last går gjennom en hel bro.
-{ const BM = await import('./build_materials.js'); BM.setPencilCfg({ comp: 1, tens: 1, bend: 1 }); let p0 = 0;
+{ const BM = await import('./build_materials.js'); BM.setPencilCfg({ comp: 1, tens: 1, bend: 1 }); BM.setRunBeamCfg({ on: false }); let p0 = 0;   // R330: radbøyingen (flat rad ryker av momentet) tar bruddet før gjennomslaget; vakten sjekkes uten den
   for (const [id, lv] of [['lab8', 5], ['lab10', 3]]) { const site = sites.find((s) => s.id === id), Bs = mkB(site); let g = 0; while (!LP.pieceState(Bs, site).finished && g++ < 30) LP.addPiece(Bs, LP.nextPiece(LP.pieceState(Bs, site)));
     const gst = GS.stageIn(GS.stageOf(site), true), a = run(G.simDefAuto(Bs).def, { load: 'car', massK: gst.massK * OLDK[lv], ...F.famOpts(site) }); assert.equal(a.through, false, `${id} gamle blyanter: ikke gjennom`); p0 += a.punch ? 1 : 0; }
-  BM.resetPencilCfg(); assert.ok(p0 >= 1, `gamle blyanter: vakten slår til (${p0})`); punched += p0; }
+  BM.resetPencilCfg(); BM.resetRunBeamCfg(); assert.ok(p0 >= 1, `gamle blyanter: vakten slår til (${p0})`); punched += p0; }
 
 // 3) knutepunkt: svært tung last (×300) på Hengebroens to jernlister presser seg gjennom åpningen i midten -> leddet ryker (før: faller uten brudd)
 { const s13 = sites.find((s) => s.id === 'lab13'), Bq = mkB(s13); let g = 0; while (!LP.pieceState(Bq, s13).finished && g++ < 30) LP.addPiece(Bq, LP.nextPiece(LP.pieceState(Bq, s13)));

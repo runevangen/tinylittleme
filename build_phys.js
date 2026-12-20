@@ -10,7 +10,7 @@
 // Delene og koblingene løses i en fast rekkefølge uavhengig av hvilken rekkefølge de ble plassert i (sortert etter geometri), så samme bygg gir alltid samme resultat uansett.
 // Fast tidssteg og fast rekkefølge: samme bygg gir alltid samme resultat (se test_buildphys.mjs).
 import { partType, layout, toWorldPt, PR } from './build_logic.js';
-import { MATERIALS, BAND, SPRING, PULLEY, materialOf, buckleLoad, tensionCap, crushCap, FRIC_DEFAULT, CRUSH_FILTER, AXIAL_CAL, ropeLen, PENCIL, parseRod, steelCalmSub } from './build_materials.js';   // R49a2: materialtabell (inkl. R46-lekene)
+import { MATERIALS, BAND, SPRING, PULLEY, materialOf, buckleLoad, tensionCap, crushCap, FRIC_DEFAULT, CRUSH_FILTER, AXIAL_CAL, ropeLen, PENCIL, parseRod, steelCalmSub, RUN_BEAM, runBeamCap } from './build_materials.js';   // R49a2: materialtabell (inkl. R46-lekene)
 import { components, makeRigid, matchRigid } from './build_bridge.js';   // R255: bro-aktig fysikk (stiv bit, sammenhengende deler)
 import { loadParams, driveSpeed, isLoad, DEFAULT_LOAD, convoyCount, CONVOY, walkOf } from './build_loads.js';   // R48: leker som testlast
 
@@ -278,8 +278,8 @@ export function createSim(def, opts = {}) {
     // friksjon: demp sidelengs bevegelse mellom de to i dette steget
     const rx = (a.x - a.px) - (b.x - b.px), ry = (a.y - a.py) - (b.y - b.py), tn = rx * nx + ry * ny, tx = rx - tn * nx, ty = ry - tn * ny, tl = Math.hypot(tx, ty);
     if (tl > 1e-12) { const f = Math.min(1, ((a.ld || b.ld) ? LD.fric : ((a.fr ?? FRIC_DEFAULT) + (b.fr ?? FRIC_DEFAULT)) / 2) * pen / tl); a.x -= tx * f * a.w / ws; a.y -= ty * f * a.w / ws; b.x += tx * f * b.w / ws; b.y += ty * f * b.w / ws; }
-    if (a.ld) { if (ny > 0.5) { a.ld.sup = true; if (bodies[b.b]?.rope) a.ld.soft = true; } if (nx < -0.5) a.ld.blk = true; }   // soft (R285): står på snor/kabel (ikke fast fotfeste til å klatre fra)
-    if (b.ld) { if (-ny > 0.5) { b.ld.sup = true; if (bodies[a.b]?.rope) b.ld.soft = true; } if (-nx < -0.5) b.ld.blk = true; }
+    if (a.ld) { if (ny > 0.5) { a.ld.sup = true; a.ld.on = b.b; if (bodies[b.b]?.rope) a.ld.soft = true; } if (nx < -0.5) a.ld.blk = true; }   // soft (R285): står på snor/kabel (ikke fast fotfeste til å klatre fra)
+    if (b.ld) { if (-ny > 0.5) { b.ld.sup = true; b.ld.on = a.b; if (bodies[a.b]?.rope) b.ld.soft = true; } if (-nx < -0.5) b.ld.blk = true; }
   }
   function collideBox(p, bx) {
     const cx = Math.min(bx.x1, Math.max(bx.x0, p.x)), cy = Math.min(bx.y1, Math.max(bx.y0, p.y)); let dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy), nx, ny, pen;
@@ -389,7 +389,7 @@ export function createSim(def, opts = {}) {
     for (const V of veh) {
       if (!V.live) { if (drive && state.t >= V.at) release(V); else continue; }
       if (drive) { const stop = vx0(V) >= V.park, wk = walkK(vx0(V), V), tgt = stop ? 0 : driveSpeed(loadId, state.t) * wk, ac = stop && V.sup ? 20 : (V.sup ? LD.acc : LD.accAir) / wk; /* R292: i gangfart er drivkraften fra stillestående den samme (acc / k), så tiny kommer opp bakker og over kanter som før */ /* forbi parkeringsplassen (kolonnen): brems hardt */ for (const i of V.idx) P[i].vx += (tgt - P[i].vx) * Math.min(1, ac * h); if (V.sup && V.blk && V.hopCd <= 0 && LD.hop > 0 && !(XB > 0 && V.soft)) { const x = vx0(V); V.hopN = V.hopX !== undefined && Math.abs(x - V.hopX) < CLIMB.near && def.climb && !V.wasSoft && vy0(V) >= goal.v + WR - CLIMB.depth - (WK ? WK.depth : 0) && !links.some((l) => l.broken) && !bodies.some((q) => q.broken || q.shattered) ? (V.hopN || 0) + 1 : 0; V.hopX = x; const hv = Math.min(LD.hop * (1 + CLIMB.k * V.hopN), Math.sqrt(LD.hop * LD.hop + 2 * G * CLIMB.h)); for (const i of V.idx) P[i].vy = hv; V.hopCd = 0.45; if (XB > 0) { V.hopV = hv; V.hopCap = HOP_CAP; } events.push({ type: 'hop', u: x, v: vy0(V), ...(V.hopN ? { climb: V.hopN } : {}) }); } /* R285: står lasten fast på samme sted, blir hvert hopp høyere (klatring over en kant), men bare så lenge broen er hel (ingen del eller kobling har røket) og den ikke har kjørt på snor/kabel (slakk vei er ikke en bro) */ }
-      V.hopCd -= h; if (V.soft) V.wasSoft = true; V.supW = (V.supW || 0) > 0 ? V.supW - 1 : 0; if (V.sup) V.supW = SUPW; V.sup = false; V.blk = false; V.soft = false;
+      V.hopCd -= h; if (V.soft) V.wasSoft = true; V.supW = (V.supW || 0) > 0 ? V.supW - 1 : 0; if (V.sup) V.supW = SUPW; V.sup = false; V.on = -1; V.blk = false; V.soft = false;
     }
     const calm = state.t < SETTLE, ease = (NSUB > SUB || XB > 0) && state.t < SETTLE + STIFF.ease ? Math.max(0, (state.t - SETTLE) / STIFF.ease) : 1;   // R297: med stiv løser slippes broen mykt etter den rolige starten (ellers gir første fall et støt som knekker staver som holder)
     for (const p of P) { if (!p.w) continue; p.vy -= (p.g ?? G) * h; p.px = p.x; p.py = p.y; p.x += p.vx * h; p.y += p.vy * h; }
@@ -506,8 +506,75 @@ export function createSim(def, opts = {}) {
       B.stress = Math.min(1.5, worst);
       if (B.stress > CREAK.min && state.t - B.creakT > creakGap(B.stress)) { B.creakT = state.t; events.push({ type: 'creak', id: B.id, stress: B.stress }); }
     }
+    if (RB) checkRuns();
     if (!linksFirst) checkLinks();
     if (bridge && brDirty) { brDirty = false; bridgeUpdate(); }
+  }
+  // R330 (fra Rune, «Fysikk først»): trekanter bærer som i virkeligheten. Stavene er festet med ledd, så en flat rad av staver kan i løseren henge seg ned og bære som et tau
+  // (stål bar like mye flatt som i trekanter over 14). En ekte flat bjelke bærer ved å bøye seg: momentet der lasten står er M = W · a · b / L (W = lastens vekt, a og b = avstanden til
+  // endene av den rette raden, L = lengden), og bjelken ryker når M passerer bøyekapasiteten for en rad (build_materials.js RUN_BEAM). En rett rad går fra knute til knute der raden er
+  // avstivet: et anker, en knute i en trekant, eller en knute holdt av to staver i hver sin retning mot avstivede knuter. I et fagverk er radene korte (mellom trekantene) og momentet lite,
+  // så trekantene bærer med kraft langs stavene (som før); en flat rad eller en stige av rektangler uten skråstaver er én lang rad og ryker mye tidligere. Bare med stiv løser
+  // (Familie/Bro i rutenettet). ⚙ → Admin: radbøying (tlm.runbeam, av = som før R330).
+  const RB = XB > 0 && RUN_BEAM.on ? RUN_BEAM : null, runs = [], runOf = new Map();
+  if (RB) {
+    const key = (u, v) => Math.round(u * 20) + ',' + Math.round(v * 20), nodes = new Map(), node = (u, v) => { const k = key(u, v); if (!nodes.has(k)) nodes.set(k, { k, u, v, rods: [], fixed: false }); return nodes.get(k); };
+    const rods = [];
+    for (const B of bodies) {
+      if (B.kind !== 'chain' || !/^rod_/.test(B.type)) continue; const pr = B.part, ty = partType(B.type), c = Math.cos(pr.rot || 0), sn = Math.sin(pr.rot || 0), hw = ty.w / 2;
+      const r = { bi: B.bi, solid: !B.rope, mat: parseRod(B.type)?.mat, n0: node(pr.u - c * hw, pr.v - sn * hw), n1: node(pr.u + c * hw, pr.v + sn * hw), dx: c, dy: sn }; r.n0.rods.push(r); r.n1.rods.push(r); rods.push(r);
+    }
+    for (const l of links) if (l.kind === 'hinge' && !(l.b >= 0) && l.g) { const n = nodes.get(key(l.g.u, l.g.v)); if (n) n.fixed = true; }
+    const par = (a, b) => Math.abs(a.dx * b.dy - a.dy * b.dx) < 0.1, other = (r, n) => (r.n0 === n ? r.n1 : r.n0);
+    // rette rader trekkes sammen: en knute med bare to massive staver i rett linje (og ingenting annet) er en skjøt inne i en rad
+    const splice = (n) => !n.fixed && n.rods.length === 2 && n.rods.every((r) => r.solid) && par(n.rods[0], n.rods[1]);
+    const edges = [];   // [nodeA, nodeB] i den sammentrukne grafen
+    const seen = new Set();
+    for (const r of rods) {
+      if (seen.has(r)) continue; if (!r.solid) { seen.add(r); edges.push([r.n0, r.n1]); continue; }
+      let ends = []; for (const start of [r.n0, r.n1]) { let n = start, cur = r; while (splice(n)) { seen.add(cur); cur = n.rods[0] === cur ? n.rods[1] : n.rods[0]; seen.add(cur); n = other(cur, n); if (n === start) break; } ends.push(n); }
+      seen.add(r); edges.push(ends);
+    }
+    const nb = new Map(); for (const [a, b] of edges) if (a !== b) { (nb.get(a) || nb.set(a, new Set()).get(a)).add(b); (nb.get(b) || nb.set(b, new Set()).get(b)).add(a); }
+    const braced = new Set([...nodes.values()].filter((n) => n.fixed));
+    for (const [a, set] of nb) for (const b of set) for (const c of set) if (b !== c && nb.get(b)?.has(c)) { braced.add(a); braced.add(b); braced.add(c); }   // trekanter
+    for (let changed = true; changed;) {   // en knute holdt av to staver i hver sin retning mot avstivede knuter er også avstivet
+      changed = false;
+      for (const [a, set] of nb) {
+        if (braced.has(a)) continue; const dirs = [...set].filter((b) => braced.has(b)).map((b) => { const dx = b.u - a.u, dy = b.v - a.v, d = Math.hypot(dx, dy) || 1; return { dx: dx / d, dy: dy / d }; });
+        if (dirs.some((p, i) => dirs.some((q, j) => j > i && !par(p, q)))) { braced.add(a); changed = true; }
+      }
+    }
+    // radene: massive staver i rett linje mellom avstivede knuter (eller frie ender)
+    const done = new Set(), cont = (n, r) => (!braced.has(n) ? n.rods.find((q) => q !== r && q.solid && par(q, r) && !done.has(q)) : null);
+    for (const r of rods) {
+      if (!r.solid || done.has(r)) continue; done.add(r); const seq = [r]; let a = r.n0, b = r.n1;
+      for (let q; (q = cont(a, seq[0]));) { done.add(q); seq.unshift(q); a = other(q, a); }
+      for (let q; (q = cont(b, seq[seq.length - 1]));) { done.add(q); seq.push(q); b = other(q, b); }
+      const endP = (rr, n) => { const B = bodies[rr.bi], i0 = B.idx[0], i1 = B.idx[B.idx.length - 1]; return Math.hypot(P[i0].x - n.u, P[i0].y - n.v) <= Math.hypot(P[i1].x - n.u, P[i1].y - n.v) ? i0 : i1; };
+      const run = { id: seq.map((q) => bodies[q.bi].id).join('+'), rods: seq.map((q) => q.bi), pa: endP(seq[0], a), pb: endP(seq[seq.length - 1], b), L: Math.hypot(a.u - b.u, a.v - b.v), cap: Math.min(...seq.map((q) => runBeamCap(q.mat, RB) * (bodies[q.bi].part.k > 1 ? bodies[q.bi].part.k : 1))), over: 0, r: 0, rmax: 0 };
+      runs.push(run); for (const q of seq) runOf.set(q.bi, run);
+    }
+  }
+  function checkRuns() {
+    for (const R of runs) R.m = 0;
+    for (const V of veh) {
+      if (!V.live || !V.sup || !(V.on >= 0)) continue; const R = runOf.get(V.on); if (!R || R.rods.some((bi) => bodies[bi].broken || bodies[bi].frozen)) continue;
+      const A = P[R.pa], B = P[R.pb], dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy); if (L < 1e-6) continue;
+      const t = Math.max(0, Math.min(1, ((vx0(V) - A.x) * dx + (vy0(V) - A.y) * dy) / (L * L)));
+      R.m += LD.mass * massK * G * t * (1 - t) * L; R.at = V.on; R.u = vx0(V); R.v = vy0(V);
+    }
+    for (const R of runs) {
+      if (R.done) continue; const r = R.m / R.cap; R.r = r; if (r > R.rmax) R.rmax = r;
+      for (const bi of R.rods) { const B = bodies[bi]; if (r > (B.stress || 0)) B.stress = Math.min(1.5, r); }
+      R.over = r > 1 && state.t > SETTLE + AX_DELAY ? R.over + 1 : 0;
+      if (fam && R.over === 0 && R.gw) cool(R.gw, bodies[R.at ?? R.rods[0]].id, 'bend', bodies[R.rods[0]].type);
+      if (R.over < AX_STEPS) continue; const B = bodies[R.at], g = B.groups[0];
+      if (B.broken || B.groups.length !== 1 || g.idx.length < 2 || !gate(R.gw || (R.gw = {}), r, B.id, 'bend', B.type, R.u, R.v)) continue;
+      let k = 0, best = Infinity; for (let j = 0; j + 1 < g.idx.length; j++) { const p = P[g.idx[j]], q = P[g.idx[j + 1]], d = Math.abs((p.x + q.x) / 2 - R.u); if (d < best) { best = d; k = j; } }   // knekker under lasten
+      cutBars(B, g.idx[k], g.idx[k + 1]); B.groups.splice(0, 1, mkGroup(g.idx.slice(0, k + 1)), mkGroup(g.idx.slice(k + 1))); B.broken = true; R.done = true;
+      events.push({ type: 'break', run: true, id: B.id, u: P[g.idx[k]].x, v: P[g.idx[k]].y, t: state.t, m: +R.m.toFixed(1), cap: +R.cap.toFixed(1), L: +R.L.toFixed(2) });
+    }
   }
   // koblinger: for stort strekk i noen steg på rad
   function checkLinks() {
@@ -566,7 +633,7 @@ export function createSim(def, opts = {}) {
   const drain = () => events.splice(0, events.length);
   // R247: gulvdelene som er styrket av støtte: [{ id, n, k }] (tom i Ingeniør)
   const supports = () => bodies.filter((b) => b.sup).sort((x, y) => x.oi - y.oi).map((b) => ({ id: b.id, n: b.sup, k: b.supK }));
-  return { step, pose, drain, state, figure: F, vehicles: veh.length, fam: !!fam, bro: !!bridge && !bridge.free, falling: () => bodies.filter((b) => b.frozen).sort((x, y) => x.oi - y.oi).map((b) => b.id), supports, get t() { return state.t; }, breaks: () => bodies.filter((b) => b.broken).sort((x, y) => x.oi - y.oi).map((b) => b.id), axial: () => bodies.filter((b) => b.kind === 'chain').sort((x, y) => x.oi - y.oi).map((b) => ({ id: b.id, type: b.type, nc: b.nc, nt: b.nt, pcr: b.pcr, tcap: b.tcap, ccap: b.ccapC, broken: b.broken, mode: b.mode || null })), moments: () => bodies.filter((b) => b.kind === 'chain').sort((x, y) => x.oi - y.oi).map((b) => ({ id: b.id, m: Math.max(...b.groups.map((g) => g.mf)), cap: b.mcap, comp: b.comp })) };
+  return { step, pose, drain, state, figure: F, vehicles: veh.length, fam: !!fam, bro: !!bridge && !bridge.free, falling: () => bodies.filter((b) => b.frozen).sort((x, y) => x.oi - y.oi).map((b) => b.id), supports, get t() { return state.t; }, breaks: () => bodies.filter((b) => b.broken).sort((x, y) => x.oi - y.oi).map((b) => b.id), axial: () => bodies.filter((b) => b.kind === 'chain').sort((x, y) => x.oi - y.oi).map((b) => ({ id: b.id, type: b.type, nc: b.nc, nt: b.nt, pcr: b.pcr, tcap: b.tcap, ccap: b.ccapC, broken: b.broken, mode: b.mode || null })), runs: () => runs.map((R) => ({ id: R.id, L: +R.L.toFixed(3), cap: R.cap, rmax: +R.rmax.toFixed(4), n: R.rods.length })), moments: () => bodies.filter((b) => b.kind === 'chain').sort((x, y) => x.oi - y.oi).map((b) => ({ id: b.id, m: Math.max(...b.groups.map((g) => g.mf)), cap: b.mcap, comp: b.comp })) };
 }
 
 // R26: hvor delene kommer til å ligge når de har satt seg (klosser faller ned på hverandre, løftes opp av underlaget): brukes når bygget flyttes ut i verdenen.

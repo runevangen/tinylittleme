@@ -84,6 +84,15 @@ export const setSteelCalmCfg = (c = {}) => { if (c.on !== undefined) STEEL_CALM.
 export const resetSteelCalmCfg = () => Object.assign(STEEL_CALM, STEEL_CALM_DEF);
 // fartsfaktoren per delsteg på h sekunder (1 = ingen demping)
 export const steelCalmSub = (h, cfg = STEEL_CALM) => (cfg.on && cfg.keep < 1 && h > 0 ? cfg.keep ** h : 1);
+// R330 (fra Rune, «Fysikk først»): trekanter bærer som i virkeligheten. Bøyekapasiteten for en rett rad av staver (moment, kraft · lengde) med stiv løser (build_phys.js checkRuns):
+// en flat rad ryker når lastens moment M = W · a · b / L passerer den; i et fagverk er radene korte (mellom trekantene), så den merkes nesten bare i flate rader og stiger uten skråstaver.
+// Kalibrert med tools/truss_beam_measure.mjs (test_trussbeam.mjs): fagverket bærer minst omtrent dobbelt så mye som en flat rad over 7 og 14, og alle fasitene holder.
+// Tau og kabel er ingen rad (de bærer bare strekk). ⚙ → Admin: radbøying (tlm.runbeam, av = som før R330).
+export const RUN_BEAM_DEF = Object.freeze({ on: true, wood: 7000, steel: 48000 });
+export const RUN_BEAM = { ...RUN_BEAM_DEF };
+export const setRunBeamCfg = (c = {}) => { if (c.on !== undefined) RUN_BEAM.on = !!c.on; for (const m of ['wood', 'steel']) if (c[m] !== undefined && Number.isFinite(+c[m]) && +c[m] > 0) RUN_BEAM[m] = +c[m]; return RUN_BEAM; };
+export const resetRunBeamCfg = () => Object.assign(RUN_BEAM, RUN_BEAM_DEF);
+export const runBeamCap = (mat, cfg = RUN_BEAM) => cfg[mat] ?? Infinity;
 export const GRID_MATS = ['wood', 'steel', 'rope', 'cable'];   // R127: kabel sist (koder og lagring teller etter denne rekkefølgen)
 export const GRID_MAT = {
   wood:  { joint: GRID_WOOD_JOINT, name: 'Tre', en: 'Wood', color: '#c98a45', h: 0.5, price: 0.5, m: 0.5, alpha: 0.12, mcap: 2200 * GRID_WOOD_K, E: 1000 * GRID_WOOD_K, st: 12000 * GRID_WOOD_K, sc: 14000 * GRID_WOOD_K, brittle: 1, duct: 0, fric: FRIC_DEFAULT, axial: 1 },
