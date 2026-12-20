@@ -2,6 +2,7 @@
 // Liggende: byggeområdet i midten over hele høyden; venstre panel (← tilbake, ⋯ meny, ↶ angre); høyre panel (TRE, STÅL, TAU som ikoner med pris og styrke, store ▶ PRØV nederst,
 // SLOW/PAUSE rett over bare under prøven); budsjettplate øverst i midten; stedsnavn som liten etikett under. Stående: R92-oppsettet som før, pluss et avvisbart banner «Snu telefonen».
 // Alle de gamle knappene i R92-markupen gjenbrukes (CSS flytter dem), så bygging, lås og ark virker likt i begge formater. Logikken ligger i buildux_land_logic.js.
+import { setText, setAttr, setClass, setStyle } from './dom_write.js';   // R334: DOM bare når noe er endret
 import { createZones } from './buildzone_view.js';   // R242: faste soner liggende
 import { LAND, orientOf, orientName, landMetrics, portMetrics, centerShift, matLocks, lockText, pickMat, shouldShowLabels, shouldSuggest, shouldShowBanner, guideLines, nextTriangle, createOrientStats, statsAct, statsTurn, statsTry, statsWin, winText } from './buildux_land_logic.js';
 
@@ -141,7 +142,7 @@ export function createLand(ctx) {
     const L = locks();
     for (const m of ['wood', 'steel', 'rope', 'cable']) {
       const b = q(`[data-bx="${m}"]`); if (!b) continue; const lk = !!L[m];
-      b.classList.toggle('locked', lk); b.setAttribute?.('aria-disabled', lk ? 'true' : 'false'); if (lk) b.setAttribute?.('data-lock', L[m].reason); else b.removeAttribute?.('data-lock');
+      setClass(b, 'locked', lk); setAttr(b, 'aria-disabled', lk ? 'true' : 'false'); setAttr(b, 'data-lock', lk ? L[m].reason : null);   // R334: hvert bilde, så bare når noe er endret
     }
     return L;
   }
@@ -205,9 +206,9 @@ export function createLand(ctx) {
   // ---- tekster for land-elementene (plate, prøve-knapp) ----
   function plate(info, over) {
     const p = q('.bxplate'); if (!p) return;
-    q('.bxpc').textContent = (info.budgetShown ? T('bux.cost', { c: info.cost, budget: info.budget }) : T('bux.costPlain', { c: info.cost })) + (info.maxRods ? ' · ' + T('bux.rods', { n: info.rods, max: info.maxRods }) : '');   // R237
-    const bt = q('.bxpbeta'); if (bt) bt.textContent = info.betaTag || '';   // R322: «BETA 1 · 19.12» liggende (navnet under platen dekkes av hjelpeteksten)
-    q('.bxps').textContent = info.starsText; q('.bxpbar i').style.width = Math.round(100 * info.ratio) + '%'; p.classList.toggle('over', !!over);
+    setText(q('.bxpc'), (info.budgetShown ? T('bux.cost', { c: info.cost, budget: info.budget }) : T('bux.costPlain', { c: info.cost })) + (info.maxRods ? ' · ' + T('bux.rods', { n: info.rods, max: info.maxRods }) : ''));   // R237 (R334: hvert bilde, så bare når teksten er ny)
+    setText(q('.bxpbeta'), info.betaTag || '');   // R322: «BETA 1 · 19.12» liggende (navnet under platen dekkes av hjelpeteksten)
+    setText(q('.bxps'), info.starsText); setStyle(q('.bxpbar i'), 'width', Math.round(100 * info.ratio) + '%'); setClass(p, 'over', !!over);
   }
   const insetsNow = () => { if (!cur || cur.orient !== 'land') return { l: 0, r: 0 }; return { l: cur.left, r: cur.right }; };
   const topPx = () => (isLand() ? (cur && cur.orient === 'land' ? cur.topPx : landMetrics({ w: innerWidth, h: innerHeight, insetT: insets.t, insetB: insets.b }).topPx) : null);

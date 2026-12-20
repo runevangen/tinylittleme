@@ -4,6 +4,7 @@
 // rotér og FJERN vises som en liten verktøylinje (↺ ↻ ✕) ved den valgte delen. Festing: instruksjon i byggeområdet, første del markert og en spøkelseslinje (grønn/rød) fra første del mot fingeren.
 // De gamle knappene og delebrettet gjenbrukes (CSS flytter dem): mekanikken i build.js er uendret, og dagens skjerm er uendret når valget er av. Logikken ligger i buildux_classic_logic.js.
 import { CBX, classicSite, classicMetrics, classicControls, selKindOf, barPlace, toolStep, stepKey, linkGhost, ghostKey, handPair, shouldShowCHand, tapHandAt, createCStats, statsAct, statsTurn, statsTry, statsWin, orientOf, orientName, actLine, winLine, turnLine } from './buildux_classic_logic.js';
+import { setClass } from './dom_write.js';   // R334: DOM bare når noe er endret
 import { selRowKind, selRowPlace } from './build_touch_logic.js';
 import { corners, linkEnds } from './build_logic.js';
 import { starText, starThresholds } from './build_budget.js';
@@ -159,7 +160,7 @@ export function createClassicUx(ctx) {
     root.classList.toggle('cbx', want);
     if (!want) {
       if (attached) { detach(); attached = false; }
-      root.classList.remove('cxland', 'cxopen'); opened = false; lastO = null; sig = ''; cur = null; return false;
+      setClass(root, 'cxland', false); setClass(root, 'cxopen', false); opened = false;   /* R334: remove skriver alltid til DOM */ lastO = null; sig = ''; cur = null; return false;
     }
     if (!bound) { bound = true; bindStops(); pinfo.bind(); }
     if (!attached) { attach(); attached = true; }

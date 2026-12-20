@@ -14,7 +14,7 @@ import { liveState, liveStep, liveLimit, liveLoad, antStanding, maxLoad, FIG_LOA
 import { trussHelp, helpKey } from './build_truss.js';   // R49a2: ledd som kan svinge og slanke deler
 import { sagBoxes } from './build_step3d_logic.js';
 import { splitPass } from './build_beamsolid_logic.js';   // R326: bjelker og skråstag er faste for figuren i verdenen   // R321: jevn gange over skjøter i en bygd bro
-import { createSim2 as createSim, runSim, DT, siteBoxes, siteGoal, siteStart, FIG_R, settledPlaced, STIFF } from './build_phys.js';
+import { createSim2 as createSim, runSim, DT, siteBoxes, siteGoal, siteStart, FIG_R, settledPlaced, createSettler, STIFF } from './build_phys.js';
 import { stressCss, tint, loadMap, whyBroke, breakTempo, ringAt } from './build_stress.js';   // R45: lesbar svikt
 import { drawToyDetail, drawToyChain } from './build_toys_view.js';   // R46: leker som materialer
 import { isToy } from './build_toys.js';
@@ -129,6 +129,7 @@ import { selbarCss, createSelBar } from './selbar_view.js';
 import { chainEnds } from './build_chain_draw.js';   // R293 (fra tester: Rune)
 import { createGait, gaitStep, gaitHop, gaitPose, gaitNews, gaitLog } from './build_gait_logic.js';   // R320: går, går tungt, kryper eller drar seg opp etter bratthet
 import { createWalker, onHop, feetV, leanOf, legT, stepTick, stepGain, stepSurf, partUnder, surfTop, holdZone, holdK, maxStress } from './build_walk_logic.js';   // R292: tiny går over broen (Byggeskolen)   // R276: fast valglinje for det valgte
+import { setText, setStyle } from './dom_write.js';   // R334: DOM bare når noe er endret (færre rykk i PRØV)
 import { roadRodIds, gridAnchors, mainAnchors, gridStep, isGrid, simDef as gridSimDef, simDefAuto as gridSimDefAuto, loadPass as gridLoadPass, gUndo, gReset, wipe as gridWipe, exportAny, importAny, gApplyImport, gridSave, gridLoad, gridStats } from './grid_logic.js';
 
 const css = `
@@ -188,7 +189,7 @@ body.flagscr #bld .bt.top{right:max(46px,calc(env(safe-area-inset-right) + 46px)
 @media (orientation:landscape) and (max-height:520px){#bld .share{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px + 44px)}#bld.hasloads .share{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px + 88px)}#bld.sim .share{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px)}#bld .share button{height:34px}#bld .zoom{flex-direction:column;top:max(56px,calc(env(safe-area-inset-top) + 48px));gap:4px}#bld .zoom button{height:34px;width:48px;font-size:20px}#btnBuild{top:max(56px,calc(env(safe-area-inset-top) + 48px))}#btnBuildSpan{top:max(56px,calc(env(safe-area-inset-top) + 48px));right:250px;max-width:220px}#btnBuildCard{top:max(114px,calc(env(safe-area-inset-top) + 106px));right:12px;width:200px}#bld .tray{height:54px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px)}#bld .tools{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px)}#bld .loads{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px + 44px)}#bld .loads button{height:36px}#bld .tools button{height:34px}#bld .chip{height:40px}#bld button{height:40px}}
 `;
 
-export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta', getSack = () => true, getWheels = () => false, getPunch = () => true, onWin = null, getDblBtn = () => true, onSettings = null, onNameTap = null, getHelp = () => ({ on: false, site: null }), getStars2 = () => true, getMissing = () => true, getView25 = () => false, getReal = () => false, getObj = () => true, getStory = () => false, getDouble = () => true, getCable = () => true, getSpring = () => true, getInfoMode = () => 'full', getHow = () => 'steps', getHelpLevel = () => 'some', getHelpSetting = () => 'auto', getGuide = () => true, getTpl = () => true, getPrune = () => true, onGoLevel = () => {}, onMenu, onStat = () => {}, onOpen = () => {}, onClose = () => {}, onStagePass = () => {}, menuLabel = () => 'Avslutt til meny', scene, LEVEL, player, $, T, logEv, toast, isPlay, isMenu, isBoss, isWon, isOv, getSnap, setSnap, allParts, audio, buzz, onChange, TOUCH, getSlow = () => false, getStrength = () => 1, onSolved = () => {}, getWorld = () => true, getBuildTex = () => true, getTexLow = () => false, getSeeHint = () => true, getDbl = () => true, getFine = () => true, getStress = () => true, getBreakFx = () => true, getLego = () => true, store = null, levelId = '', getBudget = () => true, getBonus = () => true, getCrumbs = () => 0, getBonusStep = () => 1, getLoads = () => true, getAutoNextLoad = () => true, getShare = () => true, getGhost = () => true, getCap = () => true, getTruss = () => true, getAxial = () => 1, getVersion = () => '', getCode = () => '', netFetch = undefined, copyText = undefined, getLabFree = () => true, getGrid = () => true, getGridHint = () => true, getSquareTip = () => true, getGridGuide = () => true, getGridMax = () => 6.5, getGridStress = () => true, getGridPeak = () => true, getGridDeck = () => true, getGridGamma = () => 0.5, getGridSlow = () => 0.3, getStage = () => ({ on: false }), getPlayGrid = () => true, getPlayLock = () => true, getBuildUx = () => false, getLoupe = () => true, getLoupeZoom = () => 3, getLoupeSize = () => 100, getBuildNext = () => true, getBuxHelp = () => ({ labels: true, suggest: false }), getSpan = () => ({ on: true, expert: false, help: 'normal' }), getGhostW = () => true, getCard = () => true, getPartsStart = () => true, getMirror = () => true, getTruss2 = () => ({ mode: 'auto', expert: false }), getSwapSteel = () => true, getBrace = () => true, getLive = () => false, getLiveStiff = () => 1, getLiveAnts = () => ({ on: false, load: 0.15 }), getAnts = () => [], getBuildStyle = () => 'both', getBend = () => 2, getCorners = () => true, getTapAdj = () => 0, getLabHint = () => true, getLabPieces = () => true, getLite = () => true, getClear = () => true, getInWorld = () => false, getFov = () => 50, getWorldTrans = () => ({ on: false, dur: 0.7 }), getHero3d = () => true, getGait = () => true }) {
+export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta', getSack = () => true, getWheels = () => false, getPunch = () => true, onWin = null, getDblBtn = () => true, onSettings = null, onNameTap = null, getHelp = () => ({ on: false, site: null }), getStars2 = () => true, getMissing = () => true, getView25 = () => false, getReal = () => false, getObj = () => true, getStory = () => false, getDouble = () => true, getCable = () => true, getSpring = () => true, getInfoMode = () => 'full', getHow = () => 'steps', getHelpLevel = () => 'some', getHelpSetting = () => 'auto', getGuide = () => true, getTpl = () => true, getPrune = () => true, onGoLevel = () => {}, onMenu, onStat = () => {}, onOpen = () => {}, onClose = () => {}, onStagePass = () => {}, menuLabel = () => 'Avslutt til meny', scene, LEVEL, player, $, T, logEv, toast, isPlay, isMenu, isBoss, isWon, isOv, getSnap, setSnap, allParts, audio, buzz, onChange, TOUCH, getSlow = () => false, getStrength = () => 1, onSolved = () => {}, getWorld = () => true, getBuildTex = () => true, getTexLow = () => false, getSeeHint = () => true, getDbl = () => true, getFine = () => true, getStress = () => true, getBreakFx = () => true, getLego = () => true, store = null, levelId = '', getBudget = () => true, getBonus = () => true, getCrumbs = () => 0, getBonusStep = () => 1, getLoads = () => true, getAutoNextLoad = () => true, getShare = () => true, getGhost = () => true, getCap = () => true, getTruss = () => true, getAxial = () => 1, getVersion = () => '', getCode = () => '', netFetch = undefined, copyText = undefined, getLabFree = () => true, getGrid = () => true, getGridHint = () => true, getSquareTip = () => true, getGridGuide = () => true, getGridMax = () => 6.5, getGridStress = () => true, getGridPeak = () => true, getGridDeck = () => true, getGridGamma = () => 0.5, getGridSlow = () => 0.3, getStage = () => ({ on: false }), getPlayGrid = () => true, getPlayLock = () => true, getBuildUx = () => false, getLoupe = () => true, getLoupeZoom = () => 3, getLoupeSize = () => 100, getBuildNext = () => true, getBuxHelp = () => ({ labels: true, suggest: false }), getSpan = () => ({ on: true, expert: false, help: 'normal' }), getGhostW = () => true, getCard = () => true, getPartsStart = () => true, getMirror = () => true, getTruss2 = () => ({ mode: 'auto', expert: false }), getSwapSteel = () => true, getBrace = () => true, getLive = () => false, getLiveStiff = () => 1, getLiveAnts = () => ({ on: false, load: 0.15 }), getAnts = () => [], getBuildStyle = () => 'both', getBend = () => 2, getCorners = () => true, getTapAdj = () => 0, getLabHint = () => true, getLabPieces = () => true, getLite = () => true, getClear = () => true, getInWorld = () => false, getFov = () => 50, getWorldTrans = () => ({ on: false, dur: 0.7 }), getHero3d = () => true, getGait = () => true, getSettle = () => ({ on: true, k: 3 }) }) {
   initParts(LEVEL);
   const sfor = (s, b) => starsFor(s, b.placed, b.links, getDouble() ? extraOf(b) : undefined);   // R123: kostnad og stjerner inkluderer dobbel bro (planenes kopi og tverrstag)
   const sites = LEVEL.buildSites, parts = LEVEL.buildParts;
@@ -361,9 +362,24 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
       if (r.maxDefl > 0.05 && !e.lastOn) { e.lastOn = true; logEv('bygg', `live-vekt: nedbøyning ${site.id}, største ${r.maxDefl.toFixed(2)} enheter`); } else if (r.maxDefl < 0.01) e.lastOn = false;
     }
   }
+  // R334: hvor delene ender opp i verdenen (settledPlaced: 1,5 s fysikk) regnes i små biter mens PRØV går (settleTick i stepSim), ikke alt i bildet der broen holder (~90 ms hakk).
+  // Nøkkelen er hele simuleringsoppsettet, så et ferdig resultat brukes bare når det er nøyaktig samme bygg; ellers regnes det som før.
+  let settle = null;
+  const settleDef = (B) => (isGrid(B) ? gridSimDef(B) : cdef(B));
+  const settleKey = (site, def) => `${site.id}|${getStrength()}|${JSON.stringify(def)}`;
+  function settlePrep(site, B) {
+    settle = null; const so = getSettle(); if (!so.on || !getWorld() || !LEVEL.boxes || !site) return;
+    try { const def = settleDef(B); settle = { key: settleKey(site, def), s: createSettler(def, { strength: getStrength() }), t0: tNow }; } catch { settle = null; }
+  }
+  const settleTick = () => { if (settle && !settle.s.done) settle.s.step(Math.max(1, getSettle().k | 0)); };
+  function settleFor(site, B) {
+    const def = settleDef(B), key = settleKey(site, def), pre = settle && settle.key === key ? settle : null; settle = null;
+    if (pre) { const left = pre.s.n - pre.s.steps; if (left > 0) logEv('ytelse', `R334 bygget i verden: ${left} av ${pre.s.n} fysikksteg igjen da broen holdt (regnes nå)`); return pre.s.result(); }
+    return settledPlaced(def, { strength: getStrength() });
+  }
   function commitWorld(site, why) {          // R26: flytt bygget ut i verdenen som solid
     if (!getWorld() || !LEVEL.boxes) return 0; const B = getB(site); liveRestore(site);
-    const wp = settledPlaced(isGrid(B) ? gridSimDef(B) : cdef(B), { strength: getStrength() }); worldPlaced.set(site.id, wp);
+    const wp = settleFor(site, B); worldPlaced.set(site.id, wp);
     const pass = passAny(B); worldRoles.set(site.id, new Map(B.placed.map((p) => [p.id, ROLEOPT.pass ? roleOfId(B, p.id) : ROLE_FLOOR])));   // R157: bare gulv blir faste flater; bjelker og tau tegnes uten kollisjon   // delene der de ender opp (klosser har falt på plass)
     const dbl = isGrid(B) && getDouble() && hasDouble(B); let n;
     if (dbl) { const sp = spacingOf(B.rg.dbl), road = ROLEOPT.pass ? floorRodIds(B) : (roadRodIds(B) || new Set()); worldDbl.set(site.id, { sp, road, lines: braceLines(site, B) }); clearBuilt(LEVEL, site.id); const bx = buildSolids25(site, wp, road, sp); for (const b of bx) LEVEL.boxes.push(b); n = bx.length; logEv('bygg', `dobbel bro står i verdenen: ${site.id}, to plan ${sp} fra hverandre, ${worldDbl.get(site.id).lines.length} tverrstag, ${n} flater`); }
@@ -563,7 +579,7 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
       if (land) { const x0 = (lhView.el?.getBoundingClientRect?.().left || 260) - 8, y0 = Math.max(t0 + 40, ...['.bxname', '.hint', '.lhsteps'].map((q) => { const e = root.querySelector?.(q), r = e?.getBoundingClientRect?.(); return r && r.height > 0 ? r.bottom : 0; })) + 6; root.style?.setProperty?.('--lhtop', Math.round(y0) + 'px'); k = lhSpot(pts, { top: { x0, y0, x1: x0 + 440, y1: y0 + 48 }, low: { x0, y0: H - 60, x1: x0 + 440, y1: H } }); }   // liggende: nede (som før) eller rett under navnet og hjelpelinja
       else { const top0 = t0 + 158, low1 = H - BOTPX() - 8; k = lhSpot(pts, { top: { x0: 0, y0: top0, x1: 300, y1: top0 + 104 }, low: { x0: 0, y0: low1 - 104, x1: 300, y1: low1 } }); }
     }
-    root.style?.setProperty?.('--lhb', BOTPX() + 'px');
+    setStyle(root, '--lhb', BOTPX() + 'px');
     if (k && land) k = k === 'top' ? 'top-l' : 'low-l';
     if (k !== lhSpotNow) { lhSpotNow = k; root.classList.toggle('lhlow', k === 'low'); root.classList.toggle('lhhigh', k === 'top-l'); if (k) logEv('bygg', `vis løsning: knappene ${k.startsWith('low') ? 'nede' : 'oppe'}${land ? ' (liggende)' : ''} (${active?.id})`); }
   }
@@ -1080,7 +1096,7 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
     for (const q of confetti) { const p = sx(q.u, q.v); g2.fillStyle = q.c; g2.fillRect(p.x, p.y, 5, 8); }
     const st = sim.state;
     { const ft = famText(); setHint(ft ? simText() + ' ' + ft : simText()); }   // R247: «på hengende håret» / «støtten gjorde gulvet sterkere»
-    btn('try').textContent = T('build.stop'); btn('del').disabled = true; btn('rotl').disabled = btn('rotr').disabled = true; btn('undo').disabled = btn('reset').disabled = true;
+    setText(btn('try'), T('build.stop')); for (const k of ['del', 'rotl', 'rotr', 'undo', 'reset']) setDis(btn(k), true);   // R334: hvert bilde i PRØV, så bare når noe er endret
   }
 
   // ---- dra og trykk ----
@@ -1374,6 +1390,7 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
     if (lay || wind) logEv('bygg', `dobbel bro prøve (buildwind) ${active.id}: ${lay ? `to plan (${B.rg.dbl.w}, ${B.rg.dbl.brace}), ${lay.braces.length} tverrstag` : 'ett plan'}, vind ${wind || 0}`);
     simLoad = curLoad(); effCache = null; winOver = false; loadMore = null; replaying = false; winSolved = false; winR2 = null; { const gc = getGhost() ? ghostChoice(recs.get(active.id), sim.pose()) : { rec: null, why: 'av' }; ghostRec = gc.rec; if (gc.why === 'endret') logEv('bygg', 'spøkelse skjult: delene er endret siden forrige prøve'); } recorder = createRecorder(sim, { load: simLoad }); simAcc = 0; simMarks = []; simBreaks = []; simWhy = null; simHelp = null; breakAt = -9; simDone = false; simT0 = tNow; confetti = []; sel = null; selLink = null; linkFrom = null; drag = null; gest = null; ptrs.clear();
     gPeaks = isGrid(B) ? createPeaks() : null; gSum = null; gSpeed = 'play'; grid.simSync('play', false); bux.onTry(); cbx.onTry(); swp.onTry(); holdZ = null; holdId = null;
+    if (!sack.lv) settlePrep(active, B); else settle = null;   // R334: bygget i verden regnes ferdig mens tiny går
     camStart();   // R300: filmkamera (før return under)
     nofloor.hide(); audio?.bstart?.(); root.classList.add('sim'); labels(); logEv('bygg', `prøv ${active.id}: ${B.placed.length} deler, ${B.links.length} koblinger, last ${simLoad}, modus ${isGrid(B) ? 'rutenett' : 'klassisk'}, byggefysikk ${famMode}${famLike(famMode) ? ` (vekt ${FAM.mass}, nådetid ${FAM.grace} s, brudd ved ${FAM.hard}×, gulv +${Math.round(FAM.floor * 100)} % per støtte)` : ''}${famLike(famMode) && isGrid(B) ? `, stiv fysikk ${STIFF.on ? `på (blyant trykk x${PENCIL.comp}, strekk x${PENCIL.tens}, bøy x${PENCIL.bend}, radbøying ${RUN_BEAM.on ? `tre ${RUN_BEAM.wood} stål ${RUN_BEAM.steel}` : 'av'}, fagverksstaver ${TRUSS_MEMBER.on ? `tre ×${TRUSS_MEMBER.wood} stål ×${TRUSS_MEMBER.steel}` : 'av'})` : 'av'}` : ''}${ghostRec ? ', med spøkelse' : ''}, glass ${loupe.takeShown()} visninger, resultatknapper ${bn.takeUsed()} trykk, roller ${roleLine(roleStats(B))}`); return true;
   }
@@ -1489,6 +1506,7 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
     g2.restore();
   }
   function stepSim(dt) {
+    if (sim && !replaying && !sack.lv) settleTick();   // R334: forbered bygget i verden litt per bilde
     if (!sim || simDone) return; simAcc += dt * (getSlow() ? 0.35 : 1) * (walkOn() ? holdK(holdZ) : 1) * (gSpeed === 'slow' ? getGridSlow() : 1) * (gSpeed === 'pause' ? 0 : 1) * breakTempo(tNow - breakAt, getBreakFx()) * Math.min(cam && !replaying ? cam.tempo : 1, c3v.on && !replaying ? c3v.tempo : 1);   /* R327: 3D-filmkameraets sakte film (ikke dobbelt) */   // R318: filmkameraets sakte film; R73: SLOW og PAUSE (rutenett)
     const ipF = sim.figure, ip0x = ipF ? ipF.x : 0, ip0y = ipF ? ipF.y : 0; let ipN = 0;   // R331: hvor figuren var før stegene i dette bildet (3D-tiny tegnes mellom fysikkstegene)
     for (let n = 0; simAcc >= DT && n < 6 && !simDone; n++) {

@@ -643,9 +643,17 @@ export function createSim(def, opts = {}) {
 
 // R26: hvor delene kommer til å ligge når de har satt seg (klosser faller ned på hverandre, løftes opp av underlaget): brukes når bygget flyttes ut i verdenen.
 // Planker settes rett (nedbøyningen er bare visuell i verden). Samme fast tidssteg, så samme bygg gir alltid samme resultat.
-export function settledPlaced(def, opts = {}) {
-  const sim = createSim(def, { ...opts, hold: true }), n = Math.round((opts.secs ?? 1.5) / DT);
-  for (let i = 0; i < n && sim.state.state === 'run'; i++) sim.step();
+export function settledPlaced(def, opts = {}) { return createSettler(def, opts).result(); }
+// R334: samme beregning i biter. settledPlaced kjører 1,5 s fysikk på én gang (~90 ms i ett bilde på telefon da bygget ble satt ut i verdenen etter PRØV);
+// createSettler lar byggeskjermen ta noen steg per bilde mens PRØV går, så resultatet er klart når broen holder. Samme steg i samme rekkefølge, så resultatet er nøyaktig det samme.
+export function createSettler(def, opts = {}) {
+  const sim = createSim(def, { ...opts, hold: true }), n = Math.round((opts.secs ?? 1.5) / DT); let i = 0, out = null;
+  const done = () => i >= n || sim.state.state !== 'run';
+  const step = (k = 1) => { for (let j = 0; j < k && !done(); j++, i++) sim.step(); return done(); };
+  const result = () => { if (!out) { while (!done()) { sim.step(); i++; } out = settledOut(def, sim); } return out; };
+  return { step, result, get done() { return done(); }, get steps() { return i; }, n };
+}
+function settledOut(def, sim) {
   const by = new Map(sim.pose().parts.map((p) => [p.id, p]));
   return def.placed.map((d) => {
     const p = by.get(d.id); if (!p) return { ...d };

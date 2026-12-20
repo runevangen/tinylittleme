@@ -2,6 +2,7 @@
 // Logikken (nivåer, steg, eksempel som tall) ligger i buildhow_logic.js. Brukes av begge byggeskjermene (klassisk og rutenett), så Brobygger og Byggeskolen får det likt (R101).
 import { howExample, howSteps, HOW_KINDS, SEEN_KEY, seenRead, seenAdd, exampleDue, HOLD_OK, classicStep, gridStep, stepKey, cantKey, egKey, whyKey, glowIds, FAIL_S, howScene, AW, AH, logExample, logStep } from './buildhow_logic.js';
 import { drawPrims } from './buildinfo_view.js';
+import { setClass } from './dom_write.js';   // R334: DOM bare når noe er endret
 import { drawGlow } from './buildguide_view.js';
 import { PART_INFO } from './buildinfo_logic.js';
 
@@ -70,7 +71,7 @@ export function createHow(ctx) {
   function frame() {
     try { mk(); } catch { /* ingen DOM (tester) */ } if (!el.step) return;
     const m = mode(), screen = ctx.screen?.() || null, sim = !!ctx.isSim?.(), b = B();
-    if (!screen || sim) { if (card) hideCard(); root.classList.remove('bh-step'); step = null; sigS = ''; return; }
+    if (!screen || sim) { if (card) hideCard(); setClass(root, 'bh-step', false); step = null; sigS = ''; return; }
     // rutenett: eksempelet vises første gang skjermen åpnes uten staver (Nivå Nybegynner)
     if (screen === 'grid') { const sid = ctx.siteId?.() || ''; if (gridDone !== sid && b?.rg) { gridDone = sid; if (!b.rg.rods.some((r) => !r.deck)) pick('rod'); } }
     let s = null, name = '';

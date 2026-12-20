@@ -2,6 +2,7 @@
 // Delt kode for Hyllebroen/Kjøkkenbroen og Byggeskolen (Bygglab) og for den gamle rutenett-skjermen (R101): build.js kobler den til og kaller frame()/draw()/tapAt() for alle rutenett-steder.
 // Bruk: velg to knuter (trykk den ene, så den andre) eller en stav, og trykk TREKANT: forslag vises som spøkelser (trykk et annet forslag for å bytte, trykk det valgte eller TREKANT for å legge det til).
 // En firkant uten diagonal får en rolig «gir etter»-prikk og knappen DIAGONAL. Hjelpen gjør aldri noe av seg selv, følger valgt materiale, og er bak ⚙-valget `buildtruss2` (auto: ikke på Ekspert).
+import { setClass } from './dom_write.js';   // R334: DOM bare når noe er endret
 import { GRID_MAT } from './build_materials.js';
 import { isLite, plusText, chipFlag } from './buildlite_logic.js';   // R236: Lite tekst: «+2» uten ordet poeng
 import { nodeOf, gridStep } from './grid_logic.js';
@@ -59,7 +60,7 @@ export function createTrussHelp(ctx) {
   // ---- knapper ----
   function row() {
     const el = q('.gtr'); if (!el) return;
-    if (!active()) { el.classList.remove('show'); rowSig = ''; return; }
+    if (!active()) { setClass(el, 'show', false); rowSig = ''; return; }   // R334: hvert bilde, så bare når noe er endret
     const c = recompute(), cq = c.quads[qIdx], cd = cq ? c.diag[qIdx] : null, ins = ctx.insets ? ctx.insets() : { l: 0, r: 0 };
     const tb = q('[data-th="tri"]'), db = q('[data-th="diag"]'), nudge = !!cfg().need && !c.base && !cq && G().rods.length === 0, show = !!c.base || !!cq || nudge;   // R140: steder som krever trekanter viser «?» (forklaringen) fra første stund, før noe er valgt
     const sig = [show, !!c.base, c.tri.list.length, !!cq, !!(cd && cd.diag), mat(), Math.round(ctx.botY()), Math.round(ins.l || 0), Math.round(ins.r || 0), ctx.lang?.()].join('|');
