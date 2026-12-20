@@ -60,7 +60,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 **Ferdig når:** målingene før og etter står i CHANGELOG (tydelig færre lange bilder), `npm test` og `npm run boot` grønne, NYTT-rad med test i BETA 2.
 
-### [ ] R335 · Fagverket i BETA 2 holder ikke (Fra tester: Rune, v2.414, etter R330)
+## Ferdige punkter
+
+### [x] R335 · Fagverket i BETA 2 holder ikke (Fra tester: Rune, v2.414, etter R330) (v2.416)
 
 **Bakgrunn:** Rune (samtale, v2.414): etter R330 (trekanter bærer, v2.413) ryker fagverket han bygger i BETA 2 fortsatt. R330 målte at et fagverk bærer klart mer enn en flat rad (stål ×80 mot ×28, blyant ×14 mot ×4), men det var bygg laget av agenten, ikke Runes eget. Runes bygg er ikke med i rapportene (byggekoden var tom), så Rune sender en rapport med ⚑ rett etter PRØV, så bygget er med.
 
@@ -71,8 +73,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 4. Gi spilleren forståelse: når et fagverk ryker, viser filmen/hintet hvilken del som ryker og hvorfor.
 
 **Ferdig når:** node-test med de typiske fagverkene (holder i første runde, flat rad ryker), tallene i CHANGELOG, `npm test` og `npm run boot` grønne, skjermbilder fra BETA 2 sett på, NYTT-rad.
-
-## Ferdige punkter
 
 ### [x] R332 · ⚙ viser det som hører til der du er øverst: bygging først når du bygger (Fra Rune, etter R330 og R331) (v2.415)
 
