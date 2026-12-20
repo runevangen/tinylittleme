@@ -36,18 +36,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Prinsipp (fra Rune 19.12.2026): bygging er samme spill.** Broer og bygging skal være en like viktig del som resten av spillet, ikke et eget spill. Fysikk, flyt og spillglede skal bli bedre og bedre (målet: minst 200 % bedre enn i dag). Spillet skal flyte: ingen rykk og napp, det skal se fint ut og være morsomt. Flyt, fysikk og spillforståelse går foran nye småfunksjoner. BETA 1 (sted 8) og BETA 2 (sted 16) er lekeplassen for nye byggeidéer, men nye eksperimenter der venter til alle broene har samme funksjoner, fysikk og spillforståelse (R310–R317 ferdig).
 
-### [ ] R337 · Hakk og tiny i plankene når treet sprekker i BETA 2 (Fra tester: Rune, v2.419)
-
-**Bakgrunn:** Rapport fra Rune (v2.419, iPhone, Byggeskolen sted 16 BETA 2, tilbakemelding 7d494e6a, samme sak som 6ebf3256): PRØV går fint til trefagverket begynner å sprekke under de tyngre sekkene; da hakker det kraftig (verste bilde 113 ms, 6 bilder over 33 ms; i en rapport uten brudd var verste 32 ms), og tiny synker delvis ned i plankene. Loggen: 9 brudd, «bygg revnet st18», «bro_brudd løs del faller som stiv bit (8 kuler)», KJEMPESEKK brakk tre. Runes bygg: `TLM1.WzMsImxhYjE2IixbWy01MjUwLDE3NTBdLFstMzUwMCwxNzUwXSxbLTE3NTAsMTc1MF0sWzAsMTc1MF0sWzE3NTAsMTc1MF0sWzM1MDAsMTc1MF0sWzUyNTAsMTc1MF1dLFtbMiw5LDBdLFszLDEwLDBdLFs0LDExLDBdLFs1LDEyLDBdLFs2LDEzLDBdLFs3LDE0LDBdLFs4LDE1LDBdLFs5LDEwLDBdLFsxMCwxMSwwXSxbMTEsMTIsMF0sWzEyLDEzLDBdLFsxMywxNCwwXSxbMTQsMTUsMF0sWzAsOSwwXSxbMTUsMSwwXSxbOSwzLDBdLFsxMCw0LDBdLFsxMSw1LDBdLFsxMyw1LDBdLFsxNCw2LDBdLFsxNSw3LDBdXV0.557kcu`. Innstillinger: Bygg i verden på, kraftig vinkel, FOV 70, maur som last, trekanthjelp av, glass 1,5, lyd av.
-
-**Krav:**
-1. Gjenskap i Playwright (iPhone 14) med byggekoden over (LIM INN) i lab16 og Runes innstillinger; mål verste bilde og bilder over 33 ms i PRØV, spesielt rundt første brudd, og finn hva som koster (brudd-hendelser, nye meshes/shadere for løse deler, logging, lyd, filmkameraets sakte film).
-2. Fjern hakket i delt kode: et brudd skal ikke gi bilder over 50 ms på iPhone 14-profilen, og løse deler skal ikke lage nye shadere midt i PRØV (forvarm eller gjenbruk).
-3. Tiny (3D og 2D) skal stå på plankene også mens staver bøyer seg og ryker, aldri med føttene under dekket (jf. R331 sin måling «føtter under dekket»).
-4. Mål før og etter med samme verktøy; tallene i CHANGELOG.
-
-**Ferdig når:** Playwright-målingen med Runes bygg viser ingen bilder over 50 ms rundt bruddene og 0 bilder med føtter under dekket; node-/live-test som fanger det; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk) med test i BETA 2 (lab16).
-
 ### [ ] R342 · Tiny går ekte på broen: hopper over sprekker og griper tak i kanter (Fra tester: Rune, v2.419, høyeste prioritet etter R337)
 
 **Bakgrunn:** Rune (samtale 20.12, etter rapporten i R337): spillgleden forsvinner når tiny hakker og går gjennom broen; det ser ikke ekte ut. Vi skal gå PÅ broen. R337 fjerner hakket og holder føttene oppå plankene. Dette punktet gjør bevegelsen troverdig når broen endrer seg under ham: «Er det en sprekk, hopper han over. Er det en høyde, må han gripe tak i noe. Dette skal se bra ut, mye bedre enn i dag.» Bygger på R320 (går, kryper, drar seg opp bakker) og R331 (jevn 3D-film).
@@ -103,10 +91,22 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 ### [x] R344 · BETA 1 og BETA 2 åpne for alle (Fra Rune) (v2.423)
 
 **Bakgrunn:** En ny spiller fikk BETA 2 låst («Bestå Mesterprøven først») og så bare stedet dempet. **Gjort:** BETA-stedene (lab8, lab16) låses aldri; resten av Byggeskolen låses opp som før.
+### [x] R337 · Hakk og tiny i plankene når treet sprekker i BETA 2 (Fra tester: Rune, v2.419) (v2.422)
+
+**Bakgrunn:** Rapport fra Rune (v2.419, iPhone, Byggeskolen sted 16 BETA 2, tilbakemelding 7d494e6a, samme sak som 6ebf3256): PRØV går fint til trefagverket begynner å sprekke under de tyngre sekkene; da hakker det kraftig (verste bilde 113 ms, 6 bilder over 33 ms; i en rapport uten brudd var verste 32 ms), og tiny synker delvis ned i plankene. Loggen: 9 brudd, «bygg revnet st18», «bro_brudd løs del faller som stiv bit (8 kuler)», KJEMPESEKK brakk tre. Runes bygg: `TLM1.WzMsImxhYjE2IixbWy01MjUwLDE3NTBdLFstMzUwMCwxNzUwXSxbLTE3NTAsMTc1MF0sWzAsMTc1MF0sWzE3NTAsMTc1MF0sWzM1MDAsMTc1MF0sWzUyNTAsMTc1MF1dLFtbMiw5LDBdLFszLDEwLDBdLFs0LDExLDBdLFs1LDEyLDBdLFs2LDEzLDBdLFs3LDE0LDBdLFs4LDE1LDBdLFs5LDEwLDBdLFsxMCwxMSwwXSxbMTEsMTIsMF0sWzEyLDEzLDBdLFsxMywxNCwwXSxbMTQsMTUsMF0sWzAsOSwwXSxbMTUsMSwwXSxbOSwzLDBdLFsxMCw0LDBdLFsxMSw1LDBdLFsxMyw1LDBdLFsxNCw2LDBdLFsxNSw3LDBdXV0.557kcu`. Innstillinger: Bygg i verden på, kraftig vinkel, FOV 70, maur som last, trekanthjelp av, glass 1,5, lyd av.
+
+**Krav:**
+1. Gjenskap i Playwright (iPhone 14) med byggekoden over (LIM INN) i lab16 og Runes innstillinger; mål verste bilde og bilder over 33 ms i PRØV, spesielt rundt første brudd, og finn hva som koster (brudd-hendelser, nye meshes/shadere for løse deler, logging, lyd, filmkameraets sakte film).
+2. Fjern hakket i delt kode: et brudd skal ikke gi bilder over 50 ms på iPhone 14-profilen, og løse deler skal ikke lage nye shadere midt i PRØV (forvarm eller gjenbruk).
+3. Tiny (3D og 2D) skal stå på plankene også mens staver bøyer seg og ryker, aldri med føttene under dekket (jf. R331 sin måling «føtter under dekket»).
+4. Mål før og etter med samme verktøy; tallene i CHANGELOG.
+
+**Ferdig når:** Playwright-målingen med Runes bygg viser ingen bilder over 50 ms rundt bruddene og 0 bilder med føtter under dekket; node-/live-test som fanger det; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk) med test i BETA 2 (lab16).
 
 ### [x] R343 · «Bygg i verden» på som standard i Byggeskolen (Fra Rune, en annen tester så gammelt utseende) (v2.421)
 
 **Bakgrunn:** En annen tester så den gamle flate byggeskjermen i BETA-stedene, fordi «Bygg i verden» var av som standard og bare Rune hadde slått det på. **Gjort:** uten eget valg er det på i Byggeskolen og av på andre brett (`worldChoice`); eget valg under ⚙ gjelder overalt.
+
 ### [x] R338 · Spilleren tar over filmkameraet (fra Rune, BACKLOG 2026-12-19) (v2.420)
 
 **Bakgrunn:** Rune ønsker at han selv kan styre kameraet mens tiny går over broen i PRØV. I dag styrer filmkameraet (R300/R318/R327, `build_cine3d_*`, `build_c3smooth_logic.js`) alt.
