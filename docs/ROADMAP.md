@@ -36,19 +36,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Prinsipp (fra Rune 19.12.2026): bygging er samme spill.** Broer og bygging skal være en like viktig del som resten av spillet, ikke et eget spill. Fysikk, flyt og spillglede skal bli bedre og bedre (målet: minst 200 % bedre enn i dag). Spillet skal flyte: ingen rykk og napp, det skal se fint ut og være morsomt. Flyt, fysikk og spillforståelse går foran nye småfunksjoner. BETA 1 (sted 8) og BETA 2 (sted 16) er lekeplassen for nye byggeidéer, men nye eksperimenter der venter til alle broene har samme funksjoner, fysikk og spillforståelse (R310–R317 ferdig).
 
-### [ ] R332 · ⚙ viser det som hører til der du er øverst: bygging først når du bygger (Fra Rune, etter R330 og R331)
-
-**Bakgrunn:** Rune ønsker at innstillingsknappen ⚙ er litt dynamisk: når han er inne på en bro (byggeskjermen, Byggeskolen/Bygglab, PRØV), skal bro- og bygginnstillingene komme øverst. Resten ligger under som i dag. I dag ligger mange byggevalg spredt, mest i gruppen «spill» (over 100 valg), og bare 7 i gruppen «bygging», så de er vanskelige å finne på mobil.
-
-**Krav:**
-1. Når ⚙ åpnes mens byggeskjermen er åpen (Byggeskolen, Bygglab-sted, et brett med bro, eller under PRØV), vises en gruppe «Bygging og broer» øverst med alle valg som gjelder bygging (film, filmkamera og 3D-film, sekker, stiv fysikk, stålro, blyant, Bygg i verden, gange, hint, osv.). Admin-valg blir i Admin.
-2. Alle andre grupper ligger under som før, i samme rekkefølge. Utenfor bygging er rekkefølgen uendret.
-3. Samme mønster der det er naturlig: det som hører til der du er, kommer først (f.eks. kamera i fri kameramodus). Løsningen er generell (valgene merkes med hvor de hører hjemme), ikke en egen liste i hver skjerm.
-4. Fungerer med stikke + TA/HOPP/GREP + ⚙ på iPhone 14, og oppdateres i `docs/INNSTILLINGER.md` og `settings_text.js` (norsk og engelsk overskrift). Logg med `logEv` når ⚙ åpnes med bygging øverst.
-5. Paritet: Byggeskolen og brettene får det samme (delt kode).
-
-**Ferdig når:** en node-test sjekker at byggevalgene kommer først når konteksten er bygging og at rekkefølgen ellers er uendret; skjermbilder på iPhone 14 av ⚙ fra et Bygglab-sted og fra vanlig spill er sett på; NYTT-rad (norsk og engelsk); `npm test` og `npm run boot` grønne.
-
 ### [ ] R333 · LEGG TIL NESTE BIT stopper med «dup» i BETA 2 (Fra tester: Rune, v2.414)
 
 **Bakgrunn:** Rapport fra Rune (v2.414, iPhone, Byggeskolen sted 16 BETA 2, tilbakemelding f97d0de8): LEGG TIL NESTE BIT virker ikke. Loggen viser «vis løsning bit 1 feilet: dup» mange ganger på rad, mens byggekoden i rapporten er tom (`TLM1.WzMsImxhYjE2IixbXSxbXV0`). `addPiece` (`labpieces_logic.js`) feiler fordi `gAddRod` mener det allerede ligger en stav mellom de to knutene, men `boardKeys` (som hopper over veibanen og sammenligner materiale) sier at biten ikke ligger der, så knappen står fast på bit 1. I node (test_labhint_pieces.mjs og med veibane på) går alle 16 steder fint, så forskjellen ligger i spillets tilstand: Runes innstillinger var Bygg i verden på, kraftig vinkel, maur som last, trekanthjelp av. Mulige årsaker: veibane-staver (`deck`) eller usynlige/skjulte staver i `B.rg` som ikke er med i byggekoden, en stav med annet materiale på samme plass, eller at `getB(active)` er et annet brett enn det som tegnes.
@@ -86,6 +73,19 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 **Ferdig når:** node-test med de typiske fagverkene (holder i første runde, flat rad ryker), tallene i CHANGELOG, `npm test` og `npm run boot` grønne, skjermbilder fra BETA 2 sett på, NYTT-rad.
 
 ## Ferdige punkter
+
+### [x] R332 · ⚙ viser det som hører til der du er øverst: bygging først når du bygger (Fra Rune, etter R330 og R331) (v2.415)
+
+**Bakgrunn:** Rune ønsker at innstillingsknappen ⚙ er litt dynamisk: når han er inne på en bro (byggeskjermen, Byggeskolen/Bygglab, PRØV), skal bro- og bygginnstillingene komme øverst. Resten ligger under som i dag. I dag ligger mange byggevalg spredt, mest i gruppen «spill» (over 100 valg), og bare 7 i gruppen «bygging», så de er vanskelige å finne på mobil.
+
+**Krav:**
+1. Når ⚙ åpnes mens byggeskjermen er åpen (Byggeskolen, Bygglab-sted, et brett med bro, eller under PRØV), vises en gruppe «Bygging og broer» øverst med alle valg som gjelder bygging (film, filmkamera og 3D-film, sekker, stiv fysikk, stålro, blyant, Bygg i verden, gange, hint, osv.). Admin-valg blir i Admin.
+2. Alle andre grupper ligger under som før, i samme rekkefølge. Utenfor bygging er rekkefølgen uendret.
+3. Samme mønster der det er naturlig: det som hører til der du er, kommer først (f.eks. kamera i fri kameramodus). Løsningen er generell (valgene merkes med hvor de hører hjemme), ikke en egen liste i hver skjerm.
+4. Fungerer med stikke + TA/HOPP/GREP + ⚙ på iPhone 14, og oppdateres i `docs/INNSTILLINGER.md` og `settings_text.js` (norsk og engelsk overskrift). Logg med `logEv` når ⚙ åpnes med bygging øverst.
+5. Paritet: Byggeskolen og brettene får det samme (delt kode).
+
+**Ferdig når:** en node-test sjekker at byggevalgene kommer først når konteksten er bygging og at rekkefølgen ellers er uendret; skjermbilder på iPhone 14 av ⚙ fra et Bygglab-sted og fra vanlig spill er sett på; NYTT-rad (norsk og engelsk); `npm test` og `npm run boot` grønne.
 
 ### [x] R331 · 3D-filmen i PRØV hakker, spretter, og tiny går gjennom bjelker (Fra Rune, v2.411, etter R329 og R330) (v2.414)
 
