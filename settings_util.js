@@ -108,7 +108,7 @@ export const GROUPS = [
   ['grafikk', 'Grafikk og ytelse'], ['hjelp', 'Hjelp og veiledning'], ['lyd', 'Lyd og stemme'], ['test', 'Test og tilbakemelding'], ['admin', 'Admin'],
 ];
 export const LAYOUT = {
-  spill: ['lang', 'autosave', 'startscreen', 'confirm2', 'lostreturn', 'showlogo', 'firstrun'],
+  spill: ['lang', 'setctx', 'autosave', 'startscreen', 'confirm2', 'lostreturn', 'showlogo', 'firstrun'],
   innhold: ['puzzles', 'gates', 'goals', 'crumbs', 'rewards', 'story', 'ants', 'boss', 'creatures', 'wasp', 'wasplevel', 'toys', 'varmood', 'vartwist', 'combo', 'kick', 'flood', 'beadsolid', 'lego'],
   bygging: ['buildphys', { sub: 'Byggeskjerm', ids: ['buildux', 'builduxland', 'buildcap', 'brofart', 'buildlive', 'boyningsforsterkning', 'buildliveants', 'buildstress', 'buildbreakfx', 'buildfine', 'builddbl', 'buildloupe', 'buildloupezoom', 'buildloupesize', 'buildtex', 'buildlego', 'buildghost', 'buildloads', 'buildcine', 'buildshare', 'buildprune', 'buildtruss', 'buildsee', 'squaretip', 'buildcard', 'buildfromto', 'partsfromstart', 'autonextload', 'buildnext'] },
     { sub: 'Rutenett (broene og Byggeskolen)', ids: ['buildgrid', 'gridguide', 'buildgridstress', 'buildgridpeak', 'buildmirror', 'buildswapsteel', 'buildbrace', 'buildtruss2', 'gridplay', 'gridplaylock', 'missing'] },

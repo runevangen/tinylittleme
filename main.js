@@ -182,6 +182,7 @@ import { ROLE_GAP } from './build_roles.js';   // R157
 import { normZoom, normSizePct } from './build_loupe_logic.js';   // R106   // R102
 import { normAdj } from './build_viewport_logic.js';   // R231
 import { changedSettings, exportSettings, parseSettings, formatReport, GROUPS, applyLayout, TOP, bumpUse, topIds, FAV, favIds, toggleFav } from './settings_util.js';
+import { tagHomes, ctxNow, panelSections, ctxLogLine } from './settings_ctx.js';   // R332: ⚙ viser det som hører til der du er øverst
 import { SETTING_TEXT, panelText, settingLabel as settingLabelOf } from './settings_text.js';   // R146: ⚙-etiketter på norsk og engelsk
 import { surfaceBelow, returnBody, P, PRESETS, applyPreset, newPlayer, resetPlayer, step, freeAt, inHazard, initBodies, resetBodies, drainEvents, findCarryTarget, findPlaceSpot, throwVelocity, toolHint, zipNear, findReachTarget } from './physics.js';
 
@@ -390,6 +391,7 @@ let buildCard = store.get('tlm.buildcard', true);   // R144: oppdragskortet ved 
 let buildGhostW = store.get('tlm.buildghostworld', true);   // R132: spøkelsesbro og oppdragskort ved BYGG-knappen
 let buildSpan = store.get('tlm.buildfromto', true);   // R118: FRA og TIL ved byggestedet (markører i verden, tekst på BYGG-knappen, etiketter i byggeskjermen)
 let partsStart = store.get('tlm.partsfromstart', true);   // R120: delene er der fra start; samling er bonus
+let setCtxOn = store.get('tlm.setctx', true);   // R332: ⚙ med bygging (eller kamera) øverst der du er
 let labHintOn = store.get('tlm.labhint', true);   // R233: VIS LØSNING i Byggeskolen
 let labPiecesOn = store.get('tlm.labpieces', true);   // R248: LEGG TIL NESTE BIT i VIS LØSNING
 let buildSack = store.get('tlm.buildsack', true);   // R277: figuren kommer igjen med større sekk etter bestått sted
@@ -2272,6 +2274,7 @@ const SETTINGS = [
   fl('pcbtns', 'styring', 'Vis skjermknapper på PC (TA, HOPP, GREP)', true, () => pcButtons, kp('tlm.pcbtns', (v) => { pcButtons = v; applyPlatformUi(); })),
   sl('lang', 'spill', 'Språk / Language', 'nb', LANGS, () => lang, kp('tlm.lang', (v) => { lang = v; applyLang(); })),
   fl('autosave', 'spill', 'Autolagring: fortsett der du var', true, () => autosaveOn, kp('tlm.autosave', (v) => { autosaveOn = v; if (!v) store.set(progKey, null); })),
+  fl('setctx', 'spill', 'Innstillinger: det som hører til der du er kommer øverst (bygging og broer når du bygger, kamera i fri kameramodus)', true, () => setCtxOn, kp('tlm.setctx', (v) => { setCtxOn = v; logEv('innstilling', `⚙ sted øverst ${v ? 'på' : 'av'}`); })),
   fl('versionCheck', 'spill', 'Sjekk om det finnes en nyere versjon (kort øverst: «NY VERSJON · TRYKK FOR Å OPPDATERE»; fremgangen beholdes)', true, () => verCheckOn, kp('tlm.vercheck', (v) => { verCheckOn = v; logEv('versjon', v ? 'sjekk på' : 'sjekk av'); verView?.render(); })),
   rg('versionCheckInterval', 'admin', 'Versjonsjekk: hvor ofte spillet sjekker (minutter)', 5, 1, 60, 1, () => verCheckMin, kp('tlm.vercheckmin', (v) => { verCheckMin = v; }), { digits: 0 }),
   fl('startscreen', 'spill', 'Vis startskjerm (Nytt spill / Fortsett) når spillet åpnes', true, () => startScreenOn, kp('tlm.startscreen', (v) => { startScreenOn = v; })),
@@ -2658,7 +2661,7 @@ const SETTINGS = [
   // Admin: hoppinnstillinger og fininnstilling av mekanikker (verdiene lagres som egen «custom»)
   ...[...TUNE, ...ADMIN_TUNE].map(([k, label, min, max, st]) => ({ id: 'p_' + k, group: 'admin', type: 'range', label, min, max, step: st, get def() { return defOf(k); }, get: () => P[k], set: PSET(k), digits: 2 })),
 ];
-applyLayout(SETTINGS);
+applyLayout(SETTINGS); tagHomes(SETTINGS);   // R332: merk hvor hvert valg hører hjemme (bygging, kamera)
 const visible = (d) => d.group !== 'admin' || adminOn;
 
 function saveCustom() { const o = { autoGrab: P.autoGrab }; for (const [k] of [...TUNE, ...ADMIN_TUNE]) o[k] = P[k]; store.set('tlm.custom4', o); }
@@ -2836,8 +2839,8 @@ function buildPanel() {
   };
   const favSet = new Set(favIds(store.get(FAV.key, []), SETTINGS.filter(visible).map((d) => d.id)));
   const row = (d) => `<div class="srow" data-q="${(settingLabel(d) + ' ' + d.label + ' ' + d.id).toLowerCase().replace(/"/g, '')}">${row0(d)}<button type="button" class="sstar${favSet.has(d.id) ? ' on' : ''}" data-fav="${d.id}" aria-label="${PT(favSet.has(d.id) ? 'favDel' : 'favAdd')}">${favSet.has(d.id) ? '★' : '☆'}</button></div>`;   // innpakket så søket kan skjule enkeltrader
-  const groupHtml = (g, title) => {
-    const items = SETTINGS.filter((d) => d.group === g && visible(d));
+  const groupHtml = (g, title, items0, ctxId = '') => {
+    const items = items0 || SETTINGS.filter((d) => d.group === g && visible(d));
     let extra = '';
     if (g === 'spill') extra = `<label>${PT('level')}</label><select id="levelSel">${(() => { const sp = splitLevels(LEVELS, round2On || isRound2(levelId)), op = (l) => `<option value="${l.id}">${l.label}${store.get('tlm.cleared', {})[l.id] ? ' ✓' : ''}</option>`; return sp.main.map(op).join('') + (sp.round2.length ? `<optgroup label="${T('tp.round2')}">${sp.round2.map(op).join('')}</optgroup>` : ''); })()}</select><div class="row"><button id="pRestart">${PT('restart')}</button><button id="pMenu">${dft(lang, 'df.menu')}</button></div><small id="saveNote"></small><div class="row"><button id="bSaveCopy">${sv(lang, 'sv.copy')}</button><button id="bSavePaste">${sv(lang, 'sv.paste')}</button></div>`;
     if (g === 'test') extra = `
@@ -2859,8 +2862,14 @@ function buildPanel() {
       <small><b>Prince:</b> vekt og treghet: du bygger opp fart, snur ikke på stedet, hopp har forberedelse, landing etter fall tar tid og å hive seg opp tar tid. ${TOUCH ? 'Skyv stikken forsiktig for å gå forsiktig.' : 'Hold C for å gå forsiktig.'}<br><b>Klassisk:</b> raskt, dobbelthopp, kanten grips av seg selv.<br><b>Spenning:</b> tyngre og tregere hopp, ingen dobbelthopp. Du må trykke ${GREP}${key('Shift/E')} i riktig øyeblikk for å gripe kant eller tau.</small>
       <div class="row"><button id="lockAdmin">Lås admin</button></div>`;
     const n = changedSettings(items).length;
-    return `<details data-g="${g}" ${open[g] ? 'open' : ''}${g === 'admin' ? ' class="adm"' : ''}><summary>${title}${n ? ` <em>${n} ${PT('changedTag')}</em>` : ''}</summary>${items.filter((d) => !d.sub).map(row).join('')}${[...new Set(items.filter((d) => d.sub).map((d) => d.sub))].map((sb) => { const si = items.filter((d) => d.sub === sb), sn = changedSettings(si).length; return `<details class="sub" data-sub="${g}:${sb}"><summary>${panelText('sub.' + sb, lang, sb)}${sn ? ` <em>${sn} ${PT('changedTag')}</em>` : ''}</summary>${si.map(row).join('')}</details>`; }).join('')}${extra}</details>`;
+    return `<details data-g="${g}"${ctxId ? ` data-ctx="${ctxId}"` : ''} ${(ctxId ? open[g] !== false : open[g]) ? 'open' : ''}${g === 'admin' ? ' class="adm"' : ''}><summary>${title}${n ? ` <em>${n} ${PT('changedTag')}</em>` : ''}</summary>${items.filter((d) => !d.sub).map(row).join('')}${[...new Set(items.filter((d) => d.sub).map((d) => d.sub))].map((sb) => { const si = items.filter((d) => d.sub === sb), sn = changedSettings(si).length; return `<details class="sub" data-sub="${g}:${sb}"><summary>${panelText('sub.' + sb, lang, sb)}${sn ? ` <em>${sn} ${PT('changedTag')}</em>` : ''}</summary>${si.map(row).join('')}</details>`; }).join('')}${extra}</details>`;
   };
+  // R332: sted øverst (bygging og broer når byggeskjermen er oppe, kamera i fri kameramodus); resten av gruppene står under i vanlig rekkefølge
+  const ctx = ctxNow({ building: bld.active, lab3d: !!lab3dV?.active, plan: mode === 'plan', overview: !!ov?.active });
+  const secs = panelSections(SETTINGS, GROUPS.filter(([g]) => g !== 'admin' || adminOn), { ctx, visible, on: setCtxOn, keep: ['spill', 'test', 'lyd', 'admin'] });
+  const ctxSec = secs.find((x) => x.ctx);
+  const ctxHtml = ctxSec ? groupHtml(ctxSec.g, PT(ctxSec.title), ctxSec.items, ctxSec.ctx) : '';   // åpen som standard
+  if (ctxSec && $('panel').classList.contains('hide')) logEv('innstilling', ctxLogLine(ctxSec));   // logges når ⚙ åpnes med sted øverst
   const favList = [...favSet].map((id) => SETTINGS.find((d) => d.id === id)).filter(Boolean);   // R193
   const favHtml = `<details data-g="fav" ${open.fav !== false ? 'open' : ''}><summary>${PT('g.fav')}${favList.length ? ` <em>${favList.length}</em>` : ''}</summary>${favList.length ? favList.map(row).join('') : `<small>${PT('favNote')}</small>`}</details>`;
   const topList = topIds(store.get(TOP.key, {}), SETTINGS.filter((d) => visible(d) && d.group !== 'admin').map((d) => d.id)).map((id) => SETTINGS.find((d) => d.id === id)).filter(Boolean);   // R188
@@ -2872,9 +2881,10 @@ function buildPanel() {
     ${nChanged ? `<div class="pchg">${nChanged} ${PT(nChanged > 1 ? 'changedN' : 'changed1')}</div>` : ''}
     ${bld.active ? `<div class="row"><button id="bBldCopy">${T('tp.bldCopy')}</button><button id="bBldPaste">${T('tp.bldPaste')}</button></div>` : ''}${bld.active && bld.bux?.mirrorOk?.() ? `<div class="row"><button id="bBldMirAdd">${T('mir.add')}</button><button id="bBldMirFlip">${T('mir.flip')}</button></div>` : ''}
     <div class="row"><button id="pOpenAll">${PT('openAll')}</button><button id="pCloseAll">${PT('closeAll')}</button></div>
+    ${ctxHtml}
     ${favHtml}
     ${topHtml}
-    ${GROUPS.filter(([g]) => g !== 'admin' || adminOn).map(([g, t]) => groupHtml(g, PT('g.' + g))).join('')}
+    ${secs.filter((x) => !x.ctx).map((x) => groupHtml(x.g, PT('g.' + x.g), x.items)).join('')}
     <div class="row"><button id="closePanel">${PT('close')}</button></div>`;
 
   // koble hver rad til registeret
