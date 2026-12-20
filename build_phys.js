@@ -10,7 +10,7 @@
 // Delene og koblingene løses i en fast rekkefølge uavhengig av hvilken rekkefølge de ble plassert i (sortert etter geometri), så samme bygg gir alltid samme resultat uansett.
 // Fast tidssteg og fast rekkefølge: samme bygg gir alltid samme resultat (se test_buildphys.mjs).
 import { partType, layout, toWorldPt, PR } from './build_logic.js';
-import { MATERIALS, BAND, SPRING, PULLEY, materialOf, buckleLoad, tensionCap, crushCap, FRIC_DEFAULT, CRUSH_FILTER, AXIAL_CAL, ropeLen, PENCIL, parseRod, steelCalmSub, RUN_BEAM, runBeamCap } from './build_materials.js';   // R49a2: materialtabell (inkl. R46-lekene)
+import { MATERIALS, BAND, SPRING, PULLEY, materialOf, buckleLoad, tensionCap, crushCap, FRIC_DEFAULT, CRUSH_FILTER, AXIAL_CAL, ropeLen, PENCIL, parseRod, steelCalmSub, RUN_BEAM, runBeamCap, TRUSS_MEMBER, trussMemberK } from './build_materials.js';   // R49a2: materialtabell (inkl. R46-lekene)
 import { components, makeRigid, matchRigid } from './build_bridge.js';   // R255: bro-aktig fysikk (stiv bit, sammenhengende deler)
 import { loadParams, driveSpeed, isLoad, DEFAULT_LOAD, convoyCount, CONVOY, walkOf } from './build_loads.js';   // R48: leker som testlast
 
@@ -500,7 +500,7 @@ export function createSim(def, opts = {}) {
         if (mode && g.idx.length >= 4) {
           const best = Math.min(g.idx.length - 2, Math.max(1, (g.idx.length >> 1) - 1)); cutBars(B, g.idx[best], g.idx[best + 1]);
           const L = g.idx.slice(0, best + 1), R = g.idx.slice(best + 1); B.groups.splice(0, 1, mkGroup(L), mkGroup(R)); B.broken = true; B.mode = mode;
-          events.push({ type: 'break', mode, id: B.id, u: P[g.idx[best]].x, v: P[g.idx[best]].y, t: state.t, m: +(mode === 'tear' ? B.nt : B.nc).toFixed(1), cap: +(mode === 'buckle' ? B.pcr : mode === 'tear' ? B.tcap : B.ccapC).toFixed(1) });
+          events.push({ type: 'break', mode, id: B.id, u: P[g.idx[best]].x, v: P[g.idx[best]].y, t: state.t, m: +(mode === 'tear' ? B.nt : B.nc).toFixed(1), cap: +(mode === 'buckle' ? B.pcr : mode === 'tear' ? B.tcap : B.ccapC).toFixed(1), ...(B.member ? { member: true } : {}) });   // R335: member = staven satt i et fagverk
         }
       }
       B.stress = Math.min(1.5, worst);
@@ -516,8 +516,8 @@ export function createSim(def, opts = {}) {
   // avstivet: et anker, en knute i en trekant, eller en knute holdt av to staver i hver sin retning mot avstivede knuter. I et fagverk er radene korte (mellom trekantene) og momentet lite,
   // så trekantene bærer med kraft langs stavene (som før); en flat rad eller en stige av rektangler uten skråstaver er én lang rad og ryker mye tidligere. Bare med stiv løser
   // (Familie/Bro i rutenettet). ⚙ → Admin: radbøying (tlm.runbeam, av = som før R330).
-  const RB = XB > 0 && RUN_BEAM.on ? RUN_BEAM : null, runs = [], runOf = new Map();
-  if (RB) {
+  const RB = XB > 0 && RUN_BEAM.on ? RUN_BEAM : null, TM = XB > 0 && TRUSS_MEMBER.on ? TRUSS_MEMBER : null, runs = [], runOf = new Map(), members = [];   // R335: TM = staver i et fagverk tåler mer strekk og knusing
+  if (RB || TM) {
     const key = (u, v) => Math.round(u * 20) + ',' + Math.round(v * 20), nodes = new Map(), node = (u, v) => { const k = key(u, v); if (!nodes.has(k)) nodes.set(k, { k, u, v, rods: [], fixed: false }); return nodes.get(k); };
     const rods = [];
     for (const B of bodies) {
@@ -545,6 +545,10 @@ export function createSim(def, opts = {}) {
         if (dirs.some((p, i) => dirs.some((q, j) => j > i && !par(p, q)))) { braced.add(a); changed = true; }
       }
     }
+    // R335: fagverksstaver: massive staver med begge ender i avstivede knuter (ikke en stav rett mellom to ankre). De merkes (forklaringen når de ryker); faktoren (admin, standard 1) kan gi dem større strekk- og knusegrense
+    const chainEnds = (r) => [r.n0, r.n1].map((start) => { let n = start, cur = r; for (let i = 0; splice(n) && i < rods.length; i++) { cur = n.rods[0] === cur ? n.rods[1] : n.rods[0]; n = other(cur, n); } return n; });   // en rett skjøtt rad (f.eks. gulvet under en trekanttopp) regnes fra ende til ende
+    if (TM) for (const r of rods) { if (!r.solid) continue; const k = trussMemberK(r.mat, TM), [e0, e1] = chainEnds(r); if (e0 !== e1 && braced.has(e0) && braced.has(e1) && !(e0.fixed && e1.fixed)) { const B = bodies[r.bi]; if (k > 1) { B.tcap *= k; B.ccapC *= k; } B.member = true; members.push(r.bi); } }
+    if (RB) {
     // radene: massive staver i rett linje mellom avstivede knuter (eller frie ender)
     const done = new Set(), cont = (n, r) => (!braced.has(n) ? n.rods.find((q) => q !== r && q.solid && par(q, r) && !done.has(q)) : null);
     for (const r of rods) {
@@ -554,6 +558,7 @@ export function createSim(def, opts = {}) {
       const endP = (rr, n) => { const B = bodies[rr.bi], i0 = B.idx[0], i1 = B.idx[B.idx.length - 1]; return Math.hypot(P[i0].x - n.u, P[i0].y - n.v) <= Math.hypot(P[i1].x - n.u, P[i1].y - n.v) ? i0 : i1; };
       const run = { id: seq.map((q) => bodies[q.bi].id).join('+'), rods: seq.map((q) => q.bi), pa: endP(seq[0], a), pb: endP(seq[seq.length - 1], b), L: Math.hypot(a.u - b.u, a.v - b.v), cap: Math.min(...seq.map((q) => runBeamCap(q.mat, RB) * (bodies[q.bi].part.k > 1 ? bodies[q.bi].part.k : 1))), over: 0, r: 0, rmax: 0 };
       runs.push(run); for (const q of seq) runOf.set(q.bi, run);
+    }
     }
   }
   function checkRuns() {
@@ -633,7 +638,7 @@ export function createSim(def, opts = {}) {
   const drain = () => events.splice(0, events.length);
   // R247: gulvdelene som er styrket av støtte: [{ id, n, k }] (tom i Ingeniør)
   const supports = () => bodies.filter((b) => b.sup).sort((x, y) => x.oi - y.oi).map((b) => ({ id: b.id, n: b.sup, k: b.supK }));
-  return { step, pose, drain, state, figure: F, vehicles: veh.length, fam: !!fam, bro: !!bridge && !bridge.free, falling: () => bodies.filter((b) => b.frozen).sort((x, y) => x.oi - y.oi).map((b) => b.id), supports, get t() { return state.t; }, breaks: () => bodies.filter((b) => b.broken).sort((x, y) => x.oi - y.oi).map((b) => b.id), axial: () => bodies.filter((b) => b.kind === 'chain').sort((x, y) => x.oi - y.oi).map((b) => ({ id: b.id, type: b.type, nc: b.nc, nt: b.nt, pcr: b.pcr, tcap: b.tcap, ccap: b.ccapC, broken: b.broken, mode: b.mode || null })), runs: () => runs.map((R) => ({ id: R.id, L: +R.L.toFixed(3), cap: R.cap, rmax: +R.rmax.toFixed(4), n: R.rods.length })), moments: () => bodies.filter((b) => b.kind === 'chain').sort((x, y) => x.oi - y.oi).map((b) => ({ id: b.id, m: Math.max(...b.groups.map((g) => g.mf)), cap: b.mcap, comp: b.comp })) };
+  return { step, pose, drain, state, figure: F, vehicles: veh.length, fam: !!fam, bro: !!bridge && !bridge.free, falling: () => bodies.filter((b) => b.frozen).sort((x, y) => x.oi - y.oi).map((b) => b.id), supports, get t() { return state.t; }, breaks: () => bodies.filter((b) => b.broken).sort((x, y) => x.oi - y.oi).map((b) => b.id), axial: () => bodies.filter((b) => b.kind === 'chain').sort((x, y) => x.oi - y.oi).map((b) => ({ id: b.id, type: b.type, nc: b.nc, nt: b.nt, pcr: b.pcr, tcap: b.tcap, ccap: b.ccapC, broken: b.broken, mode: b.mode || null })), members: () => members.map((bi) => bodies[bi].id), runs: () => runs.map((R) => ({ id: R.id, L: +R.L.toFixed(3), cap: R.cap, rmax: +R.rmax.toFixed(4), n: R.rods.length })), moments: () => bodies.filter((b) => b.kind === 'chain').sort((x, y) => x.oi - y.oi).map((b) => ({ id: b.id, m: Math.max(...b.groups.map((g) => g.mf)), cap: b.mcap, comp: b.comp })) };
 }
 
 // R26: hvor delene kommer til å ligge når de har satt seg (klosser faller ned på hverandre, løftes opp av underlaget): brukes når bygget flyttes ut i verdenen.

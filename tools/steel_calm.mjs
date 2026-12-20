@@ -25,7 +25,7 @@ export function steelTruss(N = 8, step = 1.75) {
   return { nodes: [...deck, ...top], rods };
 }
 export function cases() {
-  const lab = lv('bygglab'), l8 = lab.find((s) => s.id === 'lab8'), l16 = lab.find((s) => s.id === 'lab16'), s16 = JSON.parse(JSON.stringify(l16)); s16.grid.stage = { ...s16.grid.stage, budget: 999 }; delete s16.grid.mats;   // sted 16 tillater bare tre og tau: stålet måles på samme spenn
+  const lab = lv('bygglab'), l8 = lab.find((s) => s.id === 'lab8'), l16 = lab.find((s) => s.id === 'lab16'), s16 = JSON.parse(JSON.stringify(l16)); s16.grid.stage = { ...s16.grid.stage, budget: 999, famMassK: 7 }; delete s16.grid.mats;   /* R335: sted 16 har nå lasten ×5; stålroen er målt og kalibrert med ×7 (R329), så målingen beholder den */   // sted 16 tillater bare tre og tau: stålet måles på samme spenn
   const site = (f, id) => lv(f).find((s) => s.id === id);
   return [
     { id: 'lab8', site: l8, spec: l8.grid.solution },

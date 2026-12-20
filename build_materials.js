@@ -93,6 +93,17 @@ export const RUN_BEAM = { ...RUN_BEAM_DEF };
 export const setRunBeamCfg = (c = {}) => { if (c.on !== undefined) RUN_BEAM.on = !!c.on; for (const m of ['wood', 'steel']) if (c[m] !== undefined && Number.isFinite(+c[m]) && +c[m] > 0) RUN_BEAM[m] = +c[m]; return RUN_BEAM; };
 export const resetRunBeamCfg = () => Object.assign(RUN_BEAM, RUN_BEAM_DEF);
 export const runBeamCap = (mat, cfg = RUN_BEAM) => cfg[mat] ?? Infinity;
+// R335 (fra tester: Rune, «fagverket i BETA 2 holder ikke»): målt med tools/truss_beta2_measure.mjs på sted 16 med veibanen på (slik spillet starter): et vanlig tegnet fagverk av BLYANT
+// (Pratt, Howe, Warren med og uten loddstaver, lavt og høyt) holdt runde 1 (×7), men bare fasiten holdt STOR SEKK (×14). Det første som røk var en enkelt stav i fagverket (skråstav
+// eller loddstav nær festet) som ble dratt i stykker (strekk), så veibanen (gulvet i fagverket) i strekk; aldri festene mot kanten (ankrene ryker ikke i Familie/Bro, R247) eller leddene.
+// Rettet i stedet (lasten på sted 16, famMassK 7 -> 5, tools/make_bygglab.mjs), ikke i materialet: en sterkere fagverksstav (faktor 1,15 og opp) får kongestolpen av tre på sted 8 (BETA 1,
+// «stål i veien») til å holde. Her merkes stavene som sitter i et fagverk (begge ender i en avstivet knute: trekanter, ikke bare to ankre), så forklaringen kan si at det var en stav i
+// fagverket som røk og hvorfor. Faktoren (strekk og knusing for en fagverksstav, bare med stiv løser) er 1 = som en løs stav; ⚙ → Admin trussmemberwood / trussmembersteel til finjustering.
+export const TRUSS_MEMBER_DEF = Object.freeze({ on: true, wood: 1, steel: 1 });
+export const TRUSS_MEMBER = { ...TRUSS_MEMBER_DEF };
+export const setTrussMemberCfg = (c = {}) => { if (c.on !== undefined) TRUSS_MEMBER.on = !!c.on; for (const m of ['wood', 'steel']) if (c[m] !== undefined && Number.isFinite(+c[m]) && +c[m] >= 1 && +c[m] <= 4) TRUSS_MEMBER[m] = +c[m]; return TRUSS_MEMBER; };
+export const resetTrussMemberCfg = () => Object.assign(TRUSS_MEMBER, TRUSS_MEMBER_DEF);
+export const trussMemberK = (mat, cfg = TRUSS_MEMBER) => (cfg.on ? cfg[mat] ?? 1 : 1);
 export const GRID_MATS = ['wood', 'steel', 'rope', 'cable'];   // R127: kabel sist (koder og lagring teller etter denne rekkefølgen)
 export const GRID_MAT = {
   wood:  { joint: GRID_WOOD_JOINT, name: 'Tre', en: 'Wood', color: '#c98a45', h: 0.5, price: 0.5, m: 0.5, alpha: 0.12, mcap: 2200 * GRID_WOOD_K, E: 1000 * GRID_WOOD_K, st: 12000 * GRID_WOOD_K, sc: 14000 * GRID_WOOD_K, brittle: 1, duct: 0, fric: FRIC_DEFAULT, axial: 1 },
