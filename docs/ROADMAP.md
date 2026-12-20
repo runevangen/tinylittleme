@@ -36,21 +36,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Prinsipp (fra Rune 19.12.2026): bygging er samme spill.** Broer og bygging skal være en like viktig del som resten av spillet, ikke et eget spill. Fysikk, flyt og spillglede skal bli bedre og bedre (målet: minst 200 % bedre enn i dag). Spillet skal flyte: ingen rykk og napp, det skal se fint ut og være morsomt. Flyt, fysikk og spillforståelse går foran nye småfunksjoner. BETA 1 (sted 8) og BETA 2 (sted 16) er lekeplassen for nye byggeidéer, men nye eksperimenter der venter til alle broene har samme funksjoner, fysikk og spillforståelse (R310–R317 ferdig).
 
-### [ ] R329 · Stålbroen roligere i selve fysikken (Fra Rune, backlog «Fysikk først»)
-
-**Bakgrunn:** R295 roet bare tegningen av stålbroen. I fysikken svinger stålkulene fortsatt (sted 8 og 16), og det rykker når tiny går over. Tidligere forsøk (før stiv fysikk ble standard i R309/R315): demping (`damp` 0,95 i stålet) halverte svingningene, men endret utfallet for stue1, bad1, barn2 og verksted1; stivere stål (flere delsteg) halverte nedbøyningen, men ga 37 røde tester. Nå er stiv fysikk standard overalt, så målingene må tas på nytt. Prinsippet «bygging er samme spill»: flyt og fysikk foran småfunksjoner.
-
-**Krav:**
-1. Mål først (node, med stiv fysikk): svingning (utslag og hvor lenge den varer) og nedbøyning for stålbroer på sted 8, sted 16 og et par vanlige brett, med og uten sekk. Skriv tallene i CHANGELOG.
-2. Ro stålet i selve fysikken (demping, stivere stål eller begge), slik at svingningene minst halveres og broen kommer raskt til ro etter at tiny har gått av, uten at stålet blir urealistisk sterkt.
-3. Kalibrer fasit, eksempelbroer, stjernebevis og hint på nytt der utfallet endres (som i R315), slik at hvert sted fortsatt har en løsning og poenget med stedet holder.
-4. Ingen ny ytelseskostnad som gir hakk på mobil (R324-målingen), og samme fysikk i Byggeskolen og på brettene (paritet).
-5. Admin-verdi under ⚙ for demping/stivhet hvis det er naturlig, logget med `logEv`.
-
-**Presisering (målt i R329, `node tools/steel_calm.mjs`):** «svingningene» betyr den frie svingningen i stålet: etter at lasten er i mål (utslag og tid til ro), og mens lasten er på broen den delen som ligger over det lasten selv tvinger fram. Bevegelsen av midten mens tiny går over (`jit`) og ristingen i stålkulene (`bead`) er for det meste tvunget av lasten: med nesten overdempet stål (1 % av farten igjen etter 1 s, der ingen fri svingning overlever) er de nesten like store (jit: sted 8 0,0407 → gulv 0,0391, sekk ×2 0,0912 → 0,0874; sted 16 stål 0,0199 → 0,0128 og 0,0266 → 0,0231; verksted1 0,0596 → 0,0365 og 0,0778 → 0,0671; bead på gulvet innen 0,0001 av før), og midten følger tinys eget sprett på dekket (korrelasjon 0,6–0,85). Den frie delen over gulvet er minst halvert (sted 16 0,0071 → 0,0022, verksted1 0,0231 → 0,0088 og 0,0107 → 0,0037, sted 8 ×2 0,0038 → 0,0019) eller under 10 % av gulvet. Rykket når tiny går over er altså lastens sprett, ikke stålet; det glattes i R331 (3D-tiny og filmen).
-
-**Ferdig når:** målingene før og etter står i CHANGELOG, svingningen etter mål er minst halvert og broen er i ro innen 0,5 s, den frie svingningen mens lasten er på broen (jit og bead over det tvungne gulvet) er minst halvert eller under 10 % av gulvet (`test_steelcalm.mjs`), alle steder har gyldig fasit og stjerner, `npm test` og `npm run boot` er grønne, og skjermbilder fra BETA 1 (sted 8) og BETA 2 (sted 16) med stålbro i PRØV er sett på.
-
 ### [ ] R330 · Trekanter bærer som i virkeligheten (Fra Rune, backlog «Fysikk først», etter R329)
 
 **Bakgrunn:** Et fagverk (trekanter) skal tåle klart mer og bøye seg mindre enn en flat bjelke av samme materiale, fordi stavene bare trekkes eller presses. Stiv fysikk (R297/R309/R315) er standard, men det er ikke målt om fagverket nå slår den flate bjelken tydelig nok på lange spenn. Relevante steder i koden: `TRUSS_ALPHA` og `axial` i `build_phys.js`, materialene i `build_materials.js`.
@@ -78,6 +63,21 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 **Ferdig når:** målingene før og etter står i CHANGELOG (hakk og hopp tydelig redusert), skjermbilder/kort bildeserie fra BETA 2 viser jevn film uten at tiny går gjennom bjelker, en node-test dekker glattingen, og `npm test` og `npm run boot` er grønne.
 
 ## Ferdige punkter
+
+### [x] R329 · Stålbroen roligere i selve fysikken (Fra Rune, backlog «Fysikk først») (v2.412)
+
+**Bakgrunn:** R295 roet bare tegningen av stålbroen. I fysikken svinger stålkulene fortsatt (sted 8 og 16), og det rykker når tiny går over. Tidligere forsøk (før stiv fysikk ble standard i R309/R315): demping (`damp` 0,95 i stålet) halverte svingningene, men endret utfallet for stue1, bad1, barn2 og verksted1; stivere stål (flere delsteg) halverte nedbøyningen, men ga 37 røde tester. Nå er stiv fysikk standard overalt, så målingene må tas på nytt. Prinsippet «bygging er samme spill»: flyt og fysikk foran småfunksjoner.
+
+**Krav:**
+1. Mål først (node, med stiv fysikk): svingning (utslag og hvor lenge den varer) og nedbøyning for stålbroer på sted 8, sted 16 og et par vanlige brett, med og uten sekk. Skriv tallene i CHANGELOG.
+2. Ro stålet i selve fysikken (demping, stivere stål eller begge), slik at svingningene minst halveres og broen kommer raskt til ro etter at tiny har gått av, uten at stålet blir urealistisk sterkt.
+3. Kalibrer fasit, eksempelbroer, stjernebevis og hint på nytt der utfallet endres (som i R315), slik at hvert sted fortsatt har en løsning og poenget med stedet holder.
+4. Ingen ny ytelseskostnad som gir hakk på mobil (R324-målingen), og samme fysikk i Byggeskolen og på brettene (paritet).
+5. Admin-verdi under ⚙ for demping/stivhet hvis det er naturlig, logget med `logEv`.
+
+**Presisering (målt i R329, `node tools/steel_calm.mjs`):** «svingningene» betyr den frie svingningen i stålet: etter at lasten er i mål (utslag og tid til ro), og mens lasten er på broen den delen som ligger over det lasten selv tvinger fram. Bevegelsen av midten mens tiny går over (`jit`) og ristingen i stålkulene (`bead`) er for det meste tvunget av lasten: med nesten overdempet stål (1 % av farten igjen etter 1 s, der ingen fri svingning overlever) er de nesten like store (jit: sted 8 0,0407 → gulv 0,0391, sekk ×2 0,0912 → 0,0874; sted 16 stål 0,0199 → 0,0128 og 0,0266 → 0,0231; verksted1 0,0596 → 0,0365 og 0,0778 → 0,0671; bead på gulvet innen 0,0001 av før), og midten følger tinys eget sprett på dekket (korrelasjon 0,6–0,85). Den frie delen over gulvet er minst halvert (sted 16 0,0071 → 0,0022, verksted1 0,0231 → 0,0088 og 0,0107 → 0,0037, sted 8 ×2 0,0038 → 0,0019) eller under 10 % av gulvet. Rykket når tiny går over er altså lastens sprett, ikke stålet; det glattes i R331 (3D-tiny og filmen).
+
+**Ferdig når:** målingene før og etter står i CHANGELOG, svingningen etter mål er minst halvert og broen er i ro innen 0,5 s, den frie svingningen mens lasten er på broen (jit og bead over det tvungne gulvet) er minst halvert eller under 10 % av gulvet (`test_steelcalm.mjs`), alle steder har gyldig fasit og stjerner, `npm test` og `npm run boot` er grønne, og skjermbilder fra BETA 1 (sted 8) og BETA 2 (sted 16) med stålbro i PRØV er sett på.
 
 ### [x] R328 · 3D-filmkameraet: tiny står på en bil, og bjelker dekker bildet (Fra Rune) (v2.411)
 
