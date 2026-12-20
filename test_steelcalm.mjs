@@ -15,7 +15,7 @@ assert.ok(Math.abs(BM.steelCalmSub(h4) ** 240 - 0.1) < 1e-9, 'keep er farten som
 assert.ok(Math.abs(BM.steelCalmSub(h4) ** 4 - BM.steelCalmSub(h2) ** 2) < 1e-12, 'samme demping per bilde med 4 og 2 delsteg');
 assert.equal(BM.steelCalmSub(h4, { on: false, keep: 0.1 }), 1, 'av: ingen demping'); assert.equal(BM.steelCalmSub(h4, { on: true, keep: 1 }), 1, 'keep 1: ingen demping');
 
-// 2) svingningene etter at lasten er i mål minst halvert, og broen raskt i ro (sted 8, sted 16 med stål-fagverk, Verkstedet), uten å endre utfallet
+// 2) svingningene etter at lasten er i mål og den frie svingningen mens lasten er på broen minst halvert, og broen raskt i ro (sted 8, sted 16 med stål-fagverk, Verkstedet), uten å endre utfallet
 const cs = T.cases(), pick = (id) => cs.find((c) => c.id === id), log = [];
 for (const [id, sack] of [['lab8', 2], ['lab16 stål', 1], ['lab16 stål', 2], ['verksted1', 2]]) {
   const c = pick(id), st = GS.stageIn(GS.stageOf(c.site), true), mk = st.massK * sack;
@@ -25,6 +25,13 @@ for (const [id, sack] of [['lab8', 2], ['lab16 stål', 1], ['lab16 stål', 2], [
   assert.ok(b.amp <= 0.5 * a.amp, `${id} sekk×${sack}: svingningen etter mål minst halvert (${a.amp} -> ${b.amp})`);
   assert.ok(b.calm <= 0.5, `${id} sekk×${sack}: i ro innen 0,5 s etter mål (${b.calm} s)`);
   assert.ok(Math.abs(b.sag - a.sag) < 0.1, `${id}: nedbøyningen er nesten den samme (stålet blir ikke sterkere): ${a.sag} -> ${b.sag}`);
+  // mens lasten er på broen: jit/bead er for det meste tvunget av lasten (tiny spretter, hjulene ruller over kulene), ikke svingning. Gulvet (nesten overdempet stål) viser det;
+  // den frie svingningen over gulvet skal minst halveres (eller være under 10 % av gulvet, altså ikke synlig)
+  const f = T.measureFloor(c.site, c.spec, 'car', mk), fa = T.freeOf(a, f), fb = T.freeOf(b, f);
+  log.push(`  på broen ${a.jit.toFixed(4)} -> ${b.jit.toFixed(4)} (tvunget gulv ${f.jit.toFixed(4)}), fri svingning ${fa.jit.toFixed(4)} -> ${fb.jit.toFixed(4)}, fri kule-risting ${fa.bead.toFixed(5)} -> ${fb.bead.toFixed(5)}`);
+  assert.ok(f.jit >= 0.6 * a.jit, `${id} sekk×${sack}: svingningen på broen er for det meste tvunget av lasten (${f.jit} av ${a.jit})`);
+  assert.ok(fb.jit <= Math.max(0.5 * fa.jit, 0.1 * f.jit), `${id} sekk×${sack}: fri svingning på broen minst halvert (${fa.jit} -> ${fb.jit})`);
+  assert.ok(fb.bead <= Math.max(0.5 * fa.bead, 0.1 * f.bead), `${id} sekk×${sack}: fri risting i stålkulene minst halvert (${fa.bead} -> ${fb.bead})`);
 }
 console.log('  ' + log.join('\n  '));
 

@@ -76,7 +76,7 @@ export const setPencilCfg = (c = {}) => { for (const k of PENCIL_KEYS) if (c[k] 
 export const resetPencilCfg = () => Object.assign(PENCIL, PENCIL_DEF);
 // R329 (fra Rune, «Fysikk først»): stålbroen svingte i selve fysikken (R295 roet bare tegningen). Med stiv løser (build_phys.js) dempes farten til stålkulene i en hel stålstav:
 // keep = hvor mye av farten som er igjen etter 1 s (0,1 = 10 %), regnet per delsteg (keep^h), så dempingen er den samme med 2 eller 4 delsteg. Bare hele staver som ikke faller (brukne og fallende biter faller fritt).
-// Målt med tools/steel_calm.mjs: svingningen etter at lasten er i mål minst halvert på sted 8, sted 16 (stål-fagverk) og de vanlige brettene. Ingeniør og den gamle fysikken («Stiv fysikk» av) er uendret.
+// Målt med tools/steel_calm.mjs: svingningen etter at lasten er i mål minst halvert på sted 8, sted 16 (stål-fagverk) og de vanlige brettene. Mens lasten er på broen er bevegelsen for det meste tvunget av lasten (tinys sprett); den frie svingningen over det tvungne gulvet er minst halvert (test_steelcalm.mjs). Ingeniør og den gamle fysikken («Stiv fysikk» av) er uendret.
 // ⚙ → Admin: stålro (tlm.steelcalm, av = som før R329) og stålro-styrke (tlm.steelkeep).
 export const STEEL_CALM_DEF = Object.freeze({ on: true, keep: 0.1 });
 export const STEEL_CALM = { ...STEEL_CALM_DEF };

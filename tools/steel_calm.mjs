@@ -5,6 +5,9 @@
 //  jit    svingning mens lasten er på spennet: RMS av stålkula i midten rundt et glidende snitt over 0,25 s (enheter)
 //  amp    det samme de 3 s etter at lasten er i mål (enheter)
 //  calm   hvor lenge etter mål midten er mer enn 0,01 fra der den ender (s; 3 = svinger fortsatt etter 3 s)
+// jit og bead er for det meste ikke svingning, men bevegelse lasten tvinger fram (tiny/sekken spretter på dekket og hjulene ruller over kulene). Bevis: med nesten overdempet stål
+// (FLOOR_KEEP: 1 % av farten igjen etter 1 s, ingen fri svingning kan overleve det) er jit og bead nesten de samme (floor). Den frie svingningen på broen er derfor det som ligger over gulvet:
+//  free = jit - floor.jit (og bead - floor.bead). Det er den stålroen kan ta; den tvungne delen er lastens egen sprett (R331 glatter den i 3D-filmen).
 // Samme tall brukes i test_steelcalm.mjs (målingen før og etter står i CHANGELOG).
 import fs from 'node:fs';
 import { register } from 'node:module';
@@ -56,18 +59,23 @@ export function measure(site, spec, load, massK) {
   let bs = 0, bn = 0; for (const xs of bead.values()) { bs += hf(xs, 4) ** 2; bn++; }
   return { res, bead: +(bn ? Math.sqrt(bs / bn) : 0).toFixed(5), sag: +(-lo).toFixed(3), jit: +hf(on).toFixed(4), amp: +hf(after.map((m) => m.v)).toFixed(4), calm: +calm.toFixed(2) };
 }
-// før = STEEL_CALM av (som før R329), etter = standard
+// det tvungne gulvet: samme prøve med nesten overdempet stål
+export const FLOOR_KEEP = 0.01;
+export function measureFloor(site, spec, load, massK) { BM.setSteelCalmCfg({ on: true, keep: FLOOR_KEEP }); try { return measure(site, spec, load, massK); } finally { BM.resetSteelCalmCfg(); } }
+export const freeOf = (m, floor) => ({ jit: +Math.max(0, m.jit - floor.jit).toFixed(4), bead: +Math.max(0, m.bead - floor.bead).toFixed(5) });
+// før = STEEL_CALM av (som før R329), etter = standard, floor = det tvungne gulvet (FLOOR_KEEP)
 export function measureAll({ before = true } = {}) {
   const out = [];
   for (const c of cases()) { const st = GS.stageIn(GS.stageOf(c.site), true), load = st.loads.includes('car') ? 'car' : st.loads[0];
     for (const sack of [1, 2]) { const row = { id: c.id, load, sack };
       if (before) { BM.setSteelCalmCfg({ on: false }); row.before = measure(c.site, c.spec, load, st.massK * sack); BM.resetSteelCalmCfg(); }
-      row.after = measure(c.site, c.spec, load, st.massK * sack); out.push(row); } }
+      row.after = measure(c.site, c.spec, load, st.massK * sack); row.floor = measureFloor(c.site, c.spec, load, st.massK * sack); out.push(row); } }
   return out;
 }
 if (import.meta.url === `file://${process.argv[1]}`) {
   const rows = measureAll();
   const f = (m) => `${m.res.padEnd(4)} nedbøyning ${m.sag.toFixed(2)}  svinger på broen ${m.jit.toFixed(4)}  etter mål ${m.amp.toFixed(4)}  ro etter ${m.calm.toFixed(2)} s  kuler ${m.bead.toFixed(4)}`;
   if (process.argv.includes('--json')) console.log(JSON.stringify(rows));
-  else for (const r of rows) { console.log(`${r.id} (${r.load}, sekk ×${r.sack})`); console.log('  før   ' + f(r.before)); console.log('  etter ' + f(r.after)); }
+  else for (const r of rows) { console.log(`${r.id} (${r.load}, sekk ×${r.sack})`); console.log('  før   ' + f(r.before)); console.log('  etter ' + f(r.after)); console.log('  gulv  ' + f(r.floor) + '  (tvunget av lasten, stål nesten overdempet)');
+    const a = freeOf(r.before, r.floor), b = freeOf(r.after, r.floor); console.log(`  fri svingning på broen ${a.jit.toFixed(4)} -> ${b.jit.toFixed(4)}  fri kule-risting ${a.bead.toFixed(5)} -> ${b.bead.toFixed(5)}`); }
 }
