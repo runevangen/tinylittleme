@@ -11,7 +11,7 @@ import { walkStrip, bodyHits, C3SMOOTH } from './build_c3smooth_logic.js';   // 
 export const C3_MAX = 640;   // tak på antall biter i 3D-broen (en stav er 4–10 biter)
 export const C3_CSS = `#bld>canvas{transition:opacity .5s ease}#bld.c3>canvas{opacity:0}`;
 
-export function createCine3dView({ THREE, scene, logEv = () => {}, root = null }) {
+export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, canTake = () => true, onTake = null }) {   // R338: canTake = valget «Ta over filmkameraet»; onTake(kind) etter en overtakelse (logg og hjelpetekst i build.js)
   const geo = new THREE.BoxGeometry(1, 1, 1), mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7, metalness: 0.05 });
   const mesh = new THREE.InstancedMesh(geo, mat, C3_MAX); mesh.frustumCulled = false; mesh.name = 'r327-bro';
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1), C = new THREE.Color(), RED = new THREE.Color(0xff4a3a);
@@ -59,8 +59,8 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null }
   let c3 = null, cur = null, site = null, runs = 0, hidden = null, logged = false, peak = 0;
   const perf = { n: 0, sum: 0, max: 0, slow: 0, hits: 0, last: 0 };   // R331: tid per bilde for filmens egen logikk (broen + kameraet), og bilder med en del i kroppen til tiny
   const touch = { two: null };
-  function begin({ site: s, dir = 1, env = {}, hideGroup = null } = {}) {
-    if (c3 && c3.active) { c3.run(); hideAgain(hideGroup); return true; }   // ny sekkrunde: kameraet blir i 3D (R328: og et bygg som nå står i verdenen skjules, ellers står det to broer oppå hverandre)
+  function begin({ site: s, dir = 1, env = {}, hideGroup = null, round = false } = {}) {
+    if (round && c3 && c3.active) { c3.run(); hideAgain(hideGroup); return true; }   // R338: bare en sekkrunde fortsetter (og en overtakelse gjelder fortsatt); ny PRØV = nytt filmkamera. Ny sekkrunde: kameraet blir i 3D (R328: og et bygg som nå står i verdenen skjules, ellers står det to broer oppå hverandre)
     end('ny prøve', true);
     site = s; c3 = createCine3d({ seed: 11 + 37 * ++runs, dir, env: { ...env, obs: env.obs || (() => obs) } }); cur = null; logged = false; peak = 0; perf.n = perf.sum = perf.max = perf.slow = perf.hits = 0;
     hidden = hideGroup && hideGroup.visible ? hideGroup : null; if (hidden) hidden.visible = false;   // et bygg som alt står i verdenen skjules (3D-broen følger prøven)
@@ -86,12 +86,13 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null }
     if (hidden) { hidden.visible = true; hidden = null; } pts.clear(); touch.two = null;
     if (!quiet) logEv('bygg', `R327 3D-filmkamera ${site?.id || ''}: av (${why})`);
   }
-  function take(kind, fig) { if (!c3 || !c3.take(kind, fig)) return false; logEv('bygg', `R327 3D-filmkamera ${site?.id || ''}: spilleren tok over (${kind}), filmkameraet stopper resten av prøven`); return true; }
+  function take(kind, fig) { if (!c3 || !c3.take(kind, fig)) return false; logEv('bygg', `R327 3D-filmkamera ${site?.id || ''}: spilleren tok over (${kind}), filmkameraet stopper resten av prøven`); try { onTake?.(kind); } catch { /* logg og hjelpetekst er ikke viktigere enn bildet */ } return true; }
+  const mayTake = () => { try { return canTake() !== false; } catch { return true; } };
   // berøring under prøven (build.js sender hit før sine egne regler). down: sann = brukt her (to fingre = klyp); ett trykk går også videre
   // til build.js (SAKTE/FORT-kantene), og blir det et drag (ikke i en holdekant), tar spilleren over kameraet.
   const pts = new Map();
   function down(id, x, y, { hold = false, fig = null } = {}) {
-    if (!c3 || !c3.active) return false;
+    if (!c3 || !c3.active || (!c3.taken && !mayTake())) return false;   // R338: valget av = berøringen går til byggeskjermen som før
     pts.set(id, { x, y, hold, moved: false });
     if (pts.size >= 2) { touch.two = { d: 0 }; return true; }
     return false;
