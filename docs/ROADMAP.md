@@ -36,18 +36,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Prinsipp (fra Rune 19.12.2026): bygging er samme spill.** Broer og bygging skal være en like viktig del som resten av spillet, ikke et eget spill. Fysikk, flyt og spillglede skal bli bedre og bedre (målet: minst 200 % bedre enn i dag). Spillet skal flyte: ingen rykk og napp, det skal se fint ut og være morsomt. Flyt, fysikk og spillforståelse går foran nye småfunksjoner. BETA 1 (sted 8) og BETA 2 (sted 16) er lekeplassen for nye byggeidéer, men nye eksperimenter der venter til alle broene har samme funksjoner, fysikk og spillforståelse (R310–R317 ferdig).
 
-### [ ] R333 · LEGG TIL NESTE BIT stopper med «dup» i BETA 2 (Fra tester: Rune, v2.414)
-
-**Bakgrunn:** Rapport fra Rune (v2.414, iPhone, Byggeskolen sted 16 BETA 2, tilbakemelding f97d0de8): LEGG TIL NESTE BIT virker ikke. Loggen viser «vis løsning bit 1 feilet: dup» mange ganger på rad, mens byggekoden i rapporten er tom (`TLM1.WzMsImxhYjE2IixbXSxbXV0`). `addPiece` (`labpieces_logic.js`) feiler fordi `gAddRod` mener det allerede ligger en stav mellom de to knutene, men `boardKeys` (som hopper over veibanen og sammenligner materiale) sier at biten ikke ligger der, så knappen står fast på bit 1. I node (test_labhint_pieces.mjs og med veibane på) går alle 16 steder fint, så forskjellen ligger i spillets tilstand: Runes innstillinger var Bygg i verden på, kraftig vinkel, maur som last, trekanthjelp av. Mulige årsaker: veibane-staver (`deck`) eller usynlige/skjulte staver i `B.rg` som ikke er med i byggekoden, en stav med annet materiale på samme plass, eller at `getB(active)` er et annet brett enn det som tegnes.
-
-**Krav:**
-1. Gjenskap i Playwright (iPhone 14) i BETA 2 med Runes innstillinger og et tomt brett, og finn hvilken stav som gir «dup».
-2. Rett årsaken i delt kode, slik at LEGG TIL NESTE BIT legger alle bitene på alle Bygglab-steder (lab1–lab16), også med Bygg i verden på og etter PRØV/NULLSTILL.
-3. Står det allerede en stav på plassen (annet materiale eller veibanen), skal biten enten regnes som lagt eller byttes til riktig materiale, aldri stå fast. Ingen evig løkke med samme melding.
-4. Node-test som dekker tilfellet (med veibane og med en stav av annet materiale på samme plass).
-
-**Ferdig når:** Playwright-sjekken legger alle bitene i BETA 2 og et par andre Bygglab-steder med Runes innstillinger; den nye node-testen er grønn; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk) med test i BETA 2.
-
 ### [ ] R334 · Det hakker mye i BETA 2 (Fra tester: Rune, v2.414, etter R333)
 
 **Bakgrunn:** Rapport fra Rune (v2.414, iPhone, BETA 2, tilbakemelding fef126e3): «hakker veldig mye», også etter R331 (jevn 3D-film). Rapporten viser 60 fps i snitt i byggeskjermen, men verste bilde 130 ms (målt da flagget ble åpnet), 71 shadere og 53 tegnekall. Runes innstillinger: Bygg i verden på, kraftig vinkel på byggeskjermen, synsfelt 70°, maur som last på, FPS vist. Prinsippet «bygging er samme spill»: alt skal flyte.
@@ -61,6 +49,18 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 **Ferdig når:** målingene før og etter står i CHANGELOG (tydelig færre lange bilder), `npm test` og `npm run boot` grønne, NYTT-rad med test i BETA 2.
 
 ## Ferdige punkter
+
+### [x] R333 · LEGG TIL NESTE BIT stopper med «dup» i BETA 2 (Fra tester: Rune, v2.414) (v2.418)
+
+**Bakgrunn:** Rapport fra Rune (v2.414, iPhone, Byggeskolen sted 16 BETA 2, tilbakemelding f97d0de8): LEGG TIL NESTE BIT virker ikke. Loggen viser «vis løsning bit 1 feilet: dup» mange ganger på rad, mens byggekoden i rapporten er tom (`TLM1.WzMsImxhYjE2IixbXSxbXV0`). `addPiece` (`labpieces_logic.js`) feiler fordi `gAddRod` mener det allerede ligger en stav mellom de to knutene, men `boardKeys` (som hopper over veibanen og sammenligner materiale) sier at biten ikke ligger der, så knappen står fast på bit 1. I node (test_labhint_pieces.mjs og med veibane på) går alle 16 steder fint, så forskjellen ligger i spillets tilstand: Runes innstillinger var Bygg i verden på, kraftig vinkel, maur som last, trekanthjelp av. Mulige årsaker: veibane-staver (`deck`) eller usynlige/skjulte staver i `B.rg` som ikke er med i byggekoden, en stav med annet materiale på samme plass, eller at `getB(active)` er et annet brett enn det som tegnes.
+
+**Krav:**
+1. Gjenskap i Playwright (iPhone 14) i BETA 2 med Runes innstillinger og et tomt brett, og finn hvilken stav som gir «dup».
+2. Rett årsaken i delt kode, slik at LEGG TIL NESTE BIT legger alle bitene på alle Bygglab-steder (lab1–lab16), også med Bygg i verden på og etter PRØV/NULLSTILL.
+3. Står det allerede en stav på plassen (annet materiale eller veibanen), skal biten enten regnes som lagt eller byttes til riktig materiale, aldri stå fast. Ingen evig løkke med samme melding.
+4. Node-test som dekker tilfellet (med veibane og med en stav av annet materiale på samme plass).
+
+**Ferdig når:** Playwright-sjekken legger alle bitene i BETA 2 og et par andre Bygglab-steder med Runes innstillinger; den nye node-testen er grønn; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk) med test i BETA 2.
 
 ### [x] R335 · Fagverket i BETA 2 holder ikke (Fra tester: Rune, v2.414, etter R330) (v2.417)
 
