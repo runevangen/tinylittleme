@@ -74,6 +74,16 @@ export const PENCIL = { ...PENCIL_DEF };
 export const PENCIL_KEYS = ['comp', 'tens', 'bend'];
 export const setPencilCfg = (c = {}) => { for (const k of PENCIL_KEYS) if (c[k] !== undefined && Number.isFinite(+c[k]) && +c[k] >= 0.5 && +c[k] <= 4) PENCIL[k] = +c[k]; return PENCIL; };
 export const resetPencilCfg = () => Object.assign(PENCIL, PENCIL_DEF);
+// R329 (fra Rune, «Fysikk først»): stålbroen svingte i selve fysikken (R295 roet bare tegningen). Med stiv løser (build_phys.js) dempes farten til stålkulene i en hel stålstav:
+// keep = hvor mye av farten som er igjen etter 1 s (0,1 = 10 %), regnet per delsteg (keep^h), så dempingen er den samme med 2 eller 4 delsteg. Bare hele staver som ikke faller (brukne og fallende biter faller fritt).
+// Målt med tools/steel_calm.mjs: svingningen etter at lasten er i mål minst halvert på sted 8, sted 16 (stål-fagverk) og de vanlige brettene. Ingeniør og den gamle fysikken («Stiv fysikk» av) er uendret.
+// ⚙ → Admin: stålro (tlm.steelcalm, av = som før R329) og stålro-styrke (tlm.steelkeep).
+export const STEEL_CALM_DEF = Object.freeze({ on: true, keep: 0.1 });
+export const STEEL_CALM = { ...STEEL_CALM_DEF };
+export const setSteelCalmCfg = (c = {}) => { if (c.on !== undefined) STEEL_CALM.on = !!c.on; if (c.keep !== undefined && Number.isFinite(+c.keep) && +c.keep >= 0.01 && +c.keep <= 1) STEEL_CALM.keep = +c.keep; return STEEL_CALM; };
+export const resetSteelCalmCfg = () => Object.assign(STEEL_CALM, STEEL_CALM_DEF);
+// fartsfaktoren per delsteg på h sekunder (1 = ingen demping)
+export const steelCalmSub = (h, cfg = STEEL_CALM) => (cfg.on && cfg.keep < 1 && h > 0 ? cfg.keep ** h : 1);
 export const GRID_MATS = ['wood', 'steel', 'rope', 'cable'];   // R127: kabel sist (koder og lagring teller etter denne rekkefølgen)
 export const GRID_MAT = {
   wood:  { joint: GRID_WOOD_JOINT, name: 'Tre', en: 'Wood', color: '#c98a45', h: 0.5, price: 0.5, m: 0.5, alpha: 0.12, mcap: 2200 * GRID_WOOD_K, E: 1000 * GRID_WOOD_K, st: 12000 * GRID_WOOD_K, sc: 14000 * GRID_WOOD_K, brittle: 1, duct: 0, fric: FRIC_DEFAULT, axial: 1 },
