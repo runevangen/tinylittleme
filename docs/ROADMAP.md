@@ -62,6 +62,19 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 **Ferdig når:** målingene før og etter står i CHANGELOG (hakk og hopp tydelig redusert), skjermbilder/kort bildeserie fra BETA 2 viser jevn film uten at tiny går gjennom bjelker, en node-test dekker glattingen, og `npm test` og `npm run boot` er grønne.
 
+### [ ] R332 · ⚙ viser det som hører til der du er øverst: bygging først når du bygger (Fra Rune, etter R330 og R331)
+
+**Bakgrunn:** Rune ønsker at innstillingsknappen ⚙ er litt dynamisk: når han er inne på en bro (byggeskjermen, Byggeskolen/Bygglab, PRØV), skal bro- og bygginnstillingene komme øverst. Resten ligger under som i dag. I dag ligger mange byggevalg spredt, mest i gruppen «spill» (over 100 valg), og bare 7 i gruppen «bygging», så de er vanskelige å finne på mobil.
+
+**Krav:**
+1. Når ⚙ åpnes mens byggeskjermen er åpen (Byggeskolen, Bygglab-sted, et brett med bro, eller under PRØV), vises en gruppe «Bygging og broer» øverst med alle valg som gjelder bygging (film, filmkamera og 3D-film, sekker, stiv fysikk, stålro, blyant, Bygg i verden, gange, hint, osv.). Admin-valg blir i Admin.
+2. Alle andre grupper ligger under som før, i samme rekkefølge. Utenfor bygging er rekkefølgen uendret.
+3. Samme mønster der det er naturlig: det som hører til der du er, kommer først (f.eks. kamera i fri kameramodus). Løsningen er generell (valgene merkes med hvor de hører hjemme), ikke en egen liste i hver skjerm.
+4. Fungerer med stikke + TA/HOPP/GREP + ⚙ på iPhone 14, og oppdateres i `docs/INNSTILLINGER.md` og `settings_text.js` (norsk og engelsk overskrift). Logg med `logEv` når ⚙ åpnes med bygging øverst.
+5. Paritet: Byggeskolen og brettene får det samme (delt kode).
+
+**Ferdig når:** en node-test sjekker at byggevalgene kommer først når konteksten er bygging og at rekkefølgen ellers er uendret; skjermbilder på iPhone 14 av ⚙ fra et Bygglab-sted og fra vanlig spill er sett på; NYTT-rad (norsk og engelsk); `npm test` og `npm run boot` grønne.
+
 ## Ferdige punkter
 
 ### [x] R329 · Stålbroen roligere i selve fysikken (Fra Rune, backlog «Fysikk først») (v2.412)
