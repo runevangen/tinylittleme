@@ -71,7 +71,7 @@ assert.equal(Wl.inFront(20, 0), true, 'fremre vegg skjules'); assert.equal(Wl.in
 
 // valget: under Bygging, av som standard; «Frys og zoom» er borte
 const main = fs.readFileSync('main.js', 'utf8');
-assert.ok(/fl\('buildinworld', 'bygging'/.test(main) && /tlm\.buildinworld', false\) === true/.test(main), 'valget ligger under Bygging, av som standard');
+assert.ok(/fl\('buildinworld', 'bygging'/.test(main) && /tlm\.buildinworld', null\)/.test(main) && /buildWorldChoice\(buildInWorld, levelId === 'bygglab'\)/.test(main), 'valget ligger under Bygging, av som standard');
 assert.ok(!/buildfreeze'|build_freeze|freezeStart/.test(main), 'frys og zoom er fjernet fra main.js');
 assert.ok(!fs.existsSync('build_freeze.js') && !fs.existsSync('test_freeze.mjs'), 'build_freeze.js og test_freeze.mjs er borte');
 assert.ok(/'build_world_logic'/.test(fs.readFileSync('index.html', 'utf8')) && !/'build_freeze'/.test(fs.readFileSync('index.html', 'utf8')), 'index.html laster den nye modulen');
@@ -90,3 +90,8 @@ assert.ok(!Wl.WORLD_HIDDEN.includes('qbtn') && !Wl.WORLD_HIDDEN.includes('qpop')
   for (const m of html.matchAll(/#([A-Za-z]+)\{[^}]*position:fixed[^}]*z-index:([0-6])\b/g)) if (['infocard', 'toast'].includes(m[1])) assert.ok(Wl.WORLD_HIDDEN.includes(m[1]), `#${m[1]} (z-index ${m[2]}) skjules`); }
 assert.ok(/if \(bld\.active && bld\.world\.on\) \{ worldFrame\(dt\); return; \}/.test(main), 'verden tegnes ekte (R109-pausen gjelder ikke)');
 console.log(`bygg i verden (R303) grønn: ${n} punkter, største avvik ${worst.toFixed(4)} px`);
+
+// R343: uten eget valg er Bygg i verden på i Byggeskolen og av på andre brett; eget valg gjelder overalt
+assert.equal(Wl.worldChoice(null, true), true); assert.equal(Wl.worldChoice(undefined, true), true); assert.equal(Wl.worldChoice(null, false), false);
+assert.equal(Wl.worldChoice(false, true), false, 'slått av selv i Byggeskolen'); assert.equal(Wl.worldChoice(true, false), true);
+console.log('test_world R343 ok');

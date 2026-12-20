@@ -112,6 +112,10 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 ## Ferdige punkter
 
+### [x] R343 · «Bygg i verden» på som standard i Byggeskolen (Fra Rune, en annen tester så gammelt utseende) (v2.421)
+
+**Bakgrunn:** En annen tester så den gamle flate byggeskjermen i BETA-stedene, fordi «Bygg i verden» var av som standard og bare Rune hadde slått det på. **Gjort:** uten eget valg er det på i Byggeskolen og av på andre brett (`worldChoice`); eget valg under ⚙ gjelder overalt.
+
 ### [x] R334 · Det hakker mye i BETA 2 (Fra tester: Rune, v2.414, etter R333) (v2.419)
 
 **Bakgrunn:** Rapport fra Rune (v2.414, iPhone, BETA 2, tilbakemelding fef126e3): «hakker veldig mye», også etter R331 (jevn 3D-film). Rapporten viser 60 fps i snitt i byggeskjermen, men verste bilde 130 ms (målt da flagget ble åpnet), 71 shadere og 53 tegnekall. Runes innstillinger: Bygg i verden på, kraftig vinkel på byggeskjermen, synsfelt 70°, maur som last på, FPS vist. Prinsippet «bygging er samme spill»: alt skal flyte.

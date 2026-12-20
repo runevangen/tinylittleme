@@ -5,6 +5,8 @@
 // skal «Bygg i verden» brukes nå? når valget er på, ikke i kinomodus. R316: på alle brobrett (scope 'all', standard);
 // scope 'lab' gir den gamle oppførselen (bare i Byggeskolen, R227). 3D-tiny (heroOn) følger med, siden den krever bygg i verden.
 export const WORLD_SCOPES = ['all', 'lab'];
+// R343: «Bygg i verden» uten eget valg (null) er på i Byggeskolen og av på andre brett; et eget valg (true/false) gjelder overalt.
+export const worldChoice = (stored, lab = false) => (stored === true || stored === false ? stored : !!lab);
 export const worldOn = ({ on = false, lab = false, cine = false, scope = 'all' } = {}) => !!on && !cine && (scope === 'lab' ? !!lab : true);
 
 // Kameraet for en visning: byggeskjermens punkt (u, v) ligger i verden på (site.x + u, site.y + v, site.z) (som commitWorld i build.js),
