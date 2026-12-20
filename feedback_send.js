@@ -11,6 +11,14 @@ export const LIMITS = { version: 20, level: 40, body: 4000, report: 60000, ua: 3
 export const KINDS = ['feil', 'ide', 'vurdering', 'rapport'];
 export const CODE_RE = /^[a-z0-9_-]{4,24}$/;   // små bokstaver (koden gjøres om til små bokstaver), 4–24 tegn
 
+// R336 (fra Rune): ⚑ er åpen for alle spillere. Har telefonen ingen tester-kode, lager spillet en egen kode første gang
+// («s-» + 10 tegn, tilfeldig, ingen personopplysninger). Databasen godtar slike koder (tlm_private.is_player); svar i RETTELSER kommer til samme kode.
+export const AUTO_RE = /^s-[a-z0-9]{10}$/;
+export const isAutoCode = (s) => AUTO_RE.test(cleanCode(s));
+export function makeAutoCode(rand = Math.random) { const A = 'abcdefghijkmnpqrstuvwxyz23456789'; let s = 's-'; for (let i = 0; i < 10; i++) s += A[Math.floor(rand() * A.length) % A.length]; return s; }
+// gir koden telefonen skal bruke; lager og lagrer en egen kode når den mangler (store: { get, set }). { code, made }
+export function ensureCode(store, rand = Math.random) { const c = cleanCode(store.get('tlm.tcode', '')); if (validCode(c)) return { code: c, made: false }; const n = makeAutoCode(rand); store.set('tlm.tcode', n); return { code: n, made: true }; }
+
 export const cleanCode = (s) => String(s ?? '').trim().toLowerCase();   // «Rune», «rune » og «RUNE» er samme kode
 export const validCode = (s) => CODE_RE.test(cleanCode(s));
 

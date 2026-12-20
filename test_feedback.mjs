@@ -57,3 +57,16 @@ assert.equal(await fetchInbox('rune', { fetchFn: async () => ({ ok: false, statu
 assert.equal(await markRead('rune', [], { fetchFn: okFetch(1) }), 0, 'ingen ids: ingen kall');
 assert.equal(await markRead('Rune', ['a'], { fetchFn: okFetch(1) }), 1); assert.deepEqual(call.body, { c: 'rune', ids: ['a'] });
 console.log('feedback inbox: ok');
+
+// R336: ⚑ er åpen for alle: telefonen får en egen kode når den mangler, og en egen tester-kode beholdes
+{
+  const { ensureCode, makeAutoCode, isAutoCode } = await import('./feedback_send.js');
+  const mem = (v) => { const m = new Map(v === undefined ? [] : [['tlm.tcode', v]]); return { get: (k, d) => (m.has(k) ? m.get(k) : d), set: (k, x) => m.set(k, x), m }; };
+  const s1 = mem(); const r1 = ensureCode(s1); assert.ok(r1.made && isAutoCode(r1.code) && validCode(r1.code), 'egen kode lages: ' + r1.code); assert.equal(s1.m.get('tlm.tcode'), r1.code);
+  assert.deepEqual(ensureCode(s1), { code: r1.code, made: false }, 'koden lages bare én gang');
+  const s2 = mem('Rune'); assert.deepEqual(ensureCode(s2), { code: 'rune', made: false }, 'egen tester-kode beholdes');
+  const s3 = mem('ab'); assert.ok(ensureCode(s3).made, 'ugyldig kode byttes ut');
+  const seen = new Set(); for (let i = 0; i < 200; i++) seen.add(makeAutoCode()); assert.ok(seen.size > 195, 'kodene er tilfeldige');
+  assert.ok(!isAutoCode('rune') && !isAutoCode('s-ABC') && isAutoCode('s-abcdefgh23'));
+  console.log('test_feedback R336 (åpen ⚑) ok');
+}

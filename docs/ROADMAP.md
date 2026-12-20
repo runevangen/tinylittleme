@@ -74,6 +74,12 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 ## Ferdige punkter
 
+### [x] R336 · ⚑ åpen for alle spillere (Fra Rune) (v2.416)
+
+**Bakgrunn:** En ny spiller prøvde å melde feil med ⚑, men meldingen kom aldri fram: uten tester-kode sender spillet ingenting. Rune: åpne for alle brukere, han går gjennom meldingene uansett.
+
+**Gjort:** første gang en spiller uten kode sender med ⚑, lager spillet en egen kode for telefonen (`s-` + 10 tilfeldige tegn, `ensureCode` i `feedback_send.js`); kodefeltet i ⚑-boksen er borte. Databasen godtar slike koder (`tlm_private.is_tester`), med 40 meldinger per kode og 200 per time fra alle egne koder til sammen. AI-bildetolking er fortsatt bare for registrerte testere. Testet i `test_feedback.mjs` og i Playwright (iPhone 14: ingen kode før, egen kode etter, meldingen sendt).
+
 ### [x] R332 · ⚙ viser det som hører til der du er øverst: bygging først når du bygger (Fra Rune, etter R330 og R331) (v2.415)
 
 **Bakgrunn:** Rune ønsker at innstillingsknappen ⚙ er litt dynamisk: når han er inne på en bro (byggeskjermen, Byggeskolen/Bygglab, PRØV), skal bro- og bygginnstillingene komme øverst. Resten ligger under som i dag. I dag ligger mange byggevalg spredt, mest i gruppen «spill» (over 100 valg), og bare 7 i gruppen «bygging», så de er vanskelige å finne på mobil.
