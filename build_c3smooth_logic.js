@@ -34,9 +34,10 @@ export const C3SMOOTH_DEF = Object.freeze({
   jumpPos: 0.03,     // målingen: endring i fart (enheter per bilde) over dette = et hopp i kameraet
   jumpAng: 0.6,      // … og i retning (grader per bilde)
   jumpFoot: 0.02,    // … og for tiny i høyde/plass
+  liftAir: true,     // R337: føttene holdes oppå planken også når fysikken ikke regner ham som støttet (planker som bøyer seg og ryker)
 });
 export const C3SMOOTH = { ...C3SMOOTH_DEF };
-export function setC3Smooth(c = {}) { if (c.on !== undefined) C3SMOOTH.on = !!c.on; return C3SMOOTH; }
+export function setC3Smooth(c = {}) { if (c.on !== undefined) C3SMOOTH.on = !!c.on; if (c.liftAir !== undefined) C3SMOOTH.liftAir = !!c.liftAir; return C3SMOOTH; }
 export const resetC3Smooth = () => Object.assign(C3SMOOTH, C3SMOOTH_DEF);
 
 // kritisk dempet fjær (som Unity SmoothDamp): gir ny verdi, farten oppdateres i v[i]. Stabil for alle dt (ingen oversving).
@@ -129,17 +130,18 @@ export function createFootSmooth() {
     if (!C3SMOOTH.on) { out[0] = raw[0]; out[1] = raw[1]; out[2] = raw[2]; return out; }
     if (!st.init || Math.hypot(raw[0] - out[0], raw[1] - out[1]) > 1.5) {   // ny prøve, eller han ble flyttet langt (ny sekkrunde): rett dit
       out[0] = raw[0]; out[1] = raw[1]; out[2] = raw[2]; v[0] = v[1] = v[2] = 0; st.dz = 0; st.vz[0] = 0; if (st.init) st.snaps++; st.init = true;
-      if (obs && obs.length && supported) { const g = groundAt(out[0], out[2], out[1], obs); if (g !== null && g > out[1]) out[1] = g; }   // også første bilde: på dekket
+      if (obs && obs.length && (supported || C3SMOOTH.liftAir)) { const g = groundAt(out[0], out[2], out[1], obs); if (g !== null && g > out[1]) out[1] = g; }   // også første bilde: på dekket
       return out;
     }
     // på dekket: målet er aldri under toppen av den bygde delen han står på (i 3D), så føttene glattes mot dekket, ikke ned i det
     let ty = raw[1], g = null;
-    if (obs && obs.length && supported) { g = groundAt(raw[0], raw[2] + st.dz, raw[1], obs); if (g !== null && g > ty) { ty = g; st.lifted = true; } }
+    const lift = obs && obs.length && (supported || C3SMOOTH.liftAir);   // R337: også når han ikke regnes som støttet (han er i planken, ikke i lufta)
+    if (lift) { g = groundAt(raw[0], raw[2] + st.dz, raw[1], obs); if (g !== null && g > ty) { ty = g; st.lifted = true; } }
     out[0] = smoothDamp(out[0], raw[0], v, 0, C3SMOOTH.footT, dt);
-    out[1] = smoothDamp(out[1], ty, v, 1, supported ? C3SMOOTH.footTy : C3SMOOTH.footTair, dt);
+    out[1] = smoothDamp(out[1], ty, v, 1, supported || st.lifted ? C3SMOOTH.footTy : C3SMOOTH.footTair, dt);
     out[0] = clamp(out[0], raw[0] - C3SMOOTH.maxLag, raw[0] + C3SMOOTH.maxLag);
     out[1] = clamp(out[1], ty - C3SMOOTH.maxLag, ty + C3SMOOTH.maxLag);
-    if (obs && obs.length && supported) { const g2 = groundAt(out[0], raw[2] + st.dz, out[1], obs); if (g2 !== null && out[1] < g2 - C3SMOOTH.sink) { out[1] = g2 - C3SMOOTH.sink; if (v[1] < 0) v[1] = 0; } }
+    if (lift) { const g2 = groundAt(out[0], raw[2] + st.dz, out[1], obs); if (g2 !== null && out[1] < g2 - C3SMOOTH.sink) { out[1] = g2 - C3SMOOTH.sink; if (v[1] < 0) v[1] = 0; } }
     if (st.lifted && !st.was) st.lifts++; st.was = !!st.lifted; st.lifted = false;
     // en del i veien: glatt flytting i dybden (og tilbake når den er forbi)
     const want = obs && obs.length ? dodgeZ([out[0], out[1], raw[2]], obs) : 0; if (want && !st.dz) st.dodges++;
