@@ -63,6 +63,7 @@ import { setTilt25, tilt25, depthVec } from './build_view25.js';
 import { worldCam, viewKey, WORLD_CSS } from './build_world_logic.js';
 import { transBegin, transAt, transLog, WTRANS } from './build_world_trans.js';   // R305: overgang inn og ut (kamerafart)
 import { heroOn, heroPos as c3HeroPos } from './build_hero3d_logic.js';
+import { groundUnder, feetOn, floorLine } from './build_floor3d_logic.js';   // R350: tiny og bitene lander på gulvet i 3D (ikke gjennom)
 import { cine3dOn, CINE3D, c3Load, wheelFeet, sightClear, coverFrac, inFrame } from './build_cine3d_logic.js';   // R327: 3D-filmkamera i PRØV (BETA 2 først)
 import { createCine3dView, C3_CSS } from './build_cine3d_view.js';
 import { createIp, ipStep } from './build_c3smooth_logic.js';   // R331   // R304: ekte 3D-tiny går over broen i PRØV (main.js plasserer figuren)   // R303: bygg i verden (gjennomsiktig byggeskjerm oppå 3D-verdenen)
@@ -1153,6 +1154,7 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
       else if (fi === 0 && heroOn({ world: inWorld(), on: getHero3d(), load: f.load })) { const un = f.v - f.r + 0.7, y1 = surfaceAt(f.u, un, [], pose.parts, simPass), y0 = surfaceAt(f.u, un, [], realPose.parts, simPass), lift = y1 !== null && y0 !== null ? Math.max(-0.4, Math.min(0.4, y1 - y0)) : 0, wk = walkFig(f, fi, sz), cf = camFace(sz, pose.parts); heroFig = { sim, u: f.u + c3Ip.du, v: f.v + lift + wk.dy + c3Ip.dv, r: f.r, lean: wk.lean, t: wk.t, supported: !!f.supported || !!wk.gait?.onPlank, gait: wk.gait || null, vx: f.vx || 0, vy: f.vy || 0, size: sz, state: sim.state.state, done: simDone, face: wk.face || cf.face || '', simT: sim.t }; }   // R304: 3D-tiny i stedet for 2D-figuren (samme fot-høyde, R292/R298)
       else if (SACK_DRAW) { const un = f.v - f.r + 0.7, y1 = surfaceAt(f.u, un, [], pose.parts, simPass), y0 = surfaceAt(f.u, un, [], realPose.parts, simPass), lift = y1 !== null && y0 !== null ? Math.max(-0.4, Math.min(0.4, y1 - y0)) : 0, wk = walkFig(f, fi, sz), c = sx(f.u, f.v + lift + wk.dy), rr = Math.max(13, f.r * sc * 1.05); drawSackFigure(g2, { x: c.x, y: c.y + f.r * sc - rr }, rr, { size: sz, t: wk.t, lean: wk.lean, gait: wk.gait, ...camFace(sz, pose.parts), ...(wk.face ? { face: wk.face, k: wk.faceK } : {}) }); }   // R342: ansiktet etter det som skjer på dekket (spent, sjokkert, jubel)
       else { const un = f.v - f.r + 0.7, y1 = surfaceAt(f.u, un, [], pose.parts, simPass), y0 = surfaceAt(f.u, un, [], realPose.parts, simPass), lift = y1 !== null && y0 !== null ? Math.max(-0.4, Math.min(0.4, y1 - y0)) : 0; drawLoad(g2, f, sx(f.u, f.v + lift), sc); } } }
+    floorFig(S);   // R350: 3D-tiny lander på gulvet (fysikken regner ham som falt først 6 enheter under dekket)
     drawHold(g2);
     if (!swayLogged && sway.peak > 0.1) { swayLogged = true; logEv('bygg', `broen gynger etter lasten (bare tegningen) på ${active.id}`); }   // R48: testlasten (figur, ball, bil eller robot). R257: bilen har hjul som står på veibanen, og kolonnen tegner alle
     drawBits(g2, juice.bits(), sx, sc);   // R257: flis og vanndråper
@@ -1446,6 +1448,16 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
     const ft = wheelFeet(cp), cf = camFace(sz, parts); if (!ft) return;
     heroFig = { sim, u: ft.u + c3Ip.du, v: ft.v + c3Ip.dv, r: 0, lean: wk?.lean || 0, t: wk?.t ?? ft.u, supported: !!f.supported, gait: wk?.gait || null,   /* R331: ganglaget (R320) også for Tung sekk i 3D */ vx: f.vx || 0, vy: f.vy || 0, size: sz, state: sim.state.state, done: simDone, face: cf.face || '', simT: sim.t, car: true };
   }
+  // R350: det som ligger under byggestedet (gulvet i rommet, eller en ting under kløften), i verden. 3D-tiny og bitene i 3D-broen går aldri under det.
+  let gnd3 = null, gnd3Key = '', gnd3Sim = null;
+  const floorTop = () => Math.max(0, ...(LEVEL.boxes || []).filter((b) => b.type === 'floor' && b.max).map((b) => b.max[1]));
+  const gndOf = (S) => { if (!S) return null; const k = `${S.id}|${(LEVEL.boxes || []).length}`; if (gnd3Key !== k) { gnd3Key = k; gnd3 = groundUnder(S, LEVEL.boxes, floorTop()); } return gnd3; };
+  function floorFig(S) {
+    if (!S || !heroFig || heroFig.sim !== sim) return;
+    const r = heroFig.r || 0, fo = feetOn(gndOf(S), (S.x || 0) + heroFig.u, (S.y || 0) + heroFig.v - r); if (!fo.landed) return;
+    heroFig.v = fo.y - (S.y || 0) + r; heroFig.supported = true; heroFig.vy = 0; heroFig.floor = true;
+    if (gnd3Sim !== sim) { gnd3Sim = sim; logEv('bygg', floorLine(S.id, 'tiny')); }
+  }
   const c3Mode = () => { try { return getCine3d() || 'beta'; } catch { return 'beta'; } };
   function c3Start(round = false) {
     c3NB = 0; c3EndT = null; c3Pose = null; if (!active || replaying) return;
@@ -1465,10 +1477,10 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
     let fig = null, done = false, broke = false, fell = false, won = false, stress = 0;
     if (sim && active && !replaying) {
       const f = heroFig && heroFig.sim === sim ? heroFig : sim.pose().figure, S = active, low = Math.min(S.start?.v ?? 0, S.goal?.v ?? 0) - 1;
-      fig = f ? c3HeroPos(S, f) : null; const st = sim.state.state; done = st !== 'run'; won = st === 'won'; fell = (!!f && f.v < low) || st === 'lost';
+      fig = f ? c3HeroPos(S, f) : null; if (fig) fig[1] = feetOn(gndOf(S), fig[0], fig[1]).y; const st = sim.state.state; done = st !== 'run'; won = st === 'won'; fell = (!!f && f.v < low) || st === 'lost';
       broke = simBreaks.length > c3NB; c3NB = simBreaks.length; stress = c3Pose ? maxStress(c3Pose.parts || []) : 0;
     }
-    c3v.frame(dt, { pose: c3Pose, cars: c3Cars, pass: simPass, depth: active ? worldMeshDepth(active) : 4, fig, done, broke, fell, won, stress, hide: active ? worldMeshes.get(active.id) || null : null, ip: c3PoseIp, strain: STRAIN.on ? { spots: strainNow, bits: strain.count ? strain.bits() : null } : null });   // R340: samme sprekker, gnister og frynser i 3D, og ingen rødfarge på staven   // R328: et bygg som kommer i verdenen under filmen skjules
+    c3v.frame(dt, { pose: c3Pose, cars: c3Cars, pass: simPass, depth: active ? worldMeshDepth(active) : 4, fig, done, broke, fell, won, stress, hide: active ? worldMeshes.get(active.id) || null : null, ip: c3PoseIp, strain: STRAIN.on ? { spots: strainNow, bits: strain.count ? strain.bits() : null } : null, ground: active ? gndOf(active) : null });   // R350: bitene lander på gulvet   // R340: samme sprekker, gnister og frynser i 3D, og ingen rødfarge på staven   // R328: et bygg som kommer i verdenen under filmen skjules
   }
   function startSim() {
     if (blk.on()) return false;   // R111: ingen PRØV mens stedet er låst
@@ -1864,6 +1876,7 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
     r346: () => ({ on: R346.on, sim, skip: simSkip, settle: settle ? { made: !!settle.s, steps: settle.s ? settle.s.steps : 0, done: !!settle.s?.done } : null, warmed: jw.done }),   // R346: til tester og målingen
     tension: () => ({ on: tenOn(), ...ten.stats }),   // R341: til tester
     camtake: () => ({ taken: ctk.taken, runs: ctk.runs, rounds: ctk.rounds, takes: ctk.takes, cam2: cam ? { taken: cam.taken, shot: cam.shot, list: cam.list } : null, view: view ? { ...view } : null }),   // R338: til tester
+    floor3d: () => ({ ground: active ? gndOf(active) : null, landed: c3v.landed }),   // R350: til tester
     cine3d: () => ({ on: c3v.on, active: c3v.active, phase: c3v.phase, shot: c3v.shot, list: c3v.list, taken: c3v.taken, bits: c3v.count, cam: c3v.cam(), mode: c3Mode(), cuts: c3v.perf.cuts }),   /* R347: cuts = rene klipp så langt (et klipp midt i en oppdatering) */   // R327: til tester
     c3obs: () => c3v.obs.map((o) => ({ ...o })),   // R331: til målingen (de bygde delene i 3D-filmen)
     strain: () => ({ on: STRAIN.on, spots: strainNow.map((q) => ({ id: q.id, mat: q.mat, k: +q.k.toFixed(2) })), bits: strain.count, made: strain.made, seen: strain.seen, c3: c3v.strainCount, glow: c3v.glowCount, ids: strainIds.size, most: strainTop }),   // R340: til tester (R345: ids, most)

@@ -42,6 +42,7 @@ import { normBhelp, normInfoSetting, helpLevelOf, effectiveInfo } from './buildl
 import { FAM_DEF, normFamMode, setFamCfg } from './build_family.js';
 import { BRO_DEF, setBroCfg } from './build_bridge.js';   // R255: Bro (prøve)
 import { setJuiceCfg } from './build_juice_logic.js';
+import { setFloor3dCfg } from './build_floor3d_logic.js';   // R350: tiny og plankene lander på gulvet i 3D-filmen
 import { setStrainCfg, STRAIN_DEF, STRAIN_OLD_FROM } from './build_strain_logic.js';   // R340: belastningen synes uten fargeskift   // R257: risting og flis i byggeskjermen
 import { setSwayCfg } from './build_sway_logic.js';   // R257: gyngende bro (bare tegningen)
 import { setStiff } from './build_phys.js';   // R297: stiv fysikk (prøve) i Byggeskolen
@@ -440,6 +441,7 @@ let buildBrkFlow = store.get('tlm.buildbrkflow', true) !== false; setBrkFlow({ o
 let buildC3Smooth = store.get('tlm.c3smooth', true) !== false; setC3Smooth({ on: buildC3Smooth }); const h3Foot = createFootSmooth();   // R331: på som standard
 let buildC3Glide = store.get('tlm.c3glide', true) !== false; setGlide({ on: buildC3Glide });   // R347: på som standard
 let buildStrainGlow = store.get('tlm.buildstrainglow', true) !== false; setStrainCfg({ glow: buildStrainGlow });   // R348: rød glød i stedet for sprekker
+let buildFloor3d = store.get('tlm.buildfloor3d', true) !== false; setFloor3dCfg({ on: buildFloor3d });   // R350: ikke gjennom gulvet når broen ryker
 let buildStrain = store.get('tlm.buildstrain', true) !== false, buildStrainFrom = store.get('tlm.buildstrainfrom', STRAIN_DEF.from); if (buildStrainFrom === STRAIN_OLD_FROM) buildStrainFrom = STRAIN_DEF.from; setStrainCfg({ on: buildStrain, from: buildStrainFrom });   // R345: lagret gammel standard (0,6) løftes til 0,8   // R340: sprekker, gnister og frynser nær grensen (på som standard)
 let buildTension = store.get('tlm.buildtension', true) !== false;   // R341: spenningslyd på broen (knirk etter høyeste belastning, stille før brudd, komisk landing)
 let buildCamTake = store.get('tlm.camtake', true) !== false;   // R338: dra/klyp under PRØV tar over filmkameraet resten av prøven (på som standard)
@@ -2482,6 +2484,7 @@ const SETTINGS = [
   rg('buildaxial', 'admin', 'Byggeskjerm: knekk-, strekk- og knusegrense langs delene (faktor, 1 = standard; Euler-lasten E·h³/L²)', 1, 0.3, 3, 0.1, () => buildAxial, kp('tlm.buildaxial', (v) => { buildAxial = v; }), { digits: 1 }),
   rg('buildstrength', 'admin', 'Byggeskjerm: hvor sterkt bygget er (faktor på brekkgrensene, 1 = standard)', 1, 0.5, 2, 0.1, () => buildStrength, kp('tlm.buildstrength', (v) => { buildStrength = v; }), { digits: 1 }),
   fl('buildstrain', 'bygging', 'Belastningen synes (R340, R345, R348, fra Rune): i PRØV får bare de stavene som er nær å ryke (høyst 3, fra 80 % av grensen) en rød glød i materialet, sterkere mot brudd. Byggeskjermen og 3D-filmen. Av = som før', true, () => buildStrain, kp('tlm.buildstrain', (v) => { buildStrain = v; setStrainCfg({ on: v }); logEv('bygg', `R340 belastning ${v ? 'på' : 'av'}`); })),
+  fl('buildfloor3d', 'admin', 'Gulvet i 3D-filmen (R350, fra Rune): når broen ryker, lander tiny og de løse delene på gulvet under byggestedet (eller på en ting som står der) og blir liggende, i stedet for å falle gjennom. Bare det som tegnes i 3D; fysikken og resultatet er uendret. Av = som før', true, () => buildFloor3d, kp('tlm.buildfloor3d', (v) => { buildFloor3d = v; setFloor3dCfg({ on: v }); logEv('bygg', `R350 gulvet i 3D-filmen ${v ? 'på' : 'av'}`); })),
   fl('buildstrainglow', 'admin', 'Belastning: rød glød i stedet for sprekker (R348). Av = sprekker, fliser, gnister og frynser som i R345', true, () => buildStrainGlow, kp('tlm.buildstrainglow', (v) => { buildStrainGlow = v; setStrainCfg({ glow: v }); logEv('bygg', `R348 rød glød ${v ? 'på' : 'av'}`); })),
   rg('buildstrainfrom', 'admin', 'Belastning uten fargeskift (R340, R345): fra hvor stor del av grensen sprekker, gnister og frynser begynner (0,8 = 80 %)', STRAIN_DEF.from, 0.3, 0.95, 0.05, () => buildStrainFrom, kp('tlm.buildstrainfrom', (v) => { buildStrainFrom = v; setStrainCfg({ from: v }); }), { digits: 2 }),
   fl('buildtension', 'bygging', 'Spenningslyd på broen (R341, fra Rune): under PRØV knirker broen etter den høyeste belastningen, svakt og sjeldent når den tåler lasten, tettere og høyere nær grensen, med egen klang for tre, stål og tau. Rett før første brudd blir det stille et øyeblikk, så kommer bruddet. Tiny får en komisk landingslyd når han faller ned eller lander i mål. Følger «Lyd på» og volumet. Av = knirk og brudd som før', true, () => buildTension, kp('tlm.buildtension', (v) => { buildTension = v; logEv('bygg', `R341 spenningslyd ${v ? 'på' : 'av'}`); })),
