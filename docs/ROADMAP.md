@@ -36,7 +36,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Prinsipp (fra Rune 19.12.2026): bygging er samme spill.** Broer og bygging skal være en like viktig del som resten av spillet, ikke et eget spill. Fysikk, flyt og spillglede skal bli bedre og bedre (målet: minst 200 % bedre enn i dag). Spillet skal flyte: ingen rykk og napp, det skal se fint ut og være morsomt. Flyt, fysikk og spillforståelse går foran nye småfunksjoner. BETA 1 (sted 8) og BETA 2 (sted 16) er lekeplassen for nye byggeidéer, men nye eksperimenter der venter til alle broene har samme funksjoner, fysikk og spillforståelse (R310–R317 ferdig).
 
-### [ ] R351 · Si tidlig hvorfor tiny går runde på runde (Fra tester: Rune, v2.433)
+## Ferdige punkter
+
+### [x] R351 · Si tidlig hvorfor tiny går runde på runde (Fra tester: Rune, v2.433) (v2.436)
 
 **Bakgrunn:** Rune (v2.433): det bør komme tidligere fram hvorfor tiny går runde etter runde (sekkrundene: STOR SEKK 1 av 3 …). I dag ser spilleren først teksten midt i prøven.
 
@@ -48,7 +50,7 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 **Ferdig når:** skjermbilde (iPhone 14) fra lab16 som viser forklaringen i starten og mellom rundene; test for teksten/antallet; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk) med test i BETA 2 (lab16).
 
-## Ferdige punkter
+**Gjort:** `build_sackcap_logic.js`/`build_sackcap_view.js`: når PRØV starter står det øverst (byggeskjermen og 3D-filmen) at broen prøves flere ganger med tyngre sekk (1 av 3 …), og ved hver ny runde «Holdt! Nå en tyngre sekk …». Ingen sperre, blekner selv. SETTINGS `buildsackcap`, logEv «R351 …», test `test_sackcap.mjs`, NYTT-rad.
 
 ### [x] R352 · Tiny går fortsatt litt gjennom plankene (Fra tester: Rune, v2.433) (v2.435)
 
