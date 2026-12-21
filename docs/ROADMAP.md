@@ -36,6 +36,41 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Prinsipp (fra Rune 19.12.2026): bygging er samme spill.** Broer og bygging skal være en like viktig del som resten av spillet, ikke et eget spill. Fysikk, flyt og spillglede skal bli bedre og bedre (målet: minst 200 % bedre enn i dag). Spillet skal flyte: ingen rykk og napp, det skal se fint ut og være morsomt. Flyt, fysikk og spillforståelse går foran nye småfunksjoner. BETA 1 (sted 8) og BETA 2 (sted 16) er lekeplassen for nye byggeidéer, men nye eksperimenter der venter til alle broene har samme funksjoner, fysikk og spillforståelse (R310–R317 ferdig).
 
+### [ ] R350 · Tiny og plankene faller gjennom gulvet når broen ryker (Fra tester: Rune, v2.433)
+
+**Bakgrunn:** Rune (v2.433, iPhone, BETA 2): når broen ryker og tiny faller ned, faller både tiny og plankene (løse deler) gjennom gulvet i 3D-filmen i stedet for å lande.
+
+**Krav:**
+1. Gjenskap i Playwright (iPhone 14) i lab16 med en bro som ryker: mål laveste y for tiny (føttene) og for løse deler i 3D mot gulvets høyde (`floorY` / gulvboksen under byggestedet).
+2. Tiny lander på gulvet (eller på det som ligger under), blir stående/liggende der og kan reise seg som i R339 (hopper tilbake); aldri under gulvet.
+3. Løse planker og deler lander på gulvet og blir liggende (enkel kollisjon mot gulvplanet er nok; ingen nye shadere eller objekter per bilde).
+4. Delt kode (alle Bygglab-steder); logEv ved landing.
+
+**Ferdig når:** Playwright-måling i lab16 viser 0 bilder der tiny eller en løs del er under gulvet; node-test som fanger det; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk) med test i BETA 2 (lab16).
+
+### [ ] R351 · Si tidlig hvorfor tiny går runde på runde (Fra tester: Rune, v2.433)
+
+**Bakgrunn:** Rune (v2.433): det bør komme tidligere fram hvorfor tiny går runde etter runde (sekkrundene: STOR SEKK 1 av 3 …). I dag ser spilleren først teksten midt i prøven.
+
+**Krav:**
+1. Når PRØV starter (før første runde), vises kort og tydelig at broen prøves med flere sekker som blir tyngre, f.eks. «Broen prøves 3 ganger: sekken blir tyngre hver gang» (antall fra stedet), mens filmen starter (ikke en sperre spilleren må trykke bort).
+2. Mellom rundene: en kort, tydelig overgang («Holdt! Nå en tyngre sekk: 2 av 3»), synlig i 3D-filmen og på byggeskjermen.
+3. Tekst nevner knappene (PRØV), ikke taster; norsk og engelsk.
+4. Delt kode (alle Bygglab-steder med flere sekker).
+
+**Ferdig når:** skjermbilde (iPhone 14) fra lab16 som viser forklaringen i starten og mellom rundene; test for teksten/antallet; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk) med test i BETA 2 (lab16).
+
+### [ ] R352 · Tiny går fortsatt litt gjennom plankene (Fra tester: Rune, v2.433)
+
+**Bakgrunn:** Rune (v2.433): tiny går fortsatt litt ned i plankene når han går over broen i 3D. R331/R337/R342 målte «føtter under dekket», men noe står igjen.
+
+**Krav:**
+1. Mål i Playwright/node (lab16, flere bygg: fasiten, en bro som bøyer mye, en som ryker) hvor langt føttene til 3D-tiny er under overflaten av dekket i hvert bilde (også i skråninger, ved skjøter mellom planker og når dekket bøyer seg).
+2. Rett i delt kode så føttene står på overflaten (toleranse ≤ 0,02 enheter), også i sakte film og mellom fysikkstegene (interpolasjonen fra R337).
+3. Ingen rykk: rettingen skal være myk (ikke at tiny hopper opp).
+
+**Ferdig når:** målingen viser 0 bilder med føttene mer enn 0,02 under dekket i lab16 (alle tre bygg); node-test som fanger det; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk) med test i BETA 2 (lab16).
+
 ## Ferdige punkter
 
 ### [x] R349 · Ingen kamerahopp når en ny runde starter (Fra tester: Rune, v2.431) (v2.433)
