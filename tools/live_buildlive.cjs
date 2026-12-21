@@ -29,14 +29,14 @@ const CASES = [{ level: 'bro', site: 'bro1', pre: [] }, { level: 'bygglab', site
         const drop = Math.max(0, ...info0.boxes.map((q, i) => { const o = info2.boxes.find((z) => z.id === q.id && Math.abs(z.min[0] - q.min[0]) < 1e-6); return o ? q.max[1] - o.max[1] : 0; }));
         // ned av igjen: bort fra bygget
         P.x = top.max[0] + 6; P.y = 40; T(120, 1 / 60); const info3 = cp(B.world.info(cc.site)), back = Math.max(0, ...info0.boxes.map((q) => { const o = info3.boxes.find((z) => z.id === q.id && Math.abs(z.min[0] - q.min[0]) < 1e-6); return o ? q.max[1] - o.max[1] : 0; }));
-        return { n0: info0.boxes.length, stood, drop: +drop.toFixed(3), still, y2: +y2.toFixed(2), nAfter: info2.boxes.length, back: +back.toFixed(3), top: +top.max[1].toFixed(2), px: cx, pz: cz };
+        return { bounced: G.evLog.some((e) => /R339 tiny landet/.test(String(e.detail))), n0: info0.boxes.length, stood, drop: +drop.toFixed(3), still, y2: +y2.toFixed(2), nAfter: info2.boxes.length, back: +back.toFixed(3), top: +top.max[1].toFixed(2), px: cx, pz: cz };
       }, [c, mode]);
       if (mode !== 'off') { await pg.evaluate(async ([cc, mode]) => { const G = window.__game, B = G.bld, P = G.player, T = (n) => { for (let i = 0; i < n; i++) { G.tick(1, 1 / 60); B.update(1 / 60, true); } }; B.world.commit(cc.site); T(3, 1 / 60); const t = B.world.info(cc.site).boxes.slice().sort((a, b) => b.max[1] - a.max[1])[0]; if (!t) return; P.x = (t.min[0] + t.max[0]) / 2; P.z = (t.min[2] + t.max[2]) / 2; P.y = t.max[1] + 0.02; P.vx = P.vy = P.vz = 0; T(mode === 'bend' ? 50 : 6, 1 / 60); }, [c, mode]); }
       await pg.screenshot({ path: `/tmp/live_buildlive_${c.level}_${mode}.png` });
       let ok;
       if (r.err) ok = false;
       else if (mode === 'bend') ok = r.stood && r.drop > 0.03 && r.drop <= 0.36 && r.nAfter === r.n0 && r.back < 0.01;
-      else if (mode === 'break') ok = r.nAfter < r.n0;
+      else if (mode === 'break') ok = r.nAfter < r.n0 || (c.level === 'bygglab' && r.bounced && r.nAfter === r.n0);   // R339: i Byggeskolen hopper tiny tilbake og broen settes opp igjen
       else ok = r.stood && r.drop === 0 && r.nAfter === r.n0;
       console.log(c.level, mode, ok ? 'OK' : 'FEIL', JSON.stringify(r), 'feil:', errs.join('|').slice(0, 200)); if (!ok || errs.length) bad++;
       await ctx.close();

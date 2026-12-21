@@ -135,7 +135,8 @@ import { chainEnds } from './build_chain_draw.js';   // R293 (fra tester: Rune)
 import { createGait, gaitStep, gaitHop, gaitPose, gaitNews, gaitLog } from './build_gait_logic.js';
 import { createDeck, deckStep, deckHop, deckPose, deckNews, deckLog, deckSum } from './build_deckwalk_logic.js';   // R342: tiny går ekte på broen (hopper over sprekker, griper kanter)   // R320: går, går tungt, kryper eller drar seg opp etter bratthet
 import { createWalker, onHop, feetV, leanOf, legT, stepTick, stepGain, stepSurf, partUnder, surfTop, holdZone, holdK, maxStress } from './build_walk_logic.js';   // R292: tiny går over broen (Byggeskolen)   // R276: fast valglinje for det valgte
-import { setText, setStyle } from './dom_write.js';   // R334: DOM bare når noe er endret (færre rykk i PRØV)
+import { setText, setStyle } from './dom_write.js';
+import { bounceOn, createBounceWatch, bounceFeed, bounceTarget, hopPlan, hopStep as bHopStep, bounceLine } from './build_bounce_logic.js';   // R339: tiny hopper tilbake når broen ryker i verdenen   // R334: DOM bare når noe er endret (færre rykk i PRØV)
 import { roadRodIds, gridAnchors, mainAnchors, gridStep, isGrid, simDef as gridSimDef, simDefAuto as gridSimDefAuto, loadPass as gridLoadPass, gUndo, gReset, wipe as gridWipe, exportAny, importAny, gApplyImport, gridSave, gridLoad, gridStats } from './grid_logic.js';
 
 const css = `
@@ -195,7 +196,7 @@ body.flagscr #bld .bt.top{right:max(46px,calc(env(safe-area-inset-right) + 46px)
 @media (orientation:landscape) and (max-height:520px){#bld .share{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px + 44px)}#bld.hasloads .share{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px + 88px)}#bld.sim .share{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px)}#bld .share button{height:34px}#bld .zoom{flex-direction:column;top:max(56px,calc(env(safe-area-inset-top) + 48px));gap:4px}#bld .zoom button{height:34px;width:48px;font-size:20px}#btnBuild{top:max(56px,calc(env(safe-area-inset-top) + 48px))}#btnBuildSpan{top:max(56px,calc(env(safe-area-inset-top) + 48px));right:250px;max-width:220px}#btnBuildCard{top:max(114px,calc(env(safe-area-inset-top) + 106px));right:12px;width:200px}#bld .tray{height:54px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px)}#bld .tools{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px)}#bld .loads{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px + 44px)}#bld .loads button{height:36px}#bld .tools button{height:34px}#bld .chip{height:40px}#bld button{height:40px}}
 `;
 
-export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta', getSack = () => true, getWheels = () => false, getPunch = () => true, onWin = null, getDblBtn = () => true, onSettings = null, onNameTap = null, getHelp = () => ({ on: false, site: null }), getStars2 = () => true, getMissing = () => true, getView25 = () => false, getReal = () => false, getObj = () => true, getStory = () => false, getDouble = () => true, getCable = () => true, getSpring = () => true, getInfoMode = () => 'full', getHow = () => 'steps', getHelpLevel = () => 'some', getHelpSetting = () => 'auto', getGuide = () => true, getTpl = () => true, getPrune = () => true, onGoLevel = () => {}, onMenu, onStat = () => {}, onOpen = () => {}, onClose = () => {}, onStagePass = () => {}, menuLabel = () => 'Avslutt til meny', scene, LEVEL, player, $, T, logEv, toast, isPlay, isMenu, isBoss, isWon, isOv, getSnap, setSnap, allParts, audio, buzz, onChange, TOUCH, getSlow = () => false, getStrength = () => 1, onSolved = () => {}, getWorld = () => true, getBuildTex = () => true, getTexLow = () => false, getSeeHint = () => true, getDbl = () => true, getFine = () => true, getStress = () => true, getBreakFx = () => true, getLego = () => true, store = null, levelId = '', getBudget = () => true, getBonus = () => true, getCrumbs = () => 0, getBonusStep = () => 1, getLoads = () => true, getAutoNextLoad = () => true, getShare = () => true, getGhost = () => true, getCap = () => true, getTruss = () => true, getAxial = () => 1, getVersion = () => '', getCode = () => '', netFetch = undefined, copyText = undefined, getLabFree = () => true, getGrid = () => true, getGridHint = () => true, getSquareTip = () => true, getGridGuide = () => true, getGridMax = () => 6.5, getGridStress = () => true, getGridPeak = () => true, getGridDeck = () => true, getGridGamma = () => 0.5, getGridSlow = () => 0.3, getStage = () => ({ on: false }), getPlayGrid = () => true, getPlayLock = () => true, getBuildUx = () => false, getLoupe = () => true, getLoupeZoom = () => 3, getLoupeSize = () => 100, getBuildNext = () => true, getBuxHelp = () => ({ labels: true, suggest: false }), getSpan = () => ({ on: true, expert: false, help: 'normal' }), getGhostW = () => true, getCard = () => true, getPartsStart = () => true, getMirror = () => true, getTruss2 = () => ({ mode: 'auto', expert: false }), getSwapSteel = () => true, getBrace = () => true, getLive = () => false, getLiveStiff = () => 1, getLiveAnts = () => ({ on: false, load: 0.15 }), getAnts = () => [], getBuildStyle = () => 'both', getBend = () => 2, getCorners = () => true, getTapAdj = () => 0, getLabHint = () => true, getLabPieces = () => true, getLite = () => true, getClear = () => true, getInWorld = () => false, getFov = () => 50, getWorldTrans = () => ({ on: false, dur: 0.7 }), getHero3d = () => true, getGait = () => true, getSettle = () => ({ on: true, k: 3 }), getCamTake = () => true, getTension = () => true }) {
+export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta', getSack = () => true, getWheels = () => false, getPunch = () => true, onWin = null, getDblBtn = () => true, onSettings = null, onNameTap = null, getHelp = () => ({ on: false, site: null }), getStars2 = () => true, getMissing = () => true, getView25 = () => false, getReal = () => false, getObj = () => true, getStory = () => false, getDouble = () => true, getCable = () => true, getSpring = () => true, getInfoMode = () => 'full', getHow = () => 'steps', getHelpLevel = () => 'some', getHelpSetting = () => 'auto', getGuide = () => true, getTpl = () => true, getPrune = () => true, onGoLevel = () => {}, onMenu, onStat = () => {}, onOpen = () => {}, onClose = () => {}, onStagePass = () => {}, menuLabel = () => 'Avslutt til meny', scene, LEVEL, player, $, T, logEv, toast, isPlay, isMenu, isBoss, isWon, isOv, getSnap, setSnap, allParts, audio, buzz, onChange, TOUCH, getSlow = () => false, getStrength = () => 1, onSolved = () => {}, getWorld = () => true, getBuildTex = () => true, getTexLow = () => false, getSeeHint = () => true, getDbl = () => true, getFine = () => true, getStress = () => true, getBreakFx = () => true, getLego = () => true, store = null, levelId = '', getBudget = () => true, getBonus = () => true, getCrumbs = () => 0, getBonusStep = () => 1, getLoads = () => true, getAutoNextLoad = () => true, getShare = () => true, getGhost = () => true, getCap = () => true, getTruss = () => true, getAxial = () => 1, getVersion = () => '', getCode = () => '', netFetch = undefined, copyText = undefined, getLabFree = () => true, getGrid = () => true, getGridHint = () => true, getSquareTip = () => true, getGridGuide = () => true, getGridMax = () => 6.5, getGridStress = () => true, getGridPeak = () => true, getGridDeck = () => true, getGridGamma = () => 0.5, getGridSlow = () => 0.3, getStage = () => ({ on: false }), getPlayGrid = () => true, getPlayLock = () => true, getBuildUx = () => false, getLoupe = () => true, getLoupeZoom = () => 3, getLoupeSize = () => 100, getBuildNext = () => true, getBuxHelp = () => ({ labels: true, suggest: false }), getSpan = () => ({ on: true, expert: false, help: 'normal' }), getGhostW = () => true, getCard = () => true, getPartsStart = () => true, getMirror = () => true, getTruss2 = () => ({ mode: 'auto', expert: false }), getSwapSteel = () => true, getBrace = () => true, getLive = () => false, getLiveStiff = () => 1, getLiveAnts = () => ({ on: false, load: 0.15 }), getAnts = () => [], getBuildStyle = () => 'both', getBend = () => 2, getCorners = () => true, getTapAdj = () => 0, getLabHint = () => true, getLabPieces = () => true, getLite = () => true, getClear = () => true, getInWorld = () => false, getFov = () => 50, getWorldTrans = () => ({ on: false, dur: 0.7 }), getHero3d = () => true, getGait = () => true, getSettle = () => ({ on: true, k: 3 }), getCamTake = () => true, getTension = () => true, getBounce = () => ({ on: true, scope: 'lab' }) }) {
   initParts(LEVEL);
   const sfor = (s, b) => starsFor(s, b.placed, b.links, getDouble() ? extraOf(b) : undefined);   // R123: kostnad og stjerner inkluderer dobbel bro (planenes kopi og tverrstag)
   const sites = LEVEL.buildSites, parts = LEVEL.buildParts;
@@ -359,14 +360,44 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
       for (const id of r.broke) {
         const q = e.parts.get(id); if (!q) continue;
         for (const b of q.boxes) { const i = LEVEL.boxes.indexOf(b); if (i >= 0) LEVEL.boxes.splice(i, 1); }
-        if (q.mesh) e.falling.push({ m: q.mesh, vy: 0, w: (id.length % 2 ? 1 : -1) * 1.5, t: 0 });
-        const figOn = e.part === id; if (figOn) { player.onGround = false; player.groundBox = null; e.part = null; }
-        audio?.bbreak?.(); buzz?.([60, 30, 60]); toast(T('build.live.break'));
+        if (q.mesh) e.falling.push({ m: q.mesh, vy: 0, w: (id.length % 2 ? 1 : -1) * 1.5, t: 0, id, y0: q.mesh.position.y, r0: q.mesh.rotation.z, a0: q.applied });   // R339: id og posen ved bruddet, så broen kan settes opp igjen
+        const figOn = e.part === id; if (figOn) { player.onGround = false; player.groundBox = null; e.part = null; figBroke = true; }
+        audio?.bbreak?.(); buzz?.([60, 30, 60]); if (!(figOn && bounceHere())) toast(T('build.live.break'));
         logEv('bygg', `live-vekt: brudd ${site.id}/${id}, last ${(liveLoad(wp, standing).get(id) ?? 0).toFixed(2)} over grensen ${cap.toFixed(2)}, maur ${antSt.filter((a) => a.part === id).length}, nedbøyning ${e.st.max.toFixed(2)}`);
       }
+      if (figBroke && !bnc && bounceHere()) bounceStart(site, r.broke);   // R339: tiny hopper tilbake til kanten, broen settes opp igjen når han har landet
+      figBroke = false;
       { const bs = liveSnd.bend(site.id, r.maxDefl / bendK()); if (bs) { audio?.blive?.(bs.kind, bs.k); logEv('bygg', sndLog('blive', 'bend', bs.k)); } }
       if (r.maxDefl > 0.05 && !e.lastOn) { e.lastOn = true; logEv('bygg', `live-vekt: nedbøyning ${site.id}, største ${r.maxDefl.toFixed(2)} enheter`); } else if (r.maxDefl < 0.01) e.lastOn = false;
     }
+  }
+  // R339: brudd i verdenen mens tiny går over: han hopper tilbake til kanten han kom fra (bounceWatch husker den), og broen settes opp igjen
+  // (de falne delene og boksene tilbake der de var, uten ny fysikk eller nye mesher, så ingen hakk). Først i Byggeskolen (getBounce().scope 'lab').
+  const bw = createBounceWatch(); let bnc = null, figBroke = false;
+  const bounceHere = () => { const o = getBounce() || {}; return bounceOn({ on: o.on !== false, lab: !!lab, scope: o.scope || 'lab' }); };
+  function bounceStart(site, ids) {
+    const to = bounceTarget(bw, site, LEVEL.boxes), hop = to ? hopPlan({ x: player.x, y: player.y, z: player.z }, to) : null;
+    if (!hop) { logEv('bygg', `R339 brudd i verden: ${site.id}, ingen kant å hoppe tilbake til (faller som før)`); toast(T('build.live.break')); return false; }
+    bnc = { site, hop, ids: ids.slice() }; toast(T('build.live.bounce')); logEv('bygg', bounceLine(site.id, ids, hop)); return true;
+  }
+  function liveHeal(site) {   // alt som brast settes tilbake der det var, og nedbøyningen går tilbake til designposen
+    const e = liveSt.get(site.id);
+    if (!e) { if (committed.has(site.id)) { committed.delete(site.id); commitWorld(site, 'R339 satt opp igjen'); } return 0; }   // live-tilstanden er borte (menyen ble åpnet midt i hoppet): sett bygget i verden på nytt
+    let n = 0;
+    for (const f of e.falling) {
+      if (!f.id) continue; const q = e.parts.get(f.id); if (!q) continue;
+      for (const b of q.boxes) if (!LEVEL.boxes.includes(b)) LEVEL.boxes.push(b);
+      f.m.position.y = f.y0 - ((q.applied || 0) - (f.a0 || 0)); f.m.rotation.z = f.r0; f.m.visible = true; n++;
+    }
+    e.falling = []; liveRestore(site); return n;
+  }
+  function hopTick(dt) {   // main.js: mens hoppet går, styrer det figuren (i stedet for fysikken)
+    if (!bnc) return false;
+    const h = bnc.hop, p = bHopStep(h, dt), dx = h.to.x - h.from.x, dz = h.to.z - h.from.z, l = Math.hypot(dx, dz);
+    player.x = p.x; player.y = p.y; player.z = p.z; player.vx = player.vy = player.vz = 0; player.onGround = false; player.groundBox = null; player.state = 'air'; player.hang = null; player.climb = null;
+    if (l > 1e-3) { player.fx = dx / l; player.fz = dz / l; }
+    if (p.done) { const n = liveHeal(bnc.site); logEv('bygg', `R339 tiny landet på kanten (${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}), ${bnc.site.id} satt opp igjen (${n} deler)`); bnc = null; }
+    return true;
   }
   // R334: hvor delene ender opp i verdenen (settledPlaced: 1,5 s fysikk) regnes i små biter mens PRØV går (settleTick i stepSim), ikke alt i bildet der broen holder (~90 ms hakk).
   // Nøkkelen er hele simuleringsoppsettet, så et ferdig resultat brukes bare når det er nøyaktig samme bygg; ellers regnes det som før.
@@ -393,7 +424,7 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
     liveSt.delete(site.id); committed.set(site.id, sigOf(B)); if (liftOut(LEVEL, player, site.id)) logEv('bygg', 'figuren løftet ut av bygget'); showWorld(site);
     logEv('bygg', `bygget står i verdenen (${why}): ${site.id}, ${B.placed.length} deler, ${n} flater, roller ${roleLine(roleStats(B))}`); return n;
   }
-  function uncommitWorld(site, why) { if (!committed.has(site.id)) return; liveRestore(site); clearBuilt(LEVEL, site.id); hideWorld(site.id); committed.delete(site.id); worldPlaced.delete(site.id); worldDbl.delete(site.id); worldRoles.delete(site.id); logEv('bygg', `bygget fjernet fra verden (${why}): ${site.id}`); }
+  function uncommitWorld(site, why) { if (bnc && bnc.site === site) bnc = null; if (!committed.has(site.id)) return; liveRestore(site); clearBuilt(LEVEL, site.id); hideWorld(site.id); committed.delete(site.id); worldPlaced.delete(site.id); worldDbl.delete(site.id); worldRoles.delete(site.id); logEv('bygg', `bygget fjernet fra verden (${why}): ${site.id}`); }
   const ptrs = new Map(); let gest = null;
   // R109: pointer capture settes bare på lerretet og frigis alltid (slipp, avbrudd, mistet capture, blur); drag/gest/ptrs nullstilles ved avbrutt berøring
   const capIds = new Set(), wc = createWriteCounter(), wcache = new WeakMap();
@@ -1735,7 +1766,7 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
   // ---- hver ramme ----
   let tNow = 0;
   function update(dt, playing) {
-    tNow += dt; wtrTick(); liveUpdate(dt, playing);
+    tNow += dt; wtrTick(); if (!active && !bnc) bounceFeed(bw, { onGround: player.onGround, built: player.groundBox?.built || null, x: player.x, y: player.y, z: player.z }, dt); liveUpdate(dt, playing);
     near = enabled && playing && !active ? nearestSite(sites, player) : null;
     const show = !!near && canEnterBuild({ play: isPlay(), won: isWon(), menu: isMenu(), boss: isBoss(), ov: isOv(), onGround: player.onGround || player.state === 'ground' });
     enterBtn.style.display = show ? 'block' : 'none';
@@ -1795,6 +1826,8 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
     screenPos: (u, v) => (active && view ? toScreen(view, W, H, u, v) : null),   // til tester på mobil (Playwright)
     starsMap, bonusOpen, get lastResult() { return winRes; }, get round2() { return winR2; }, get cap() { return capRes; },
     live: { state: (id) => { const e = liveSt.get(id); return e ? { cap: e.cap, defl: [...e.st.defl], broken: [...e.st.broken], max: e.st.max, part: e.part || null } : null; } },   // R49b: til tester
+    hopTick,   // R339: main.js lar hoppet tilbake til kanten styre figuren
+    bounce: () => (bnc ? { site: bnc.site.id, ids: bnc.ids.slice(), t: bnc.hop.t, dur: bnc.hop.dur, to: { ...bnc.hop.to } } : null), bounceWatch: () => ({ safe: bw.safe ? { ...bw.safe } : null, onBuilt: bw.onBuilt, on: bounceHere() }),   // R339: til tester
     world: { get on() { return inWorld(); }, get view() { return view ? { ...view } : null; }, get site() { return active; }, cam: () => worldCamNow(), cine3d: () => c3v.cam(), c3obs: () => (c3v.on ? c3v.obs : null), c3hits: (p) => c3v.hits(p),   /* R331: 3D-tiny står på dekket og aldri inne i en del */ get trans() { return wtrNow(); }, fig: () => (inWorld() && sim && heroFig && heroFig.sim === sim ? heroFig : null),   /* R304: 3D-tiny */ redraw: redrawWorld, texStats: () => (btex ? btex.stats() : null), commit: (id) => { const s = sites.find((q) => q.id === id); return s ? commitWorld(s, 'kode') : 0; }, uncommit: (id) => { const s = sites.find((q) => q.id === id); if (s) uncommitWorld(s, 'kode'); }, info: (id) => { const g = worldMeshes.get(id), bx = (LEVEL.boxes || []).filter((q) => q.built === id).map((q) => ({ id: q.id, min: q.min, max: q.max })), ms = []; g?.updateMatrixWorld?.(true); g?.children.forEach((m) => { const bb = new THREE.Box3().setFromObject(m); ms.push({ min: bb.min.toArray(), max: bb.max.toArray() }); }); return { boxes: bx, meshes: ms, placed: worldPlaced.get(id) || [] }; } },   // R116: til tester
     isSolved: (id) => solved.has(id), inWorld: (id) => committed.has(id), worldCount: (id) => builtCount(LEVEL, id), get running() { return !!sim && !simDone; }, get result() { return sim ? { state: sim.state.state, reason: sim.state.reason, t: sim.t, marks: simMarks.length, why: simWhy ? { kind: simWhy.kind, id: simWhy.id } : null, hint: hintEl.textContent } : null; },
     peakText: () => (gSum && simDone && getGridPeak() ? peakLine() : ''), peakInfo: pki,
