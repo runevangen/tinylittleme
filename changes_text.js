@@ -1,6 +1,7 @@
 // R146: NYTT-menyen på to språk. id (fra changes_data.js) → [kortere norsk tittel eller null (da brukes title i changes_data.js), engelsk tittel, engelsk «slik tester du»].
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
+  'r346-jevn-prov': [null, 'Smoother TRY, also at the start and when the bridge stays.', 'Main menu → Build School → BETA 2 (or LAB 16). Build a bridge, wait a moment and tap TRY. The start, the breaks and the switch back when the film ends should run without stutter.'],
   'r347-filmatisk-kamera': [null, 'The film camera in TRY glides calmly between angles instead of jumping, and holds each shot longer.', 'Main menu → Build School → BETA 2 (or LAB 16). Build a bridge and tap TRY. The camera glides calmly around the bridge, with few cuts.'],
   'r345-faerre-merker': [null, 'Fewer and clearer strain marks: only the few bars close to breaking show a crack or fraying, and it is lighter for the phone.', 'Main menu → Build School → BETA 2 (or LAB 16). Build a bridge and tap TRY. At most 3 bars show marks, the ones closest to breaking.'],
   'r339-bro-i-verden': [null, 'The bridge stays in the room after TRY, and if it breaks while you walk across, tiny hops back to the edge and the bridge stands as before.', 'Tap «more ▾» on the main menu, then a Build Lab place (e.g. place 1). Build the bridge and tap TRY. Tap BACK and walk across the bridge with the stick.'],

@@ -36,7 +36,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Prinsipp (fra Rune 19.12.2026): bygging er samme spill.** Broer og bygging skal være en like viktig del som resten av spillet, ikke et eget spill. Fysikk, flyt og spillglede skal bli bedre og bedre (målet: minst 200 % bedre enn i dag). Spillet skal flyte: ingen rykk og napp, det skal se fint ut og være morsomt. Flyt, fysikk og spillforståelse går foran nye småfunksjoner. BETA 1 (sted 8) og BETA 2 (sted 16) er lekeplassen for nye byggeidéer, men nye eksperimenter der venter til alle broene har samme funksjoner, fysikk og spillforståelse (R310–R317 ferdig).
 
-### [ ] R346 · PRØV i 3D hakker fortsatt, særlig når broen ryker (Fra tester: Rune, v2.427, etter R345)
+## Ferdige punkter
+
+### [x] R346 · PRØV i 3D hakker fortsatt, særlig når broen ryker (Fra tester: Rune, v2.427, etter R345) (v2.431)
 
 **Bakgrunn:** Rune (v2.427, iPhone, BETA 2): det hakker fortsatt noe under PRØV i 3D-filmen, mest når broen ryker. R337 senket rykkene rundt brudd, men nye ting har kommet til (R339 broen blir stående, R340 merker, R341 lyd, R342 tiny hopper/griper).
 
@@ -47,8 +49,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 4. Delt kode, gjelder alle Bygglab-steder.
 
 **Ferdig når:** målingen viser kravene over i lab16 med en bro som ryker; et verktøy/test som kan kjøres igjen (`tools/live_…`); `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk) med test i BETA 2 (lab16).
-
-## Ferdige punkter
 
 ### [x] R347 · Filmkameraet glir filmatisk, uten brå hopp (Fra tester: Rune, v2.427) (v2.430)
 
