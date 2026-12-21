@@ -62,7 +62,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 **Ferdig når:** Playwright (iPhone 14) i et Bygglab-sted viser broen igjen etter PRØV, at tiny går over den med stikka, og at et brudd setter ham tilbake på kanten med broen hel; node-test for tilstanden; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk).
 
-### [ ] R341 · Lyd som bygger spenning på broen (Fra Rune, Brobygging 2.0 del 4)
+## Ferdige punkter
+
+### [x] R341 · Lyd som bygger spenning på broen (Fra Rune, Brobygging 2.0 del 4) (v2.425)
 
 **Bakgrunn:** Fra Runes idéliste: knirk som blir tettere jo nærmere broen er bruddet, et stille øyeblikk rett før den ryker, og en komisk lyd når tiny lander.
 
@@ -73,8 +75,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 4. Delt kode, testes i Byggeskolen; logges med `logEv`.
 
 **Ferdig når:** node-test for hvordan knirket avhenger av belastningen; Playwright i lab16 viser ingen feil, og målingen viser ingen nye bilder over 50 ms; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk).
-
-## Ferdige punkter
 
 ### [x] R340 · Belastningen synes uten fargeskift: bøy, knirk og sprekker (Fra Rune, Brobygging 2.0 del 4) (v2.424)
 

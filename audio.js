@@ -70,6 +70,8 @@ export const SOUND_LIST = [
   { id: 'bspring', label: 'Bygging: fjær (strekk og slipp)', group: 'Bygging' },
   { id: 'bpulley', label: 'Bygging: trinse (tauet renner)', group: 'Bygging' },
   { id: 'bwarn', label: 'Bygging: varsel før brudd (tre knirker, stål stønner, tau spenner)', group: 'Bygging' },
+  { id: 'btension', label: 'Bygging: broen knirker tettere nær bruddet (R341)', group: 'Bygging' },
+  { id: 'bcomic', label: 'Bygging: komisk landing for tiny (R341)', group: 'Bygging' },
   { id: 'blive', label: 'Bygging: bygget bøyer seg, maur på bygget', group: 'Bygging' },
   { id: 'bhelp', label: 'Bygging: hint og VIS MEG', group: 'Bygging' },
   { id: 'bseq', label: 'Bygging: figuren går over bygget', group: 'Bygging' },
@@ -99,7 +101,8 @@ export function createAudio(ctx, opts = {}) {
   const master = ctx.createGain(); master.gain.value = volume;
   const comp = ctx.createDynamicsCompressor();
   comp.threshold.value = -14; comp.knee.value = 12; comp.ratio.value = 6; comp.attack.value = 0.003; comp.release.value = 0.2;
-  master.connect(comp); comp.connect(ctx.destination);
+  const duck = ctx.createGain(); duck.gain.value = 1;   // R341: kort stillhet før første brudd (demper alt, også romlyd)
+  master.connect(duck); duck.connect(comp); comp.connect(ctx.destination);
 
   // rom: litt etterklang (mer i bad med fliser)
   const bus = ctx.createGain(), dry = ctx.createGain(), wet = ctx.createGain(), rev = ctx.createConvolver();
@@ -318,6 +321,21 @@ export function createAudio(ctx, opts = {}) {
     else if (kind === 'rope') { tone({ freq: 330, freq2: 520, type: 'triangle', gain: 0.06, attack: 0.02, decay: 0.28 }); burst({ type: 'bandpass', freq: 3200, q: 2, gain: 0.04, attack: 0.01, decay: 0.12 }); burst({ type: 'bandpass', freq: 2600, q: 2, gain: 0.03, decay: 0.1, delay: 0.14 }); }
     else { tone({ freq: rnd(150, 190), freq2: rnd(260, 330), type: 'sawtooth', gain: 0.07, attack: 0.02, decay: 0.34 }); burst({ type: 'bandpass', freq: 900, q: 2, gain: 0.06, decay: 0.22 }); burst({ type: 'bandpass', freq: 1300, q: 3, gain: 0.04, decay: 0.12, delay: 0.16 }); }
   });
+  // R341: spenning på broen. Ett knirk for hele broen etter høyeste belastning (k 0..1 = styrke, pitch = lysere nær grensen), klang per materiale.
+  const btension = (mat = 'wood', k = 0.5, pitch = 1) => use('btension', () => {
+    const a = clamp(k, 0.1, 1), p = clamp(pitch, 0.8, 1.8);
+    if (mat === 'steel') { tone({ freq: 82 * p, freq2: 66 * p, type: 'sawtooth', gain: 0.05 * a, attack: 0.03, decay: 0.28 }); tone({ freq: 1040 * p, freq2: 900 * p, type: 'sine', gain: 0.025 * a, attack: 0.02, decay: 0.3 }); burst({ type: 'bandpass', freq: 2600, q: 7, gain: 0.02 * a, decay: 0.16 }); }
+    else if (mat === 'rope') { tone({ freq: 360 * p, freq2: 470 * p, type: 'triangle', gain: 0.045 * a, attack: 0.015, decay: 0.16 }); burst({ type: 'bandpass', freq: 3000 * p, q: 3, gain: 0.03 * a, decay: 0.08 }); }
+    else { tone({ freq: rnd(140, 170) * p, freq2: rnd(210, 260) * p, type: 'sawtooth', gain: 0.055 * a, attack: 0.015, decay: 0.22 }); burst({ type: 'bandpass', freq: 850 * p, q: 2, gain: 0.04 * a, decay: 0.14 }); }
+  });
+  // R341: komisk landing: faller ned = fløyte ned og «bonk» med sprett; i mål = «boing» og lite «tadaa»
+  const bcomic = (kind = 'fall', delay = 0) => use('bcomic', () => {
+    const d = Math.max(0, delay);
+    if (kind === 'goal') { tone({ freq: 180, freq2: 520, type: 'sine', gain: 0.1, attack: 0.005, decay: 0.22, delay: d }); tone({ freq: 784, type: 'triangle', gain: 0.06, decay: 0.16, delay: d + 0.2 }); tone({ freq: 1047, type: 'triangle', gain: 0.06, decay: 0.3, delay: d + 0.3 }); }
+    else { tone({ freq: 1400, freq2: 300, type: 'sine', gain: 0.07, attack: 0.01, decay: 0.42, delay: d }); tone({ freq: 120, freq2: 60, gain: 0.22, decay: 0.16, delay: d + 0.44 }); tone({ freq: 260, freq2: 420, type: 'triangle', gain: 0.06, decay: 0.12, delay: d + 0.52 }); tone({ freq: 300, freq2: 380, type: 'triangle', gain: 0.04, decay: 0.1, delay: d + 0.66 }); }
+  });
+  // R341: kort stillhet (dur sekunder): alt dempes raskt og kommer tilbake akkurat når bruddlyden spilles
+  const bhush = (dur = 0.3) => { const t = now(), g = duck.gain, d = clamp(dur, 0.05, 1); g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0.03, t + 0.04); g.setValueAtTime(0.03, t + d - 0.01); g.linearRampToValueAtTime(1, t + d); };
   const blive = (kind = 'bend', k = 0.5) => use('blive', () => {
     if (kind === 'ants') [0, 0.07, 0.15].forEach((d, i) => tone({ freq: 1750 + i * 230, type: 'triangle', gain: 0.03, attack: 0.001, decay: 0.03, delay: d }));   // små maurføtter
     else { const a = clamp(k, 0.2, 1); tone({ freq: 118, freq2: 150 + 40 * a, type: 'sawtooth', gain: 0.04 * (0.5 + a / 2), attack: 0.05, decay: 0.32 }); burst({ type: 'bandpass', freq: 800, q: 2, gain: 0.03 * a, attack: 0.04, decay: 0.2 }); }   // tregt knirk
@@ -421,6 +439,8 @@ export function createAudio(ctx, opts = {}) {
       case 'bspring': bspring('stretch', 0.8); bspring('release', 0.8); break;
       case 'bpulley': bpulley(0.6); bpulley(0.9); break;
       case 'bwarn': bwarn('wood'); break;
+      case 'btension': btension('wood', 0.4, 1); btension('steel', 0.8, 1.3); btension('rope', 1, 1.5); break;
+      case 'bcomic': bcomic('fall'); bcomic('goal', 1); break;
       case 'blive': blive('bend', 0.7); blive('ants'); break;
       case 'bhelp': bhelp('hint'); bhelp('show'); break;
       case 'bseq': bseq('start'); bseq('done'); break;
@@ -446,7 +466,7 @@ export function createAudio(ctx, opts = {}) {
   const apply = () => master.gain.setTargetAtTime(muted ? 0 : volume, now(), 0.03);
   return {
     ctx, out: bus, step, land, roll, breath, tick, bump, windup, jump, grab, mantle, reach, fall, hwind, skid, scrape, quietLoops,
-    bplace, brod, battach, bknot, bpop, bstart, barrive, bstars, bspring, bpulley, bwarn, blive, bhelp, bseq, breq, bscan, clockTick, plink, knock, gust, ambEvent, amb,
+    bplace, brod, battach, bknot, bpop, bstart, barrive, bstars, bspring, bpulley, bwarn, btension, bcomic, bhush, blive, bhelp, bseq, breq, bscan, clockTick, plink, knock, gust, ambEvent, amb,
     pickup, drop, shatter, crush, splash, squash, anthit, spiderhiss, spiderleap, waspbuzz, waspdive, bossroar, bossbump, fanfare, crumb, bcreak, bbreak, bsplash, bhop, floodwarn, checkpoint, win, drip, hum, squeak, honk, creak, boing, toyTick,
     setLevel, setLevels, preview, getLevels: () => ({ ...levels }), sounds: SOUND_LIST,
     resume: () => (ctx.state !== 'running' && ctx.resume && !(opts.hidden && opts.hidden()) ? Promise.resolve(ctx.resume()).catch(() => {}) : Promise.resolve()),
