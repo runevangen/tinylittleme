@@ -9,6 +9,7 @@ import { BEAM_NARROW, darken } from './build_roles_view.js';
 import { walkStrip, bodyHits, C3SMOOTH } from './build_c3smooth_logic.js';
 import { strainMarks, toSite, creakShake, STRAIN, glowK } from './build_strain_logic.js';   // R340: sprekker, fliser, frynser og gnister i 3D (samme som byggeskjermen)
 import { glideLine } from './build_cine3d_glide_logic.js';   // R347: filmatisk kamera (logglinja)
+import { restBit, floorLine } from './build_floor3d_logic.js';   // R350: bitene lander på gulvet (ikke gjennom)
 import { createBridgeIp, bitKey } from './build_brkflow_logic.js';   // R337: 3D-broen tegnes mellom fysikkstegene (ingen hopp i sakte film etter et brudd)   // R331: bjelkene står aldri i gangstripa til tiny; tid per bilde og «del i kroppen» til rapporten
 
 export const C3_MAX = 640;   // tak på antall biter i 3D-broen (en stav er 4–10 biter)
@@ -65,10 +66,12 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
   function addObs(x, y, z, a, l, h, d) { let o = obsPool[no]; if (!o) { o = { x: 0, y: 0, z: 0, a: 0, l: 0, h: 0, d: 0 }; obsPool[no] = o; } o.x = x; o.y = y; o.z = z; o.a = a; o.l = l; o.h = h; o.d = d; obs[no++] = o; }
   const bip = createBridgeIp(C3_MAX);
   let ng = 0, glowNow = 0; const glowOf = new Map();   // R348: rød glød på stavene nær brudd (id -> andel rødt), gjenbrukt hvert bilde
+  let gnd = null, nLand = 0, landLogged = false; const RB = [0, 0, 0];   // R350: det som ligger under byggestedet (build_floor3d_logic.js), biter på gulvet i dette bildet
   let plain = false;   // R340: belastningen synes som sprekker og gnister, ikke som rødfarge (staven beholder materialets farge)
   function put(x, y, z, ang, len, h, d, col, stress, solid = false, key = null) {
     if (n >= C3_MAX || !(len > 1e-4)) return;
     if (key !== null) { const q = bip.put(n, key, x, y, ang, len); x = q[0]; y = q[1]; ang = q[2]; len = q[3]; }   // R337
+    if (gnd && restBit(RB, gnd, x, y, ang, len, Math.max(0.03, h))) { y = RB[1]; ang = RB[2]; nLand++; }   // R350: aldri under gulvet
     if (solid) addObs(x, y, z, ang, len, Math.max(0.03, h), Math.max(0.03, d));
     Q.setFromAxisAngle(Z, ang); M.compose(P.set(x, y, z), Q, S.set(len, Math.max(0.03, h), Math.max(0.03, d))); mesh.setMatrixAt(n, M);
     C.copy(col); if (glowNow > 0) C.lerp(RED, glowNow); else if (!plain && stress > 0.35) C.lerp(RED, Math.min(1, (stress - 0.35) / 0.65) * 0.8); mesh.setColorAt(n, C); n++;
@@ -76,7 +79,7 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
   // broen slik fysikken har den nå: pose = sim.pose() (bøyningen som tegnes), pass = id-er med rollen bjelke/tau (smalere, bak veibanen)
   const CAR_COL = new THREE.Color(0xe0483a), WHEEL_COL = new THREE.Color(0x2a2a30);
   function drawBridge(site, pose, pass, depth, cars = null, ip = null) {
-    n = 0; no = 0; nCars = 0; ng = 0; obs.length = 0; if (!site || !pose) { mesh.count = 1; return 0; }
+    n = 0; no = 0; nCars = 0; ng = 0; nLand = 0; obs.length = 0; if (!site || !pose) { mesh.count = 1; return 0; }
     bip.begin(ip ? ip.n : 1, ip ? ip.a : 1);   // R337: n fysikksteg siden forrige tegning, a = hvor langt mot neste (uten ip: rett fra fysikken)
     let pi = -1;
     const sx = site.x || 0, sy = site.y || 0, sz = site.z || 0, ws = walkStrip(sz, depth), bd = ws.d, bz = ws.z;   // R331: bjelkestripa utenfor gangstripa (før: bd = 0,36 × dybden, litt inn fra baksiden; samme når det er plass)
@@ -111,7 +114,7 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
   function begin({ site: s, dir = 1, env = {}, hideGroup = null, round = false } = {}) {
     if (round && c3 && c3.active) { c3.run(); hideAgain(hideGroup); return true; }   // R338: bare en sekkrunde fortsetter (og en overtakelse gjelder fortsatt); ny PRØV = nytt filmkamera. Ny sekkrunde: kameraet blir i 3D (R328: og et bygg som nå står i verdenen skjules, ellers står det to broer oppå hverandre)
     end('ny prøve', true);
-    bip.reset(); bip.clearStats(); site = s; c3 = createCine3d({ seed: 11 + 37 * ++runs, dir, env: { ...env, obs: env.obs || (() => obs) } }); cur = null; logged = false; peak = 0; perf.n = perf.sum = perf.max = perf.slow = perf.hits = 0;
+    bip.reset(); bip.clearStats(); landLogged = false; site = s; c3 = createCine3d({ seed: 11 + 37 * ++runs, dir, env: { ...env, obs: env.obs || (() => obs) } }); cur = null; logged = false; peak = 0; perf.n = perf.sum = perf.max = perf.slow = perf.hits = 0;
     hidden = hideGroup && hideGroup.visible ? hideGroup : null; if (hidden) hidden.visible = false;   // et bygg som alt står i verdenen skjules (3D-broen følger prøven)
     mesh.visible = true; root?.classList.add('c3');
     logEv('bygg', `R327 3D-filmkamera ${s?.id || ''}: inn (${CINE3D.inDur.toFixed(2)} s), første bilde ${shotName(c3.first)}`); return true;
@@ -120,12 +123,12 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
   function logRun() { if (!c3 || logged) return; logged = true; logEv('bygg', cine3dLog(site?.id, c3.list, { taken: c3.taken, slows: c3.slows, runs: c3.runs, sight: c3.sight }) + (peak ? `, ${peak} biter i 3D-broen` : '')); if (perf.n) logEv('bygg', `R331 jevn 3D-film ${site?.id || ''}: ${C3SMOOTH.on ? 'på' : 'av'}, ${c3.cuts} klipp (${c3.sightCuts} av dem for fri sikt, ${c3.catches} myke innhentinger), filmens logikk ${(perf.sum / perf.n).toFixed(1)} ms i snitt, maks ${perf.max.toFixed(1)} ms, ${perf.slow} bilder over 4 ms, ${perf.hits} bilder med en del i kroppen til tiny`); logEv('bygg', glideLine(site?.id, { shots: c3.list.length, cuts: c3.cuts, glides: c3.glides, runs: c3.runs, maxStep: c3.maxStep, snaps: c3.gSnaps })); }
   // ett bilde: broen fra posen, kameraet fra tiny. fig = [x, y, z] (føttene til 3D-tiny)
   let tS = 0;
-  function frame(dt, { pose = null, cars = null, pass = null, depth = 4, fig = null, done = false, broke = false, fell = false, won = false, stress = 0, hide = null, ip = null, strain = null } = {}) {
+  function frame(dt, { pose = null, cars = null, pass = null, depth = 4, fig = null, done = false, broke = false, fell = false, won = false, stress = 0, hide = null, ip = null, strain = null, ground = null } = {}) {
     if (!c3) return null;
     const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
     if (c3.phase !== 'off') hideAgain(hide);
     plain = !!strain; tS += dt > 0 ? dt : 0; glowOf.clear(); if (strain && strain.spots && STRAIN.glow) for (const q of strain.spots) glowOf.set(q.id, glowK(q.k));   // R348
-    if (c3.phase !== 'off' && pose) { const k = drawBridge(site, pose, pass, depth, cars, ip); if (k > peak) peak = k; }
+    gnd = ground; if (c3.phase !== 'off' && pose) { const k = drawBridge(site, pose, pass, depth, cars, ip); if (k > peak) peak = k; if (nLand && !landLogged) { landLogged = true; logEv('bygg', floorLine(site?.id, 'deler', nLand)); } }
     if (c3.phase !== 'off' && strain) drawStrain3d(strain, site?.x || 0, site?.y || 0, site?.z || 0, depth, pass, tS); else if (sMesh.visible) { sMesh.visible = false; sMesh.count = 1; }
     cur = c3.step(dt, { fig, done, broke, fell, won, stress });
     if (t0) { const ms = performance.now() - t0; perf.n++; perf.sum += ms; perf.last = ms; if (ms > perf.max) perf.max = ms; if (ms > 4) perf.slow++; }
@@ -163,7 +166,7 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
   }
   function up(id) { pts.delete(id); if (pts.size < 2) touch.two = null; }
   return {
-    begin, frame, finish, end, take, down, move, up, drawBridge, drawStrain3d, mesh, sMesh, get strainCount() { return ns; }, get glowCount() { return ng; }, get ipStats() { return bip.stats; },
+    begin, frame, finish, end, take, down, move, up, drawBridge, drawStrain3d, mesh, sMesh, get strainCount() { return ns; }, get landed() { return nLand; }, get glowCount() { return ng; }, get ipStats() { return bip.stats; },
     cam: () => (c3 && cur ? cur : null),
     get on() { return !!c3; }, get active() { return !!c3 && c3.active; }, get taken() { return c3 ? c3.taken : null; },
     get tempo() { return c3 ? c3.tempo : 1; }, get perf() { return { ...perf, cuts: c3 ? c3.cuts : 0, sightCuts: c3 ? c3.sightCuts : 0, catches: c3 ? c3.catches : 0, glides: c3 ? c3.glides : 0, maxStep: c3 ? c3.maxStep : 0 }; },
