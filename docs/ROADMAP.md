@@ -36,18 +36,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Prinsipp (fra Rune 19.12.2026): bygging er samme spill.** Broer og bygging skal være en like viktig del som resten av spillet, ikke et eget spill. Fysikk, flyt og spillglede skal bli bedre og bedre (målet: minst 200 % bedre enn i dag). Spillet skal flyte: ingen rykk og napp, det skal se fint ut og være morsomt. Flyt, fysikk og spillforståelse går foran nye småfunksjoner. BETA 1 (sted 8) og BETA 2 (sted 16) er lekeplassen for nye byggeidéer, men nye eksperimenter der venter til alle broene har samme funksjoner, fysikk og spillforståelse (R310–R317 ferdig).
 
-### [ ] R345 · Færre og tydeligere belastningsmerker, lette for mobilen (Fra tester: Rune, v2.427)
-
-**Bakgrunn:** Rune testet v2.427 i BETA 2 (lab16) på iPhone: merkene fra R340 (sprekker, fliser, støv, gnister) dukker opp på svært mange staver samtidig, både på byggeskjermen og i 3D-filmen. Det gir lite mening, ser rart ut (små hvite/brune flak spredt over hele broen) og koster trolig mye CPU.
-
-**Krav:**
-1. Bare de stavene som faktisk er nær å ryke viser merker: høyest de 3 mest belastede (over terskelen) om gangen, og terskelen hevet (f.eks. fra 80 %); resten er rolige. Én stav, ett tydelig tegn (f.eks. én sprekk som vokser, eller noen få fliser rett før brudd), ikke spredte flak.
-2. Merkene skal være lesbare: de skal sitte på staven (ikke svevende rundt), følge den, og bli kraftigere jo nærmere brudd.
-3. Billig: fast lite budsjett av partikler/meshes (gjenbruk, ingen nye objekter eller shadere per bilde under PRØV); mål kostnaden i Playwright før/etter (iPhone 14-profil) med en tung bro i lab16.
-4. Delt kode (byggeskjerm og 3D-film, alle Bygglab-steder); `buildstrain` og `buildstrainfrom` beholdes.
-
-**Ferdig når:** skjermbilde fra lab16 med en bro under tung last viser merker på høyst 3 staver, alle nær brudd; målingen viser lavere kostnad enn v2.427; node-test for utvalget (høyst 3, terskel); `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk) med test i BETA 2 (lab16).
-
 ### [ ] R346 · PRØV i 3D hakker fortsatt, særlig når broen ryker (Fra tester: Rune, v2.427, etter R345)
 
 **Bakgrunn:** Rune (v2.427, iPhone, BETA 2): det hakker fortsatt noe under PRØV i 3D-filmen, mest når broen ryker. R337 senket rykkene rundt brudd, men nye ting har kommet til (R339 broen blir stående, R340 merker, R341 lyd, R342 tiny hopper/griper).
@@ -73,6 +61,18 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 **Ferdig når:** node-test som viser at kameraets posisjon og blikkpunkt ikke hopper (maks endring per bilde under en grense) og at det er få klipp per PRØV; Playwright-video/bildeserie fra lab16 som viser rolige kjøringer; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk) med test i BETA 2 (lab16).
 
 ## Ferdige punkter
+
+### [x] R345 · Færre og tydeligere belastningsmerker, lette for mobilen (Fra tester: Rune, v2.427) (v2.428)
+
+**Bakgrunn:** Rune testet v2.427 i BETA 2 (lab16) på iPhone: merkene fra R340 (sprekker, fliser, støv, gnister) dukker opp på svært mange staver samtidig, både på byggeskjermen og i 3D-filmen. Det gir lite mening, ser rart ut (små hvite/brune flak spredt over hele broen) og koster trolig mye CPU.
+
+**Krav:**
+1. Bare de stavene som faktisk er nær å ryke viser merker: høyest de 3 mest belastede (over terskelen) om gangen, og terskelen hevet (f.eks. fra 80 %); resten er rolige. Én stav, ett tydelig tegn (f.eks. én sprekk som vokser, eller noen få fliser rett før brudd), ikke spredte flak.
+2. Merkene skal være lesbare: de skal sitte på staven (ikke svevende rundt), følge den, og bli kraftigere jo nærmere brudd.
+3. Billig: fast lite budsjett av partikler/meshes (gjenbruk, ingen nye objekter eller shadere per bilde under PRØV); mål kostnaden i Playwright før/etter (iPhone 14-profil) med en tung bro i lab16.
+4. Delt kode (byggeskjerm og 3D-film, alle Bygglab-steder); `buildstrain` og `buildstrainfrom` beholdes.
+
+**Ferdig når:** skjermbilde fra lab16 med en bro under tung last viser merker på høyst 3 staver, alle nær brudd; målingen viser lavere kostnad enn v2.427; node-test for utvalget (høyst 3, terskel); `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk) med test i BETA 2 (lab16).
 
 ### [x] R339 · Broen blir stående i verden, og tiny hopper tilbake når den ryker (Fra Rune, Brobygging 2.0 del 1, kjøres etter R337/R338) (v2.427)
 
