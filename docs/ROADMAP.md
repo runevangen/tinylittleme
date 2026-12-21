@@ -36,18 +36,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Prinsipp (fra Rune 19.12.2026): bygging er samme spill.** Broer og bygging skal være en like viktig del som resten av spillet, ikke et eget spill. Fysikk, flyt og spillglede skal bli bedre og bedre (målet: minst 200 % bedre enn i dag). Spillet skal flyte: ingen rykk og napp, det skal se fint ut og være morsomt. Flyt, fysikk og spillforståelse går foran nye småfunksjoner. BETA 1 (sted 8) og BETA 2 (sted 16) er lekeplassen for nye byggeidéer, men nye eksperimenter der venter til alle broene har samme funksjoner, fysikk og spillforståelse (R310–R317 ferdig).
 
-### [ ] R350 · Tiny og plankene faller gjennom gulvet når broen ryker (Fra tester: Rune, v2.433)
-
-**Bakgrunn:** Rune (v2.433, iPhone, BETA 2): når broen ryker og tiny faller ned, faller både tiny og plankene (løse deler) gjennom gulvet i 3D-filmen i stedet for å lande.
-
-**Krav:**
-1. Gjenskap i Playwright (iPhone 14) i lab16 med en bro som ryker: mål laveste y for tiny (føttene) og for løse deler i 3D mot gulvets høyde (`floorY` / gulvboksen under byggestedet).
-2. Tiny lander på gulvet (eller på det som ligger under), blir stående/liggende der og kan reise seg som i R339 (hopper tilbake); aldri under gulvet.
-3. Løse planker og deler lander på gulvet og blir liggende (enkel kollisjon mot gulvplanet er nok; ingen nye shadere eller objekter per bilde).
-4. Delt kode (alle Bygglab-steder); logEv ved landing.
-
-**Ferdig når:** Playwright-måling i lab16 viser 0 bilder der tiny eller en løs del er under gulvet; node-test som fanger det; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk) med test i BETA 2 (lab16).
-
 ### [ ] R351 · Si tidlig hvorfor tiny går runde på runde (Fra tester: Rune, v2.433)
 
 **Bakgrunn:** Rune (v2.433): det bør komme tidligere fram hvorfor tiny går runde etter runde (sekkrundene: STOR SEKK 1 av 3 …). I dag ser spilleren først teksten midt i prøven.
@@ -73,6 +61,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 ## Ferdige punkter
 
+### [x] R350 · Tiny og plankene faller gjennom gulvet når broen ryker (Fra tester: Rune, v2.433) (v2.434)
+
+**Bakgrunn:** Rune (v2.433): når broen ryker, faller tiny og plankene gjennom gulvet i 3D-filmen. **Gjort:** `build_floor3d_logic.js` (`groundUnder`, `feetOn`, `restBit`): 3D-tiny og bitene lander på gulvet og blir liggende; fysikken uendret. Målt i lab16: 272/324 bilder under gulvet → 0/0. Test: `test_floor3d.mjs`, `tools/live_r350_gulv.cjs`.
 ### [x] R349 · Ingen kamerahopp når en ny runde starter (Fra tester: Rune, v2.431) (v2.433)
 
 **Bakgrunn:** Rune (v2.431): «noe kamerahopping når han snur/starter på nytt». **Gjort:** ny sekkrunde er ikke lenger et rent klipp; vinkelen beholdes og kameraet glir tilbake (`roundGlides`). Test: 0 rene klipp de første 4 s av ny runde.
