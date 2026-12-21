@@ -8,6 +8,7 @@
 import { slowTempo, SLOW_OUT } from './flyt_logic.js';   // R324: sakte film glir mykt tilbake til full fart
 import { LOADS } from './build_loads.js';
 import { C3SMOOTH, damp3 } from './build_c3smooth_logic.js';   // R331: jevn film (fjær i stedet for rykk, hysterese i siktsjekken)
+import { GLIDE, createGlide, slowIO } from './build_cine3d_glide_logic.js';   // R347: kranen (begrenset fart og akselerasjon), lengre bilder, myk sakte film inn
 
 export const CINE3D = {
   inDur: 0.65, outDur: 0.65,       // overgang fra/til byggeskjermen (s), innenfor 0,5–0,8 s
@@ -250,10 +251,11 @@ export function variantCam(cam, i, sz = 0) {
 
 // Ett 3D-filmkamera for én PRØV (med sekkrundene). env = { site, span, room, floorY, boxes, aspect, mid (x midt på broen) }
 export function createCine3d({ seed = 1, dir = 1, env = {} } = {}) {
-  const r = rng(seed), first = 'side';   // første bilde: bred side over kløften (fra samme side som byggeskjermen, så inn-overgangen er en ren dolly inn)
+  const r = rng(seed), first = 'side', gl = createGlide();   // første bilde: bred side over kløften (fra samme side som byggeskjermen, så inn-overgangen er en ren dolly inn). R347: det som vises glir (kranen)
+  const shotLen = () => (GLIDE.on ? GLIDE.shotMin + r() * (GLIDE.shotMax - GLIDE.shotMin) : CINE3D.shotMin + r() * (CINE3D.shotMax - CINE3D.shotMin));   // R347: bildene holdes lenger
   r();
   const st = {
-    phase: 'in', pt: 0, k: 0, shot: first, t: 0, len: CINE3D.shotMin + r() * (CINE3D.shotMax - CINE3D.shotMin), list: [first],
+    phase: 'in', pt: 0, k: 0, shot: first, t: 0, len: shotLen(), list: [first], slowLen: 0, maxStep: 0, shown: null, crossT: 99, roundCut: false, hard: false, gChk: 0, gBlock: 0, gSnaps: 0,
     sw: null, cur: null, slowLeft: 0, slows: 0, midDone: false, stressDone: false, ev: null, won: false, runs: 1, taken: null, take: null, hold: 0, cutNow: false, cutNext: false, cuts: 0, fig: null,
     vr: 0, chk: 0, fresh: true, fixV: 0, fixS: 0, blind: 0, snap: false, wait: 0, holdSide: false, figP: null,
     figS: null, vF: [0, 0, 0], vP: [0, 0, 0], vL: [0, 0, 0], prev: null, sinceFix: 9, late: 0, tBlock: 0, catches: 0, bySight: false, sightCuts: 0, why: '', whyNext: '',   // R331: glattet fokus (tiny), fjærfart for kamera og blikk, tid siden siste siktbytte, hvor lenge bildet har vært blokkert   // R328: variant av bildet, sjekk av siktlinja, rettinger (variant / annet bilde) og bilder uten fri sikt
@@ -262,7 +264,7 @@ export function createCine3d({ seed = 1, dir = 1, env = {} } = {}) {
   function cut(shot) {
     if (shot === st.shot || st.taken) return false;
     st.sw = st.cur ? { from: { pos: st.cur.pos.slice(), look: st.cur.look.slice(), fov: st.cur.fov }, t: 0, dur: null } : null;
-    st.shot = shot; st.t = 0; st.len = CINE3D.shotMin + r() * (CINE3D.shotMax - CINE3D.shotMin); st.list.push(shot); st.vr = 0; st.fresh = true; return true;
+    st.shot = shot; st.t = 0; st.len = shotLen(); st.list.push(shot); st.vr = 0; st.fresh = true; return true;
   }
   // R328: siktlinja mot tiny. obs = de bygde delene nå (fra build_cine3d_view.js). Er bildet blokkert: en variant (andre siden, høyere, nærmere),
   // ellers et annet bilde der tiny synes. Rammer det ingen, beholdes bildet (telles som «uten fri sikt»).
@@ -274,6 +276,13 @@ export function createCine3d({ seed = 1, dir = 1, env = {} } = {}) {
     const c = variantCam(b, v, SZ()); c.pos = safeCam(c.pos, c.look, env); return c;
   }
   function clearVar(shot, fig, obs, pref = 0, max = VARIANTS3D.length, t = st.t) {   // max: hvor mange varianter som prøves (et annet bilde: bare de fire første, så sjekken holdes billig)
+    if (GLIDE.on && st.cur) {   // R347: først varianter på samme side av broen som kameraet står nå (kranen glir dit; den andre siden er et klipp)
+      const sz = SZ(), here = st.cur.pos[2] >= sz, cs = [];
+      for (const v of [pref, ...VARIANTS3D.keys()]) { if (cs.some((q) => q.v === v) || (v !== pref && v >= max)) continue; const c = viewOf(shot, v, fig, t); if (c) cs.push({ v, c, same: (c.pos[2] >= sz) === here }); }
+      const both = st.crossT >= GLIDE.crossGap;   // rett etter et klipp til den andre siden: ikke tilbake igjen med en gang (ingen fram og tilbake)
+      for (const pass of both ? [true, false] : [true]) for (const q of cs) if (q.same === pass && seen(q.c, fig, obs, shot, CINE3D.sightPad, CINE3D.frameAim, true)) return q.v;
+      return -1;
+    }
     for (const [i, v] of [pref, ...VARIANTS3D.keys()].entries()) { if (i > 0 && v === pref) continue; if (i > 0 && v >= max) break; const c = viewOf(shot, v, fig, t); if (c && seen(c, fig, obs, shot, CINE3D.sightPad, CINE3D.frameAim, true)) return v; }   // først den varianten bildet har nå (ingen unødige bytter)
     return -1;
   }
@@ -300,7 +309,7 @@ export function createCine3d({ seed = 1, dir = 1, env = {} } = {}) {
     st.tBlock += CINE3D.sightEvery; if (st.tBlock + 1e-9 < C3SMOOTH.sightLate) return;
     st.tBlock = 0; aim(fig);
   }
-  const slow = (len = CINE3D.slowT) => { st.slowLeft = len; st.slows++; };
+  const slow = (len = CINE3D.slowT) => { if (st.slowLeft > 0 && st.slowLen > 0) st.slowLen += len - st.slowLeft; else st.slowLen = len; st.slowLeft = len; st.slows++; };   // R347: går den alt, forlenges den (ingen ny inngang)
   // R331: et klipp er et nytt bilde: fokuset hopper til der tiny faktisk er (det glattede fokuset henger litt etter, og da kunne han havne ved bildekanten)
   function cutTo(fig, tg) {
     if (!C3SMOOTH.on || !st.figS) return tg || target(fig);
@@ -317,13 +326,33 @@ export function createCine3d({ seed = 1, dir = 1, env = {} } = {}) {
     return st.vr ? variantCam(b, st.vr, SZ()) : b;
   }
   // fig = [x, y, z] (føttene), stress = største belastning nå (0..1+), broke = noe røk nå, fell = tiny faller, won = i mål, done = runden er ferdig
-  function step(dt, { fig = null, done = false, broke = false, fell = false, won = false, stress = 0 } = {}) {
+  // R347: bildet som vises = planen gjennom kranen (fart og akselerasjon begrenset). Siktsjekken over bruker planen (st.cur).
+  const envNoBand = { ...env, site: null, span: null }, R0 = env.room, mg = CINE3D.margin, fy = Number.isFinite(env.floorY) ? env.floorY : 0;
+  const wall = R0 && Number.isFinite(R0.x0) ? { min: [R0.x0 + mg, fy + mg, R0.z0 + mg], max: [R0.x1 - mg, (Number.isFinite(R0.height) ? R0.height : 1e9) - mg, R0.z1 - mg] } : { min: [-1e9, fy + mg, -1e9], max: [1e9, 1e9, 1e9] };   // rommet (som safeCam)
+  const fixCam = (p, look) => safeCam(p, look, envNoBand);   // møbler (og vegger); broens dybde mykt i kranen (softBand)
+  const band = env.site && env.span ? { sz: SZ(), hd: (env.site.d ?? 4) / 2 + CINE3D.deckPad, x0: env.span.x0 - 0.5, x1: env.span.x1 + 0.5, y0: env.span.y - 1, y1: env.span.y + (env.site.h ?? 6) } : null;
+  function step(dt, o = {}) {
+    const raw = plan(dt, o); dt = Math.max(0, Math.min(0.1, Number.isFinite(dt) ? dt : 0));
+    if (!raw) { gl.reset(); st.shown = null; return raw; }
+    const r0 = GLIDE.on ? { ...raw, pos: raw.pos.slice(), look: raw.look.slice(), sz: SZ() } : null;
+    let v = gl.apply(raw, dt, { sz: SZ(), pass: st.phase === 'in', fix: fixCam, band, wall });
+    if (v.glide && st.phase === 'run' && !st.taken && ok3(o.fig)) {   // R347: kranen glir, men ser ikke tiny (bjelke i veien): kort, så et rent klipp
+      st.gChk -= dt;
+      if (st.gChk <= 0) { st.gChk = CINE3D.sightEvery; const vis = seen(v, o.fig, obsNow(), st.shot, 0, CINE3D.frameIn); st.gBlock = vis ? 0 : st.gBlock + CINE3D.sightEvery; }
+      if (st.gBlock >= GLIDE.blockT - 1e-9 && Math.hypot(r0.pos[0] - v.pos[0], r0.pos[1] - v.pos[1], r0.pos[2] - v.pos[2]) > GLIDE.snapMin) { st.gBlock = 0; st.gSnaps++; v = gl.snap(r0); }
+    } else { st.gBlock = 0; st.gChk = 0; }
+    if (st.shown && !v.cut) { const m = Math.hypot(v.pos[0] - st.shown[0], v.pos[1] - st.shown[1], v.pos[2] - st.shown[2]); if (m > st.maxStep) st.maxStep = m; }
+    st.crossT = v.cut ? 0 : st.crossT + dt;   // R347: tid siden siste rene klipp (til den andre siden av broen)
+    st.shown = v.pos.slice(); return v;
+  }
+  function plan(dt, { fig = null, done = false, broke = false, fell = false, won = false, stress = 0 } = {}) {
     dt = Math.max(0, Math.min(0.1, Number.isFinite(dt) ? dt : 0));
-    st.pt += dt; st.t += dt; st.slowLeft = Math.max(0, st.slowLeft - dt); st.cutNow = !!st.cutNext; st.cutNext = false;
+    st.pt += dt; st.t += dt; st.slowLeft = Math.max(0, st.slowLeft - dt); st.cutNow = !!st.cutNext; st.cutNext = false; st.hard = false;
     if (st.phase === 'in') { st.k = easeIO(st.pt / CINE3D.inDur); if (st.pt >= CINE3D.inDur) { st.phase = 'run'; st.k = 1; } }
     else if (st.phase === 'out') { st.k = 1 - easeIO(st.pt / CINE3D.outDur); if (st.pt >= CINE3D.outDur) { st.phase = 'off'; st.k = 0; } return view(); }
     else if (st.phase === 'off') return null;
     if (!ok3(fig)) return view();
+    if (st.roundCut && st.fig && Math.hypot(fig[0] - st.fig[0], fig[1] - st.fig[1]) > 0.3) { st.fig = fig; st.figS = null; return view(); }   // R347: ny runde: klippet venter til tiny står på startplassen (han settes dit over et par bilder)
     // R328: hvor tiny er om et bilde (bildet vises med neste posisjon): siktsjekken krever at han synes både nå og der
     const pf = st.fig; st.figP = pf && Math.hypot(fig[0] - pf[0], fig[1] - pf[1], fig[2] - pf[2]) < 0.3 ? [2 * fig[0] - pf[0], 2 * fig[1] - pf[1], 2 * fig[2] - pf[2]] : fig;
     st.fig = fig; st.sinceFix += dt;
@@ -332,7 +361,7 @@ export function createCine3d({ seed = 1, dir = 1, env = {} } = {}) {
     const sm = C3SMOOTH.on; let ff = fig;
     if (sm) { if (!st.figS || Math.abs(fig[0] - st.figS[0]) > 2) {   /* ny runde (han starter på nytt): rett dit. Et fall følges glatt */ st.figS = fig.slice(); st.vF[0] = st.vF[1] = st.vF[2] = 0; } else damp3(st.figS, fig, st.vF, C3SMOOTH.focusT, dt, C3SMOOTH.focusTy); ff = st.figS; }
     if (!st.taken) {
-      if (!st.midDone && Number.isFinite(env.mid) && D * (fig[0] - env.mid) >= 0) { st.midDone = true; if (!st.ev && !st.won && !done) { cut('face'); slow(); st.len = CINE3D.slowT; } }   // midt på broen: tett på i sakte film
+      if (!st.midDone && Number.isFinite(env.mid) && D * (fig[0] - env.mid) >= 0) { st.midDone = true; if (!st.ev && !st.won && !done) { if (GLIDE.on) slow(); else { cut('face'); slow(); st.len = CINE3D.slowT; } } }   // R347: sakte film, men samme vinkel (bytte bare ved viktige øyeblikk)   // midt på broen: tett på i sakte film
       if (!st.stressDone && stress >= CINE3D.stressHi && !st.ev && !st.won && !done) { st.stressDone = true; if (cut('low') || st.shot === 'low') { slow(); st.len = CINE3D.slowT; } }   // knaker og bøyer mye: nedenfra i sakte film
       if (won && !st.won && !st.ev) { st.won = true; cut('face'); }                                   // i mål: tett på jubelen
       if ((broke || fell) && !st.ev && !st.won) { st.ev = broke ? 'brudd' : 'fall'; cut('face'); if (broke) slow(); }   // ryker eller faller: tett på sjokket
@@ -349,17 +378,18 @@ export function createCine3d({ seed = 1, dir = 1, env = {} } = {}) {
     if (st.sw && st.sw.dur == null) {   // nytt bilde: lang vei = rent klipp, ellers en sveip som tar lengre tid jo lengre den er
       const dd = Math.hypot(tg.pos[0] - st.sw.from.pos[0], tg.pos[1] - st.sw.from.pos[1], tg.pos[2] - st.sw.from.pos[2]);
       const cross = (st.sw.from.pos[2] - SZ()) * (tg.pos[2] - SZ()) < 0;   // R328: fra den ene siden av broen til den andre: alltid et rent klipp (aldri en sveip gjennom broen)
-      if (dd >= CINE3D.cutDist || cross) { st.sw = null; const tc = cutTo(fig, tg); st.cur = { pos: tc.pos.slice(), look: tc.look.slice(), fov: tc.fov }; st.cutNow = true; st.cuts++; if (st.bySight) st.sightCuts++; st.why = st.whyNext || 'plan'; zeroV(); }
-      else if (!st.sw.catch) st.sw.dur = Math.min(CINE3D.sweepMax, CINE3D.sweep + dd * CINE3D.sweepK);
+      const rc = st.roundCut; st.roundCut = false;   // R347: ny sekkrunde (tiny starter på nytt): et rent klipp, ikke et langt glid tilbake
+      if (dd >= CINE3D.cutDist || cross || rc) { st.hard = rc; st.sw = null; const tc = cutTo(fig, tg); st.cur = { pos: tc.pos.slice(), look: tc.look.slice(), fov: tc.fov }; st.cutNow = true; st.cuts++; if (st.bySight) st.sightCuts++; st.why = st.whyNext || 'plan'; zeroV(); }
+      else if (!st.sw.catch) st.sw.dur = GLIDE.on ? Math.min(GLIDE.sweepMax, GLIDE.sweep + dd * CINE3D.sweepK) : Math.min(CINE3D.sweepMax, CINE3D.sweep + dd * CINE3D.sweepK);   // R347: rolige kjøringer
     }
     if (st.cutNow) { /* klippet: bildet står der det skal */ }
     else if (st.sw) {   // sveip: myk overgang fra forrige bilde (ease-in-out), målet følger tiny underveis
-      st.sw.t += dt; const e = easeIO(st.sw.t / st.sw.dur);
+      st.sw.t += dt; const e = easeIO(st.sw.t / st.sw.dur), eL = GLIDE.on ? easeIO(st.sw.t / (st.sw.dur * GLIDE.lookLead)) : e;   // R347: blikket finner tiny først, kameraet kjører etter (tiny i bildet under hele kjøringen)
       if (sm) {   // R331: startpunktet for sveipen flytter seg med tiny langs broen (kameraet stopper ikke opp før det glir videre), i samme objekt (ingen nye per bilde)
         const w = st.sw; if (!w.f0) w.f0 = ff.slice();
         const c = st.cur && st.cur !== w.from ? st.cur : (st.cur = { pos: [0, 0, 0], look: [0, 0, 0], fov: 0 });
-        for (let i = 0; i < 3; i++) { const dr = i === 0 ? ff[0] - w.f0[0] : 0; c.pos[i] = lerp(w.from.pos[i] + dr, tg.pos[i], e); c.look[i] = lerp(w.from.look[i] + dr, tg.look[i], e); } c.fov = lerp(w.from.fov, tg.fov, e);
-      } else st.cur = { pos: lerp3(st.sw.from.pos, tg.pos, e), look: lerp3(st.sw.from.look, tg.look, e), fov: lerp(st.sw.from.fov, tg.fov, e) };
+        for (let i = 0; i < 3; i++) { const dr = i === 0 ? ff[0] - w.f0[0] : 0, dl = GLIDE.on && i === 1 ? ff[1] - w.f0[1] : dr; c.pos[i] = lerp(w.from.pos[i] + dr, tg.pos[i], e); c.look[i] = GLIDE.on ? lerp(lerp(w.from.look[i] + dl, i === 1 ? ff[1] + CINE3D.head * 0.6 : ff[i], eL), tg.look[i], e) : lerp(w.from.look[i] + dl, tg.look[i], eL); } c.fov = lerp(w.from.fov, tg.fov, e);   // R347: under kjøringen ser kameraet på tiny (først), og først mot slutten dit bildet skal se
+      } else st.cur = { pos: lerp3(st.sw.from.pos, tg.pos, e), look: lerp3(st.sw.from.look, tg.look, eL), fov: lerp(st.sw.from.fov, tg.fov, e) };
       if (sm && st.prev && dt > 0) for (let i = 0; i < 3; i++) { st.vP[i] = (st.cur.pos[i] - st.prev.pos[i]) / dt; st.vL[i] = (st.cur.look[i] - st.prev.look[i]) / dt; }   // R331: fjæra tar over med farten sveipen hadde (ingen rykk i farten); R338: hvert bilde, så også en overtakelse midt i sveipen fortsetter mykt
       if (st.sw.t >= st.sw.dur) st.sw = null;
     } else if (!st.cur) st.cur = { pos: tg.pos.slice(), look: tg.look.slice(), fov: tg.fov };
@@ -379,9 +409,9 @@ export function createCine3d({ seed = 1, dir = 1, env = {} } = {}) {
     if (sm) { if (!st.prev) st.prev = { pos: [0, 0, 0], look: [0, 0, 0] }; for (let i = 0; i < 3; i++) { st.prev.pos[i] = st.cur.pos[i]; st.prev.look[i] = st.cur.look[i]; } }
     return view();
   }
-  const view = () => (st.cur && st.phase !== 'off' ? { pos: st.cur.pos.slice(), look: st.cur.look.slice(), fov: st.cur.fov, k: st.k, phase: st.phase, shot: st.taken ? 'spiller' : st.shot, cut: st.cutNow, why: st.cutNow ? st.why : '', sw: !!st.sw, side: st.cur.pos[2] >= (env.site?.z || 0) ? 1 : -1, vr: st.vr } : null);   // R328: siden kameraet faktisk står på (tiny vender seg mot det)
+  const view = () => (st.cur && st.phase !== 'off' ? { pos: st.cur.pos.slice(), look: st.cur.look.slice(), fov: st.cur.fov, k: st.k, phase: st.phase, shot: st.taken ? 'spiller' : st.shot, cut: st.cutNow, hard: st.cutNow && !!st.hard, why: st.cutNow ? st.why : '', sw: !!st.sw, side: st.cur.pos[2] >= (env.site?.z || 0) ? 1 : -1, vr: st.vr } : null);   // R328: siden kameraet faktisk står på (tiny vender seg mot det)
   // ny sekkrunde: nye bilder, ny midte og nytt «knaker»-bilde (kameraet blir i 3D)
-  function run() { if (st.phase === 'off' || st.phase === 'out') return false; st.runs++; st.midDone = false; st.stressDone = false; st.ev = null; st.won = false; st.hold = 0; st.holdSide = false; if (!st.taken) cut(pickShot3(st.shot, r())); return true; }
+  function run() { if (st.phase === 'off' || st.phase === 'out') return false; st.runs++; st.midDone = false; st.stressDone = false; st.ev = null; st.won = false; st.hold = 0; st.holdSide = false; if (!st.taken && cut(pickShot3(st.shot, r())) && GLIDE.on) st.roundCut = true; return true; }
   // prøven er ferdig (eller STOPP): gli tilbake til byggeskjermen. Fra «inn» startes ut der overgangen er nå (ingen hopp).
   function finish() {
     if (st.phase === 'out' || st.phase === 'off') return false; const k = st.k; st.slowLeft = 0; if (!(k > 1e-3) || !st.cur) { st.phase = 'off'; st.k = 0; return true; }
@@ -393,6 +423,8 @@ export function createCine3d({ seed = 1, dir = 1, env = {} } = {}) {
   // spilleren tar over (klyp eller dra): filmkameraet stopper resten av prøven; kameraet blir der det er og kan dreies rundt tiny
   function take(kind, fig) {
     if (st.taken || st.phase === 'off' || st.phase === 'out') return false;
+    const gs = GLIDE.on ? gl.state() : null;   // R347: kameraet står der kranen viste det, med kranens fart
+    if (gs && st.cur) { st.cur.pos = gs.pos; st.cur.look = gs.look; st.cur.fov = gs.fov; for (let i = 0; i < 3; i++) { st.vP[i] = gs.vP[i]; st.vL[i] = gs.vL[i]; } if (st.prev) for (let i = 0; i < 3; i++) { st.prev.pos[i] = gs.pos[i]; st.prev.look[i] = gs.look[i]; } }
     const c = st.cur, f = ok3(fig) ? fig : c ? c.look : [0, 0, 0];
     const v = c ? [c.pos[0] - f[0], c.pos[1] - f[1] - CINE3D.head * 0.7, c.pos[2] - f[2]] : [0, 1.5, 5], L = Math.hypot(v[0], v[1], v[2]) || 5;
     st.taken = kind || 'dra'; st.take = { yaw: Math.atan2(v[0], v[2]), pitch: clamp(Math.asin(clamp(v[1] / L, -1, 1)), -0.15, 1.2), dist: clamp(L, CINE3D.takeMin, CINE3D.takeMax) };
@@ -403,8 +435,8 @@ export function createCine3d({ seed = 1, dir = 1, env = {} } = {}) {
   return {
     step, run, finish, stop, take, orbit, zoom, first,
     get phase() { return st.phase; }, get k() { return st.k; }, get shot() { return st.shot; }, get list() { return st.list.slice(); }, get taken() { return st.taken; },
-    get slows() { return st.slows; }, get sight() { return { variant: st.fixV, shot: st.fixS, blind: st.blind }; }, get cuts() { return st.cuts; }, get catches() { return st.catches; }, get sightCuts() { return st.sightCuts; }, get runs() { return st.runs; },
-    get tempo() { return st.slowLeft > 0 ? slowTempo(st.slowLeft, CINE3D.slowK) : 1; },   // R338: etter en overtakelse glir en sakte film ut på SLOW_OUT
+    get slows() { return st.slows; }, get sight() { return { variant: st.fixV, shot: st.fixS, blind: st.blind }; }, get cuts() { return GLIDE.on ? gl.cuts : st.cuts; }, get planCuts() { return st.cuts; }, get glides() { return gl.glides; }, get gSnaps() { return st.gSnaps; }, get maxStep() { return st.maxStep; }, get catches() { return st.catches; }, get sightCuts() { return st.sightCuts; }, get runs() { return st.runs; },
+    get tempo() { return st.slowLeft > 0 ? (GLIDE.on ? slowIO(st.slowLeft, st.slowLen, CINE3D.slowK, SLOW_OUT) : slowTempo(st.slowLeft, CINE3D.slowK)) : 1; },   // R347: myk inngang også   // R338: etter en overtakelse glir en sakte film ut på SLOW_OUT
     get active() { return st.phase === 'in' || st.phase === 'run'; },
   };
 }

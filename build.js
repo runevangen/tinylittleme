@@ -1840,7 +1840,7 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
     gait: () => (sim && walkSim === sim && walkers[0]?.gait ? { ...gaitPose(walkers[0].gait, sim.t), seen: [...walkers[0].gait.seen], u: sim.pose().figure.u, v: walkers[0].gait.ly ?? sim.pose().figure.v } : null),   // R320: til tester
     tension: () => ({ on: tenOn(), ...ten.stats }),   // R341: til tester
     camtake: () => ({ taken: ctk.taken, runs: ctk.runs, rounds: ctk.rounds, takes: ctk.takes, cam2: cam ? { taken: cam.taken, shot: cam.shot, list: cam.list } : null, view: view ? { ...view } : null }),   // R338: til tester
-    cine3d: () => ({ on: c3v.on, active: c3v.active, phase: c3v.phase, shot: c3v.shot, list: c3v.list, taken: c3v.taken, bits: c3v.count, cam: c3v.cam(), mode: c3Mode() }),   // R327: til tester
+    cine3d: () => ({ on: c3v.on, active: c3v.active, phase: c3v.phase, shot: c3v.shot, list: c3v.list, taken: c3v.taken, bits: c3v.count, cam: c3v.cam(), mode: c3Mode(), cuts: c3v.perf.cuts }),   /* R347: cuts = rene klipp så langt (et klipp midt i en oppdatering) */   // R327: til tester
     c3obs: () => c3v.obs.map((o) => ({ ...o })),   // R331: til målingen (de bygde delene i 3D-filmen)
     strain: () => ({ on: STRAIN.on, spots: strainNow.map((q) => ({ id: q.id, mat: q.mat, k: +q.k.toFixed(2) })), bits: strain.count, made: strain.made, seen: strain.seen, c3: c3v.strainCount, ids: strainIds.size, most: strainTop }),   // R340: til tester (R345: ids, most)
     c3take: (kind = 'dra') => c3v.take(kind, c3Fig()),   // R327: til tester (det samme som et drag/klyp på skjermen)

@@ -48,7 +48,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 **Ferdig når:** målingen viser kravene over i lab16 med en bro som ryker; et verktøy/test som kan kjøres igjen (`tools/live_…`); `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk) med test i BETA 2 (lab16).
 
-### [ ] R347 · Filmkameraet glir filmatisk, uten brå hopp (Fra tester: Rune, v2.427)
+## Ferdige punkter
+
+### [x] R347 · Filmkameraet glir filmatisk, uten brå hopp (Fra tester: Rune, v2.427) (v2.430)
 
 **Bakgrunn:** Rune (v2.427): filmen i PRØV er bedre enn før, men fortsatt preget av brå hopp mellom vinkler («jump shots») og ikke filmatisk god ennå.
 
@@ -59,8 +61,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 4. Delt kode (`build_cine3d_logic.js`, `build_camtake_logic.js` m.fl.); å ta over kameraet (R338) virker som før.
 
 **Ferdig når:** node-test som viser at kameraets posisjon og blikkpunkt ikke hopper (maks endring per bilde under en grense) og at det er få klipp per PRØV; Playwright-video/bildeserie fra lab16 som viser rolige kjøringer; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk) med test i BETA 2 (lab16).
-
-## Ferdige punkter
 
 ### [x] R345 · Færre og tydeligere belastningsmerker, lette for mobilen (Fra tester: Rune, v2.427) (v2.429)
 
