@@ -1,6 +1,6 @@
 // R327: 3D-filmkamera i PRØV, Playwright iPhone 14 i BETA 2 (Byggeskolen sted 16) med fasiten og Bygg i verden.
 // node tools/live_cine3d.cjs <utmappe>   (NODE_PATH=$(npm root -g)). Trykker PRØV, lar prøven gå og tar et skjermbilde hver gang filmkameraet
-// har byttet til et nytt bilde (krever minst fire ulike 3D-bilder), sjekker at byggeskjermens tegning toner ut og knappene (STOPP …) blir,
+// har byttet til et nytt bilde (krever minst tre ulike 3D-bilder; fire før R347 ga færre og roligere bytter), sjekker at byggeskjermens tegning toner ut og knappene (STOPP …) blir,
 // ingen nye shaderprogram etter forvarmingen, at et drag på skjermen tar over kameraet, og at bildet går tilbake til byggeskjermen etterpå.
 // R328: hvert bilde skal se tiny (fri siktlinje mot hode og bryst, ingen bygd del som fyller bildet foran ham), og ingen bil i 3D (Tung sekk er tiny med sekk).
 // Ingen GPU her (swiftshader): ingen fps-krav; ekte fps og følelse testes på iPhone.
@@ -46,10 +46,10 @@ const CODE = 'TLM1.WzIsImxhYjE2IixbWy01MjUwLDBdLFstMzUwMCwwXSxbLTE3NTAsMF0sWzAsM
       shots.push(info.shot); seen.add(info.shot);
       console.log(`   bilde ${shots.length}: ${info.shot} (kamera ${info.cam?.pos.join(', ')}, ${info.bits} biter i 3D-broen, R328: fri sikt ${info.sight?.clear}, i bildet ${info.sight?.frame}, dekket ${info.sight?.cover}, biler ${info.sight?.cars}, 3D-tiny ${info.hero})`);
       sights.push(info);
-      if (seen.size >= 4 && shots.length >= 5) break;
+      if (seen.size >= 3 && shots.length >= 4) break;   // R347: færre bytter (bildene holdes lenger), så tre ulike bilder holder
     }
   }
-  ok('minst fire ulike 3D-bilder i prøven', seen.size >= 4, [...shots].join(' → '));
+  ok('minst tre ulike 3D-bilder i prøven (R347: færre, roligere bytter; før fire)', seen.size >= 3, [...shots].join(' → '));
   ok('aldri samme bilde to ganger på rad', shots.every((s, i) => !i || s !== shots[i - 1]));
   // R328: tiny synes i hvert bilde (fri siktlinje, ingen bjelke fyller bildet), 3D-tiny er med, og ingen bil står under ham
   ok('R328: hvert bilde ser tiny (fri sikt, inne i bildet, bygde deler dekker høyst 30 % foran ham)', sights.every((q) => q.sight && q.sight.clear && q.sight.frame && q.sight.cover <= 0.3), sights.map((q) => `${q.shot}:${q.sight?.clear}/${q.sight?.frame}/${q.sight?.cover}`).join(' '));

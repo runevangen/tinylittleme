@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import * as S from './build_c3smooth_logic.js';
 import * as C from './build_cine3d_logic.js';
+import * as GL from './build_cine3d_glide_logic.js';   // R347: kranen av når R331-fjæra måles alene
 
 const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
 
@@ -87,7 +88,7 @@ const deck = { x: 0, y: 0.75, z: 0, a: 0, l: 10, h: 0.5, d: 4 };
 
 // 7) filmkameraet: figuren spretter (fysikk) og går i 0-2-0-steg. Med R331 hopper kameraet mye mindre enn før, og det går ikke gjennom rommet
 function film(on) {
-  S.setC3Smooth({ on });
+  S.setC3Smooth({ on }); GL.setGlide({ on: false });   // R347-kranen av: her måles R331-fjæra alene (kranen har egen test i test_c3glide.mjs)
   const site = { x: 0, y: 0, z: 0, w: 12, h: 6, d: 4, drop: 3 }, span = { x0: -5, x1: 5, y: 1 };
   const c3 = C.createCine3d({ seed: 48, dir: 1, env: { site, span, room: { x0: -30, x1: 30, z0: -30, z1: 30, height: 20 }, floorY: -3, boxes: [], aspect: 0.46, mid: 0, side: -1 } });
   const rows = []; let x = -5, acc = 0;
@@ -97,7 +98,7 @@ function film(on) {
     if (x > 5 && c3.phase === 'run') c3.finish();
     if (v && v.phase === 'run') rows.push({ pos: v.pos, look: v.look, cut: v.cut });
   }
-  S.setC3Smooth({ on: true });
+  S.setC3Smooth({ on: true }); GL.resetGlide();
   return { m: S.motion(rows), m1: S.motion(rows, { jump: 0.01 }), list: c3.list, n: rows.length };
 }
 {

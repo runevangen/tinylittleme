@@ -8,6 +8,7 @@ import { chainEnds } from './build_chain_draw.js';
 import { BEAM_NARROW, darken } from './build_roles_view.js';
 import { walkStrip, bodyHits, C3SMOOTH } from './build_c3smooth_logic.js';
 import { strainMarks, toSite, creakShake } from './build_strain_logic.js';   // R340: sprekker, fliser, frynser og gnister i 3D (samme som byggeskjermen)
+import { glideLine } from './build_cine3d_glide_logic.js';   // R347: filmatisk kamera (logglinja)
 import { createBridgeIp, bitKey } from './build_brkflow_logic.js';   // R337: 3D-broen tegnes mellom fysikkstegene (ingen hopp i sakte film etter et brudd)   // R331: bjelkene står aldri i gangstripa til tiny; tid per bilde og «del i kroppen» til rapporten
 
 export const C3_MAX = 640;   // tak på antall biter i 3D-broen (en stav er 4–10 biter)
@@ -111,7 +112,7 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
     logEv('bygg', `R327 3D-filmkamera ${s?.id || ''}: inn (${CINE3D.inDur.toFixed(2)} s), første bilde ${shotName(c3.first)}`); return true;
   }
   function hideAgain(g) { if (!g || !g.visible) return; if (hidden && hidden !== g) hidden.visible = true; hidden = g; g.visible = false; }   // R328: et bygg som kommer i verdenen under filmen (vunnet runde) skjules også
-  function logRun() { if (!c3 || logged) return; logged = true; logEv('bygg', cine3dLog(site?.id, c3.list, { taken: c3.taken, slows: c3.slows, runs: c3.runs, sight: c3.sight }) + (peak ? `, ${peak} biter i 3D-broen` : '')); if (perf.n) logEv('bygg', `R331 jevn 3D-film ${site?.id || ''}: ${C3SMOOTH.on ? 'på' : 'av'}, ${c3.cuts} klipp (${c3.sightCuts} av dem for fri sikt, ${c3.catches} myke innhentinger), filmens logikk ${(perf.sum / perf.n).toFixed(1)} ms i snitt, maks ${perf.max.toFixed(1)} ms, ${perf.slow} bilder over 4 ms, ${perf.hits} bilder med en del i kroppen til tiny`); }
+  function logRun() { if (!c3 || logged) return; logged = true; logEv('bygg', cine3dLog(site?.id, c3.list, { taken: c3.taken, slows: c3.slows, runs: c3.runs, sight: c3.sight }) + (peak ? `, ${peak} biter i 3D-broen` : '')); if (perf.n) logEv('bygg', `R331 jevn 3D-film ${site?.id || ''}: ${C3SMOOTH.on ? 'på' : 'av'}, ${c3.cuts} klipp (${c3.sightCuts} av dem for fri sikt, ${c3.catches} myke innhentinger), filmens logikk ${(perf.sum / perf.n).toFixed(1)} ms i snitt, maks ${perf.max.toFixed(1)} ms, ${perf.slow} bilder over 4 ms, ${perf.hits} bilder med en del i kroppen til tiny`); logEv('bygg', glideLine(site?.id, { shots: c3.list.length, cuts: c3.cuts, glides: c3.glides, runs: c3.runs, maxStep: c3.maxStep, snaps: c3.gSnaps })); }
   // ett bilde: broen fra posen, kameraet fra tiny. fig = [x, y, z] (føttene til 3D-tiny)
   let tS = 0;
   function frame(dt, { pose = null, cars = null, pass = null, depth = 4, fig = null, done = false, broke = false, fell = false, won = false, stress = 0, hide = null, ip = null, strain = null } = {}) {
@@ -160,7 +161,7 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
     begin, frame, finish, end, take, down, move, up, drawBridge, drawStrain3d, mesh, sMesh, get strainCount() { return ns; }, get ipStats() { return bip.stats; },
     cam: () => (c3 && cur ? cur : null),
     get on() { return !!c3; }, get active() { return !!c3 && c3.active; }, get taken() { return c3 ? c3.taken : null; },
-    get tempo() { return c3 ? c3.tempo : 1; }, get perf() { return { ...perf, cuts: c3 ? c3.cuts : 0, sightCuts: c3 ? c3.sightCuts : 0, catches: c3 ? c3.catches : 0 }; },
+    get tempo() { return c3 ? c3.tempo : 1; }, get perf() { return { ...perf, cuts: c3 ? c3.cuts : 0, sightCuts: c3 ? c3.sightCuts : 0, catches: c3 ? c3.catches : 0, glides: c3 ? c3.glides : 0, maxStep: c3 ? c3.maxStep : 0 }; },
     hits: (p) => { if (!c3 || !p) return 0; const n = bodyHits(p, obs); if (n) perf.hits++; return n; },   /* R331: main.js spør hvert bilde om en del står inne i kroppen til 3D-tiny (det som vises) */ get list() { return c3 ? c3.list : []; }, get phase() { return c3 ? c3.phase : 'off'; }, get shot() { return c3 ? c3.shot : ''; }, get count() { return n; }, get obs() { return obs; }, get cars() { return nCars; }, get sight() { return c3 ? c3.sight : null; },
   };
 }
