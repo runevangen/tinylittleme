@@ -7,16 +7,21 @@
 //  - tau og kabel: frynser (fibre som står ut) og en liten skjelving (knirk); fiberbiter drysser.
 // Stedet på staven er der den bøyer mest (største knekk i kjeden), ellers midten. Ingen tilfeldighet: fast tallrekke, så samme prøve ser lik ut.
 // Billig: høyst STRAIN.max staver om gangen og høyst STRAIN.maxBits biter; ingen nye objekter i 3D (se build_cine3d_view.js).
+// R345 (Fra tester: Rune, v2.427): for mange merker spredt over hele broen. Nå bare de stavene som faktisk er nær å ryke: terskel 80 % av grensen,
+// høyst 3 staver om gangen (de mest belastede), og en stav som vises holder seg (hysterese, ingen blinking). Én stav, ett tydelig tegn:
+// tre én sprekk som vokser (fliser rett før brudd), tau noen få frynser, stål gnister bare rett før brudd. Få biter, bare fra stedet på staven.
+// Merkene lagres per stav og trinn (ingen nye lister per bilde når belastningen står stille).
 import { partType } from './build_logic.js';
 import { parseRod } from './build_materials.js';
 
-export const STRAIN_DEF = Object.freeze({ on: true, from: 0.6, max: 6, rate: 16, maxBits: 70 });
+export const STRAIN_DEF = Object.freeze({ on: true, from: 0.8, max: 3, rate: 5, maxBits: 12, hold: 0.05, bitsFrom: 0.5 });   // R345: før 0,6 / 6 staver / 70 biter
+export const STRAIN_OLD_FROM = 0.6;   // R345: standarden før (en lagret 0,6 er gammel standard, ikke et valg: hentes opp til ny standard i main.js)
 export const STRAIN = { ...STRAIN_DEF };
 const num = (v, lo, hi, d) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, +v)) : d);
 export function setStrainCfg(c = {}) {
   if (c.on !== undefined) STRAIN.on = !!c.on;
   if (c.from !== undefined) STRAIN.from = num(c.from, 0.3, 0.95, STRAIN_DEF.from);
-  if (c.max !== undefined) STRAIN.max = Math.round(num(c.max, 1, 12, STRAIN_DEF.max));
+  if (c.max !== undefined) STRAIN.max = Math.round(num(c.max, 1, 3, STRAIN_DEF.max));   // R345: høyst 3
   return STRAIN;
 }
 export const resetStrainCfg = () => Object.assign(STRAIN, STRAIN_DEF);
@@ -47,21 +52,25 @@ export function hotSpot(pts) {
   return { u, v, ang: Math.atan2(q.v - o.v, q.u - o.u) };
 }
 
-// de mest belastede delene akkurat nå: [{ id, type, mat, k, s, u, v, ang, h }], sortert med den nærmeste brudd først, høyst cfg.max
-export function strainSpots(parts, cfg = STRAIN) {
+// de mest belastede delene akkurat nå: [{ id, type, mat, k, s, u, v, ang, h }], sortert med den nærmeste brudd først, høyst cfg.max (R345: 3).
+// prev (valgfri) = id-ene som vistes forrige bilde: de holder seg til de er cfg.hold under terskelen, og går foran like belastede (ingen blinking mellom staver).
+export function strainSpots(parts, cfg = STRAIN, prev = null) {
   if (!cfg.on) return [];
-  const out = [];
+  const out = [], hold = cfg.hold || 0;
   for (const p of parts || []) {
     if (!p || p.broken || p.fall) continue;
-    const k = strainLevel(p.stress, cfg.from); if (!(k > 0)) continue;
+    const was = !!prev && prev.has(p.id), from = was ? Math.max(0.05, cfg.from - hold) : cfg.from;
+    if (!(p.stress > from)) continue;
+    const k = Math.max(0.001, strainLevel(p.stress, cfg.from));
     const t = partType(p.type); if (!t) continue;
     let s;
     if (p.kind === 'chain') s = hotSpot(p.pts); else s = { u: p.u, v: p.v, ang: p.rot || 0 };
     if (!s || !Number.isFinite(s.u) || !Number.isFinite(s.v)) continue;
-    out.push({ id: p.id, type: p.type, mat: strainMat(p.type), k, s: p.stress, u: s.u, v: s.v, ang: s.ang, h: t.h || 0.4 });
+    out.push({ id: p.id, type: p.type, mat: strainMat(p.type), k, s: p.stress, u: s.u, v: s.v, ang: s.ang, h: t.h || 0.4, r: k + (was ? hold : 0) });
   }
-  out.sort((a, b) => b.k - a.k || (a.id < b.id ? -1 : 1));
-  return out.length > cfg.max ? out.slice(0, cfg.max) : out;
+  out.sort((a, b) => b.r - a.r || (a.id < b.id ? -1 : 1));
+  const max = Math.min(3, cfg.max || 3);
+  return out.length > max ? out.slice(0, max) : out;
 }
 
 const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -69,26 +78,28 @@ const idSeed = (id) => { let h = 7; const s = String(id); for (let i = 0; i < s.
 
 // merker på selve staven, i stavens egne mål: x langs staven (enheter fra stedet), y på tvers (-1..1 = kanten; > 1 står ut).
 // Hver linje er [x0, y0, x1, y1, x2, y2] (to strekk). kind: 'crack' (sprekk, mørkere tone av stavens egen farge), 'splinter' (flis, stavens farge), 'fray' (frynse, tauets farge).
-// Flere og dypere jo nærmere brudd. Stål får ingen merker (gnistene er biter, se createStrain).
+// R345: ett tydelig tegn per stav. Tre: én sprekk fra kanten som vokser innover jo nærmere brudd (fra 75 % av veien mot brudd en sprekk til fra den andre kanten,
+// og to fliser som står ut rett før brudd). Tau: 2–4 frynser. Stål ingen merker (gnister rett før brudd, se createStrain).
+// Lagres per stav og trinn (1/20), så samme liste brukes bilde etter bilde.
+const markCache = new Map();
 export function strainMarks(spot) {
-  const out = [], k = spot.k, sd = idSeed(spot.id);
+  const q = Math.round(Math.min(1, Math.max(0, spot.k)) * 20), key = spot.id + '|' + spot.mat + '|' + q;
+  let out = markCache.get(key); if (out) return out;
+  out = []; const k = q / 20, sd = idSeed(spot.id);
   if (spot.mat === 'wood') {
-    const n = 1 + Math.floor(k * 3.2);
-    for (let i = 0; i < n; i++) {
-      const a = rnd(sd + i * 3.1), b = rnd(sd + i * 5.7), side = i % 2 ? -1 : 1, x = (i - (n - 1) / 2) * 0.2 + (a - 0.5) * 0.08, d = 0.35 + 0.55 * k * (0.6 + 0.4 * b);
-      out.push({ kind: 'crack', p: [x, side, x + (b - 0.5) * 0.12, side * (1 - d * 0.55), x + (a - 0.5) * 0.1, side * (1 - d)] });
-    }
-    if (k > 0.45) for (let i = 0; i < 1 + Math.floor((k - 0.45) * 4); i++) {
-      const a = rnd(sd + 40 + i), side = i % 2 ? 1 : -1, x = (a - 0.5) * 0.5;
-      out.push({ kind: 'splinter', p: [x - 0.05, side, x + 0.06, side * (1.25 + 0.35 * k), x + 0.14, side * (1.45 + 0.4 * k)] });
-    }
+    const crack = (side, d, x) => { const a = rnd(sd + side * 3.1), b = rnd(sd + side * 5.7); out.push({ kind: 'crack', p: [x, side, x + (b - 0.5) * 0.1, side * (1 - d * 0.55), x + (a - 0.5) * 0.08, side * (1 - d)] }); };
+    crack(1, 0.3 + 0.75 * k, 0);
+    if (k >= 0.75) crack(-1, 0.25 + 1.2 * (k - 0.75), 0.04);
+    if (k >= 0.85) for (const side of [1, -1]) { const x = side * 0.1; out.push({ kind: 'splinter', p: [x - 0.04, side, x + 0.05, side * (1.2 + 0.3 * k), x + 0.12, side * (1.4 + 0.35 * k)] }); }
   } else if (spot.mat === 'rope') {
-    const n = 2 + Math.floor(k * 5);
+    const n = 2 + Math.floor(k * 2.5);
     for (let i = 0; i < n; i++) {
-      const a = rnd(sd + i * 2.3), b = rnd(sd + i * 4.1), side = i % 2 ? -1 : 1, x = (a - 0.5) * 0.6, l = 1.3 + 0.7 * k * (0.5 + b);
-      out.push({ kind: 'fray', p: [x, side * 0.8, x + (b - 0.5) * 0.12, side * (0.8 + (l - 0.8) * 0.6), x + (b - 0.3) * 0.2, side * l] });
+      const a = rnd(sd + i * 2.3), b = rnd(sd + i * 4.1), side = i % 2 ? -1 : 1, x = (a - 0.5) * 0.3, l = 1.25 + 0.6 * k * (0.5 + b);
+      out.push({ kind: 'fray', p: [x, side * 0.8, x + (b - 0.5) * 0.1, side * (0.8 + (l - 0.8) * 0.6), x + (b - 0.3) * 0.16, side * l] });
     }
   }
+  if (markCache.size > 400) markCache.clear();
+  markCache.set(key, out);
   return out;
 }
 // knirk: en liten skjelving på tvers (enheter) for tau nær grensen; 0 ellers. t = tid (s)
@@ -108,17 +119,19 @@ export const STRAIN_BIT = {
   fiber:    { life: 1.0, grav: 2.2, drag: 0.5, len: 0.11, cols: ['#e3cf9c', '#c9ad73', '#f3e6c6'] },
 };
 export function createStrain(cfg = STRAIN) {
-  const bits = [], acc = new Map(), seen = new Set(); let seq = 0, made = 0;
+  const bits = [], pool = [], acc = new Map(), seen = new Set(); let seq = 0, made = 0;
   const kindOf = (mat, i) => (mat === 'steel' ? 'spark' : mat === 'rope' ? 'fiber' : i % 4 === 3 ? 'splinter' : 'dust');
   function spawn(sp) {
     if (bits.length >= cfg.maxBits) return;
     const n = ++seq, a = rnd(n), b = rnd(n + 0.37), c = rnd(n + 0.71), kind = kindOf(sp.mat, n), K = STRAIN_BIT[kind];
-    const side = b < 0.5 ? -1 : 1, at = toSite(sp, (a - 0.5) * 0.3, side);
-    let vx = (a - 0.5) * 0.8, vy = -0.2;
-    if (kind === 'spark') { vx = (a - 0.5) * 7; vy = 1.5 + b * 4; }
-    else if (kind === 'splinter') { vx = (a - 0.5) * 3; vy = 1 + b * 2.5; }
+    const side = b < 0.5 ? -1 : 1, at = toSite(sp, (a - 0.5) * 0.15, side);   // R345: fra stedet på staven (sprekken), ikke spredt
+    let vx = (a - 0.5) * 0.5, vy = -0.3;
+    if (kind === 'spark') { vx = (a - 0.5) * 4; vy = 1 + b * 2.5; }
+    else if (kind === 'splinter') { vx = (a - 0.5) * 1.6; vy = 0.6 + b * 1.4; }
     const sp0 = Math.hypot(vx, vy) || 1;
-    bits.push({ kind, u: at.u, v: at.v, vx, vy, t: 0, life: K.life * (0.7 + 0.6 * c), col: K.cols[n % K.cols.length], len: K.len, rot: c * 6.28, z: b - 0.5, a: 1, du: vx / sp0, dv: vy / sp0 });
+    const o = pool.pop() || {};   // R345: gjenbruk (ingen nye objekter per bit)
+    o.kind = kind; o.u = at.u; o.v = at.v; o.vx = vx; o.vy = vy; o.t = 0; o.life = K.life * (0.7 + 0.6 * c); o.col = K.cols[n % K.cols.length]; o.len = K.len; o.rot = c * 6.28; o.z = b - 0.5; o.a = 1; o.du = vx / sp0; o.dv = vy / sp0;
+    bits.push(o);
     made++;
   }
   return {
@@ -128,10 +141,11 @@ export function createStrain(cfg = STRAIN) {
       if (!(dt > 0)) return fresh;
       dt = Math.min(0.05, dt);
       for (const b of bits) { const K = STRAIN_BIT[b.kind]; b.t += dt; b.vy -= K.grav * dt; if (K.drag) b.vx *= Math.exp(-K.drag * dt); b.u += b.vx * dt; b.v += b.vy * dt; b.rot += dt * 4; b.a = Math.max(0, 1 - b.t / b.life); const sp = Math.hypot(b.vx, b.vy) || 1; b.du = b.vx / sp; b.dv = b.vy / sp; }
-      for (let i = bits.length - 1; i >= 0; i--) if (bits[i].t > bits[i].life) bits.splice(i, 1);
+      { let w = 0; for (let i = 0; i < bits.length; i++) { const b = bits[i]; if (b.t > b.life) pool.push(b); else bits[w++] = b; } bits.length = w; }   // R345: uten splice, døde biter tilbake i bassenget
       if (!cfg.on) return fresh;
       for (const sp of spots || []) {
         if (!seen.has(sp.mat)) { seen.add(sp.mat); fresh.push(sp); }
+        if (sp.k < (cfg.bitsFrom ?? 0)) { acc.set(sp.id, 0); continue; }   // R345: biter bare rett før brudd (fra halvveis mellom terskel og brudd)
         let x = (acc.get(sp.id) || 0) + cfg.rate * (sp.mat === 'steel' ? 1.4 : 1) * sp.k * sp.k * dt;
         while (x >= 1) { spawn(sp); x -= 1; }
         acc.set(sp.id, x);
@@ -141,7 +155,7 @@ export function createStrain(cfg = STRAIN) {
     // til tegningen (samme liste hvert bilde, ingen nye objekter; bare les): { kind, u, v, a (0..1 synlighet), col, len, rot, z (-0.5..0.5 i dybden), du, dv (retning for gnistspor) }
     bits: () => bits,
     get count() { return bits.length; }, get made() { return made; }, get seen() { return [...seen]; },
-    clear() { bits.length = 0; acc.clear(); seen.clear(); seq = 0; made = 0; },
+    clear() { for (const b of bits) pool.push(b); bits.length = 0; acc.clear(); seen.clear(); seq = 0; made = 0; },
   };
 }
 export const strainLog = (sp) => `R340 belastning synes: ${MAT_NAME[sp.mat] || sp.mat} (${sp.id}, ${Math.round(Math.min(1.5, sp.s) * 100)} % av grensen)`;

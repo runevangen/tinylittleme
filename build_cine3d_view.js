@@ -11,7 +11,7 @@ import { strainMarks, toSite, creakShake } from './build_strain_logic.js';   // 
 import { createBridgeIp, bitKey } from './build_brkflow_logic.js';   // R337: 3D-broen tegnes mellom fysikkstegene (ingen hopp i sakte film etter et brudd)   // R331: bjelkene står aldri i gangstripa til tiny; tid per bilde og «del i kroppen» til rapporten
 
 export const C3_MAX = 640;   // tak på antall biter i 3D-broen (en stav er 4–10 biter)
-export const C3_STRAIN_MAX = 400;   // R340: tak på merker og biter (sprekker, gnister, støv) i 3D; egen InstancedMesh med samme geometri og materiale (ingen ny shader)
+export const C3_STRAIN_MAX = 88;   // R340: tak på merker og biter (sprekker, gnister, støv) i 3D; egen InstancedMesh med samme geometri og materiale (ingen ny shader). R345: 400 -> 88 (høyst 3 staver à 24, pluss 12 biter)
 export const C3_CSS = `#bld>canvas{transition:opacity .5s ease}#bld.c3>canvas{opacity:0}`;
 
 export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, canTake = () => true, onTake = null }) {   // R338: canTake = valget «Ta over filmkameraet»; onTake(kind) etter en overtakelse (logg og hjelpetekst i build.js)
@@ -28,22 +28,24 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
     Q.setFromAxisAngle(Z, ang); M.compose(P.set(x, y, z), Q, S.set(len, Math.max(0.012, h), Math.max(0.012, d))); sMesh.setMatrixAt(ns, M); sMesh.setColorAt(ns, col); ns++;
   }
   // R340: merkene på stavene (sprekk = mørkere tone av stavens egen farge, flis og frynse i stavens farge) og bitene (støv, gnister, fibre) foran på broen
+  const SP = { id: '', type: '', mat: '', k: 0, u: 0, v: 0, ang: 0, h: 0 };   // R345: én gjenbrukt stav (ingen nye objekter per bilde)
+  function seg(sp, p, i, kind, col, fz, bz0, sx, sy) {
+    const a = toSite(sp, p[i], p[i + 1]), b = toSite(sp, p[i + 2], p[i + 3]), du = b.u - a.u, dv = b.v - a.v, w = kind === 'crack' ? 0.06 : 0.07, L = Math.hypot(du, dv), ang = Math.atan2(dv, du), mx = sx + (a.u + b.u) / 2, my = sy + (a.v + b.v) / 2;
+    for (let o = 1; o >= -1; o -= 2) {   // forsiden og baksiden: filmkameraet kan stå på begge sider
+      const z = o > 0 ? fz : bz0;
+      if (kind === 'crack') putS(mx, my, z + o * 0.008, ang, L + w * 1.6, w * 2.2, 0.012, RIM);
+      putS(mx, my, z + o * 0.018, ang, L + w * 0.5, w, kind === 'crack' ? 0.02 : 0.06, col);
+    }
+  }
   function drawStrain3d(st, sx, sy, sz, depth, pass, t) {
     ns = 0;
     if (st && st.spots) for (const sp0 of st.spots) {
-      const beam = !!pass && pass.has(sp0.id), fz = beam ? walkStrip(sz, depth).z + walkStrip(sz, depth).d / 2 : sz + depth / 2, col = colOf(sp0.type, beam), sh = creakShake(sp0, t);
-      const sp = sh ? { ...sp0, u: sp0.u - Math.sin(sp0.ang) * sh, v: sp0.v + Math.cos(sp0.ang) * sh, h: sp0.h * (beam ? BEAM_NARROW : 1) } : beam ? { ...sp0, h: sp0.h * BEAM_NARROW } : sp0;
-      const bz0 = beam ? walkStrip(sz, depth).z - walkStrip(sz, depth).d / 2 : sz - depth / 2;   // baksiden: filmkameraet kan stå på begge sider
+      const beam = !!pass && pass.has(sp0.id), ws = beam ? walkStrip(sz, depth) : null, fz = beam ? ws.z + ws.d / 2 : sz + depth / 2, bz0 = beam ? ws.z - ws.d / 2 : sz - depth / 2, col = colOf(sp0.type, beam), sh = creakShake(sp0, t);
+      SP.id = sp0.id; SP.type = sp0.type; SP.mat = sp0.mat; SP.k = sp0.k; SP.ang = sp0.ang; SP.h = sp0.h * (beam ? BEAM_NARROW : 1); SP.u = sp0.u - Math.sin(sp0.ang) * sh; SP.v = sp0.v + Math.cos(sp0.ang) * sh;
       RIM.copy(col).lerp(WHITE, 0.45);   // R340: lyst, ferskt tre i kanten av sprekken (stavens egen farge, lysere), så sprekken synes også på mørke bjelker
-      for (const m of strainMarks(sp)) {
-        const p = m.p; SC.copy(col); if (m.kind === 'crack') SC.multiplyScalar(0.22); else if (m.kind === 'splinter') SC.copy(RIM);
-        for (let i = 0; i < 4; i += 2) {
-          const a = toSite(sp, p[i], p[i + 1]), b = toSite(sp, p[i + 2], p[i + 3]), du = b.u - a.u, dv = b.v - a.v, w = m.kind === 'crack' ? 0.06 : 0.07, L = Math.hypot(du, dv), ang = Math.atan2(dv, du), mx = sx + (a.u + b.u) / 2, my = sy + (a.v + b.v) / 2;
-          for (const [z, o] of [[fz, 1], [bz0, -1]]) {
-            if (m.kind === 'crack') putS(mx, my, z + o * 0.008, ang, L + w * 1.6, w * 2.2, 0.012, RIM);
-            putS(mx, my, z + o * 0.018, ang, L + w * 0.5, w, m.kind === 'crack' ? 0.02 : 0.06, SC);
-          }
-        }
+      for (const m of strainMarks(SP)) {
+        SC.copy(col); if (m.kind === 'crack') SC.multiplyScalar(0.22); else if (m.kind === 'splinter') SC.copy(RIM);
+        seg(SP, m.p, 0, m.kind, SC, fz, bz0, sx, sy); seg(SP, m.p, 2, m.kind, SC, fz, bz0, sx, sy);
       }
     }
     if (st && st.bits) for (const b of st.bits) {
@@ -51,7 +53,8 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
       const ang = b.kind === 'spark' ? Math.atan2(b.dv, b.du) : b.rot, len = (b.kind === 'dust' ? k : b.len) * (0.4 + 0.6 * b.a);
       putS(sx + b.u, sy + b.v, sz2, ang, len, k * (0.5 + 0.5 * b.a), k, SC);
     }
-    sMesh.count = Math.max(1, ns); sMesh.visible = ns > 0; sMesh.instanceMatrix.needsUpdate = true; if (sMesh.instanceColor) sMesh.instanceColor.needsUpdate = true;
+    const was = sMesh.visible || ns > 0;
+    sMesh.count = Math.max(1, ns); sMesh.visible = ns > 0; if (was) { sMesh.instanceMatrix.needsUpdate = true; if (sMesh.instanceColor) sMesh.instanceColor.needsUpdate = true; }   // R345: ingen opplasting når ingenting vises
     return ns;
   }
   const colCache = new Map();

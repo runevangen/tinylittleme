@@ -1,4 +1,5 @@
-// R340: belastningen synes uten fargeskift. Playwright iPhone 14, Byggeskolen sted 16 (BETA 2) med Runes bygg fra R337 (LIM INN), PRØV til treet sprekker.
+// R340: belastningen synes uten fargeskift. R345: høyst 3 staver med merker om gangen, alle nær brudd (k > 0 = over 80 %); maxSpots, max3d og maxBits er kostnaden (før/etter).
+// Playwright iPhone 14, Byggeskolen sted 16 (BETA 2) med Runes bygg fra R337 (LIM INN), PRØV til treet sprekker.
 // To runder: 3D-filmen (Bygg i verden på, som Rune) og byggeskjermen i 2D (Bygg i verden av). Bilder når den høyeste belastningen passerer 50 %, 80 % og 95 %
 // og like før første brudd (sprekker, fliser, støv, gnister). Per bilde: JS-tid, nye shaderprogram/kompileringer, merker i 3D. Uten GPU (swiftshader ~1 fps) ingen fps-krav.
 // node tools/live_strain.cjs <bildemappe> [utfil.json]   (NODE_PATH=$(npm root -g)). Exit 1 ved konsollfeil, ingen merker før brudd, nye shadere i PRØV, eller ny farge på staven i 3D.
@@ -68,11 +69,12 @@ async function run(b, port, world, shotDir) {
     const r = await run(b, port, world, shotDir), fr = r.fr, bi = fr.findIndex((f) => f.ev.some((e) => /knakk|revnet|knust|brakk|bro_brudd/.test(e)));
     const before = bi >= 0 ? fr.slice(0, bi) : fr, s = L.hitchStats(fr.filter((f) => f.run));
     res[r.tag] = { lim: r.ok, frames: fr.length, firstBreak: bi, marksBefore: before.filter((f) => f.n > 0).length, topBefore: Math.max(0, ...before.map((f) => f.top)), mats: [...new Set(fr.flatMap((f) => f.mats))],
-      maxBits: Math.max(0, ...fr.map((f) => f.bits)), max3d: Math.max(0, ...fr.map((f) => f.c3 || 0)), redBits3d: Math.max(0, ...fr.map((f) => f.red || 0)), jsMed: s.jsMed, jsWorst: s.jsWorst, js50: s.js50, prog: s.prog, comp: s.comp, shots: r.shots, logs: r.logs };
+      maxSpots: Math.max(0, ...fr.map((f) => f.n)), maxBits: Math.max(0, ...fr.map((f) => f.bits)), sumSpots: fr.reduce((a, f) => a + f.n, 0), sum3d: fr.reduce((a, f) => a + (f.c3 || 0), 0), max3d: Math.max(0, ...fr.map((f) => f.c3 || 0)), redBits3d: Math.max(0, ...fr.map((f) => f.red || 0)), jsMed: s.jsMed, jsWorst: s.jsWorst, js50: s.js50, prog: s.prog, comp: s.comp, shots: r.shots, logs: r.logs };
     console.log(r.tag, JSON.stringify(res[r.tag], null, 1));
     if (!r.ok) bad.push(`${r.tag}: LIM INN feilet`);
     if (bi < 0) bad.push(`${r.tag}: ingen brudd`);
     if (!res[r.tag].marksBefore) bad.push(`${r.tag}: ingen sprekker/gnister før bruddet`);
+    if (res[r.tag].maxSpots > 3) bad.push(`${r.tag}: merker på ${res[r.tag].maxSpots} staver samtidig (R345: høyst 3)`);
     if (s.prog > 0 || s.comp > 0) bad.push(`${r.tag}: nye shadere i PRØV (${s.prog} program, ${s.comp} kompileringer)`);
     if (r.tag === '3d' && !res[r.tag].max3d) bad.push('3d: ingen merker i 3D-filmen');
     if (r.tag === '3d' && res[r.tag].redBits3d) bad.push(`3d: ${res[r.tag].redBits3d} røde biter i 3D-broen (fargeskift)`);
