@@ -51,6 +51,7 @@ import { WTRANS as BWTRANS, blendCam as bwBlend, gameLook as bwGameLook } from '
 import { HERO3D as H3C, heroPos as h3Pos, heroDir as h3Dir, heroYaw as h3Yaw, turnTo as h3Turn, heroPhase as h3Phase, packScale as h3Pack, heroMood as h3Mood, heroProxy as h3Proxy, heroLog as h3Log } from './build_hero3d_logic.js';   // R304: ekte 3D-tiny går over broen i PRØV   // R303: Brobygging 2.0, bygg i verden (erstatter R299 frys og zoom)
 import { gait3d } from './build_gait_logic.js';
 import { setC3Smooth, createFootSmooth } from './build_c3smooth_logic.js';
+import { setDeckWalk } from './build_deckwalk_logic.js';   // R342: tiny går ekte på broen
 import { setBrkFlow } from './build_brkflow_logic.js';   // R337   // R331: jevn 3D-film i PRØV (kameraet på fjær, 3D-tiny glattet og på dekket, ingen del i kroppen)
 import { MODES3D as C3_MODES } from './build_cine3d_logic.js';   // R327: 3D-filmkamera i PRØV (build.js og build_cine3d_view.js; kameraet settes i worldFrame)   // R320: gangart (kryper, går tungt, drar seg opp) også på 3D-tiny
 import { setStep3d, createBackWatch, backStep, backLine } from './build_step3d_logic.js';
@@ -427,6 +428,7 @@ let worldPlayed = false;   // R305: har spillkameraet vært i bruk før «Bygg i
 let buildWorldTrans = store.get('tlm.buildworldtrans', true) !== false, buildWorldTransDur = +store.get('tlm.buildworldtransdur', BWTRANS.dur) || BWTRANS.dur;   // R305: kameraet flyr inn og ut (og varigheten, admin)
 let buildStep3d = store.get('tlm.buildstep3d', true) !== false; setStep3d({ on: buildStep3d }); const backWatch = createBackWatch();   // R321: på som standard
 let buildBeamSolid = store.get('tlm.buildbeamsolid', true) !== false; setBeamSolid({ on: buildBeamSolid }); const insideWatch = createInsideWatch();   // R326: på som standard
+let buildDeckWalk = store.get('tlm.builddeckwalk', true) !== false; setDeckWalk({ on: buildDeckWalk });   // R342: hopper over sprekker, griper kanter, faller ekte (på som standard)
 let buildGait = store.get('tlm.buildgait', true) !== false;   // R320: tiny går, går tungt, kryper eller drar seg opp etter bratthet i PRØV (på som standard)
 let buildHero3d = store.get('tlm.buildhero3d', true) !== false;   // R304: bygg i verden: ekte 3D-tiny går over broen i PRØV (på som standard)
 let buildBrkFlow = store.get('tlm.buildbrkflow', true) !== false; setBrkFlow({ on: buildBrkFlow }); setC3Smooth({ liftAir: buildBrkFlow });   // R337: jevnt når treet sprekker, tiny oppå plankene (på som standard)
@@ -2432,6 +2434,7 @@ const SETTINGS = [
   fl('buildworldtrans', 'bygging', 'Bygg i verden: overgang (R305): kameraet flyr mykt fra spillet til sidevisningen ved kløften når du trykker BYGG, og tilbake når du trykker TILBAKE; knappene toner inn når kameraet er framme. Av = kameraet hopper rett dit', true, () => buildWorldTrans, kp('tlm.buildworldtrans', (v) => { buildWorldTrans = v; logEv('bygg', `R305 overgang ${v ? 'på' : 'av'}`); })),
   rg('buildworldtransdur', 'admin', 'Bygg i verden: overgangens varighet i sekunder (R305)', BWTRANS.dur, 0.2, 2, 0.1, () => buildWorldTransDur, kp('tlm.buildworldtransdur', (v) => { buildWorldTransDur = +v; logEv('bygg', `R305 overgang: ${(+v).toFixed(1)} s`); })),
   fl('buildgait', 'bygging', 'Gangart etter bakken (R320): tiny går, går tungt, kryper eller drar seg opp etter hvor bratt det er i PRØV. Av = som før', true, () => buildGait, kp('tlm.buildgait', (v) => { buildGait = v; logEv('bygg', `R320 gangart ${v ? 'på' : 'av'}`); })),
+  fl('builddeckwalk', 'bygging', 'Tiny går ekte på broen (R342): i PRØV tar han sats og hopper over en sprekk i dekket, stopper bekymret ved en glipe han ikke kommer over, griper tak i en kant og drar seg opp, og griper etter nærmeste kant når han faller. Av = som før', true, () => buildDeckWalk, kp('tlm.builddeckwalk', (v) => { buildDeckWalk = v; setDeckWalk({ on: v }); logEv('bygg', `R342 går ekte på broen ${v ? 'på' : 'av'}`); })),
   fl('buildhero3d', 'bygging', 'Bygg i verden: ekte 3D-tiny går over broen i PRØV (R304). Av = den tegnede figuren som før', true, () => buildHero3d, kp('tlm.buildhero3d', (v) => { buildHero3d = v; logEv('bygg', `R304 3D-tiny ${v ? 'på' : 'av'}`); })),
   sl('buildworldscope', 'admin', 'Bygg i verden og 3D-tiny: hvor (R316). Alle brobrett = Byggeskolen og de vanlige brettene (Hyllebroen, Kjøkkenbroen, Verkstedet …); Bare Byggeskolen = som før R316', 'all', [['all', 'Alle brobrett'], ['lab', 'Bare Byggeskolen']], () => buildWorldScope, kp('tlm.buildworldscope', (v) => { buildWorldScope = BW_SCOPES.includes(v) ? v : 'all'; logEv('bygg', `R316 bygg i verden: ${buildWorldScope === 'all' ? 'alle brobrett' : 'bare Byggeskolen'}`); })),
   rg('buildworldfov', 'admin', 'Bygg i verden: kameraets synsvinkel i grader (R303). Liten vinkel gir nesten flatt sideriss, så hyllenes forkant ligger nær rutenettet; stor vinkel gir mer dybde', BWORLD.fov, 6, 50, 1, () => buildWorldFov, kp('tlm.buildworldfov', (v) => { buildWorldFov = +v; logEv('bygg', `R303 bygg i verden: synsvinkel ${v}°`); })),
@@ -4089,7 +4092,7 @@ function h3Gait(gp, dt) {
   hero.body.rotation.x = m(hero.body.rotation.x, q.lean); hero.chest.rotation.x = m(hero.chest.rotation.x, q.chest);
   hero.armL.top.rotation.x = m(hero.armL.top.rotation.x, q.armL); hero.armR.top.rotation.x = m(hero.armR.top.rotation.x, q.armR);
   hero.armL.mid.rotation.x = m(hero.armL.mid.rotation.x, q.elbow); hero.armR.mid.rotation.x = m(hero.armR.mid.rotation.x, q.elbow);
-  if (q.hipDrop > 0.01) {
+  if (q.hipDrop > 0.01 || Math.abs(q.knee) > 0.01 || Math.abs(q.thighL) > 0.01) {   // R342: også beina i hopp og grep
     const hy = Math.max(0.12, hero.body.position.y - q.hipDrop * k); hero.body.position.y = hy; hero.legL.top.position.y = hero.legR.top.position.y = hy;
     hero.legL.top.rotation.x = m(hero.legL.top.rotation.x, q.thighL); hero.legR.top.rotation.x = m(hero.legR.top.rotation.x, q.thighR);
     hero.legL.mid.rotation.x = m(hero.legL.mid.rotation.x, q.knee); hero.legR.mid.rotation.x = m(hero.legR.mid.rotation.x, q.knee);

@@ -115,13 +115,14 @@ export function gaitPose(s, t = 0) {
 export function gait3d(p) {
   if (!p) return null;
   const sw = Math.sin(p.ph) * p.amp, c = p.crawl, tr = p.trudge, pull = p.pull >= 0 ? Math.sin(p.pull * Math.PI) : 0;
+  const gr = p.grab > 0 ? Math.min(1, p.grab) : 0, ck = p.crouch > 0 ? Math.min(1, p.crouch) : 0, lp = p.deck && p.hop >= 0 ? Math.sin(p.hop * Math.PI) : 0;   // R342: grep i en kant, sats, hopp over en sprekk
   return {
-    k: Math.max(c, tr, pull),
-    lean: 0.34 * tr + 1.2 * c + 0.3 * pull, chest: 0.12 * tr + 0.1 * c,
-    armL: -1.3 * c - 0.55 * tr * sw - 2.4 * pull + (c ? 0.35 * sw * c : 0), armR: -1.3 * c + 0.55 * tr * sw - 2.4 * pull - (c ? 0.35 * sw * c : 0),
-    elbow: -0.15 * c - 0.6 * tr - 0.3 * pull,
-    hipDrop: 0.2 * c + 0.03 * tr,            // hoftene ned (rig-enheter)
-    thighL: 0.35 * c - 0.3 * sw * c, thighR: 0.35 * c + 0.3 * sw * c, knee: 1.05 * c + 0.4 * pull,   // knærne mot planken bak ham (den faller bakover i en bakke)
+    k: Math.max(c, tr, pull, gr, ck, lp),
+    lean: 0.34 * tr + 1.2 * c + 0.3 * pull + 0.45 * ck + 0.25 * lp - 0.15 * gr, chest: 0.12 * tr + 0.1 * c + 0.1 * ck,
+    armL: -1.3 * c - 0.55 * tr * sw - 2.4 * pull + (c ? 0.35 * sw * c : 0) - 2.9 * gr + 0.7 * ck - 1.6 * lp, armR: -1.3 * c + 0.55 * tr * sw - 2.4 * pull - (c ? 0.35 * sw * c : 0) - 2.9 * gr + 0.7 * ck - 1.6 * lp,
+    elbow: -0.15 * c - 0.6 * tr - 0.3 * pull - 0.15 * gr,
+    hipDrop: 0.2 * c + 0.03 * tr + 0.12 * ck,            // hoftene ned (rig-enheter)
+    thighL: 0.35 * c - 0.3 * sw * c - 0.6 * ck - 0.7 * lp + 0.15 * gr, thighR: 0.35 * c + 0.3 * sw * c - 0.6 * ck - 0.4 * lp - 0.1 * gr, knee: 1.05 * c + 0.4 * pull + 1.0 * ck + 1.1 * lp,   // knærne mot planken bak ham (den faller bakover i en bakke); R342: bøyd i sats og hopp, beina dingler når han henger
   };
 }
 export const gaitLog = (id, g) => `R320 gangart ${id || ''}: ${GAIT_NO[g] || g}`;
