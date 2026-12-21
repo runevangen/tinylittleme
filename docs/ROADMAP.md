@@ -62,7 +62,7 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 ## Ferdige punkter
 
-### [x] R345 · Færre og tydeligere belastningsmerker, lette for mobilen (Fra tester: Rune, v2.427) (v2.428)
+### [x] R345 · Færre og tydeligere belastningsmerker, lette for mobilen (Fra tester: Rune, v2.427) (v2.429)
 
 **Bakgrunn:** Rune testet v2.427 i BETA 2 (lab16) på iPhone: merkene fra R340 (sprekker, fliser, støv, gnister) dukker opp på svært mange staver samtidig, både på byggeskjermen og i 3D-filmen. Det gir lite mening, ser rart ut (små hvite/brune flak spredt over hele broen) og koster trolig mye CPU.
 
