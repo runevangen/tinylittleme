@@ -1,6 +1,7 @@
 // R146: NYTT-menyen på to språk. id (fra changes_data.js) → [kortere norsk tittel eller null (da brukes title i changes_data.js), engelsk tittel, engelsk «slik tester du»].
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
+  'r351-sekkrunder-forklart': [null, 'You see early why tiny goes round after round: when you tap TRY, the top says the bridge is tried several times with a heavier pack (1 of 3, 2 of 3 …).', 'Main menu → Build School → BETA 2. Build a bridge that holds (or SHOW SOLUTION) and tap TRY. The top says the bridge is tried with a heavier pack; between rounds «It held! Now a heavier pack: BIG PACK (1 of 3)».'],
   'r349-kamera-runde': [null, 'No camera jump when a new round starts: the film camera glides calmly back to tiny at the start.', 'Main menu → Build School → BETA 2. Build a bridge that holds and tap TRY. When the next sack starts, the camera glides back without a jump.'],
   'r348-rod-glod': [null, 'Red glow instead of cracks: bars close to breaking turn slightly red in the material, redder the closer they are to breaking.', 'Main menu → Build School → BETA 2. Build a bridge that barely holds and tap TRY. At most 3 bars glow red; no cracks or flakes.'],
   'r346-jevn-prov': [null, 'Smoother TRY, also at the start and when the bridge stays.', 'Main menu → Build School → BETA 2 (or LAB 16). Build a bridge, wait a moment and tap TRY. The start, the breaks and the switch back when the film ends should run without stutter.'],

@@ -20,6 +20,7 @@ export function createSackCapView({ root }) {
     if (s.text !== lastText) { lastText = s.text; el.textContent = s.text; }
     if (a === lastA) return; lastA = a;
     el.classList.toggle('on', a > 0); el.style.opacity = String(a);
+    try { const h = root.querySelector('.hint'); if (h) h.style.visibility = a > 0 ? 'hidden' : ''; } catch { /* R351: hintlinja ligger under boksen; skjules mens boksen synes */ }
   }
   return {
     show(kind, text) { cap.show(kind, text); paint(cap.tick(0)); },

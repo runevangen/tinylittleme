@@ -1798,7 +1798,7 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'beta
   // ---- hver ramme ----
   let tNow = 0;
   function update(dt, playing) {
-    tNow += dt; wtrTick(); sackCapV.tick(dt);   // R351 if (!active && !bnc) bounceFeed(bw, { onGround: player.onGround, built: player.groundBox?.built || null, x: player.x, y: player.y, z: player.z }, dt); liveUpdate(dt, playing);
+    tNow += dt; wtrTick(); sackCapV.tick(dt); if (!active && !bnc) bounceFeed(bw, { onGround: player.onGround, built: player.groundBox?.built || null, x: player.x, y: player.y, z: player.z }, dt); liveUpdate(dt, playing);   // R351: sackCapV.tick
     near = enabled && playing && !active ? nearestSite(sites, player) : null;
     const show = !!near && canEnterBuild({ play: isPlay(), won: isWon(), menu: isMenu(), boss: isBoss(), ov: isOv(), onGround: player.onGround || player.state === 'ground' });
     enterBtn.style.display = show ? 'block' : 'none';

@@ -64,6 +64,12 @@ assert.ok(/sackCapV\.show\('next'/.test(ss) && /sackCapLine\(active\.id, 'next',
 assert.ok(/else toast\(T\('sack\.next'/.test(ss), 'av: kort melding som før');
 assert.ok(/function resetRunState\(why\) \{\n\s+camStop\(\);[^\n]*\n\s+sackCapV\.hide\(\);/.test(b), 'STOPP / ny prøve: teksten forsvinner');
 assert.ok(/sackCapV\.tick\(dt\)/.test(b), 'blekner med byggeskjermens tid');
+{ // update() må fortsatt kalle bounceFeed og liveUpdate (en kommentar midt på linja slo dem av en gang)
+  const up = b.slice(b.indexOf('function update(dt, playing) {'), b.indexOf('near = enabled && playing', b.indexOf('function update(dt, playing) {')));
+  const code = up.split('\n').map((l) => l.replace(/\/\/.*$/, '')).join('\n');
+  assert.ok(/sackCapV\.tick\(dt\)/.test(code) && /bounceFeed\(bw,/.test(code) && /liveUpdate\(dt, playing\)/.test(code), 'update(): sackCapV.tick, bounceFeed og liveUpdate kjøres (ikke kommentert bort)');
+}
+assert.ok(/root\.querySelector\('\.hint'\)/.test(fs.readFileSync('build_sackcap_view.js', 'utf8')), 'hintlinja skjules mens boksen synes');
 assert.ok(/sl\('buildsackcap', 'spill'/.test(m) && /getSackCap: \(\) => buildSackCap/.test(m), 'innstilling i SETTINGS (Spill) og koblet til byggeskjermen');
 assert.ok(/logEv\('bygg', `R351 forklar sekkrundene/.test(m), 'logEv når valget endres');
 assert.ok(/'build_sackcap_logic', 'build_sackcap_view'/.test(idx), 'modulene står i files i index.html');
