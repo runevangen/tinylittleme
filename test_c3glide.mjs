@@ -76,7 +76,7 @@ function play({ on = true, massK = 1, seed = 1 } = {}) {
     t += dt;
     if (!fin) {
       acc += v.tempo; while (acc >= 1 && sim.state.state === 'run') { acc -= 1; sim.step(); }
-      if (sim.state.state !== 'run') { if (endT === null) endT = t; if (t - endT > C.CINE3D.holdT) { if (rounds === 0 && sim.state.state === 'won') { rounds++; endT = null; sim = BP.createSim(G.simDef(B), { load: 'figure', walk: true, massK: 1.5 }); v.begin({ site, dir: 1, env, round: true }); } else { fin = true; v.finish('ferdig'); } } }
+      if (sim.state.state !== 'run') { if (endT === null) endT = t; if (t - endT > C.CINE3D.holdT) { if (rounds === 0 && sim.state.state === 'won') { rounds++; endT = null; rec.roundAt = rec.cams.length; sim = BP.createSim(G.simDef(B), { load: 'figure', walk: true, massK: 1.5 }); v.begin({ site, dir: 1, env, round: true }); } else { fin = true; v.finish('ferdig'); } } }
     }
     const pose = sim.pose(), f = pose.figure, fig = H3.heroPos(site, f), br = sim.breaks().length > nb; nb = sim.breaks().length; if (br) broke++;
     const c = v.frame(dt, { pose, pass, depth, fig, done: sim.state.state !== 'run', broke: br, fell: f.v < -1 || sim.state.state === 'lost', won: sim.state.state === 'won', stress: Math.max(0, ...pose.parts.map((p) => (p.broken ? 0 : p.stress || 0))) });
@@ -95,12 +95,14 @@ function play({ on = true, massK = 1, seed = 1 } = {}) {
   }
   const list = (logs.find((l) => /^R327 3D-filmkamera lab16: side/.test(l)) || '').replace(/^R327 3D-filmkamera lab16: /, '').split(',')[0].split(' → ');
   const tj = Math.max(...rec.tempo.slice(1).map((x, i) => Math.abs(x - rec.tempo[i])));
-  return { rec, logs, step, lstep, jerk, ljerk, cuts, list, rounds, broke, lost: sim.state.state === 'lost', tj, v, motion: S.motion(cs.filter((c) => c.phase === 'run')) };
+  const rcuts = rec.roundAt ? cs.slice(rec.roundAt, rec.roundAt + 4 * 60).filter((c) => c.cut).length : 0;   // R349: rene klipp de første 4 s av ny runde
+  return { rec, logs, step, lstep, jerk, ljerk, cuts, rcuts, list, rounds, broke, lost: sim.state.state === 'lost', tj, v, motion: S.motion(cs.filter((c) => c.phase === 'run')) };
 }
 
 for (const [name, opt] of [['går over (med sekkrunde)', {}], ['broen ryker', { massK: 45 }]]) {
   const a = play({ ...opt, on: false }), b = play({ ...opt, on: true });
   if (opt.massK) assert.ok(b.broke > 0 && b.lost, `${name}: broen ryker i prøven (${b.broke} brudd)`); else assert.equal(b.rounds, 1, `${name}: sekkrunden kom`);
+  if (!opt.massK) assert.equal(b.rcuts, 0, `R349: ny sekkrunde uten rene klipp (kameraet glir tilbake; ${b.rcuts} klipp, før ${a.rcuts})`);
   // ingen hopp: kamera og blikkpunkt flytter seg høyst fartsgrensen per bilde, og farten endres høyst akselerasjonsgrensen (+ den myke rettingen fra vegger, møbler og broen)
   const lim = S.C3SMOOTH.jumpPos;
   assert.ok(b.step <= G0.posV * dt + 1e-6, `${name}: kameraet flytter seg høyst ${(G0.posV * dt).toFixed(3)} per bilde (${b.step.toFixed(3)}; før R347 ${a.step.toFixed(3)})`);

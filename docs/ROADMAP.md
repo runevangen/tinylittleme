@@ -38,6 +38,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 ## Ferdige punkter
 
+### [x] R349 · Ingen kamerahopp når en ny runde starter (Fra tester: Rune, v2.431) (v2.433)
+
+**Bakgrunn:** Rune (v2.431): «noe kamerahopping når han snur/starter på nytt». **Gjort:** ny sekkrunde er ikke lenger et rent klipp; vinkelen beholdes og kameraet glir tilbake (`roundGlides`). Test: 0 rene klipp de første 4 s av ny runde.
 ### [x] R348 · Rød glød i stedet for sprekker (Fra tester: Rune, v2.431) (v2.432)
 
 **Bakgrunn:** Rune (v2.431, iPhone, BETA 2): sprekk-tegnene fra R340/R345 så fortsatt rare ut; litt rød farge på materialet er bedre. **Gjort:** de samme høyst 3 stavene nær brudd får en rød glød (byggeskjermen og 3D-filmen), ingen sprekker eller biter; admin `buildstrainglow` av gir R345-merkene.

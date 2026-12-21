@@ -255,7 +255,7 @@ export function createCine3d({ seed = 1, dir = 1, env = {} } = {}) {
   const shotLen = () => (GLIDE.on ? GLIDE.shotMin + r() * (GLIDE.shotMax - GLIDE.shotMin) : CINE3D.shotMin + r() * (CINE3D.shotMax - CINE3D.shotMin));   // R347: bildene holdes lenger
   r();
   const st = {
-    phase: 'in', pt: 0, k: 0, shot: first, t: 0, len: shotLen(), list: [first], slowLen: 0, maxStep: 0, shown: null, crossT: 99, roundCut: false, hard: false, gChk: 0, gBlock: 0, gSnaps: 0,
+    phase: 'in', pt: 0, k: 0, shot: first, t: 0, len: shotLen(), list: [first], slowLen: 0, maxStep: 0, shown: null, crossT: 99, roundCut: false, roundGlides: 0, hard: false, gChk: 0, gBlock: 0, gSnaps: 0,
     sw: null, cur: null, slowLeft: 0, slows: 0, midDone: false, stressDone: false, ev: null, won: false, runs: 1, taken: null, take: null, hold: 0, cutNow: false, cutNext: false, cuts: 0, fig: null,
     vr: 0, chk: 0, fresh: true, fixV: 0, fixS: 0, blind: 0, snap: false, wait: 0, holdSide: false, figP: null,
     figS: null, vF: [0, 0, 0], vP: [0, 0, 0], vL: [0, 0, 0], prev: null, sinceFix: 9, late: 0, tBlock: 0, catches: 0, bySight: false, sightCuts: 0, why: '', whyNext: '',   // R331: glattet fokus (tiny), fjærfart for kamera og blikk, tid siden siste siktbytte, hvor lenge bildet har vært blokkert   // R328: variant av bildet, sjekk av siktlinja, rettinger (variant / annet bilde) og bilder uten fri sikt
@@ -411,7 +411,8 @@ export function createCine3d({ seed = 1, dir = 1, env = {} } = {}) {
   }
   const view = () => (st.cur && st.phase !== 'off' ? { pos: st.cur.pos.slice(), look: st.cur.look.slice(), fov: st.cur.fov, k: st.k, phase: st.phase, shot: st.taken ? 'spiller' : st.shot, cut: st.cutNow, hard: st.cutNow && !!st.hard, why: st.cutNow ? st.why : '', sw: !!st.sw, side: st.cur.pos[2] >= (env.site?.z || 0) ? 1 : -1, vr: st.vr } : null);   // R328: siden kameraet faktisk står på (tiny vender seg mot det)
   // ny sekkrunde: nye bilder, ny midte og nytt «knaker»-bilde (kameraet blir i 3D)
-  function run() { if (st.phase === 'off' || st.phase === 'out') return false; st.runs++; st.midDone = false; st.stressDone = false; st.ev = null; st.won = false; st.hold = 0; st.holdSide = false; if (!st.taken && cut(pickShot3(st.shot, r())) && GLIDE.on) st.roundCut = true; return true; }
+  // R349 (Fra tester: Rune, v2.431): kameraet hoppet når en ny runde startet. Med kranen (GLIDE) beholdes vinkelen og kameraet glir rolig tilbake til startplassen (ingen klipp).
+  function run() { if (st.phase === 'off' || st.phase === 'out') return false; st.runs++; st.midDone = false; st.stressDone = false; st.ev = null; st.won = false; st.hold = 0; st.holdSide = false; if (!st.taken) { if (GLIDE.on) { st.t = 0; st.len = shotLen(); st.roundGlides++; } else cut(pickShot3(st.shot, r())); } return true; }
   // prøven er ferdig (eller STOPP): gli tilbake til byggeskjermen. Fra «inn» startes ut der overgangen er nå (ingen hopp).
   function finish() {
     if (st.phase === 'out' || st.phase === 'off') return false; const k = st.k; st.slowLeft = 0; if (!(k > 1e-3) || !st.cur) { st.phase = 'off'; st.k = 0; return true; }
@@ -435,7 +436,7 @@ export function createCine3d({ seed = 1, dir = 1, env = {} } = {}) {
   return {
     step, run, finish, stop, take, orbit, zoom, first,
     get phase() { return st.phase; }, get k() { return st.k; }, get shot() { return st.shot; }, get list() { return st.list.slice(); }, get taken() { return st.taken; },
-    get slows() { return st.slows; }, get sight() { return { variant: st.fixV, shot: st.fixS, blind: st.blind }; }, get cuts() { return GLIDE.on ? gl.cuts : st.cuts; }, get planCuts() { return st.cuts; }, get glides() { return gl.glides; }, get gSnaps() { return st.gSnaps; }, get maxStep() { return st.maxStep; }, get catches() { return st.catches; }, get sightCuts() { return st.sightCuts; }, get runs() { return st.runs; },
+    get slows() { return st.slows; }, get sight() { return { variant: st.fixV, shot: st.fixS, blind: st.blind }; }, get cuts() { return GLIDE.on ? gl.cuts : st.cuts; }, get planCuts() { return st.cuts; }, get glides() { return gl.glides; }, get gSnaps() { return st.gSnaps; }, get roundGlides() { return st.roundGlides; }, get maxStep() { return st.maxStep; }, get catches() { return st.catches; }, get sightCuts() { return st.sightCuts; }, get runs() { return st.runs; },
     get tempo() { return st.slowLeft > 0 ? (GLIDE.on ? slowIO(st.slowLeft, st.slowLen, CINE3D.slowK, SLOW_OUT) : slowTempo(st.slowLeft, CINE3D.slowK)) : 1; },   // R347: myk inngang også   // R338: etter en overtakelse glir en sakte film ut på SLOW_OUT
     get active() { return st.phase === 'in' || st.phase === 'run'; },
   };
