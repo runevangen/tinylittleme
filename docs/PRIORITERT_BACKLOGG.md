@@ -148,3 +148,9 @@ Se spørsmålene i samtalen. De viktigste: hva «lansering» betyr, om bygging e
 - **Funn:** anonym statistikk (F14, `tlm_events`) har ikke fått en eneste hendelse siden 22. nov, fordi den står av som standard og må slås på av spilleren. Vi kan derfor ikke måle suksesskravet (flertallet fullfører nivå 1–3) eller fps hos andre enn deg.
 - **Beslutninger Rune må ta:** (a) holde lanseringen 3. jan (fryse bygging nå og bruke uka på nivå 1–9, brukertest og Android) eller flytte lanseringen og fortsette brobyggingen? (b) skal statistikk spørres om ved første start (ja/nei-valg), slik at vi faktisk får tall, eller forbli av? (c) hvem er de tre nye spillerne, og når spiller de?
 - **Risiko:** tre av tre lanseringskrav er umålt én uke før planlagt lansering, og kjernen (nivå 1–9) har nesten ikke fått tid på tre uker.
+
+## 10. Beslutninger 21. des 2026 (Rune, v2.433)
+- **Lanseringen 3. jan er utsatt, ingen ny dato.** Begrunnelse: fysikken (brobygging) og bilde-til-rom har fortsatt mye igjen. Seksukersplanen (0e) gjelder ikke lenger.
+- **Fokus nå: fysikken** (bygging er samme spill). «Rom fra bilde» (F20) **blir i C** (etter lansering), selv om arbeidet fortsetter ved siden av.
+- **Statistikk (F14):** står av som i dag; tas opp igjen når det nærmer seg en dato.
+- **Brukertest (tre nye spillere):** venter til det er satt en dato.
