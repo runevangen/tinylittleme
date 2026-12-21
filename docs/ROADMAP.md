@@ -62,18 +62,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 **Ferdig når:** Playwright (iPhone 14) i et Bygglab-sted viser broen igjen etter PRØV, at tiny går over den med stikka, og at et brudd setter ham tilbake på kanten med broen hel; node-test for tilstanden; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk).
 
-### [ ] R340 · Belastningen synes uten fargeskift: bøy, knirk og sprekker (Fra Rune, Brobygging 2.0 del 4, «Bygging er samme spill»)
-
-**Bakgrunn:** Fra Runes idéliste (BACKLOG Brobygging 2.0 del 4): belastning skal vises uten at materialet skifter farge eller får omriss (tre skal se ut som tre, jern som jern), for eksempel med synlig bøy, små sprekker, støv eller gnister. Det gjør det lettere å forstå hvorfor en bro ryker, og hvor.
-
-**Krav:**
-1. En stav som nærmer seg grensen viser det med materialets eget uttrykk: tre får små sprekker og fliser og støv like før det ryker, stål små gnister, tau knirk og frynser. Ingen nye farger på staven.
-2. Gjelder byggeskjermen under PRØV og 3D-verdenen (Bygg i verden), i delt kode, og testes i Byggeskolen.
-3. Billig nok for mobil: ingen nye shadere midt i PRØV, ingen bilder over 50 ms på iPhone 14-profilen (jf. R337).
-4. Valg i `SETTINGS` (standard på), registrert med `logEv`.
-
-**Ferdig når:** skjermbilder (iPhone 14) fra lab16 viser sprekker eller gnister på stavene med høyest belastning like før brudd; ytelsesmålingen er uendret innenfor 10 %; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk).
-
 ### [ ] R341 · Lyd som bygger spenning på broen (Fra Rune, Brobygging 2.0 del 4)
 
 **Bakgrunn:** Fra Runes idéliste: knirk som blir tettere jo nærmere broen er bruddet, et stille øyeblikk rett før den ryker, og en komisk lyd når tiny lander.
@@ -88,6 +76,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 ## Ferdige punkter
 
+### [x] R340 · Belastningen synes uten fargeskift: bøy, knirk og sprekker (Fra Rune, Brobygging 2.0 del 4) (v2.424)
+
+**Bakgrunn:** Belastning skulle vises uten at materialet skifter farge. **Gjort:** staver nær grensen får sprekker, fliser og støv (tre), gnister (stål), frynser og skjelving (tau) på byggeskjermen og i 3D-filmen, i delt kode; valg `buildstrain` (standard på), logEv; ingen ny shader i PRØV.
 ### [x] R344 · BETA 1 og BETA 2 åpne for alle (Fra Rune) (v2.423)
 
 **Bakgrunn:** En ny spiller fikk BETA 2 låst («Bestå Mesterprøven først») og så bare stedet dempet. **Gjort:** BETA-stedene (lab8, lab16) låses aldri; resten av Byggeskolen låses opp som før.

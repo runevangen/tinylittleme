@@ -1,6 +1,7 @@
 // R146: NYTT-menyen på to språk. id (fra changes_data.js) → [kortere norsk tittel eller null (da brukes title i changes_data.js), engelsk tittel, engelsk «slik tester du»].
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
+  'r340-belastning-synes': [null, 'You can see where the bridge is close to breaking: wood cracks and sheds dust, steel sparks and rope frays, without the beams changing colour.', 'Tap «more ▾» on the main menu, then BETA 2. Build a long wooden bridge (or SHOW SOLUTION) and tap TRY. Just before a beam breaks it cracks and sheds sawdust where it bends most.'],
   'r344-beta-apen': [null, 'BETA 1 and BETA 2 are open to everyone, without passing the earlier places', 'Main menu → Build School → BETA 2 (or LAB 16). You can build right away, even as a new player.'],
   'r337-jevnt-brudd': [null, 'Smoother when the wood cracks in BETA 2, and tiny stands on top of the planks instead of sinking into them.', 'Tap «more ▾» on the main menu and then BETA 2. Build a long wooden truss (or SHOW SOLUTION) and tap TRY. When the wood cracks under the heavy sacks the film should run smoothly, and tiny should stand on top of the planks.'],
   'r343-verden-standard': [null, 'Build School shows the 3D world behind the build screen for everyone, new players too', 'Main menu → Build School → BETA 2. Tap BUILD: the 3D world shows behind the bridge. Can be turned off under ⚙ → Building.'],
