@@ -48,19 +48,11 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 **Ferdig når:** skjermbilde (iPhone 14) fra lab16 som viser forklaringen i starten og mellom rundene; test for teksten/antallet; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk) med test i BETA 2 (lab16).
 
-### [ ] R352 · Tiny går fortsatt litt gjennom plankene (Fra tester: Rune, v2.433)
-
-**Bakgrunn:** Rune (v2.433): tiny går fortsatt litt ned i plankene når han går over broen i 3D. R331/R337/R342 målte «føtter under dekket», men noe står igjen.
-
-**Krav:**
-1. Mål i Playwright/node (lab16, flere bygg: fasiten, en bro som bøyer mye, en som ryker) hvor langt føttene til 3D-tiny er under overflaten av dekket i hvert bilde (også i skråninger, ved skjøter mellom planker og når dekket bøyer seg).
-2. Rett i delt kode så føttene står på overflaten (toleranse ≤ 0,02 enheter), også i sakte film og mellom fysikkstegene (interpolasjonen fra R337).
-3. Ingen rykk: rettingen skal være myk (ikke at tiny hopper opp).
-
-**Ferdig når:** målingen viser 0 bilder med føttene mer enn 0,02 under dekket i lab16 (alle tre bygg); node-test som fanger det; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk) med test i BETA 2 (lab16).
-
 ## Ferdige punkter
 
+### [x] R352 · Tiny går fortsatt litt gjennom plankene (Fra tester: Rune, v2.433) (v2.435)
+
+**Bakgrunn:** Rune (v2.433): tiny går fortsatt litt ned i plankene. **Gjort:** `build_r352_logic.js`: sålene (ikke bare rota) måles mot plankene; kroppen løftes mykt og hvert bein rettes. Målt i lab16 (fasiten, bøyer mye, ryker): 488/339/539 bilder over 0,02 → 0/0/0. Test: `test_r352.mjs`, `tools/live_r352_fot.cjs`.
 ### [x] R350 · Tiny og plankene faller gjennom gulvet når broen ryker (Fra tester: Rune, v2.433) (v2.434)
 
 **Bakgrunn:** Rune (v2.433): når broen ryker, faller tiny og plankene gjennom gulvet i 3D-filmen. **Gjort:** `build_floor3d_logic.js` (`groundUnder`, `feetOn`, `restBit`): 3D-tiny og bitene lander på gulvet og blir liggende; fysikken uendret. Målt i lab16: 272/324 bilder under gulvet → 0/0. Test: `test_floor3d.mjs`, `tools/live_r350_gulv.cjs`.

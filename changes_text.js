@@ -1,6 +1,7 @@
 // R146: NYTT-menyen på to språk. id (fra changes_data.js) → [kortere norsk tittel eller null (da brukes title i changes_data.js), engelsk tittel, engelsk «slik tester du»].
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
+  'r352-fot-paa-plankene': [null, 'Tiny stands on top of the planks, also when crawling and crouching.', 'Main menu → Build School → BETA 2 (site 16). Build a bridge and press TRY. Watch tiny\'s feet stay on top of the planks all the way, also on slopes and when the bridge bends.'],
   'r350-gulvet': [null, 'When the bridge breaks, tiny and the planks land on the floor in the 3D film and stay there, instead of falling through the floor.', 'Main menu → Build School → BETA 2. Build a weak bridge (e.g. just a flat row) and tap TRY. When the bridge breaks, tiny and the parts land on the floor under the gap.'],
   'r349-kamera-runde': [null, 'No camera jump when a new round starts: the film camera glides calmly back to tiny at the start.', 'Main menu → Build School → BETA 2. Build a bridge that holds and tap TRY. When the next sack starts, the camera glides back without a jump.'],
   'r348-rod-glod': [null, 'Red glow instead of cracks: bars close to breaking turn slightly red in the material, redder the closer they are to breaking.', 'Main menu → Build School → BETA 2. Build a bridge that barely holds and tap TRY. At most 3 bars glow red; no cracks or flakes.'],
