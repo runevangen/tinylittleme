@@ -36,7 +36,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Prinsipp (fra Rune 19.12.2026): bygging er samme spill.** Broer og bygging skal være en like viktig del som resten av spillet, ikke et eget spill. Fysikk, flyt og spillglede skal bli bedre og bedre (målet: minst 200 % bedre enn i dag). Spillet skal flyte: ingen rykk og napp, det skal se fint ut og være morsomt. Flyt, fysikk og spillforståelse går foran nye småfunksjoner. BETA 1 (sted 8) og BETA 2 (sted 16) er lekeplassen for nye byggeidéer, men nye eksperimenter der venter til alle broene har samme funksjoner, fysikk og spillforståelse (R310–R317 ferdig).
 
-### [ ] R339 · Broen blir stående i verden, og tiny hopper tilbake når den ryker (Fra Rune, Brobygging 2.0 del 1, kjøres etter R337/R338)
+## Ferdige punkter
+
+### [x] R339 · Broen blir stående i verden, og tiny hopper tilbake når den ryker (Fra Rune, Brobygging 2.0 del 1, kjøres etter R337/R338) (v2.427)
 
 **Bakgrunn:** Rune ba 20.12 om full kapasitet i neste runde. Brobygging 2.0 del 1 (BACKLOG) er delvis på plass: Bygg i verden (R303–R306, R316) og 3D-tiny i PRØV (R304). Det som gjenstår er at broen blir en del av verdenen: den står igjen etter bygging, og et brudd under gangen setter ikke spilleren tilbake til start.
 
@@ -47,8 +49,6 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 4. Først i Byggeskolen (lab1–lab16) i delt kode; ut på de vanlige brettene bare når Rune ber om det. Ingen rykk (R324/R331).
 
 **Ferdig når:** Playwright (iPhone 14) i et Bygglab-sted viser broen igjen etter PRØV, at tiny går over den med stikka, og at et brudd setter ham tilbake på kanten med broen hel; node-test for tilstanden; `npm test` og `npm run boot` grønne; NYTT-rad (norsk og engelsk).
-
-## Ferdige punkter
 
 ### [x] R342 · Tiny går ekte på broen: hopper over sprekker og griper tak i kanter (Fra tester: Rune, v2.419, høyeste prioritet etter R337) (v2.426)
 
