@@ -66,7 +66,7 @@ const BL = await import('./build_logic.js'), G = await import('./grid_logic.js')
 }
 // ---- biter: gnister for stål, støv og fliser for tre, fibre for tau; tak, ferdig etter levetiden, logg én gang per materiale ----
 {
-  const st = S.createStrain(), sp = [{ id: 'a', mat: 'steel', k: 1, u: 0, v: 0, ang: 0, h: 0.5, s: 1 }, { id: 'b', mat: 'wood', k: 1, u: 2, v: 0, ang: 0, h: 0.5, s: 0.99 }, { id: 'c', mat: 'rope', k: 0.8, u: 4, v: 0, ang: 0, h: 0.3, s: 0.9 }];
+  const st = S.createStrain({ ...S.STRAIN, glow: false }), sp = [{ id: 'a', mat: 'steel', k: 1, u: 0, v: 0, ang: 0, h: 0.5, s: 1 }, { id: 'b', mat: 'wood', k: 1, u: 2, v: 0, ang: 0, h: 0.5, s: 0.99 }, { id: 'c', mat: 'rope', k: 0.8, u: 4, v: 0, ang: 0, h: 0.3, s: 0.9 }];
   const fresh = st.step(1 / 60, sp); assert.deepEqual(fresh.map((x) => x.mat), ['steel', 'wood', 'rope'], 'første gang per materiale (til logEv)');
   assert.match(S.strainLog(fresh[1]), /^R340 belastning synes: tre sprekker \(b, 99 % av grensen\)$/);
   for (let i = 0; i < 60; i++) assert.deepEqual(st.step(1 / 60, sp), [], 'bare én logglinje per materiale i en prøve');
@@ -77,16 +77,19 @@ const BL = await import('./build_logic.js'), G = await import('./grid_logic.js')
   for (let i = 0; i < 120; i++) st.step(1 / 60, []);
   assert.equal(st.count, 0, 'bitene forsvinner når belastningen er borte');
   st.clear(); assert.equal(st.step(1 / 60, sp).length, 3, 'ny prøve: logges igjen');
-  const a = S.createStrain(), b = S.createStrain(); for (let i = 0; i < 30; i++) { a.step(1 / 60, sp); b.step(1 / 60, sp); }
+  const a = S.createStrain({ ...S.STRAIN, glow: false }), b = S.createStrain({ ...S.STRAIN, glow: false }); for (let i = 0; i < 30; i++) { a.step(1 / 60, sp); b.step(1 / 60, sp); }
   assert.deepEqual(a.bits(), b.bits(), 'samme prøve ser lik ut (ingen tilfeldighet)');
+  const gl = S.createStrain(); for (let i = 0; i < 60; i++) gl.step(1 / 60, sp); assert.equal(gl.count, 0, 'R348: med rød glød (standard) ingen støv, fliser eller gnister');
+  assert.ok(S.STRAIN_DEF.glow === true && S.glowK(0) === 0 && S.glowK(0.1) > 0.2 && S.glowK(1) > S.glowK(0.5) && S.glowK(1) <= 0.8, 'R348: glød på som standard, sterkere mot brudd');
   const off = S.createStrain({ ...S.STRAIN, on: false }); off.step(1 / 60, sp); assert.equal(off.count, 0, 'av: ingen biter');
 }
 // ---- byggeskjermen (canvas): tegner merker og biter, og ingen fyll av staven ----
 {
   const calls = { stroke: 0, fill: 0, fillRect: 0 }, g = new Proxy({}, { get: (o, k) => (k in calls ? () => calls[k]++ : typeof k === 'string' && /^(save|restore|beginPath|moveTo|lineTo|arc|stroke)$/.test(k) ? () => {} : o[k]), set: (o, k, v) => { o[k] = v; return true; } });
   const sx = (u, v) => ({ x: u * 40, y: -v * 40 }), sp = [{ id: 'a', type: 'rod_wood_200', mat: 'wood', k: 0.9, u: 0, v: 0, ang: 0, h: 0.5 }];
-  assert.ok(SV.drawStrain(g, sp, sx, 40, 0) >= 3, 'sprekker tegnes'); assert.equal(calls.fillRect, 0, 'staven fylles ikke på nytt (ingen ny farge)');
-  const st = S.createStrain(); for (let i = 0; i < 40; i++) st.step(1 / 60, sp); assert.ok(SV.drawStrainBits(g, st.bits(), sx, 40) > 0);
+  assert.ok(SV.drawStrain(g, sp, sx, 40, 0, { ...S.STRAIN, glow: false }) >= 3, 'sprekker tegnes (glød av)');
+  const s0 = calls.stroke; assert.equal(SV.drawStrain(g, [{ ...sp[0], w: 2, rot: 0 }], sx, 40, 0), 1, 'R348: én rød glød per stav (standard)'); assert.equal(calls.stroke - s0, 1, 'R348: ett strøk, ingen sprekker'); assert.equal(calls.fillRect, 0, 'staven fylles ikke på nytt (ingen ny farge)');
+  const st = S.createStrain({ ...S.STRAIN, glow: false }); for (let i = 0; i < 40; i++) st.step(1 / 60, sp); assert.ok(SV.drawStrainBits(g, st.bits(), sx, 40) > 0);
 }
 // ---- 3D: egen InstancedMesh med samme geometri og materiale som broen (samme shader), ingen rødfarge med valget på ----
 {
@@ -95,10 +98,12 @@ const BL = await import('./build_logic.js'), G = await import('./grid_logic.js')
   assert.equal(v.sMesh.material, v.mesh.material, 'samme materiale som broen: ingen ny shader i PRØV');
   assert.equal(v.sMesh.geometry, v.mesh.geometry);
   const sp = [{ id: 'r1', type: 'rod_wood_200', mat: 'wood', k: 0.9, u: 0, v: 1, ang: 0, h: 0.5, s: 0.95 }, { id: 'r2', type: 'rod_steel_200', mat: 'steel', k: 0.9, u: 1, v: 1, ang: 0, h: 0.5, s: 0.95 }];
-  const st = S.createStrain(); for (let i = 0; i < 20; i++) st.step(1 / 60, sp);
+  const st = S.createStrain({ ...S.STRAIN, glow: false }); for (let i = 0; i < 20; i++) st.step(1 / 60, sp);
+  S.setStrainCfg({ glow: false });
   const n = v.drawStrain3d({ spots: sp, bits: st.bits() }, 0, 0, 0, 4, null, 0);
   assert.ok(n > 5 && n <= V.C3_STRAIN_MAX && v.sMesh.visible && v.sMesh.count === n, `merker og biter i 3D (${n})`);
   assert.equal(v.drawStrain3d(null, 0, 0, 0, 4, null, 0), 0); assert.equal(v.sMesh.visible, false);
+  S.setStrainCfg({ glow: true }); assert.equal(v.drawStrain3d({ spots: sp, bits: null }, 0, 0, 0, 4, null, 0), 0, 'R348: med rød glød ingen merker i 3D'); S.setStrainCfg({ glow: false });
   const site = { id: 'lab16', x: 0, y: 0, z: 0 }, pose = { parts: [{ id: 'r1', type: 'rod_wood_200', kind: 'chain', stress: 1, pts: [{ u: 0, v: 1 }, { u: 1, v: 1 }, { u: 2, v: 1 }], segs: [[{ u: 0, v: 1 }, { u: 1, v: 1 }, { u: 2, v: 1 }]] }], links: [] };
   const colOf = () => { const c = new THREE.Color(); v.mesh.getColorAt(0, c); return c; };
   const wood = new THREE.Color('#c98a45');
@@ -106,10 +111,13 @@ const BL = await import('./build_logic.js'), G = await import('./grid_logic.js')
   v.frame(1 / 60, { pose, depth: 4, strain: { spots: S.strainSpots(pose.parts), bits: null } });
   assert.ok(Math.abs(colOf().r - wood.r) < 0.02 && Math.abs(colOf().g - wood.g) < 0.02, 'valget på: staven beholder treets farge i 3D (ingen rødfarge)');
   assert.ok(v.sMesh.visible && v.strainCount > 0, 'sprekkene i 3D');
+  S.setStrainCfg({ glow: true }); v.frame(1 / 60, { pose, depth: 4, strain: { spots: S.strainSpots(pose.parts), bits: null } });
+  assert.ok(colOf().r > colOf().g * 1.6 && colOf().g < wood.g - 0.1, 'R348: rød glød på staven nær brudd i 3D'); assert.equal(v.sMesh.visible, false, 'R348: ingen sprekker i 3D');
+  S.setStrainCfg({ glow: false });
   v.frame(1 / 60, { pose, depth: 4, strain: null });
   assert.ok(colOf().g < wood.g - 0.1, 'valget av: som før (rødere nær brudd)');
   assert.equal(v.sMesh.visible, false);
-  v.end('test', true); assert.equal(v.sMesh.visible, false, 'skjult når filmen er over');
+  v.end('test', true); assert.equal(v.sMesh.visible, false, 'skjult når filmen er over'); S.setStrainCfg({ glow: true });
 }
 // ---- en ekte prøve på sted 16 (BETA 2) som ryker: stavene viser belastningen like før ----
 {
@@ -148,7 +156,8 @@ const BL = await import('./build_logic.js'), G = await import('./grid_logic.js')
   assert.ok(bj.split('\n').some((l) => /strain\.step\(frameDt, strainNow\)/.test(l.split('//')[0])), 'biter og logEv kjøres hvert bilde (ikke i en kommentar)');
   assert.ok(/STRAIN_OLD_FROM\) buildStrainFrom = STRAIN_DEF\.from/.test(mj), 'R345: lagret gammel standard (0,6) løftes til ny');
   const ih = fs.readFileSync(new URL('./index.html', import.meta.url), 'utf8'); assert.ok(ih.includes("'build_strain_logic'") && ih.includes("'build_strain_view'"), 'index.html laster modulene');
-  const T = (await import('./settings_text.js')).SETTING_TEXT; assert.ok(T.buildstrain?.[0] && T.buildstrain?.[1], 'tekst på norsk og engelsk');
+  const T = (await import('./settings_text.js')).SETTING_TEXT; assert.ok(T.buildstrain?.[0] && T.buildstrain?.[1] && T.buildstrainglow?.[0] && T.buildstrainglow?.[1], 'tekst på norsk og engelsk');
+  assert.ok(/fl\('buildstrainglow', 'admin'/.test(mj) && /setStrainCfg\(\{ glow: buildStrainGlow \}\)/.test(mj), 'R348: admin-valg og oppstart');
   assert.ok(!/\b(tast|key)\b/i.test(T.buildstrain.join(' ')), 'ingen taster i teksten');
 }
 console.log('test_strain: ok');

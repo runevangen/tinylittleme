@@ -38,6 +38,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 ## Ferdige punkter
 
+### [x] R348 · Rød glød i stedet for sprekker (Fra tester: Rune, v2.431) (v2.432)
+
+**Bakgrunn:** Rune (v2.431, iPhone, BETA 2): sprekk-tegnene fra R340/R345 så fortsatt rare ut; litt rød farge på materialet er bedre. **Gjort:** de samme høyst 3 stavene nær brudd får en rød glød (byggeskjermen og 3D-filmen), ingen sprekker eller biter; admin `buildstrainglow` av gir R345-merkene.
 ### [x] R346 · PRØV i 3D hakker fortsatt, særlig når broen ryker (Fra tester: Rune, v2.427, etter R345) (v2.431)
 
 **Bakgrunn:** Rune (v2.427, iPhone, BETA 2): det hakker fortsatt noe under PRØV i 3D-filmen, mest når broen ryker. R337 senket rykkene rundt brudd, men nye ting har kommet til (R339 broen blir stående, R340 merker, R341 lyd, R342 tiny hopper/griper).

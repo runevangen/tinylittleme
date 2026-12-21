@@ -11,10 +11,14 @@
 // høyst 3 staver om gangen (de mest belastede), og en stav som vises holder seg (hysterese, ingen blinking). Én stav, ett tydelig tegn:
 // tre én sprekk som vokser (fliser rett før brudd), tau noen få frynser, stål gnister bare rett før brudd. Få biter, bare fra stedet på staven.
 // Merkene lagres per stav og trinn (ingen nye lister per bilde når belastningen står stille).
+// R348 (Fra tester: Rune, v2.431): sprekkene så fortsatt rare ut. Standard nå: staven får en rød glød i selve materialet (sterkere mot brudd),
+// på de samme høyst 3 stavene; ingen sprekker, fliser, gnister eller støv. glow: false gir R345-merkene (admin).
+// rød glød: hvor mye av rødfargen (0..1) en stav på nivå k får
+export const glowK = (k) => (k > 0 ? Math.min(0.6, 0.2 + 0.4 * Math.min(1, k)) : 0);   // litt rødt (20 %) ved terskelen, høyst 60 % rett før brudd
 import { partType } from './build_logic.js';
 import { parseRod } from './build_materials.js';
 
-export const STRAIN_DEF = Object.freeze({ on: true, from: 0.8, max: 3, rate: 5, maxBits: 12, hold: 0.05, bitsFrom: 0.5 });   // R345: før 0,6 / 6 staver / 70 biter
+export const STRAIN_DEF = Object.freeze({ on: true, from: 0.8, max: 3, rate: 5, maxBits: 12, hold: 0.05, bitsFrom: 0.5, glow: true });   // R348: glow = rød glød i materialet i stedet for sprekker og biter   // R345: før 0,6 / 6 staver / 70 biter
 export const STRAIN_OLD_FROM = 0.6;   // R345: standarden før (en lagret 0,6 er gammel standard, ikke et valg: hentes opp til ny standard i main.js)
 export const STRAIN = { ...STRAIN_DEF };
 const num = (v, lo, hi, d) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, +v)) : d);
@@ -22,6 +26,7 @@ export function setStrainCfg(c = {}) {
   if (c.on !== undefined) STRAIN.on = !!c.on;
   if (c.from !== undefined) STRAIN.from = num(c.from, 0.3, 0.95, STRAIN_DEF.from);
   if (c.max !== undefined) STRAIN.max = Math.round(num(c.max, 1, 3, STRAIN_DEF.max));   // R345: høyst 3
+  if (c.glow !== undefined) STRAIN.glow = !!c.glow;   // R348
   return STRAIN;
 }
 export const resetStrainCfg = () => Object.assign(STRAIN, STRAIN_DEF);
@@ -66,7 +71,7 @@ export function strainSpots(parts, cfg = STRAIN, prev = null) {
     let s;
     if (p.kind === 'chain') s = hotSpot(p.pts); else s = { u: p.u, v: p.v, ang: p.rot || 0 };
     if (!s || !Number.isFinite(s.u) || !Number.isFinite(s.v)) continue;
-    out.push({ id: p.id, type: p.type, mat: strainMat(p.type), k, s: p.stress, u: s.u, v: s.v, ang: s.ang, h: t.h || 0.4, r: k + (was ? hold : 0) });
+    out.push({ id: p.id, type: p.type, mat: strainMat(p.type), k, s: p.stress, u: s.u, v: s.v, ang: s.ang, h: t.h || 0.4, r: k + (was ? hold : 0), w: t.w || 1, pts: p.kind === 'chain' ? p.pts : null, cu: p.u, cv: p.v, rot: p.rot || 0 });   // R348: w, pts, cu, cv, rot = hele staven (rød glød)
   }
   out.sort((a, b) => b.r - a.r || (a.id < b.id ? -1 : 1));
   const max = Math.min(3, cfg.max || 3);
@@ -145,7 +150,7 @@ export function createStrain(cfg = STRAIN) {
       if (!cfg.on) return fresh;
       for (const sp of spots || []) {
         if (!seen.has(sp.mat)) { seen.add(sp.mat); fresh.push(sp); }
-        if (sp.k < (cfg.bitsFrom ?? 0)) { acc.set(sp.id, 0); continue; }   // R345: biter bare rett før brudd (fra halvveis mellom terskel og brudd)
+        if (cfg.glow || sp.k < (cfg.bitsFrom ?? 0)) { acc.set(sp.id, 0); continue; }   // R348: med rød glød ingen støv, fliser eller gnister   // R345: biter bare rett før brudd (fra halvveis mellom terskel og brudd)
         let x = (acc.get(sp.id) || 0) + cfg.rate * (sp.mat === 'steel' ? 1.4 : 1) * sp.k * sp.k * dt;
         while (x >= 1) { spawn(sp); x -= 1; }
         acc.set(sp.id, x);
