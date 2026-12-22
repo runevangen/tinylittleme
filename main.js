@@ -139,6 +139,7 @@ import { makeFloorDetail } from './floordetail.js';
 import { makeWallDecor } from './wall_decor.js';
 import { makeRoomLight } from './room_light.js';
 import { makeFallHeight } from './fallheight.js';
+import { LOOK, lookNorm, createLookTurn } from './lookturn_logic.js';
 import { createGyroView } from './gyro_view.js';
 import { GYRO, gyroNorm, createGyro, createGyroAccess, addFavOnce } from './gyro_logic.js';
 import { FPSRUN, normSec as frunNormSec, planRun, createRunner, createStartProbe, tableText as frunTable, logLine as frunLog, saveRun as frunSaveRun, reportText as frunReport, pickLightsOff, kindOfLight, ROOM_FPS, addRoomFps, roomFps } from './fpsrun_logic.js';
@@ -1233,6 +1234,8 @@ function poseHero(p, now, dt, mode) {
     if (Math.hypot(jx, jz) > 0.2) { const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw); T.hy += clampN(angDiff(hero.yaw, Math.atan2(cy * jx - sy * jz, -sy * jx - cy * jz)), -0.8, 0.8) * 0.5; }
   }
 
+  if (lookHead != null) T.hy = T.hy * 0.25 + lookHead;   // R358: hodet ser dit du ser
+
   // reaksjoner (polish.js): jubel og sprett når en maur knuses, rykk og sammenkrøping når en støter deg
   const rx = react.update(dt);
   if (rx.active) {
@@ -2066,14 +2069,22 @@ function setGyro(v) { gyroMode = gyroNorm(v); gyro.clear(); if (gyroMode === 'av
 if (gyroMode !== 'av') gyroAcc.ask();   // siden er åpnet på nytt: er det gitt lov før, starter den uten spørsmål; ellers kommer kortet når spillet er i gang (gyroTick)
 document.addEventListener('visibilitychange', () => gyro.clear());
 const gyroOk = () => !gyroV.open && mode === 'play' && $('panel').classList.contains('hide') && !won && !menuOpen && !camAnim && !introSweep && !ov.active && !bld.active && !lab3dV.active && !bossFighting();
+// R358 (fra Rune): ser du til siden mens tiny står stille, snur hodet seg dit, og kroppen følger rolig etter (lookturn_logic.js)
+let lookTurn = lookNorm(store.get(LOOK.key, LOOK.def)), lookHead = null, lookWas = false; const lookT = createLookTurn();
+function lookTick(dt, ix, iz) {
+  const p = player, still = mode === 'play' && !P.faceCam && !viewFirst && !won && !camAnim && !introSweep && !ov.active && !bld.active && !lab3dV.active && Math.hypot(ix, iz) < 0.05 && p.onGround && p.state === 'ground' && !(p.windup > 0) && !(p.recover > 0) && !(p.pushT > 0) && Math.hypot(p.vx, p.vz) < 0.3;
+  const o = lookT.step(dt, { level: lookTurn, still, body: !p.carry && !p.aiming, face: Math.atan2(p.fx, p.fz), look: cam.yaw + Math.PI });
+  lookHead = o.head; if (o.face != null) { p.fx = Math.sin(o.face); p.fz = Math.cos(o.face); }
+  if (lookT.turning && !lookWas) logEv('figur', 'snur seg dit du ser'); lookWas = lookT.turning;
+}
 function gyroTick() {
   if (gyroMode === 'av') return; const now = performance.now(), late = now - gyroLast > 300, g = gyro.take(GYRO.gain[gyroMode]); gyroLast = now; if (gyroV.open) gyroV.move(g.yaw, g.pitch); else if (!gyroCard && ['venter', 'nektet', 'stille'].includes(gyroAcc.state) && gyroOk()) { gyroCard = true; gyroV.show(); gyroV.state(gyroAcc.state); } if (late /* vridning mens spillet sto stille gir ikke rykk */ || !gyroOk() || (!g.yaw && !g.pitch)) return;
-  cam.yaw += g.yaw; const lim = viewFirst ? [-1.25, 1.25] : viewMode === 'shoulder' ? [-0.85, 1.2] : [-0.85, 1.35]; cam.pitch = Math.min(lim[1], Math.max(lim[0], cam.pitch - g.pitch));
+  cam.yaw += g.yaw; lookT.user(g.yaw); const lim = viewFirst ? [-1.25, 1.25] : viewMode === 'shoulder' ? [-0.85, 1.2] : [-0.85, 1.35]; cam.pitch = Math.min(lim[1], Math.max(lim[0], cam.pitch - g.pitch));
   gyroDeg += Math.hypot(g.yaw, g.pitch) * 57.3; if (g.fast) lastDrag = performance.now() / 1000;
 }
 function dragCam(dx, dy) {                                           // felles for canvas, knapper og toppbånd (R59)
   const c = activeCam();
-  camAnim = null; c.yaw -= yawDelta(dx, camSens); lastDrag = performance.now() / 1000; metrics.dragPx += Math.abs(dx) + Math.abs(dy); metrics.yawUser += Math.abs(yawDelta(dx, camSens));
+  camAnim = null; c.yaw -= yawDelta(dx, camSens); if (c === cam) lookT.user(-yawDelta(dx, camSens)); lastDrag = performance.now() / 1000; metrics.dragPx += Math.abs(dx) + Math.abs(dy); metrics.yawUser += Math.abs(yawDelta(dx, camSens));
   c.pitch += pitchDelta(dy, camSens, camInvY && mode !== 'plan');
   const lim = mode === 'plan' ? [-0.3, 1.5] : viewFirst ? [-1.25, 1.25] : viewMode === 'shoulder' ? [-0.85, 1.2] : [-0.85, 1.35];
   c.pitch = Math.min(lim[1], Math.max(lim[0], c.pitch));
@@ -2114,7 +2125,7 @@ canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(e.de
 // PC: musestyring som i PUBG (pekerlås): musa dreier blikket, venstre knapp = TA (hold = lad kast), høyre = GREP
 document.addEventListener('mousemove', (e) => {
   if (document.pointerLockElement !== canvas || mode !== 'play') return;
-  cam.yaw -= e.movementX * 0.0022 * camSens * mouseSens; lastDrag = performance.now() / 1000; camAnim = null;
+  cam.yaw -= e.movementX * 0.0022 * camSens * mouseSens; lookT.user(-e.movementX * 0.0022 * camSens * mouseSens); lastDrag = performance.now() / 1000; camAnim = null;
   const lim = viewFirst ? [-1.25, 1.25] : viewMode === 'shoulder' ? [-0.85, 1.2] : [-0.85, 1.35];
   cam.pitch = Math.min(lim[1], Math.max(lim[0], cam.pitch + e.movementY * 0.0018 * camSens * mouseSens * (camInvY ? -1 : 1)));
 });
@@ -2624,6 +2635,7 @@ const SETTINGS = [
   fl('aimthrow', 'styring', 'Kast med dra og slipp (hold TA, dra ned)', true, () => aimThrowOn, kp('tlm.aimthrow', (v) => { aimThrowOn = v; })),
   fl('camrelay', 'kamera', 'Dra fra knapper, kantfeltet rundt dem og toppbåndet dreier kameraet (høyre tommel)', true, () => camRelayOn, kp('tlm.camrelay', (v) => { camRelayOn = v; relay.clear(); logEv('kamera', v ? 'dra fra knapper på' : 'dra fra knapper av'); })),
   rg('camslop', 'admin', 'Kamera: piksler fingeren må flytte seg fra en knapp før det regnes som dra', CAM_SLOP, 3, 24, 1, () => camSlop, kp('tlm.camslop', (v) => { camSlop = v; })),
+  sl('lookturn', 'styring', 'Figuren snur seg dit du ser når den står stille (hodet med en gang, kroppen når du ser langt til siden)', LOOK.def, LOOK.steps, () => lookTurn, (v) => { lookTurn = lookNorm(v); store.set(LOOK.key, lookTurn); lookT.reset(); logEv('innstilling', `figuren snur seg: ${lookTurn}`); }),
   fl('dbltap', 'styring', 'Dobbelttrykk på skjermen sentrerer kameraet', true, () => dblTapOn, kp('tlm.dbltap', (v) => { dblTapOn = v; })),
   fl('showmapbtn', 'styring', 'Vis kart-knappen (oversikt) ved siden av ◎. Av = ingen knapp; minikartet øverst virker fortsatt', false, () => showMapBtn, kp('tlm.showmapbtn2', (v) => { showMapBtn = v; applyUiFlags(); })),
   fl('showcenter', 'styring', 'Vis ◎-knappen (sentrer kamera)', false, () => showCenter, kp('tlm.showcenter2', (v) => { showCenter = v; applyUiFlags(); })),
@@ -3337,6 +3349,7 @@ function update(dt) {
   };
   frInput(inp); frTick(dt); jumpEdge = grabEdge = carryEdge = false;
   const pre = { onGround: player.onGround, vy: player.vy, state: player.state, windup: player.windup, carry: !!player.carry, hard: player.hardLands, reach: player.reach > 0, bodies: (LEVEL.bodies || []).map((b) => b.min[0] + b.min[2]) };
+  lookTick(dt, ix, iz);   // R358
   variant.beforeStep(player, dt, mode === 'play' && !won);
   if (!bld.hopTick?.(dt)) step(player, inp, dt, LEVEL);   // R339: mens tiny hopper tilbake til kanten (broen røk i verdenen), styrer hoppet figuren
   variant.afterStep();

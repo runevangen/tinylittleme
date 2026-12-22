@@ -223,6 +223,7 @@ export const SETTING_TEXT = {
   mouselook: ['Musestyring (klikk i bildet: musa ser deg rundt, venstre = TA, høyre = GREP)', 'Mouse control (click the picture: the mouse looks around, left = TAKE, right = GRAB)'],
   aimthrow: ['Kast med dra og slipp (hold TA, dra ned)', 'Throw with drag and release (hold TAKE, drag down)'],
   camrelay: ['Dra fra knappene, kantfeltet rundt dem og toppbåndet dreier kameraet (høyre tommel)', 'Dragging from the buttons, the edge area around them and the top bar turns the camera (right thumb)'],
+  lookturn: ['Figuren snur seg dit du ser når den står stille (hodet med en gang, kroppen når du ser langt til siden)', 'The figure turns to where you look when standing still (head at once, body when you look far to the side)'],
   dbltap: ['Dobbelttrykk på skjermen sentrerer kameraet', 'Double-tap on the screen centers the camera'],
   showmapbtn: ['Vis kart-knappen (oversikt) ved siden av ◎. Av = ingen knapp; minikartet øverst virker fortsatt', 'Show the map button (overview) next to ◎. Off = no button; the mini map at the top still works'],
   showcenter: ['Vis ◎-knappen (sentrer kamera)', 'Show the ◎ button (center camera)'],

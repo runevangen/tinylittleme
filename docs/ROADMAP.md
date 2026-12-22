@@ -52,6 +52,8 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 **Gjort:** `build_sackcap_logic.js`/`build_sackcap_view.js`: når PRØV starter står det øverst (byggeskjermen og 3D-filmen) at broen prøves flere ganger med tyngre sekk (1 av 3 …), og ved hver ny runde «Holdt! Nå en tyngre sekk …». Ingen sperre, blekner selv. SETTINGS `buildsackcap`, logEv «R351 …», test `test_sackcap.mjs`, NYTT-rad.
 
+### [x] R358 · Tiny snur seg dit du ser (Fra Rune) (v2.446)
+Rune valgte «Hodet, så kroppen». Bare når tiny står stille, og bare av blikk du dreier selv (tommel, gyro, mus).
 ### [x] R357 · Lesbar tekst i byggeskjermen og luft mellom trollmannen og tiny (Fra tester: Rune) (v2.440)
 Tre meldinger på BETA 2 (v2.437). Hvit skrift på mørk bunn for hjelpetekst, kostnad og materialpris; trollmannen står 2,4 enheter fra målet.
 ### [x] R356 · Gyro som finsikte (Fra tester: flere, via Rune) (v2.439, prøve)

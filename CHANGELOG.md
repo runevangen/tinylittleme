@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.446** – R358 (fra Rune): tiny snur seg dit du ser når den står stille. Hodet følger blikket med en gang; ser du mer enn ca. 60° til siden, følger kroppen rolig etter. Bærer tiny noe, er det bare hodet. Når tiny går, styrer stikka som før. Valg i ⚙ → Styring (Av / Bare hodet / Hodet, så kroppen). `lookturn_logic.js`.
 - **2.445** – Lange stedsnavn i byggeskjermen (over 32 tegn, som runde 2 av Hyllebroen) får litt mindre skrift, så de ikke kuttes på smale telefoner. Funnet av layout-testen på GitHub.
 - **2.444** – Bare GitHub-sjekken (ingen endring i spillet): tidsgrensen er 60 minutter (før 30), fordi testene noen ganger bruker 20 minutter der og sjekken ble avbrutt.
 - **2.443** – R356, oppfølging (fra tester: Rune): iPhone spurte aldri om lov til gyro. Spørsmålet kom fra valglista og fra neste trykk hvor som helst, og et forsøk uten svar sperret de neste. Nå åpnes et kort med knappen SLÅ PÅ GYRO som spør direkte, sier hva telefonen svarte og viser en prikk som følger vridningen. Ny lasting: har du alt sagt ja, starter gyroen av seg selv; ellers kommer kortet. `gyro_view.js`.
