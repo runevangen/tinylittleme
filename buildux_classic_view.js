@@ -18,7 +18,7 @@ export const cbxCss = () => `
 #bld .cxprobe{display:block;position:absolute;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);pointer-events:none}
 #bld.cbx .cbx{display:block}
 #bld.cbx .bt.top,#bld.cbx .bt.bot,#bld.cbx .zoom,#bld.cbx .tools,#bld.cbx:not(.cxopen) .lab,#bld.cbx:not(.cxopen) .loads,#bld.cbx:not(.cxopen) .share{display:none!important}
-#bld.cbx .hint{top:calc(${SAFE_T} + 56px);font-size:12.5px;line-height:1.25;z-index:2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}   /* R109: høyst to linjer */
+#bld.cbx .hint{top:calc(${SAFE_T} + 56px);font-size:12.5px;line-height:1.25;padding:3px 8px;max-width:calc(100% - 8px);z-index:2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}   /* R109: høyst to linjer */
 body.building #qbtn{z-index:30!important;pointer-events:auto!important}   /* R109: ⚑ ligger over alt i byggeskjermen */
 #bld .cbx button{pointer-events:auto;font-family:system-ui}
 #bld .cbx .cxtop{position:absolute;left:0;right:0;top:${SAFE_T};height:48px;display:flex;gap:8px;padding:0 8px;padding-right:max(52px,calc(env(safe-area-inset-right) + 52px));align-items:stretch;pointer-events:none;z-index:3}

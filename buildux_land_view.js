@@ -15,7 +15,7 @@ export const landCss = () => `
 #bld .bxbanner span{flex:1 1 auto}
 #bld .bxbanner button{flex:0 0 48px;width:48px;height:48px;border:0;background:none;color:#ffd23f;font:800 20px/1 system-ui;padding:0}
 #bld.bux.bxland .bux{display:contents}
-#bld.bux.bxland .bxbanner{display:none!important}
+#bld.bux.bxland .bxbanner,#bld.bux.sim .bxbanner{display:none!important}
 #bld.bux.bxland{--bxl:calc(var(--pw,80px) + env(safe-area-inset-left));--bxr:calc(var(--pw,80px) + env(safe-area-inset-right));--bxb:52px}
 #bld.bux.bxland .bux .bxtop,#bld.bux.bxland .bux .bxbot,#bld.bux.bxland .bux .bxrow,#bld.bux.bxland .bux .bxgo{display:contents}
 #bld.bux.bxland .bxrail{display:block;position:absolute;top:0;bottom:0;z-index:2;background:linear-gradient(#111a2ef2,#0b1020f2);pointer-events:auto}
