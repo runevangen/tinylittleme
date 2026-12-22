@@ -44,23 +44,24 @@ export function createGyro() {
     take(gain) { const o = { yaw: outY * gain, pitch: outP * gain, fast: Math.hypot(vy, vp) / D > GYRO.hold }; outY = outP = 0; return o; },
   };
 }
-// Bevegelse krever tillatelse på iPhone, gitt rett etter et trykk. Uten trykk svarer Safari med feil: da prøver vi igjen ved neste trykk. «denied» er et ekte nei.
+// Bevegelse krever tillatelse på iPhone, og Safari spør bare når spørsmålet kommer rett fra et trykk på en knapp. ask(true) = fra et slikt trykk (spør alltid på nytt, også om et tidligere svar aldri kom).
+// ask() uten trykk (når siden åpnes) lykkes bare hvis lov alt er gitt; ellers «venter» den, og spillet viser kortet med knappen. «nektet» er et ekte nei, «avvist» at Safari ikke ville spørre.
 export function createGyroAccess({ getEvent, onData, onState = () => {}, target, later = (f, ms) => setTimeout(f, ms) }) {
-  let state = 'av', got = 0, asking = false, run = 0;
+  let state = 'av', got = 0, run = 0, error = '';
   const set = (s) => { if (s !== state) { state = s; onState(s); } };
   const ev = (e) => { if (typeof e.alpha !== 'number') return; if (!got) { got = 1; set('paa'); } onData(e); };
   const listen = () => { target.addEventListener('deviceorientation', ev); const id = run; later(() => { if (id === run && !got && state !== 'av') set('stille'); }, GYRO.waitMs); };
   return {
-    get state() { return state; },
-    start() {                                       // kalles når valget slås på, og ved trykk så lenge vi venter
-      if (asking || (state !== 'av' && state !== 'venter')) return; const E = getEvent();
+    get state() { return state; }, get error() { return error; },
+    ask(tap = false) {
+      if (state === 'paa') return; const E = getEvent(), id = ++run; got = 0;
       if (!E) { set('mangler'); return; }
       if (typeof E.requestPermission !== 'function') { set('starter'); listen(); return; }
-      asking = true; const id = run; if (state === 'av') set('venter');
       let p; try { p = E.requestPermission(); } catch (e) { p = Promise.reject(e); }
-      p.then((r) => { asking = false; if (id !== run) return; if (r === 'granted') { set('starter'); listen(); } else set('nektet'); }, () => { asking = false; });
+      if (!tap) set('venter');
+      p.then((r) => { if (id !== run) return; if (r === 'granted') { set('starter'); listen(); } else { error = String(r); set('nektet'); } }, (e) => { if (id !== run) return; error = String(e?.name || e); set(tap ? 'avvist' : 'venter'); });
     },
-    stop() { run++; asking = false; got = 0; target.removeEventListener('deviceorientation', ev); set('av'); },
+    stop() { run++; got = 0; target.removeEventListener('deviceorientation', ev); set('av'); },
   };
 }
 // legges én gang i ★ Favoritter når den kommer ut (fra Rune), så testerne finner den; tar du bort stjernen, blir den borte

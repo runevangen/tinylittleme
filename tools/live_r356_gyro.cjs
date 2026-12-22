@@ -12,7 +12,8 @@ let bad = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FEIL', m); if (!c)
   pg.on('pageerror', (e) => errs.push(e.message));
   await pg.addInitScript(() => {
     for (const [k, v] of [['tlm.intro', 0], ['tlm.introsweep', false], ['tlm.story', false], ['tlm.trh.off', 1]]) if (localStorage.getItem(k) === null) localStorage.setItem(k, JSON.stringify(v));
-    window.__ask = 0; window.DeviceOrientationEvent.requestPermission = () => { window.__ask++; return navigator.userActivation.isActive ? Promise.resolve('granted') : Promise.reject(new Error('NotAllowedError')); };
+    window.__ask = 0; window.DeviceOrientationEvent.requestPermission = () => { window.__ask++; /* som Safari: valglista teller ikke; bare et klikk på en knapp */ return window.__btn ? Promise.resolve('granted') : Promise.reject(new Error('NotAllowedError')); };
+    addEventListener('click', (e) => { window.__btn = e.target.closest?.('button') ? 1 : 0; setTimeout(() => { window.__btn = 0; }, 0); }, true);
     window.__a = 0;
     // vrir telefonen med jevn fart mens spillets egen løkke går
     window.__turn = async (da, dbeta, n = 40) => { for (let i = 0; i < n; i++) { window.__a += da / n; window.__b = (window.__b ?? 70) + dbeta / n; window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: (window.__a + 360) % 360, beta: window.__b, gamma: 0 })); await new Promise((r) => setTimeout(r, 16)); } await new Promise((r) => setTimeout(r, 100)); };
@@ -28,14 +29,14 @@ let bad = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FEIL', m); if (!c)
   await pg.waitForTimeout(500); let sel = pg.locator('details[data-g="fav"] select[data-s="gyro"]');
   ok(await sel.count() === 1, 'valget vises i ★ Favoritter'); if (dir) { fs.mkdirSync(dir, { recursive: true }); await pg.screenshot({ path: path.join(dir, 'gyro_favoritt.png'), timeout: 90000 }); }
   await tune(); await sel.selectOption('normal'); await pg.waitForTimeout(200);
-  console.log('spurt', await pg.evaluate(() => window.__ask)); const c0 = await cam(); await pg.evaluate(() => window.__turn(8, 0)); const c0b = await cam(); ok(Math.abs(c0b.yaw - c0.yaw) < 1e-6, 'åpen meny: bildet står');
+  ok(await pg.locator('#gycard .gyask').isVisible(), 'kortet med SLÅ PÅ GYRO åpnes'); if (dir) await pg.screenshot({ path: path.join(dir, 'gyro_kort.png'), timeout: 90000 }); await pg.locator('#gycard .gyask').tap(); await pg.waitForTimeout(200); ok(await pg.evaluate(() => window.__ask) === 1, 'knappen spør telefonen'); const c0 = await cam(); await pg.evaluate(() => window.__turn(8, 0)); const c0b = await cam(); ok(Math.abs(c0b.yaw - c0.yaw) < 1e-6, 'åpent kort: bildet står'); ok(/translate\(-?[1-9]/.test(await pg.evaluate(() => document.querySelector('#gycard i').style.transform)), 'prikken følger telefonen'); if (dir) await pg.screenshot({ path: path.join(dir, 'gyro_virker.png'), timeout: 90000 }); await pg.locator('#gycard .gyx').tap();
   await pg.evaluate(() => { const x = document.querySelector('#gear, #bGear, #bSet, #bCog'); if (x) x.click(); }); await pg.waitForTimeout(400);
   await pg.touchscreen.tap(200, 330); await pg.waitForTimeout(1300);
   let a = await cam(); await pg.evaluate(() => window.__turn(10, 0)); let z = await cam(); console.log('venstre 10°', ((z.yaw - a.yaw) * 57.3).toFixed(1)); ok(z.yaw - a.yaw > 0.2 && z.yaw - a.yaw < 0.55, 'vri mot venstre: blikket går mot venstre, ca. 2,5 ganger');
   a = await cam(); await pg.evaluate(() => window.__turn(0, 6)); z = await cam(); console.log('opp 6°', ((a.pitch - z.pitch) * 57.3).toFixed(1)); ok(a.pitch - z.pitch > 0.1, 'vipp opp: blikket går opp');
   a = await cam(); await pg.evaluate(async () => { for (let i = 0; i < 60; i++) { window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: (window.__a + 360 + 0.02 * Math.sin(i)) % 360, beta: window.__b + 0.02 * Math.cos(i * 1.3), gamma: 0 })); await new Promise((r) => setTimeout(r, 16)); } }); z = await cam(); ok(Math.abs(z.yaw - a.yaw) < 0.01, 'skjelving: bildet står');
   ok((await pg.evaluate(() => window.__game.report ? window.__game.report() : 'gyro normal')).includes('gyro normal'), 'testrapporten viser bruken');
-  await load(); await tune(); await pg.waitForTimeout(300); a = await cam(); await pg.touchscreen.tap(200, 330); await pg.waitForTimeout(1300); a = await cam(); await pg.evaluate(() => window.__turn(-10, 0)); z = await cam(); ok(z.yaw - a.yaw < -0.2, 'ny lasting: på igjen etter første trykk, og høyre er høyre');
+  await load(); await tune(); await pg.waitForTimeout(600); ok(await pg.locator('#gycard .gyask').isVisible(), 'ny lasting uten lov: kortet kommer'); await pg.locator('#gycard .gyask').tap(); await pg.waitForTimeout(100); await pg.evaluate(() => window.__turn(1, 0)); await pg.locator('#gycard .gyx').tap(); await pg.waitForTimeout(200); a = await cam(); await pg.evaluate(() => window.__turn(-10, 0)); z = await cam(); ok(z.yaw - a.yaw < -0.2, 'ny lasting: på igjen, og høyre er høyre');
   await pg.evaluate(() => window.__game.setOpt('gyro', 'av')); a = await cam(); await pg.evaluate(() => window.__turn(10, 0)); z = await cam(); ok(Math.abs(z.yaw - a.yaw) < 1e-6, 'Av: ingen virkning');
   ok(!errs.length, 'ingen feil ' + errs.join(' | ')); await b.close(); srv.close(); console.log(bad ? `r356: ${bad} FEIL` : 'r356: ok'); process.exit(bad ? 1 : 0);
 })();
