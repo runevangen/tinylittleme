@@ -46,6 +46,8 @@ export const floorBoost = (n, cfg = FAM) => 1 + cfg.floor * Math.min(cfg.floorMa
 // Ingeniør beholder den gamle nøkkelen (alt som ligger der fra før er bygd med den fysikken); Familie får egen liste. Modusen følger dermed med hvert innsendt bygg, uten endring i databasen.
 export const FAM_NET_TAG = ':fam';
 export const BRO_NET_TAG = ':bro';
+// R361: «Beste bygg»-lista på et sted er den samme som før utrullingen av Bro (bare sted 8, piloten, har egen Bro-liste), så ingen mister bygg de har delt
+export const netModeFor = (site) => { const m = famModeFor(site); return m === 'bro' && site?.id !== 'lab8' ? 'familie' : m; };
 export const netLevelKey = (base, mode) => { const m = normFamMode(mode), tag = m === 'bro' ? BRO_NET_TAG : m === 'familie' ? FAM_NET_TAG : ''; return String(base).slice(0, 40 - tag.length) + tag; };
 
 // ---------- det som skjedde i en prøve (til tekst, (i)-knappen, logg og rapport) ----------

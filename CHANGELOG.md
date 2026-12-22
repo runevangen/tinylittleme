@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.451** – R361 (fra Rune): byggingen fra BETA 1 og 2 er standard på alle brett: Bygg i verden, 3D-film, trollmannen, sekkforklaringen, hopp tilbake, brofysikk (stav for stav) og brofestet. Gamle valg settes til det nye én gang. Rettet: 3D-broen og trollmannen ble skjult i filmen på vanlige brett. Veikart for R362–R364 (`build_bridge.js`, `build_world_logic.js`, `build_cine3d_logic.js`, `grid_logic.js`, `main.js`).
 - **2.450** – Dokumentasjon: hva andre spill gjør med gyro, sammenlignet med vår egen kode, med fem rangerte forslag og kilder (`BACKLOG.md`, fra Rune). Ingen endring i spillet.
 - **2.449** – R360 (fra Rune): svingen med gyro blir stående. Vrir du telefonen mer enn ca. 8° til siden, svinger blikket, og når du retter telefonen opp igjen, blir blikket der. Mindre vridninger virker begge veier, så finsiktet er som før. Opp og ned er uendret. `STAY` i `gyro_logic.js`.
 - **2.448** – R359 (prøve, fra Rune): går tiny mer enn ca. 60° til siden for blikket, glir kameraet rolig etter og legger seg bak ham. Tiny holder kursen mens kameraet svinger, så han går ikke i ring. Små svinger og gange rett mot kameraet lar det stå; drar du selv eller bruker gyro, bestemmer du. Valg i ⚙ → Kamera. `camglide_logic.js`.

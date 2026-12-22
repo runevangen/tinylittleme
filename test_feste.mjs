@@ -19,6 +19,9 @@ for (const site of lab) {
 }
 // Ingeniør (gammel løser) ser ikke på merket: samme svar med og uten
 { const B = mk(lab.find((s) => s.id === 'lab16')), d = G.simDef(B), e = JSON.parse(JSON.stringify(d)); for (const l of e.links) delete l.seat; assert.ok(d.links.some((l) => l.seat)); assert.deepEqual(rest(d, 'ingenior'), rest(e, 'ingenior'), 'Ingeniør er som før'); }
-// de vanlige brettene er som før (ut til dem når Rune ber om det)
-for (const f of fs.readdirSync('levels').filter((x) => x.endsWith('.level.json') && !x.startsWith('bygglab'))) for (const s of JSON.parse(fs.readFileSync('levels/' + f, 'utf8')).build?.sites || []) if (s.grid?.solution) assert.ok(!mk(s).links.some((l) => l.seat), `${f} ${s.id}: uendret`);
+// R361: de vanlige brettene har samme feste som Byggeskolen, og fasitene ligger i ro ved kanten
+for (const f of fs.readdirSync('levels').filter((x) => x.endsWith('.level.json') && !x.startsWith('bygglab'))) for (const s of JSON.parse(fs.readFileSync('levels/' + f, 'utf8')).build?.sites || []) if (s.grid?.solution) {
+  const B = mk(s); for (const l of B.links.filter((q) => q.kind === 'hinge' && !q.b)) { const rod = B.placed.find((p) => p.id === l.a); assert.equal(!!(l.seat || l.rock), !/rope|cable|tau/.test(rod.type), `${f} ${s.id}: stive staver hviler i festet`); }
+  const r = rest(G.simDef(B), 'bro'); out.push(`${s.id} ${r.sag.toFixed(3)}`); assert.ok(r.sag < 0.15, `${f} ${s.id}: synker ikke ved kanten (${r.sag.toFixed(3)})`); assert.ok(r.jit < 0.002, `${f} ${s.id}: ingen sitring (${r.jit})`);
+}
 console.log('OK test_feste: sig i ro ' + out.join(', '));

@@ -4,12 +4,12 @@
 // (build_sackcap_view.js), er ingen sperre (ingenting å trykke bort) og blekner av seg selv. Delt kode for alle Bygglab-steder (og brobrett med valget «alle»).
 import { SACK } from './build_sack_logic.js';
 
-// introT/nextT = hvor lenge teksten står (sekunder), fade = inn/ut (sekunder). scopes: lab = bare Byggeskolen (standard, R227), all = alle brobrett, off = av (toast som før)
+// introT/nextT = hvor lenge teksten står (sekunder), fade = inn/ut (sekunder). scopes: all = alle brobrett (standard, R361), lab = bare Byggeskolen, off = av (toast som før)
 export const SACKCAP = { introT: 4.5, nextT: 3.2, fade: 0.35, scopes: ['lab', 'all', 'off'] };
-export const sackCapScope = (v) => (SACKCAP.scopes.includes(v) ? v : 'lab');
+export const sackCapScope = (v) => (SACKCAP.scopes.includes(v) ? v : 'all');
 
 // skal forklaringen vises her? sack = valget «Sekken vokser», grid = rutenett-bygg (bare da kommer sekkrundene), replay = avspilling
-export function sackCapOn({ scope = 'lab', lab = false, sack = true, grid = false, replay = false } = {}) {
+export function sackCapOn({ scope = 'all', lab = false, sack = true, grid = false, replay = false } = {}) {
   const s = sackCapScope(scope);
   if (s === 'off' || !sack || !grid || replay) return false;
   return s === 'all' || !!lab;

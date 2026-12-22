@@ -15,8 +15,8 @@ export const BOUNCE = {
   maxAge: 30,     // eldre enn dette (s) uten fast grunn: ikke hopp (figuren har vært borte fra kanten lenge, f.eks. fløyet)
 };
 export const BOUNCE_SCOPES = ['lab', 'all'];
-// R339 punkt 4: først i Byggeskolen (scope 'lab', standard); på de vanlige brettene bare når Rune ber om det (admin: 'all')
-export const bounceOn = ({ on = true, lab = false, scope = 'lab' } = {}) => !!on && (scope === 'all' || !!lab);
+// R339 punkt 4, R361 (fra Rune): alle brobrett (scope 'all', standard); 'lab' = bare Byggeskolen (admin)
+export const bounceOn = ({ on = true, lab = false, scope = 'all' } = {}) => !!on && (scope === 'all' || !!lab);
 
 export const createBounceWatch = () => ({ safe: null, age: 0, onBuilt: null });
 

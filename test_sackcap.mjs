@@ -9,13 +9,14 @@ import { makeT } from './i18n.js';
 // hvor den vises: Byggeskolen som standard (R227), alle brobrett på valg, aldri uten sekk-stigen
 const lab = { scope: 'lab', lab: true, sack: true, grid: true, replay: false };
 assert.equal(sackCapOn(lab), true, 'Bygglab-sted med sekk-stigen: forklaringen vises');
-assert.equal(sackCapOn({ ...lab, lab: false }), false, 'vanlig brobrett: ikke før Rune ber om det');
+assert.equal(sackCapOn({ ...lab, lab: false, scope: undefined }), true, 'R361: vanlig brobrett som standard');
+assert.equal(sackCapOn({ ...lab, lab: false, scope: 'lab' }), false, 'valget «Bare Byggeskolen»');
 assert.equal(sackCapOn({ ...lab, lab: false, scope: 'all' }), true, 'valget «Alle brobrett»');
 assert.equal(sackCapOn({ ...lab, scope: 'off' }), false, 'av');
 assert.equal(sackCapOn({ ...lab, sack: false }), false, 'Sekken vokser av: ingen sekkrunder å forklare');
 assert.equal(sackCapOn({ ...lab, grid: false }), false, 'klassisk bygg har ikke sekk-stigen');
 assert.equal(sackCapOn({ ...lab, replay: true }), false, 'avspilling');
-assert.equal(sackCapOn({ ...lab, scope: 'tull' }), true, 'ukjent verdi = standard (lab)'); assert.equal(sackCapScope('tull'), 'lab'); assert.equal(sackCapScope('all'), 'all');
+assert.equal(sackCapOn({ ...lab, scope: 'tull' }), true, 'ukjent verdi = standard (alle)'); assert.equal(sackCapScope('tull'), 'all'); assert.equal(sackCapScope('all'), 'all');
 assert.equal(sackCapOn(), false);
 
 // tekstene: antallet fra sekk-stigen, knappen PRØV/TRY (ikke taster), norsk og engelsk

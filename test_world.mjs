@@ -71,7 +71,7 @@ assert.equal(Wl.inFront(20, 0), true, 'fremre vegg skjules'); assert.equal(Wl.in
 
 // valget: under Bygging, av som standard; «Frys og zoom» er borte
 const main = fs.readFileSync('main.js', 'utf8');
-assert.ok(/fl\('buildinworld', 'bygging'/.test(main) && /tlm\.buildinworld', null\)/.test(main) && /buildWorldChoice\(buildInWorld, levelId === 'bygglab'\)/.test(main), 'valget ligger under Bygging, av som standard');
+assert.ok(/fl\('buildinworld', 'bygging'/.test(main) && /tlm\.buildinworld', null\)/.test(main) && /buildWorldChoice\(buildInWorld\)/.test(main) && /migrateNewBuild\(store\)/.test(main), 'valget ligger under Bygging, på som standard (R361)');
 assert.ok(!/buildfreeze'|build_freeze|freezeStart/.test(main), 'frys og zoom er fjernet fra main.js');
 assert.ok(!fs.existsSync('build_freeze.js') && !fs.existsSync('test_freeze.mjs'), 'build_freeze.js og test_freeze.mjs er borte');
 assert.ok(/'build_world_logic'/.test(fs.readFileSync('index.html', 'utf8')) && !/'build_freeze'/.test(fs.readFileSync('index.html', 'utf8')), 'index.html laster den nye modulen');
@@ -92,6 +92,10 @@ assert.ok(/if \(bld\.active && bld\.world\.on\) \{ worldFrame\(dt\); return; \}/
 console.log(`bygg i verden (R303) grønn: ${n} punkter, største avvik ${worst.toFixed(4)} px`);
 
 // R343: uten eget valg er Bygg i verden på i Byggeskolen og av på andre brett; eget valg gjelder overalt
-assert.equal(Wl.worldChoice(null, true), true); assert.equal(Wl.worldChoice(undefined, true), true); assert.equal(Wl.worldChoice(null, false), false);
+assert.equal(Wl.worldChoice(null, true), true); assert.equal(Wl.worldChoice(undefined, true), true); assert.equal(Wl.worldChoice(null, false), true, 'R361: på overalt');
+{ // R361: gamle valg settes til det nye én gang, og senere valg beholdes
+  const d = { 'tlm.buildinworld': false, 'tlm.buildcine3d': 'beta', 'tlm.buildphys': 'ingenior', 'tlm.buildsack': true, 'tlm.annet': 7 }, st = { get: (k, x) => (k in d ? d[k] : x), set: (k, v) => { d[k] = v; } };
+  assert.deepEqual(Wl.migrateNewBuild(st), ['buildinworld', 'buildcine3d', 'buildphys']); assert.equal(d['tlm.buildinworld'], null); assert.equal(d['tlm.buildcine3d'], 'on'); assert.equal(d['tlm.buildphys'], 'bro'); assert.equal(d['tlm.annet'], 7);
+  d['tlm.buildinworld'] = false; assert.deepEqual(Wl.migrateNewBuild(st), []); assert.equal(d['tlm.buildinworld'], false, 'et valg etterpå beholdes'); }
 assert.equal(Wl.worldChoice(false, true), false, 'slått av selv i Byggeskolen'); assert.equal(Wl.worldChoice(true, false), true);
 console.log('test_world R343 ok');

@@ -21,9 +21,9 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
   const mesh = new THREE.InstancedMesh(geo, mat, C3_MAX); mesh.frustumCulled = false; mesh.name = 'r327-bro';
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1), C = new THREE.Color(), RED = new THREE.Color(0xff4a3a);
   M.compose(P.set(0, -9999, 0), Q.identity(), S.set(1e-3, 1e-3, 1e-3)); mesh.setMatrixAt(0, M); mesh.setColorAt(0, C.set(0xc98a45));   // instanceColor finnes fra start (samme shadernøkkel hele tiden)
-  mesh.count = 1; mesh.visible = false; scene.add(mesh);   // skjult, men i scenen: forvarmingen (main.js, R324) viser også skjulte ting og kompilerer den
+  mesh.userData.buildFilm = true; mesh.count = 1; mesh.visible = false; scene.add(mesh);   // skjult, men i scenen: forvarmingen (main.js, R324) viser også skjulte ting og kompilerer den
   const sMesh = new THREE.InstancedMesh(geo, mat, C3_STRAIN_MAX); sMesh.frustumCulled = false; sMesh.name = 'r340-belastning';   // R340: samme geo og materiale som broen = samme shaderprogram
-  sMesh.setMatrixAt(0, M); sMesh.setColorAt(0, C.set(0xc98a45)); sMesh.count = 1; sMesh.visible = false; scene.add(sMesh);
+  sMesh.setMatrixAt(0, M); sMesh.setColorAt(0, C.set(0xc98a45)); sMesh.count = 1; sMesh.visible = false; sMesh.userData.buildFilm = true; scene.add(sMesh);
   let ns = 0; const SC = new THREE.Color(), RIM = new THREE.Color(), WHITE = new THREE.Color(0xffffff);
   function putS(x, y, z, ang, len, h, d, col) {
     if (ns >= C3_STRAIN_MAX || !(len > 1e-4)) return;

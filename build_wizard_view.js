@@ -30,11 +30,11 @@ export function createWizardView({ THREE, scene }) {
   const root = new THREE.Group(); root.name = 'r353-trollmann'; const wiz = new THREE.Mesh(merged(THREE, body), mat);
   const key = new THREE.Mesh(merged(THREE, [[Cy(0.03, 0.03, 0.3, 10), GOLD, at(0, 0, 0, Math.PI / 2)], [To(0.1, 0.03), GOLD, at(-0.1, 0, -0.15)], [To(0.1, 0.03), GOLD, at(0.1, 0, -0.15)]]), mat); key.position.set(0, 0.75, -0.42);
   const staff = new THREE.Mesh(merged(THREE, [[Cy(0.03, 0.03, 1.5, 10), WOOD, at(0, 0, 0)], [starGeo(THREE, 0.18, 0.05), GOLD, at(0, 0.85, 0)], [Sp(0.085, 10), WHITE, at(0, 0.05, 0)], [Cap(0.075, 0.3), BLUED, at(-0.13, 0.08, -0.13, 1.1, 0, 0.8)]]), mat); staff.position.set(0.5, 0.78, 0.32);
-  root.add(wiz, key, staff); root.scale.setScalar(1e-3); root.visible = false; scene.add(root);
+  root.add(wiz, key, staff); root.scale.setScalar(1e-3); root.visible = false; root.userData.buildFilm = true; scene.add(root);
   for (const m of [wiz, key, staff]) { m.castShadow = true; m.receiveShadow = false; }
-  const glow = new THREE.MeshBasicMaterial({ color: 0xffe58a }), star = new THREE.Mesh(starGeo(THREE, 0.34, 0.1), glow); star.visible = false; star.name = 'r353-stjerne'; scene.add(star);
+  const glow = new THREE.MeshBasicMaterial({ color: 0xffe58a }), star = new THREE.Mesh(starGeo(THREE, 0.34, 0.1), glow); star.visible = false; star.name = 'r353-stjerne'; star.userData.buildFilm = true; scene.add(star);
   const tm = new THREE.InstancedMesh(starGeo(THREE, 0.1, 0.02), new THREE.MeshBasicMaterial({ color: 0xffffff }), WIZ_DEF_TRAIL); tm.frustumCulled = false; tm.visible = false; tm.name = 'r353-dryss';
-  const C = new THREE.Color(), D = new THREE.Object3D(), q = [0, 0, 0]; for (let i = 0; i < WIZ_DEF_TRAIL; i++) { tm.setColorAt(i, C.set(['#ffd257', '#fff6e6', '#ff8a3c'][i % 3])); D.scale.setScalar(1e-3); D.updateMatrix(); tm.setMatrixAt(i, D.matrix); } scene.add(tm);
+  const C = new THREE.Color(), D = new THREE.Object3D(), q = [0, 0, 0]; for (let i = 0; i < WIZ_DEF_TRAIL; i++) { tm.setColorAt(i, C.set(['#ffd257', '#fff6e6', '#ff8a3c'][i % 3])); D.scale.setScalar(1e-3); D.updateMatrix(); tm.setMatrixAt(i, D.matrix); } tm.userData.buildFilm = true; scene.add(tm);
   let T = 0, shown = 0;
   // ett bilde. s = { spot: [x, y, z], size (0..1, hvor langt han er sprettet fram), t (trollets tid, < 0 = ikke begynt), a, b (stjernens ender), z, side (kameraets side), dir }, eller null = borte
   function frame(dt, s) {

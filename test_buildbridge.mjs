@@ -19,12 +19,12 @@ const s8 = siteOf('lab8'), st8 = GS.stageOf(s8), defOf = (code) => G.simDefAuto(
 {
   F.resetFamCfg(); BR.resetBroCfg();
   assert.ok(F.FAM_MODES.includes('bro')); assert.equal(F.FAM_DEF.mode, 'bro'); assert.equal(F.normFamMode('bro'), 'bro'); assert.equal(F.famLike('bro'), true); assert.equal(F.famLike('ingenior'), false);
-  assert.deepEqual(BR.BRO.sites, ['lab8'], 'piloten er bare sted 8');
-  assert.equal(F.famModeFor(s8), 'bro'); assert.equal(F.famModeFor(siteOf('lab1')), 'familie', 'andre Bygglab-steder faller tilbake til Familie'); assert.equal(F.famModeFor({ id: 'bro1' }), 'familie', 'R315: vanlige brett: Familie (Bro bare på piloten)');
-  assert.equal(F.famOn(s8), true); assert.ok(F.famOpts(s8).bridge && F.famOpts(s8).fam, 'Bro sender fam og bridge til fysikken'); assert.equal(F.famOpts(siteOf('lab1')).bridge.free, true, 'R257: Familie på de andre stedene har bare fallet (stive biter), ikke køen'); assert.equal(F.famOpts(siteOf('lab1')).bridge.order, false); assert.ok(F.famOpts({ id: 'bro1' }).fam && !F.famOpts({ id: 'bro1' }).bridge.order, 'R315: Familie (uten køen) på vanlige brett'); F.setFamCfg({ scope: 'lab' }); assert.deepEqual(F.famOpts({ id: 'bro1' }), {}, 'scope lab: Ingeniør'); F.setFamCfg({ scope: 'all' });
+  assert.deepEqual(BR.BRO.sites, ['*'], 'R361: alle steder i rutenettet');
+  assert.equal(F.famModeFor(s8), 'bro'); assert.equal(F.famModeFor(siteOf('lab1')), 'bro', 'R361: også de andre stedene'); assert.equal(F.famModeFor({ id: 'hylle2', grid: { step: 1 } }), 'bro', 'R361: vanlige rutenett-brett'); assert.equal(F.netModeFor(siteOf('lab1')), 'familie', '«Beste bygg» beholder lista stedet hadde'); assert.equal(F.netModeFor(s8), 'bro'); assert.equal(F.famModeFor({ id: 'bro1' }), 'familie', 'klassiske steder (uten rutenett): Familie');
+  assert.equal(F.famOn(s8), true); assert.ok(F.famOpts(s8).bridge && F.famOpts(s8).fam, 'Bro sender fam og bridge til fysikken'); assert.equal(F.famOptsOf('familie').bridge.free, true, 'R257: Familie på de andre stedene har bare fallet (stive biter), ikke køen'); assert.equal(F.famOptsOf('familie').bridge.order, false); assert.ok(F.famOpts({ id: 'bro1' }).fam && !F.famOpts({ id: 'bro1' }).bridge.order, 'R315: Familie (uten køen) på vanlige brett'); F.setFamCfg({ scope: 'lab' }); assert.deepEqual(F.famOpts({ id: 'bro1' }), {}, 'scope lab: Ingeniør'); F.setFamCfg({ scope: 'all' });
   F.setFamCfg({ mode: 'familie' }); assert.equal(F.famModeFor(s8), 'familie', 'å velge Familie slår Bro av'); assert.equal(F.famOpts(s8).bridge.free, true, 'køen er av, fallet er igjen (R257)');
   F.setFamCfg({ mode: 'ingenior' }); assert.equal(F.famModeFor(s8), 'ingenior'); assert.deepEqual(F.famOpts(s8), {});
-  F.resetFamCfg(); BR.setBroCfg({ sites: ['lab8', 'lab2'] }); assert.equal(F.famModeFor(siteOf('lab2')), 'bro', 'flere steder senere: legg id-en i BRO.sites'); BR.resetBroCfg();
+  F.resetFamCfg(); BR.setBroCfg({ sites: ['lab8', 'lab2'] }); assert.equal(F.famModeFor(siteOf('lab2')), 'bro'); assert.equal(F.famModeFor(siteOf('lab1')), 'familie', 'en liste med id-er begrenser'); BR.resetBroCfg();
   BR.setBroCfg({ gap: 99, tint: -3 }); assert.ok(BR.BRO.gap <= 3 && BR.BRO.tint >= 0, 'finjusteringer klemmes'); BR.resetBroCfg(); assert.equal(BR.BRO.gap, BR.BRO_DEF.gap);
   assert.equal(F.netLevelKey('bygglab:lab8', 'bro'), 'bygglab:lab8:bro'); assert.equal(F.netLevelKey('bygglab:lab8', 'familie'), 'bygglab:lab8:fam'); assert.equal(F.netLevelKey('bygglab:lab8', 'ingenior'), 'bygglab:lab8', 'egne lister per modus');
   assert.match(F.famLogLine('bro', null), /bro/); assert.equal(F.famInfoLines('bro', null)[0].key, 'fam.info.mode.bro');
@@ -121,7 +121,7 @@ BMp.resetPencilCfg();
   { const { bm, log } = open('lab8'); assert.equal(bm.fam.mode, 'bro'); assert.equal(bm.fam.badge.mode, 'bro', 'merket viser Bro'); assert.equal(bm.fam.netKey(), 'bygglab:lab8:bro');
     assert.ok(bm.importText(SOL8)); assert.ok(bm.startTry()); assert.ok(log.some(([t, d]) => t === 'bygg' && /byggefysikk bro \(vekt/.test(d)), 'modusen logges ved PRØV'); adv(bm); assert.equal(bm.result.state, 'won', 'løsningen holder i Bro');
     assert.ok(log.some(([t, d]) => t === 'bro_brudd' && /nr 1/.test(d)), 'bro_brudd logges'); }
-  { const { bm, log } = open('lab1'); assert.equal(bm.fam.mode, 'familie', 'sted 1 er uendret (Familie)'); assert.ok(!log.some(([t]) => t === 'bro_brudd')); }
+  { const { bm, log } = open('lab1'); assert.equal(bm.fam.mode, 'bro', 'R361: sted 1 har Bro som standard'); assert.ok(!log.some(([t]) => t === 'bro_brudd')); }
   F.setFamCfg({ mode: 'familie' }); { const { bm } = open('lab8'); assert.equal(bm.fam.mode, 'familie', 'Familie velges bort fra Bro'); } F.resetFamCfg();
 }
 console.log('test_buildbridge: ok');

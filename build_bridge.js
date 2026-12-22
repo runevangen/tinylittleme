@@ -4,7 +4,7 @@
 //  2) logisk fall: når en del av bygget ikke lenger henger i et feste (ankeret i klippen, eller underlaget), blir hele den løse delen ÉN stiv bit som faller og roterer fritt under tyngdekraft (ikke strekk, ikke frys). Lasten følger veibanen ned,
 //  3) fagverk: stavene er stive og tåler bare trykk og strekk i leddene (fysikken har det alt for staver med ledd i begge ender); stressfargen (grønn, gul, rød) tegnes kraftigere i denne modusen (build.js).
 // Alt er deterministisk (bare tid og tall). Fysikken i build_phys.js leser `opts.bridge`; uten den er alt som før (Familie og Ingeniør er uendret).
-export const BRO_DEF = Object.freeze({ gap: 0.3, rigid: true, order: true, sites: ['lab8'], tint: 0.28 });
+export const BRO_DEF = Object.freeze({ gap: 0.3, rigid: true, order: true, sites: ['*'], tint: 0.28 });
 export const BRO = { ...BRO_DEF, sites: [...BRO_DEF.sites] };
 const num = (v, lo, hi, d) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, +v)) : d);
 // ⚙-verdiene (Admin) settes her; ukjente verdier faller tilbake til standard
@@ -17,8 +17,8 @@ export function setBroCfg(c = {}) {
   return BRO;
 }
 export const resetBroCfg = () => { Object.assign(BRO, BRO_DEF); BRO.sites = [...BRO_DEF.sites]; };
-// gjelder Bro på dette stedet? (piloten: bare sted 8; flere steder senere ved å legge id-en i `sites`)
-export const broSite = (site, cfg = BRO) => !!site && cfg.sites.includes(site.id);
+// gjelder Bro på dette stedet? R361 (fra Rune): '*' = alle steder i rutenettet (Byggeskolen og de vanlige brettene); ellers bare id-ene i `sites`. Klassiske steder (uten rutenett) har Familie til de er bygd om (R362)
+export const broSite = (site, cfg = BRO) => !!site && (cfg.sites.includes(site.id) || (cfg.sites.includes('*') && !!(site.lab || site.grid)));
 // verdiene fysikken får (createSim(def, { ...opts, bridge })): se build_phys.js
 export const broOpts = (cfg = BRO) => ({ bridge: { gap: cfg.gap, rigid: !!cfg.rigid, order: !!cfg.order } });
 

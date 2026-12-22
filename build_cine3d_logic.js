@@ -41,7 +41,7 @@ export const CINE3D = {
   frameAim: 0.8,                   // filmens egen sjekk er strengere (tiny flytter seg litt før bildet vises) // … og høyst coverFarMax en del foran eller like bak ham (en stav tett bak ansiktet fyller også bildet)
 };
 export const SHOTS3D = ['side', 'shoulder', 'low', 'face', 'orbit'];
-export const MODES3D = ['beta', 'on', 'off'];   // beta = bare i BETA 2 (standard, inntil Rune ber om utrulling), on = alle brobrett, off = av
+export const MODES3D = ['beta', 'on', 'off'];   // on = alle brobrett (standard, R361), beta = bare i BETA 2, off = av
 export const BETA_SITE = 'lab16';
 const SHOT_NAME = { side: 'side', shoulder: 'skulder', low: 'nedenfra', face: 'ansikt', orbit: 'bue', wiz: 'trollmannen' };
 export const shotName = (s) => SHOT_NAME[s] || s;
@@ -64,9 +64,9 @@ export function wheelFeet(cp) {
 }
 
 // skal 3D-filmkameraet brukes i denne prøven? krever Bygg i verden og 3D-tiny (en vanlig figur, ikke kolonne) og ikke et opptak (replay)
-export function cine3dOn({ mode = 'beta', site = null, world = false, hero = false, replay = false, load = 'figure' } = {}) {
+export function cine3dOn({ mode = 'on', site = null, world = false, hero = false, replay = false, load = 'figure' } = {}) {
   if (!site || !world || !hero || replay || c3Load(load) === 'many') return false;
-  const m = MODES3D.includes(mode) ? mode : 'beta';
+  const m = MODES3D.includes(mode) ? mode : 'on';
   return m === 'on' || (m === 'beta' && site.id === BETA_SITE);
 }
 

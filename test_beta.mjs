@@ -44,7 +44,7 @@ assert.equal(top.short, '8/16 BETA 1 · Materialer'); assert.equal(top.line, 'by
 assert.equal(B.betaTag('lab16'), `BETA 2 · ${B.shortDate(BETA_SITES.lab16.date)}`); assert.equal(B.betaTag('lab2'), '');
 assert.match(rd('buildux_view.js'), /info\.betaDate/); assert.match(rd('buildux_land_view.js'), /bxpbeta/); assert.match(rd('buildux_classic_view.js'), /info\.betaDate/);
 // Bro-modus virker som før
-assert.deepEqual(BRO_DEF.sites, ['lab8']);
+assert.deepEqual(BRO_DEF.sites, ['*']);   // R361: Bro på alle steder i rutenettet
 // koblingene: hovedmenyen og byggeskjermen bruker dataene, ikke faste tekster
 const main = rd('main.js'), build = rd('build.js'), html = rd('index.html');
 assert.match(main, /betaBtn\('mLab8', QUICK_SITE,/); assert.match(main, /betaBtn\('mLab16', QUICK_SITE16,/); assert.match(main, /fl\('menubetadate', 'spill'/);

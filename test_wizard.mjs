@@ -92,7 +92,7 @@ for (const [name, o] of [['holder, trollmannen', {}], ['holder, annen film', { s
 // ---- 5) koblingen ----
 {
   const b = fs.readFileSync('build.js', 'utf8'), mj = fs.readFileSync('main.js', 'utf8'), h = fs.readFileSync('index.html', 'utf8'), au = fs.readFileSync('audio.js', 'utf8'), st = (await import('./settings_text.js')).SETTING_TEXT;
-  assert.ok(/wzGo\(nx\) \|\| sackStart\(nx\)/.test(b) && /wzReset\(\);/.test(b) && /wzNext = \(\) => \(WIZ\.on && !!lab && sim && !simDone/.test(b) && /wizLine\(/.test(b)); assert.ok(/fl\('buildwizard', 'bygging'/.test(mj) && /wz\.t < WIZ\.cast \+ WIZ\.fly \* 0\.45/.test(b) && /'bwizard'/.test(mj) && /id: 'bwizard'/.test(au)); assert.ok(/'build_wizard_logic', 'build_wizard_view'/.test(h));
+  assert.ok(/wzGo\(nx\) \|\| sackStart\(nx\)/.test(b) && /wzReset\(\);/.test(b) && /wzNext = \(\) => \(WIZ\.on && sim && !simDone/.test(b) && /wizLine\(/.test(b)); assert.ok(/fl\('buildwizard', 'bygging'/.test(mj) && /wz\.t < WIZ\.cast \+ WIZ\.fly \* 0\.45/.test(b) && /'bwizard'/.test(mj) && /id: 'bwizard'/.test(au)); assert.ok(/'build_wizard_logic', 'build_wizard_view'/.test(h));
   for (const k of ['buildwizard', 'buildkollaps']) assert.ok(st[k]?.[1], `${k}: tekst på norsk og engelsk`);
 }
 W.setWiz({ on: false }); assert.equal(W.WIZ.on, false); W.resetWiz();

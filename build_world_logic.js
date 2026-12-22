@@ -5,8 +5,8 @@
 // skal «Bygg i verden» brukes nå? når valget er på, ikke i kinomodus. R316: på alle brobrett (scope 'all', standard);
 // scope 'lab' gir den gamle oppførselen (bare i Byggeskolen, R227). 3D-tiny (heroOn) følger med, siden den krever bygg i verden.
 export const WORLD_SCOPES = ['all', 'lab'];
-// R343: «Bygg i verden» uten eget valg (null) er på i Byggeskolen og av på andre brett; et eget valg (true/false) gjelder overalt.
-export const worldChoice = (stored, lab = false) => (stored === true || stored === false ? stored : !!lab);
+// R343, R361: «Bygg i verden» uten eget valg (null) er på overalt; et eget valg (true/false) gjelder overalt.
+export const worldChoice = (stored) => stored !== false;
 export const worldOn = ({ on = false, lab = false, cine = false, scope = 'all' } = {}) => !!on && !cine && (scope === 'lab' ? !!lab : true);
 
 // Kameraet for en visning: byggeskjermens punkt (u, v) ligger i verden på (site.x + u, site.y + v, site.z) (som commitWorld i build.js),
@@ -38,6 +38,15 @@ export function migrateFreeze(store) {
   if (!store) return false;
   if (store.get('tlm.buildfreeze', null) === true && store.get('tlm.buildinworld', null) == null) { store.set('tlm.buildinworld', true); store.set('tlm.buildfreeze', false); return true; }
   return false;
+}
+
+// R361 (fra Rune, «default nytt for alle»): byggingen fra BETA 1 og 2 er standard på alle brett. Gamle lagrede valg settes til det nye ÉN gang; det du velger etterpå, beholdes.
+export const NEW_BUILD = Object.freeze({ buildinworld: null, buildworldscope: 'all', buildhero3d: true, buildcine: true, buildcine3d: 'on', buildwizard: true, buildbounce: true, buildbouncescope: 'all', buildsackcap: 'all', buildsack: true,
+  buildphys: 'bro', buildstiff: true, buildfall: true, builddeckwalk: true, buildgait: true, buildkollaps: true, buildbrkflow: true, buildstrain: true, buildtension: true });
+export function migrateNewBuild(store) {
+  if (!store || store.get('tlm.newbuild361', false) === true) return [];
+  const ch = []; for (const [k, v] of Object.entries(NEW_BUILD)) { const cur = store.get('tlm.' + k, null); if (cur !== null && cur !== v) { store.set('tlm.' + k, v); ch.push(k); } }
+  store.set('tlm.newbuild361', true); return ch;
 }
 
 // Spillets elementer som ligger under byggeskjermen (z-index < 7) og ville synes gjennom når den er gjennomsiktig:

@@ -7,7 +7,8 @@ import { box } from './physics.js';
 // 1) hvor: først i Byggeskolen; av-valget slår av overalt
 assert.deepEqual(BOUNCE_SCOPES, ['lab', 'all']);
 assert.equal(bounceOn({ on: true, lab: true }), true, 'på i Byggeskolen som standard');
-assert.equal(bounceOn({ on: true, lab: false }), false, 'av på vanlige brett som standard (ut på bestilling)');
+assert.equal(bounceOn({ on: true, lab: false }), true, 'R361: på på vanlige brett som standard');
+assert.equal(bounceOn({ on: true, lab: false, scope: 'lab' }), false, 'admin: bare Byggeskolen');
 assert.equal(bounceOn({ on: true, lab: false, scope: 'all' }), true, 'admin: alle brobrett');
 assert.equal(bounceOn({ on: false, lab: true, scope: 'all' }), false, 'av = av');
 

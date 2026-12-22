@@ -11,7 +11,8 @@ const GP = await import('./grid_play.js'), BL = await import('./build_logic.js')
 {
   const s16 = { id: 'lab16' }, s8 = { id: 'lab8' }, ok = { world: true, hero: true };
   assert.ok(C.cine3dOn({ ...ok, site: s16 }), 'standard: på i BETA 2');
-  assert.ok(!C.cine3dOn({ ...ok, site: s8 }), 'standard: ikke i BETA 1 eller andre steder (inntil Rune ber om utrulling)');
+  assert.ok(C.cine3dOn({ ...ok, site: s8 }) && C.cine3dOn({ ...ok, site: { id: 'hylle2' } }), 'R361: standard på alle steder');
+  assert.ok(!C.cine3dOn({ ...ok, site: s8, mode: 'beta' }) && C.cine3dOn({ ...ok, site: s16, mode: 'beta' }), 'valget «Bare BETA 2»');
   assert.ok(C.cine3dOn({ ...ok, site: s8, mode: 'on' }), 'Alle brobrett: på overalt');
   assert.ok(!C.cine3dOn({ ...ok, site: s16, mode: 'off' }), 'Av');
   assert.ok(!C.cine3dOn({ site: s16, world: false, hero: true }), 'krever Bygg i verden');

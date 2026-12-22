@@ -34,9 +34,28 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 ## Åpne punkter
 
+> **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
+
+### [ ] R362 · Bygg om de 9 gamle byggestedene til rutenett (Fra Rune, etter R361)
+**Bakgrunn:** 11 av 35 steder mangler rutenett i brettfila. `bro1` (Hyllebroen) og `kjokken1` (Kjøkkenbroen) får det når brettet lastes (`grid_play.js`) og har alt den nye skjermen; de mangler bare eget oppdrag. De 9 andre bruker den gamle skjermen (tape, ledd): `barn1` (barnerom), `kjokk1` (kjokken), `trapp1`, `trapp2a`, `vippe1`, `vippe2a`, `bad1` i `bad2`, og de to stedene i `kontroll`. De har derfor heller ikke sekkrunder, trollmann eller det nye brofestet.
+**Krav:** (1) hvert sted får `grid` med mål (`stage`), budsjett og prøvd fasit (`grid.solution`), broene først, så Trapp (mønster: `lab2`) og Vippe (mønster: `lab3`); (2) nivåene kan fortsatt fullføres, også på Ekspert (den harde veien), og gås med `walk_route`; nivå 4–6 lages på nytt med `make_variants`; (3) et bygg spilleren alt har bestått, forsvinner ikke: stedet er fortsatt løst, og delene kommer tilbake til lageret; (4) `test_boardfasit.mjs` dekker de nye stedene; (5) når ingen steder bruker den lenger, slettes den gamle skjermen og TAPE/LEDD-koden, i en egen utlegging.
+**Ferdig når:** alle 35 steder bruker samme byggeskjerm og fysikk.
+
+### [ ] R363 · Byggeinnstillinger i Admin (Fra Rune, etter R362)
+**Krav:** (1) alle byggevalg flyttes til gruppen `admin`, så spillerne ikke ser dem; (2) det nye er standard for alle (gjort i R361, `migrateNewBuild`); (3) hver flytting oppdaterer `docs/INNSTILLINGER.md`; (4) lyd og hjelp som ikke bare gjelder bygging, blir stående.
+**Ferdig når:** ⚙ har ingen byggegrupper for vanlige spillere.
+
+### [ ] R364 · Dukkehuset: se hvor langt du er kommet (Fra Rune, etter R363)
+Rune valgte kladd A av fire (Dukkehuset, Høydemåleren, Stien, Samlehylla). **Krav:** (1) et hus i snitt med ni rom, tre i hver etasje, nivå 1 nederst til venstre og motgiften på loftet; (2) klart rom lyser med stjernene du fikk, neste rom har gul ramme, resten er mørke skygger; (3) etter hvert nivå tennes rommet, og tiny går til neste rom; stor knapp NESTE: NIVÅ N; kan hoppes over med ett trykk; (4) åpnes også fra hovedmenyen; trykk på et rom du har klart, starter det igjen; (5) stående og liggende på iPhone, norsk og engelsk; (6) når alle ni lyser, lyser loftet.
+**Ferdig når:** skjermen vises etter nivå 1–9 og fra menyen, og tester og boot er grønne.
+
+
 > **Prinsipp (fra Rune 19.12.2026): bygging er samme spill.** Broer og bygging skal være en like viktig del som resten av spillet, ikke et eget spill. Fysikk, flyt og spillglede skal bli bedre og bedre (målet: minst 200 % bedre enn i dag). Spillet skal flyte: ingen rykk og napp, det skal se fint ut og være morsomt. Flyt, fysikk og spillforståelse går foran nye småfunksjoner. BETA 1 (sted 8) og BETA 2 (sted 16) er lekeplassen for nye byggeidéer, men nye eksperimenter der venter til alle broene har samme funksjoner, fysikk og spillforståelse (R310–R317 ferdig).
 
 ## Ferdige punkter
+
+### [x] R361 · BETA 1 og 2 på alle brett (Fra Rune) (v2.451)
+Standard overalt: Bygg i verden, 3D-filmen, trollmannen, forklaringen av sekkrundene, hopp tilbake når broen ryker, brofysikken (stav for stav, stive biter) og brofestet (R269). Gamle valg settes til det nye én gang (`migrateNewBuild`). **Målt:** fasiten består med alle laster på alle 24 rutenett-steder; broen beveger seg høyst 0,012 ved kanten på de vanlige brettene. **Rettet underveis:** på vanlige brett ble 3D-broen og trollmannen skjult som «ting foran byggeflaten», så tiny gikk i løse lufta (`worldHide`, `userData.buildFilm`). «Beste bygg» beholder lista hvert sted hadde. **Kjent:** når kameraet svinger over et høyt fagverk, dekker en bjelke bildet et øyeblikk (som i BETA 2).
 
 ### [x] R351 · Si tidlig hvorfor tiny går runde på runde (Fra tester: Rune, v2.433) (v2.436)
 
