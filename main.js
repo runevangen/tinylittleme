@@ -139,7 +139,7 @@ import { makeFloorDetail } from './floordetail.js';
 import { makeWallDecor } from './wall_decor.js';
 import { makeRoomLight } from './room_light.js';
 import { makeFallHeight } from './fallheight.js';
-import { FPSRUN, normSec as frunNormSec, planRun, createRunner, createStartProbe, tableText as frunTable, logLine as frunLog, saveRun as frunSaveRun, reportText as frunReport, pickLightsOff, kindOfLight } from './fpsrun_logic.js';
+import { FPSRUN, normSec as frunNormSec, planRun, createRunner, createStartProbe, tableText as frunTable, logLine as frunLog, saveRun as frunSaveRun, reportText as frunReport, pickLightsOff, kindOfLight, ROOM_FPS, addRoomFps, roomFps } from './fpsrun_logic.js';
 import { makeFpsRunView } from './fpsrun_view.js';   // R217: Fps-runde (⚙ → Admin): 15 s per oppløsning, A/B skygge og lys, og startprøve for 349 ms-hakket
 import { normLevel as fhNorm, logLine as fhLog, FH_STEPS } from './fallheight_logic.js';   // R214: tydeligere fallhøyde (dybde, vindsus, kantvignett)
 import { normLevel as rlNorm, logLine as rlLog, RL_STEPS } from './room_light_logic.js';   // R208: romlys (varm/kald side, mørkere kanter, rolige lysvariasjoner; bare fargen)
@@ -531,8 +531,8 @@ let frunAb = store.get('tlm.fpsrunab', FPSRUN.abDefault) !== false, frunSec = fr
 const frun = createRunner(), startProbe = createStartProbe(), bootT0 = performance.now(); let frunSaved = null;
 const frunTxt = (k) => ({ stop: lang === 'en' ? 'STOP' : 'STOPP', copy: lang === 'en' ? 'COPY' : 'KOPIER', close: lang === 'en' ? 'CLOSE' : 'LUKK', note: lang === 'en' ? 'The table is included in the report (⚙ → Test → Share report).' : 'Tabellen følger med i rapporten (⚙ → Test → Del rapport).' })[k];
 const frunView = makeFpsRunView({ onStop: () => frunStop('stoppet'), onCopy: (t) => { try { navigator.clipboard.writeText(t).then(() => toast(lang === 'en' ? 'Copied' : 'Kopiert'), () => toast(lang === 'en' ? 'Could not copy' : 'Kunne ikke kopiere')); } catch (e) { toast(lang === 'en' ? 'Could not copy' : 'Kunne ikke kopiere'); } }, text: frunTxt });
-const fpsRooms = (() => { const o = store.get('tlm.fpsrooms', {}); return o && typeof o === 'object' ? o : {}; })();   // R85: { rom: { n, sum } } på tvers av økter
-const fpsRoomsLine = () => { const r = Object.entries(fpsRooms).filter(([, v]) => v && v.n > 60).map(([k, v]) => `${k} ${(1000 * v.n / v.sum).toFixed(0)}`); return r.length ? ` · snitt per rom: ${r.join(', ')}` : ''; };
+const fpsRooms = (() => { disk.remove(ROOM_FPS.oldKey); const o = store.get(ROOM_FPS.key, {}); return o && typeof o === 'object' ? o : {}; })();   // R85: { rom: { n, sum } } på tvers av økter
+const fpsRoomsLine = () => { const r = Object.entries(fpsRooms).filter(([, v]) => roomFps(v)).map(([k, v]) => `${k} ${roomFps(v).toFixed(0)}`); return r.length ? ` · snitt per rom: ${r.join(', ')}` : ''; };
 // R88: anonym statistikk (bare tilfeldig id, versjon, enhetsklasse og spillhendelser; kan slås av i ⚙ → PERSONVERN). Se docs/STATISTIKK.md.
 let statsOn = store.get(STATS.onKey, false) === true;   // standard AV: spilleren slår den på selv (valg fra Rune, 2026-11-18)
 const sts = createStats({ store, on: () => statsOn, blocked: () => sendBlocked({ cinema: CINE.on || document.body.classList.contains('cinema'), search: location.search }), version: () => VERSION });
@@ -556,7 +556,7 @@ function statsLevelEnd(kind, extra) {
 sts.track('session_start', statLv(), { platform: deviceClass(platform.kind), screen: screenClass(innerWidth, innerHeight), diff: difficulty });
 addEventListener('pagehide', () => { statsLevelEnd('quit'); stn.flush('lukket', { unloading: true }); });
 addEventListener('error', (e) => { sts.track('js_error', statLv(), { msg: e?.message }); });
-addEventListener('pagehide', () => { store.set('tlm.evlog', evLog.slice(-120)); if (perf.n > 30) { const r = fpsRooms[levelId] || { n: 0, sum: 0 }; r.n = Math.min(r.n + perf.n, 20000); r.sum = Math.min(r.sum + perf.sum, 20000 * 40); fpsRooms[levelId] = r; store.set('tlm.fpsrooms', fpsRooms); perf.n = 0; perf.sum = 0; } });
+addEventListener('pagehide', () => { store.set('tlm.evlog', evLog.slice(-120)); if (perf.n > 30) { fpsRooms[levelId] = addRoomFps(fpsRooms[levelId], perf.n, perf.sum); store.set(ROOM_FPS.key, fpsRooms);   /* R355: ett felles tak */ perf.n = 0; perf.sum = 0; } });
 
 // lydtekst: viser korte tekster for viktige lyder (for hørselshemmede, og når lyden er av). Skritt og pust er utelatt.
 let cuesOn = store.get('tlm.cues', false);

@@ -6,6 +6,14 @@
 
 export const FPSRUN = { sec: 15, skip: 1.5, secOptions: [5, 10, 15, 30], abDefault: true, lightsFrom: 6, lightsTo: 4, firstN: 10, storeKey: 'tlm.fpsrun', keep: 6 };
 
+// R355: snitt-fps per rom på tvers av økter. Over taket krymper bilder og tid like mye, så snittet er riktig og nyere økter teller mest.
+// Før hadde antall og tid hvert sitt tak (20 000 bilder og 800 000 ms): et rom som ble spilt mye endte alltid på nøyaktig 25 fps.
+export const ROOM_FPS = { cap: 20000, key: 'tlm.fpsrooms2', oldKey: 'tlm.fpsrooms' };
+export function addRoomFps(prev, n, sum, cap = ROOM_FPS.cap) {
+  const p = prev && prev.n > 0 && prev.sum > 0 ? prev : { n: 0, sum: 0 }; if (!(n > 0 && sum > 0)) return { n: p.n, sum: p.sum };
+  const N = p.n + n, S = p.sum + sum, k = N > cap ? cap / N : 1; return { n: N * k, sum: S * k };
+}
+export const roomFps = (r) => (r && r.n > 60 && r.sum > 0 ? 1000 * r.n / r.sum : 0);
 export const normSec = (v) => { const n = +v; return FPSRUN.secOptions.includes(n) ? n : FPSRUN.sec; };
 
 // Oppløsning: lav = 1×, middels = 75 % av full, høy = full (basePr). Dubletter beholdes (en PC med 1× viser det samme tre ganger, og det er også et svar).

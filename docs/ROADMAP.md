@@ -52,6 +52,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 **Gjort:** `build_sackcap_logic.js`/`build_sackcap_view.js`: når PRØV starter står det øverst (byggeskjermen og 3D-filmen) at broen prøves flere ganger med tyngre sekk (1 av 3 …), og ved hver ny runde «Holdt! Nå en tyngre sekk …». Ingen sperre, blekner selv. SETTINGS `buildsackcap`, logEv «R351 …», test `test_sackcap.mjs`, NYTT-rad.
 
+### [x] R355 · Snitt-fps per rom låste seg på 25 (Fra Rune, gjennomgang av ytelse) (v2.438)
+
+**Bakgrunn:** antall bilder og tid hadde hvert sitt tak i lagringen, så snittet gikk mot 25 fps uansett. **Gjort:** ett felles tak (`addRoomFps`), gamle snitt nullstilt. Tallene «25 fps» for Stue, Barnerom og Kjøkken i eldre rapporter og i `docs/YTELSE.md` kan ikke brukes; ny spilløkt i rommene gir ekte tall.
 ### [x] R354 · Jevnere når broen ryker (Fra tester: Rune, v2.436) (v2.437)
 
 **Bakgrunn:** Rune (v2.436): «hakket en del ved kollaps også». **Gjort:** `build_kollaps_logic.js`: én myk sakte film per kollaps (aldri full stopp), byggeskjermens usynlige tegning hoppes over bak 3D-filmen, og `dodgeZ`/`bodyHits` er raskere med samme svar. Valg `buildkollaps` (Admin). Test: `test_kollaps.mjs`, `tools/live_r346_hakk.cjs` (tall i CHANGELOG).

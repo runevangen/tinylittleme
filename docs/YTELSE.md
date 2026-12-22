@@ -260,3 +260,6 @@ Målt med `tools/perf_rank.cjs` (SwiftShader, iPhone 14, startposisjon; statiske
 Gange, byggeskjerm, Bygg i verden og PRØV med filmkamera og sakte film: 0 nye shadere og 0 hakk etter (før: 0 nye shadere, 0 hakk; tallene her er SwiftShader og ujevne fra kjøring til kjøring, derfor har taket litt slakk). Snitt-fps her er CPU-rasterisering og sier ikke noe om iPhone: **ekte fps og følelse testes på iPhone**.
 
 **Vakt:** `node tools/live_flyt.cjs` (NODE_PATH=$(npm root -g)) feiler hvis et scenario får nye shadere etter forvarmingen eller flere hakk enn taket i `FLYT.budget` (`flyt_logic.js`). `test_flyt.mjs` (i `npm test`) holder logikken og hektene.
+
+## R355 · «Snitt per rom» viste 25 fps uansett (rettet i v2.438)
+Antall bilder (tak 20 000) og samlet tid (tak 800 000 ms) hadde hvert sitt tak. Et rom som ble spilt mye endte derfor på nøyaktig 25 fps. Snitt per rom fra rapporter før v2.438 (blant annet tallene bak R217) kan ikke brukes. Fps for selve økta («… fps snitt, verste bilde …») og FPS-RUNDE var riktige.

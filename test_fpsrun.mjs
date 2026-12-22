@@ -81,4 +81,12 @@ assert.ok(!/key\('.*fps-?runde/i.test(main), 'ingen tast nevnt');
   assert.equal(v.barOn, false); v.showBar(); assert.equal(v.barOn, true); v.setBar('1/5'); v.hideBar(); assert.equal(v.barOn, false);
   v.showCard('tabell', 'Fps-runde'); assert.equal(v.cardOn, true); v.hideCard(); assert.equal(v.cardOn, false);
 }
+// R355: snitt per rom: riktig også etter mange økter (før: alltid 25), og nyere økter teller mest
+{
+  const { ROOM_FPS, addRoomFps, roomFps } = await import('./fpsrun_logic.js');
+  for (const fps of [20, 25, 45, 60, 120]) { let q = null; for (let i = 0; i < 200; i++) q = addRoomFps(q, 3600, 3600 * 1000 / fps); assert.ok(Math.abs(roomFps(q) - fps) < 1e-6, `${fps} fps forblir ${fps}`); assert.ok(q.n <= ROOM_FPS.cap + 1e-6); }
+  let q = null; for (let i = 0; i < 20; i++) q = addRoomFps(q, 3600, 3600 * 40); for (let i = 0; i < 20; i++) q = addRoomFps(q, 3600, 3600 * 1000 / 60); assert.ok(roomFps(q) > 57, 'nye målinger slår gjennom');
+  assert.equal(roomFps(addRoomFps(null, 30, 500)), 0, 'for få bilder: vises ikke'); assert.deepEqual(addRoomFps({ n: 5, sum: 80 }, 0, 0), { n: 5, sum: 80 });
+  const mj = fs.readFileSync('main.js', 'utf8'); assert.ok(/fpsRooms\[levelId\] = addRoomFps\(fpsRooms\[levelId\], perf\.n, perf\.sum\)/.test(mj) && !/20000 \* 40/.test(mj), 'main.js bruker ett felles tak');
+}
 console.log('OK test_fpsrun');
