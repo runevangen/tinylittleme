@@ -52,6 +52,8 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 **Gjort:** `build_sackcap_logic.js`/`build_sackcap_view.js`: når PRØV starter står det øverst (byggeskjermen og 3D-filmen) at broen prøves flere ganger med tyngre sekk (1 av 3 …), og ved hver ny runde «Holdt! Nå en tyngre sekk …». Ingen sperre, blekner selv. SETTINGS `buildsackcap`, logEv «R351 …», test `test_sackcap.mjs`, NYTT-rad.
 
+### [x] R360 · Gyro: svingen blir stående når telefonen rettes opp (Fra Rune) (v2.449)
+Rune valgte «Svingen blir stående» framfor «Hold vridd for å svinge». **Gjenstår:** dom fra ekte iPhone (grensen er 8°, `STAY.arm`).
 ### [x] R359 · Kameraet glir bak tiny når han går langt til siden (Fra Rune) (v2.448, prøve)
 Rune valgte «Rolig, etter 60 grader». Kursen i rommet holdes fast mens kameraet svinger. **Gjenstår:** dom fra ekte iPhone.
 ### [x] R358 · Tiny snur seg dit du ser (Fra Rune) (v2.446)

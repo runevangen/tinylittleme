@@ -17,6 +17,16 @@ const feed = (fn, sec, hz = 60) => { const g = createGyro(); let Y = 0, P = 0, m
 { const r = feed((t) => [0.02 * Math.sin(t * 50), 70 + 0.02 * Math.cos(t * 61)], 10); assert.ok(Math.abs(r.Y) < 0.05 && Math.abs(r.P) < 0.05 && r.m < 0.02 && r.fast === 0, 'skjelvende hånd: bildet står'); }
 { const a = feed((t) => [Math.min(t, 1) * 20, 70], 1.5, 30), b = feed((t) => [Math.min(t, 1) * 20, 70], 1.5, 60); near(a.Y, b.Y, 1, 'likt ved 30 og 60 målinger i sekundet'); }
 { const g = createGyro(); g.push({ alpha: 0, beta: 70, gamma: 0 }, 0, 0); g.push({ alpha: 90, beta: 70, gamma: 0 }, 0, 16); assert.equal(g.take(1).yaw, 0, 'hopp i målingen overses'); g.push({ alpha: 95, beta: 70, gamma: 0 }, 0, 2000); assert.equal(g.take(1).yaw, 0, 'pause overses'); g.push({ alpha: 97, beta: 70, gamma: 0 }, 90, 2016); assert.equal(g.take(1).yaw, 0, 'snudd skjerm overses'); g.push({ alpha: null, beta: 1, gamma: 1 }, 90, 2032); assert.equal(g.n, 4); }
+// R360: svingen blir stående når telefonen rettes opp; små vridninger virker begge veier
+{ const path = (...k) => (t) => { for (let i = 1; i < k.length; i++) if (t <= k[i][0]) { const [a, x] = k[i - 1], [b, y] = k[i]; return [x + (y - x) * (t - a) / (b - a), 70]; } return [k.at(-1)[1], 70]; };
+  for (const s of [1, -1]) { near(s * feed(path([0, 0], [0.8, 36 * s], [1.6, 36 * s], [2.4, 0]), 3).Y, 36, 1.5, 'ut og tilbake: svingen står'); near(s * feed(path([0, 0], [0.8, 36 * s], [1.6, 0], [3, 0]), 3).Y, 36, 2, 'rett tilbake uten å vente'); }
+  near(feed(path([0, 0], [0.4, 6], [0.8, 0]), 1.2).Y, 0, 0.6, 'liten vridning: begge veier som før');
+  near(feed(path([0, 0], [0.8, 36], [1.6, -4], [3, -4]), 3).Y, 36, 2, 'litt for langt tilbake: blikket står');
+  near(feed(path([0, 0], [0.8, 30], [1.4, 3], [2.4, 3], [2.7, 8], [3, 3]), 3.5).Y, 30, 2, 'etterpå virker finsiktet begge veier igjen');
+  near(feed(path([0, 0], [0.8, 36], [1.6, 0], [2.4, 0], [3.2, 36], [4, 0], [5, 0]), 5).Y, 72, 4, 'to svinger etter hverandre legges sammen');
+  near(feed(path([0, 0], [0.8, 30], [2, -30], [2.8, 0], [4, 0]), 4).Y, 30 - 22, 3, 'rett over til den andre siden svinger dit');
+  { const r = feed((t) => [t < 0.8 ? t * 37.5 : 30 + 1.2 * Math.sin((t - 0.8) * 5), 70], 9); near(r.Y, 30, 2.5, 'holdt til siden med svaiende hånd: blikket kryper ikke'); }
+  { const f = path([0, 0], [0.8, 36], [1.6, 0], [3, 0]); assert.ok(Math.abs(feed((t) => [70 * 0 + 10, 70 + f(t)[0] * 0.5], 3).P) < 1, 'opp og ned er som før (begge veier)'); } }
 // tillatelse: bare et trykk på knappen spør; et svar som aldri kommer sperrer ikke neste trykk (v2.439: iPhone spurte aldri)
 { const L = {}, tgt = { addEventListener: (k, f) => { L[k] = f; }, removeEventListener: (k) => { delete L[k]; } }, S = [], T = []; let n = 0, ans = () => Promise.reject(Object.assign(new Error('x'), { name: 'NotAllowedError' })), data = 0;
   const E = { requestPermission: () => { n++; return ans(); } }, A = createGyroAccess({ getEvent: () => E, onData: () => { data++; }, onState: (s) => S.push(s), target: tgt, later: (f) => T.push(f) }), tick = () => new Promise((r) => setTimeout(r, 0));

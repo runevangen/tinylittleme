@@ -24,11 +24,36 @@ export function turnOf(A, B, angle = 0) {
   const cos = (l(0, 0) + l(1, 1) + l(2, 2) - 1) / 2;
   return { yaw, pitch: lx * Math.cos(a) - ly * Math.sin(a), size: Math.acos(Math.min(1, Math.max(-1, cos))) / D };
 }
+// R360 (fra Rune): svingen blir stående. Vrir du telefonen tydelig til siden (over STAY.arm), svinger blikket; når du retter telefonen opp igjen, følger blikket ikke med tilbake.
+// Mindre vridninger virker begge veier, så finsiktet er som før. Alt måles i telefonens grader fra «vanlig stilling», som læres på nytt når du holder den rolig.
+export const STAY = {
+  arm: 8,                      // grader til siden før svingen blir stående
+  play: 3,                     // så mye kan hånden svaie mens telefonen holdes til siden uten at blikket kryper
+  back: 0.5,                   // rettet opp minst så mye av veien ...
+  still: 4, stillT: 0.2,       // ... og rolig (grader/s) så lenge: dette er den vanlige stillingen nå
+  learn: 3, held: 15,          // s: vanlig stilling følger rolig etter; holdes telefonen vridd så lenge, har du snudd deg
+};
+export function createStay() {
+  let p = 0, n = 0, side = 0, e = 0, peak = 0, st = 0;
+  const home = () => { n = p; side = 0; st = 0; };
+  return {
+    get side() { return side; }, reset() { p = n = e = peak = st = 0; side = 0; },
+    // d = vridning siden sist (grader), rate = glattet fart (grader/s). Svarer om blikket skal følge med.
+    step(d, rate, dt) {
+      p += d; st = Math.abs(rate) < STAY.still ? st + dt : 0;
+      if (!side) { if (st > 0) n += (p - n) * (1 - Math.exp(-dt / STAY.learn)); const q = p - n; if (Math.abs(q) > STAY.arm) { side = Math.sign(q); e = peak = Math.abs(q); } return true; }
+      const q = (p - n) * side, out = q >= e && rate * side > 0; e = q > e ? q : Math.min(e, q + STAY.play); peak = Math.max(peak, q);
+      if (q < -STAY.arm) { side = -side; e = peak = -q; return true; }                               // rett over til den andre siden
+      if ((st > STAY.stillT && q < peak * (1 - STAY.back)) || st > STAY.held) home();
+      return out;
+    },
+  };
+}
 export function createGyro() {
   let prev = null, prevT = 0, prevA = 0, vy = 0, vp = 0, outY = 0, outP = 0, n = 0;
-  const clear = () => { prev = null; vy = vp = outY = outP = 0; };
+  const stay = createStay(), clear = () => { prev = null; vy = vp = outY = outP = 0; stay.reset(); };
   return {
-    get n() { return n; }, clear,
+    get n() { return n; }, get side() { return stay.side; }, clear,
     push({ alpha, beta, gamma }, angle, t) {
       if (![alpha, beta, gamma, t].every((v) => typeof v === 'number' && Number.isFinite(v))) return;
       const R = rotOf(alpha, beta, gamma), dt = (t - prevT) / 1000; n++;
@@ -36,7 +61,7 @@ export function createGyro() {
         const d = turnOf(prev, R, angle);
         if (d.size < GYRO.jump) {
           const k = 1 - Math.exp(-dt / GYRO.tau); vy += (d.yaw / dt - vy) * k; vp += (d.pitch / dt - vp) * k;
-          const r = Math.hypot(vy, vp) / D, f = r > 0 ? softDead(r) / r : 0; outY += vy * f * dt; outP += vp * f * dt;
+          const r = Math.hypot(vy, vp) / D, f = r > 0 ? softDead(r) / r : 0; if (stay.step(d.yaw / D, vy / D, dt)) outY += vy * f * dt; outP += vp * f * dt;
         } else vy = vp = 0;
       } else if (prev && dt <= 0) return; else vy = vp = 0;
       prev = R; prevT = t; prevA = angle;
