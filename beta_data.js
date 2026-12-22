@@ -3,5 +3,5 @@
 // test_beta.mjs feiler hvis datoen er eldre enn siste CHANGELOG-linje som nevner stedet (lab8/lab16, sted 8/16, BETA).
 export const BETA_SITES = Object.freeze({
   lab8: Object.freeze({ name: 'BETA 1', date: '2026-12-21' }),    // sist: R342 tiny går ekte på broen (21.12.2026); før: R329 (20.12.2026), R309/R319/R321 (18.–19.12.2026)
-  lab16: Object.freeze({ name: 'BETA 2', date: '2026-12-21' }),   // sist: R342 tiny går ekte på broen (21.12.2026); før: R329 (20.12.2026), R318/R319/R320/R327/R328 (18.–19.12.2026)
+  lab16: Object.freeze({ name: 'BETA 2', date: '2026-12-21' }),   // sist: R353 trollmannen og R354 jevn kollaps (21.12.2026); før: R342, R329 (20.12.2026), R318/R319/R320/R327/R328 (18.–19.12.2026)
 });

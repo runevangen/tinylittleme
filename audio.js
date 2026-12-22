@@ -71,6 +71,7 @@ export const SOUND_LIST = [
   { id: 'bpulley', label: 'Bygging: trinse (tauet renner)', group: 'Bygging' },
   { id: 'bwarn', label: 'Bygging: varsel før brudd (tre knirker, stål stønner, tau spenner)', group: 'Bygging' },
   { id: 'btension', label: 'Bygging: broen knirker tettere nær bruddet (R341)', group: 'Bygging' },
+  { id: 'bwizard', label: 'Bygging: trollmannen sender tiny tilbake', group: 'Bygging' },
   { id: 'bcomic', label: 'Bygging: komisk landing for tiny (R341)', group: 'Bygging' },
   { id: 'blive', label: 'Bygging: bygget bøyer seg, maur på bygget', group: 'Bygging' },
   { id: 'bhelp', label: 'Bygging: hint og VIS MEG', group: 'Bygging' },
@@ -334,6 +335,11 @@ export function createAudio(ctx, opts = {}) {
     if (kind === 'goal') { tone({ freq: 180, freq2: 520, type: 'sine', gain: 0.1, attack: 0.005, decay: 0.22, delay: d }); tone({ freq: 784, type: 'triangle', gain: 0.06, decay: 0.16, delay: d + 0.2 }); tone({ freq: 1047, type: 'triangle', gain: 0.06, decay: 0.3, delay: d + 0.3 }); }
     else { tone({ freq: 1400, freq2: 300, type: 'sine', gain: 0.07, attack: 0.01, decay: 0.42, delay: d }); tone({ freq: 120, freq2: 60, gain: 0.22, decay: 0.16, delay: d + 0.44 }); tone({ freq: 260, freq2: 420, type: 'triangle', gain: 0.06, decay: 0.12, delay: d + 0.52 }); tone({ freq: 300, freq2: 380, type: 'triangle', gain: 0.04, decay: 0.1, delay: d + 0.66 }); }
   });
+  // R353: trollmannen: staven dunkes og et gnist-klirr (cast), stjernen suser tilbake (fly)
+  const bwizard = (kind = 'cast') => use('bwizard', () => {
+    if (kind === 'cast') { tone({ freq: 150, freq2: 80, gain: 0.2, attack: 0.002, decay: 0.14, delay: 0.26 }); [1319, 1568, 2093, 2637].forEach((f, i) => tone({ freq: f, type: 'triangle', gain: 0.045, decay: 0.22, delay: 0.28 + i * 0.05 })); }
+    else { tone({ freq: 520, freq2: 1180, type: 'sine', gain: 0.05, attack: 0.2, decay: 0.9 }); for (let i = 0; i < 7; i++) tone({ freq: 1760 + ((i * 5) % 7) * 180, type: 'sine', gain: 0.022, decay: 0.14, delay: 0.1 + i * 0.15 }); }
+  });
   // R341: kort stillhet (dur sekunder): alt dempes raskt og kommer tilbake akkurat når bruddlyden spilles
   const bhush = (dur = 0.3) => { const t = now(), g = duck.gain, d = clamp(dur, 0.05, 1); g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0.03, t + 0.04); g.setValueAtTime(0.03, t + d - 0.01); g.linearRampToValueAtTime(1, t + d); };
   const blive = (kind = 'bend', k = 0.5) => use('blive', () => {
@@ -440,6 +446,7 @@ export function createAudio(ctx, opts = {}) {
       case 'bpulley': bpulley(0.6); bpulley(0.9); break;
       case 'bwarn': bwarn('wood'); break;
       case 'btension': btension('wood', 0.4, 1); btension('steel', 0.8, 1.3); btension('rope', 1, 1.5); break;
+      case 'bwizard': bwizard('cast'); bwizard('fly'); break;
       case 'bcomic': bcomic('fall'); bcomic('goal', 1); break;
       case 'blive': blive('bend', 0.7); blive('ants'); break;
       case 'bhelp': bhelp('hint'); bhelp('show'); break;
@@ -466,7 +473,7 @@ export function createAudio(ctx, opts = {}) {
   const apply = () => master.gain.setTargetAtTime(muted ? 0 : volume, now(), 0.03);
   return {
     ctx, out: bus, step, land, roll, breath, tick, bump, windup, jump, grab, mantle, reach, fall, hwind, skid, scrape, quietLoops,
-    bplace, brod, battach, bknot, bpop, bstart, barrive, bstars, bspring, bpulley, bwarn, btension, bcomic, bhush, blive, bhelp, bseq, breq, bscan, clockTick, plink, knock, gust, ambEvent, amb,
+    bplace, brod, battach, bknot, bpop, bstart, barrive, bstars, bspring, bpulley, bwarn, btension, bcomic, bwizard, bhush, blive, bhelp, bseq, breq, bscan, clockTick, plink, knock, gust, ambEvent, amb,
     pickup, drop, shatter, crush, splash, squash, anthit, spiderhiss, spiderleap, waspbuzz, waspdive, bossroar, bossbump, fanfare, crumb, bcreak, bbreak, bsplash, bhop, floodwarn, checkpoint, win, drip, hum, squeak, honk, creak, boing, toyTick,
     setLevel, setLevels, preview, getLevels: () => ({ ...levels }), sounds: SOUND_LIST,
     resume: () => (ctx.state !== 'running' && ctx.resume && !(opts.hidden && opts.hidden()) ? Promise.resolve(ctx.resume()).catch(() => {}) : Promise.resolve()),

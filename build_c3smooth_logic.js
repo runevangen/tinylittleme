@@ -79,16 +79,15 @@ export function groundAt(x, z, y, obs, { below = 0.45, above = 0.3, hw = C3SMOOT
 
 // hvor mange bygde deler står inne i kroppen (føttene i p = [x, y, z])? Deler under føttene (dekket) teller ikke.
 // Sjekker 3 × 3 × 3 punkter i kroppen mot delene (krympet med deep). Gir antall deler (0 = fri).
-const _pt = [0, 0, 0];
 export function bodyHits(p, obs, { hw = C3SMOOTH.hw, h = C3SMOOTH.bodyH, pad = C3SMOOTH.footPad, deep = C3SMOOTH.deep, list = null } = {}) {
   if (!ok3(p)) return 0; let n = 0;
   for (const o of obs || []) {
     if (!o) continue; const rr = Math.hypot(o.l, o.h, o.d) / 2 + h;
     if (Math.abs(o.x - p[0]) > rr || Math.abs(o.y - p[1] - h / 2) > rr || Math.abs(o.z - p[2]) > rr) continue;
-    let hit = false;
-    for (let iy = 0; iy < 3 && !hit; iy++) for (let ix = -1; ix <= 1 && !hit; ix++) for (let iz = -1; iz <= 1 && !hit; iz++) {
-      _pt[0] = p[0] + ix * hw; _pt[1] = p[1] + pad + (iy / 2) * (h - pad); _pt[2] = p[2] + iz * hw;
-      if (inBox(_pt, o, -deep)) hit = true;
+    let hit = false; const c = Math.cos(o.a || 0), s = Math.sin(o.a || 0), L = o.l / 2 - deep, Hh = o.h / 2 - deep, Dd = o.d / 2 - deep;   // R354: vinkelen regnes ut én gang per del (ikke per punkt)
+    for (let iy = 0; iy < 3 && !hit; iy++) for (let ix = -1; ix <= 1 && !hit; ix++) {
+      const dx = p[0] + ix * hw - o.x, dy = p[1] + pad + (iy / 2) * (h - pad) - o.y; if (Math.abs(dx * c + dy * s) > L || Math.abs(-dx * s + dy * c) > Hh) continue;
+      for (let iz = -1; iz <= 1 && !hit; iz++) hit = Math.abs(p[2] + iz * hw - o.z) <= Dd;
     }
     if (hit) { n++; if (list) list.push(o); }
   }
@@ -115,11 +114,24 @@ export function walkStrip(sz, depth, { frac = 0.36, back = 0.04, walkHalf = C3SM
 // Står en del i veien, flyttes tiny i dybden til nærmeste z der kroppen er fri (innenfor ±dodgeMax, korteste vei bort fra delen).
 // Gir ønsket forskyvning dz (0 = ingen del i veien).
 export function dodgeZ(p, obs, { max = C3SMOOTH.dodgeMax, step = 0.05 } = {}) {
-  if (!ok3(p) || !bodyHits(p, obs)) return 0;
-  const q = [p[0], p[1], p[2]];
-  for (let k = step; k <= max + 1e-9; k += step) for (const sgn of [-1, 1]) { q[2] = p[2] + sgn * k; if (!bodyHits(q, obs)) return sgn * k; }
+  if (!ok3(p) || !obs) return 0;
+  // R354: bare dybden (z) endres mens det letes, så hver del regnes ut én gang: står kroppen i delen i x/y, er den sperret i z fra _zl til _zh.
+  // Samme svar som bodyHits for hver prøvde z (test_kollaps.mjs), men uten 27 punkter × alle delene × opptil 60 forsøk per bilde (målt: en tredel av tiden i kollapsen).
+  const hw = C3SMOOTH.hw, h = C3SMOOTH.bodyH, pad = C3SMOOTH.footPad, deep = C3SMOOTH.deep; let n = 0;
+  for (const o of obs) {
+    if (!o) continue; const rr = Math.hypot(o.l, o.h, o.d) / 2 + h, dx0 = p[0] - o.x, dy0 = p[1] - o.y;
+    if (Math.abs(dx0) > rr || Math.abs(dy0 + h / 2) > rr || Math.abs(p[2] - o.z) > rr + max + hw) continue;
+    const c = Math.cos(o.a || 0), s = Math.sin(o.a || 0), L = o.l / 2 - deep, Hh = o.h / 2 - deep, Dd = o.d / 2 - deep; if (Dd < 0) continue;
+    let hit = false;
+    for (let iy = 0; iy < 3 && !hit; iy++) { const dy = dy0 + pad + (iy / 2) * (h - pad); for (let ix = -1; ix <= 1 && !hit; ix++) { const dx = dx0 + ix * hw; hit = Math.abs(dx * c + dy * s) <= L && Math.abs(-dx * s + dy * c) <= Hh; } }
+    if (hit) { _zo[n] = o.z; _zd[n] = Dd; n++; }
+  }
+  if (!n || !zHit(p[2], n, hw)) return 0;
+  for (let k = step; k <= max + 1e-9; k += step) for (let sgn = -1; sgn <= 1; sgn += 2) if (!zHit(p[2] + sgn * k, n, hw)) return sgn * k;
   return 0;   // ingen fri plass i nærheten: bli der (målingen teller det)
 }
+const _zo = [], _zd = [];
+function zHit(z, n, hw) { for (let i = 0; i < n; i++) { const a = z - _zo[i], d = _zd[i]; if (Math.abs(a) <= d || Math.abs(a - hw) <= d || Math.abs(a + hw) <= d) return true; } return false; }
 
 // 3D-tiny: glatte føtter. step(dt, raw, { supported, obs }) → [x, y, z] (samme array hver gang, ingen nye objekter).
 export function createFootSmooth() {

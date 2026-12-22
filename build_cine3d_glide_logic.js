@@ -15,7 +15,7 @@ export const GLIDE_DEF = Object.freeze({
   lookV: 12, lookA: 40,         // … og for blikkpunktet (følger tiny litt raskere, han skal være i bildet)
   T: 0.12,                      // hvor tett kranen følger planen når den er nær (s)
   lookT: 0.06,                  // … og blikket (tettere: tiny skal holdes i bildet)
-  fovV: 18,                     // bildevinkel: grader per sekund
+  fovV: 30,                     // bildevinkel: grader per sekund
   lagMark: 0.35,                // så langt (enheter) bak planen etter et omlagt klipp: regnes som «glir» (sw) til den er fremme
   glideMax: 24,                 // et klipp i planen lenger unna enn dette (enheter) blir et rent klipp (et så langt glid tar for lang tid)
   snapMin: 2,                   // … men bare når kranen er lenger unna planen enn dette (ellers er den snart fremme: ikke et lite hopp)
@@ -23,10 +23,13 @@ export const GLIDE_DEF = Object.freeze({
   lookLead: 0.35,                // i planens sveip når blikket fram på denne delen av tiden (kameraet kjører etter)
   crossGap: 3,                  // etter et klipp til den andre siden av broen: så lenge (s) velger siktsjekken bare bilder på samme side
   slowIn: 0.3,                  // sakte film: myk inngang (s)
+  noCut: true,                  // R353 (fra tester: Rune, «ingen jumpshots»): aldri et rent klipp: bildene holder seg på samme side av broen, og kranen glir alltid
+  bandA: 60,                    // … og så fort bremses farten inn mot broen (enheter/s²)
+  arcWait: 0.35, arcGap: 5, arcT: 1.9, arcUp: 1.4,   // R353: ser ingen bilder på denne siden tiny så lenge (s), svinger kameraet mykt over broen til den andre siden på arcT sekunder (så høyt over det høyeste i broen), tidligst arcGap etter forrige gang
   bandPush: 1.5,                // så fort (enheter/s) kranen skyves ut av broens dybde eller fra et møbel (marginene er 0,25–0,5)
 });
 export const GLIDE = { ...GLIDE_DEF };
-export function setGlide(c = {}) { if (c.on !== undefined) GLIDE.on = !!c.on; return GLIDE; }
+export function setGlide(c = {}) { if (c.on !== undefined) GLIDE.on = !!c.on; if (c.noCut !== undefined) GLIDE.noCut = !!c.noCut; return GLIDE; }
 export const resetGlide = () => Object.assign(GLIDE, GLIDE_DEF);
 
 const sstep = (x) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
@@ -57,11 +60,17 @@ export function glideVec(p, v, tg, dt, vMax, aMax, T = GLIDE.T, vT = null) {
 // og farten inn mot broen tas bort. (safeCam flytter rett ut på ett bilde: et hopp når kranen glir inn i sonen fra siden eller nedenfra.)
 export function softBand(p, v, band, dt, push = GLIDE.bandPush) {
   if (!band || !(dt > 0)) return false;
-  if (!(p[0] > band.x0 && p[0] < band.x1 && p[1] > band.y0 && p[1] < band.y1)) return false;
-  const dz = p[2] - band.sz; if (Math.abs(dz) >= band.hd) return false;
-  const s = dz >= 0 ? 1 : -1, need = band.sz + s * band.hd - p[2];
+  // R353: på vei inn mot broen fra siden, enden, over eller under: bremses i tide (som brakeIn mot en vegg), så farten aldri stoppes på ett bilde
+  const dz = p[2] - band.sz, s = dz >= 0 ? 1 : -1, g0 = Math.max(band.x0 - p[0], p[0] - band.x1), g1 = Math.max(band.y0 - p[1], p[1] - band.y1), g2 = Math.abs(dz) - band.hd, lim = GLIDE.bandA * dt;
+  const brake = (i, dir, gap) => { const vin = -v[i] * dir, cap = Math.sqrt(2 * GLIDE.bandA * 0.4 * Math.max(0, gap)); if (vin > cap) { const k = Math.min(vin - cap, lim); v[i] += dir * k; p[i] += dir * k * dt; } };
+  if (g0 >= 0 || g1 >= 0 || g2 >= 0) {
+    const near = GLIDE.noCut ? 0.6 : 0;
+    if (near) { if (g2 >= g0 && g2 >= g1) { if (g0 < near && g1 < near) brake(2, s, g2); } else if (g0 >= g1) { if (g1 < near && g2 < near) brake(0, p[0] < band.x0 ? -1 : 1, g0); } else if (g0 < near && g2 < near) brake(1, p[1] < band.y0 ? -1 : 1, g1); }
+    return false;
+  }
+  const need = band.sz + s * band.hd - p[2];
   p[2] += Math.sign(need) * Math.min(Math.abs(need), push * dt);
-  if (v[2] * s < 0) v[2] = 0;
+  if (v[2] * s < 0) v[2] = GLIDE.noCut ? v[2] + s * Math.min(Math.abs(v[2]), lim) : 0;
   return true;
 }
 
@@ -125,7 +134,9 @@ export function createGlide() {
   const state = () => (g.pos ? { pos: g.pos.slice(), look: g.look.slice(), fov: g.fov, vP: g.vP.slice(), vL: g.vL.slice() } : null);
   // kranen ser ikke tiny (en bjelke i veien mens den glir): et rent klipp dit planen er (raw = planens bilde før apply)
   function snap(raw) { jump(raw); g.cuts++; raw.cut = true; raw.sw = false; raw.glide = false; raw.side = raw.pos[2] >= (raw.sz ?? 0) ? 1 : -1; return raw; }
-  return { apply, reset, state, snap, get cuts() { return g.cuts; }, get glides() { return g.glides; }, get lag() { return g.lag; } };
+  // R353: kameraet settes av noen andre (trollmannens reise): kranen står der med den farten, og tar over uten rykk
+  function place(c, vP, vL) { if (!g.pos) jump(c); for (let i = 0; i < 3; i++) { g.pos[i] = c.pos[i]; g.look[i] = c.look[i]; g.vP[i] = vP[i]; g.vL[i] = vL[i]; } g.fov = c.fov; g.rp = null; g.rl = null; g.lag = false; }
+  return { apply, reset, state, snap, place, get cuts() { return g.cuts; }, get glides() { return g.glides; }, get lag() { return g.lag; } };
 }
 
 // logglinja (logEv 'bygg') etter en prøve

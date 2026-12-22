@@ -101,11 +101,12 @@ function play({ take = null, seed = 1, stopAt = null } = {}) {
   for (const [i, c] of r.rec.cams.entries()) {
     const p = c.pos; assert.ok(p[0] >= R.x0 + m - 1e-6 && p[0] <= R.x1 - m + 1e-6 && p[2] >= R.z0 + m - 1e-6 && p[2] <= R.z1 - m + 1e-6 && p[1] >= floorY + m - 1e-6 && p[1] <= R.height - m + 1e-6, 'inne i rommet');
     assert.ok(!inBox(p), `aldri inne i et møbel (${p.map((x) => x.toFixed(2))})`);
-    assert.ok(!(p[0] > span.x0 && p[0] < span.x1 && Math.abs(p[2] - site.z) < BW.siteDepth(site) / 2 && p[1] > span.y - 1 && p[1] < span.y + site.h), 'aldri inne i broen');
+    assert.ok(c.travel || !(p[0] > span.x0 && p[0] < span.x1 && Math.abs(p[2] - site.z) < BW.siteDepth(site) / 2 && p[1] > span.y - 1 && p[1] < span.y + site.h), 'aldri inne i broen');
     assert.ok(C.firstHit(c.look, p, boxes) === null, 'fri sikt til tiny');
     if (i) { const jj = Math.hypot(p[0] - r.rec.cams[i - 1].pos[0], p[1] - r.rec.cams[i - 1].pos[1], p[2] - r.rec.cams[i - 1].pos[2]); if (c.cut) { cuts++; continue; } if (jj > 0.8 && process.env.C3DBG) console.log(i, jj.toFixed(2), r.rec.cams[i - 1].shot, c.shot, c.phase, r.rec.cams[i - 1].pos.map((x) => x.toFixed(2)).join(), p.map((x) => x.toFixed(2)).join(), c.look.map((x) => x.toFixed(2)).join()); jump = Math.max(jump, jj); }
   }
-  assert.ok(jump < 1.2, `ingen byks i kameraet utenom rene klipp (største flytt på ett bilde ${jump.toFixed(2)}, ${cuts} klipp)`);
+  assert.equal(cuts, 0, 'R353: ingen rene klipp');   // buen over broen (travel) sjekkes mot de ekte bitene i test_wizard.mjs
+  assert.ok(jump < 1.2, `ingen byks i kameraet (største flytt på ett bilde ${jump.toFixed(2)}, ${cuts} klipp)`);
   console.log(`  prøve sted 16: ${shots.join(' → ')}; ${r.rec.bits} biter; største flytt ${jump.toFixed(2)} per bilde, ${cuts} klipp; ${r.rec.cams.length} bilder`);
 }
 // spilleren tar over: filmkameraet stopper (ingen nye bilder, ingen sakte film), kameraet kan dreies, og etterpå tilbake til byggeskjermen

@@ -105,7 +105,7 @@ const wide = { id: 'w', w: 13, h: 8, deck: [{ u0: -9.5, u1: -3.5 }, { u0: 3.5, u
 // ---------- 7) koblet inn i byggeskjermen, innstillinger og tekster ----------
 {
   const bld = read('build.js'), main = read('main.js'), idx = read('index.html'), st = read('settings_text.js');
-  assert.match(bld, /juice\.hit\(e,/); assert.match(bld, /carPose\(f, bx, pose\.parts, simPass\)/); assert.match(bld, /drawSackFigure\(g2,/);   // R277: den tunge lasten står fortsatt på veibanen (carPose), men tegnes som figuren med sekk assert.match(bld, /drawBits\(g2, juice\.bits\(\)/); assert.match(bld, /sway\.apply\(/); assert.match(bld, /logEv\('bygg', `sammenbrudd vist/);
+  assert.match(bld, /juice\.hit\(e,/); assert.match(bld, /carPose\(f, bx, pose\.parts, simPass\)/); assert.match(bld, /drawFig\(g2,/); assert.match(bld, /drawSackFigure\(g, p, r, o\)/);   // R277: den tunge lasten står fortsatt på veibanen (carPose), men tegnes som figuren med sekk assert.match(bld, /drawBits\(g2, juice\.bits\(\)/); assert.match(bld, /sway\.apply\(/); assert.match(bld, /logEv\('bygg', `sammenbrudd vist/);
   for (const k of ['buildjuice', 'buildfall', 'buildwheels', 'buildsway']) { assert.match(main, new RegExp(`fl\\('${k}', '(spill|admin)'`), `⚙-valget ${k}`); assert.match(st, new RegExp(`\\b${k}: \\[`), `${k}: tekst på norsk og engelsk`); }
   for (const f of ['build_juice_logic', 'build_sway_logic']) assert.ok(idx.includes(`'${f}'`), `${f} lastes i index.html`);
 }

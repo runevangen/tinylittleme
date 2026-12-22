@@ -78,7 +78,7 @@ F.setBrkFlow({ on: false }); assert.ok(near(F.slowTempo(0.25, 0.35), 0.0875), 'a
 // 3) koblingen: build.js bruker tempo/pause/føtter, 3D-broen får fysikkstegene, main.js har innstillingen, index.html laster modulen
 {
   const b = fs.readFileSync('build.js', 'utf8'), v = fs.readFileSync('build_cine3d_view.js', 'utf8'), m = fs.readFileSync('main.js', 'utf8'), h = fs.readFileSync('index.html', 'utf8');
-  assert.ok(/slowTempo\(breakTempo\(/.test(b) && /breakAt = brkAt\(tNow\)/.test(b) && /liftFeet\(/.test(b) && /plankFloor\(/.test(b), 'build.js: tempo, pause og føtter');
+  assert.ok(/slowTempo\((breakTempo|\(KOLLAPS\.on \? softTempo : breakTempo\))\(/.test(b) && /breakAt = brkAt\(tNow\)/.test(b) && /liftFeet\(/.test(b) && /plankFloor\(/.test(b), 'build.js: tempo, pause og føtter');
   assert.ok(/ip: c3PoseIp/.test(b) && /c3PoseIp\.n = simIp\.n/.test(b), 'build.js: 3D-filmen får fysikkstegene for posen den tegner');
   assert.ok(/bip\.put\(n, key/.test(v) && /bitKey\(pi, si, i\)/.test(v), '3D-broen mellom stegene');
   assert.ok(/fl\('buildbrkflow', 'admin'/.test(m) && /setBrkFlow\(\{ on: v \}\)/.test(m) && /'build_brkflow_logic'/.test(h), 'SETTINGS og index.html');

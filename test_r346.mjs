@@ -71,7 +71,7 @@ assert.equal(R.R346.on, true, 'på som standard');
   assert.match(b, /if \(simSkip > 0\) \{ simSkip--; return; \}/, 'ingen fysikksteg i bildet der PRØV trykkes');
   assert.match(b, /simSkip = R346\.on \? 1 : 0/);
   assert.match(b, /wm\.name = 'r346-forvarm'/, 'skjult bit med materialet til broen i verden');
-  assert.match(b, /jitWarmTick\(dt\); stepSim\(dt\)/, 'oppvarming i byggeskjermen');
+  assert.match(b, /jitWarmTick\(dt\); wzStep\(dt\); stepSim\(dt\)/, 'oppvarming i byggeskjermen');
   assert.match(m, /fl\('r346', 'admin'/, 'admin-valg i SETTINGS');
   assert.match(m, /R346\.on = store\.get\('tlm\.r346', true\) !== false/);
   assert.ok(m.indexOf("R346.on = store.get('tlm.r346'") < m.indexOf('const bld = createBuildMode('), 'valget leses før byggemodusen lages (forvarmingen avgjøres der)');

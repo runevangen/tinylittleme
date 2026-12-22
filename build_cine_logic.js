@@ -37,22 +37,23 @@ export function shotView(shot, base, fig, dir = 1) {
 
 const mix = (a, b, k) => a + (b - a) * k;
 // kameraet for én prøve. prevFirst = første bilde i forrige prøve (så neste prøve starter annerledes)
-export function createCineCam({ base, dir = 1, seed = 1, prevFirst = null, mid = null, from = null }) {   // R338: from = bildet akkurat nå (filmen glir derfra, ingen hopp til base)   // R318: mid = u midt på broen (sakte film og tett på der)
-  const r = rng(seed), first = pickShot(prevFirst, r());
+export function createCineCam({ base, dir = 1, seed = 1, prevFirst = null, mid = null, from = null, start = null }) {   // R338: from = bildet akkurat nå (filmen glir derfra, ingen hopp til base)   // R318: mid = u midt på broen (sakte film og tett på der)
+  const r = rng(seed), r0 = r(), first = SHOTS.includes(start) ? start : pickShot(prevFirst, r0);   // R353: start = et bestemt første bilde (hele broen mens stjernen flyr tilbake)
   const st = { shot: first, t: 0, len: CINE2.shotMin + r() * (CINE2.shotMax - CINE2.shotMin), sinceCut: 0, view: { ...(from || base) }, taken: null, list: [first], ev: null, evT: 0, midDone: !Number.isFinite(mid), slowLeft: 0, slows: 0 };
   function cut(shot) { if (shot === st.shot) return; st.shot = shot; st.t = 0; st.sinceCut = 0; st.len = CINE2.shotMin + r() * (CINE2.shotMax - CINE2.shotMin); st.list.push(shot); }
   // fig = {u, v}, done = prøven er ferdig, broke = noe røk nå, fell = tiny faller
-  function step(dt, { fig = null, done = false, broke = false, fell = false, won = false } = {}) {
+  function step(dt, { fig = null, done = false, broke = false, fell = false, won = false, fly = false } = {}) {
+    if (fly && !st.taken) { if (st.shot !== 'wide') cut('wide'); st.t = 0; st.fly = true; } else if (st.fly) { st.fly = false; if (!st.ev && !st.won && !done) cut('track'); }   // R353: hele broen mens stjernen flyr tilbake, så følger bildet tiny (teksten øverst dekker ham ikke)
     st.t += dt; st.sinceCut += dt; st.slowLeft = Math.max(0, st.slowLeft - dt);
     if (st.taken) { if (won && !st.won && !st.ev) st.won = true; if ((broke || fell) && !st.ev && !st.won) { st.ev = broke ? 'brudd' : 'fall'; st.evT = 0; } if (st.ev) st.evT += dt; return st.view; }   // R338: spilleren styrer bildet (ingen nye bilder, ingen sakte film); ansiktet følger fortsatt
-    if (!st.midDone && fig && Number.isFinite(fig.u) && dir * (fig.u - mid) >= 0) { st.midDone = true; if (!st.ev && !st.won && !done) { st.slowLeft = CINE2.slowT; st.slows++; cut('close'); st.len = CINE2.slowT; } }   // R318: midt på broen: tett på i sakte film
+    if (!st.midDone && !fly && fig && Number.isFinite(fig.u) && dir * (fig.u - mid) >= 0) { st.midDone = true; if (!st.ev && !st.won && !done) { st.slowLeft = CINE2.slowT; st.slows++; cut('close'); st.len = CINE2.slowT; } }   // R318: midt på broen: tett på i sakte film
     if (won && !st.won && !st.ev) { st.won = true; cut('close'); }   // R301: i mål: tett på jubelen
     if ((broke || fell) && !st.ev && !st.won) { st.ev = broke ? 'brudd' : 'fall'; st.evT = 0; cut('close'); }   // ryker eller faller: tett på
     if (st.ev) st.evT += dt;
     if (st.won || st.ev) { if (done && (st.won || st.evT > CINE2.fallT)) cut('wide'); }   // hold tett på til prøven er ferdig, så hele broen
     else if (done) cut('wide');
     else if (st.t >= st.len) cut(pickShot(st.shot, r()));
-    const tgt = shotView(st.shot, base, fig, dir), k = 1 - Math.exp(-(st.sinceCut < CINE2.cutT ? CINE2.cut : CINE2.follow) * dt);
+    const tgt = shotView(st.shot, base, fig, dir), k = 1 - Math.exp(-(fly || st.shot === 'track' && st.list.length < 3 && st.list[0] === 'wide' && start ? 3.2 : st.sinceCut < CINE2.cutT ? CINE2.cut : CINE2.follow) * dt);
     st.view = { ...st.view, scale: mix(st.view.scale, tgt.scale, k), cu: mix(st.view.cu, tgt.cu, k), cv: mix(st.view.cv, tgt.cv, k), oy: base.oy };
     return st.view;
   }

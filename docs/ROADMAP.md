@@ -52,6 +52,12 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 **Gjort:** `build_sackcap_logic.js`/`build_sackcap_view.js`: når PRØV starter står det øverst (byggeskjermen og 3D-filmen) at broen prøves flere ganger med tyngre sekk (1 av 3 …), og ved hver ny runde «Holdt! Nå en tyngre sekk …». Ingen sperre, blekner selv. SETTINGS `buildsackcap`, logEv «R351 …», test `test_sackcap.mjs`, NYTT-rad.
 
+### [x] R354 · Jevnere når broen ryker (Fra tester: Rune, v2.436) (v2.437)
+
+**Bakgrunn:** Rune (v2.436): «hakket en del ved kollaps også». **Gjort:** `build_kollaps_logic.js`: én myk sakte film per kollaps (aldri full stopp), byggeskjermens usynlige tegning hoppes over bak 3D-filmen, og `dodgeZ`/`bodyHits` er raskere med samme svar. Valg `buildkollaps` (Admin). Test: `test_kollaps.mjs`, `tools/live_r346_hakk.cjs` (tall i CHANGELOG).
+### [x] R353 · Trollmannen sender tiny tilbake, ingen kameraklipp (Fra tester: Rune, v2.436) (v2.437)
+
+**Bakgrunn:** Rune (v2.436): kamera og figur ble kastet tilbake til andre siden mellom sekkrundene; vil ha en trollmann-leke som sender tiny tilbake og et kamera som panorerer, uten hopp. **Gjort:** `build_wizard_logic.js`/`build_wizard_view.js`: tiny blir en stjerne som flyr tilbake (2,1 s), 3D-kameraet gjør én reise etter den, og alle rene klipp i filmen er byttet med buer over broen. De andre stedene: byggeskjermens filmkamera viser hele broen og følger stjernen. Valg `buildwizard`, først i Byggeskolen. Test: `test_wizard.mjs`, `tools/live_r353_troll.cjs`.
 ### [x] R352 · Tiny går fortsatt litt gjennom plankene (Fra tester: Rune, v2.433) (v2.435)
 
 **Bakgrunn:** Rune (v2.433): tiny går fortsatt litt ned i plankene. **Gjort:** `build_r352_logic.js`: sålene (ikke bare rota) måles mot plankene; kroppen løftes mykt og hvert bein rettes. Målt i lab16 (fasiten, bøyer mye, ryker): 488/339/539 bilder over 0,02 → 0/0/0. Test: `test_r352.mjs`, `tools/live_r352_fot.cjs`.

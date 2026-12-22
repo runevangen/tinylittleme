@@ -38,6 +38,7 @@ const d2 = (a, b, c) => Math.hypot(a[0] - 2 * b[0] + c[0], a[1] - 2 * b[1] + c[1
 }
 // ---- 3) kranen: et klipp på samme side glir, et klipp til den andre siden av broen er et ekte klipp ----
 {
+  GL.setGlide({ noCut: false });
   const g = GL.createGlide(), mk = (pos, cut = false) => ({ pos, look: [0, 1, 0], fov: 48, cut, sw: false });
   g.apply(mk([0, 2, -6]), dt, { sz: 0 });
   let v = g.apply(mk([6, 3, -7], true), dt, { sz: 0 });
@@ -67,7 +68,7 @@ const inBox = (p) => boxes.some((b) => p[0] > b.min[0] && p[0] < b.max[0] && p[1
 
 // massK = tyngden (45: broen ryker). Gir bildene, klippene, tempoet og loggen
 function play({ on = true, massK = 1, seed = 1 } = {}) {
-  GL.setGlide({ on });
+  GL.setGlide({ on, noCut: false });   // R353: her måles R347 slik den var (med de få rene klippene); det klippfrie kameraet måles i test_wizard.mjs
   const scene = new THREE.Scene(), logs = [], v = V.createCine3dView({ THREE, scene, logEv: (t, d) => logs.push(d) });
   let sim = BP.createSim(G.simDef(B), { load: 'figure', walk: true, massK }), acc = 0, nb = 0, t = 0, endT = null, rounds = 0, fin = false, broke = 0;
   const rec = { cams: [], tempo: [], hid: 0, hidMax: 0 };
