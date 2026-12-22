@@ -139,6 +139,7 @@ import { makeFloorDetail } from './floordetail.js';
 import { makeWallDecor } from './wall_decor.js';
 import { makeRoomLight } from './room_light.js';
 import { makeFallHeight } from './fallheight.js';
+import { GLIDE, createCamGlide } from './camglide_logic.js';
 import { LOOK, lookNorm, createLookTurn } from './lookturn_logic.js';
 import { createGyroView } from './gyro_view.js';
 import { GYRO, gyroNorm, createGyro, createGyroAccess, addFavOnce } from './gyro_logic.js';
@@ -1230,7 +1231,7 @@ function poseHero(p, now, dt, mode) {
   if (hero.gripNear && (p.state === 'ground' || p.state === 'air') && !p.carry) { T.aR = Math.min(T.aR, -1.75); T.eR = -0.45; T.fgR = 0.05; }   // rekker en arm mot grepet
   if (ownGait && p.onGround && p.state === 'ground' && mode === 'play') {
     T.roll += clampN(-yawRate * 0.06 * kSp, -0.2, 0.2);                            // lener seg inn i svingen
-    const [jx, jz] = axes();                                                       // hodet ser dit du styrer, litt før kroppen har snudd seg
+    const [jx, jz] = camGlide.stick(...axes());                                                       // hodet ser dit du styrer, litt før kroppen har snudd seg
     if (Math.hypot(jx, jz) > 0.2) { const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw); T.hy += clampN(angDiff(hero.yaw, Math.atan2(cy * jx - sy * jz, -sy * jx - cy * jz)), -0.8, 0.8) * 0.5; }
   }
 
@@ -2077,6 +2078,14 @@ function lookTick(dt, ix, iz) {
   lookHead = o.head; if (o.face != null) { p.fx = Math.sin(o.face); p.fz = Math.cos(o.face); }
   if (lookT.turning && !lookWas) logEv('figur', 'snur seg dit du ser'); lookWas = lookT.turning;
 }
+// R359 (fra Rune): går tiny langt til siden, glir kameraet rolig bak ham (camglide_logic.js)
+let camGlideOn = store.get(GLIDE.key, true) !== false, glideWas = false; const camGlide = createCamGlide();
+function glideTick(dt, ix, iz) {
+  const p = player, enabled = camGlideOn && !autoCam && !P.faceCam && !viewFirst && mode === 'play' && !won && !camAnim && !introSweep && !ov.active && !bld.active && !lab3dV.active && !p.aiming && !bossFighting(), sp = Math.hypot(p.vx, p.vz);
+  const d = camGlide.step(dt, { enabled, walking: p.onGround, ground: ['ground', 'air'].includes(p.state), moving: sp > 0.25 * P.speed, ix, iz, sinceUser: performance.now() / 1000 - lastDrag });
+  if (d) { cam.yaw += d; metrics.yawAuto += Math.abs(d); }
+  if (camGlide.gliding && !glideWas) logEv('kamera', 'glir bak figuren'); glideWas = camGlide.gliding;
+}
 function gyroTick() {
   if (gyroMode === 'av') return; const now = performance.now(), late = now - gyroLast > 300, g = gyro.take(GYRO.gain[gyroMode]); gyroLast = now; if (gyroV.open) gyroV.move(g.yaw, g.pitch); else if (!gyroCard && ['venter', 'nektet', 'stille'].includes(gyroAcc.state) && gyroOk()) { gyroCard = true; gyroV.show(); gyroV.state(gyroAcc.state); } if (late /* vridning mens spillet sto stille gir ikke rykk */ || !gyroOk() || (!g.yaw && !g.pitch)) return;
   cam.yaw += g.yaw; lookT.user(g.yaw); const lim = viewFirst ? [-1.25, 1.25] : viewMode === 'shoulder' ? [-0.85, 1.2] : [-0.85, 1.35]; cam.pitch = Math.min(lim[1], Math.max(lim[0], cam.pitch - g.pitch));
@@ -2658,6 +2667,7 @@ const SETTINGS = [
   ...(navigator.vibrate ? [fl('vib', 'styring', 'Vibrasjon', true, () => vibOn, kp('tlm.vib', (v) => { vibOn = v; if (v) buzz(30); }))] : []),
   // Kamera
   fl('autocam', 'kamera', `Kameraet følger etter deg automatisk${key('X')}`, false, () => autoCam, kp('tlm.follow', (v) => { autoCam = v; })),
+  fl('camglide', 'kamera', 'Kameraet glir rolig bak figuren når du går langt til siden (over ca. 60°). Drar du selv eller bruker gyro, bestemmer du', true, () => camGlideOn, kp(GLIDE.key, (v) => { camGlideOn = v; camGlide.reset(); logEv('kamera', v ? 'glir etter på' : 'glir etter av'); })),
   rg('followstr', 'kamera', 'Kamerafølging: styrke (0 = av)', 1, 0, 2.5, 0.1, () => followStrength, kp('tlm.followstr', (v) => { followStrength = v; })),
   fl('fovauto', 'kamera', 'Synsfelt etter skjermformat (ca. 70° stående, 52° liggende)', true, () => !fovManual, kp('tlm.fovauto', (v) => { fovManual = !v; logEv('kamera', `synsfelt ${v ? 'automatisk' : 'valgt'}`); })),
   rg('fov', 'kamera', 'Synsfelt (grader; å flytte den velger selv og slår av automatikken)', 52, 38, 80, 1, () => (fovManual ? fovSet : Math.round(fovAutoCur)), (v) => { fovSet = v; store.set('tlm.fov', v); if (!fovManual) { fovManual = true; store.set('tlm.fovauto', false); } logEv('kamera', `synsfelt valgt ${v}`); }, { digits: 0 }),
@@ -3308,6 +3318,7 @@ function update(dt) {
     jumpEdge = grabEdge = false;
     return;
   }
+  glideTick(dt, ix, iz);   // R359
   const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
   if (mode === 'fly') {
     const sp = boost() ? 38 : 13, cp = Math.cos(cam.pitch), sn = Math.sin(cam.pitch);
@@ -3339,8 +3350,9 @@ function update(dt) {
     const sw = slickWarn.press(performance.now() / 1000, slickGrabNear(player, LEVEL, { HW: P.w / 2, H: P.h }));
     if (sw) { grabEdge = false; if (sw.show) { tip(T('slick.nograb', { grab: TOUCH ? T('btn.grab') : 'Shift' })); logEv('glatt', `kan ikke gripes: ${sw.id}`); } }
   }
+  const [gx, gz] = camGlide.stick(ix, iz);   // R359: samme kurs i rommet mens kameraet glir
   const inp = {
-    mx: rx * ix + fx * iz, mz: rz * ix + fz * iz,
+    mx: rx * gx + fx * gz, mz: rz * gx + fz * gz,
     jumpPressed: jumpEdge, jumpHeld: held('Space') || touch.jump,
     grabPressed: grabEdge, grabHeld: held('ShiftLeft', 'ShiftRight', 'KeyE') || touch.grab,
     carryPressed: carryEdge, carryHeld: held('KeyF') || touch.carry, aim: aimInput(fx, fz, rx, rz) ?? shoulderAim(dt, fx, fz, held('KeyF') || touch.carry),

@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.448** – R359 (prøve, fra Rune): går tiny mer enn ca. 60° til siden for blikket, glir kameraet rolig etter og legger seg bak ham. Tiny holder kursen mens kameraet svinger, så han går ikke i ring. Små svinger og gange rett mot kameraet lar det stå; drar du selv eller bruker gyro, bestemmer du. Valg i ⚙ → Kamera. `camglide_logic.js`.
 - **2.447** – Lange stedsnavn kuttes ikke på smale telefoner, nå også i den vanlige byggeskjermen (2.445 rettet bare den klassiske). Gjenskapt med en bredere skrift, som på GitHub.
 - **2.446** – R358 (fra Rune): tiny snur seg dit du ser når den står stille. Hodet følger blikket med en gang; ser du mer enn ca. 60° til siden, følger kroppen rolig etter. Bærer tiny noe, er det bare hodet. Når tiny går, styrer stikka som før. Valg i ⚙ → Styring (Av / Bare hodet / Hodet, så kroppen). `lookturn_logic.js`.
 - **2.445** – Lange stedsnavn i byggeskjermen (over 32 tegn, som runde 2 av Hyllebroen) får litt mindre skrift, så de ikke kuttes på smale telefoner. Funnet av layout-testen på GitHub.

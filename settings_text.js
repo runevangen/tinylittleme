@@ -231,6 +231,7 @@ export const SETTING_TEXT = {
   magnet: ['I lufta: siktehjelp (du trekkes svakt mot grep, kanter og tau du nesten treffer)', 'In the air: aim assist (you are pulled gently toward grips, ledges and ropes you almost hit)'],
   vib: ['Vibrasjon', 'Vibration'],
   autocam: ['Kameraet følger etter deg automatisk', 'The camera follows you automatically'],
+  camglide: ['Kameraet glir rolig bak figuren når du går langt til siden (over ca. 60°). Drar du selv eller bruker gyro, bestemmer du', 'The camera glides calmly behind the figure when you walk far to the side (over about 60°). If you drag or use the gyro, you decide'],
   followstr: ['Kamerafølging: styrke (0 = av)', 'Camera follow: strength (0 = off)'],
   fovauto: ['Synsfelt etter skjermformat (ca. 70° stående, 52° liggende)', 'Field of view by screen shape (about 70° portrait, 52° landscape)'],
   fov: ['Synsfelt (grader; å flytte den velger selv og slår av automatikken)', 'Field of view (degrees; moving it picks your own and turns off the automatic setting)'],
