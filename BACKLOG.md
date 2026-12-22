@@ -104,6 +104,33 @@ Rune bestemte å **ikke** bygge dette nå (dagens oppførsel beholdes), men å l
 **Merknad fra Claude (etter at Rutenett kom).** I Rutenett-modus finnes rollen allerede i dataene: `deck: true` på staver i `grid_logic.js` (kjøredekk) mot vanlige staver. Der kan rollen bestemmes **automatisk uten gjetting og uten ekstra knapp**: dekket er gulv, alle andre staver er bjelke. Dermed gjelder «Rutenett først, klassisk etterpå»: Rutenett får rollene gratis (liten sak: `build_world.js` bygger bare faste bokser av dekket, og PRØV-figuren hviler bare på dekket), mens klassisk (trapp, vippe) trenger vinkelgjetting og GULV/BJELKE-knappen. Sjekk også om dagens oppførsel er et reelt problem i Rutenett (staver blir faste bokser i verden, se trailerklippet 06c «Nå holder den» der broen ser ut som boksede treskiver) før arbeidet startes. Beslutning: **utsatt**, hent fram etter lansering eller hvis testere melder at de klatrer på bjelker.
 
 ## Bevegelse og spillfølelse
+### [ ] Gyro: lære av andre spill (fra Rune, 2026-12-22)
+Rune: styringen er bedre, men kan fortsatt bli bedre. Undersøkt 22. des. **Kildene er ulike:** [K] = lest i sin helhet på GitHub, [S] = bare søkesammendrag (sidene er sperret i miljøet).
+
+**Hva andre gjør**
+- **Splatoon** [S]: gyro sikter, høyre stikke tar de store vendingene; Y retter kameraet fram igjen. 70–80 % av spillerne bruker gyro, ifølge en av spillets ledere (GameSpot, GamesBeat).
+- **PUBG Mobile** [S]: tredjeperson på mobil, nærmest vår situasjon. Tre valg: av, bare med kikkert, alltid på. Nybegynnere rådes til å begynne med bare kikkert.
+- **Plattformspill bruker sjelden gyro til kameraet** [S]: i Super Mario Galaxy styrer gyroen pekeren, i Super Mario Odyssey er det risting for kast og spinn, og anmelderne syntes det var klønete i håndholdt modus. Fant ingen kjent 3D-plattformer med gyrokamera som vårt. Zelda (Tears of the Kingdom) bruker gyro til bue og Ultrahand og lar deg slå det av.
+- **Gravity Rush (Vita)** [S]: gyro til sikting ble rost; at kameraet også fulgte gyroen og ikke kunne slås av, ble kritisert. Flere brukte stikka til store vendinger og gyro til små.
+- **Astro Bot** [S]: ett valg fjerner all bevegelsesstyring.
+- **JoyShockMapper / GamepadMotionHelpers** (Jibb Smart, som også laget gyroen i Fortnite) [K]: (1) la spilleren slå av gyroen et øyeblikk, som å løfte en mus; (2) aldri glatte rask vridning, bare langsom, fordi glatting gir forsinkelse; (3) ikke ha en grense der langsom vridning ignoreres helt; (4) lav styrke når du vrir sakte, høy når du vrir raskt; (5) egen, gjerne lavere styrke opp og ned.
+
+**Mot vår kode (`gyro_logic.js`)**
+- (1) har vi delvis: svingen blir stående (R360), men ingen måte å slå av gyroen et øyeblikk.
+- (2) bryter vi: `tau` 0,045 s glatter all vridning, også rask.
+- (3) bryter vi: under `dead0` 1,2 grader/s skjer ingenting.
+- (4) og (5) mangler: samme styrke i alle farter og begge akser.
+
+**Forslag, i rekkefølge**
+1. **Raskere svar:** glatt bare langsom vridning, og bytt sperren under 1,2 grader/s med en myk overgang. Liten jobb, måles i `test_gyro.mjs` (forsinkelse og skjelving).
+2. **Styrke etter fart:** sakte vridning gir fint sikte, rask gir stor sving, så 90 grader krever mindre vridning. Startverdi: ca. 1,5 sakte og 4 raskt.
+3. **Rett fram-knapp:** ett trykk legger kameraet bak tiny (dobbelttrykk og ◎ gjør dette alt; vurder om det må være lettere å finne når gyro er på).
+4. **Gyro av mens tommelen drar** på skjermen, så de to ikke motarbeider hverandre. Usikkert: kilden foretrekker begge samtidig.
+5. **Lavere styrke opp og ned**, som eget valg i Admin først.
+
+**Ferdig når:** 1 og 2 er prøvd av Rune på iPhone mot dagens versjon, og det beste er standard for «Normal».
+**Kilder:** https://github.com/JibbSmart/JoyShockMapper · https://github.com/JibbSmart/GamepadMotionHelpers · https://www.gamespot.com/articles/vast-majority-of-splatoon-players-use-motion-contr/1100-6429165/ · https://gamesbeat.com/around-75-of-splatoon-players-use-the-gyroscope-control-method/ · https://www.sportskeeda.com/esports/pubg-mobile-how-to-master-the-gyroscope · https://www.gamespot.com/reviews/super-mario-odyssey-review/1900-6416795/ · https://www.escapistmagazine.com/?p=55406 · https://www.pushsquare.com/guides/astro-bot-can-you-disable-motion-controls
+
 - [~] **Stabilisering i lufta (v0.65):** demping av stikken, sikte-hjelp mot grep/kant/tau og hold GREP er på plass (`docs/STYRING.md`). Trenger spilletest: merkes sikte-hjelpen for mye eller for lite (bredde 0,7, fart 2)? Ikke bygd, kan prøves hvis det ikke holder: «hold kursen» (slipp stikken = fortsett), svev på toppen av hoppet, mild sakte film det siste øyeblikket før et grep, og at grepet du kommer til å ta lyser opp.
 - [~] **Kanthjelp (v0.62):** forsiktig stikke stopper ved kanten, løp hopper selv over gap med landingsflate (`docs/STYRING.md`). Trenger spilletest: er 80 % riktig grense, hopper han når du ikke vil, og blir Kontrollbanen for lett? Gjenstår: styrehjelp i lufta mot landingsflaten, og at boten bruker det samme.
 - [~] **Naturtro figur og bevegelser (v0.62):** ny kropp (`hero.js`), føtter som står fast i Mario-stil, løp med svev, helling i sving, skritt ved snuing (`docs/FIGUREN.md`). Føtter som tilpasser seg små trinn og kanter kom i v0.93; snu med små skritt, tråkke over små hindre og nye poser i heng/sving/veggglid i v1.43 (R40), levende klatring med vekt i heng i v1.64 (R58). Stavhopp-animasjon er på plass fra v1.45. Gjenstår: bedre sving (usikker på hva som mangler etter R40/R58), spilletest på iPhone. Mål FPS på eldre telefoner (flere deler i figuren enn før).
