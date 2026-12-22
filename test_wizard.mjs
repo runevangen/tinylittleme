@@ -38,7 +38,7 @@ const inBox = (p) => boxes.some((b) => p[0] > b.min[0] && p[0] < b.max[0] && p[1
 // ---- 2) trollmannen står på hylla på målsiden, på alle Bygglab-stedene ----
 for (const s of lab.build.sites) {
   const d = (s.goal?.u ?? 1) >= (s.start?.u ?? 0) ? 1 : -1, p = W.wizSpot(s, lab.boxes, d), gx = s.x + s.goal.u;
-  assert.ok(Math.abs(p[0] - gx) <= 1.4 && Math.abs(p[1] - s.y - s.goal.v) < 1e-9 && len3(p, [gx, p[1], s.z || 0]) > 0.9, `${s.id}: nær målet, ikke oppå tiny`);
+  assert.ok(Math.abs(p[0] - gx) <= 2.5 && Math.abs(p[1] - s.y - s.goal.v) < 1e-9 && len3(p, [gx, p[1], s.z || 0]) > 1.8, `${s.id}: nær målet, med luft til tiny`);
   assert.ok(lab.boxes.some((b) => b.min && Math.abs(b.max[1] - p[1]) < 0.12 && p[0] > b.min[0] && p[0] < b.max[0] && p[2] > b.min[2] && p[2] < b.max[2]), `${s.id}: står på noe`);
 }
 

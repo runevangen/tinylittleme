@@ -7,7 +7,7 @@ export const famCss = () => `
 #bld .bfam.on.hid{display:none}
 #bld .bfam.ing{border-color:rgba(160,190,230,.4);color:rgba(190,210,240,.85)}
 @media (orientation:landscape) and (max-height:520px){#bld .bfam{bottom:calc(${SAFE_B} + 2px);right:calc(max(10px,env(safe-area-inset-right)) + 104px)}}
-@media (orientation:portrait){#bld.famres .hint{padding-left:64px}}
+@media (orientation:portrait){#bld.famres .hint{margin-left:64px;max-width:calc(100% - 76px)}}
 `;
 export function createFamBadge({ root, T, logEv }) {
   const el = document.createElement('div'); el.className = 'bfam'; el.setAttribute?.('role', 'note'); root.appendChild(el);

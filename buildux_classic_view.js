@@ -18,7 +18,7 @@ export const cbxCss = () => `
 #bld .cxprobe{display:block;position:absolute;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);pointer-events:none}
 #bld.cbx .cbx{display:block}
 #bld.cbx .bt.top,#bld.cbx .bt.bot,#bld.cbx .zoom,#bld.cbx .tools,#bld.cbx:not(.cxopen) .lab,#bld.cbx:not(.cxopen) .loads,#bld.cbx:not(.cxopen) .share{display:none!important}
-#bld.cbx .hint{top:calc(${SAFE_T} + 56px);font-size:12.5px;line-height:1.25;color:#ffe9a8;z-index:2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}   /* R109: høyst to linjer */
+#bld.cbx .hint{top:calc(${SAFE_T} + 56px);font-size:12.5px;line-height:1.25;z-index:2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}   /* R109: høyst to linjer */
 body.building #qbtn{z-index:30!important;pointer-events:auto!important}   /* R109: ⚑ ligger over alt i byggeskjermen */
 #bld .cbx button{pointer-events:auto;font-family:system-ui}
 #bld .cbx .cxtop{position:absolute;left:0;right:0;top:${SAFE_T};height:48px;display:flex;gap:8px;padding:0 8px;padding-right:max(52px,calc(env(safe-area-inset-right) + 52px));align-items:stretch;pointer-events:none;z-index:3}
@@ -113,7 +113,7 @@ body.building #qbtn{z-index:30!important;pointer-events:auto!important}   /* R10
 #bld.cbx.cxland .cbx .cxname{position:absolute;z-index:3;top:calc(max(6px,env(safe-area-inset-top)) + 44px);left:var(--cxl);right:var(--cxr);margin:0 auto;width:max-content;max-width:calc(100% - var(--cxl) - var(--cxr) - 16px);flex:none;background:none;border:0;padding:0;height:auto;pointer-events:none}
 #bld.cbx.cxland .cbx .cxname b{font:700 11.5px system-ui;color:#cfe8ff;text-shadow:0 1px 3px #000}
 #bld.cbx.cxland .cbx .cxname i{display:none}
-#bld.cbx.cxland .hint{left:var(--cxl);right:var(--cxr);top:calc(max(6px,env(safe-area-inset-top)) + 64px);font-size:12px;padding:0 8px}
+#bld.cbx.cxland .hint{left:var(--cxl);right:var(--cxr);top:calc(max(6px,env(safe-area-inset-top)) + 64px);font-size:12px;padding:3px 8px;max-width:calc(100% - var(--cxl) - var(--cxr) - 12px)}
 #bld.cbx.cxland .cxsheet{align-items:center}
 #bld.cbx.cxland .cxsheet .card{border-radius:18px;width:min(520px,calc(100% - var(--cxl) - var(--cxr)));max-height:calc(100% - 12px);padding-bottom:10px;gap:8px;padding-top:8px}
 #bld.cbx.cxland .cxsheet .cxclose{position:sticky;bottom:0;min-height:48px;box-shadow:0 -8px 8px #17203a}

@@ -53,7 +53,7 @@ export function wizSpot(site, boxes = [], dir = 1) {
   const x = (site.x || 0) + (site.goal?.u || 0), y = (site.y || 0) + (site.goal?.v || 0), z = site.z || 0, d = dir < 0 ? -1 : 1;
   const holds = (px, pz) => boxes.some((b) => b.min && b.max && Math.abs(b.max[1] - y) < 0.12 && px - 0.35 > b.min[0] && px + 0.35 < b.max[0] && pz - 0.3 > b.min[2] && pz + 0.3 < b.max[2]);
   const free = (px, pz) => !boxes.some((b) => b.min && b.max && px + 0.4 > b.min[0] && px - 0.4 < b.max[0] && pz + 0.3 > b.min[2] && pz - 0.3 < b.max[2] && b.max[1] > y + 0.12 && b.min[1] < y + 1.6);
-  for (const [dx, dz] of [[1.35, 0], [1.1, 0], [1.1, -0.7], [0.5, -1.1], [0.5, 1.1], [0, -1.2]]) if (holds(x + d * dx, z + dz) && free(x + d * dx, z + dz)) return [x + d * dx, y, z + dz];
+  for (const [dx, dz] of [[2.4, 0], [1.9, 0], [1.35, 0], [1.1, 0], [1.1, -0.7], [0.5, -1.1], [0.5, 1.1], [0, -1.2]]) if (holds(x + d * dx, z + dz) && free(x + d * dx, z + dz)) return [x + d * dx, y, z + dz];
   return [x + d * 1.1, y, z];
 }
 

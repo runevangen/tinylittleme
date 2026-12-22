@@ -10,7 +10,7 @@ ${S} .bux .bxbot,${S} .bux .bxrow.mats,${S} .bux .bxgo{display:contents}
 ${S} .bux .bxcost,${S} .bux .bxmat,${S} .bux .bxundo,${S} .bux .bxgo button{position:fixed;z-index:3;margin:0;box-sizing:border-box}
 ${S} .bux .bxcost{display:flex;align-items:center;justify-content:flex-start;gap:8px}
 ${S} .bux .bxcost .bxbar{flex:1 1 auto;height:6px}
-${S} .bux .bxcost .bmat{flex:0 1 auto;color:#ffd9a0;font:700 12px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${S} .bux .bxcost .bmat{flex:0 1 auto;color:#fff;font:700 12px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 ${S}.selbar .bux .bxcost .bmat,${S}.sim .bux .bxcost .bmat{display:none}
 ${S} .bux .bxmat{flex:none;gap:0}
 ${S} .bux .bxmat button{width:100%;height:100%;min-width:0}

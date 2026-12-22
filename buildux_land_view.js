@@ -62,7 +62,7 @@ export const landCss = () => `
 #bld.bux.bxland .bux .bxname{position:absolute;z-index:3;top:calc(max(6px,env(safe-area-inset-top)) + ${LAND.plateH + 4}px);left:var(--bxl);right:var(--bxr);margin:0 auto;width:max-content;max-width:calc(100% - var(--bxl) - var(--bxr) - 16px);flex:none;background:none;border:0;padding:0;height:auto;pointer-events:none}
 #bld.bux.bxland .bux .bxname b{font:700 11.5px system-ui;color:#cfe8ff;text-shadow:0 1px 3px #000}
 #bld.bux.bxland .bux .bxname i{display:none}
-#bld.bux.bxland .hint{left:var(--bxl);right:var(--bxr);top:calc(max(6px,env(safe-area-inset-top)) + ${LAND.plateH + 24}px);font-size:12px;padding:0 8px}
+#bld.bux.bxland .hint{left:var(--bxl);right:var(--bxr);top:calc(max(6px,env(safe-area-inset-top)) + ${LAND.plateH + 24}px);font-size:12px;padding:3px 8px;max-width:calc(100% - var(--bxl) - var(--bxr) - 12px)}
 /* tips ved langt trykk */
 #bld.bux .bxtip.show{display:block;position:absolute;z-index:5;max-width:200px;padding:6px 10px;border-radius:10px;background:#0b1020f5;border:2px solid #ffd23f;color:#fff;font:700 12.5px/1.2 system-ui;pointer-events:none;transform:translateY(-50%)}
 /* arket: sentrert i byggeområdet */

@@ -174,7 +174,8 @@ body.flagscr #bld .bt.top{right:max(46px,calc(env(safe-area-inset-right) + 46px)
 #bld .chip{flex:0 0 auto;height:54px;min-width:70px;border:2px solid #fff6;border-radius:10px;background:#1d2433;display:flex;align-items:center;justify-content:center;touch-action:none;position:relative}
 #bld .chip i{display:block;border-radius:3px;border:2px solid #0006}
 #bld .chip.used{opacity:.3}
-#bld .hint{position:absolute;left:0;right:0;top:calc(max(8px,env(safe-area-inset-top)) + 58px);text-align:center;color:#ffd9a0;font:600 13px system-ui;pointer-events:none;padding:0 12px;text-shadow:0 1px 3px #000}
+#bld .hint{position:absolute;left:0;right:0;top:calc(max(8px,env(safe-area-inset-top)) + 58px);box-sizing:border-box;width:fit-content;max-width:calc(100% - 24px);margin:0 auto;border-radius:11px;background:rgba(14,20,36,.88);text-align:center;color:#fff;font:700 13px system-ui;pointer-events:none;padding:5px 12px}   /* R357: hvit skrift på mørk bunn (gul skrift rett på lys bakgrunn var vanskelig å lese) */
+#bld .hint:empty{display:none}
 #bld .tools{position:absolute;left:0;right:0;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 56px + 92px);display:flex;gap:6px;justify-content:center;padding:0 8px;pointer-events:none}
 #bld .tools button{height:42px;flex:0 1 96px;font-size:13px}
 #bld .tools button.on{background:#7a4a14;border-color:#fff}

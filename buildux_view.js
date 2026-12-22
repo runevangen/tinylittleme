@@ -22,7 +22,7 @@ export const buxCss = () => landCss() + mirrorCss() + `
 #bld .bux,#bld .bxsheet{display:none}
 #bld.bux .bux{display:block}
 #bld.bux .bt.top,#bld.bux .zoom,#bld.bux .tools,#bld.bux .tray,#bld.bux .bt.bot,#bld.bux .gtools,#bld.bux .gsim,#bld.bux:not(.bxopen) .lab,#bld.bux:not(.bxopen) .loads,#bld.bux:not(.bxopen) .share,#bld.bux .gg{display:none!important}
-#bld.bux .hint{top:calc(${SAFE_T} + 56px);font-size:12.5px;line-height:1.25;color:#ffe9a8;z-index:2}
+#bld.bux .hint{top:calc(${SAFE_T} + 56px);font-size:13px;line-height:1.3;z-index:2}
 #bld .bux .bxtop{position:absolute;left:0;right:0;top:${SAFE_T};height:48px;display:flex;gap:8px;padding:0 8px;padding-right:max(52px,calc(env(safe-area-inset-right) + 52px));align-items:stretch;pointer-events:none;z-index:3}
 #bld .bux button{pointer-events:auto;font-family:system-ui}
 #bld .bux .bxback,#bld .bux .bxmore{flex:0 0 52px;height:48px;border-radius:14px;border:2px solid #6ab8ff;background:#121a2ce6;color:#cfe8ff;font:800 24px/1 system-ui;padding:0}
@@ -30,7 +30,7 @@ export const buxCss = () => landCss() + mirrorCss() + `
 #bld .bux .bxname b{font:800 12.5px/1.08 system-ui;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;word-break:normal;overflow-wrap:normal;hyphens:manual}
 #bld .bux .bxname i{font:700 13px system-ui;font-style:normal;color:#ffd23f;letter-spacing:1px}
 #bld:not(.bot) .bux .bxbot{position:absolute;left:0;right:0;bottom:${SAFE_B};padding:0 10px;display:flex;flex-direction:column;gap:6px;pointer-events:none;z-index:3}
-#bld .bux .bxcost{display:flex;align-items:center;gap:8px;color:#ffe9a8;font:800 13px system-ui;pointer-events:none}
+#bld .bux .bxcost{display:flex;align-items:center;gap:8px;color:#fff;font:800 13px system-ui;pointer-events:none;background:rgba(14,20,36,.82);border-radius:9px;padding:2px 9px}
 #bld:not(.bot) .bux .bxcost{height:22px;justify-content:center}
 #bld .bux .bxbar{border-radius:4px;background:#0b1020;border:1px solid #ffffff55;overflow:hidden}
 #bld:not(.bot) .bux .bxbar{flex:0 1 120px;height:8px}
