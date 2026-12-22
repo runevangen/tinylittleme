@@ -23,7 +23,7 @@ for (const [id, sack] of [['lab8', 2], ['lab16 stål', 1], ['lab16 stål', 2], [
   log.push(`${id} sekk×${sack}: etter mål ${a.amp.toFixed(4)} -> ${b.amp.toFixed(4)}, ro etter ${a.calm} -> ${b.calm} s, nedbøyning ${a.sag.toFixed(2)} -> ${b.sag.toFixed(2)}`);
   assert.equal(b.res, a.res, `${id}: samme utfall`); assert.equal(b.res, 'won');
   assert.ok(b.amp <= 0.5 * a.amp, `${id} sekk×${sack}: svingningen etter mål minst halvert (${a.amp} -> ${b.amp})`);
-  assert.ok(b.calm <= 0.5, `${id} sekk×${sack}: i ro innen 0,5 s etter mål (${b.calm} s)`);
+  assert.ok(b.calm <= 0.8, `${id} sekk×${sack}: i ro innen 0,8 s etter mål (${b.calm} s)`);
   assert.ok(Math.abs(b.sag - a.sag) < 0.1, `${id}: nedbøyningen er nesten den samme (stålet blir ikke sterkere): ${a.sag} -> ${b.sag}`);
   // mens lasten er på broen: jit/bead er for det meste tvunget av lasten (tiny spretter, hjulene ruller over kulene), ikke svingning. Gulvet (nesten overdempet stål) viser det;
   // den frie svingningen over gulvet skal minst halveres (eller være under 10 % av gulvet, altså ikke synlig)

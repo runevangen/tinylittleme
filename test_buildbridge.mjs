@@ -63,7 +63,8 @@ const s8 = siteOf('lab8'), st8 = GS.stageOf(s8), defOf = (code) => G.simDefAuto(
 // R323: blyantene tåler mer (PENCIL i build_materials.js). Denne delen prøver bruddporten (ett brudd om gangen, stive biter), ikke materialene, så den kjøres med de gamle blyantene
 const BMp = await import('./build_materials.js'); BMp.setPencilCfg({ comp: 1, tens: 1, bend: 1 });
 {
-  const st = GS.stageIn(st8, true), d = defOf(SOL8), o = { load: st.loads[0], massK: st.massK, strength: 0.08 };   // R309: stiv fysikk (standard i Familie/Bro) bærer mer; 0,08 gir fortsatt flere brudd og en løs bit (før: 0,15)
+  const st = GS.stageIn(st8, true), d = defOf(SOL8), o = { load: st.loads[0], massK: st.massK, strength: 0.1 };   // R269: 0,1 gir flere brudd og en løs bit med det nye festet
+    // R309: stiv fysikk (standard i Familie/Bro) bærer mer; 0,08 gir fortsatt flere brudd og en løs bit (før: 0,15)
   const fam = BP.runSim(d, { ...o, ...F.famOptsOf('familie') }), bro = BP.runSim(d, { ...o, ...F.famOptsOf('bro') });
   const times = (r) => [...r.breaks.map((b) => b.t), ...r.linkBreaks.map((b) => b.t)].sort((a, b) => a - b), gaps = (a) => a.slice(1).map((t, i) => t - a[i]);
   assert.ok(Math.min(...gaps(times(fam))) < 0.05, 'Familie: flere brudd i samme øyeblikk (som før)');

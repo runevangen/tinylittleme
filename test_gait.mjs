@@ -75,7 +75,7 @@ for (const spec of [site2.grid.solution, { nodes: [[0.5, 1.25]], rods: [[0, 2, '
   assert.ok(b.seen.includes('crawl'), `kryper opp den bratte delen (${b.seen})`); assert.ok(b.seen.includes('pull'), 'drar seg opp ved kanten/i bakken');
   if (spec !== site2.grid.solution) assert.ok(b.seen.indexOf('trudge') >= 0 && b.seen.indexOf('trudge') < b.seen.indexOf('crawl'), `rampe med knekk: går tungt først, så kryper (${b.seen})`);
 }
-assert.equal(run('lab2', site2.grid.solution, false).t, 9.9667, 'fasiten på sted 2 bruker like lang tid som før R320');
+assert.equal(run('lab2', site2.grid.solution, false).t, 9.7, 'fasiten på sted 2 bruker like lang tid som før (R269: 9,70 s, før 9,97; veien synker ikke lenger ved kanten)');
 { const s16 = lab.build.sites.find((q) => q.id === 'lab16'); if (s16?.grid?.solution) { const r = run('lab16', s16.grid.solution, true, 'figure'); assert.ok(!r.seen.includes('crawl'), `flatt sted 16: kryper aldri (${r.seen})`); } }
 // 6) tegningen: alle gangarter tegnes uten feil, og uten gangart som før
 { const calls = []; const g = new Proxy({}, { get: (o, k) => (k in o ? o[k] : (...a) => calls.push(k)), set: (o, k, v) => ((o[k] = v), true) });

@@ -68,7 +68,7 @@ export function createSim(def, opts = {}) {
   // R255: Bro (build_bridge.js). Uten opts.bridge er alt under nøyaktig som før. Brudd én om gangen (mest belastet først), og løse deler blir stive biter som faller.
   const bridge = opts.bridge || null; let brLast = -1e9, brStep = false, brDirty = false, brInit = false, brN = 0; const brRigid = [], brNode = [];
   const P = [], bodies = [], cons = [], noCol = new Set(), events = [];
-  const bodyOf = new Map();
+  const bodyOf = new Map(), seatB = new Set();
   const mk = (x, y, w, r, b) => { const p = { x, y, px: x, py: y, vx: 0, vy: 0, w, r, b }; P.push(p); return P.length - 1; };
 
   // R49a1: fast løsningsrekkefølge uavhengig av plasseringsrekkefølge: delene sorteres etter geometri (type, u, v, rot), id bare som siste avgjører
@@ -172,6 +172,7 @@ export function createSim(def, opts = {}) {
       }
     }
     if (l.kind === 'hinge' && !(bi >= 0) && l.rock) for (const c of link.cons) P[c.a].rock = true;   // R267: ekstra feste oppå kanten (`rock`, settes av rutenettet for `site.grid.extra`): stavenden er boltet i underlaget og skal ikke dyttes ut av det (ellers ryker leddet før lasten kommer). Vanlige ankre er som før
+    if (l.kind === 'hinge' && !(bi >= 0) && l.seat && XB > 0) seatB.add(ai);   // R269: bare i den stive fysikken (Bro/Familie). Ingeniør er som før: der ville flate broer sluppet gjennom på sted 16
     links.push(link);
   }
 
@@ -259,7 +260,10 @@ export function createSim(def, opts = {}) {
   const state = { t: 0, state: 'run', reason: '', won: 0, stuckX: prog(), stuckT: 0 };
 
   // start: løft deler som ligger delvis inne i underlaget rett opp (ellers skyter de av gårde)
+  // R269: en stav festet på kanten (`seat`) hviler der den ble festet: overlappet den har fra starten er tillatt, så festet og kanten ikke drar mot hverandre. Presses den dypere, bærer kanten som før.
+  for (const ai of seatB) for (const i of bodies[ai].idx) { const p = P[i]; p.seat = boxes.map((bx) => (p.x > bx.x0 - p.r && p.x < bx.x1 + p.r && p.y < bx.y1 + p.r && p.y > bx.y1 - p.r ? Math.max(0, p.r - Math.hypot(p.x - Math.min(bx.x1, Math.max(bx.x0, p.x)), p.y - Math.max(bx.y0, Math.min(bx.y1, p.y)))) : 0)); }
   for (const B of bodies) {
+    if (seatB.has(B.bi)) continue;
     let lift = 0; for (const i of B.idx) for (const bx of boxes) { const p = P[i]; if (p.rock) continue; if (p.x > bx.x0 - p.r && p.x < bx.x1 + p.r && p.y < bx.y1 + p.r && p.y > bx.y0) lift = Math.max(lift, bx.y1 + p.r - p.y); }
     if (lift > 0 && lift < 1) for (const i of B.idx) { P[i].y += lift; P[i].py = P[i].y; }
   }
@@ -281,11 +285,12 @@ export function createSim(def, opts = {}) {
     if (a.ld) { if (ny > 0.5) { a.ld.sup = true; a.ld.on = b.b; if (bodies[b.b]?.rope) a.ld.soft = true; } if (nx < -0.5) a.ld.blk = true; }   // soft (R285): står på snor/kabel (ikke fast fotfeste til å klatre fra)
     if (b.ld) { if (-ny > 0.5) { b.ld.sup = true; b.ld.on = a.b; if (bodies[a.b]?.rope) b.ld.soft = true; } if (-nx < -0.5) b.ld.blk = true; }
   }
-  function collideBox(p, bx) {
+  function collideBox(p, bx, seat = 0) {
     const cx = Math.min(bx.x1, Math.max(bx.x0, p.x)), cy = Math.min(bx.y1, Math.max(bx.y0, p.y)); let dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy), nx, ny, pen;
     if (d >= p.r) return;
     if (d > 1e-9) { nx = dx / d; ny = dy / d; pen = p.r - d; }
     else { const l = p.x - bx.x0, r = bx.x1 - p.x, bt = p.y - bx.y0, tp = bx.y1 - p.y, m = Math.min(l, r, bt, tp); if (m === tp) { nx = 0; ny = 1; } else if (m === l) { nx = -1; ny = 0; } else if (m === r) { nx = 1; ny = 0; } else { nx = 0; ny = -1; } pen = m + p.r; }
+    if (seat) { pen -= seat; if (pen <= 0) return; }
     p.x += nx * pen; p.y += ny * pen; if (p.w) cl[p.b] += pen / p.w;
     const rx = p.x - p.px, ry = p.y - p.py, tn = rx * nx + ry * ny, tx = rx - tn * nx, ty = ry - tn * ny, tl = Math.hypot(tx, ty);
     if (tl > 1e-12) { const f = Math.min(1, (p.ld ? LD.fric : ((p.fr ?? FRIC_DEFAULT) + FRICTION) / 2) * pen / tl); p.x -= tx * f; p.y -= ty * f; }
@@ -404,7 +409,7 @@ export function createSim(def, opts = {}) {
         const A = bbox[i], B = bbox[j]; if (A.x1 < B.x0 || B.x1 < A.x0 || A.y1 < B.y0 || B.y1 < A.y0 || noColide(i, j)) continue;
         for (const ia of bodies[i].idx) for (const ib of bodies[j].idx) collidePair(P[ia], P[ib]);
       }
-      for (const p of P) if (p.w && !p.rock) for (const bx of boxes) collideBox(p, bx);
+      for (const p of P) if (p.w && !p.rock) for (let bk = 0; bk < boxes.length; bk++) collideBox(p, boxes[bk], p.seat ? p.seat[bk] : 0);
     }
     if (punchOn && state.t >= SETTLE) punchCheck();   // R286: lasten tvers gjennom en hel stav = staven ryker (før kreftene leses, mens px/py er posisjonene fra starten av delsteget)
     for (const c of cons) if (c.link) c.f = (c.type === 'pin' ? Math.hypot(c.lx, c.ly) : c.type === 'spring' ? Math.max(0, -c.lam) : Math.abs(c.lam)) / (h * h);   // fjær: bare strekk får den til å ryke

@@ -303,3 +303,5 @@ Byggefysikken har to moduser (⚙ → Bygging → Byggefysikk): **Familie** (sta
 - **Måleren «Tåler» (v2.314):** regner i samme byggefysikk som PRØV (`capacity(..., famOpts(site))`). Merket «Familie»/«Ingeniør» vises bare der Familie kan gjelde (Bygglab, eller overalt når `FAM.scope` er `all`).
 - Vanlige brett (Hyllebroen osv.) har Ingeniør til Rune ber om noe annet (`FAM.scope`).
 - Lyd, risting og hvor tilgivende det kjennes: testes på iPhone.
+
+**Brofestet (R269, v2.441):** i Byggeskolen hviler stive staver der de er festet på hyllekanten (`seat` på leddet, satt i `grid_logic.js`, brukt i `build_phys.js`), så festet og kanten ikke drar mot hverandre. Gjelder Bro og Familie. Ingeniør bruker den gamle løseren og er som før, og det er de vanlige brettene også.
