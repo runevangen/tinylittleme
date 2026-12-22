@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.445** – Lange stedsnavn i byggeskjermen (over 32 tegn, som runde 2 av Hyllebroen) får litt mindre skrift, så de ikke kuttes på smale telefoner. Funnet av layout-testen på GitHub.
 - **2.444** – Bare GitHub-sjekken (ingen endring i spillet): tidsgrensen er 60 minutter (før 30), fordi testene noen ganger bruker 20 minutter der og sjekken ble avbrutt.
 - **2.443** – R356, oppfølging (fra tester: Rune): iPhone spurte aldri om lov til gyro. Spørsmålet kom fra valglista og fra neste trykk hvor som helst, og et forsøk uten svar sperret de neste. Nå åpnes et kort med knappen SLÅ PÅ GYRO som spør direkte, sier hva telefonen svarte og viser en prikk som følger vridningen. Ny lasting: har du alt sagt ja, starter gyroen av seg selv; ellers kommer kortet. `gyro_view.js`.
 - **2.442** – R357, oppfølging: hjelpeteksten på Vippe går ikke lenger inn over «i»-knappen på smale telefoner (kom med 2.440), og «Snu telefonen» skjules under PRØV, så den ikke dekker hjelpeteksten. Begge ble funnet av layout-testen på GitHub, som har vært rød siden før 2.437.

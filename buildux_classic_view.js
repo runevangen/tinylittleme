@@ -25,6 +25,7 @@ body.building #qbtn{z-index:30!important;pointer-events:auto!important}   /* R10
 #bld .cbx .cxback,#bld .cbx .cxmore{flex:0 0 52px;height:48px;border-radius:14px;border:2px solid #6ab8ff;background:#121a2ce6;color:#cfe8ff;font:800 24px/1 system-ui;padding:0}
 #bld .cbx .cxname{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;border-radius:14px;background:#0b1020cc;border:2px solid #ffa940;color:#fff0d8;padding:0 6px;text-align:center;line-height:1.1}
 #bld .cbx .cxname b{font:800 12.5px/1.08 system-ui;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;word-break:normal;overflow-wrap:normal;hyphens:manual}
+#bld .cbx .cxname.long b{font-size:11px}   /* lange navn: mindre skrift, så de får plass på to linjer på smale telefoner */
 #bld .cbx .cxname i{font:700 13px system-ui;font-style:normal;color:#ffd23f;letter-spacing:1px}
 /* kostnadslinje (stående: over delebrettet) */
 #bld .cbx .cxplate{position:absolute;left:0;right:0;bottom:calc(var(--cxs) + 178px);height:20px;display:flex;align-items:center;justify-content:center;gap:8px;color:#ffe9a8;font:800 13px system-ui;pointer-events:none;z-index:3}
@@ -191,7 +192,7 @@ export function createClassicUx(ctx) {
     const sg = [info.sim, info.done, info.speed, info.cost, info.parts, info.stars, info.on, info.tool, info.canUndo, info.name, info.tag, info.betaTag, info.nOf?.n, info.snap, info.hasSel, ctx.lang?.(), isLand() ? 'L' : 'P', info.budgetShown, info.over, Math.round(info.ratio * 100), shownKinds().join(','), level()].join('|');
     if (sg === lastSig) return; lastSig = sg;
     q('.cxback').setAttribute('aria-label', T('build.back')); q('.cxback').textContent = '←'; q('.cxmore').setAttribute('aria-label', T('bux.more'));
-    q('.cxname b').textContent = (info.betaDate && info.tag ? info.tag + ' · ' + info.betaDate : '') || info.tag || (info.nOf ? T('bux.site', { name: info.name, n: info.nOf.n, of: info.nOf.of }) : info.name); q('.cxname').setAttribute?.('aria-label', T('bn.tap')); q('.cxname').setAttribute?.('role', 'button'); q('.cxname').classList?.toggle?.('beta', !!info.beta);
+    q('.cxname b').textContent = (info.betaDate && info.tag ? info.tag + ' · ' + info.betaDate : '') || info.tag || (info.nOf ? T('bux.site', { name: info.name, n: info.nOf.n, of: info.nOf.of }) : info.name); q('.cxname').classList?.toggle?.('long', String(q('.cxname b').textContent || '').length > 32); q('.cxname').setAttribute?.('aria-label', T('bn.tap')); q('.cxname').setAttribute?.('role', 'button'); q('.cxname').classList?.toggle?.('beta', !!info.beta);
     const stars = starText(info.on ? info.stars : info.best || 0); q('.cxname i').textContent = stars; q('.cxps').textContent = stars;
     const partsT = info.parts === 1 ? T('build.partOne') : T('build.partsN', { n: info.parts });
     q('.cxpc').textContent = info.budgetShown ? `${T('build.cost', { n: info.cost })} · ${partsT}` : partsT;
