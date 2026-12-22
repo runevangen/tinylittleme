@@ -218,6 +218,7 @@ export const SETTING_TEXT = {
   inertia: ['Treghet (lav = kjapp, høy = tung)', 'Inertia (low = quick, high = heavy)'],
   speedscale: ['Gangfart', 'Walking speed'],
   stickcurve: ['Stikke: følsomhet (1 = lineær, høyere = finere i midten)', 'Stick: sensitivity (1 = linear, higher = finer in the middle)'],
+  gyro: ['Gyro: finsikte (vri telefonen litt for å justere blikket; dra som før for store vendinger). Hviler når du bygger', 'Gyro: fine aim (turn the phone slightly to adjust the view; drag as before for big turns). Rests while you build'],
   stickfloat: ['Flytende stikke (følger tommelen) i stedet for en fast stikke', 'Floating stick (follows your thumb) instead of a fixed stick'],
   mouselook: ['Musestyring (klikk i bildet: musa ser deg rundt, venstre = TA, høyre = GREP)', 'Mouse control (click the picture: the mouse looks around, left = TAKE, right = GRAB)'],
   aimthrow: ['Kast med dra og slipp (hold TA, dra ned)', 'Throw with drag and release (hold TAKE, drag down)'],

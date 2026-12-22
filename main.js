@@ -139,6 +139,7 @@ import { makeFloorDetail } from './floordetail.js';
 import { makeWallDecor } from './wall_decor.js';
 import { makeRoomLight } from './room_light.js';
 import { makeFallHeight } from './fallheight.js';
+import { GYRO, gyroNorm, createGyro, createGyroAccess, addFavOnce } from './gyro_logic.js';
 import { FPSRUN, normSec as frunNormSec, planRun, createRunner, createStartProbe, tableText as frunTable, logLine as frunLog, saveRun as frunSaveRun, reportText as frunReport, pickLightsOff, kindOfLight, ROOM_FPS, addRoomFps, roomFps } from './fpsrun_logic.js';
 import { makeFpsRunView } from './fpsrun_view.js';   // R217: Fps-runde (⚙ → Admin): 15 s per oppløsning, A/B skygge og lys, og startprøve for 349 ms-hakket
 import { normLevel as fhNorm, logLine as fhLog, FH_STEPS } from './fallheight_logic.js';   // R214: tydeligere fallhøyde (dybde, vindsus, kantvignett)
@@ -2052,6 +2053,24 @@ canvas.addEventListener('pointermove', (e) => {
   }
   dragCam(dx, dy);
 });
+// R356 (fra Rune): gyro som finsikte. Små vridninger av telefonen legges oppå tommelens drag; hviler i byggeskjermen, menyer, film og kart, og når et kamerasving går.
+let gyroMode = TOUCH ? gyroNorm(store.get(GYRO.key, GYRO.def)) : 'av', gyroDeg = 0, gyroLast = 0, gyroSay = false;
+if (TOUCH) { const f = addFavOnce(store.get(FAV.key, []), 'gyro', store.get(GYRO.favKey, false)); if (f) store.set(FAV.key, f); store.set(GYRO.favKey, true); }   // fra Rune: ligger i ★ Favoritter fra første start
+const gyro = createGyro();
+const GYRO_MSG = { paa: 'gy.on', nektet: 'gy.denied', stille: 'gy.none', mangler: 'gy.none' };
+const gyroAcc = createGyroAccess({ getEvent: () => window.DeviceOrientationEvent, target: window,
+  onData: (e) => gyro.push(e, screen.orientation?.angle ?? ((window.orientation || 0) + 360) % 360, e.timeStamp || performance.now()),
+  onState: (s) => { logEv('gyro', s); if (GYRO_MSG[s] && (s !== 'paa' || gyroSay)) toast(T(GYRO_MSG[s])); if (s === 'paa') gyroSay = false; } });
+const gyroTap = () => { if (gyroMode !== 'av') gyroAcc.start(); };       // iPhone gir bare lov rett etter et trykk; etter at siden er lastet på nytt spør vi ved første trykk
+for (const t of ['touchend', 'click']) addEventListener(t, gyroTap, { capture: true, passive: true });
+function setGyro(v) { gyroMode = gyroNorm(v); gyroSay = gyroAcc.state !== 'paa'; gyro.clear(); if (gyroMode === 'av') gyroAcc.stop(); else { if (['nektet', 'stille', 'mangler'].includes(gyroAcc.state)) gyroAcc.stop(); gyroAcc.start(); } }
+document.addEventListener('visibilitychange', () => gyro.clear());
+const gyroOk = () => mode === 'play' && $('panel').classList.contains('hide') && !won && !menuOpen && !camAnim && !introSweep && !ov.active && !bld.active && !lab3dV.active && !bossFighting();
+function gyroTick() {
+  if (gyroMode === 'av') return; const now = performance.now(), late = now - gyroLast > 300, g = gyro.take(GYRO.gain[gyroMode]); gyroLast = now; if (late /* vridning mens spillet sto stille gir ikke rykk */ || !gyroOk() || (!g.yaw && !g.pitch)) return;
+  cam.yaw += g.yaw; const lim = viewFirst ? [-1.25, 1.25] : viewMode === 'shoulder' ? [-0.85, 1.2] : [-0.85, 1.35]; cam.pitch = Math.min(lim[1], Math.max(lim[0], cam.pitch - g.pitch));
+  gyroDeg += Math.hypot(g.yaw, g.pitch) * 57.3; if (g.fast) lastDrag = performance.now() / 1000;
+}
 function dragCam(dx, dy) {                                           // felles for canvas, knapper og toppbånd (R59)
   const c = activeCam();
   camAnim = null; c.yaw -= yawDelta(dx, camSens); lastDrag = performance.now() / 1000; metrics.dragPx += Math.abs(dx) + Math.abs(dy); metrics.yawUser += Math.abs(yawDelta(dx, camSens));
@@ -2590,6 +2609,7 @@ const SETTINGS = [
   fl('hudtech', 'spill', 'Vis alltid tekniske tall (høyde, tid, poeng). Ellers: trykk på teksten øverst', false, () => hudTech, kp('tlm.hudtech', (v) => { hudTech = v; })),
   // Styring
   ...(!TOUCH ? [rg('mousesens', 'styring', 'Mus: følsomhet (lavere = roligere kamera)', 0.45, 0.15, 1.5, 0.05, () => mouseSens, kp('tlm.mousesens', (v) => { mouseSens = v; }), { pct: true })] : []),
+  ...(TOUCH ? [sl('gyro', 'styring', 'Gyro: finsikte (vri telefonen litt for å justere blikket; dra som før for store vendinger). Hviler når du bygger', GYRO.def, [['av', 'Av'], ['svak', 'Svak'], ['normal', 'Normal'], ['sterk', 'Sterk']], () => gyroMode, (v) => { setGyro(v); store.set(GYRO.key, gyroMode); logEv('innstilling', `gyro ${gyroMode}`); })] : []),
   rg('camsens', 'styring', 'Kamerafølsomhet (dra)', 1, 0.4, 2, 0.1, () => camSens, kp('tlm.camsens', (v) => { camSens = v; })),
   sl('caminvy', 'styring', TOUCH ? 'Kamera: når du drar tommelen opp' : 'Kamera: når du drar musa opp', 'up', [['up', 'Se opp (standard)'], ['down', 'Se ned (omvendt)']], () => (camInvY ? 'down' : 'up'), (v) => { camInvY = v === 'down'; store.set('tlm.caminvy', camInvY); }),
   rg('stickdead', 'styring', 'Stikke: dødsone (mot skjelving)', 0.22, 0, 0.4, 0.02, () => stickDead, kp('tlm.stickdead', (v) => { stickDead = v; })),
@@ -2855,7 +2875,7 @@ function buildReportInfo() {
     buildPhys: (() => { try { return bld.fam?.line?.() || ''; } catch (e) { return ''; } })(),   // R247: byggefysikk (Familie / Ingeniør) og hva som skjedde i siste prøve (varsler, holdt på nådetid, støtte)
     buildCode: (() => { try { const c = bld.exportText?.(); return c && c.length <= 1500 ? c : ''; } catch (e) { return ''; } })(),   // R103: byggekoden følger rapporten når byggeskjermen er oppe, så bygget kan gjenskapes
     where: currentScreen().label, screen: `${innerWidth}×${innerHeight} @${devicePixelRatio}x`, touch: TOUCH, platform: `${TOUCH ? 'mobil' : 'PC'} (${platform.pref === 'auto' ? 'automatisk' : 'valgt'}; berøring ${platform.coarse ? 'hovedpeker' : 'nei'}, mus ${platform.fine ? 'ja' : 'nei'}, berøringspunkter ${platform.touchPoints})`, preset: PRESETS[presetName].label, clock: Math.round(clock), points: points(),
-    perf: perfLine + ' · shadere ' + shw.line(),
+    perf: perfLine + ' · shadere ' + shw.line() + (gyroMode !== 'av' ? ` · gyro ${gyroMode} (${gyroAcc.state}), ${gyro.n} målinger, ${Math.round(gyroDeg)}° dreid` : ''),
     fpsRun: [startProbe.done ? startProbe.line() : '', frunReport(store.get(FPSRUN.storeKey, {}))].filter(Boolean).join('\n'),   // R217
     fps: (perf.n ? `${levelId}: ${(1000 * perf.n / perf.sum).toFixed(0)} fps snitt, verste bilde ${Math.round(perf.worst)} ms, oppløsning ${renderer.getPixelRatio().toFixed(2)}×${hakkOn ? ` · lange bilder: ${perf.h33} over 33 ms, ${perf.h50} over 50 ms${perf.bworst ? `, verste i byggeskjermen ${Math.round(perf.bworst)} ms` : ''}` : ''}` : 'fps ukjent') + fpsRoomsLine(),   // R85: snitt per rom (lagret i nettleseren) så rapporten viser hvilke rom som er trege
     pos: [player.x, player.y, player.z].map((v) => +v.toFixed(1)), state: player.state, target: t.final ? 'målet' : t.label, stats: { ...stats },
@@ -3264,6 +3284,7 @@ function update(dt) {
     const yawIn = (held('ArrowLeft') ? 1 : 0) - (held('ArrowRight') ? 1 : 0), pitchIn = (held('ArrowDown') ? 1 : 0) - (held('ArrowUp') ? 1 : 0);
     if (yawIn || pitchIn) { camAnim = null; lastDrag = performance.now() / 1000; cam.yaw += yawIn * 1.9 * camSens * dt; const lim = viewFirst ? [-1.25, 1.25] : viewMode === 'shoulder' ? [-0.85, 1.2] : [-0.85, 1.35]; cam.pitch = Math.min(lim[1], Math.max(lim[0], cam.pitch + pitchIn * 1.2 * camSens * dt)); }
   }
+  gyroTick();   // R356
   seqTick(dt);
   const [ix, iz] = axes();
   if (mode === 'plan') {
