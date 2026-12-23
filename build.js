@@ -141,7 +141,7 @@ import { meshBounds as partBounds } from './build_world.js';
 import { rodRole, rodCanSwitch, gSetRole, passAny, roleOfId, roleStats, floorRodIds, nodeOf as gNodeOf, rodLen as gRodLen, rodCostOf as gRodCostOf } from './grid_logic.js';
 import { selbarCss, createSelBar } from './selbar_view.js';
 import { chainEnds } from './build_chain_draw.js';   // R293 (fra tester: Rune)
-import { createGait, gaitStep, gaitHop, gaitPose, gaitNews, gaitLog } from './build_gait_logic.js';
+import { createGait, gaitStep, gaitHop, gaitPose, gaitNews, gaitLog, treadAt } from './build_gait_logic.js';
 import { createDeck, deckStep, deckHop, deckPose, deckNews, deckLog, deckSum } from './build_deckwalk_logic.js';   // R342: tiny går ekte på broen (hopper over sprekker, griper kanter)   // R320: går, går tungt, kryper eller drar seg opp etter bratthet
 import { createWalker, onHop, feetV, leanOf, legT, stepTick, stepGain, stepSurf, partUnder, surfTop, holdZone, holdK, maxStress } from './build_walk_logic.js';   // R292: tiny går over broen (Byggeskolen)   // R276: fast valglinje for det valgte
 import { setText, setStyle } from './dom_write.js';
@@ -1641,6 +1641,7 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'on',
     const ds = (w.deck ||= createDeck()), dk = deckStep(ds, { goal: gu, t, dt, u: f.u, feet: f.v - f.r, drawn: fy, vy: f.vy || 0, supported: !!f.supported, dir, parts, boxes: (w.boxes ||= active ? siteBoxes(active) : []), skip: simPass });
     for (const e of deckNews(ds)) if (!simDone && i === 0) logEv('bygg', deckLog(active?.id, e));
     if (simDone && !ds.sumLogged && i === 0) { ds.sumLogged = true; logEv('bygg', deckSum(active?.id, ds.stats)); }
+    if (gp) gp.top = (x) => treadAt(x, fy + Math.max(-1.5, Math.min(1.5, (x - f.u) * Math.tan(gs.ang))), parts, w.boxes);   // R375: det hender og føtter treffer (3D-tiny)
     const dyG = liftFeet(dk.feet + f.r - f.v, f.v - f.r, fl); brkSt.under2d = fl === null ? null : fl - (f.v - f.r + dyG);
     return { dy: dyG, lean: leanOf(w, t) * (1 - gp.crawl), t: legT(f.u), gait: deckPose(gp, dk), face: dk.face || '', faceK: dk.faceK, hand: dk.hand };   // R337: også gangarten aldri ned i planken
   }

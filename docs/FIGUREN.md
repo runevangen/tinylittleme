@@ -65,3 +65,6 @@ Ren logikk i `hero_move.js` (testet i `test_heromove.mjs`), brukt i `poseHero` i
 - Live-sjekk: `node tools/live_heromove.cjs <mappe> [port]` (iPhone 14, skjermbilder av veggglid og heng).
 - **Klatring med tak** (R371, `climb_ik_logic.js` + `climb_ik_view.js`): hendene og tærne holder faste punkter i veggen mens kroppen flytter seg, ett lem om gangen; takten følger strekningen. To-ledds IK oppå `poseHero`, bare mens han klatrer. Samme innstilling som «Levende klatring» (0 = av).
 - **Levende klatring** (R58, `climbfeel.js`, ⚙ «Levende klatring», 0 = av): heng med vekt i hendene (lavere når trett, nytt tak med én hånd om gangen), fingrene lukkes rundt kanten når han tar tak, bena skyver mot flaten ved klatring og opptrekk, og sparker fra ved hopp ut. Bare poser oppå de gamle; fysikk, grep og ruter er urørt. Logges som `klatrepose`. Følelsen testes på iPhone.
+
+## Opp en bratt bro (R375)
+`slope_ik.js`: hofte og lening etter helningen (`slopeBody`), føttene på planken med samme tak-motor som klatringen (`createClimbIk(K)`), hendene på lårene fra ca. 18–28° og på planken fra ca. 38–44° (`SLOPE`). `gait.top(x)` fra `build.js` gir høyden på det Tiny står på, også ved knuter og hyller. Testes i `test_bakke.mjs`. ⚙ «Gangart etter bakken» av = som før.

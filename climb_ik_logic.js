@@ -18,10 +18,10 @@ export const CK = {
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 
-export function createClimbIk() {
-  const limbs = [0, 1, 2, 3].map((i) => ({ hand: i < 2, side: i % 2 ? 1 : -1, off: CK.off[i], s: 0, y: 0, o: 0, on: true, u: 1, s0: 0, y0: 0, want: false, rest: 0 }));
+export function createClimbIk(K = CK) {
+  const limbs = [0, 1, 2, 3].map((i) => ({ hand: i < 2, side: i % 2 ? 1 : -1, off: K.off[i], s: 0, y: 0, o: 0, on: true, u: 1, s0: 0, y0: 0, want: false, rest: 0 }));
   const st = { limbs, active: false, ph: 0, still: 0, next: 0, s: 0, y: 0, moves: 0, pull: 0, shift: 0, reach: 0 };
-  const cfg = (l) => (l.hand ? CK.hand : CK.foot);
+  const cfg = (l) => (l.hand ? K.hand : K.foot);
   const homeS = (l, s) => s + l.side * cfg(l).s, homeY = (l, y) => y + cfg(l).y;
   const put = (l, b, s, y) => {   // punktet holdes på flaten: smal flate (kabel, snor) = begge hendene på samme linje, og aldri over kanten
     const m = Math.min(0.05, (b.s1 - b.s0) / 2); l.ts = clamp(s, b.s0 + m, b.s1 - m); l.ty = Math.min(y, b.top - (l.hand ? 0.02 : 0.1));
@@ -38,28 +38,28 @@ export function createClimbIk() {
     if (slip) { for (const l of limbs) { l.s += ds; l.y += dy; l.s0 += ds; l.y0 += dy; } ds = dy = 0; }
     const d = Math.hypot(ds, dy), moving = d > dt * 0.12 && d < 0.5;
     if (d >= 0.5) { st.active = false; return step(dt, body, b); }   // flyttet av noe annet: ta tak på nytt
-    const ux = moving ? ds / d : 0, uy = moving ? dy / d : 0, cyc = CK.cycleV * uy * uy + CK.cycleS * ux * ux || CK.cycleV, ph0 = st.ph, dph = moving ? d / cyc : 0;
+    const ux = moving ? ds / d : 0, uy = moving ? dy / d : 0, cyc = K.cycleV * uy * uy + K.cycleS * ux * ux || K.cycleV, ph0 = st.ph, dph = moving ? d / cyc : 0;
     st.ph = ph0 + dph; st.still = moving ? 0 : st.still + dt;
     let air = 0; for (const l of limbs) if (!l.on) air++;
     for (const l of limbs) {
       const c = cfg(l), hs = homeS(l, body.s), hy = homeY(l, body.y), half = c.duty * cyc / 2;
       if (l.on && moving) {
-        const far = Math.abs(l.y - hy) > (l.hand ? CK.maxHand : CK.maxFoot) || Math.abs(l.s - hs) > CK.maxHand;
+        const far = Math.abs(l.y - hy) > (l.hand ? K.maxHand : K.maxFoot) || Math.abs(l.s - hs) > K.maxHand;
         if (Math.floor(st.ph - l.off) > Math.floor(ph0 - l.off) || far) l.want = true;
         if (l.want && (!l.hand || limbs[l.side < 0 ? 1 : 0].on)) lift(l);   // aldri begge hendene samtidig
       }
       if (l.on) { l.o = 0; continue; }
       const left = moving ? (1 - l.u) * (1 - c.duty) * cyc : 0;   // så langt kroppen rekker å gå før lemmet lander
-      l.u = Math.min(1, l.u + Math.max(dph / (1 - c.duty), moving ? 0 : dt / CK.settle));
+      l.u = Math.min(1, l.u + Math.max(dph / (1 - c.duty), moving ? 0 : dt / K.settle));
       put(l, b, hs + ux * (half + left), hy + uy * (half + left) + (moving ? 0 : l.rest || 0));
       const e = smooth(l.u); l.s = l.s0 + (l.ts - l.s0) * e; l.y = l.y0 + (l.ty - l.y0) * e;
-      l.o = (l.hand ? CK.liftHand : CK.liftFoot) * Math.sin(Math.PI * Math.min(1, l.u)) ;
+      l.o = (l.hand ? K.liftHand : K.liftFoot) * Math.sin(Math.PI * Math.min(1, l.u)) ;
       if (l.u >= 1) { l.on = true; l.s = l.ts; l.y = l.ty; l.o = 0; }
     }
-    if (!moving && !air && st.still > CK.restAfter) {   // i ro: ett lem om gangen finner et bedre tak
+    if (!moving && !air && st.still > K.restAfter) {   // i ro: ett lem om gangen finner et bedre tak
       let w = null, q = 0.16; for (const l of limbs) { const e = Math.hypot(l.s - clamp(homeS(l, body.s), b.s0, b.s1), l.y - Math.min(homeY(l, body.y), b.top)); if (e > q) { q = e; w = l; } }
       st.next -= dt; if (!w && st.next <= 0) { w = limbs[st.moves % 4]; }
-      if (w) { st.next = CK.restEvery; w.rest = 0.09 * (st.moves % 3 - 1); lift(w); }
+      if (w) { st.next = K.restEvery; w.rest = 0.09 * (st.moves % 3 - 1); lift(w); }
     }
     // kroppen svarer: hofta over foten som står, skuldrene vris mot hånden som er høyest, og et drag når en hånd trekker
     const [a, c, f, g] = limbs, k = 1 - Math.exp(-dt / 0.09);

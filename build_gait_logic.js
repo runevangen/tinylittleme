@@ -40,6 +40,12 @@ export function groundAt(x, feetY, parts = [], { half = 0.25, tol = GAIT.tol, re
   }
   return best;
 }
+// R375: høyden på det føttene står på ved x (planken nærmest, ellers hylla), eller null
+export function treadAt(x, feetY, parts = [], boxes = []) {
+  const g = groundAt(x, feetY, parts, { tol: 0.35, reach: 0.6 }); let y = g ? g.top : null;
+  for (const b of boxes) if (x >= b.x0 && x <= b.x1 && b.y1 < feetY + 0.35 && b.y1 > feetY - 0.6 && (y === null || b.y1 > y)) y = b.y1;
+  return y;
+}
 // helning oppover i gangretningen, i grader (+ = oppover, − = nedover)
 export const upDeg = (ang, dir = 1) => (ang || 0) * (dir < 0 ? -1 : 1) * D;
 
@@ -108,7 +114,7 @@ export function gaitPose(s, t = 0) {
   return {
     gait: ak >= 0 ? s.act : s.gait, ph: s.ph, amp: gaitAmp(s.spd), dir: s.dir,
     lean: GAIT.lean.trudge * s.k.trudge + GAIT.lean.crawl * s.k.crawl, trudge: s.k.trudge, crawl: s.k.crawl,
-    tilt: upDeg(s.ang, s.dir) / D * GAIT.tilt * s.k.crawl, hop: s.act === 'hop' ? ak : -1, pull: s.act === 'pull' ? ak : -1, onPlank: s.gy !== null,
+    tilt: upDeg(s.ang, s.dir) / D * GAIT.tilt * s.k.crawl, hop: s.act === 'hop' ? ak : -1, pull: s.act === 'pull' ? ak : -1, onPlank: s.gy !== null, up: upDeg(s.ang, s.dir) / D,   // up: helningen oppover i gangretningen (radianer), R375
   };
 }
 // 3D-tiny (main.js): mål for leddene i spillets figur (rig-lokalt; samme fortegn som poseHero: lean + = fram, armer − = fram, lår − = fram)
