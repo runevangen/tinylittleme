@@ -182,6 +182,7 @@ import { createMarkerView } from './readable_view.js';
 import { createOverview } from './overview.js';
 import { spanMapDots } from './buildspan_logic.js';   // R118
 import { normMode as normTrussMode } from './grid_truss_help.js';   // R122: trekant- og diagonalhjelp
+import { createClimbView } from './climb_ik_view.js'; import { CK } from './climb_ik_logic.js';   // R371: hender og føtter fester seg i veggen når han klatrer
 import { climbFeel, CF } from './climbfeel.js';   // R58: klatring som ser levende ut (heng med vekt, fingre rundt kanten, bena skyver, avspark)
 import { FIN, rollProgress } from './finpuss.js';   // R39: finpuss av Prince (kant-shimmy, rulle, forsiktig gange, tyngre tau)
 import { classify as landClass, impactAt, markerStyle, windBoost, fovTarget, approach, landingEvent } from './landing.js';
@@ -1000,6 +1001,7 @@ function solveLeg(leg, hipY, z, ankleY) {
   return { theta, kappa };
 }
 const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
+const climbIk = createClimbView(THREE, hero, RIG_S), a1i = (sec) => Math.sin(sec * 1.1);   // R371
 const smooth3 = (x) => x * x * (3 - 2 * x);
 // Fotbane over ett skrittløp (u = 0..1). Standfasen går bakover like fort som kroppen går fremover, så foten står fast.
 function footPath(u, s, A, lift) {
@@ -1124,6 +1126,11 @@ function poseHero(p, now, dt, mode) {
       T.aL += id * 0.1 * a1; T.aR -= id * 0.1 * a1; T.hL += id * 0.12 * a2; T.hR -= id * 0.12 * a2; T.kL += id * 0.2 * (a2 + 1) / 2; T.kR += id * 0.2 * (1 - a2) / 2;
       T.twist += id * 0.06 * a1; T.lean += id * 0.015 * a2; T.chest += id * 0.03 * a1; T.hy += 0.25 * Math.sin(sec * 0.8) * id; }
     bob = -0.05 - 0.012 * Math.abs(s1) * m;
+    if (climbFeelStr > 0) {   // R371: armene og beina bøyes dit de har tak (climb_ik_view.js); her bare kroppen: hofta over foten som står, skuldrene mot hånden som rekker
+      const k = climbIk.st;
+      Object.assign(T, { lean: 0.1 + 0.04 * tired, chest: 0.06, hp: -0.3 * (0.4 + 0.6 * k.pull), twist: 0.2 * k.reach, roll: 0.09 * k.reach, sway: 0.03 * k.shift + 0.006 * a1i(sec), hy: 0.22 * k.reach + 0.25 * Math.sin(sec * 0.8) * (1 - m), lzL: 0, lzR: 0 });
+      bob = -0.01 + 0.012 * Math.sin(sec * 1.9) * (1 - m);
+    }
   } else if (p.state === 'hang' || p.state === 'zip') {
     const sway = Math.sin(sec * 1.5), hm = p.state === 'hang' ? clampN(Math.abs(p.hangMove || 0) / FIN.shimmySpeed, 0, 1) : 0, hs = hangSway(sec, Math.hypot(p.vx, p.vz) + 2 * hm, false);   // heng: rolig dingling (R39: bena og hender følger med når han går sidelengs)
     hero.shimPh = (hero.shimPh || 0) + hm * dt * 7; const shp = Math.sin(hero.shimPh) * hm;                                 // hendene bytter på å ta tak
@@ -1256,7 +1263,7 @@ function poseHero(p, now, dt, mode) {
   const slowKeys = new Set(['aL', 'aR', 'zL', 'zR', 'eL', 'eR', 'lean', 'chest', 'twist', 'hy', 'hp', 'roll', 'sway', 'fgL', 'fgR']);
   for (const key in T) c[key] += (T[key] - c[key]) * (1 - Math.exp(-dt / (slowKeys.has(key) ? (quick ? (!p.onGround && p.airT < 0.25 ? 0.04 : 0.06) : 0.14) : (!p.onGround ? 0.05 : 0.08))));
   hero.armL.top.rotation.set(c.aL, 0, -c.zL); hero.armR.top.rotation.set(c.aR, 0, -c.zR);
-  hero.armL.mid.rotation.x = c.eL; hero.armR.mid.rotation.x = c.eR;
+  hero.armL.mid.rotation.set(c.eL, 0, 0); hero.armR.mid.rotation.set(c.eR, 0, 0); hero.armL.hand.rotation.set(0, 0, 0); hero.armR.hand.rotation.set(0, 0, 0);   // R371: nullstilt hvert bilde (klatringen vrir dem)
   hero.armL.fingers.rotation.z = c.fgL; hero.armL.tips.rotation.z = c.fgL * 0.9; hero.armR.fingers.rotation.z = -c.fgR; hero.armR.tips.rotation.z = -c.fgR * 0.9;
 
   // bein: bland mellom FK-posene og IK (fast fot) etter om vi går/står
@@ -1274,14 +1281,13 @@ function poseHero(p, now, dt, mode) {
   if (audio && mode === 'play' && gaitOn && hero.gaitWas) { if (plL && !hero.plL) footstep(-1, sp); if (plR && !hero.plR) footstep(1, sp); }
   hero.plL = plL; hero.plR = plR; hero.gaitWas = gaitOn;
   const mix = (fk, ik) => fk + (ik - fk) * w;
-  hero.legL.top.rotation.x = mix(c.hL, ikL.theta); hero.legR.top.rotation.x = mix(c.hR, ikR.theta);
-  hero.legL.top.rotation.z = c.lzL; hero.legR.top.rotation.z = c.lzR; hero.body.rotation.z = c.roll;
-  hero.legL.mid.rotation.x = mix(c.kL, ikL.kappa); hero.legR.mid.rotation.x = mix(c.kR, ikR.kappa);
-  hero.legL.footG.rotation.x = mix(c.fp, -(ikL.theta + ikL.kappa) + pathL.pitch); hero.legR.footG.rotation.x = mix(c.fp, -(ikR.theta + ikR.kappa) + pathR.pitch);
+  hero.legL.top.rotation.set(mix(c.hL, ikL.theta), 0, c.lzL); hero.legR.top.rotation.set(mix(c.hR, ikR.theta), 0, c.lzR); hero.body.rotation.z = c.roll;
+  hero.legL.mid.rotation.set(mix(c.kL, ikL.kappa), 0, 0); hero.legR.mid.rotation.set(mix(c.kR, ikR.kappa), 0, 0);
+  hero.legL.footG.rotation.set(mix(c.fp, -(ikL.theta + ikL.kappa) + pathL.pitch), 0, 0); hero.legR.footG.rotation.set(mix(c.fp, -(ikR.theta + ikR.kappa) + pathR.pitch), 0, 0);
   hero.legL.top.position.y = hero.legR.top.position.y = hipY;
 
   // overkropp: bekken bærer lean, bryst bøyer og vrir mer, hodet ser dit kroppen går (pluss litt omkringsyn i hvile)
-  hero.body.position.y = hipY; hero.body.position.x = c.sway;
+  hero.body.position.y = hipY; hero.body.position.x = c.sway; hero.body.position.z = hero.legL.top.position.z = hero.legR.top.position.z = p === player ? CK.bodyIn * climbIk.out.w : 0;   // R371: inn mot veggen
   hero.body.rotation.x = c.lean; hero.body.rotation.y = -c.twist * 0.4;
   hero.chest.rotation.x = c.chest; hero.chest.rotation.y = c.twist;
   hero.head.rotation.x = c.hp - (c.lean + c.chest) * 0.7; hero.head.rotation.y = c.hy - c.twist * 0.6;
@@ -3679,7 +3685,8 @@ function render(now, dt) {
   hero.stepOff = (hero.stepOff || 0) * Math.exp(-dt / 0.07) + (player.stepDy || 0); player.stepDy = 0;                     // trinnhopp: figuren glir opp i stedet for å poppe
   { const rx = react.out, on = reactAnim && rx.active;                      // bare korte, tydelige strekk/klem etter knus/støt (ikke konstant puls)
     hero.root.position.set(player.x, player.y - hero.stepOff + (on ? rx.hop : 0), player.z); updateBlob(now);
-    hero.root.scale.set(on ? rx.sxz : 1, on ? rx.sy : 1, on ? rx.sxz : 1).multiplyScalar(cineHS); }
+    hero.root.scale.set(on ? rx.sxz : 1, on ? rx.sy : 1, on ? rx.sxz : 1).multiplyScalar(cineHS);
+    { const q = climbIk.frame(player, dt, player.state === 'climb' && climbFeelStr > 0 && mode !== 'fly', cineHS); if (q.w > 0 && !hero.ikLog) { hero.ikLog = true; logEv('klatrepose', 'tak med hender og føtter'); } else if (!(q.w > 0)) hero.ikLog = false; } }   // R371
 
   for (const { r, line, end } of ropes) {
     const a = new THREE.Vector3(r.x, r.y, r.z);
@@ -4550,6 +4557,6 @@ window.__fadeCount = () => fadeEntries.filter((e) => e.t > 0.5).length;
 window.__fadeIds = () => fadeEntries.filter((e) => e.t > 0.01).map((e) => e.boxes.map((b) => b.id).join('+') + ':' + e.t.toFixed(2));
 const cine = createCinema({ state: CINE, rng: cineRnd || { reseed() {} }, camera, canvas: renderer.domElement, cam, player, update, render, bld, settings: () => SETTINGS, logEv, onFollow: (h) => { cineH = h; }, snapCam: () => { camFocusY = null; }, isPlay: () => mode === 'play' && !won && !menuOpen && !ov.active, levelId: () => levelId, version: VERSION, THREE, scene, hero, onHeroScale: (k) => { cineHS = k; } });   // R68: kinomodus (cinema_view.js)
 if (CINE.on) bld.showMarks(false);   // de gule rammene rundt byggesteder skjules (gripMarks skjules i render())
-window.__game = { draug: { sight: () => !!draugAt && clearSight(LEVEL.boxes, camera.position.toArray(), [draugAt.x, draugAt.y + 2.4, draugAt.z]), d: draug, v: draugV, at: draugAt, why: () => ({ mode, won, menuOpen, introSweep: !!introSweep, camAnim: !!camAnim, ov: ov.active, bld: bld.active, draugSet, seen: store.get(DRAUG.seenKey, false) }) }, frun: { runner: frun, start: frunStart, stop: frunStop, view: frunView, probe: startProbe }, gg: () => ({ st: ggSt, on: ggOn(glanceSet, DIF.goalGlance) }), fhd, render: (n, d) => render(n, d), vc: () => ({ st: vcSt, x: vcX, level: viewLevel }), rlight, rshape, wthings, lab3d: lab3dV, fr: { log: frLog, stat: frStat, hints: frHints, blind: frBlind, view: frV, active: frAct }, cine, diff: { get: () => difficulty, set: (v) => applyDifficulty(v, { carry: true, why: 'test' }), profile: () => DIF, count: helpVisibleCount, quit: quitToMenu, start: showStart, key: () => progKey, tb }, markPlan: () => markPlan, mv, markers: { goalInfo: () => goalInfo, goalDir: () => goalDir }, way: { v: wayV, s: wayS, quest: () => questNow(nextTarget()), tap: (src = 'linje') => { questTapUntil = performance.now() + WAY.tapMs; logEv('maalvei', src === 'ikon' ? 'trykk på mål-ikonet' : 'trykk på oppdragslinjen'); } }, guide: { v: guideV, showMe, stall, aimOf: guideAimOf, nextTarget, tick: (dt) => { showMeFrame(dt); stepCamAnim(dt); } }, shw, fadeAll: (on) => { for (const e of fadeEntries) { setFadeMats(e, on); if (on) for (const c of e.clone.values()) for (const mt of [].concat(c)) mt.opacity = fadeOp; } return fadeEntries.length; }, programCount: () => programCount(renderer), setGoalFlag: (f) => setGoalFlag(LEVEL, f), mv, ov, bld, doSave, variant, renderer, scene, perfStats: () => ({ ...sceneStats(renderer, scene), low: lowOn, merged: perfMerge, shadow: shadowStats(), warm: warmInfo, warmProg }), shCull, shPacer, sun, setLow: (v) => { lowMode = v; lowP.decide(null, 9, 1, v); if ((v === 'on') !== lowOn) applyLowProfile(v === 'on'); }, react, footSm, h3Lift: () => h3Lift.stats, antMeshes, camera, goalArrow, goalArrowG, say, setMood, touch, get audio() { return audio; }, get music() { return music; }, get evLog() { return evLog; }, unlockAudio, player, LEVEL, P, save, stats, setMode, cam, planCam, restartAll, update, poseHero, animateHero, hero, tick: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); } };   // tick: kjør spillogikk raskt (testing)
+window.__game = { climbIk, draug: { sight: () => !!draugAt && clearSight(LEVEL.boxes, camera.position.toArray(), [draugAt.x, draugAt.y + 2.4, draugAt.z]), d: draug, v: draugV, at: draugAt, why: () => ({ mode, won, menuOpen, introSweep: !!introSweep, camAnim: !!camAnim, ov: ov.active, bld: bld.active, draugSet, seen: store.get(DRAUG.seenKey, false) }) }, frun: { runner: frun, start: frunStart, stop: frunStop, view: frunView, probe: startProbe }, gg: () => ({ st: ggSt, on: ggOn(glanceSet, DIF.goalGlance) }), fhd, render: (n, d) => render(n, d), vc: () => ({ st: vcSt, x: vcX, level: viewLevel }), rlight, rshape, wthings, lab3d: lab3dV, fr: { log: frLog, stat: frStat, hints: frHints, blind: frBlind, view: frV, active: frAct }, cine, diff: { get: () => difficulty, set: (v) => applyDifficulty(v, { carry: true, why: 'test' }), profile: () => DIF, count: helpVisibleCount, quit: quitToMenu, start: showStart, key: () => progKey, tb }, markPlan: () => markPlan, mv, markers: { goalInfo: () => goalInfo, goalDir: () => goalDir }, way: { v: wayV, s: wayS, quest: () => questNow(nextTarget()), tap: (src = 'linje') => { questTapUntil = performance.now() + WAY.tapMs; logEv('maalvei', src === 'ikon' ? 'trykk på mål-ikonet' : 'trykk på oppdragslinjen'); } }, guide: { v: guideV, showMe, stall, aimOf: guideAimOf, nextTarget, tick: (dt) => { showMeFrame(dt); stepCamAnim(dt); } }, shw, fadeAll: (on) => { for (const e of fadeEntries) { setFadeMats(e, on); if (on) for (const c of e.clone.values()) for (const mt of [].concat(c)) mt.opacity = fadeOp; } return fadeEntries.length; }, programCount: () => programCount(renderer), setGoalFlag: (f) => setGoalFlag(LEVEL, f), mv, ov, bld, doSave, variant, renderer, scene, perfStats: () => ({ ...sceneStats(renderer, scene), low: lowOn, merged: perfMerge, shadow: shadowStats(), warm: warmInfo, warmProg }), shCull, shPacer, sun, setLow: (v) => { lowMode = v; lowP.decide(null, 9, 1, v); if ((v === 'on') !== lowOn) applyLowProfile(v === 'on'); }, react, footSm, h3Lift: () => h3Lift.stats, antMeshes, camera, goalArrow, goalArrowG, say, setMood, touch, get audio() { return audio; }, get music() { return music; }, get evLog() { return evLog; }, unlockAudio, player, LEVEL, P, save, stats, setMode, cam, planCam, restartAll, update, poseHero, animateHero, hero, tick: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); } };   // tick: kjør spillogikk raskt (testing)
 window.__game.verView = verView;   // R77: test-hekte
 window.__game.setOpt = (id, v) => { const d = SETTINGS.find((q) => q.id === id); if (!d) return null; d.set(v); return d.get ? d.get() : v; };   // R339: test-hekte (et valg som fra ⚙)
