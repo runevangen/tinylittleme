@@ -2,35 +2,13 @@
 // Logikken (familie, flisestørrelse, tone, knotter) står i build_tex_logic.js. Ingen normalkart: trekornet og børstingen er malt inn, det holder på mobil og koster ingen ekstra tekstur.
 import { rng, hashStr } from './atmos_logic.js';
 import { texKind, hasKnobs, TILE, SURF, faceRepeats, toneFor, uvOffset, knobGrid, KNOB_R, KNOB_H } from './build_tex_logic.js';
+import { paintBoard, paintSteel, paintRope } from './build_atlas.js';   // R372: samme maling som broen i PRØV
 
 // tegneoppskrifter: [bredde, høyde i piksler, funksjon(ctx, w, h, r)]. Nøytrale, lyse bilder: delens farge ganges inn av materialet.
 const DRAW = {
-  wood: [512, 64, (g, w, h, r) => {
-    g.fillStyle = '#f3e9d9'; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 46; i++) {   // årer: bølgete linjer med et helt antall perioder, så flisen går rundt
-      const y0 = r() * h, amp = 0.8 + r() * 2.4, cyc = 1 + Math.floor(r() * 3), ph = r() * 6.28, a = 0.06 + r() * 0.17; g.lineWidth = 0.6 + r() * 1.3; g.strokeStyle = `rgba(88,54,24,${a})`;
-      for (const off of [-h, 0, h]) { g.beginPath(); for (let x = 0; x <= w; x += 8) { const y = y0 + off + Math.sin(x / w * 6.2832 * cyc + ph) * amp; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
-    }
-    for (let k = 0; k < 2; k++) {   // kvister
-      const cx = 70 + r() * (w - 140), cy = 14 + r() * (h - 28), rx = 9 + r() * 7, ry = 4 + r() * 3;
-      for (let q = 5; q >= 1; q--) { g.strokeStyle = `rgba(70,40,18,${0.14 + (5 - q) * 0.06})`; g.lineWidth = 1; g.beginPath(); g.ellipse(cx, cy, rx * q / 3, ry * q / 3, 0, 0, 6.2832); g.stroke(); }
-      g.fillStyle = 'rgba(70,40,18,.35)'; g.beginPath(); g.ellipse(cx, cy, 3, 1.6, 0, 0, 6.2832); g.fill();
-    }
-  }],
-  steel: [256, 32, (g, w, h, r) => {
-    g.fillStyle = '#d9dde2'; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 160; i++) { const y = r() * h, l = 30 + r() * 120, x = r() * w, v = r() < 0.5 ? 255 : 120; g.strokeStyle = `rgba(${v},${v},${v + 6},${0.1 + r() * 0.16})`; g.lineWidth = 0.5 + r() * 0.7; for (const dx of [-w, 0]) { g.beginPath(); g.moveTo(x + dx, y); g.lineTo(x + dx + l, y); g.stroke(); } }
-    g.fillStyle = 'rgba(255,255,255,.95)'; g.fillRect(0, 0, w, 2); g.fillRect(0, h - 2, w, 2);   // lys kant øverst og nederst
-    g.fillStyle = 'rgba(60,70,85,.28)'; g.fillRect(0, 2, w, 2); g.fillRect(0, h - 4, w, 2);
-  }],
-  rope: [128, 32, (g, w, h) => {
-    g.fillStyle = '#e8d9b5'; g.fillRect(0, 0, w, h);
-    for (let i = -2; i < 12; i++) {   // flettet: skrå tråder med skygge, helt antall per flis
-      const x = i * (w / 8); g.strokeStyle = 'rgba(90,62,24,.55)'; g.lineWidth = 3.2; g.beginPath(); g.moveTo(x, h); g.lineTo(x + h * 0.9, 0); g.stroke();
-      g.strokeStyle = 'rgba(255,245,215,.6)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 4, h); g.lineTo(x + 4 + h * 0.9, 0); g.stroke();
-    }
-    g.fillStyle = 'rgba(60,40,15,.3)'; g.fillRect(0, 0, w, 2); g.fillRect(0, h - 2, w, 2);
-  }],
+  wood: [512, 128, (g, w, h, r) => paintBoard(g, 0, w, h, r, { knots: 2, joint: true })],        // R372: ett bord per flis: årer, kvister, fuge og spiker
+  steel: [512, 64, (g, w, h, r) => paintSteel(g, 0, w, h, r, { rivets: 10 })],                    // børstet, med flens og nagler
+  rope: [256, 48, (g, w, h) => paintRope(g, 0, w, h, 8)],                                         // flettede kordeler
   plastic: [64, 64, (g, w, h, r) => {
     g.fillStyle = '#f4f4f4'; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 160; i++) { const v = r() < 0.5 ? 0 : 255; g.fillStyle = `rgba(${v},${v},${v},${0.03 + r() * 0.05})`; g.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 2); }
@@ -75,7 +53,8 @@ export function createBuildTex(THREE, { make, low = false, aniso = 4 } = {}) {
   }
   // boks med UV i verdensenheter (flis per familie, forskjøvet per del), tone som hjørnefarge, og knotter (flettet inn i samme geometri) på klosser
   function geometry(type, w, h, d, id) {
-    const kind = texKind(type), g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv, reps = faceRepeats(kind, w, h, d), off = uvOffset(id);
+    const kind = texKind(type), g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv, reps = faceRepeats(kind, w, h, d), off = uvOffset(id); if (kind === 'wood' || kind === 'steel') off.v = 0;   // R372: fugen og flensen følger kanten på delen
+   
     for (let f = 0; f < 6; f++) for (let i = 0; i < 4; i++) { const j = f * 4 + i; uv.setXY(j, uv.getX(j) * reps[f].u + off.u, uv.getY(j) * reps[f].v + off.v); }
     let out = g;
     if (hasKnobs(type)) out = withKnobs(g, w, h, d, kind, off);

@@ -5,7 +5,7 @@ import { parseRod } from './build_materials.js';
 // materialfamilier: én tekstur og ett materiale per familie (og farge), ikke per del
 export const TEX_KINDS = ['wood', 'steel', 'rope', 'plastic', 'pencil', 'ruler', 'cloth', 'sponge'];
 // flisestørrelse i verdenen [u, v] (enheter): teksturen gjentas hver slik flis. Trekornet går langs u (delens lengde).
-export const TILE = { wood: [8, 1], steel: [4, 0.5], rope: [1, 0.3], plastic: [2, 2], pencil: [5, 0.4], ruler: [2.5, 0.4], cloth: [2, 2], sponge: [2, 2] };
+export const TILE = { wood: [4, 1], steel: [4, 0.5], rope: [0.9, 0.3], plastic: [2, 2], pencil: [5, 0.4], ruler: [2.5, 0.4], cloth: [2, 2], sponge: [2, 2] };
 // materialegenskaper per familie (roughness, metalness)
 export const SURF = { wood: { rough: 0.7, metal: 0 }, steel: { rough: 0.4, metal: 0.2 }, rope: { rough: 0.9, metal: 0 }, plastic: { rough: 0.3, metal: 0 }, pencil: { rough: 0.5, metal: 0 }, ruler: { rough: 0.4, metal: 0 }, cloth: { rough: 0.85, metal: 0 }, sponge: { rough: 0.95, metal: 0 } };
 export const TONE = 0.06;   // ±6 % tone per del

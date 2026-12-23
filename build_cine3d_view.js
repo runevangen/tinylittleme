@@ -4,6 +4,7 @@
 // ingen nye shadere midt i prøven (meshen ligger i scenen fra start, så forvarmingen i main.js kompilerer den), og ingen nye objekter per bilde.
 import { createCine3d, cine3dLog, CINE3D, shotName } from './build_cine3d_logic.js';
 import { partType } from './build_logic.js';
+import { atlasTexture, patchMaterial, kindOf, KIND } from './build_atlas.js'; import { texKind, toneFor, hash01 } from './build_tex_logic.js';   // R372: tydelig materiale på broen i PRØV (ett bilde, fortsatt ett tegnekall)
 import { chainEnds } from './build_chain_draw.js';
 import { BEAM_NARROW, darken } from './build_roles_view.js';
 import { walkStrip, bodyHits, C3SMOOTH } from './build_c3smooth_logic.js';
@@ -16,13 +17,20 @@ export const C3_MAX = 640;   // tak på antall biter i 3D-broen (en stav er 4–
 export const C3_STRAIN_MAX = 88;   // R340: tak på merker og biter (sprekker, gnister, støv) i 3D; egen InstancedMesh med samme geometri og materiale (ingen ny shader). R345: 400 -> 88 (høyst 3 staver à 24, pluss 12 biter)
 export const C3_CSS = `#bld>canvas{transition:opacity .5s ease}#bld.c3>canvas{opacity:0}`;
 
-export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, canTake = () => true, onTake = null }) {   // R338: canTake = valget «Ta over filmkameraet»; onTake(kind) etter en overtakelse (logg og hjelpetekst i build.js)
+export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, canTake = () => true, onTake = null, texOn = () => true, texLow = false, make = typeof document === 'undefined' ? null : (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; } }) {   // R338: canTake = valget «Ta over filmkameraet»; onTake(kind) etter en overtakelse (logg og hjelpetekst i build.js)
   const geo = new THREE.BoxGeometry(1, 1, 1), mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7, metalness: 0.05 });
+  // R372: hver bit får materiale og start langs staven (aT); merkene (sMesh) deler materialet, men er alltid ensfargede
+  const aT = new THREE.InstancedBufferAttribute(new Float32Array(C3_MAX * 2).fill(KIND.plain), 2); aT.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aT', aT);
+  const sGeo = new THREE.BufferGeometry(); sGeo.setIndex(geo.index); for (const k of ['position', 'normal', 'uv']) sGeo.setAttribute(k, geo.attributes[k]);   // samme buffere, bare egen aT
+  sGeo.setAttribute('aT', new THREE.InstancedBufferAttribute(new Float32Array(C3_STRAIN_MAX * 2).fill(KIND.plain), 2));
+  let atlas = false; if (make) { try { patchMaterial(mat, atlasTexture(THREE, make, texLow)); atlas = true; } catch (e) { logEv('feil', 'R372 atlas: ' + (e && e.message)); } }
+  let kd = KIND.plain, ku = 0, kt = 1, aDirty = false; const lookOf = new Map();   // materialet, starten og tonen for delen som tegnes nå
+  const partLook = (p) => { let q = lookOf.get(p.id); if (!q || q.type !== p.type) { if (lookOf.size > 400) lookOf.clear(); q = { type: p.type, k: kindOf(texKind(p.type)), u: hash01(p.id, 'u') * 4, t: toneFor(p.id) }; lookOf.set(p.id, q); } if (atlas && texOn()) { kd = q.k; ku = q.u; kt = q.t; } else { kd = KIND.plain; ku = 0; kt = 1; } };
   const mesh = new THREE.InstancedMesh(geo, mat, C3_MAX); mesh.frustumCulled = false; mesh.name = 'r327-bro';
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1), C = new THREE.Color(), RED = new THREE.Color(0xff4a3a);
   M.compose(P.set(0, -9999, 0), Q.identity(), S.set(1e-3, 1e-3, 1e-3)); mesh.setMatrixAt(0, M); mesh.setColorAt(0, C.set(0xc98a45));   // instanceColor finnes fra start (samme shadernøkkel hele tiden)
   mesh.userData.buildFilm = true; mesh.count = 1; mesh.visible = false; scene.add(mesh);   // skjult, men i scenen: forvarmingen (main.js, R324) viser også skjulte ting og kompilerer den
-  const sMesh = new THREE.InstancedMesh(geo, mat, C3_STRAIN_MAX); sMesh.frustumCulled = false; sMesh.name = 'r340-belastning';   // R340: samme geo og materiale som broen = samme shaderprogram
+  const sMesh = new THREE.InstancedMesh(sGeo, mat, C3_STRAIN_MAX); sMesh.frustumCulled = false; sMesh.name = 'r340-belastning';   // R340: samme geo og materiale som broen = samme shaderprogram
   sMesh.setMatrixAt(0, M); sMesh.setColorAt(0, C.set(0xc98a45)); sMesh.count = 1; sMesh.visible = false; sMesh.userData.buildFilm = true; scene.add(sMesh);
   let ns = 0; const SC = new THREE.Color(), RIM = new THREE.Color(), WHITE = new THREE.Color(0xffffff);
   function putS(x, y, z, ang, len, h, d, col) {
@@ -74,7 +82,7 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
     if (gnd && restBit(RB, gnd, x, y, ang, len, Math.max(0.03, h))) { y = RB[1]; ang = RB[2]; nLand++; }   // R350: aldri under gulvet
     if (solid) addObs(x, y, z, ang, len, Math.max(0.03, h), Math.max(0.03, d));
     Q.setFromAxisAngle(Z, ang); M.compose(P.set(x, y, z), Q, S.set(len, Math.max(0.03, h), Math.max(0.03, d))); mesh.setMatrixAt(n, M);
-    C.copy(col); if (glowNow > 0) C.lerp(RED, glowNow); else if (!plain && stress > 0.35) C.lerp(RED, Math.min(1, (stress - 0.35) / 0.65) * 0.8); mesh.setColorAt(n, C); n++;
+    { const q = aT.array, i = n * 2; if (q[i] !== kd || Math.abs(q[i + 1] - ku) > 0.004) { q[i] = kd; q[i + 1] = ku; aDirty = true; } } C.copy(col); if (kt !== 1) C.multiplyScalar(kt); if (glowNow > 0) C.lerp(RED, glowNow); else if (!plain && stress > 0.35) C.lerp(RED, Math.min(1, (stress - 0.35) / 0.65) * 0.8); mesh.setColorAt(n, C); n++;
   }
   // broen slik fysikken har den nå: pose = sim.pose() (bøyningen som tegnes), pass = id-er med rollen bjelke/tau (smalere, bak veibanen)
   const CAR_COL = new THREE.Color(0xe0483a), WHEEL_COL = new THREE.Color(0x2a2a30);
@@ -85,26 +93,27 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
     const sx = site.x || 0, sy = site.y || 0, sz = site.z || 0, ws = walkStrip(sz, depth), bd = ws.d, bz = ws.z;   // R331: bjelkestripa utenfor gangstripa (før: bd = 0,36 × dybden, litt inn fra baksiden; samme når det er plass)
     for (const p of pose.parts || []) {
       pi++; glowNow = glowOf.size ? glowOf.get(p.id) || 0 : 0; if (glowNow > 0) ng++; const t = partType(p.type), beam = !!pass && pass.has(p.id), col = colOf(p.type, beam), dep = beam ? bd : depth, z = beam ? bz : sz, hh = t.h * (beam ? BEAM_NARROW : 1);
+      partLook(p);
       if (p.kind === 'chain') {
         let si = -1;
         for (const seg of p.segs || []) {
           si++; const pts = chainEnds(seg, p.pts); if (!pts || pts.length < 2) continue;
-          for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i], b = pts[i + 1], du = b.u - a.u, dv = b.v - a.v, L = Math.hypot(du, dv); put(sx + (a.u + b.u) / 2, sy + (a.v + b.v) / 2, z, Math.atan2(dv, du), L + hh * 0.5, hh, dep, col, p.stress || 0, true, bitKey(pi, si, i)); }
+          for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i], b = pts[i + 1], du = b.u - a.u, dv = b.v - a.v, L = Math.hypot(du, dv); ku += L / 2; put(sx + (a.u + b.u) / 2, sy + (a.v + b.v) / 2, z, Math.atan2(dv, du), L + hh * 0.5, hh, dep, col, p.stress || 0, true, bitKey(pi, si, i)); ku += L / 2; }
         }
       } else if (!p.broken) put(sx + p.u, sy + p.v, z, p.rot || 0, t.w, hh, dep, col, p.stress || 0, true, bitKey(pi));
     }
-    glowNow = 0;
+    glowNow = 0; kd = atlas && texOn() ? KIND.rope : KIND.plain; ku = 0; kt = 1;
     for (const l of pose.links || []) {   // tau, strikk, fjær og trinse: tynne snorer foran
       if (l.broken || !(l.kind === 'rope' || l.kind === 'band' || l.kind === 'spring' || l.kind === 'pulley')) continue;
       const a = l.a, b = l.w || l.b, du = b.u - a.u, dv = b.v - a.v; put(sx + (a.u + b.u) / 2, sy + (a.v + b.v) / 2, sz + depth / 2 - 0.1, Math.atan2(dv, du), Math.hypot(du, dv), 0.08, 0.08, colOf('rope', false), l.stress || 0);
     }
-    glowNow = 0; obs.length = no; nCars = (cars || []).length;
+    glowNow = 0; kd = KIND.plain; obs.length = no; nCars = (cars || []).length;
     for (const cp of cars || []) {   // R328: bare en last som faktisk er et kjøretøy (c3Load = 'vehicle'): kasse og fire hjul. Tiny med sekk (også «Tung sekk») er 3D-tiny, aldri en bil
       const a = cp.wheels[0], b = cp.wheels[1], wr = cp.wr || 0.34, ang = Math.atan2(b.v - a.v, b.u - a.u), mu = (a.u + b.u) / 2, mv = (a.v + b.v) / 2, nx = -Math.sin(ang), ny = Math.cos(ang);
       put(sx + mu + nx * wr * 0.55, sy + mv + ny * wr * 0.55, sz, ang, Math.hypot(b.u - a.u, b.v - a.v) + wr * 1.8, wr * 1.5, 1.5, CAR_COL, 0);
       for (const w of cp.wheels) for (const dz of [-0.8, 0.8]) put(sx + w.u, sy + w.v, sz + dz, ang, wr * 2, wr * 2, 0.28, WHEEL_COL, 0);
     }
-    mesh.count = Math.max(1, n); mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.count = Math.max(1, n); mesh.instanceMatrix.needsUpdate = true; if (aDirty) { aT.needsUpdate = true; aDirty = false; } if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     return n;
   }
 
@@ -167,7 +176,7 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
   }
   function up(id) { pts.delete(id); if (pts.size < 2) touch.two = null; }
   return {
-    begin, frame, finish, end, take, down, move, up, drawBridge, drawStrain3d, mesh, sMesh, get strainCount() { return ns; }, get landed() { return nLand; }, get glowCount() { return ng; }, get ipStats() { return bip.stats; },
+    begin, frame, finish, end, take, down, move, up, drawBridge, drawStrain3d, mesh, sMesh, get atlas() { return atlas; }, get strainCount() { return ns; }, get landed() { return nLand; }, get glowCount() { return ng; }, get ipStats() { return bip.stats; },
     cam: () => (c3 && cur ? cur : null),
     get on() { return !!c3; }, get active() { return !!c3 && c3.active; }, get taken() { return c3 ? c3.taken : null; },
     get tempo() { return c3 ? c3.tempo : 1; }, get perf() { return { ...perf, cuts: c3 ? c3.cuts : 0, sightCuts: c3 ? c3.sightCuts : 0, catches: c3 ? c3.catches : 0, glides: c3 ? c3.glides : 0, maxStep: c3 ? c3.maxStep : 0 }; },

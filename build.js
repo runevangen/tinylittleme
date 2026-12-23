@@ -500,7 +500,7 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'on',
     ctk.take(kind); logEv('bygg', takeLine(active?.id, kind, which)); buzz?.(6);
     if (tipOnce(store)) toast(T('camtake.tip'));
   }
-  const c3v = createCine3dView({ THREE, scene, logEv, root, canTake: camTakeOn, onTake: (kind) => onCamTake(kind, '3d') });   // R327: 3D-filmkamera (broen i 3D, kameraet, overtakelse)
+  const c3v = createCine3dView({ THREE, scene, logEv, root, canTake: camTakeOn, onTake: (kind) => onCamTake(kind, '3d'), texOn: () => getBuildTex?.() !== false, texLow: !!getTexLow?.() });   // R327: 3D-filmkamera (broen i 3D, kameraet, overtakelse)
   // R346: broen i verden (tekstur + hjørnefarger + skygge) får sitt eget shaderprogram. Før ble det kompilert første gang broen ble synlig, rett etter
   // 3D-filmen i PRØV (et hakk på iPhone). En skjult bit med samme materiale ligger i scenen fra start, så forvarmingen i main.js (som viser skjulte ting) kompilerer det.
   if (R346.on && sites && sites.length && getBuildTex?.() !== false) { try { const tx = worldTex(), wm = new THREE.Mesh(tx.geometry('plank_s', 0.01, 0.01, 0.01, 'r346'), tx.material('plank_s', '#c98a45')); wm.castShadow = true; wm.receiveShadow = true; wm.visible = false; wm.frustumCulled = false; wm.name = 'r346-forvarm'; wm.position.set(0, -9999, 0); scene.add(wm); logEv('bygg', r346Line(sites[0]?.id, 'broen i verden forvarmes skjult (1 materiale)')); } catch { /* bare forvarming */ } }

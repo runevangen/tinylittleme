@@ -96,7 +96,8 @@ const BL = await import('./build_logic.js'), G = await import('./grid_logic.js')
   const scene = new THREE.Scene(), v = V.createCine3dView({ THREE, scene, root: null });
   assert.ok(scene.children.includes(v.sMesh) && v.sMesh.visible === false && v.sMesh.instanceColor, 'merkene i 3D ligger skjult i scenen fra start (forvarmes)');
   assert.equal(v.sMesh.material, v.mesh.material, 'samme materiale som broen: ingen ny shader i PRØV');
-  assert.equal(v.sMesh.geometry, v.mesh.geometry);
+  for (const k of ['position', 'normal', 'uv']) assert.equal(v.sMesh.geometry.attributes[k], v.mesh.geometry.attributes[k], 'R372: samme buffere (bare materialvalget aT er eget)');
+  assert.equal(v.sMesh.geometry.index, v.mesh.geometry.index); assert.deepEqual(Object.keys(v.sMesh.geometry.attributes).sort(), Object.keys(v.mesh.geometry.attributes).sort(), 'samme sett av attributter = samme shader');
   const sp = [{ id: 'r1', type: 'rod_wood_200', mat: 'wood', k: 0.9, u: 0, v: 1, ang: 0, h: 0.5, s: 0.95 }, { id: 'r2', type: 'rod_steel_200', mat: 'steel', k: 0.9, u: 1, v: 1, ang: 0, h: 0.5, s: 0.95 }];
   const st = S.createStrain({ ...S.STRAIN, glow: false }); for (let i = 0; i < 20; i++) st.step(1 / 60, sp);
   S.setStrainCfg({ glow: false });
