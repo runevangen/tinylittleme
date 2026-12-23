@@ -45,23 +45,25 @@ const fmt = (s) => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) +
 
 async function renderClip(clip, opts = {}) {
   const list = JSON.parse(fs.readFileSync(path.join(__dirname, 'shotlist.json'), 'utf8')).klipp;
-  const sl = list.find((k) => k.id === clip.id);
+  const sl = clip.shot || list.find((k) => k.id === clip.id);   // nye klipp kan ha oppføringen selv (shot) og eget format (format: { w, h, fps })
+  const fm = Object.assign({ w: 960, h: 540, fps: 12 }, clip.format || {}), sc = opts.scale || 1;
   if (!sl) throw new Error('Klipp-id ikke i shotlist.json: ' + clip.id);
   const outBase = opts.out || process.env.TRAILER_FRAMES;
   if (!outBase) throw new Error('Mangler utmappe: bruk --out <mappe> eller env TRAILER_FRAMES');
   if (path.resolve(outBase).startsWith(ROOT + path.sep)) console.warn('ADVARSEL: utmappa ligger inne i repoet; ikke sjekk inn bilder.');
   const dir = path.resolve(outBase, opts.test ? path.join('_test', clip.id) : clip.id);
   fs.mkdirSync(dir, { recursive: true });
-  const n = sl.bilder, fps = 12, ticksPerFrame = clip.ticksPerFrame || 5;
+  const n = sl.bilder, fps = fm.fps, ticksPerFrame = clip.ticksPerFrame || Math.round(60 / fps);
   const from = opts.from != null ? Math.max(0, opts.from) : 0, to = opts.to != null ? Math.min(n - 1, opts.to) : n - 1;
-  const want = (i) => (opts.test ? (i === 0 || i === Math.floor((n - 1) / 2) || i === n - 1) : true);
+  const pick = opts.frames ? new Set(opts.frames) : null;
+  const want = (i) => (pick ? pick.has(i) : opts.test ? (i === 0 || i === Math.floor((n - 1) / 2) || i === n - 1) : true);
 
   const { srv, port } = await startServer();
   const { chromium } = loadPlaywright();
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   const t0 = Date.now(); let rendered = 0, skipped = 0;
   try {
-    const ctx = await browser.newContext({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
+    const ctx = await browser.newContext({ viewport: { width: Math.round(fm.w * sc), height: Math.round(fm.h * sc) }, deviceScaleFactor: 1 });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => console.error('sidefeil:', e.message));
     const ls = Object.assign({}, sl.innstillinger || {}, clip.localStorage || {});

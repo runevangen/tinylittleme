@@ -38,6 +38,15 @@ Utmappa gis med `--out` eller env `TRAILER_FRAMES` (hold den utenfor repoet; bil
 
 **Gjenopptakbart:** finnes bildefila fra før, hoppes render og skjermbilde over, men tid og handlinger simuleres likevel (steg er billig), så spillet er i samme tilstand etter en krasj. Bare kjør samme kommando på nytt. Fremdriftslinjer viser brukt tid og anslått resttid; `.done` skrives i bildemappa når hele klippet er ferdig.
 
+## Stående klipp (1080 × 1920, 30 bilder/s)
+Et klipp kan ha eget format og egen oppføring: `format: { w, h, fps }` og `shot: { bilder, url, innstillinger }` i klippmodulen (da trengs ingen rad i `shotlist.json`). Tekst og logo legges som et lag i siden, og ingen bilder regnes ut mellom de ekte. Prøv vinkler med `--scale 0.5 --frames 10,90,200` før hele opptaket (ca. 3–5 s per bilde i full størrelse, to deler samtidig; del ved et klipp).
+```
+node tools/trailer/render.cjs --clip 20_krymp_staaende --out ~/frames --from 0 --to 101
+node tools/trailer/render.cjs --clip 20_krymp_staaende --out ~/frames --from 102 --to 329
+python3 tools/trailer/sound_krymp.py bad_calm.wav bad_tense.wav lyd.wav     # musikken fra tools/music_wav.cjs med SR = 44100
+ffmpeg -framerate 30 -i ~/frames/20_krymp_staaende/%04d.png -i lyd.wav -vf "eq=contrast=1.05:saturation=1.08" -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart prove.mp4
+```
+
 ## Forhistorien «Leggetid»
 Manus: `docs/FORHISTORIE.md`. Fem klipp (`10_leggetid_a_bad`, `_b_skap`, `_c_tablett`, `_d_speil`, `_e_krymp`, 294 bilder) med felles oppsett i `shots/_leggetid.cjs`: badet (nivå 1) om kvelden med figuren skalert 24x (`cine.heroScale`), speil, speilskap, flaske, lapp, glass og tablett som enkle props (`cine.prop`, se `docs/TESTING.md`), speilbildet som flat, speilvendt kopi av figuren (`prop` `hero`, med `blink`) som projiseres inn på speilflata fra kameraet. Armen styres ved at skriptet overstyrer armleddenes rotasjon i siden (`forceArm`), uten å røre spillkoden. Krympingen (`_e_krymp`) lar figuren stå stille på samme sted S (HERO, x -1, z -12) mens skalaen går 24 til 1; kameraet kretser/dollyer ned rundt figurens bryst med jevnt synkende skjermandel til gulvposen `END_CAM` (`_leggetid.cjs`), og `01_bad_oversikt` starter på nøyaktig den posen (samme S, samme spilltid) og løfter så kameraet ut over badet (match-cut). Tekstkort/tankebobler: `edit_leggetid_v3.json` (forhistorien alene) og `edit_v5.json` (forhistorie + trailer).
 ```
