@@ -6,6 +6,7 @@ import { WALKV } from './build_walk_logic.js';
 export const HERO3D = {
   toCam: 0.35,     // radianer: figuren ser mot målet, men er vridd litt mot kameraet (ellers ser du ham bare i ren profil)
   turn: 10,        // hvor raskt han snur seg (per s)
+  lookTurn: 6,     // R374: roligere når han vender seg mot trollmannen
   pack0: 1, packK: 0.35, packMax: 2.2,   // sekken på ryggen vokser med sekkstørrelsen (R291), men holdes innenfor kroppen
   deadU: 0.05,     // så nær målet (enheter) teller som «framme» (da beholdes retningen)
 };
@@ -22,7 +23,8 @@ export function heroPos(site, fig) {
 
 // retning mot målet: +1 = mot høyre (+x), −1 = mot venstre. Står han i mål (eller uten mål), beholdes forrige retning, ellers farten.
 export function heroDir(site, fig, prev = 1) {
-  const g = site?.goal?.u;
+  const g = site?.goal?.u, s = site?.start?.u;
+  if (Number.isFinite(g) && Number.isFinite(s) && fig && g !== s && (fig.u - g) * (g - s) >= 0) return g > s ? 1 : -1;   // R374: i mål eller litt forbi: fortsatt i gangretningen (før snudde han seg tilbake mot målpunktet)
   if (Number.isFinite(g) && fig && Math.abs(g - fig.u) > HERO3D.deadU) return g > fig.u ? 1 : -1;
   if (fig && Math.abs(fig.vx || 0) > 0.05) return fig.vx > 0 ? 1 : -1;
   return prev < 0 ? -1 : 1;
@@ -34,6 +36,8 @@ export function turnTo(yaw, target, dt, rate = HERO3D.turn) {
   const d = ((target - yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
   return yaw + d * Math.min(1, Math.max(0, rate * dt));
 }
+// R374 (fra Rune): blikket mot trollmannen: vinkelen fra føttene p til et punkt q ([x, y, z] i verden), eller null når punktet mangler eller ligger der han står
+export function lookYaw(p, q) { if (!p || !q) return null; const dx = q[0] - p[0], dz = q[2] - p[2]; return Math.hypot(dx, dz) > 0.05 ? Math.atan2(dx, dz) : null; }
 // skrittfase i takt med 2D-figuren: drawSackFigure svinger beina med sin(legT(u)·8) = sin(u·π/stride), så ett skritt = WALKV.stride
 export const heroPhase = (u) => (((u * Math.PI) / WALKV.stride) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
 // sekken på 3D-figuren (skala på hero.packG)

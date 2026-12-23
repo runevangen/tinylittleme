@@ -36,7 +36,14 @@ assert.equal(H.heroPos(null, { u: 0, v: 0 }), null);
 
 // retning mot målet (sted 2: målet til høyre), beholdes i mål, ellers etter farten
 assert.equal(H.heroDir(s2, { u: -8 }), 1); assert.equal(H.heroDir({ goal: { u: -5 } }, { u: 2 }), -1);
-assert.equal(H.heroDir(s2, { u: s2.goal.u, vx: 0 }, -1), -1, 'i mål: beholder retningen'); assert.equal(H.heroDir({}, { u: 0, vx: -2 }), -1); assert.equal(H.heroDir({}, { u: 0, vx: 0 }), 1);
+assert.equal(H.heroDir({ goal: { u: 8 } }, { u: 8, vx: 0 }, -1), -1, 'i mål uten kjent start: beholder retningen');
+// R374 (fra Rune): litt forbi målet snur han seg ikke tilbake, og blikket går mot trollmannen
+{ const r = { start: { u: -8 }, goal: { u: 8 } }, l = { start: { u: 8 }, goal: { u: -8 } };
+  for (const o of [0, 0.03, 0.2, 1.5]) { assert.equal(H.heroDir(r, { u: 8 + o, vx: -0.2 }, 1), 1, `høyrevei, ${o} forbi`); assert.equal(H.heroDir(l, { u: -8 - o, vx: 0.2 }, -1), -1, `venstrevei, ${o} forbi`); }
+  assert.equal(H.heroDir(r, { u: 7 }, 1), 1); assert.equal(H.heroDir(l, { u: 0 }, -1), -1);
+  assert.ok(Math.abs(H.lookYaw([0, 0, 0], [2, 0, 0]) - Math.PI / 2) < 1e-9 && Math.abs(H.lookYaw([0, 0, 0], [0, 0, 1.2])) < 1e-9 && Math.abs(H.lookYaw([0, 0, 0], [-2, 0, 0]) + Math.PI / 2) < 1e-9, 'mot trollmannen, også til siden');
+  assert.equal(H.lookYaw([0, 0, 0], null), null); assert.equal(H.lookYaw([1, 0, 1], [1, 3, 1]), null);
+  const bj = fs.readFileSync(new URL('./build.js', import.meta.url), 'utf8'), mj = fs.readFileSync(new URL('./main.js', import.meta.url), 'utf8'); assert.ok(/wizLook: \(\) => wzLook\(\)/.test(bj) && /h3Look\(h3Pos\(site, fig\), bld\.world\.wizLook\?\.\(\)\)/.test(mj), 'koblet'); } assert.equal(H.heroDir({}, { u: 0, vx: -2 }), -1); assert.equal(H.heroDir({}, { u: 0, vx: 0 }), 1);
 { const y = H.heroYaw(1); assert.ok(Math.sin(y) > 0.9 && Math.cos(y) > 0, 'ser mot +x, litt mot kameraet (+z)'); const y2 = H.heroYaw(-1); assert.ok(Math.sin(y2) < -0.9 && Math.cos(y2) > 0, 'ser mot −x, litt mot kameraet'); }
 { let y = H.heroYaw(1); for (let i = 0; i < 120; i++) y = H.turnTo(y, H.heroYaw(-1), 1 / 60); assert.ok(Math.abs(y - H.heroYaw(-1)) < 1e-3, 'snur seg helt rundt'); assert.equal(H.turnTo(1, 2, 0), 1); }
 
