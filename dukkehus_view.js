@@ -61,12 +61,13 @@ export function showHouse(el, o) {
   const title = m.all ? T('dh.all') : o.done ? T('dh.done', { n: o.done }) : T('dh.title'), sub = T(m.all ? 'dh.sub.all' : 'dh.sub', { n: m.lit, total: m.total });
   const next = m.next ? `<p class="dhnext">${esc(T('dh.next', { name: names[m.next.id] || '' }))}</p><button class="go">${esc(T('dh.go', { n: m.next.n }))}</button>` : o.onEnding ? `<button class="go">${esc(T('dh.ending'))}</button>` : '';
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', title);
-  el.innerHTML = `<div class="dhinfo"><h2>${esc(title)}</h2><p class="dhsub">${esc(sub)}</p></div>${houseSVG(m, o)}<div class="dhinfo">${next}${o.onClose ? `<button class="sec">${esc(o.closeLabel)}</button>` : ''}</div>`;
+  el.innerHTML = `<div class="dhinfo"><h2>${esc(title)}</h2><p class="dhsub">${esc(sub)}</p></div>${houseSVG(m, o)}<div class="dhinfo">${next}${o.onToys ? `<button class="sec toys">${esc(o.toysLabel)}</button>` : ''}${o.onClose ? `<button class="sec close">${esc(o.closeLabel)}</button>` : ''}</div>`;
   // liggende: all tekst i én spalte ved siden av huset
   const [a, b] = el.querySelectorAll('.dhinfo'); if (globalThis.matchMedia?.('(orientation:landscape) and (max-height:520px)').matches) { a.append(...b.children); b.remove(); el.append(a); }
   let used = false; const once = (f) => () => { if (used) return; used = true; hideHouse(el); f(); };
   const go = el.querySelector('.go'); if (go) go.onclick = m.next ? once(() => o.onGo(m.next.id, 'next')) : once(() => o.onEnding());
-  const sec = el.querySelector('.sec'); if (sec) sec.onclick = once(() => o.onClose());
+  const toys = el.querySelector('.toys'); if (toys) toys.onclick = once(() => o.onToys());
+  const sec = el.querySelector('.close'); if (sec) sec.onclick = once(() => o.onClose());
   for (const g of el.querySelectorAll('.room[data-act]')) { const f = once(() => o.onGo(g.dataset.id, g.dataset.act)); g.onclick = f; g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }; }
   el.classList.toggle('pre', !!o.done); el.classList.remove('hide'); el.tabIndex = -1; el.focus?.({ preventScroll: true });   // skjermleser og tastatur starter i dialogen, uten fokusring på knappen
   if (o.done) requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.remove('pre'); const t = el.querySelector('.tiny'); if (t?.dataset.to) t.style.transform = t.dataset.to; }));

@@ -38,6 +38,7 @@ const srv = http.createServer((q, r) => {
   assert.deepEqual(left, [], 'norske etiketter igjen på engelsk: ' + left.join(' | '));
   // NYTT på engelsk
   await pg.fill('#pSearch', ''); await pg.evaluate(() => document.getElementById('pMenu').click()); await pg.waitForSelector('#start:not(.hide)', { timeout: 20000 }).catch(() => {});
+  await pg.evaluate(() => document.getElementById('mDev')?.click());   // R366: NYTT ligger under SPILLUTVIKLING
   const hasChg = await pg.evaluate(() => !!document.getElementById('mChg'));
   console.log('NYTT-knapp på startskjermen:', hasChg);
   if (hasChg) { await pg.evaluate(() => document.getElementById('mChg').click()); await pg.waitForSelector('.fxc'); const t = await pg.textContent('#start'); assert.ok(/How to test:/.test(t) && /GO THERE|WORKS/.test(t), 'NYTT på engelsk'); await shot('lang_en_nytt'); }

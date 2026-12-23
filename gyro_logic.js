@@ -7,6 +7,8 @@ export const GYRO = {
   // R365: raskt svar (standard). Rask vridning går rett gjennom, bare langsom glattes; og ingen sperre nederst, bare gradvis svakere (GamepadMotionHelpers gjør det slik)
   slow: 4, quick: 12,          // grader/s: under slow glattes alt, over quick ingenting, gradvis imellom
   soft: 3,                     // grader/s: under dette dempes vridningen gradvis (skjelving), men blir aldri null
+  // R367: styrke etter fart: ganges med valgt styrke. Normal (2,5) blir 1,5 når du vrir sakte og 4 når du vrir raskt, rett linje imellom
+  accMin: 0.6, accMax: 1.6, accLo: 10, accHi: 60,   // grader/s
   hold: 8,                     // grader/s: vrir du raskere enn dette, venter autokameraet
   jump: 25, gap: 250,          // hopp i målingen (grader) eller pause (ms): hoppes over i stedet for å rykke i bildet
   waitMs: 3000,                // så lenge ventes det på første måling før spillet sier fra
@@ -16,6 +18,7 @@ export const gyroNorm = (v) => (Object.hasOwn(GYRO.gain, v) ? v : GYRO.def);
 export const softDead = (rate, d0 = GYRO.dead0, d1 = GYRO.dead1) => { const k = Math.min(1, Math.max(0, (Math.abs(rate) - d0) / (d1 - d0))); return rate * k; };
 // R365: hvor stor del av en fart (grader/s) som går rett gjennom uten glatting (0–1), og dempingen helt nederst
 export const directOf = (r) => Math.min(1, Math.max(0, (r - GYRO.slow) / (GYRO.quick - GYRO.slow)));
+export const accelOf = (r) => GYRO.accMin + (GYRO.accMax - GYRO.accMin) * Math.min(1, Math.max(0, (r - GYRO.accLo) / (GYRO.accHi - GYRO.accLo)));
 export const tighten = (r) => Math.min(1, r / GYRO.soft);
 // telefon → verden (z opp), rekkefølge Z-X-Y som i nettleserens spesifikasjon
 export function rotOf(alpha, beta, gamma) {
@@ -55,7 +58,7 @@ export function createStay() {
     },
   };
 }
-export function createGyro({ quick = () => true } = {}) {   // quick() = false: svaret som før R365 (Admin, til sammenligning)
+export function createGyro({ quick = () => true, accel = () => false } = {}) {   // quick() = false: svaret som før R365 (Admin, til sammenligning)
   let prev = null, prevT = 0, prevA = 0, vy = 0, vp = 0, sy = 0, sp = 0, outY = 0, outP = 0, n = 0;
   const stay = createStay(), clear = () => { prev = null; vy = vp = sy = sp = outY = outP = 0; stay.reset(); };
   return {
@@ -72,6 +75,7 @@ export function createGyro({ quick = () => true } = {}) {   // quick() = false: 
             const y = d.yaw / dt, p = d.pitch / dt, w = directOf(Math.hypot(y, p) / D); sy += (y * (1 - w) - sy) * k; sp += (p * (1 - w) - sp) * k;
             ry = y * w + sy; rp = p * w + sp; f = tighten(Math.hypot(ry, rp) / D);
           } else { const r = Math.hypot(vy, vp) / D; f = r > 0 ? softDead(r) / r : 0; }
+          if (accel()) f *= accelOf(Math.hypot(vy, vp) / D);   // den glattede farten, så styrken ikke hopper fra måling til måling
           if (stay.step(d.yaw / D, vy / D, dt)) outY += ry * f * dt; outP += rp * f * dt;
         } else vy = vp = sy = sp = 0;
       } else if (prev && dt <= 0) return; else vy = vp = sy = sp = 0;

@@ -73,7 +73,7 @@ import { DAILY, dayKey, dailyOf, reqMet, doneToday, streakNow, afterPass, starte
 import { betaMenu, betaSiteName, betaOf } from './beta_logic.js';   // R322: LAB 8/LAB 16 heter BETA 1/BETA 2, med dato for siste endring (data i beta_data.js)
 import { SCHOOL, schoolProgress, schoolRead, schoolMark, schoolCardShould, schoolDoneShould, schoolUrl, schoolSiteParam, QUICK_SITE, QUICK_SITE16 } from './byggeskole_logic.js';   // R95: Byggeskolen i menyen
 import { createSchoolView, schoolMenuHtml } from './byggeskole_view.js';
-import { BYGGING, buildingCards, movedNoticeShould } from './bygging_logic.js';   // R133: BYGGESKOLE og 3D-LAB ligger under VELG BRETT → BYGGING
+import { BYGGING, buildingCards, labItems, devCount, movedNoticeShould } from './bygging_logic.js';   // R133: BYGGESKOLE under VELG BRETT; R366: TESTLAB under SPILLUTVIKLING
 import { createBuildingView, buildingGroupHtml } from './bygging_view.js';
 import { isRoomId, loadRoom, loadRoomScene, saveRoomScene, listRooms, roomsAvailable, roomLog } from './rooms_logic.js';   // R153: MINE BRETT og deling med kode (rooms_logic.js, rooms_view.js, rooms_text.js)
 import { createRoomsView, roomsBtnHtml } from './rooms_view.js';
@@ -2063,7 +2063,8 @@ canvas.addEventListener('pointermove', (e) => {
 // R356 (fra Rune): gyro som finsikte. Små vridninger av telefonen legges oppå tommelens drag; hviler i byggeskjermen, menyer, film og kart, og når et kamerasving går.
 let gyroMode = TOUCH ? gyroNorm(store.get(GYRO.key, GYRO.def)) : 'av', gyroDeg = 0, gyroLast = 0, gyroCard = false;
 if (TOUCH) { const f = addFavOnce(store.get(FAV.key, []), 'gyro', store.get(GYRO.favKey, false)); if (f) store.set(FAV.key, f); store.set(GYRO.favKey, true); }   // fra Rune: ligger i ★ Favoritter fra første start
-let gyroQuick = store.get('tlm.gyroquick', true); const gyro = createGyro({ quick: () => gyroQuick });   // R365: raskt svar
+let gyroAccel = store.get('tlm.gyroaccel', true);   // R367: styrke etter fart
+let gyroQuick = store.get('tlm.gyroquick', true); const gyro = createGyro({ quick: () => gyroQuick, accel: () => gyroAccel });   // R365: raskt svar
 const gyroV = createGyroView({ T, onAsk: () => gyroAcc.ask(true), onClose: () => { if (gyroAcc.state !== 'paa') { setGyro('av'); store.set(GYRO.key, gyroMode); buildPanel(); } } });   // LUKK uten gyro: valget går tilbake til Av
 const gyroAcc = createGyroAccess({ getEvent: () => window.DeviceOrientationEvent, target: window,
   onData: (e) => gyro.push(e, screen.orientation?.angle ?? ((window.orientation || 0) + 360) % 360, e.timeStamp || performance.now()),
@@ -2468,7 +2469,7 @@ const SETTINGS = [
   fl('buildround2', 'spill', 'Runde 2 av byggebrettene (R124, R125): «Runde 2»-brettene vises i Brett-velgeren (Hyllebroen og Kjøkkenbroen med store gap, fagverk i stål og to mål; stigen til den høye hylla og den bratte broen). Dagens brett er uendret', true, () => round2On, kp('tlm.buildround2', (v) => { round2On = v; logEv('bygg', v ? 'runde 2 på' : 'runde 2 av'); })),
   fl('squaretip', 'hjelp', 'Byggeskjerm (R119): hint når bygget har en firkant uten diagonal: «En firkant gir etter. Legg inn en diagonal, så blir den stiv.» Gjelder rutenett-bygging i alle steder (broene og Byggeskolen)', true, () => squareTipOn, kp('tlm.squaretip', (v) => { squareTipOn = v; logEv('bygg', v ? 'firkant-hint på' : 'firkant-hint av'); })),
   fl('fagverkcard', 'hjelp', 'Badebro (R119): første gang du bygger på «Bygg 5: Broen over badekaret» uten at Byggeskolen · Fagverk er bestått, vises «Prøv Byggeskolen · Fagverk først» (TIL BYGGESKOLEN / HOPP OVER). Én gang, aldri på Ekspert', true, () => fagverkCardOn, kp('tlm.fagverkcard', (v) => { fagverkCardOn = v; logEv('byggeskole', v ? 'fagverk-kort på' : 'fagverk-kort av'); })),
-  fl('buildmoved', 'hjelp', 'Flyttet-varsel (R133): første gang hovedmenyen vises etter at BYGGESKOLE og 3D-LAB ble flyttet til VELG BRETT → BYGGING, vises et lite kort som kan lukkes med OK. Vises bare én gang, aldri for helt nye spillere. Av = ingen varsel', true, () => movedNoticeOn, kp('tlm.buildmoved', (v) => { movedNoticeOn = v; logEv('byggeskole', `flyttet-varsel ${v ? 'på' : 'av'}`); })),
+  fl('buildmoved', 'hjelp', 'Flyttet-varsel (R133, R366): første gang hovedmenyen vises etter at NYTT, RETTELSER og TESTLAB ble flyttet til SPILLUTVIKLING, vises et lite kort som kan lukkes med OK. Vises bare én gang, aldri for helt nye spillere. Av = ingen varsel', true, () => movedNoticeOn, kp('tlm.buildmoved', (v) => { movedNoticeOn = v; logEv('byggeskole', `flyttet-varsel ${v ? 'på' : 'av'}`); })),
   fl('menudaily', 'spill', 'Hovedmeny: knappen DAGENS BRO (ett sted i Byggeskolen hver dag, med ett krav og en rekke)', true, () => menuDailyOn, kp('tlm.menudaily', (v) => { menuDailyOn = v; logEv('dagens', `knappen DAGENS BRO ${v ? 'på' : 'av'}`); })),
   fl('menulab8', 'spill', 'Hovedmeny: hurtigknappen BETA 1, som åpner Byggeskolen rett på sted 8 (Materialer)', true, () => menuLab8On, kp('tlm.menulab8', (v) => { menuLab8On = v; logEv('byggeskole', `hurtigknapp BETA 1 (lab8) ${v ? 'på' : 'av'}`); })),
   fl('menulab16', 'spill', 'Hovedmeny: hurtigknappen BETA 2, som åpner Byggeskolen rett på sted 16 (Langt spenn)', true, () => menuLab16On, kp('tlm.menulab16', (v) => { menuLab16On = v; logEv('byggeskole', `hurtigknapp BETA 2 (lab16) ${v ? 'på' : 'av'}`); })),
@@ -2641,6 +2642,7 @@ const SETTINGS = [
   ...(!TOUCH ? [fl('mouselook', 'styring', 'Musestyring (klikk i bildet: mus ser deg rundt, venstre = TA, høyre = GREP)', true, () => mouseLook, kp('tlm.mouselook', (v) => { mouseLook = v; if (!v && document.pointerLockElement) document.exitPointerLock(); }))] : []),
   fl('aimthrow', 'styring', 'Kast med dra og slipp (hold TA, dra ned)', true, () => aimThrowOn, kp('tlm.aimthrow', (v) => { aimThrowOn = v; })),
   fl('camrelay', 'kamera', 'Dra fra knapper, kantfeltet rundt dem og toppbåndet dreier kameraet (høyre tommel)', true, () => camRelayOn, kp('tlm.camrelay', (v) => { camRelayOn = v; relay.clear(); logEv('kamera', v ? 'dra fra knapper på' : 'dra fra knapper av'); })),
+  fl('gyroaccel', 'admin', 'Gyro: styrke etter fart (R367): sakte vridning gir fint sikte, rask vridning gir stor sving. Av = samme styrke i alle farter (til sammenligning)', true, () => gyroAccel, kp('tlm.gyroaccel', (v) => { gyroAccel = v; gyro.clear(); logEv('gyro', v ? 'styrke etter fart på' : 'styrke etter fart av'); })),
   fl('gyroquick', 'admin', 'Gyro: raskt svar (R365): rask vridning glattes ikke, og langsom vridning virker helt ned. Av = som før v2.456 (til sammenligning)', true, () => gyroQuick, kp('tlm.gyroquick', (v) => { gyroQuick = v; gyro.clear(); logEv('gyro', v ? 'raskt svar på' : 'raskt svar av'); })),
   rg('camslop', 'admin', 'Kamera: piksler fingeren må flytte seg fra en knapp før det regnes som dra', CAM_SLOP, 3, 24, 1, () => camSlop, kp('tlm.camslop', (v) => { camSlop = v; })),
   sl('lookturn', 'styring', 'Figuren snur seg dit du ser når den står stille (hodet med en gang, kroppen når du ser langt til siden)', LOOK.def, LOOK.steps, () => lookTurn, (v) => { lookTurn = lookNorm(v); store.set(LOOK.key, lookTurn); lookT.reset(); logEv('innstilling', `figuren snur seg: ${lookTurn}`); }),
@@ -2896,7 +2898,7 @@ function buildReportInfo() {
     buildPhys: (() => { try { return bld.fam?.line?.() || ''; } catch (e) { return ''; } })(),   // R247: byggefysikk (Familie / Ingeniør) og hva som skjedde i siste prøve (varsler, holdt på nådetid, støtte)
     buildCode: (() => { try { const c = bld.exportText?.(); return c && c.length <= 1500 ? c : ''; } catch (e) { return ''; } })(),   // R103: byggekoden følger rapporten når byggeskjermen er oppe, så bygget kan gjenskapes
     where: currentScreen().label, screen: `${innerWidth}×${innerHeight} @${devicePixelRatio}x`, touch: TOUCH, platform: `${TOUCH ? 'mobil' : 'PC'} (${platform.pref === 'auto' ? 'automatisk' : 'valgt'}; berøring ${platform.coarse ? 'hovedpeker' : 'nei'}, mus ${platform.fine ? 'ja' : 'nei'}, berøringspunkter ${platform.touchPoints})`, preset: PRESETS[presetName].label, clock: Math.round(clock), points: points(),
-    perf: perfLine + ' · shadere ' + shw.line() + (gyroMode !== 'av' ? ` · gyro ${gyroMode}${gyroQuick ? '' : ' uten raskt svar'} (${gyroAcc.state}${gyroAcc.error ? ' ' + gyroAcc.error : ''}), ${gyro.n} målinger, ${Math.round(gyroDeg)}° dreid` : ''),
+    perf: perfLine + ' · shadere ' + shw.line() + (gyroMode !== 'av' ? ` · gyro ${gyroMode}${gyroQuick ? '' : ' uten raskt svar'}${gyroAccel ? '' : ' uten styrke etter fart'} (${gyroAcc.state}${gyroAcc.error ? ' ' + gyroAcc.error : ''}), ${gyro.n} målinger, ${Math.round(gyroDeg)}° dreid` : ''),
     fpsRun: [startProbe.done ? startProbe.line() : '', frunReport(store.get(FPSRUN.storeKey, {}))].filter(Boolean).join('\n'),   // R217
     fps: (perf.n ? `${levelId}: ${(1000 * perf.n / perf.sum).toFixed(0)} fps snitt, verste bilde ${Math.round(perf.worst)} ms, oppløsning ${renderer.getPixelRatio().toFixed(2)}×${hakkOn ? ` · lange bilder: ${perf.h33} over 33 ms, ${perf.h50} over 50 ms${perf.bworst ? `, verste i byggeskjermen ${Math.round(perf.bworst)} ms` : ''}` : ''}` : 'fps ukjent') + fpsRoomsLine(),   // R85: snitt per rom (lagret i nettleseren) så rapporten viser hvilke rom som er trege
     pos: [player.x, player.y, player.z].map((v) => +v.toFixed(1)), state: player.state, target: t.final ? 'målet' : t.label, stats: { ...stats },
@@ -3229,6 +3231,7 @@ function openHouse({ done = null, back = null, ending = null } = {}) {
   logEv('dukkehus', `${done ? 'etter ' + done : 'fra menyen'}: ${model.lit}/${model.total} rom lyser, neste ${model.next?.id || 'ingen'}`); if (done) audio?.checkpoint?.();
   showHouse($('dukkehus'), { T, names, model, done: done ? levelInfo?.n : null, onEnding: ending,
     onGo: (id, how) => { unlockAudio(); logEv('dukkehus', `${how === 'next' ? 'neste' : 'spill igjen'}: ${id}`); if (how === 'replay') playFresh(id, difficulty); else if (!done && id === levelId && menuOpen) hideStart(); else goLevel(id); },
+    onToys: done ? null : () => openToys(() => { showStart(); openHouse({ back }); }), toysLabel: `🧸 ${rwT(lang, 'rw.closet')}`,   // R366: Lekerommet åpnes herfra
     onClose: back, closeLabel: done ? ft(lang, 'fr.backMenu') : T('dh.back') });
 }
 // R197: «Hva nå?» etter mål: ett hovedvalg og 1–2 mindre (whatnow_logic.js, whatnow_view.js). Av i ⚙ → Spill: de gamle knappene (neste, spill igjen, meny).
@@ -4013,27 +4016,21 @@ function playAgain() {
   $('start').classList.remove('hide'); document.body.classList.add('instart'); menuOpen = true;
   dv.pickDifficulty({ title: dft(lang, 'df.again'), allowed: DIFFS.slice(Math.max(0, bestBadge(store, levelId) ? DIFFS.indexOf(bestBadge(store, levelId)) : 0)), current: difficulty, onPick: (d) => { applyDifficulty(d, { why: 'spill igjen' }); restartAll(); hideStart(); resumed = false; showIntro(); }, onBack: () => { hideStart(); } });
 }
-function quitGame() {
-  saveProgress(); logEv('avslutt');
-  $('start').innerHTML = `<h1>${T('menu.byeTitle')}</h1><p class="tag">${T('menu.byeText')}</p><button class="mbtn" id="mBack">${T('menu.back')}</button>`;
-  $('mBack').onclick = showStart;
-  try { window.close(); } catch { /* nettlesere lar bare skript-åpnede vinduer lukkes: da blir takkesiden stående */ }
-}
 // R80: Rettelser-menyen. fixList huskes i økta så tallet på knappen står der med en gang; hentes på nytt hver gang startskjermen vises.
 let fixList = [];
 const testerCode = () => store.get('tlm.tcode', '');
 async function fetchFixes() { const code = testerCode(); if (!validCode(code)) return null; const got = await fetchInbox(code); if (got) fixList = applyUndone(got.replies, store.get(UNDO_KEY, [])); return got ? fixList : null; }   // R225: lokal ANGRE gjelder også her
-function fixesBtnRefresh() { const b = $('mFix'); if (b) b.textContent = buttonLabel(uncheckedCount(fixList)); }
-function openFixes() {
+function fixesBtnRefresh() { const b = $('mFix'); if (b) b.textContent = buttonLabel(uncheckedCount(fixList)); if ($('mDev')) $('mDev').textContent = devLabel(); }
+function openFixes(back = showStart) {
   const el = $('start');
   showFixes(el, { lang: () => lang, list: fixList, version: VERSION, levels: LEVELS, logEv, refresh: fetchFixes, check: (id, res, note) => { store.set(UNDO_KEY, dropUndone(store.get(UNDO_KEY, []), id)); return checkReply(testerCode(), id, res, note); }, onChange: (l) => { fixList = l; if (inbox) { inbox.replies = l; renderInbox(); } },
-    goTo: (fix) => { saveProgress(); location.href = goUrl(location.href, fix); }, update: async () => { await verView.check({ force: true, why: 'rettelser' }); await verView.update(); }, onBack: () => showStart() });
+    goTo: (fix) => { saveProgress(); location.href = goUrl(location.href, fix); }, update: async () => { await verView.check({ force: true, why: 'rettelser' }); await verView.update(); }, onBack: () => back() });
 }
 // R83: NYTT-menyen. Avkryssinger lagres alltid lokalt (localStorage) og sendes til serveren når tester-kode og nett finnes; aldri feil uten nett.
 let chgServer = {};
 const chgLocal = () => chg.parseLocal(JSON.stringify(store.get(chg.LOCAL_KEY, {})));
 const chgRows = () => chg.buildRows(CHANGES, chg.mergeChecks(chgServer, chgLocal()), (c) => changeText(c, lang));   // R146: tittel og «slik tester du» på valgt språk
-function chgBtnRefresh() { const b = $('mChg'); if (b) b.textContent = chg.buttonLabel(uncheckedCount(chgRows()), lang); }
+function chgBtnRefresh() { const b = $('mChg'); if (b) b.textContent = chg.buttonLabel(uncheckedCount(chgRows()), lang); if ($('mDev')) $('mDev').textContent = devLabel(); }
 async function fetchChanges() {
   const code = testerCode(); if (!validCode(code)) return null;
   const d = await fetchChangeChecks(code); if (!d) return null;
@@ -4054,7 +4051,7 @@ function openChanges() {
       return true;
     },
     onChange: () => chgBtnRefresh(),
-    goTo: (fix) => { saveProgress(); location.href = goUrl(location.href, fix); }, update: async () => { await verView.check({ force: true, why: 'nytt' }); await verView.update(); }, onBack: () => showStart() });
+    goTo: (fix) => { saveProgress(); location.href = goUrl(location.href, fix); }, update: async () => { await verView.check({ force: true, why: 'nytt' }); await verView.update(); }, onBack: openDev });
 }
 // R95: Byggeskolen i menyen (byggeskole_logic.js, byggeskole_view.js): valgfri, men anbefalt. Ingen sperre foran byggebrettene.
 const schoolV = createSchoolView({ T, logEv });
@@ -4245,17 +4242,17 @@ function schoolOnPass(id, r) {
     schoolV.showDone({ onOk: () => {} });
   }
 }
-// R133: VELG BRETT med gruppen BYGGING nederst: BYGGESKOLE (n/total) og 3D-LAB (bak valget build3d). Samme handlinger som knappene på hovedmenyen hadde.
+// R133: VELG BRETT med gruppen BYGGING nederst: BYGGESKOLE (n/total). 3D-LAB ligger i SPILLUTVIKLING (R366).
 const buildV = createBuildingView({ T, logEv });
 function openLab3d(from) {
   logEv('bygg3d', `åpnet fra ${from}`); saveProgress();
   try { location.href = BYGGING.lab3dUrl(location.pathname); } catch { location.search = `?level=${SCHOOL.levelId}&lab3d=1`; }
 }
 function buildingPick() {
-  const cards = buildingCards({ cinema: CINE.on, build3d });
+  const cards = buildingCards({ cinema: CINE.on });
   if (!cards.length) return null; buildV.style();
-  const items = cards.map((c) => c === 'school' ? { html: schoolMenuHtml(T, schoolProg(), r2Summary()) } : { html: `<button class="mbtn sec" id="mLab3d">🧊 ${T('lab3d.menu')}<small>${T('lab3d.menu.sub')}</small></button>` });
-  return { html: buildingGroupHtml(T('bygging.group'), items), on: { mSchool: () => { unlockAudio(); openSchool('velg brett'); }, mLab3d: () => { unlockAudio(); openLab3d('velg brett'); } } };
+  const items = cards.map(() => ({ html: schoolMenuHtml(T, schoolProg(), r2Summary()) }));
+  return { html: buildingGroupHtml(T('bygging.group'), items), on: { mSchool: () => { unlockAudio(); openSchool('velg brett'); } } };
 }
 let roomsV = null;
 const roomsShow = () => roomsAvailable({ on: roomsOn, code: testerCode(), cinema: CINE.on });
@@ -4285,6 +4282,33 @@ function roomsPick(b) {
   return { html: (b ? b.html : '') + (rm ? roomsBtnHtml(lang) : '') + (led ? ledBtnHtml(lang, lastRoom(store), !!store.get('tlm.led.done', null)) : ''), on: { ...(b ? b.on : {}), ...(rm ? { mRooms: () => { unlockAudio(); openRooms(); } } : {}), ...(led ? { mLed: () => { unlockAudio(); openLeditor(); }, mLedLast: () => { const l = lastRoom(store); unlockAudio(); if (l) openLeditorResume(l.id); else openLeditor(); } } : {}) } };
 }
 function openPicker() { dv.pickLevel({ levels: levelsShown(), st: store, cleared: store.get('tlm.cleared', {}), current: difficulty, onPlay: (id, d) => { unlockAudio(); playFresh(id, d); }, onBack: showStart, building: roomsPick(buildingPick()) }); }
+// R366 (fra Rune): SPILLUTVIKLING samler NYTT, RETTELSER og TESTLAB (BETA 1, BETA 2 og 3D-LAB) bak én knapp på hovedmenyen. Tallet på knappen er det som ikke er sjekket.
+const devLabel = () => { const n = devCount(uncheckedCount(chgRows()), menuVisible(testerCode(), validCode) ? uncheckedCount(fixList) : 0); return `🛠 ${T('dev.menu')}${n ? ' · ' + n : ''}`; };
+function devFetch() {   // tallene hentes stille; ingen nett eller treg start gir nytt forsøk, ikke feil
+  if (!validCode(testerCode())) return;
+  const go = (get, show, left) => get().then((l) => { if (l) show(); else if (left > 0) setTimeout(() => { if ($('mDev') || $('mChg')) go(get, show, left - 1); }, 8000); }).catch(() => {});
+  go(fetchChanges, chgBtnRefresh, 2); go(fetchFixes, fixesBtnRefresh, 2);
+}
+function openDev() {
+  const lab = labItems({ beta8: menuLab8On, beta16: menuLab16On, build3d, cinema: CINE.on }), beta = lab.filter((k) => k !== 'lab3d'); buildV.style();
+  const betaHtml = beta.map((k) => (k === 'beta8' ? betaBtn('mLab8', QUICK_SITE, 'menu.lab8.sub') : betaBtn('mLab16', QUICK_SITE16, 'menu.lab16.sub'))).join('');
+  const items = [...(beta.length ? [{ html: `<div class="mrow">${betaHtml}</div>` }] : []), ...(lab.includes('lab3d') ? [{ html: `<button class="mbtn sec" id="mLab3d">🧊 ${T('lab3d.menu')}<small>${T('lab3d.menu.sub')}</small></button>` }] : [])];
+  $('start').classList.remove('dfl', 'fxl');
+  $('start').innerHTML = `<h1>${T('dev.title')}</h1><p class="tag">${T('dev.sub')}</p>
+    <button class="mbtn sec" id="mChg">${chg.buttonLabel(uncheckedCount(chgRows()), lang)}</button>
+    ${menuVisible(testerCode(), validCode) ? `<button class="mbtn sec" id="mFix">${buttonLabel(uncheckedCount(fixList))}</button>` : ''}
+    ${buildingGroupHtml(T('dev.lab'), items)}
+    <button class="mbtn" id="devBack">${T('dh.back')}</button><div class="ver">v${VERSION}</div>`;
+  logEv('spillutvikling', 'åpnet');
+  if ($('mLab8')) $('mLab8').onclick = () => { unlockAudio(); logEv('byggeskole', `BETA 1 trykket (lab8, endret ${betaOf(QUICK_SITE)?.date || '?'})`); openSchool('hurtiglenke', QUICK_SITE); };   // R258
+  if ($('mLab16')) $('mLab16').onclick = () => { unlockAudio(); logEv('byggeskole', `BETA 2 trykket (lab16, endret ${betaOf(QUICK_SITE16)?.date || '?'})`); openSchool('hurtiglenke', QUICK_SITE16); };   // R307
+  if ($('mLab3d')) $('mLab3d').onclick = () => { unlockAudio(); openLab3d('spillutvikling'); };
+  $('mChg').onclick = () => { logEv('nytt', 'knapp'); openChanges(); };
+  if ($('mFix')) $('mFix').onclick = () => openFixes(openDev);
+  $('devBack').onclick = () => showStart();
+  devFetch();
+}
+function openToys(back) { logEv('belønning', 'lekerom åpnet'); showCloset($('start'), { st: store, lang, all: rewardsAll, levels: LEVELS, onChange: (e) => { refreshAccessories(); logEv('belønning', `valgt ${Object.values(e).filter(Boolean).join(',') || 'ingen'}`); }, onBack: back }); }
 function showStart(o = {}) {
   menuOpen = true; keys.clear(); touch.x = touch.y = 0; touch.jump = touch.grab = touch.carry = false; saveProgress();
   if (document.pointerLockElement) document.exitPointerLock();
@@ -4294,15 +4318,13 @@ function showStart(o = {}) {
   const resume = has ? resumeLine({ label: levelShown(), diff: dn, clock: clock > 4 ? clock : (normProgress(store.get(progKey, null))?.clock || 0) }) : T('menu.nosave');
   const bContinue = `<button class="mbtn ${coll ? 'big' : ''}" id="mCont" ${has ? '' : 'disabled'}>${coll ? ft(lang, 'fr.continue') : T('menu.continue')}<small>${resume}</small></button>`;
   const bStart = `<button class="mbtn big" id="mStart">${ft(lang, 'fr.start')}</button>`;
-  const rest = `<button class="mbtn ${has ? 'sec' : ''}" id="mNew">${T('menu.new')}</button>
+  const newBtn = `<button class="mbtn ${has ? 'sec sm' : ''}" id="mNew">${T('menu.new')}</button>`;   // R366: sletter fremgangen og brukes sjelden, så den ligger nederst når noe er lagret
+  const rest = `${has ? '' : newBtn}
     <button class="mbtn sec" id="mLevels">${dft(lang, 'df.pick')}${bl ? `<small>${bl}</small>` : ''}</button>
     <button class="mbtn sec" id="mHouse">🏠 ${T('dh.menu')}<small>${T('dh.menuSub', { n: hus.lit, total: hus.total })}</small></button>
     ${menuDailyOn ? `<button class="mbtn sec" id="mDaily">🌉 ${T('daily.btn')}<small>${dailySub()}</small></button>` : ''}
-    ${menuLab8On || menuLab16On ? `<div class="mrow">${menuLab8On ? betaBtn('mLab8', QUICK_SITE, 'menu.lab8.sub') : ''}${menuLab16On ? betaBtn('mLab16', QUICK_SITE16, 'menu.lab16.sub') : ''}</div>` : ''}
-    <button class="mbtn sec" id="mToys">🧸 ${rwT(lang, 'rw.closet')}</button>
-    ${menuVisible(testerCode(), validCode) ? `<div class="mrow"><button class="mbtn sec" id="mChg">${chg.buttonLabel(uncheckedCount(chgRows()), lang)}</button><button class="mbtn sec" id="mFix">${buttonLabel(uncheckedCount(fixList))}</button></div>` : `<button class="mbtn sec" id="mChg">${chg.buttonLabel(uncheckedCount(chgRows()), lang)}</button>`}
     <button class="mbtn sec" id="mSet">${T('menu.settings')}</button>
-    <button class="mbtn sec" id="mQuit">${T('menu.quit')}</button>`;
+    <button class="mbtn sec" id="mDev">${devLabel()}</button>${has ? newBtn : ''}`;
   const adjBtn = isRoomId(levelId) && ledShow() && loadRoomScene(store, levelId) ? `<button class="mbtn sec" id="mLedThis">✏️ ${ledTx(lang, 'adjThis')}</button>` : '';   // R167: i et eget brett fra bilder er editoren ett trykk unna
   $('start').innerHTML = `<h1>tinylittleme</h1><p class="tag">${o.saved ? '✓ ' + dft(lang, 'df.saved') : T('menu.tagline')}</p>${saveWarn()}${adjBtn}
     ${coll ? `${has ? bContinue : bStart}<button class="mmore" id="mMore">${ft(lang, 'fr.more')} ▾</button><div class="mfold" id="mFold">${rest}</div>` : `${bContinue}${rest}`}
@@ -4321,19 +4343,14 @@ function showStart(o = {}) {
   $('mHouse').onclick = () => { unlockAudio(); openHouse({ back: () => {} }); };   // R364
   $('mLevels').onclick = () => { unlockAudio(); openPicker(); };
   if ($('mDaily')) $('mDaily').onclick = () => { unlockAudio(); openDaily(); };   // R261
-  if ($('mLab8')) $('mLab8').onclick = () => { unlockAudio(); logEv('byggeskole', `BETA 1 trykket (lab8, endret ${betaOf(QUICK_SITE)?.date || '?'})`); openSchool('hurtiglenke', QUICK_SITE); };   // R258
-  if ($('mLab16')) $('mLab16').onclick = () => { unlockAudio(); logEv('byggeskole', `BETA 2 trykket (lab16, endret ${betaOf(QUICK_SITE16)?.date || '?'})`); openSchool('hurtiglenke', QUICK_SITE16); };   // R307
   if (!CINE.on && !store.get(BYGGING.seenKey, false)) {   // R133: engangsvarsel; helt nye spillere har aldri sett knappene, så for dem merkes det bare som sett
     const show = movedNoticeShould({ on: movedNoticeOn, seen: false, firstRun: isFirstRun(normCleared(store.get('tlm.cleared', {}))), cinema: CINE.on });
     store.set(BYGGING.seenKey, true);
-    if (show) { logEv('byggeskole', 'flyttet-varsel vist (BYGGESKOLE og 3D-LAB under VELG BRETT)'); buildV.showMoved({ onOk: () => logEv('byggeskole', 'flyttet-varsel lukket') }); }
+    if (show) { logEv('byggeskole', 'flyttet-varsel vist (SPILLUTVIKLING, R366)'); buildV.showMoved({ onOk: () => logEv('byggeskole', 'flyttet-varsel lukket') }); }
   }
-  $('mToys').onclick = () => { logEv('belønning', 'lekerom åpnet'); showCloset($('start'), { st: store, lang, all: rewardsAll, levels: LEVELS, onChange: (e) => { refreshAccessories(); logEv('belønning', `valgt ${Object.values(e).filter(Boolean).join(',') || 'ingen'}`); }, onBack: showStart }); };
-  $('mChg').onclick = () => { logEv('nytt', 'knapp'); openChanges(); };
-  if (validCode(testerCode())) { const tryChg = (left) => fetchChanges().then((l) => { if (l) chgBtnRefresh(); else if (left > 0) setTimeout(() => { if ($('mChg')) tryChg(left - 1); }, 8000); }).catch(() => {}); tryChg(2); }   // stille ved feil, med nytt forsøk som Rettelser
-  if ($('mFix')) { $('mFix').onclick = openFixes; const tryFx = (left) => fetchFixes().then((l) => { if (l) fixesBtnRefresh(); else if (left > 0) setTimeout(() => { if ($('mFix')) tryFx(left - 1); }, 8000); }).catch(() => {}); tryFx(2); }   // stille: ingen nett eller treg start gir nytt forsøk, ikke feil
+  $('mDev').onclick = () => { unlockAudio(); openDev(); };   // R366
+  devFetch();
   $('mSet').onclick = () => { buildPanel(); $('help').classList.add('hide'); $('panel').classList.remove('hide'); };
-  $('mQuit').onclick = quitGame;
 }
 // R80: «GÅ DIT» i Rettelser-menyen åpner ?level=<id>&go=x,y,z: figuren settes på fast grunn et par enheter fra stedet, med kameraet mot det. Ingen fysikk endres.
 {

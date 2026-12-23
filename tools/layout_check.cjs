@@ -97,6 +97,12 @@ function measure(pad) {
     pg.on('pageerror', (e) => errs.push(e.message.slice(0, 200)));
     await pg.goto(`http://localhost:${port}/`); await pg.waitForFunction(() => window.__game && window.__game.LEVEL, null, { timeout: 120000 }); await pg.waitForTimeout(800);
     if (await pg.$('#mMore')) { await pg.click('#mMore'); await pg.waitForTimeout(300); }
+    // R366: BETA-knappene ligger på siden SPILLUTVIKLING; selve hovedmenyen måles også
+    const mm = await pg.evaluate(() => { const vw = innerWidth, bs = [...document.querySelectorAll('#start button')].filter((e) => e.offsetParent && e.id !== 'mMore').map((e) => { const q = e.getBoundingClientRect(); return { id: e.id, x: q.x, y: q.y, w: q.width, h: q.height }; }), hit = []; bs.forEach((a, i) => bs.slice(i + 1).forEach((c) => { if (Math.min(a.x + a.w, c.x + c.w) - Math.max(a.x, c.x) > 1 && Math.min(a.y + a.h, c.y + c.h) - Math.max(a.y, c.y) > 1) hit.push(`${a.id}×${c.id}`); })); return { hit, low: bs.filter((q) => q.h < 44).map((q) => q.id), out: bs.filter((q) => q.x < 0 || q.x + q.w > vw + 0.5).map((q) => q.id), dev: bs.some((q) => q.id === 'mDev'), nede: [...document.querySelectorAll('#start button')].filter((e) => { if (!e.offsetParent) return false; e.scrollIntoView({ block: 'nearest' }); const q = e.getBoundingClientRect(); return q.top < -1 || q.bottom > innerHeight + 1; }).map((e) => e.id) }; });   // nede: knapper som ikke kan nås, heller ikke ved å rulle
+    await pg.evaluate(() => { document.querySelector('#start').scrollTop = 0; });
+    if (!mm.dev || mm.hit.length || mm.low.length || mm.out.length || mm.nede.length) bad.push(`hovedmeny ${vn}: ${JSON.stringify(mm)}`);
+    if (out) await pg.screenshot({ path: path.join(out, `hovedmeny_${vn}.png`) });
+    await pg.click('#mDev'); await pg.waitForTimeout(200);
     const r = await pg.evaluate(() => {
       const vw = innerWidth, bs = [...document.querySelectorAll('#start button')].filter((e) => e.offsetParent).map((e) => { const q = e.getBoundingClientRect(); return { id: e.id || e.className, x: q.x, y: q.y, w: q.width, h: q.height, txt: e.innerText }; });
       const beta = bs.filter((q) => q.id === 'mLab8' || q.id === 'mLab16'), hit = [];

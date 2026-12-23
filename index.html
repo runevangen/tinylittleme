@@ -210,9 +210,18 @@
   #start .tag{max-width:min(420px,88vw);font:500 15px/1.4 system-ui;color:#dfe6f5;margin:0 0 14px}
   #start .mbtn{width:min(320px,86vw);padding:16px 20px;border:0;border-radius:16px;font:700 18px system-ui;background:var(--accent);color:var(--ink);box-shadow:0 3px 10px #0005;text-align:center}
   #start .mbtn small{display:block;font:600 12px system-ui;opacity:.75;margin-top:3px}
-  #start .mbtn.sec{background:#ffffff26;color:#fff}#start .mbtn.warn{background:#ffd23f}
+  #start .mbtn.sec{background:#ffffff26;color:#fff}#start .mbtn.sm{padding:13px 16px;font-size:15px;width:auto;background:none;box-shadow:none;text-decoration:underline}#start .mbtn.warn{background:#ffd23f}
   #start .mrow{display:flex;gap:8px;width:min(320px,86vw)}#start .mrow .mbtn{flex:1;width:auto;min-width:0;padding:16px 6px;font-size:16px}
   #start #mLab8,#start #mLab16{padding:9px 6px;min-height:52px}#start #mLab8 small,#start #mLab16 small{margin-top:1px}/* R322: BETA 1/BETA 2 med dato, fortsatt små */
+  /* R366: menyen kan rulles når den er høyere enn skjermen (før ble topp og bunn kuttet), og ligger i to spalter i liggende */
+  #start:not(.dfl):not(.fxl){justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch}#start:not(.dfl):not(.fxl)>*{flex-shrink:0}
+  #start:not(.dfl):not(.fxl)>:first-child{margin-top:auto}#start:not(.dfl):not(.fxl)>:last-child{margin-bottom:auto}
+  #start:has(#mDev) .mbtn,#start:has(#devBack) .mbtn{padding-top:12px;padding-bottom:12px;min-height:48px}#start:has(#mDev) .tag{margin-bottom:4px}
+  @media (orientation:landscape) and (max-height:520px){
+    #start:has(#mDev),#start:has(#devBack){flex-flow:row wrap;justify-content:center;align-content:flex-start;align-content:safe center;padding-top:8px;padding-bottom:8px}
+    #start:has(#mDev)>:is(h1,.tag,.ver),#start:has(#devBack)>:is(h1,.tag,.ver){width:100%;max-width:none;margin:0}#start:has(#mDev)>h1{display:flex;justify-content:center}#start:has(#mDev)>.tag,#start:has(#devBack)>.tag{display:none}#start:has(#devBack)>h1{font-size:28px}
+    #start .mfold.open,#start:has(#devBack) .bgrp{flex-flow:row wrap;justify-content:center;width:100%}#start:has(#devBack) .bgrp h2{width:100%}#start:has(#mDev) .mbtn.sm{width:min(320px,86vw)}
+  }
   #start .mbtn:disabled{opacity:.4}
   #start .mbtn:active{transform:scale(.97)}
   #start .ver{margin-top:10px;font:600 11px ui-monospace,monospace;color:#9fb0cc}

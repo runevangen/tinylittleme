@@ -37,16 +37,16 @@ async function session(b, { code }) {
   {
     const { ctx, pg, calls, errs } = await session(b, { code: 'rune' });
     const shot = async (n) => { if (shots) await pg.screenshot({ path: path.join(shots, 'nytt_' + n + '.png') }); };
-    await pg.goto(base + '/'); await pg.waitForSelector('#mChg', { timeout: 120000 });
+    await pg.goto(base + '/'); await pg.waitForSelector('#mDev', { state: 'attached', timeout: 120000 }); await pg.evaluate(() => document.getElementById('mDev').click()); await pg.waitForSelector('#mChg');
     await pg.waitForFunction((n) => document.getElementById('mChg').textContent.trim() === `NYTT · ${n - 1}`, N, { timeout: 60000 }).catch(async (e) => { console.error('dbg', await pg.textContent('#mChg'), JSON.stringify(calls), errs.join('|')); throw e; });   // serveren har én ✓
-    assert.ok(await pg.$('#mFix'), 'RETTELSER ved siden av'); await shot('1_meny');
+    assert.ok(await pg.$('#mFix'), 'RETTELSER på samme side'); await shot('1_meny');
     const bb = await pg.evaluate(() => ['mChg', 'mFix'].map((i) => { const r = document.getElementById(i).getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom, r.height]; }));
-    assert.ok(bb[0][1] <= bb[1][0] + 1 && Math.abs(bb[0][2] - bb[1][2]) < 2 && bb[0][4] >= 44, 'knappene ved siden av hverandre, store nok');
+    assert.ok(bb[0][3] <= bb[1][2] + 1 && bb[0][4] >= 44 && bb[1][4] >= 44, 'knappene under hverandre, store nok');
     await pg.click('#mChg'); await pg.waitForSelector('[data-fx]'); await pg.waitForTimeout(300);
     assert.equal((await pg.textContent('h1.fxh')).trim(), 'Nytt');
     const order = await pg.$$eval('[data-fx]', (els) => els.map((e) => e.dataset.fx)); assert.equal(order[0], FIRST, 'nyeste først'); assert.ok(!order.includes('r81-rettelser-faner'), 'server-✓ ligger i SJEKKET');
     assert.ok((await pg.textContent('[data-tab="sjekket"]')).includes('(1)'), 'fanen SJEKKET');
-    const txt = await pg.textContent(`[data-fx="${FIRST}"]`); assert.ok(/Slik tester du:/.test(txt) && /Kom i v2\.36/.test(txt), 'how og versjon: ' + txt);
+    const txt = await pg.textContent(`[data-fx="${FIRST}"]`); assert.ok(/Slik tester du:/.test(txt) && /Kom i v2\./.test(txt), 'how og versjon: ' + txt);
     await shot('2_liste'); await pg.locator(`[data-fx="${FIRST}"]`).scrollIntoViewIfNeeded(); await shot('3_rad');
     // ✗ med tekst → server + ny sjekket
     await pg.click(`[data-no="${FIRST}"]`); await pg.fill(`[data-fx="${FIRST}"] [data-note]`, 'kameraet rykker'); await shot('4_virker_ikke'); await pg.click(`[data-send="${FIRST}"]`); await pg.waitForTimeout(400);
@@ -68,15 +68,15 @@ async function session(b, { code }) {
   // ---- uten kode: lokalt, og synk når kode finnes ----
   {
     const { ctx, pg, calls, errs, server } = await session(b, { code: '' });
-    await pg.goto(base + '/'); await pg.waitForSelector('#mChg', { timeout: 120000 });
+    await pg.goto(base + '/'); await pg.waitForSelector('#mDev', { state: 'attached', timeout: 120000 }); await pg.evaluate(() => document.getElementById('mDev').click()); await pg.waitForSelector('#mChg');
     assert.ok(!(await pg.$('#mFix')), 'ingen RETTELSER uten kode'); assert.equal((await pg.textContent('#mChg')).trim(), `NYTT · ${N}`);
     await pg.click('#mChg'); await pg.waitForSelector('[data-fx]'); await pg.click(`[data-ok="${FIRST}"]`); await pg.waitForTimeout(300);
     assert.deepEqual(calls.filter((c) => c.name === 'tlm_check_change'), [], 'ingen server-kall uten kode');
     assert.ok(await pg.evaluate((k) => JSON.parse(localStorage.getItem(k) || '{}'), 'tlm.changechecks').then((o) => o[FIRST] && o[FIRST].check === 'ok'), 'lagret lokalt');
     await pg.click('#fxBack'); await pg.waitForSelector('#mChg'); assert.equal((await pg.textContent('#mChg')).trim(), `NYTT · ${N - 1}`);
-    await pg.reload(); await pg.waitForSelector('#mChg', { timeout: 120000 }); assert.equal((await pg.textContent('#mChg')).trim(), `NYTT · ${N - 1}`, 'husket etter omlasting');
+    await pg.reload(); await pg.waitForSelector('#mDev', { state: 'attached', timeout: 120000 }); await pg.evaluate(() => document.getElementById('mDev').click()); await pg.waitForSelector('#mChg'); assert.equal((await pg.textContent('#mChg')).trim(), `NYTT · ${N - 1}`, 'husket etter omlasting');
     // kode settes: neste visning av menyen synker det lokale
-    await pg.evaluate(() => localStorage.setItem('tlm.tcode', JSON.stringify('rune'))); await pg.click('#mSet').catch(() => {}); await pg.reload(); await pg.waitForSelector('#mChg', { timeout: 120000 });
+    await pg.evaluate(() => localStorage.setItem('tlm.tcode', JSON.stringify('rune'))); await pg.click('#mSet').catch(() => {}); await pg.reload(); await pg.waitForSelector('#mDev', { state: 'attached', timeout: 120000 }); await pg.evaluate(() => document.getElementById('mDev').click()); await pg.waitForSelector('#mChg');
     for (let i = 0; i < 60 && !server.some((x) => x.id === FIRST); i++) await pg.waitForTimeout(1000);
     assert.ok(server.some((s) => s.id === FIRST && s.check === 'ok'), 'lokal avkryssing synket til serveren: ' + JSON.stringify(calls.map((c) => c.name)));
     await ctx.close(); assert.deepEqual(errs, [], 'konsollfeil (uten kode)');

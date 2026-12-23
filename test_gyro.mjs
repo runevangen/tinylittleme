@@ -36,6 +36,12 @@ const feed = (fn, sec, hz = 60, opt = {}) => { const g = createGyro(opt); let Y 
   let last = 0; for (const r of [0.5, 1, 2, 3, 5, 8, 12, 20]) { const y = feed((t) => [r * t, 70], 0.35).Y / 0.35; assert.ok(y > last, `${r} grader/s gir mer enn farten under`); last = y; }
   // skjelving i hånden (1–2 grader/s, ulik takt) blir ikke tydeligere enn før
   const sk = (quick) => feed((t) => [0.03 * Math.sin(t * 50) + 0.02 * Math.sin(t * 33), 70 + 0.03 * Math.cos(t * 61)], 10, 60, { quick: () => quick }); const s = sk(true); assert.ok(s.m < 0.02 && Math.abs(s.Y) < 0.1 && s.fast === 0, `skjelving: høyst ${s.m.toFixed(3)} grader per bilde`); }
+// R367: styrke etter fart
+{ const Y = (rate, on) => feed((t) => [Math.min(t, 0.5) * rate, 70], 0.8, 60, { accel: () => on }).Y / feed((t) => [Math.min(t, 0.5) * rate, 70], 0.8).Y;
+  near(Y(6, true), 0.6, 0.02, 'sakte: fint'); assert.ok(Y(100, true) > 1.4 && Y(100, true) <= 1.6, `rask: ${Y(100, true).toFixed(2)}`); near(Y(100, false), 1, 0.001, 'av: som før');
+  let last = 0; for (const r of [5, 15, 30, 45, 60, 90]) { const y = Y(r, true); assert.ok(y >= last - 1e-6, `styrken går aldri ned når farten øker (${r})`); last = y; }
+  const a = feed((t) => [Math.min(t, 0.5) * 72, 70], 1, 30, { accel: () => true }).Y, b = feed((t) => [Math.min(t, 0.5) * 72, 70], 1, 60, { accel: () => true }).Y; near(a, b, 3, 'likt ved 30 og 60 målinger i sekundet');
+  const s = feed((t) => [0.03 * Math.sin(t * 50), 70 + 0.03 * Math.cos(t * 61)], 10, 60, { accel: () => true }); assert.ok(s.m < 0.02, 'skjelving er ikke tydeligere'); }
 // tillatelse: bare et trykk på knappen spør; et svar som aldri kommer sperrer ikke neste trykk (v2.439: iPhone spurte aldri)
 { const L = {}, tgt = { addEventListener: (k, f) => { L[k] = f; }, removeEventListener: (k) => { delete L[k]; } }, S = [], T = []; let n = 0, ans = () => Promise.reject(Object.assign(new Error('x'), { name: 'NotAllowedError' })), data = 0;
   const E = { requestPermission: () => { n++; return ans(); } }, A = createGyroAccess({ getEvent: () => E, onData: () => { data++; }, onState: (s) => S.push(s), target: tgt, later: (f) => T.push(f) }), tick = () => new Promise((r) => setTimeout(r, 0));

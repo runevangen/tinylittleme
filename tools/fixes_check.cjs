@@ -38,7 +38,7 @@ const rows = [
   const pg = await ctx.newPage();
   pg.on('pageerror', (e) => errs.push('pageerror: ' + e.message.slice(0, 250))); pg.on('console', (m) => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && errs.push('console: ' + m.text().slice(0, 250)));
   const shot = async (n) => { if (shots) await pg.screenshot({ path: path.join(shots, n + '.png') }); };
-  await pg.goto(base + '/'); await pg.waitForSelector('#mFix', { timeout: 120000 });
+  await pg.goto(base + '/'); await pg.waitForSelector('#mDev', { state: 'attached', timeout: 120000 }); await pg.evaluate(() => document.getElementById('mDev').click()); await pg.waitForSelector('#mFix');
   await pg.waitForFunction(() => /· 4/.test(document.getElementById('mFix').textContent), null, { timeout: 60000 }).catch(async (e) => { console.error('dbg:', JSON.stringify(await pg.evaluate(async () => { try { const m = await import('./feedback_send.js'); const r = await m.fetchInbox('rune'); return r ? r.replies.map((x) => x.check) : 'null'; } catch (e) { return 'ERR ' + e.message; } })), 'knapp:', await pg.textContent('#mFix'), 'kall:', JSON.stringify(calls), 'feil:', errs.join('|')); throw e; });
   assert.equal((await pg.textContent('#mFix')).trim(), 'RETTELSER · 4', 'tallet = ikke avkrysset'); await shot('1_meny');
   await pg.click('#mFix'); await pg.waitForSelector('[data-fx]'); await pg.waitForTimeout(400);

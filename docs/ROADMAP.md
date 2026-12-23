@@ -36,6 +36,12 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R367 · Gyro: styrke etter fart (Fra Rune, valgt 23. des) (v2.457)
+**Gjort:** valgt styrke ganges med 0,6 under 10 grader/s og 1,6 over 60, rett linje imellom (`accelOf` i `gyro_logic.js`). Av i Admin (`gyroaccel`). **Å følge med på:** små vridninger under 8° som går raskt ut og sakte tilbake, flytter blikket litt. **Gjenstår:** Runes dom på iPhone.
+
+### [x] R366 · Rydde hovedmenyen (Fra Rune, 23. des) (v2.457)
+**Bakgrunn:** 11 knapper. **Gjort, valgt av Rune:** SPILLUTVIKLING samler NYTT, RETTELSER og TESTLAB (BETA 1, BETA 2, 3D-LAB); LEKEROM i DUKKEHUSET; AVSLUTT fjernet; NYTT SPILL liten og nederst. BYGGESKOLEN er fortsatt under VELG BRETT. Layouttesten måler hovedmenyen og at alle knapper kan nås.
+
 ### [x] R365 · Gyro: raskere svar (Fra Rune, valgt 23. des) (v2.456)
 **Bakgrunn:** forslag 1 i `BACKLOG.md` («Gyro: lære av andre spill»). **Gjort:** bare langsom vridning glattes, og sperren under 1,2 grader/s er en myk overgang. Forsinkelse 37 → 0 ms i `test_gyro.mjs`. **Gjenstår:** Runes dom på iPhone; så forslag 2 (styrke etter fart).
 

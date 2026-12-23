@@ -1,12 +1,14 @@
 // R133: BYGGING-gruppen i VELG BRETT og flyttet-varselet.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { BYGGING, buildingCards, movedNoticeShould } from './bygging_logic.js';
+import { BYGGING, buildingCards, labItems, devCount, movedNoticeShould } from './bygging_logic.js';
 import { buildingGroupHtml } from './bygging_view.js';
 import { DICT_KEYS } from './i18n.js';
 
-assert.deepEqual(buildingCards({}), ['school', 'lab3d']);
-assert.deepEqual(buildingCards({ build3d: false }), ['school'], '3D-LAB skjult når valget er av');
+assert.deepEqual(buildingCards({}), ['school']);
+// R366: SPILLUTVIKLING samler NYTT, RETTELSER og TESTLAB
+assert.deepEqual(labItems(), ['beta8', 'beta16', 'lab3d']); assert.deepEqual(labItems({ build3d: false, beta8: false }), ['beta16'], '3D-LAB skjult når valget er av'); assert.deepEqual(labItems({ cinema: true }), []);
+assert.equal(devCount(3, 2), 5); assert.equal(devCount(0, -1), 0);
 assert.deepEqual(buildingCards({ cinema: true }), [], 'ingen i kinomodus');
 assert.equal(BYGGING.lab3dUrl('/x/'), '/x/?level=bygglab&lab3d=1');
 assert.equal(movedNoticeShould({}), true);
@@ -22,6 +24,8 @@ const main = fs.readFileSync('main.js', 'utf8'), html = fs.readFileSync('index.h
 for (const f of ['bygging_logic', 'bygging_view']) assert.ok(list.includes(`'${f}'`), `index.html: ${f}`);
 const menu = main.split('function showStart')[1].split("$('start').classList.remove('hide')")[0];
 assert.ok(!menu.includes('mSchool') && !menu.includes('mLab3d') && !menu.includes('schoolMenuHtml'), 'hovedmenyen har ikke lenger BYGGESKOLE/3D-LAB');
+for (const k of ['mChg', 'mFix', 'mLab8', 'mLab16', 'mToys', 'mQuit']) assert.ok(!menu.includes(`"${k}"`) && !menu.includes(`'${k}'`), `hovedmenyen har ikke ${k}`); assert.ok(menu.includes('id="mDev"'));
+const dev = main.split('function openDev')[1].split('function openToys')[0]; for (const k of ['mChg', 'mFix', 'mLab8', 'mLab16', 'mLab3d', 'devBack']) assert.ok(dev.includes(k), `SPILLUTVIKLING har ${k}`);
 assert.match(main, /fl\('buildmoved', 'hjelp'/, 'valg i SETTINGS');
 for (const k of ["flyttet-varsel vist", "flyttet-varsel lukket", "åpnet fra ${from}"]) assert.ok(main.includes(k), `logEv: ${k}`);
 for (const k of ['bygging.group', 'bygging.moved.title', 'bygging.moved.text', 'bygging.moved.ok']) { assert.ok(new Set(DICT_KEYS.nb).has(k) && new Set(DICT_KEYS.en).has(k), `i18n ${k}`); }
