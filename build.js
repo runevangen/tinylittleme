@@ -1890,7 +1890,9 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'on',
   }
 
   function placeRefFn(siteId) {   // R68: legger stedets referansebygg (site.ref) på brettet, som om du hadde plassert det selv (kinomodus og VIS MEG; deler av samme type tas fra de du har)
-      const s = sites.find((q) => q.id === siteId), ref = s?.ref; if (!enabled || !ref?.placed?.length) return false; const B = getB(s), used = new Set(), map = new Map();
+      const s = sites.find((q) => q.id === siteId), ref = s?.ref; if (!enabled || !s) return false;
+      if (!ref?.placed?.length) { const g = s.grid && applyShowGrid(getB(s), s); if (!g?.ok) return false; if (active && active.id === s.id) { sel = null; selLink = null; resetRunState('referansebygg'); labels(); trayRender(); draw(); } logEv('bygg', `referansebygg lagt inn ${s.id}: ${g.rods} staver`); return true; }   // R362: rutenett-steder (kinomodus): løsningen som staver
+      const B = getB(s), used = new Set(), map = new Map();
       for (const p of ref.placed) { const id = B.have.find((h) => !used.has(h) && B.types[h] === p.type); if (!id) return false; used.add(id); map.set(p.id, id); }
       restore(B, { have: B.have, placed: ref.placed.map((p) => ({ ...p, id: map.get(p.id) })), links: (ref.links || []).map((l) => ({ ...l, a: map.get(l.a), b: l.b ? map.get(l.b) : null })) });
       if (active && active.id === s.id) { resetRunState('referansebygg'); labels(); trayRender(); draw(); }

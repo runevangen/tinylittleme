@@ -69,6 +69,10 @@ export const specCode = (B) => exportAny(B, () => null);
 export function gridRefRoute(site, solids, w = 0.5, tol = 0.2) {
   const ref = site.ref; if (!ref?.route || !solids?.length) return null;
   const an = roadAnchors(site).slice().sort((a, b) => a.u - b.u), surfaces = [], ids = [];
+  if (Math.abs(an[1].v - an[0].v) > 0.3) {   // R362: en stige/skrå bro er én rampe: stikka rett fram fra nederst til øverst, uten hopp (tools/walk_route.mjs)
+    const up = an[1].v > an[0].v, hi = up ? an[1] : an[0], lo = up ? an[0] : an[1];
+    return { surfaces: [{ id: '@rampe', u0: hi.u - 0.7, u1: hi.u + 0.2, top: hi.v, tol: 0.6, ramp: [lo.u, hi.u] }], route: ref.route.map((id) => (id === '@bro' ? '@rampe' : id)) };
+  }
   for (let u = an[0].u - 0.2, k = 1; u < an[1].u + 0.2 - 1e-6; u += w, k++) {
     const u1 = Math.min(u + w + 0.1, an[1].u + 0.2), x0 = site.x + u, x1 = site.x + u1;
     const tops = solids.filter((q) => q.max[0] > x0 && q.min[0] < x1).map((q) => q.max[1] - site.y);

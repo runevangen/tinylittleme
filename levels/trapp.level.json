@@ -1,5 +1,5 @@
 {
- "name": "Klossetrappa",
+ "name": "Stigen til hylla",
  "boxes": [
   {
    "type": "floor",
@@ -198,87 +198,102 @@
      "v": 6
     },
     "d": 4,
-    "stars": {
-     "three": {
-      "cost": 6,
-      "parts": 6
+    "grid": {
+     "step": 1.5,
+     "anchors": [
+      {
+       "u": -1.75,
+       "v": 0
+      },
+      {
+       "u": 4.25,
+       "v": 6
+      }
+     ],
+     "stars": {
+      "three": {
+       "cost": 9,
+       "parts": 4
+      },
+      "two": {
+       "cost": 14,
+       "parts": 6
+      }
      },
-     "two": {
-      "cost": 10,
-      "parts": 10
+     "stage": {
+      "loads": [
+       "figure"
+      ],
+      "massK": 1,
+      "budget": 20
+     },
+     "solution": {
+      "name": "skrå stige av tre med en støtte midt på",
+      "nodes": [
+       [
+        1.25,
+        3
+       ],
+       [
+        1.25,
+        0
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        1,
+        "wood"
+       ],
+       [
+        3,
+        2,
+        "wood"
+       ]
+      ]
      }
     },
     "ref": {
-     "placed": [
-      {
-       "id": "k1",
-       "type": "block",
-       "u": 0,
-       "v": 0.75,
-       "rot": 0
-      },
-      {
-       "id": "k2",
-       "type": "block",
-       "u": 1.5,
-       "v": 0.75,
-       "rot": 0
-      },
-      {
-       "id": "k3",
-       "type": "block",
-       "u": 1.5,
-       "v": 2.25,
-       "rot": 0
-      },
-      {
-       "id": "k4",
-       "type": "block",
-       "u": 3,
-       "v": 0.75,
-       "rot": 0
-      },
-      {
-       "id": "k5",
-       "type": "block",
-       "u": 3,
-       "v": 2.25,
-       "rot": 0
-      },
-      {
-       "id": "k6",
-       "type": "block",
-       "u": 3,
-       "v": 3.75,
-       "rot": 0
-      }
-     ],
+     "placed": [],
      "links": [],
-     "surfaces": [
-      {
-       "id": "@t1",
-       "u0": -0.75,
-       "u1": 0.75,
-       "top": 1.5
-      },
-      {
-       "id": "@t2",
-       "u0": 0.75,
-       "u1": 2.25,
-       "top": 3
-      },
-      {
-       "id": "@t3",
-       "u0": 2.25,
-       "u1": 3.75,
-       "top": 4.5
-      }
-     ],
+     "surfaces": [],
+     "grid": {
+      "nodes": [
+       [
+        1.25,
+        3
+       ],
+       [
+        1.25,
+        0
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        1,
+        "wood"
+       ],
+       [
+        3,
+        2,
+        "wood"
+       ]
+      ]
+     },
      "route": [
       "gulv",
-      "@t1",
-      "@t2",
-      "@t3",
+      "@bro",
       "hylle"
      ]
     },
@@ -348,8 +363,8 @@
   {
    "id": "bygg",
    "type": "flag",
-   "label": "Bygg en trapp av klosser (BYGG-knappen)",
-   "en": "Build a block staircase (BUILD button)",
+   "label": "Bygg en stige opp til hylla (BYGG-knappen)",
+   "en": "Build a ramp up to the shelf (BUILD button)",
    "flag": "trapp1"
   },
   {
@@ -433,5 +448,5 @@
   "nodes": 3,
   "reachable": 3
  },
- "nameEn": "The block stairs"
+ "nameEn": "The ramp to the shelf"
 }

@@ -11,8 +11,12 @@ const GP = await import('./grid_play.js'), BL = await import('./build_logic.js')
   const gb = { built: 's', sag: 0.5 }, nb = { built: 's', sag: 0.1 }, wall = { min: [0, 0, 0], max: [1, 1, 1] };
   assert.equal(S3.builtStepLimit(0.15, gb, nb), 0.15 + 0.4, 'trinn mellom bygde deler regnes fra designposen');
   assert.ok(Math.abs(S3.builtStepLimit(0.15, gb, wall) - 0.65) < 1e-12, 'også til kanten der broen slutter (synker ikke)');
-  assert.equal(S3.builtStepLimit(0.15, { built: 's' }, wall), 0.15, 'uten nedbøyning: som før');
-  assert.equal(S3.builtStepLimit(0.15, null, nb), 0.15, 'står han ikke på en bygd del: som før');
+  assert.equal(S3.builtStepLimit(0.15, { built: 's' }, wall), S3.STEP3D.edge, 'R362: fra broen og opp på kanten uten hopp');
+  assert.equal(S3.builtStepLimit(0.15, { id: 'hylle' }, nb), S3.STEP3D.edge, 'R362: fra kanten og opp på broen uten hopp');
+  assert.equal(S3.builtStepLimit(0.15, { built: 's' }, { built: 's' }), 0.15, 'mellom to bygde deler uten nedbøyning: som før (en bratt stav er en vegg)');
+  assert.equal(S3.builtStepLimit(0.15, { id: 'hylle' }, { ...nb, beam: true }), 0.15, 'en bjelke tråkkes ikke opp på'); assert.equal(S3.builtStepLimit(0, { id: 'hylle' }, nb), 0, '«ingen hjelp»: må hoppe som før');
+  assert.ok(S3.STEP3D.edge <= 0.6, 'aldri høyere enn en stav er tykk (klosser på 1,5 er fortsatt en vegg)');
+  assert.equal(S3.builtStepLimit(0.15, null, nb), 0.15, 'står han ikke på noe: som før');
   assert.equal(S3.builtStepLimit(0.15, { id: 'bok' }, wall), 0.15, 'vanlige hindringer: som før');
   assert.equal(S3.builtStepLimit(0, gb, nb), 0, '«ingen hjelp» (stepUp 0): ingen tråkking');
   assert.equal(S3.builtStepLimit(0.15, gb, { ...nb, dyn: true }), 0.15, 'ting som kan dyttes: som før');

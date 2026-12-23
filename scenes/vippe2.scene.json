@@ -1,5 +1,5 @@
 {
- "name": "Vippa, runde 2",
+ "name": "Den bratte broen",
  "units": "cm",
  "frame": "Origo i nordvestre hjørne. x øst, z sør, y opp.",
  "validate": true,
@@ -121,7 +121,7 @@
     120
    ],
    "confidence": 1,
-   "help": "Høy hylle\nHylla på den andre siden er høyere. Trykk BYGG og vri vippa med ↺ ↻ til den står på skrå, så lasten kommer opp. Ligger den rett, tipper lasten ned i gapet. Eller ta den harde veien."
+   "help": "Høy hylle\nHylla på den andre siden er høyere. Trykk BYGG og bygg en skrå bro helt opp til kanten. Stopper den for lavt, kommer ikke lasten over. Eller ta den harde veien."
   },
   {
    "id": "s1",
@@ -205,7 +205,10 @@
   "sun": 2.6
  },
  "audio": {
-  "reverb": 0.14
+  "reverb": 0.14,
+  "ambience": [
+   "room:toy"
+  ]
  },
  "ants": [
   {
@@ -226,8 +229,8 @@
    "id": "bygg",
    "type": "flag",
    "flag": "vippe2a",
-   "label": "Bygg en vippe på skrå (BYGG-knappen)",
-   "en": "Build a tilted seesaw (BUILD button)"
+   "label": "Bygg en bratt bro (BYGG-knappen)",
+   "en": "Build a steep bridge (BUILD button)"
   },
   {
    "id": "flagg",
@@ -242,7 +245,7 @@
   "sites": [
    {
     "id": "vippe2a",
-    "label": "Gapet foran den høyeste hylla (vippe på skrå)",
+    "label": "Gapet foran den høyeste hylla (bratt bro)",
     "at": [
      276.25,
      80
@@ -252,16 +255,6 @@
     "h": 70,
     "d": 20,
     "drop": 40,
-    "stars": {
-     "three": {
-      "cost": 5,
-      "parts": 2
-     },
-     "two": {
-      "cost": 8,
-      "parts": 4
-     }
-    },
     "anchors": [
      [
       0,
@@ -288,27 +281,92 @@
      20
     ],
     "ref": {
-     "placed": [
-      {
-       "id": "v1",
-       "type": "seesaw",
-       "u": 0,
-       "v": 1,
-       "rot": 0.5236
-      }
-     ],
+     "placed": [],
      "links": [],
      "surfaces": [],
+     "grid": {
+      "nodes": [
+       [
+        0.375,
+        1.8125
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        1,
+        "wood"
+       ]
+      ]
+     },
      "route": [
       "gulv",
       "a1",
       "a2",
       "a3",
       "hylleA",
+      "@bro",
       "hylleB",
       "s1",
       "s2"
      ]
+    },
+    "grid": {
+     "step": 9.0625,
+     "anchors": [
+      [
+       -16.25,
+       0
+      ],
+      [
+       20,
+       20
+      ]
+     ],
+     "stars": {
+      "three": {
+       "cost": 7,
+       "parts": 3
+      },
+      "two": {
+       "cost": 11,
+       "parts": 5
+      }
+     },
+     "stage": {
+      "loads": [
+       "figure",
+       "robot"
+      ],
+      "massK": 1,
+      "budget": 16
+     },
+     "solution": {
+      "name": "to deler av tre, bratt opp til kanten",
+      "nodes": [
+       [
+        1.875,
+        9.0625
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        1,
+        "wood"
+       ]
+      ]
+     }
     }
    }
   ],

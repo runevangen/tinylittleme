@@ -21,7 +21,7 @@ for (const name of [...BOARDS, 'bygglab']) {
   // klassiske steder som får spill-rutenett (gridPlay) får også ekstraprøven
   const copy = JSON.parse(JSON.stringify(L.build.sites)); for (const id of P.ensurePlayGrid(copy)) assert.ok(LD.offered(copy.find((s) => s.id === id)).includes('convoy'), `${name}/${id}: spill-rutenett gir ekstraprøven`);
 }
-assert.ok(grid >= 8, `rutenett-steder med ekstraprøve: ${grid}`); assert.ok(cine >= grid + classic && classic >= 1, `alle steder får filmkameraet (${cine})`);
+assert.ok(grid >= 8, `rutenett-steder med ekstraprøve: ${grid}`); assert.ok(cine >= grid + classic && grid + classic >= 35, `alle steder får filmkameraet (${cine})`);
 assert.deepEqual(LD.offered({ grid: {} }, false), ['figure'], 'lekelast-valget av: bare testfiguren (som før)');
 assert.deepEqual(LD.extrasFor(null), []);
 console.log(`R317 ok: filmkamera på ${cine} byggesteder, ekstraprøve på ${grid} rutenett-/Byggeskole-steder, ${classic} klassiske uten`);

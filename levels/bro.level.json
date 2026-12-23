@@ -354,35 +354,72 @@
      }
     ],
     "d": 4,
-    "stars": {
-     "three": {
-      "cost": 3,
-      "parts": 2
+    "grid": {
+     "step": 1.75,
+     "stars": {
+      "three": {
+       "cost": 5,
+       "parts": 4
+      },
+      "two": {
+       "cost": 8,
+       "parts": 6
+      }
      },
-     "two": {
-      "cost": 6,
-      "parts": 4
+     "stage": {
+      "loads": [
+       "figure",
+       "ball"
+      ],
+      "massK": 1,
+      "budget": 14
+     },
+     "solution": {
+      "name": "to deler av tre",
+      "nodes": [
+       [
+        0,
+        0
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        1,
+        "wood"
+       ]
+      ]
      }
     },
     "ref": {
-     "placed": [
-      {
-       "id": "d2",
-       "type": "plank_l",
-       "u": 0,
-       "v": 0.25,
-       "rot": 0
-      }
-     ],
+     "placed": [],
      "links": [],
-     "surfaces": [
-      {
-       "id": "@bro",
-       "u0": -4,
-       "u1": 4,
-       "top": 0.5
-      }
-     ],
+     "surfaces": [],
+     "grid": {
+      "nodes": [
+       [
+        0,
+        0
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        1,
+        "wood"
+       ]
+      ]
+     },
      "route": [
       "gulv",
       "a1",

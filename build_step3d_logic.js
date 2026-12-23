@@ -7,7 +7,7 @@
 // Rettelsen gjelder bare bygde deler (boksene har `built`), så andre hindringer og trapper oppfører seg som før:
 //   - trinnet mellom to bygde deler regnes fra designposen: grensen økes med forskjellen i nedbøyning (`builtStepLimit`);
 //   - en bygd del som allerede overlapper figuren før sidesteget (den har flyttet seg inn i ham) dytter ham aldri sidelengs; fallet/løftet i moveY setter ham oppå (`preOverlap`).
-export const STEP3D_DEF = Object.freeze({ on: true, backTol: 0.06, backMin: 0.25, rise: 0.25 });
+export const STEP3D_DEF = Object.freeze({ on: true, backTol: 0.06, backMin: 0.25, rise: 0.25, edge: 0.55 });
 export const STEP3D = { ...STEP3D_DEF };
 export function setStep3d(c = {}) {
   if (c.on !== undefined) STEP3D.on = !!c.on;
@@ -16,10 +16,16 @@ export function setStep3d(c = {}) {
 }
 export const resetStep3d = () => Object.assign(STEP3D, STEP3D_DEF);
 
+// R362: fra kanten og opp på broen, og fra broen og opp på kanten på den andre siden: en stav er 0,25–0,5 tykk, så før måtte tiny hoppe opp på hver bro.
+// Bare overgangen mellom fast grunn og bygd del, aldri opp på en bjelke (`beam`, siden av veien), og aldri mellom to bygde deler (en bratt stav er fortsatt en vegg). «Ingen hjelp» (stepUp 0) er som før.
+export const edgeStep = (gb, b) => !!gb && !!b && !gb.beam && !b.beam && !!gb.built !== !!b.built;
+
 // grensen for å tråkke opp på boksen b når figuren sist sto på gb. Står han på en bygd del som har sunket (live-vekt), regnes trinnet fra designposen:
 // grensen økes med forskjellen i nedbøyning (til neste del, og til kanten/gulvet der broen slutter, som ikke synker). Ellers: uendret stepUp.
 export function builtStepLimit(stepUp, gb, b, cfg = STEP3D) {
-  if (!cfg.on || !(stepUp > 0) || !gb?.built || !b || b.dyn) return stepUp;
+  if (!cfg.on || !(stepUp > 0) || !b || b.dyn) return stepUp;
+  if (edgeStep(gb, b)) return Math.max(stepUp + (gb?.built ? Math.max(0, gb.sag || 0) : 0), cfg.edge);
+  if (!gb?.built) return stepUp;
   return stepUp + Math.max(0, (gb.sag || 0) - (b.sag || 0));
 }
 

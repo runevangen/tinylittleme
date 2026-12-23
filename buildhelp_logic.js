@@ -41,6 +41,10 @@ export function hintKind(site, gridOn = null) {
   const t = ((site.ref && site.ref.placed) || []).map((p) => p.type || '').join(' ');
   const cl = /seesaw/.test(t) ? 'seesaw' : /block/.test(t) ? 'block' : /plank/.test(t) ? 'plank' : null;
   const gridNow = gridOn === null ? !!(site.grid && !site.grid.play) : !!gridOn;
+  if (gridNow && site.grid?.solution && !site.lab) {   // R362: enkle steder: rett rad («any») eller en skrå vei opp («slope», med støtte ned i gulvet når fasiten har det: «prop»)
+    const an = (site.grid.anchors || site.anchors || []), up = an.length === 2 && Math.abs(an[0].v - an[1].v) > 0.3, n = site.grid.solution.rods.length;
+    if (up) return n > 2 ? 'prop' : 'slope'; if (n <= 2) return 'any';
+  }
   if (gridNow && site.grid) return site.grid.play ? 'any' : 'truss';   // R313: rutenett-steder uten `need` (Hyllebroen runde 2, kjøkkenbroen runde 2, badebroen) er fagverk; Hyllebroen og kjøkkenbroen i rutenett: «bind sidene sammen» (VIS MEG viser en rad)
   return cl || (site.grid ? 'truss' : 'any');
 }

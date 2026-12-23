@@ -39,8 +39,8 @@ const i18n = fs.readFileSync(new URL('./i18n.js', import.meta.url), 'utf8'); for
 // alle fasit-broer og stjernebygg i Byggeskolen gir samme resultat i gangfart som i vanlig fart (slik spillet kjører prøven: stedets modus og laster)
 let nRef = 0; const diff = [];
 // R294: også de vanlige brobrettene (stjernebyggene). «Eksempel»-broene (VIS EKSEMPEL) er svake med vilje og er ikke med; se docs/NIVAER.md.
-const allSites = [...lab.build.sites.filter((q) => q.lab), ...fs.readdirSync(new URL('./levels/', import.meta.url)).filter((f) => f.endsWith('.level.json') && f !== 'bygglab.level.json').flatMap((f) => JSON.parse(fs.readFileSync(new URL('./levels/' + f, import.meta.url), 'utf8')).build?.sites || [])];
-for (const s2 of allSites) { const d2 = S2.STARS2_DATA[s2.id] || {}; for (const k of ['solution', 'refCheap', 'refLight', 'refBonus']) { const spec = k === 'solution' ? s2.grid?.solution : d2[k]; if (!spec) continue;
+const allSites = [...lab.build.sites.filter((q) => q.lab), ...fs.readdirSync(new URL('./levels/', import.meta.url)).filter((f) => f.endsWith('.level.json') && f !== 'bygglab.level.json').flatMap((f) => JSON.parse(fs.readFileSync(new URL('./levels/' + f, import.meta.url), 'utf8')).build?.sites?.map((q) => ({ ...q, lv: f.replace('.level.json', '') })) || [])];
+for (const s2 of allSites) { const d2 = S2.STARS2_DATA[s2.id] && (s2.lv || 'bygglab') === S2.STARS2_DATA[s2.id].level ? S2.STARS2_DATA[s2.id] : {};   /* R362: samme id i to brett (bad1) */ for (const k of ['solution', 'refCheap', 'refLight', 'refBonus']) { const spec = k === 'solution' ? s2.grid?.solution : d2[k]; if (!spec) continue;
   const B2 = BL.createBuild(JSON.parse(JSON.stringify(s2)), {}, []); B2.gridDeck = false; G.setMode(B2, 'grid'); if (!B2.rg) continue; delete B2.rg.maxRods; if (!GP.applySpec(B2, spec).ok) continue; nRef++;
   const d = G.simDefAuto(B2).def, st2 = GS.stageIn(GS.stageOf(s2), true), res = (w) => st2.loads.map((l) => BP.runSim(d, { load: l, massK: st2.massK, ...F.famOpts(s2), ...(w ? { walk: true } : {}) }).result).join(',');
   const a = res(false), b = res(true); if (a !== b) diff.push(`${s2.id}:${k} ${a} → ${b}`); } }

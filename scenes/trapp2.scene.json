@@ -1,5 +1,5 @@
 {
- "name": "Klossetrappa, runde 2",
+ "name": "Stigen til den høye hylla",
  "units": "cm",
  "frame": "Origo i nordvestre hjørne. x øst, z sør, y opp.",
  "validate": true,
@@ -61,7 +61,7 @@
    ],
    "confidence": 1,
    "cp": true,
-   "help": "Høy hylle\nHer er hylla for høy for en vanlig trapp. Trykk BYGG: sett opp et tårn av tre klosser og legg to lange planker som ramper, én opp til tårnet og én opp på hylla. Eller ta den harde veien bak hylla."
+   "help": "Høy hylle\nHer er hylla for høy for en vanlig trapp. Trykk BYGG: bygg en lang stige med støtter ned i gulvet. Eller ta den harde veien bak hylla."
   },
   {
    "id": "e1",
@@ -99,7 +99,10 @@
   "sun": 2
  },
  "audio": {
-  "reverb": 0.15
+  "reverb": 0.15,
+  "ambience": [
+   "room:lab"
+  ]
  },
  "ants": [
   {
@@ -120,8 +123,8 @@
    "id": "bygg",
    "type": "flag",
    "flag": "trapp2a",
-   "label": "Bygg tårn og ramper (BYGG-knappen)",
-   "en": "Build a tower and ramps (BUILD button)"
+   "label": "Bygg en høy stige (BYGG-knappen)",
+   "en": "Build a tall ramp (BUILD button)"
   },
   {
    "id": "flagg",
@@ -136,7 +139,7 @@
   "sites": [
    {
     "id": "trapp2a",
-    "label": "Foran den høye hylla (tårn og ramper)",
+    "label": "Foran den høye hylla (høy stige)",
     "at": [
      285,
      90
@@ -145,16 +148,6 @@
     "w": 140,
     "h": 70,
     "d": 20,
-    "stars": {
-     "three": {
-      "cost": 7,
-      "parts": 5
-     },
-     "two": {
-      "cost": 10,
-      "parts": 8
-     }
-    },
     "anchors": [],
     "deck": [
      [
@@ -176,57 +169,167 @@
      45
     ],
     "ref": {
-     "placed": [
-      {
-       "id": "k1",
-       "type": "block",
-       "u": -3,
-       "v": 0.75,
-       "rot": 0
-      },
-      {
-       "id": "k2",
-       "type": "block",
-       "u": -3,
-       "v": 2.25,
-       "rot": 0
-      },
-      {
-       "id": "k3",
-       "type": "block",
-       "u": -3,
-       "v": 3.75,
-       "rot": 0
-      },
-      {
-       "id": "k6",
-       "type": "plank_l",
-       "u": -6.8,
-       "v": 2.5,
-       "rot": 0.5236
-      },
-      {
-       "id": "k7",
-       "type": "plank_l",
-       "u": 0,
-       "v": 7,
-       "rot": 0.5236
-      }
-     ],
+     "placed": [],
      "links": [],
-     "surfaces": [
-      {
-       "id": "@r1",
-       "u0": -6,
-       "u1": -5.5,
-       "top": 3.7
-      }
-     ],
+     "surfaces": [],
+     "grid": {
+      "nodes": [
+       [
+        -3,
+        3
+       ],
+       [
+        0,
+        6
+       ],
+       [
+        -3,
+        0
+       ],
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        3
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        3,
+        "wood"
+       ],
+       [
+        3,
+        1,
+        "wood"
+       ],
+       [
+        4,
+        2,
+        "wood"
+       ],
+       [
+        5,
+        6,
+        "wood"
+       ],
+       [
+        6,
+        3,
+        "wood"
+       ],
+       [
+        2,
+        6,
+        "wood"
+       ]
+      ]
+     },
      "route": [
       "gulv",
-      "@r1",
+      "@bro",
       "hylle"
      ]
+    },
+    "grid": {
+     "step": 7.5,
+     "anchors": [
+      [
+       -30,
+       0
+      ],
+      [
+       15,
+       45
+      ]
+     ],
+     "stars": {
+      "three": {
+       "cost": 18,
+       "parts": 8
+      },
+      "two": {
+       "cost": 24,
+       "parts": 11
+      }
+     },
+     "stage": {
+      "loads": [
+       "figure"
+      ],
+      "massK": 2,
+      "budget": 32
+     },
+     "solution": {
+      "name": "høy stige av tre med to støtter",
+      "nodes": [
+       [
+        -15,
+        15
+       ],
+       [
+        0,
+        30
+       ],
+       [
+        -15,
+        0
+       ],
+       [
+        0,
+        0
+       ],
+       [
+        0,
+        15
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        3,
+        "wood"
+       ],
+       [
+        3,
+        1,
+        "wood"
+       ],
+       [
+        4,
+        2,
+        "wood"
+       ],
+       [
+        5,
+        6,
+        "wood"
+       ],
+       [
+        6,
+        3,
+        "wood"
+       ],
+       [
+        2,
+        6,
+        "wood"
+       ]
+      ]
+     }
     }
    }
   ],

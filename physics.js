@@ -897,7 +897,7 @@ function sub(p, inp, dt, L) {
 function stepOver(p, b, L) {
   if (!p.stepOk || b.dyn || P.stepUp <= 0) return false;
   const top = b.max[1], dy = top - p.y;
-  if (dy <= (b.built ? builtStepMin() : 0.002) || dy > (p.gb0?.built ? builtStepLimit(P.stepUp, p.gb0, b) : P.stepUp)) return false;   // R321: på bygde deler er også mikrotrinn (≤ 0,002, skjøt mellom to nesten flate staver) et trinn, ikke en vegg   // R321: fra en bygd del: + forskjellen i nedbøyning (live-vekt)   // R119: bare nær-null trinn (≤ 0,002) hoppes over; trinn på 0,005–0,02 (skrå stav i en rutenett-bro) er ellers en usynlig vegg
+  if (dy <= (b.built ? builtStepMin() : 0.002) || dy > (p.gb0?.built || b.built ? builtStepLimit(P.stepUp, p.gb0, b) : P.stepUp)) return false;   // R321: på bygde deler er også mikrotrinn (≤ 0,002, skjøt mellom to nesten flate staver) et trinn, ikke en vegg   // R321: fra en bygd del: + forskjellen i nedbøyning (live-vekt)   // R119: bare nær-null trinn (≤ 0,002) hoppes over; trinn på 0,005–0,02 (skrå stav i en rutenett-bro) er ellers en usynlig vegg
   for (const c of L.boxes) if (c !== b && c !== p.carry && !c.carried && overlaps(c, p.x, top + 0.002, p.z)) return false;
   p.y = top; if (dy > 0.002) p.stepDy = (p.stepDy || 0) + dy; return true;
 }

@@ -1,4 +1,5 @@
 // R203: broFart. Valget finnes (standard vanlig), fart over bygd bro = fart på gulv for vanlig, sakte < vanlig < rask, ingen feil uten bygg, lik for alle byggesteder.
+import { klassiskText } from './testdata/klassisk.mjs';   // R362: klassiske steder som testdata
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import * as BW from './build_world.js';
@@ -20,7 +21,7 @@ assert.ok(fs.readFileSync('settings_util.js', 'utf8').includes("'brofart'") && f
 
 const idle = { mx: 0, mz: 0, jumpPressed: false, jumpHeld: false, grabPressed: false, grabHeld: false };
 function speeds(id, mode) {
-  const L = JSON.parse(fs.readFileSync(`levels/${id}.level.json`, 'utf8')), site = L.build.sites[0];
+  const L = JSON.parse(klassiskText(id)), site = L.build.sites[0];
   applyPreset('mario'); Object.assign(P, { edgeGuard: true, autoJump: true, airSteady: true, magnet: true, holdGrab: true, bridgeK: F.broFactor(mode) });
   const run = (withBuild) => {
     const LL = JSON.parse(JSON.stringify(L)); initBodies(LL); if (withBuild) BW.applyBuilt(LL, site, BP.settledPlaced({ site, placed: site.ref.placed, links: [] }));

@@ -2,6 +2,7 @@
 // Hvert av de 8 stedene har `grid.solution` (samme format som Bygglab), innenfor budsjettet og materialene, med trekanter der stedet krever fagverk og stål der det krever materiale.
 // Fasiten kjøres med alle lastene stedet krever, både i Ingeniør (valg i ⚙) og i stiv Familie. R315: stiv Familie/Bro er standard på alle brobrett (FAM.scope = 'all', stiv løser på alle rutenett-steder).
 // Nedbøyningen logges. VIS LØSNING vises ikke utenfor Byggeskolen (det er R313).
+import { KLASSISK, klassiskText } from './testdata/klassisk.mjs';   // R362
 import fs from 'node:fs';
 import { register } from 'node:module';
 import assert from 'node:assert/strict';
@@ -59,8 +60,9 @@ for (const [file, id, want] of BOARDS) {
 }
 // R315: de klassiske stedene på vanlige brett (bro1, kjokken1, barn1, trapp1, trapp2a, kjokk1, vippe1, vippe2a, bad2, kontroll) får også Familie som standard.
 // Referansebygget (`ref`, det VIS MEG legger ut, R313) skal bestå i begge fysikkene, med tiny som går (som i spillet) og uten. trapp2a fikk rampene litt flyttet (R315): de lette plankene i Familie sklei ned.
+for (const f of fs.readdirSync(new URL('./levels/', import.meta.url))) { if (!f.endsWith('.level.json')) continue; const L = JSON.parse(fs.readFileSync(new URL(`./levels/${f}`, import.meta.url), 'utf8')); for (const s of L.build?.sites || []) assert.ok(s.grid, `${f} ${s.id}: alle steder i spillet har rutenett (R362, fasitene prøves i test_gridsites.mjs)`); }
 { const classic = [];
-  for (const f of fs.readdirSync(new URL('./levels/', import.meta.url))) { if (!f.endsWith('.level.json') || f === 'bygglab.level.json') continue; const L = JSON.parse(fs.readFileSync(new URL(`./levels/${f}`, import.meta.url), 'utf8'));
+  for (const f of KLASSISK) { const L = JSON.parse(klassiskText(f));
     for (const site of L.build?.sites || []) { if (site.grid || !site.ref?.placed?.length) continue; classic.push(`${f.replace('.level.json', '')}/${site.id}`); assert.equal(F.famModeFor(site), 'familie', `${site.id}: Familie som standard (R315)`);
       const defs = [{ site, placed: site.ref.placed, links: site.ref.links || [] }, RO.classicDef(site, site.ref.placed, site.ref.links || [])];   // uten og med rollene (spillet bruker rollene)
       for (const load of site.loads || [undefined]) for (const walk of [true, false]) for (const [m, o] of [['familie', F.famOpts(site)], ['ingeniør', {}]]) for (const def of defs) { const r = BP.runSim(def, { load, walk, ...o }); if (r.result !== 'won' || r.breaks.length) bad.push(`${site.id} klassisk ${m} ${load || 'figur'}${walk ? ' (går)' : ''}: ${r.result} ${r.reason || ''}`); } } }

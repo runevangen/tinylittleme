@@ -204,7 +204,10 @@
   "sun": 2
  },
  "audio": {
-  "reverb": 0.15
+  "reverb": 0.15,
+  "ambience": [
+   "room:lab"
+  ]
  },
  "ants": [
   {
@@ -250,7 +253,6 @@
     "w": 65,
     "h": 50,
     "d": 20,
-    "stars": {"three": {"cost": 3, "parts": 2}, "two": {"cost": 6, "parts": 4}},
     "anchors": [
      [
       -17.5,
@@ -272,24 +274,29 @@
      ]
     ],
     "ref": {
-     "placed": [
-      {
-       "id": "d2",
-       "type": "plank_l",
-       "u": 0,
-       "v": 0.25,
-       "rot": 0
-      }
-     ],
+     "placed": [],
      "links": [],
-     "surfaces": [
-      {
-       "id": "@bro",
-       "u0": -4,
-       "u1": 4,
-       "top": 0.5
-      }
-     ],
+     "surfaces": [],
+     "grid": {
+      "nodes": [
+       [
+        0,
+        0
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        1,
+        "wood"
+       ]
+      ]
+     },
      "route": [
       "gulv",
       "a1",
@@ -301,6 +308,48 @@
       "s1",
       "s2"
      ]
+    },
+    "grid": {
+     "step": 8.75,
+     "stars": {
+      "three": {
+       "cost": 5,
+       "parts": 4
+      },
+      "two": {
+       "cost": 8,
+       "parts": 6
+      }
+     },
+     "stage": {
+      "loads": [
+       "figure",
+       "ball"
+      ],
+      "massK": 1,
+      "budget": 14
+     },
+     "solution": {
+      "name": "to deler av tre",
+      "nodes": [
+       [
+        0,
+        0
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        1,
+        "wood"
+       ]
+      ]
+     }
     }
    }
   ],

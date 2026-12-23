@@ -181,6 +181,14 @@ Logikk i `creatures.js` (testet i `test_creatures.mjs`), modeller i `creatures_v
 ## Delmål (R23)
 Hvert av nivå 1–6 har 2–4 delmål (`goals` i scenen, i cm; `scene2level` gjør dem om til `goals` i brettet; nivå 4–6 settes i `tools/make_variants.mjs`). Logikk: `goals.js` (testet i `test_goals.mjs`), panel: `goals_view.js`, tekster `goal.*` i `i18n.js`. Felt: `id`, `type` (`reach` = stå på flata `on`, `crumbs`/`stomp` med `n`, `puzzle`, `boss`, `flag`), `label`, `en`, `gate` (må være klart før målet åpner; bare `reach`/`crumbs`, og `reach` må ligge på ruta), `req` (påkrevd for «alle klare», låser ikke), `after` (ordnet kjede). Uten `gate`/`req` er delmålet valgfritt. Fremdriften lagres i autolagringen (`goals`, `goalFlags`). Et byggedelmål (R24) bruker `type: 'flag'` og settes med `window.__game.setGoalFlag('navn')` / `setGoalFlag(LEVEL, 'navn')`. Hendelser logges som `delmål` og `mål låst`.
 
+## Alle byggesteder har rutenett (R362)
+De ni gamle stedene (`barn1`, `kjokk1`, `bad1` i Nivå 4, `bro1`, `kjokken1`, `trapp1`, `trapp2a`, `vippe1`, `vippe2a` og Kontrollbanens to) er bygd om. **Dette gjelder foran eldre beskrivelser under av klosser, planker, TAPE og vippe.**
+- **Data** ligger i `tools/grid_sites.mjs` (fester, oppdrag, budsjett, stjerner, fasit). `node tools/make_grid_sites.mjs` skriver dem i scenene; kjør så `make_variants.mjs`, `make_round2.mjs` og `scene2level.mjs`. Kontrollbanen er håndlaget og rettes i brettfila.
+- **Flate steder:** to deler fra feste til feste. **Trapp → skrå stige** (45°, støtte under midten; Runde 2 har to støtter). **Vippe → skrå bro** opp til den høye kanten.
+- **Tiny går rett opp på broen:** et lite trinn (`edge`, 0,55) mellom fast grunn og bygd del tas uten hopp (`build_step3d_logic.js`, `physics.js`).
+- **Bevis:** `test_gridsites.mjs` (fasiten består i Bro, Familie og Ingeniør uten brudd, gir tre stjerner, og tiny går over uten hopp), `test_buildreq*.mjs` (uten bygg stopper ruta) og `test_bot.mjs`.
+- De gamle brettene er testdata i `testdata/klassisk`; spillet laster dem aldri.
+
 ## Byggebrett (R26): bygg broen eller ta den harde veien
 To ekstrabrett (velges i ⚙ → Spill → Brett): `bro` (Hyllebroen) og `trapp` (Klossetrappa). Scenene ligger i `scenes/bro.scene.json` og `scenes/trapp.scene.json` (laget av `tools/scene2level.mjs` som vanlig).
 - **Regel: det finnes alltid en vei uten bygging, og den er vanskelig.** `ruta` i brettet er den harde veien (i `bro`: et langt stykke over gulvet og opp den smale trappa til høyre; i `trapp`: et 21 cm hopp opp bak hylla og et gaphopp, med en maur på gulvet). `walk_route` går den. Bygging er snarveien og belønner å lete etter delene.

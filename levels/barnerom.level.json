@@ -923,13 +923,13 @@
   },
   {
    "id": "nattbord",
-   "text": "Gapet over lekebøtta\nFor langt å hoppe. Trykk BYGG, legg planken fra nattbordet over til krakken, og trykk PRØV.",
+   "text": "Gapet over lekebøtta\nFor langt å hoppe. Trykk BYGG, dra en bro fra nattbordet over til krakken, og trykk PRØV.",
    "pos": [
     -6.6,
     13.3,
     -20.2
    ],
-   "en": "The gap over the toy bin\nToo far to jump. Press BUILD, lay the plank from the nightstand across to the stool, and press TRY."
+   "en": "The gap over the toy bin\nToo far to jump. Press BUILD, drag a bridge from the nightstand across to the stool, and press TRY."
   },
   {
    "id": "gardin",
@@ -1177,40 +1177,73 @@
      "u": 8,
      "v": 0
     },
-    "loads": [
-     "ball",
-     "car"
-    ],
     "d": 4,
-    "stars": {
-     "three": {
-      "cost": 3,
-      "parts": 2
+    "grid": {
+     "step": 1.75,
+     "stars": {
+      "three": {
+       "cost": 5,
+       "parts": 4
+      },
+      "two": {
+       "cost": 8,
+       "parts": 6
+      }
      },
-     "two": {
-      "cost": 6,
-      "parts": 4
+     "stage": {
+      "loads": [
+       "ball",
+       "car"
+      ],
+      "massK": 1,
+      "budget": 14
+     },
+     "solution": {
+      "name": "to deler av tre",
+      "nodes": [
+       [
+        0,
+        0
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        1,
+        "wood"
+       ]
+      ]
      }
     },
     "ref": {
-     "placed": [
-      {
-       "id": "p1",
-       "type": "plank_l",
-       "u": 0,
-       "v": 0.25,
-       "rot": 0
-      }
-     ],
+     "placed": [],
      "links": [],
-     "surfaces": [
-      {
-       "id": "@bro",
-       "u0": -4,
-       "u1": 4,
-       "top": 0.5
-      }
-     ],
+     "surfaces": [],
+     "grid": {
+      "nodes": [
+       [
+        0,
+        0
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        1,
+        "wood"
+       ]
+      ]
+     },
      "route": [
       "gulv",
       "bokstav_a",

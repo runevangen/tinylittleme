@@ -37,14 +37,14 @@ const T = makeT(() => 'nb').T, TE = makeT(() => 'en').T;
 const kinds = {};
 for (const id of LEVELS) {
   const L = lv(id), r = requiredOf(L), site = L.build.sites.find((s) => s.id === r.site);
-  const k = H.hintKind(site); kinds[id] = k; assert.ok(['plank', 'block', 'seesaw', 'truss', 'mat'].includes(k), `${id}: hint-type ${k}`);
+  const k = H.hintKind(site); kinds[id] = k; assert.ok(['plank', 'block', 'seesaw', 'truss', 'mat', 'any', 'slope', 'prop'].includes(k), `${id}: hint-type ${k}`);
   assert.ok(T(H.hintKey(site)).length > 20 && !T(H.hintKey(site)).startsWith('bh.'), `${id}: hinttekst nb`); assert.ok(TE(H.hintKey(site)).length > 20 && !TE(H.hintKey(site)).startsWith('bh.'), `${id}: hinttekst en`);
   assert.ok(!/\b(trykk|taster?|mellomrom|space)\b.*\b(tast|key)\b/i.test(T(H.hintKey(site))), 'ingen taster');
   const sp = H.showSpecOf(site); assert.ok(sp, `${id}: finnes en ferdig løsning`);
   if (sp.kind === 'grid') {
     const st = GS.stageOf(site), B = BL.createBuild(clone(site), {}, []); B.gridDeck = false; G.setMode(B, 'grid');
     assert.equal(B.rg.rods.filter((q) => !q.deck).length, 0, `${id}: tomt før VIS MEG`);
-    const res = H.applyShowGrid(B, site); assert.ok(res.ok && res.rods >= 5, `${id}: VIS MEG legger ${res.rods} staver`);
+    const res = H.applyShowGrid(B, site); assert.ok(res.ok && res.rods >= (site.need ? 5 : 2), `${id}: VIS MEG legger ${res.rods} staver`);
     assert.ok(st.loads.every((l) => BP.runSim(G.simDefAuto(B).def, { load: l, massK: st.massK }).result === 'won'), `${id}: løsningen består alle laster`);
     // ett steg for ANGRE: tilbake til tomt
     assert.ok(B.history.length >= 1, `${id}: kan angres`);
@@ -53,7 +53,7 @@ for (const id of LEVELS) {
     assert.ok(H.applyShowGrid({ site }, site).ok === false, 'klassisk legges ikke som rutenett');
   }
 }
-assert.deepEqual([kinds.barnerom, kinds.kjokken, kinds.bad2, kinds.barnerom2, kinds.kjokken2], ['plank', 'block', 'seesaw', 'truss', 'mat']); assert.ok(H.hintKind(null) === 'any');
+assert.deepEqual([kinds.barnerom, kinds.kjokken, kinds.bad2, kinds.barnerom2, kinds.kjokken2], ['any', 'prop', 'slope', 'truss', 'mat']); assert.ok(H.hintKind(null) === 'any');
 assert.ok(/trekant/i.test(T('bh.hint.truss')), 'Prøv en trekant her');
 
 // 4) sekvensen
@@ -85,7 +85,7 @@ for (const [id, lvl] of [['barn2', 'barnerom2'], ['kjk6', 'kjokken2'], ['leke1',
   const d = STARS2_DATA[id]; assert.ok(d && d.level === lvl && d.cheap > 0 && d.light > 0, `${id}: runde 2 (billigst og lettest)`);
   const site = lv(lvl).build.sites.find((s) => s.id === id), st = GS.stageOf(site); assert.ok(d.cheap <= st.budget, `${id}: billigst innenfor budsjettet`);
 }
-for (const id of ['barnerom', 'kjokken', 'bad2']) { const s = lv(id).build.sites.find((q) => q.id === requiredOf(lv(id)).site); assert.ok(s.stars.three && s.stars.two, `${id}: de tre vanlige stjernene`); }
+for (const id of ['barnerom', 'kjokken', 'bad2']) { const s = lv(id).build.sites.find((q) => q.id === requiredOf(lv(id)).site); const st = s.grid.stars || s.stars; assert.ok(st.three && st.two, `${id}: de tre vanlige stjernene`); }
 
 // 6) hekter, valg, tekster, logg, NYTT og dokumentasjon
 {

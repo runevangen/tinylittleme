@@ -2,6 +2,8 @@
 // Bevis: brettet er laget av scenen; gapet over lekebøtta er for langt å hoppe; uten bygg stopper ruta ved gapet; med planken fra delebrettet (bærer ball og bil) går ruta til målet;
 // ingen annen vei over (verktøyets rutegraf må legge en bro akkurat der); valget av gir dagens brett; Nivå 5 er uendret; tekster, valg, loggfører og dokumentasjon er på plass.
 // Ekte FPS/følelse på telefon er ikke målt her (miljøet har ingen GPU): testes på iPhone.
+import { roadAnchors } from './grid_logic.js';
+import { gridBuiltRoute, buildSpecs } from './testdata/grid_help.mjs';   // R362
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -32,13 +34,14 @@ const L = lv('barnerom'), site = L.build.sites[0];
 // 3) uten bygg stopper ruta ved gapet; med bygget (ref, én planke fra delebrettet) går den til målet
 {
   const none = walkRoute('levels/barnerom.level.json'); assert.ok(!none.ok && /krakk/.test(none.why), `uten bygg stopper ruta ved gapet: ${none.why}`);
-  const route = BW.refRoute(L, site); assert.ok(route, 'ruta via bygget finnes'); assert.ok(route.some((n) => n.id === '@bro'));
-  const placed = BP.settledPlaced({ site, placed: site.ref.placed, links: site.ref.links });
-  const built = walkRoute(null, { level: L, route, extraBoxes: BW.buildSolids(site, placed) }); assert.ok(built.ok, `ruta via det ferdige bygget går: ${built.why}`);
+  const g = gridBuiltRoute(L, site); assert.ok(g.route, `ruta via bygget finnes: ${g.why}`); assert.ok(g.route.some((n) => n.id.startsWith('@rutenett')));
+  const built = walkRoute(null, { level: L, route: g.route, extraBoxes: g.solids }); assert.ok(built.ok, `ruta via det ferdige bygget går: ${built.why}`);
   assert.ok(built.secs < 90, `rimelig tid (${built.secs} s)`);
-  // planken bærer ball og bil, uten bygg består ikke prøven
-  assert.deepEqual(site.loads, ['ball', 'car']);
-  for (const load of site.loads) { const s = BP.runSim({ site, placed: site.ref.placed, links: site.ref.links }, { load }); assert.equal(s.result, 'won', `planken bærer ${load} (${s.reason})`); assert.equal(s.breaks.length, 0); assert.equal(BP.runSim({ site, placed: [], links: [] }, { load }).result, 'lost', `uten bygg: ${load} faller`); }
+  // broen (løsningen fra VIS MEG) bærer ball og bil, uten bygg består ikke prøven
+  assert.deepEqual(site.grid.stage.loads, ['ball', 'car']);
+  for (const s of buildSpecs(site, site.grid.solution)) { assert.equal(s.result, 'won', `broen bærer ${s.load} (${s.reason})`); assert.equal(s.breaks, 0); }
+  for (const s of buildSpecs(site, null)) assert.equal(s.result, 'lost', `uten bygg: ${s.load} faller`);
+  assert.equal(roadAnchors(site).length, 2, 'et feste på hver side');
   // et dårlig bygg (hele stedet solid) lager ingen annen vei: ruta uten broen går fortsatt ikke
   assert.ok(!walkRoute(null, { level: L, extraBoxes: [] }).ok);
   // delene ligger klare: en lang planke finnes (R120), og nok deler for ref-bygget

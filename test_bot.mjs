@@ -29,10 +29,10 @@ for (const id of ids) {
   for (const p of r.plans) { kinds.add(p.kind); assert.ok(p.streng.ok && p.løs.ok, `${id}/${p.id}`); assert.ok(p.streng.trace.length > 10, 'sporet er tatt opp'); }
 }
 assert.deepEqual([...kinds].sort(), ['bygg', 'genvei', 'hard', 'ruta'], 'boten går ruta, verktøy-genveier, byggesnarveier og harde veier uten klatring (R42)');
-assert.deepEqual(botSolve(path('bad2')).plans.map((p) => p.id), ['genvei:gele_bad', 'bygg:bad1'], 'R139: Nivå 4 har påkrevd bygg: ruta uten bygg og den harde veien finnes ikke, genveien og bygget går');
+assert.deepEqual(botSolve(path('bad2')).plans.map((p) => p.id), ['genvei:gele_bad', 'bygg:bad1:fagverk'], 'R139: Nivå 4 har påkrevd bygg: ruta uten bygg og den harde veien finnes ikke, genveien og bygget går');
 { const E = lv('bad2'); applyRequired(E, false); assert.deepEqual(botSolve(path('bad2'), { level: E }).plans.map((p) => p.id), ['ruta', 'genvei:gele_bad', 'hard:trapp_bad'], 'valget av: dagens Nivå 4'); }
-assert.deepEqual(botSolve(path('kjokken')).plans.map((p) => p.id), ['bygg:kjokk1'], 'R139: Nivå 3: bare veien via trappa av klosser');
-assert.deepEqual(botSolve(path('bro')).plans.map((p) => p.id), ['ruta', 'bygg:bro1', 'bygg:bro1:rutenett']);
+assert.deepEqual(botSolve(path('kjokken')).plans.map((p) => p.id), ['bygg:kjokk1:fagverk'], 'R139/R362: Nivå 3: bare veien via stigen');
+assert.deepEqual(botSolve(path('bro')).plans.map((p) => p.id), ['ruta', 'bygg:bro1:fagverk']);
 assert.ok(lv('kontroll').route.length >= 6, 'Kontroll har en ekte rute (trinn og plattformer), ikke bare gulv → mål');
 
 // 3) en ødelagt rute: fjern en flate. Kort rute = FEIL, lang rute = TIL_GJENNOMGANG (og står i review)

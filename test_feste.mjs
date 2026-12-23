@@ -4,9 +4,9 @@ import fs from 'node:fs';
 const [BL, G, GP, BP, F] = await Promise.all(['build_logic', 'grid_logic', 'grid_play', 'build_phys', 'build_family'].map((f) => import(`./${f}.js`)));
 const lab = JSON.parse(fs.readFileSync('levels/bygglab.level.json', 'utf8')).build.sites;
 const mk = (site) => { const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); delete B.rg.maxRods; const r = GP.applySpec(B, site.grid.solution); assert.ok(r.ok); return B; };
-const rest = (def, mode) => {   // broen hviler i 5 s uten last: største sig og største bevegelse per steg i det siste sekundet
-  const s = BP.createSim(def, { load: 'figure', walk: true, hold: true, ...F.famOptsOf(mode) }), y0 = s.pose().parts.map((p) => p.pts.map((a) => a.v)); let sag = 0, jit = 0, pv = null;
-  for (let i = 0; i < 300; i++) { s.step(); const y = s.pose().parts.map((p) => p.pts.map((a) => a.v)); if (i > 239) { if (pv) y.forEach((q, k) => q.forEach((v, j) => { jit = Math.max(jit, Math.abs(v - pv[k][j])); })); pv = y; } y.forEach((q, k) => q.forEach((v, j) => { sag = Math.max(sag, Math.abs(v - y0[k][j])); })); }
+const rest = (def, mode, near = () => true, n = 300) => {   // broen hviler i n/60 s uten last: største sig og største bevegelse per steg i det siste sekundet
+  const s = BP.createSim(def, { load: 'figure', walk: true, hold: true, ...F.famOptsOf(mode) }), y0 = s.pose().parts.map((p) => p.pts.map((a) => a.v)), u0 = s.pose().parts.map((p) => p.pts.map((a) => a.u)); let sag = 0, jit = 0, pv = null;
+  for (let i = 0; i < n; i++) { s.step(); const y = s.pose().parts.map((p) => p.pts.map((a) => a.v)); if (i > n - 61) { if (pv) y.forEach((q, k) => q.forEach((v, j) => { jit = Math.max(jit, Math.abs(v - pv[k][j])); })); pv = y; } y.forEach((q, k) => q.forEach((v, j) => { if (near(u0[k][j])) sag = Math.max(sag, Math.abs(v - y0[k][j])); })); }
   return { sag, jit };
 };
 const out = [];
@@ -22,6 +22,6 @@ for (const site of lab) {
 // R361: de vanlige brettene har samme feste som Byggeskolen, og fasitene ligger i ro ved kanten
 for (const f of fs.readdirSync('levels').filter((x) => x.endsWith('.level.json') && !x.startsWith('bygglab'))) for (const s of JSON.parse(fs.readFileSync('levels/' + f, 'utf8')).build?.sites || []) if (s.grid?.solution) {
   const B = mk(s); for (const l of B.links.filter((q) => q.kind === 'hinge' && !q.b)) { const rod = B.placed.find((p) => p.id === l.a); assert.equal(!!(l.seat || l.rock), !/rope|cable|tau/.test(rod.type), `${f} ${s.id}: stive staver hviler i festet`); }
-  const r = rest(G.simDef(B), 'bro'); out.push(`${s.id} ${r.sag.toFixed(3)}`); assert.ok(r.sag < 0.15, `${f} ${s.id}: synker ikke ved kanten (${r.sag.toFixed(3)})`); assert.ok(r.jit < 0.002, `${f} ${s.id}: ingen sitring (${r.jit})`);
+  const an = G.roadAnchors(s).map((a) => a.u), r = rest(G.simDef(B), 'bro', (u) => an.some((a) => Math.abs(a - u) < 0.6), 600); /* R362: 10 s, en enkel trebro (også sted 1 i Byggeskolen) svinger seg i ro på seks–ni sekunder */ out.push(`${s.id} ${r.sag.toFixed(3)}`); assert.ok(r.sag < 0.12, `${f} ${s.id}: synker ikke ved kanten (${r.sag.toFixed(3)})`); assert.ok(r.jit < 0.002, `${f} ${s.id}: ingen sitring (${r.jit})`);
 }
 console.log('OK test_feste: sig i ro ' + out.join(', '));

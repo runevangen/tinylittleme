@@ -1,5 +1,6 @@
 // R49a1: byggefysikk etter statikk. Bruddgrensen er bøyemoment (ikke vinkel), og «Tåler X»-måleren (build_capacity.js) viser det.
 // Sju akseptansetester fra statikk (lastfordeling, lagdeling med teip, støtte, profil, rekkefølge, determinisme, referansebygg) + måling av simuleringstid.
+import { klassiskText } from './testdata/klassisk.mjs';   // R362: klassiske steder som testdata
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import * as BP from './build_phys.js';
@@ -67,7 +68,7 @@ assert.equal(cap(wide, [P('a', 'plank_s', 0, 0)]).n, 0, 'en planke som ikke når
 }
 // 7) referansebyggene i brettene er fortsatt gyldige løsninger (bro, trapp, kjøkkenbro, vippe, leke), også med målt tåleevne > 0 der det er en planke
 for (const id of ['bro', 'trapp', 'kjokkenbro', 'vippe', 'leke', 'stue', 'verksted']) {
-  const L = JSON.parse(fs.readFileSync(`levels/${id}.level.json`, 'utf8')); if (['leke', 'stue', 'verksted'].includes(id)) applyRequired(L, false);   // R141: dagens (lette) brett; de vanskelige er bevist i test_buildreq4.mjs
+  const L = JSON.parse(klassiskText(id)); if (['leke', 'stue', 'verksted'].includes(id)) applyRequired(L, false);   // R141: dagens (lette) brett; de vanskelige er bevist i test_buildreq4.mjs
   const site = L.build.sites[0], loads = site.loads || [undefined];
   for (const ld of loads) { const r = BP.runSim({ site, placed: site.ref.placed, links: site.ref.links || [] }, ld ? { load: ld } : {}); assert.equal(r.result, 'won', `${id} ${ld || ''}: referansebygget klarer prøven (${r.reason})`); assert.equal(r.breaks.length + r.linkBreaks.length, 0, `${id}: ingenting brekker`); }
   const c = CP.capacity({ site, placed: site.ref.placed, links: site.ref.links || [] }); assert.ok(c.n >= 0 && c.n <= CP.CAP_MAX);

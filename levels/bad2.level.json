@@ -1966,13 +1966,13 @@
   },
   {
    "id": "ny_hylle",
-   "text": "Ny hylle\nHvil her til kreftene er fulle. Gapet inn til dusjhylla er for langt å hoppe: trykk BYGG ved kanten og bygg en vippe.",
+   "text": "Ny hylle\nHvil her til kreftene er fulle. Gapet inn til dusjhylla er for langt å hoppe: trykk BYGG ved kanten og bygg en skrå bro.",
    "pos": [
     6.8,
     33.5,
     17.2
    ],
-   "en": "New shelf\nRest here until your strength is full. The gap to the shower shelf is too far to jump: press BUILD at the edge and build a seesaw."
+   "en": "New shelf\nRest here until your strength is full. The gap to the shower shelf is too far to jump: press BUILD at the edge and build a sloped bridge."
   },
   {
    "id": "hargele_bad",
@@ -1996,13 +1996,13 @@
   },
   {
    "id": "hylle_ost",
-   "text": "Dusjhylla\nMotgiften står her. Vippa du bygger må ta deg over gapet fra den nye hylla.",
+   "text": "Dusjhylla\nMotgiften står her. Broen du bygger må ta deg over gapet fra den nye hylla.",
    "pos": [
     22.75,
     35.5,
     16.6
    ],
-   "en": "Shower shelf\nThe antidote is here. The seesaw you build must carry you over the gap from the new shelf."
+   "en": "Shower shelf\nThe antidote is here. The bridge you build must carry you over the gap from the new shelf."
   }
  ],
  "hazards": [
@@ -2362,7 +2362,7 @@
   "sites": [
    {
     "id": "bad1",
-    "label": "Gapet til dusjhylla (vippe)",
+    "label": "Gapet til dusjhylla (skrå bro)",
     "x": 15.75,
     "y": 32.6,
     "z": 17,
@@ -2395,28 +2395,82 @@
     },
     "d": 4,
     "drop": 32.6,
-    "stars": {
-     "three": {
-      "cost": 5,
-      "parts": 2
+    "grid": {
+     "step": 1.625,
+     "anchors": [
+      {
+       "u": -3.25,
+       "v": 0
+      },
+      {
+       "u": 3.25,
+       "v": 2
+      }
+     ],
+     "stars": {
+      "three": {
+       "cost": 5,
+       "parts": 3
+      },
+      "two": {
+       "cost": 9,
+       "parts": 5
+      }
      },
-     "two": {
-      "cost": 8,
-      "parts": 4
+     "stage": {
+      "loads": [
+       "figure",
+       "robot"
+      ],
+      "massK": 1,
+      "budget": 14
+     },
+     "solution": {
+      "name": "to deler av tre opp til kanten",
+      "nodes": [
+       [
+        0,
+        1.625
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        1,
+        "wood"
+       ]
+      ]
      }
     },
     "ref": {
-     "placed": [
-      {
-       "id": "v1",
-       "type": "seesaw",
-       "u": 0,
-       "v": 1.25,
-       "rot": 0.2618
-      }
-     ],
+     "placed": [],
      "links": [],
      "surfaces": [],
+     "grid": {
+      "nodes": [
+       [
+        0,
+        1.625
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        1,
+        "wood"
+       ]
+      ]
+     },
      "route": [
       "gulv",
       "vaskekurv",
@@ -2424,10 +2478,11 @@
       "knaggrekke",
       "handkle_ny_1",
       "ny_hylle",
+      "@bro",
       "hylle_ost"
      ]
     },
-    "en": "The gap to the shower shelf (seesaw)"
+    "en": "The gap to the shower shelf (sloped bridge)"
    }
   ],
   "parts": [
@@ -2678,23 +2733,23 @@
     "del": [
      {
       "id": "ny_hylle",
-      "text": "Ny hylle\nHvil her til kreftene er fulle. Gapet inn til dusjhylla er for langt å hoppe: trykk BYGG ved kanten og bygg en vippe.",
+      "text": "Ny hylle\nHvil her til kreftene er fulle. Gapet inn til dusjhylla er for langt å hoppe: trykk BYGG ved kanten og bygg en skrå bro.",
       "pos": [
        6.8,
        33.5,
        17.2
       ],
-      "en": "New shelf\nRest here until your strength is full. The gap to the shower shelf is too far to jump: press BUILD at the edge and build a seesaw."
+      "en": "New shelf\nRest here until your strength is full. The gap to the shower shelf is too far to jump: press BUILD at the edge and build a sloped bridge."
      },
      {
       "id": "hylle_ost",
-      "text": "Dusjhylla\nMotgiften står her. Vippa du bygger må ta deg over gapet fra den nye hylla.",
+      "text": "Dusjhylla\nMotgiften står her. Broen du bygger må ta deg over gapet fra den nye hylla.",
       "pos": [
        22.75,
        35.5,
        16.6
       ],
-      "en": "Shower shelf\nThe antidote is here. The seesaw you build must carry you over the gap from the new shelf."
+      "en": "Shower shelf\nThe antidote is here. The bridge you build must carry you over the gap from the new shelf."
      }
     ],
     "add": [
@@ -3110,8 +3165,8 @@
   {
    "id": "bygg",
    "type": "flag",
-   "label": "Bygg en vippe til dusjhylla (BYGG-knappen)",
-   "en": "Build a seesaw to the shower shelf (BUILD button)",
+   "label": "Bygg en skrå bro til dusjhylla (BYGG-knappen)",
+   "en": "Build a sloped bridge to the shower shelf (BUILD button)",
    "after": "kurv",
    "flag": "bad1"
   },

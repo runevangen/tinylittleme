@@ -1790,7 +1790,7 @@
       "confidence": 1,
       "photos": [],
       "cp": true,
-      "help": "Ny hylle\nHvil her til kreftene er fulle. Gapet inn til dusjhylla er for langt å hoppe: trykk BYGG ved kanten og bygg en vippe."
+      "help": "Ny hylle\nHvil her til kreftene er fulle. Gapet inn til dusjhylla er for langt å hoppe: trykk BYGG ved kanten og bygg en skrå bro."
     },
     {
       "id": "handkle_ny_1",
@@ -1947,7 +1947,7 @@
       "confidence": 1,
       "photos": [],
       "cp": true,
-      "help": "Dusjhylla\nMotgiften står her. Vippa du bygger må ta deg over gapet fra den nye hylla."
+      "help": "Dusjhylla\nMotgiften står her. Broen du bygger må ta deg over gapet fra den nye hylla."
     }
   ],
   "hazards": [
@@ -2134,8 +2134,8 @@
       "id": "bygg",
       "type": "flag",
       "flag": "bad1",
-      "label": "Bygg en vippe til dusjhylla (BYGG-knappen)",
-      "en": "Build a seesaw to the shower shelf (BUILD button)",
+      "label": "Bygg en skrå bro til dusjhylla (BYGG-knappen)",
+      "en": "Build a sloped bridge to the shower shelf (BUILD button)",
       "after": "kurv"
     },
     {
@@ -2220,7 +2220,7 @@
     "sites": [
       {
         "id": "bad1",
-        "label": "Gapet til dusjhylla (vippe)",
+        "label": "Gapet til dusjhylla (skrå bro)",
         "at": [
           211.25,
           210
@@ -2230,16 +2230,6 @@
         "h": 60,
         "d": 20,
         "drop": 163,
-        "stars": {
-          "three": {
-            "cost": 5,
-            "parts": 2
-          },
-          "two": {
-            "cost": 8,
-            "parts": 4
-          }
-        },
         "anchors": [
           [
             0,
@@ -2266,17 +2256,29 @@
           10
         ],
         "ref": {
-          "placed": [
-            {
-              "id": "v1",
-              "type": "seesaw",
-              "u": 0,
-              "v": 1.25,
-              "rot": 0.2618
-            }
-          ],
+          "placed": [],
           "links": [],
           "surfaces": [],
+          "grid": {
+            "nodes": [
+              [
+                0,
+                1.625
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "wood"
+              ],
+              [
+                2,
+                1,
+                "wood"
+              ]
+            ]
+          },
           "route": [
             "gulv",
             "vaskekurv",
@@ -2284,8 +2286,61 @@
             "knaggrekke",
             "handkle_ny_1",
             "ny_hylle",
+            "@bro",
             "hylle_ost"
           ]
+        },
+        "grid": {
+          "step": 8.125,
+          "anchors": [
+            [
+              -16.25,
+              0
+            ],
+            [
+              16.25,
+              10
+            ]
+          ],
+          "stars": {
+            "three": {
+              "cost": 5,
+              "parts": 3
+            },
+            "two": {
+              "cost": 9,
+              "parts": 5
+            }
+          },
+          "stage": {
+            "loads": [
+              "figure",
+              "robot"
+            ],
+            "massK": 1,
+            "budget": 14
+          },
+          "solution": {
+            "name": "to deler av tre opp til kanten",
+            "nodes": [
+              [
+                0,
+                8.125
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "wood"
+              ],
+              [
+                2,
+                1,
+                "wood"
+              ]
+            ]
+          }
         }
       }
     ],

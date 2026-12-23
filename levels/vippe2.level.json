@@ -1,5 +1,5 @@
 {
- "name": "Vippa, runde 2",
+ "name": "Den bratte broen",
  "boxes": [
   {
    "type": "floor",
@@ -278,13 +278,13 @@
  "hints": [
   {
    "id": "hylleB",
-   "text": "Høy hylle\nHylla på den andre siden er høyere. Trykk BYGG og vri vippa med ↺ ↻ til den står på skrå, så lasten kommer opp. Ligger den rett, tipper lasten ned i gapet. Eller ta den harde veien.",
+   "text": "Høy hylle\nHylla på den andre siden er høyere. Trykk BYGG og bygg en skrå bro helt opp til kanten. Stopper den for lavt, kommer ikke lasten over. Eller ta den harde veien.",
    "pos": [
     11.75,
     12.9,
     -4
    ],
-   "en": "High shelf\nThe shelf on the other side is higher. Press BUILD and turn the seesaw with ↺ ↻ until it slopes, so the load gets up. If it lies flat, the load tips into the gap. Or take the hard way."
+   "en": "High shelf\nThe shelf on the other side is higher. Press BUILD and build a sloped bridge all the way up to the edge. If it stops too low, the load cannot get across. Or take the hard way."
   }
  ],
  "hazards": [],
@@ -313,7 +313,10 @@
   "sun": 2.6
  },
  "audio": {
-  "reverb": 0.14
+  "reverb": 0.14,
+  "ambience": [
+   "room:toy"
+  ]
  },
  "ants": [
   {
@@ -335,7 +338,7 @@
   "sites": [
    {
     "id": "vippe2a",
-    "label": "Gapet foran den høyeste hylla (vippe på skrå)",
+    "label": "Gapet foran den høyeste hylla (bratt bro)",
     "x": 3.25,
     "y": 8,
     "z": -4,
@@ -368,40 +371,95 @@
     },
     "d": 4,
     "drop": 8,
-    "stars": {
-     "three": {
-      "cost": 5,
-      "parts": 2
+    "grid": {
+     "step": 1.813,
+     "anchors": [
+      {
+       "u": -3.25,
+       "v": 0
+      },
+      {
+       "u": 4,
+       "v": 4
+      }
+     ],
+     "stars": {
+      "three": {
+       "cost": 7,
+       "parts": 3
+      },
+      "two": {
+       "cost": 11,
+       "parts": 5
+      }
      },
-     "two": {
-      "cost": 8,
-      "parts": 4
+     "stage": {
+      "loads": [
+       "figure",
+       "robot"
+      ],
+      "massK": 1,
+      "budget": 16
+     },
+     "solution": {
+      "name": "to deler av tre, bratt opp til kanten",
+      "nodes": [
+       [
+        0.375,
+        1.813
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        1,
+        "wood"
+       ]
+      ]
      }
     },
     "ref": {
-     "placed": [
-      {
-       "id": "v1",
-       "type": "seesaw",
-       "u": 0,
-       "v": 1,
-       "rot": 0.5236
-      }
-     ],
+     "placed": [],
      "links": [],
      "surfaces": [],
+     "grid": {
+      "nodes": [
+       [
+        0.375,
+        1.8125
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        1,
+        "wood"
+       ]
+      ]
+     },
      "route": [
       "gulv",
       "a1",
       "a2",
       "a3",
       "hylleA",
+      "@bro",
       "hylleB",
       "s1",
       "s2"
      ]
     },
-    "en": "The gap in front of the highest shelf (tilted seesaw)"
+    "en": "The gap in front of the highest shelf (steep bridge)"
    }
   ],
   "parts": [
@@ -446,8 +504,8 @@
   {
    "id": "bygg",
    "type": "flag",
-   "label": "Bygg en vippe på skrå (BYGG-knappen)",
-   "en": "Build a tilted seesaw (BUILD button)",
+   "label": "Bygg en bratt bro (BYGG-knappen)",
+   "en": "Build a steep bridge (BUILD button)",
    "flag": "vippe2a"
   },
   {
@@ -547,5 +605,5 @@
   "nodes": 11,
   "reachable": 11
  },
- "nameEn": "The seesaw, round 2"
+ "nameEn": "The steep bridge"
 }

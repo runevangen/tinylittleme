@@ -847,27 +847,81 @@
      }
     ],
     "en": "The hole between platform 2 and 3",
-    "stars": {
-     "three": {
-      "cost": 4,
-      "parts": 3
-     },
-     "two": {
-      "cost": 8,
-      "parts": 6
+    "ref": {
+     "placed": [],
+     "links": [],
+     "surfaces": [],
+     "grid": {
+      "nodes": [
+       [
+        0,
+        0
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        1,
+        "wood"
+       ]
+      ]
      }
     },
-    "ref": {
-     "placed": [
+    "grid": {
+     "step": 1.5,
+     "anchors": [
       {
-       "id": "d2",
-       "type": "plank_l",
-       "u": 0,
-       "v": 0.25,
-       "rot": 0
+       "u": -1.5,
+       "v": 0
+      },
+      {
+       "u": 1.5,
+       "v": 0
       }
      ],
-     "links": []
+     "stars": {
+      "three": {
+       "cost": 3,
+       "parts": 2
+      },
+      "two": {
+       "cost": 5,
+       "parts": 4
+      }
+     },
+     "stage": {
+      "loads": [
+       "figure"
+      ],
+      "massK": 1,
+      "budget": 8
+     },
+     "solution": {
+      "name": "to korte deler av tre",
+      "nodes": [
+       [
+        0,
+        0
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        1,
+        "wood"
+       ]
+      ]
+     }
     }
    },
    {
@@ -899,41 +953,81 @@
      }
     ],
     "en": "Up onto the shelf (stairs)",
-    "stars": {
-     "three": {
-      "cost": 4,
-      "parts": 3
-     },
-     "two": {
-      "cost": 8,
-      "parts": 6
+    "ref": {
+     "placed": [],
+     "links": [],
+     "surfaces": [],
+     "grid": {
+      "nodes": [
+       [
+        1.75,
+        1.5
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        1,
+        "wood"
+       ]
+      ]
      }
     },
-    "ref": {
-     "placed": [
+    "grid": {
+     "step": 1.5,
+     "anchors": [
       {
-       "id": "k1",
-       "type": "block",
-       "u": 0.5,
-       "v": 0.75,
-       "rot": 0
+       "u": 0.25,
+       "v": 0
       },
       {
-       "id": "k2",
-       "type": "block",
-       "u": 2,
-       "v": 0.75,
-       "rot": 0
-      },
-      {
-       "id": "k3",
-       "type": "block",
-       "u": 2,
-       "v": 2.25,
-       "rot": 0
+       "u": 3.25,
+       "v": 3
       }
      ],
-     "links": []
+     "stars": {
+      "three": {
+       "cost": 4,
+       "parts": 2
+      },
+      "two": {
+       "cost": 8,
+       "parts": 4
+      }
+     },
+     "stage": {
+      "loads": [
+       "figure"
+      ],
+      "massK": 1,
+      "budget": 12
+     },
+     "solution": {
+      "name": "kort stige av tre",
+      "nodes": [
+       [
+        1.75,
+        1.5
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        1,
+        "wood"
+       ]
+      ]
+     }
     }
    }
   ],

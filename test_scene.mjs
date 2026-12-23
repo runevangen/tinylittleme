@@ -38,7 +38,7 @@ assert.ok(r.errors.some((e) => /color/.test(e)) && r.errors.some((e) => /min < m
     const L = JSON.parse(fs.readFileSync(`levels/${id}.level.json`, 'utf8')), r = walkRoute(`levels/${id}.level.json`);
     assert.ok(r.ok, `${id}: ruta går ikke (${r.why})`);
     assert.equal(L.report.helpers.length, 0, `${id}: brettet trenger hjelpetrinn`);
-    if (!id.endsWith('2')) { assert.ok(r.steps > prev, `${id}: skal ha flere steg enn forrige nivå (${r.steps} mot ${prev})`); prev = r.steps; }
+    if (!id.endsWith('2')) { const n = (L.build?.sites?.[0]?.ref?.route || L.route).length - 1; assert.ok(n > prev, `${id}: skal ha flere steg enn forrige nivå (${n} mot ${prev})`); prev = n; }   // R362: broen teller som ett steg (ikke hver halve meter av den)
   }
   // nivå 4–6 gjenbruker rommene, men ruta skal være en annen enn i nivå 1–3 (ny løsning), og målet et annet sted
   for (const id of ['bad', 'barnerom', 'kjokken']) {

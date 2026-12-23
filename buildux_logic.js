@@ -32,11 +32,10 @@ export const matSlots = (allowed) => Object.fromEntries(shownMats(allowed).map((
 export const matRejectInfo = (mat, allowed) => ({ key: 'bux.matNo', mats: shownMats(allowed), log: `${mat} ikke tillatt her; tillatt: ${shownMats(allowed).join(', ') || '-'}` });
 
 // skal dette stedet ha den forenklede skjermen (når valget er på)?
-export function buxSite({ levelId, site }) {
+export function buxSite({ site }) {
   if (!site || !siteHasGrid(site)) return false;
   if (site.lab) return !BUX.labExceptions[site.lab.key];   // R226: Byggeskolen har alltid den nyeste skjermen (som Hyllebroen)
-  if (BUX.needLevels.includes(levelId) && site.need) return true;   // R141: Nivå 7–9 med påkrevd bygg (rutenett-sted med `need`); dagens (lette) steder i de samme brettene er klassiske
-  return !!(BUX.levels[levelId] || []).includes(site.id);
+  return true;   // R362 (fra Rune): alle rutenett-steder i alle brett har den nye byggeskjermen
 }
 // stedet kan få skjermen selv om rutenett ennå ikke er lagt til (vanlige brett får `grid` ved oppstart, se grid_play.js)
 export const buxWanted = ({ on, levelId, site }) => !!on && buxSite({ levelId, site });

@@ -1,12 +1,13 @@
 // node test_buildux_classic.mjs: R96, byggeskjermens nye skall for klassiske steder (Trapp, Vippe, ...): ren logikk (buildux_classic_logic.js: hvilke steder, layout stående/liggende,
 // faste handlinger / ⋯ / nær valgt del, instruksjon og spøkelseslinjens lovlighet, verktøylinje ved valgt del, hånd-hjelp, logg), tekster og filer, og byggeskjermen mot en DOM-stubb
 // (valget av: dagens skjerm uendret; valget på: skallet i Trapp og Vippe, snuing midt i bygging uten tap). Ekte berøring og bilder: tools/live_buildux_classic.cjs.
+import { klassiskText, klassiskUrl } from './testdata/klassisk.mjs';   // R362: klassiske steder som testdata
 import fs from 'node:fs';
 import { register } from 'node:module';
 import assert from 'node:assert/strict';
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify(new URL('./lib/three.module.min.js', import.meta.url).href)},shortCircuit:true}; return n(s,c); }`));
 const X = await import('./buildux_classic_logic.js'), BL = await import('./build_logic.js'), I18 = await import('./i18n.js'), BX = await import('./buildux_logic.js');
-const lvl = (n) => JSON.parse(fs.readFileSync(new URL(`./levels/${n}.level.json`, import.meta.url), 'utf8'));
+const lvl = (n) => JSON.parse(klassiskText(n));
 const mkB = (n, parts) => { const L = lvl(n), site = L.build.sites[0], types = {}, have = []; for (const q of L.build.parts) { types[q.id] = q.type; have.push(q.id); } const B = BL.createBuild(JSON.parse(JSON.stringify(site)), types, have); for (const [id, u, v, rot] of parts || []) BL.place(B, id, u, v, rot || 0); B.history = []; return B; };
 
 // ---------- 1) hvilke steder ----------

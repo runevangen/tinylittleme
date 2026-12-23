@@ -1,5 +1,6 @@
 // R26: bygget flyttes ut i verdenen (build_world.js). Referansebygget i hvert byggebrett (bro, trapp) gir en gyldig rute, brettet kan også fullføres uten å bygge,
 // og et dårlig (verst tenkelig) bygg stenger aldri den alternative veien. Dessuten: skiver/ramper, lagre/fortsett, solide flater i physics.
+import { klassiskText } from './testdata/klassisk.mjs';   // R362: klassiske steder som testdata
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { walkRoute } from './tools/walk_route.mjs';
@@ -9,7 +10,7 @@ import * as BL from './build_logic.js';
 import { P, newPlayer, step, applyPreset, initBodies } from './physics.js';
 import { applyRequired } from './buildreq_logic.js';   // R141: Nivå 7–9 er vanskelige (påkrevd bygg); disse testene gjelder dagens (lette) brett (valget av)
 
-const lv = (id) => { const L = JSON.parse(fs.readFileSync(`levels/${id}.level.json`, 'utf8')); if (['leke', 'stue', 'verksted'].includes(id)) applyRequired(L, false); return L; };   // R141: dagens (lette) brett for Nivå 7–9
+const lv = (id) => { const L = JSON.parse(klassiskText(id)); if (['leke', 'stue', 'verksted'].includes(id)) applyRequired(L, false); return L; };   // R141: dagens (lette) brett for Nivå 7–9
 // 1) enkle deler: en rett planke = én boks i riktig høyde; en rotert planke blir en rampe av skiver som stiger jevnt
 {
   const site = { id: 's', x: 10, y: 2, z: -3, w: 20, h: 10 };

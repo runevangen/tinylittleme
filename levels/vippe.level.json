@@ -1,5 +1,5 @@
 {
- "name": "Vippa over gapet",
+ "name": "Den skrå broen",
  "boxes": [
   {
    "type": "floor",
@@ -327,7 +327,7 @@
   "sites": [
    {
     "id": "vippe1",
-    "label": "Gapet foran den høye hylla (vippe)",
+    "label": "Gapet foran den høye hylla (skrå bro)",
     "x": 3.25,
     "y": 8,
     "z": -4,
@@ -360,40 +360,95 @@
     },
     "d": 4,
     "drop": 8,
-    "stars": {
-     "three": {
-      "cost": 5,
-      "parts": 2
+    "grid": {
+     "step": 1.625,
+     "anchors": [
+      {
+       "u": -3.25,
+       "v": 0
+      },
+      {
+       "u": 3.25,
+       "v": 2
+      }
+     ],
+     "stars": {
+      "three": {
+       "cost": 5,
+       "parts": 3
+      },
+      "two": {
+       "cost": 9,
+       "parts": 5
+      }
      },
-     "two": {
-      "cost": 8,
-      "parts": 4
+     "stage": {
+      "loads": [
+       "figure",
+       "ball"
+      ],
+      "massK": 1,
+      "budget": 14
+     },
+     "solution": {
+      "name": "to deler av tre opp til kanten",
+      "nodes": [
+       [
+        0,
+        1.625
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        1,
+        "wood"
+       ]
+      ]
      }
     },
     "ref": {
-     "placed": [
-      {
-       "id": "v1",
-       "type": "seesaw",
-       "u": 0,
-       "v": 1.25,
-       "rot": 0.2618
-      }
-     ],
+     "placed": [],
      "links": [],
      "surfaces": [],
+     "grid": {
+      "nodes": [
+       [
+        0,
+        1.625
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        1,
+        "wood"
+       ]
+      ]
+     },
      "route": [
       "gulv",
       "a1",
       "a2",
       "a3",
       "hylleA",
+      "@bro",
       "hylleB",
       "s1",
       "s2"
      ]
     },
-    "en": "The gap in front of the high shelf (seesaw)"
+    "en": "The gap in front of the high shelf (sloped bridge)"
    }
   ],
   "parts": [
@@ -438,8 +493,8 @@
   {
    "id": "bygg",
    "type": "flag",
-   "label": "Bygg en vippe over gapet (BYGG-knappen)",
-   "en": "Build a seesaw over the gap (BUILD button)",
+   "label": "Bygg en skrå bro over gapet (BYGG-knappen)",
+   "en": "Build a sloped bridge over the gap (BUILD button)",
    "flag": "vippe1"
   },
   {
@@ -539,5 +594,5 @@
   "nodes": 11,
   "reachable": 11
  },
- "nameEn": "The seesaw over the gap"
+ "nameEn": "The sloped bridge"
 }

@@ -1,4 +1,5 @@
 // R47: kostnad, stjerner og smulebudsjett: ren logikk (build_budget.js), lagring (rewards.js) og hekter i build.js mot en DOM-stubb.
+import { klassiskText } from './testdata/klassisk.mjs';   // R362: klassiske steder som testdata
 import { register } from 'node:module';
 import assert from 'node:assert/strict';
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify(new URL('./lib/three.module.min.js', import.meta.url).href)},shortCircuit:true}; return n(s,c); }`));
@@ -17,7 +18,7 @@ import * as BB from './build_budget.js';
 import * as BL from './build_logic.js';
 import * as RW from './rewards.js';
 import { applyRequired } from './buildreq_logic.js';   // R141: Nivå 7–9 er vanskelige (påkrevd bygg); disse testene gjelder dagens (lette) brett (valget av)
-const lv = (n) => { const L = JSON.parse(fs.readFileSync(`./levels/${n}.level.json`, 'utf8')); if (['leke', 'stue', 'verksted'].includes(n)) applyRequired(L, false); return L; };   // R141: dagens (lette) brett
+const lv = (n) => { const L = JSON.parse(klassiskText(n)); if (['leke', 'stue', 'verksted'].includes(n)) applyRequired(L, false); return L; };   // R141: dagens (lette) brett
 const mkStore = () => { const m = new Map(); return { get: (k, d) => (m.has(k) ? JSON.parse(m.get(k)) : d), set: (k, v) => m.set(k, JSON.stringify(v)) }; };
 
 // 1. kostnadstabellen dekker alle deler og koblinger

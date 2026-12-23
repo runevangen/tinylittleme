@@ -1,4 +1,5 @@
 // R49a2: byggefysikk 2: fagverk (trekanter), trykk mot strekk og ulike materialer. Akseptansetester fra statikk (a)-(g) + materialtabellen (build_materials.js).
+import { klassiskText } from './testdata/klassisk.mjs';   // R362: klassiske steder som testdata
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import * as BP from './build_phys.js';
@@ -112,7 +113,7 @@ const deflection = (d, k) => { const L = loadOn(d, k); return runHold({ ...L, n:
 const easyLv = (L) => { applyRequired(L, false); return L; };   // R141: dagens (lette) brett for Nivå 7–9 (valget buildrequired av)
 // g) alle referansebygg i brettene vinner fortsatt, og målingen «Tåler» fungerer; ingen nivå er endret (walk_route er uendret)
 for (const id of ['bro', 'trapp', 'kjokkenbro', 'vippe', 'leke', 'stue', 'verksted']) {
-  const L = ['leke', 'stue', 'verksted'].includes(id) ? easyLv(JSON.parse(fs.readFileSync(`levels/${id}.level.json`, 'utf8'))) : JSON.parse(fs.readFileSync(`levels/${id}.level.json`, 'utf8')), st = L.build.sites[0];
+  const L = ['leke', 'stue', 'verksted'].includes(id) ? easyLv(JSON.parse(klassiskText(id))) : JSON.parse(klassiskText(id)), st = L.build.sites[0];
   for (const ld of st.loads || [undefined]) { const r = BP.runSim({ site: st, placed: st.ref.placed, links: st.ref.links || [] }, ld ? { load: ld } : {}); assert.equal(r.result, 'won', `${id} ${ld || ''}: referansebygget klarer prøven`); assert.equal(r.breaks.length + r.linkBreaks.length, 0, `${id}: ingen brudd`); }
 }
 // h) tid per steg for et fagverk (3 planker, 3 ledd, last): ikke mer enn ca. 1,5× et vanlig bygg uten ledd (rå maskintid varierer, så grensen er romslig; tallet skrives ut)

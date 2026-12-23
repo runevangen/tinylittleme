@@ -1,5 +1,6 @@
 // R125: runde 2 av Klossetrappa og Vippa (trapp2, vippe2). Scenene er à jour med tools/make_round2.mjs, brettene kan vinnes, første forsøk med enkleste bygg feiler,
 // den harde veien finnes og ruta via bygget går, dagens brett er uendret, og valget buildround2 styrer brettlisten.
+import { klassiskText, klassiskUrl } from './testdata/klassisk.mjs';   // R362: klassiske steder som testdata
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { makeRound2, sceneText } from './tools/make_round2.mjs';
@@ -8,7 +9,7 @@ import * as BW from './build_world.js';
 import * as BP from './build_phys.js';
 import { ROUND2, isRound2, round2Ids, visibleLevels, splitLevels } from './round2_logic.js';
 
-const lv = (id) => JSON.parse(fs.readFileSync(`levels/${id}.level.json`, 'utf8'));
+const lv = (id) => JSON.parse(klassiskText(id));
 const won = (site, placed) => BP.runSim({ site, placed: BP.settledPlaced({ site, placed, links: [] }), links: [] });
 const T = Math.PI / 12;
 
@@ -53,7 +54,7 @@ const T = Math.PI / 12;
   assert.equal(won(site, [...blocks(3), { id: 'p1', type: 'plank_l', u: -7, v: 2.3, rot: 30 * Math.PI / 180 }]).result, 'lost', 'tårn og én rampe (uten rampe opp på hylla) feiler');
   const need = {}; for (const p of site.ref.placed) need[p.type] = (need[p.type] || 0) + 1; for (const [t, n] of Object.entries(need)) assert.ok(L.build.parts.filter((q) => q.type === t).length >= n, `nok deler av typen ${t} å finne i rommet`);
   const gl = (L.goals || []).find((g) => g.type === 'flag'); assert.ok(gl && gl.flag === site.id && !gl.gate && !gl.req, 'bygging er valgfritt og koblet til stedet');
-  const alt = walkRoute('levels/trapp2.level.json'); assert.ok(alt.ok, `den harde veien går: ${alt.why}`);
+  const alt = walkRoute(klassiskUrl('trapp2')); assert.ok(alt.ok, `den harde veien går: ${alt.why}`);
   const route = BW.refRoute(L, site), sp = BP.settledPlaced({ site, placed: site.ref.placed, links: [] }); assert.ok(route, 'ruta via bygget finnes');
   const built = walkRoute(null, { level: L, route, extraBoxes: BW.buildSolids(site, sp) }); assert.ok(built.ok, `ruta via det ferdige bygget går: ${built.why}`);
   assert.ok(!walkRoute(null, { level: L, route }).ok, 'uten bygget går ikke snarveien');
@@ -69,7 +70,7 @@ const T = Math.PI / 12;
   assert.equal(won(site, site.ref.placed).result, 'won', 'referansebygget (vippe på 30 grader) består');
   assert.equal(BP.runSim({ site, placed: [], links: [] }).result, 'lost', 'uten bygg består ikke prøven');
   const gl = (L.goals || []).find((g) => g.type === 'flag'); assert.ok(gl && gl.flag === site.id && !gl.gate && !gl.req, 'bygging er valgfritt og koblet til stedet');
-  const alt = walkRoute('levels/vippe2.level.json'); assert.ok(alt.ok, `den harde veien går: ${alt.why}`);
+  const alt = walkRoute(klassiskUrl('vippe2')); assert.ok(alt.ok, `den harde veien går: ${alt.why}`);
   const route = BW.refRoute(L, site), sp = BP.settledPlaced({ site, placed: site.ref.placed, links: [] });
   const built = walkRoute(null, { level: L, route, extraBoxes: BW.buildSolids(site, sp) }); assert.ok(built.ok, `ruta via det ferdige bygget går: ${built.why}`);
   assert.ok(!walkRoute(null, { level: L, route }).ok, 'uten bygget går ikke snarveien');

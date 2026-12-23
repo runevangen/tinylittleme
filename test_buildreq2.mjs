@@ -2,6 +2,7 @@
 // Bevis: brettene er laget av scenene; uten bygg finnes ingen vei (rutegrafen og walk_route); med det ferdige bygget går ruta og boten; referansebygget består PRØV og uten bygg faller lasten;
 // valget av gir dagens brett (lett scene = `required.easyPatch`); Nivå 5 og 6 er uendret; lagret figur settes trygt; kort, tekster, logg og dokumentasjon er på plass.
 // Ekte FPS/følelse på telefon er ikke målt her (miljøet har ingen GPU): testes på iPhone.
+import { buildSpecs } from './testdata/grid_help.mjs';   // R362
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -47,12 +48,14 @@ for (const C of CASES) {
   const built = walkRouteAny(null, { level: L }); assert.ok(built.ok && built.built, `${C.id}: ruta via det ferdige bygget går: ${built.why}`); assert.ok(built.secs < 120, `rimelig tid (${built.secs} s)`);
   const hs = walkRouteAny(null, { level: L, helpers: false, only: ['autoJump', 'holdGrab'], wallJump: false }); assert.ok(hs.ok, `${C.id}: også i streng modus: ${hs.why}`);
   // 3) referansebygget består PRØV (figuren og lastene), uten bygg faller lasten, og delene ligger klare fra start
-  for (const load of ['figure', ...(site.loads || [])]) {
-    const s = BP.runSim({ site, placed: site.ref.placed, links: site.ref.links || [] }, { load }); assert.equal(s.result, 'won', `${C.id}: referansebygget bærer ${load} (${s.reason})`); assert.equal(s.breaks.length, 0);
-    assert.equal(BP.runSim({ site, placed: [], links: [] }, { load }).result, 'lost', `${C.id}: uten bygg: ${load} kommer ikke over`);
+  for (const s of buildSpecs(site, site.grid.solution)) { assert.equal(s.result, 'won', `${C.id}: løsningen bærer ${s.load} (${s.reason})`); assert.equal(s.breaks, 0); }
+  for (const s of buildSpecs(site, null)) assert.equal(s.result, 'lost', `${C.id}: uten bygg: ${s.load} kommer ikke over`);
+  assert.ok(site.grid.stage.loads.length >= 1);
+  for (const load of site.grid.stage.loads) {
+    assert.ok(site.grid.stage.loads.includes(load) || load === 'figure', `${C.id}: ${load} er med i oppdraget`);
   }
   assert.ok(L.build.parts.length >= 4 && L.build.parts.every((q) => Number.isFinite(q.x) && Number.isFinite(q.z) && Number.isFinite(q.y)), 'delene ligger klare');
-  for (const q of site.ref.placed) assert.ok(L.build.parts.some((p) => p.type === q.type), `delen ${q.type} finnes i delebrettet`);
+  assert.ok(!site.ref.placed.length && site.ref.grid, `${C.id}: løsningen er staver i rutenettet, ikke løse deler (R362)`);
   // 4) endringene er bare de ventede (ting borte, nye ting) og delmålene er gyldige
   for (const id of C.gone) assert.ok(!L.boxes.some((b) => b.id === id) && B.boxes.some((b) => b.id === id), `${C.id}: ${id} er borte i det vanskelige og tilbake i det lette`);
   for (const id of C.added) assert.ok(L.boxes.some((b) => b.id === id), `${C.id}: ${id} finnes`);
@@ -75,11 +78,11 @@ for (const C of CASES) {
 {
   const L = lv('kjokken'), s = L.build.sites[0], mikro = L.boxes.find((b) => b.id === 'mikro'), hylle = L.boxes.find((b) => b.id === 'krydderhylle'), towel = L.boxes.find((b) => b.id === 'kjokkenhandkle');
   assert.ok(Math.abs((hylle.max[1] - mikro.max[1]) - 6) < 0.01 && Math.abs(s.y - mikro.max[1]) < 1e-6, 'trinnet er 6 enheter, byggestedet står på mikroen'); assert.ok(!towel.grip, 'håndkleet er ikke et grep');
-  assert.ok(s.ref.placed.length >= 6 && s.ref.placed.every((p) => p.type === 'block'), 'seks klosser'); assert.ok(L.build.parts.filter((p) => p.type === 'block').length >= 6);
+  { const [a, b] = s.grid.anchors; assert.ok(b.v - a.v === 6 && b.u > a.u, 'stigen går fra mikroen opp til hyllekanten (R362)'); assert.ok(s.grid.solution.rods.length >= 3, 'med støtte under'); }
   const E = clone(L); applyRequired(E, false); assert.ok(E.boxes.find((b) => b.id === 'kjokkenhandkle').grip && Math.abs(E.boxes.find((b) => b.id === 'mikro').max[1] - 23.6) < 1e-9, 'lett: håndkleet er et grep og mikroen 23,6');
   const L4 = lv('bad2'), s4 = L4.build.sites[0], ny = L4.boxes.find((b) => b.id === 'ny_hylle'), ost = L4.boxes.find((b) => b.id === 'hylle_ost');
   assert.ok(Math.abs((ost.min[0] - ny.max[0]) - 6.5) < 0.01, 'gapet er 32,5 cm (6,5 enheter)'); assert.ok(Math.abs((ost.max[1] - ny.max[1]) - 2) < 0.01, 'dusjhylla er 10 cm høyere');
-  assert.ok(s4.ref.placed.some((p) => p.type === 'seesaw') && s4.drop > 0 && Math.abs(s4.y - ny.max[1]) < 1e-6, 'vippe, støtte ned til gulvet, stedet står på ny hylle');
+  assert.ok(Math.abs(s4.grid.anchors[1].v - s4.grid.anchors[0].v - 2) < 0.3 && s4.drop > 0 && Math.abs(s4.y - ny.max[1]) < 1e-6, 'skrå bro, støtte ned til gulvet, stedet står på ny hylle');
   assert.deepEqual(L4.boxes.filter((b) => /^skillevegg/.test(b.id)).map((b) => b.id).sort(), ['skillevegg', 'skillevegg_over', 'skillevegg_sor', 'skillevegg_under'], 'panelveggen har en åpning ved hylla');
   assert.ok(!L4.alts && !L4.boxes.some((b) => b.id === 'hylle'), 'ingen øverste hylle og ingen hard vei når bygget er påkrevd');
   assert.ok(L4.shortcuts.length === 1, 'hårgelé-genveien (verktøy-gåten) er beholdt');

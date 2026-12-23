@@ -1,0 +1,1093 @@
+{
+ "name": "Kontrollbanen",
+ "boxes": [
+  {
+   "type": "floor",
+   "min": [
+    -70,
+    -2,
+    -24
+   ],
+   "max": [
+    70,
+    0,
+    24
+   ],
+   "id": "gulv",
+   "color": 14267266,
+   "slick": false,
+   "material": "wood"
+  },
+  {
+   "type": "wall",
+   "min": [
+    -71,
+    0,
+    -24
+   ],
+   "max": [
+    -70,
+    44,
+    24
+   ],
+   "id": "vegg_v",
+   "color": 15327699,
+   "material": "plaster"
+  },
+  {
+   "type": "wall",
+   "min": [
+    70,
+    0,
+    -24
+   ],
+   "max": [
+    71,
+    44,
+    24
+   ],
+   "id": "vegg_o",
+   "color": 15327699,
+   "material": "plaster"
+  },
+  {
+   "type": "wall",
+   "min": [
+    -70,
+    0,
+    -25
+   ],
+   "max": [
+    70,
+    44,
+    -24
+   ],
+   "id": "vegg_n",
+   "color": 15327699,
+   "material": "plaster"
+  },
+  {
+   "type": "wall",
+   "min": [
+    -70,
+    0,
+    24
+   ],
+   "max": [
+    70,
+    44,
+    25
+   ],
+   "id": "vegg_s",
+   "color": 15327699,
+   "material": "plaster"
+  },
+  {
+   "type": "wood",
+   "min": [
+    -50,
+    0,
+    -5
+   ],
+   "max": [
+    -48,
+    6,
+    -3
+   ],
+   "id": "stolpe_1",
+   "kind": "chest",
+   "color": 12081770,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    -42,
+    0,
+    5
+   ],
+   "max": [
+    -40,
+    6,
+    7
+   ],
+   "id": "stolpe_2",
+   "kind": "chest",
+   "color": 12081770,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    -34,
+    0,
+    -5
+   ],
+   "max": [
+    -32,
+    6,
+    -3
+   ],
+   "id": "stolpe_3",
+   "kind": "chest",
+   "color": 12081770,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    -26,
+    0,
+    5
+   ],
+   "max": [
+    -24,
+    6,
+    7
+   ],
+   "id": "stolpe_4",
+   "kind": "chest",
+   "color": 12081770,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    -18,
+    0,
+    -10
+   ],
+   "max": [
+    -12,
+    0.5,
+    10
+   ],
+   "id": "trinn_1",
+   "kind": "chest",
+   "color": 8365764,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    -12,
+    0,
+    -10
+   ],
+   "max": [
+    -6,
+    1,
+    10
+   ],
+   "id": "trinn_2",
+   "kind": "chest",
+   "color": 8365764,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    -6,
+    0,
+    -10
+   ],
+   "max": [
+    0,
+    2,
+    10
+   ],
+   "id": "trinn_3",
+   "kind": "chest",
+   "color": 8365764,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    0,
+    0,
+    -10
+   ],
+   "max": [
+    6,
+    1,
+    10
+   ],
+   "id": "trinn_4",
+   "kind": "chest",
+   "color": 8365764,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    6,
+    0,
+    -10
+   ],
+   "max": [
+    12,
+    0.5,
+    10
+   ],
+   "id": "trinn_5",
+   "kind": "chest",
+   "color": 8365764,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    16,
+    0,
+    -6
+   ],
+   "max": [
+    24,
+    2,
+    6
+   ],
+   "id": "plattform_1",
+   "kind": "chest",
+   "color": 14921802,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    26,
+    0,
+    -6
+   ],
+   "max": [
+    34,
+    2,
+    6
+   ],
+   "id": "plattform_2",
+   "kind": "chest",
+   "color": 14921802,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    37,
+    0,
+    -6
+   ],
+   "max": [
+    45,
+    2,
+    6
+   ],
+   "id": "plattform_3",
+   "kind": "chest",
+   "color": 14921802,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    49,
+    0,
+    -6
+   ],
+   "max": [
+    57,
+    2,
+    6
+   ],
+   "id": "plattform_4",
+   "kind": "chest",
+   "color": 14921802,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    -20,
+    0,
+    14
+   ],
+   "max": [
+    -16,
+    3,
+    22
+   ],
+   "id": "fall_1",
+   "kind": "chest",
+   "color": 11107408,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    -15.6,
+    0,
+    14
+   ],
+   "max": [
+    -11.6,
+    6,
+    22
+   ],
+   "id": "fall_2",
+   "kind": "chest",
+   "color": 11107408,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    -11.2,
+    0,
+    14
+   ],
+   "max": [
+    -7.2,
+    9,
+    22
+   ],
+   "id": "fall_3",
+   "kind": "chest",
+   "color": 11107408,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    -6.8,
+    0,
+    14
+   ],
+   "max": [
+    -2.8,
+    12,
+    22
+   ],
+   "id": "fall_4",
+   "kind": "chest",
+   "color": 11107408,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    -2.4,
+    0,
+    14
+   ],
+   "max": [
+    1.6,
+    15,
+    22
+   ],
+   "id": "fall_5",
+   "kind": "chest",
+   "color": 11107408,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    2,
+    0,
+    14
+   ],
+   "max": [
+    6,
+    18,
+    22
+   ],
+   "id": "fall_6",
+   "kind": "chest",
+   "color": 11107408,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "fabric",
+   "min": [
+    7,
+    0,
+    14
+   ],
+   "max": [
+    15,
+    0.6,
+    22
+   ],
+   "id": "fall_matte",
+   "kind": "mat",
+   "color": 12876426,
+   "material": "fabric",
+   "cp": false,
+   "soft": true
+  },
+  {
+   "type": "wood",
+   "min": [
+    24,
+    0,
+    15
+   ],
+   "max": [
+    28,
+    2.4,
+    19
+   ],
+   "id": "bjelke_stolpe_1",
+   "kind": "chest",
+   "color": 9198138,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    28,
+    2,
+    16
+   ],
+   "max": [
+    54,
+    2.4,
+    18
+   ],
+   "id": "bjelke",
+   "kind": "chest",
+   "color": 14267266,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    54,
+    0,
+    15
+   ],
+   "max": [
+    58,
+    2.4,
+    19
+   ],
+   "id": "bjelke_stolpe_2",
+   "kind": "chest",
+   "color": 9198138,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    -58,
+    0,
+    -16
+   ],
+   "max": [
+    -50,
+    2.4,
+    -10
+   ],
+   "id": "baerekasse",
+   "kind": "chest",
+   "color": 7049073,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    -66,
+    0,
+    14
+   ],
+   "max": [
+    -62,
+    0.1,
+    22
+   ],
+   "id": "trapp_1",
+   "kind": "chest",
+   "color": 6258600,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    -62,
+    0,
+    14
+   ],
+   "max": [
+    -58,
+    0.2,
+    22
+   ],
+   "id": "trapp_2",
+   "kind": "chest",
+   "color": 6258600,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    -58,
+    0,
+    14
+   ],
+   "max": [
+    -54,
+    0.4,
+    22
+   ],
+   "id": "trapp_3",
+   "kind": "chest",
+   "color": 6258600,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    -54,
+    0,
+    14
+   ],
+   "max": [
+    -50,
+    0.6,
+    22
+   ],
+   "id": "trapp_4",
+   "kind": "chest",
+   "color": 6258600,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    -50,
+    0,
+    14
+   ],
+   "max": [
+    -46,
+    0.4,
+    22
+   ],
+   "id": "trapp_5",
+   "kind": "chest",
+   "color": 6258600,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    -46,
+    0,
+    14
+   ],
+   "max": [
+    -42,
+    0.2,
+    22
+   ],
+   "id": "trapp_6",
+   "kind": "chest",
+   "color": 6258600,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    -42,
+    0,
+    14
+   ],
+   "max": [
+    -38,
+    0.1,
+    22
+   ],
+   "id": "trapp_7",
+   "kind": "chest",
+   "color": 6258600,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
+   "type": "wood",
+   "min": [
+    3.25,
+    0,
+    -20
+   ],
+   "max": [
+    9,
+    3,
+    -12
+   ],
+   "id": "hylle_t",
+   "kind": "chest",
+   "color": 11107408,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  }
+ ],
+ "movables": [],
+ "decor": [],
+ "hints": [
+  {
+   "id": "stolpe_1",
+   "text": "Slalom\nGå mellom stolpene uten å stoppe. Prøv rolig og rask gange (stikken halvveis og helt ut).",
+   "pos": [
+    -49,
+    6.9,
+    -4
+   ],
+   "en": "Slalom\nWalk between the poles without stopping. Try slow and fast walking (stick halfway and all the way out)."
+  },
+  {
+   "id": "trinn_1",
+   "text": "Trinn\nGå rett over: det laveste trinnet (2,5 cm) tråkkes opp på av seg selv, de neste må du hoppe på (Hjelp-nivå «Mye» tar litt mer).",
+   "pos": [
+    -15,
+    1.4,
+    0
+   ],
+   "en": "Steps\nWalk straight across: the lowest step (2.5 cm) is stepped up by itself, you have to jump onto the next ones (help level «A lot» helps a bit more)."
+  },
+  {
+   "id": "plattform_1",
+   "text": "Hopp over hull\nTre hopp med økende gap (2, 3 og 4 enheter). Mål: den siste plattformen.",
+   "pos": [
+    20,
+    2.9,
+    0
+   ],
+   "en": "Jump the gaps\nThree jumps with growing gaps (2, 3 and 4 units). Goal: the last platform."
+  },
+  {
+   "id": "fall_1",
+   "text": "Fall-tårn\nHopp opp trappen. På toppen: hopp ned på den myke matta (østover) eller rett ned i gulvet i vest, og se landingsmarkøren skifte farge (hvit, oransje, rød).",
+   "pos": [
+    -18,
+    3.9,
+    18
+   ],
+   "en": "Fall tower\nJump up the stairs. At the top: jump down onto the soft mat (east) or straight onto the floor in the west, and watch the landing marker change colour (white, orange, red)."
+  },
+  {
+   "id": "fall_matte",
+   "text": "Myk matte\nTar av for fallet.",
+   "pos": [
+    11,
+    1.5,
+    18
+   ],
+   "en": "Soft mat\nCushions the fall."
+  },
+  {
+   "id": "bjelke",
+   "text": "Balansebjelke\nSmal. Gå sakte over (stikken halvveis). Hopp av og se skyggen.",
+   "pos": [
+    41,
+    3.3,
+    17
+   ],
+   "en": "Balance beam\nNarrow. Walk across slowly (stick halfway). Jump off and watch the shadow."
+  },
+  {
+   "id": "baerekasse",
+   "text": "Lav kasse\n12 cm. Hopp opp, og tråkk opp på de lave trinnene.",
+   "pos": [
+    -54,
+    3.3,
+    -13
+   ],
+   "en": "Low crate\n12 cm. Jump up, and step up onto the low steps."
+  },
+  {
+   "id": "trapp_1",
+   "text": "Trapp (fotløft)\nGå opp og ned: kantene er 0.5 til 1 cm, og føttene løftes til hver kant. Prøv også sakte og rolig gange.",
+   "pos": [
+    -64,
+    1,
+    18
+   ],
+   "en": "Stairs (foot lift)\nWalk up and down: the edges are 0.5 to 1 cm, and your feet lift to each edge. Try slow, calm walking too."
+  }
+ ],
+ "hazards": [],
+ "holds": [],
+ "windows": [
+  {
+   "wall": "N",
+   "pos": [
+    0,
+    24,
+    -23.95
+   ],
+   "size": [
+    24,
+    14
+   ]
+  }
+ ],
+ "sun": [
+  8,
+  60,
+  -30
+ ],
+ "look": {
+  "exposure": 1,
+  "sun": 2
+ },
+ "audio": {
+  "reverb": 0.15,
+  "ambience": [
+   "room:lab"
+  ]
+ },
+ "ants": [],
+ "collectibles": [],
+ "build": {
+  "sites": [
+   {
+    "id": "bro1",
+    "label": "Hullet mellom plattform 2 og 3",
+    "x": 35.5,
+    "y": 2,
+    "z": 0,
+    "w": 11,
+    "h": 8,
+    "anchors": [
+     {
+      "u": -1.5,
+      "v": 0
+     },
+     {
+      "u": 1.5,
+      "v": 0
+     },
+     {
+      "u": -1.5,
+      "v": 2
+     },
+     {
+      "u": 1.5,
+      "v": 2
+     }
+    ],
+    "deck": [
+     {
+      "u0": -5.5,
+      "u1": -1.5
+     },
+     {
+      "u0": 1.5,
+      "u1": 5.5
+     }
+    ],
+    "en": "The hole between platform 2 and 3",
+    "stars": {
+     "three": {
+      "cost": 4,
+      "parts": 3
+     },
+     "two": {
+      "cost": 8,
+      "parts": 6
+     }
+    },
+    "ref": {
+     "placed": [
+      {
+       "id": "d2",
+       "type": "plank_l",
+       "u": 0,
+       "v": 0.25,
+       "rot": 0
+      }
+     ],
+     "links": []
+    }
+   },
+   {
+    "id": "trapp1",
+    "label": "Opp på hylla (trapp)",
+    "x": 0,
+    "y": 0,
+    "z": -16,
+    "w": 14,
+    "h": 8,
+    "start": {
+     "u": -6,
+     "v": 0
+    },
+    "goal": {
+     "u": 6,
+     "v": 3
+    },
+    "anchors": [],
+    "deck": [
+     {
+      "u0": -13,
+      "u1": 3.25
+     },
+     {
+      "u0": 3.25,
+      "u1": 9,
+      "top": 3
+     }
+    ],
+    "en": "Up onto the shelf (stairs)",
+    "stars": {
+     "three": {
+      "cost": 4,
+      "parts": 3
+     },
+     "two": {
+      "cost": 8,
+      "parts": 6
+     }
+    },
+    "ref": {
+     "placed": [
+      {
+       "id": "k1",
+       "type": "block",
+       "u": 0.5,
+       "v": 0.75,
+       "rot": 0
+      },
+      {
+       "id": "k2",
+       "type": "block",
+       "u": 2,
+       "v": 0.75,
+       "rot": 0
+      },
+      {
+       "id": "k3",
+       "type": "block",
+       "u": 2,
+       "v": 2.25,
+       "rot": 0
+      }
+     ],
+     "links": []
+    }
+   }
+  ],
+  "parts": [
+   {
+    "id": "d1",
+    "type": "plank_s",
+    "x": -38,
+    "y": 0.9,
+    "z": 0
+   },
+   {
+    "id": "d2",
+    "type": "plank_l",
+    "x": -30,
+    "y": 0.9,
+    "z": 0
+   },
+   {
+    "id": "d3",
+    "type": "block",
+    "x": -22,
+    "y": 0.9,
+    "z": -12
+   },
+   {
+    "id": "d4",
+    "type": "block",
+    "x": -44,
+    "y": 0.9,
+    "z": -12
+   },
+   {
+    "id": "d5",
+    "type": "weight",
+    "x": -32,
+    "y": 0.9,
+    "z": -12
+   },
+   {
+    "id": "d6",
+    "type": "block",
+    "x": -26,
+    "y": 0.9,
+    "z": -12
+   }
+  ]
+ },
+ "ropes": [],
+ "route": [
+  {
+   "id": "gulv",
+   "x0": -70,
+   "x1": 70,
+   "z0": -24,
+   "z1": 24,
+   "top": 0
+  },
+  {
+   "id": "trinn_1",
+   "x0": -18,
+   "x1": -12,
+   "z0": -10,
+   "z1": 10,
+   "top": 0.5
+  },
+  {
+   "id": "trinn_2",
+   "x0": -12,
+   "x1": -6,
+   "z0": -10,
+   "z1": 10,
+   "top": 1
+  },
+  {
+   "id": "trinn_3",
+   "x0": -6,
+   "x1": 0,
+   "z0": -10,
+   "z1": 10,
+   "top": 2
+  },
+  {
+   "id": "plattform_1",
+   "x0": 16,
+   "x1": 24,
+   "z0": -6,
+   "z1": 6,
+   "top": 2
+  },
+  {
+   "id": "plattform_2",
+   "x0": 26,
+   "x1": 34,
+   "z0": -6,
+   "z1": 6,
+   "top": 2
+  },
+  {
+   "id": "plattform_3",
+   "x0": 37,
+   "x1": 45,
+   "z0": -6,
+   "z1": 6,
+   "top": 2
+  },
+  {
+   "id": "plattform_4",
+   "x0": 49,
+   "x1": 57,
+   "z0": -6,
+   "z1": 6,
+   "top": 2
+  }
+ ],
+ "start": [
+  -62,
+  0,
+  0
+ ],
+ "goal": [
+  53,
+  2,
+  0
+ ],
+ "deathY": -15,
+ "room": {
+  "x0": -70,
+  "x1": 70,
+  "z0": -24,
+  "z1": 24,
+  "height": 44,
+  "floor": {
+   "material": "wood",
+   "color": "#d9b382",
+   "slick": false
+  },
+  "walls": {
+   "material": "plaster",
+   "color": "#e9e1d3"
+  },
+  "ceiling": {
+   "material": "plaster",
+   "color": "#f5f1e8"
+  }
+ },
+ "report": {
+  "source": {
+   "note": "Testbane for styring og kamera: slalom, trinn, hopp over hull, fall, balansebjelke. Ikke fra bilder."
+  },
+  "solvable_by_graph": true,
+  "helpers": [],
+  "nodes": 24,
+  "reachable": 20
+ },
+ "nameEn": "The control course"
+}

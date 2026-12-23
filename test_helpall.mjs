@@ -2,6 +2,7 @@
 // Bevis: hvilke steder som får hjelpen (helpFor: alle byggesteder på vanlige brett, ikke Byggeskolen, valgene buildhelp og buildhelpall), at hvert sted har en ferdig løsning
 // (rutenett: fasiten `grid.solution` fra R310 legges med VIS MEG og består alle lastene; klassisk: referansebygget består prøven og delene finnes i brettet), hinttekster på
 // norsk og engelsk som nevner knappene (ikke taster), og hektene i build.js og main.js (delt kode, ingen kode per brett). VIS LØSNING i Byggeskolen er uendret (labhint_logic.js).
+import { KLASSISK, klassiskText } from './testdata/klassisk.mjs';   // R362: klassiske steder som testdata
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as H from './buildhelp_logic.js';
@@ -20,7 +21,8 @@ const rd = (f) => fs.readFileSync(f, 'utf8'), clone = (o) => JSON.parse(JSON.str
 const T = makeT(() => 'nb').T, TE = makeT(() => 'en').T;
 const files = fs.readdirSync('levels').filter((f) => f.endsWith('.level.json')).map((f) => f.replace('.level.json', ''));
 const all = [];   // [brett, sted]
-for (const id of files) { const L = JSON.parse(rd(`levels/${id}.level.json`)); for (const s of (L.build && L.build.sites) || []) all.push({ id, L, s }); }
+for (const id of files) { const L = JSON.parse(rd(`levels/${id}.level.json`)); for (const s of (L.build && L.build.sites) || []) { assert.ok(s.grid, `${id}/${s.id}: rutenett (R362)`); all.push({ id, L, s }); } }
+for (const id of KLASSISK) { const L = JSON.parse(klassiskText(id)); for (const s of L.build.sites) all.push({ id: id + ' (klassisk)', L, s }); }   // R362: den klassiske hjelpen sjekkes på de gamle brettene
 const plain = all.filter((q) => q.id !== 'bygglab'), labs = all.filter((q) => q.id === 'bygglab');
 assert.ok(plain.length >= 19 && labs.length === 16, `vanlige steder ${plain.length}, Byggeskole-steder ${labs.length}`);
 
@@ -42,7 +44,7 @@ for (const [lv, sid] of named) { const q = plain.find((x) => x.id === lv && x.s.
 const kinds = {}; let nGrid = 0, nClassic = 0;
 for (const { id, L, s } of plain) {
   const tag = `${id}/${s.id}`, sp = H.showSpecOf(s); assert.ok(sp, `${tag}: VIS MEG har en løsning`);
-  const k = H.hintKind(s); kinds[tag] = k; assert.ok(['plank', 'block', 'seesaw', 'truss', 'mat'].includes(k), `${tag}: hint-type ${k}`);
+  const k = H.hintKind(s); kinds[tag] = k; assert.ok(['plank', 'block', 'seesaw', 'truss', 'mat', 'any', 'slope', 'prop'].includes(k), `${tag}: hint-type ${k}`);
   for (const t of [T(H.hintKey(s)), TE(H.hintKey(s))]) { assert.ok(t.length > 20 && !t.startsWith('bh.'), `${tag}: hinttekst`); assert.ok(!/\b(tast|taster|mellomrom|space|key|enter)\b/i.test(t), `${tag}: hint nevner ikke taster`); }
   if (s.grid) {
     assert.equal(sp.kind, 'grid', `${tag}: rutenett-sted viser rutenett`); assert.equal(sp.spec, s.grid.solution, `${tag}: VIS MEG bruker fasiten fra R310 (grid.solution)`);
@@ -65,14 +67,14 @@ for (const { id, L, s } of plain) {
   }
 }
 assert.ok(nGrid >= 8 && nClassic >= 11, `rutenett ${nGrid}, klassiske ${nClassic}`);
-assert.equal(kinds['bro2/hylle2'], 'truss'); assert.equal(kinds['vippe/vippe1'], 'seesaw'); assert.equal(kinds['trapp/trapp1'], 'block'); assert.equal(kinds['bro/bro1'], 'plank');
+assert.equal(kinds['bro2/hylle2'], 'truss'); assert.equal(kinds['vippe (klassisk)/vippe1'], 'seesaw'); assert.equal(kinds['trapp (klassisk)/trapp1'], 'block'); assert.equal(kinds['bro (klassisk)/bro1'], 'plank'); assert.equal(kinds['vippe/vippe1'], 'slope'); assert.equal(kinds['trapp/trapp1'], 'prop'); assert.equal(kinds['trapp2/trapp2a'], 'prop'); assert.equal(kinds['bro/bro1'], 'any');
 assert.ok(!/vann|water/i.test(T('bh.hint.seesaw') + TE('bh.hint.seesaw')), 'vippe-hintet passer også der det ikke er vann');
 
 // 2b) Hyllebroen og kjøkkenbroen får rutenett i minnet (grid_play.js, `grid.play`) og åpner i rutenett med det nye skallet: da viser VIS MEG en rutenett-bro (raden som beviser
 // rutenett der, rowSpec), og hintet er fagverk; i klassisk modus er det planken som før. Det samme gjelder leke1 og stue1 når det påkrevde bygget er av.
 {
   for (const [lv, sid] of [['bro', 'bro1'], ['kjokkenbro', 'kjokken1']]) {
-    const L = JSON.parse(rd(`levels/${lv}.level.json`)), s = L.build.sites.find((q) => q.id === sid); assert.deepEqual(GP.ensurePlayGrid([s]), [sid], `${sid}: rutenett i minnet`);
+    const L = JSON.parse(klassiskText(lv)), s = L.build.sites.find((q) => q.id === sid); assert.deepEqual(GP.ensurePlayGrid([s]), [sid], `${sid}: rutenett i minnet`);
     assert.equal(H.hintKind(s, true), 'any', 'rutenett i minnet: bind sidene sammen (VIS MEG viser en rad)'); assert.equal(H.hintKind(s, false), 'plank'); assert.equal(H.hintKind(s), 'plank', 'ukjent modus: som før');
     assert.equal(H.showSpecOf(s, false).kind, 'classic'); assert.equal(H.showSpecOf(s).kind, 'classic');
     const sp = H.showSpecOf(s, true); assert.equal(sp.kind, 'grid', `${sid}: rutenett-løsning i rutenett`);
@@ -80,7 +82,7 @@ assert.ok(!/vann|water/i.test(T('bh.hint.seesaw') + TE('bh.hint.seesaw')), 'vipp
     for (const l of (s.loads && s.loads.length ? s.loads : ['figure'])) assert.equal(BP.runSim(G.simDef(B), { load: l }).result, 'won', `${sid}: rutenett-løsningen bærer ${l}`);
     assert.ok(H.refPartsReady(s, { have: [], types: {} }, true), 'rutenett trenger ingen funne deler'); assert.equal(H.refPartsReady(s, { have: [], types: {} }, false), false);
   }
-  const tr = JSON.parse(rd('levels/trapp.level.json')).build.sites[0]; assert.equal(H.showSpecOf(tr, true), null, 'trapp har ikke rutenett: ingen rutenett-løsning'); assert.equal(H.showSpecOf(tr, false).kind, 'classic');
+  const tr = JSON.parse(klassiskText('trapp')).build.sites[0]; assert.equal(H.showSpecOf(tr, true), null, 'trapp har ikke rutenett: ingen rutenett-løsning'); assert.equal(H.showSpecOf(tr, false).kind, 'classic');
 }
 
 // 3) Byggeskolen: VIS LØSNING er som før (R233), og VIS MEG-hjelpen kommer ikke dit

@@ -1,5 +1,5 @@
 {
- "name": "Vippa over gapet",
+ "name": "Den skrå broen",
  "units": "cm",
  "frame": "Origo i nordvestre hjørne. x øst, z sør, y opp.",
  "validate": true,
@@ -204,7 +204,10 @@
   "sun": 2.6
  },
  "audio": {
-  "reverb": 0.14
+  "reverb": 0.14,
+  "ambience": [
+   "room:toy"
+  ]
  },
  "ants": [
   {
@@ -225,8 +228,8 @@
    "id": "bygg",
    "type": "flag",
    "flag": "vippe1",
-   "label": "Bygg en vippe over gapet (BYGG-knappen)",
-   "en": "Build a seesaw over the gap (BUILD button)"
+   "label": "Bygg en skrå bro over gapet (BYGG-knappen)",
+   "en": "Build a sloped bridge over the gap (BUILD button)"
   },
   {
    "id": "flagg",
@@ -241,7 +244,7 @@
   "sites": [
    {
     "id": "vippe1",
-    "label": "Gapet foran den høye hylla (vippe)",
+    "label": "Gapet foran den høye hylla (skrå bro)",
     "at": [
      276.25,
      80
@@ -251,7 +254,6 @@
     "h": 60,
     "d": 20,
     "drop": 40,
-    "stars": {"three": {"cost": 5, "parts": 2}, "two": {"cost": 8, "parts": 4}},
     "anchors": [
      [
       0,
@@ -278,27 +280,92 @@
      10
     ],
     "ref": {
-     "placed": [
-      {
-       "id": "v1",
-       "type": "seesaw",
-       "u": 0,
-       "v": 1.25,
-       "rot": 0.2618
-      }
-     ],
+     "placed": [],
      "links": [],
      "surfaces": [],
+     "grid": {
+      "nodes": [
+       [
+        0,
+        1.625
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        1,
+        "wood"
+       ]
+      ]
+     },
      "route": [
       "gulv",
       "a1",
       "a2",
       "a3",
       "hylleA",
+      "@bro",
       "hylleB",
       "s1",
       "s2"
      ]
+    },
+    "grid": {
+     "step": 8.125,
+     "anchors": [
+      [
+       -16.25,
+       0
+      ],
+      [
+       16.25,
+       10
+      ]
+     ],
+     "stars": {
+      "three": {
+       "cost": 5,
+       "parts": 3
+      },
+      "two": {
+       "cost": 9,
+       "parts": 5
+      }
+     },
+     "stage": {
+      "loads": [
+       "figure",
+       "ball"
+      ],
+      "massK": 1,
+      "budget": 14
+     },
+     "solution": {
+      "name": "to deler av tre opp til kanten",
+      "nodes": [
+       [
+        0,
+        8.125
+       ]
+      ],
+      "rods": [
+       [
+        0,
+        2,
+        "wood"
+       ],
+       [
+        2,
+        1,
+        "wood"
+       ]
+      ]
+     }
     }
    }
   ],

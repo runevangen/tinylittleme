@@ -1,5 +1,6 @@
 // node test_buildux.mjs: R92, forenklet byggeskjerm (prototype bak ⚙-valget `buildux`): ren logikk (buildux_logic.js), tekster (knapper, ingen taster), filer og ⚙-valg,
 // og byggeskjermen mot en DOM-stubb (valget av: ingenting endres). Ekte berøring og bilder: tools/live_buildux.cjs.
+import { klassiskText } from './testdata/klassisk.mjs';   // R362: klassiske steder som testdata
 import fs from 'node:fs';
 import { register } from 'node:module';
 import assert from 'node:assert/strict';
@@ -13,10 +14,10 @@ const mk = (n, sid) => { const L = lvl(n); P.ensurePlayGrid(L.build.sites); cons
 {
   const bro = mk('bro', 'bro1'), kb = mk('kjokkenbro', 'kjokken1'), lab = lvl('bygglab').build.sites;
   assert.ok(X.buxSite({ levelId: 'bro', site: bro.site }) && X.buxSite({ levelId: 'kjokkenbro', site: kb.site }), 'bro og kjokkenbro');
-  assert.ok(!X.buxSite({ levelId: 'kjokkenbro', site: bro.site }) && !X.buxSite({ levelId: 'bro', site: null }), 'riktig brett og sted');
+  assert.ok(!X.buxSite({ levelId: 'trapp', site: { id: 'trapp1' } }) && !X.buxSite({ levelId: 'bro', site: null }), 'ikke uten rutenett (R362: alle steder i spillet har det)');
   const yes = lab.filter((s) => X.buxSite({ levelId: 'bygglab', site: s })).map((s) => s.lab.key);
   assert.deepEqual(yes, lab.map((s) => s.lab.key).filter((k) => !X.BUX.labExceptions[k]), 'Bygglab (R226): alle steder har nyeste skjerm unntatt dokumenterte unntak'); assert.equal(yes.length, 16, 'alle seksten Bygglab-steder har nyeste skjerm (R237, R296)');
-  for (const n of ['leke', 'stue', 'trapp', 'vippe', 'verksted', 'kontroll']) { const L = lvl(n); if (['leke', 'stue', 'verksted'].includes(n)) applyRequired(L, false); P.ensurePlayGrid(L.build.sites); assert.ok(L.build.sites.every((s) => !X.buxSite({ levelId: n, site: s })), n + ' får ikke skjermen'); }   // R141: dagens (lette) Nivå 7–9 er klassiske
+  for (const n of ['leke', 'stue', 'verksted', 'trapp', 'vippe', 'kontroll']) { const L = JSON.parse(klassiskText(n)); if (['leke', 'stue', 'verksted'].includes(n)) applyRequired(L, false); P.ensurePlayGrid(L.build.sites); for (const s of L.build?.sites || []) assert.equal(X.buxSite({ levelId: n, site: s }), !!s.grid, `${n}/${s.id}: skjermen følger rutenettet`); }   // R362: steder med rutenett (også lette Nivå 7–9, rutenett i minnet) får skjermen, gamle uten får den ikke
   for (const n of ['leke', 'stue', 'verksted']) { const L = lvl(n); P.ensurePlayGrid(L.build.sites); assert.ok(L.build.sites.every((s) => X.buxSite({ levelId: n, site: s })), n + ': det påkrevde (vanskelige) stedet får skjermen (R141)'); }
   assert.equal(X.buxWanted({ on: false, levelId: 'bro', site: bro.site }), false, 'valget av: aldri'); assert.equal(X.buxWanted({ on: true, levelId: 'bro', site: bro.site }), true);
 }
@@ -63,7 +64,7 @@ const mk = (n, sid) => { const L = lvl(n); P.ensurePlayGrid(L.build.sites); cons
 // ---------- 5) budsjett, materialer, tid til første bro, hånd ----------
 {
   const { site } = mk('bro', 'bro1');
-  const b = X.budgetOf({ site, cost: 3 }); assert.equal(b.budget, 6, 'to-stjerners-grensen'); assert.ok(!b.over && b.ratio === 0.5); assert.ok(X.budgetOf({ site, cost: 9 }).over && X.budgetOf({ site, cost: 9 }).ratio === 1);
+  const b = X.budgetOf({ site, cost: 4 }); assert.equal(b.budget, 8, 'to-stjerners-grensen'); assert.ok(!b.over && b.ratio === 0.5); assert.ok(X.budgetOf({ site, cost: 9 }).over && X.budgetOf({ site, cost: 9 }).ratio === 1);
   assert.equal(X.budgetOf({ site, cost: 2, stageBudget: 8 }).budget, 8, 'oppdragets budsjett går foran');
   assert.deepEqual(X.BUX.mats.map((m) => m.id), BM.GRID_MATS.filter((m) => m !== 'cable'), 'tre materialer (kabel, R127, finnes bare i Hengebro og har ikke plass på den forenklede skjermen)'); for (const m of X.BUX.mats.map((q) => q.id)) { const i = X.matInfo(m); assert.equal(i.price, BM.GRID_MAT[m].price); assert.ok(i.strength >= 1 && i.strength <= 3 && i.icon); }
   assert.ok(X.matInfo('steel').strength > X.matInfo('wood').strength && X.matInfo('wood').strength > X.matInfo('rope').strength); assert.equal(X.strengthBars(2), '▮▮▯'); assert.equal(X.COMMA(1.5), '1,5');

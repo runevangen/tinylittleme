@@ -60,6 +60,16 @@ export function walkRoute(levelPath, { verbose = false, preset = 'mario', level 
       log.push(`${(t / 60).toFixed(1)}s  klatret ${B.id} → ${C.id} (krefter igjen ${p.stam.toFixed(1)})`);
       continue;
     }
+    if (B.ramp) {                                              // R362: skrå bygg (stige, skrå bro): still deg ved foten midt på, og gå rett opp med stikka fram, uten å hoppe
+      const dir = Math.sign(B.ramp[1] - B.ramp[0]), A = R[i - 1], foot = clamp(B.ramp[0] - dir * 0.6, A.x0 + 0.3, A.x1 - 0.3), z = clamp(B.z, A.z0 - 0.2, A.z1 + 0.2);
+      const go = (gx, gz, n = 600) => { for (let k = 0; k < n && !fail && Math.hypot(gx - p.x, gz - p.z) > 0.2; k++) { const dx = gx - p.x, dz = gz - p.z, d = Math.hypot(dx, dz), sp = Math.min(1, 0.4 + d * 0.4); tick({ mx: dx / d * sp, mz: dz / d * sp }); } };
+      if ((p.x - foot) * dir > 0.5) { const hd = (B.z1 - B.z0) / 2 + 0.6, zs = [B.z - hd, B.z + hd].filter((q) => q > A.z0 + 0.2 && q < A.z1 - 0.2).sort((a, b) => Math.abs(a - p.z) - Math.abs(b - p.z))[0]; if (zs !== undefined) { go(p.x, zs); go(foot, zs); } }   // står han under bygget: rundt siden til foten
+      go(foot, z, 900);
+      P.stepUp = MOVE.stepOverMax;   // spillets egen tråkkegrense
+      for (let k = 0; k < 900 && !fail && !on(B); k++) tick({ mx: dir, mz: clamp(z - p.z, -0.3, 0.3) });
+      if (!on(B) && !fail) fail = `kom ikke opp rampen fra ${A.id} (står på y=${p.y.toFixed(1)} ved ${p.x.toFixed(1)}, ${p.z.toFixed(1)}; ${p.state})`;
+      log.push(`${(t / 60).toFixed(1)}s  ${A.id} → rampe${fail ? '  FEIL: ' + fail : ''}`); continue;
+    }
     // gå først til det stedet på flaten du står på som ligger nærmest neste flate, og gå/hopp over derfra (ikke på skrå utfor kanten)
     const A = R[i - 1], cl = (v, a, b) => (a > b ? (a + b) / 2 : clamp(v, a, b)), m = 0.35;
     const b0 = [clamp((A.x0 + A.x1) / 2, B.x0, B.x1), clamp((A.z0 + A.z1) / 2, B.z0, B.z1)];

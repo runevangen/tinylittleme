@@ -1,5 +1,6 @@
 // node test_buildspan.mjs: R118 FRA og TIL ved byggestedet: spenn fra brettdataene i alle steder, når markørene vises, tekst (gap og høyde), første-gang-veiledning,
 // Ekspert uten hjelp, nærmeste sted i Bygglab, minikart og veilederpil, i18n, SETTINGS, kobling i build.js/main.js og tegnebudsjett (ingen skygge).
+import { klassiskText, klassiskUrl } from './testdata/klassisk.mjs';   // R362: klassiske steder som testdata
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { SPAN, spanOf, spanInRange, spanSite, spanVisible, spanHidden, spanGuideShould, fmtLen, spanParts, spanLine, arcPoints, spanMapDots, spanArrowTarget } from './buildspan_logic.js';
@@ -19,11 +20,12 @@ for (const { f, s } of all) {
   assert.equal(sp.w.from.x, s.x + sp.from.u); assert.equal(sp.w.to.y, s.y + sp.to.v); assert.equal(sp.w.to.z, s.z);
 }
 // kjente steder
-const bro = spanOf(sitesOf('bro.level.json')[0]);
+const bro = spanOf(JSON.parse(klassiskText('bro')).build.sites[0]);
+{ const t = spanOf(sitesOf('trapp.level.json')[0]); assert.equal(t.src, 'grid'); assert.deepEqual([t.from.u, t.from.v, t.to.u, t.to.v], [-1.75, 0, 4.25, 6], 'R362: stigen går fra festet i gulvet til hyllekanten'); }
 assert.deepEqual([bro.from.u, bro.to.u, bro.src], [-3.5, 3.5, 'deck']); assert.ok(Math.abs(bro.gap - 0.35) < 1e-9); assert.equal(bro.rise, 0);
 const vippe = spanOf(sitesOf('vippe.level.json')[0]); assert.equal(vippe.to.v, 2); assert.ok(vippe.rise > 0, 'vippa: TIL er høyere');
 const lab2 = spanOf(sitesOf('bygglab.level.json').find((s) => s.id === 'lab2')); assert.equal(lab2.src, 'grid'); assert.deepEqual([lab2.from.u, lab2.to.u, lab2.to.v], [-2, 4.25, 5]);
-const trapp = spanOf(sitesOf('trapp.level.json')[0]); assert.equal(trapp.src, 'fixed'); assert.equal(trapp.to.u - trapp.from.u, SPAN.fallbackGap); assert.ok(trapp.rise > 0, 'trappa går opp');
+const trapp = spanOf({ ...JSON.parse(klassiskText('trapp')).build.sites[0] }); assert.equal(trapp.src, 'fixed'); assert.equal(trapp.to.u - trapp.from.u, SPAN.fallbackGap); assert.ok(trapp.rise > 0, 'trappa går opp');
 assert.deepEqual(spanOf({ x: 0, y: 0, z: 0, w: 20, h: 12 }).from, { u: -10, v: 0 }, 'uten deck: kantene');
 
 // ---- tekst: gap og høydeforskjell, norsk og engelsk ----
