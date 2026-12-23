@@ -7,6 +7,7 @@ Alle valg ligger i **én liste, `SETTINGS` i `main.js`**. Den styrer panelet, «
 
 ## Byggevalgene ligger i Admin (R363)
 Alle byggevalg (`LAYOUT.bygging` og alt som heter `build…`/`grid…`, se `isBuildSetting` i `settings_util.js`) flyttes av `applyLayout` til Admin, i undermenyer «Bygging: …». **Der det står «⚙ → Bygging» eller «⚙ → Spill» for et byggevalg under, gjelder nå ⚙ → Admin.** Spillere ser ingen byggevalg, og byggevalg de hadde endret, settes til standard én gang (`resetHiddenBuild`, `tlm.bygg363`). Med Admin på løftes byggevalgene øverst når ⚙ åpnes i byggeskjermen (R332). Byggelyden (`mix_build`) står fortsatt under Lyd.
+- **Dodraugen på badet** (R369, `draug`, ⚙ → Innhold og utfordring, standard Sjelden): to store øyne kikker over dokanten når tiny står høyt oppe. Sjelden = første gang og siden i 4 av 10 runder, Hver runde = alltid, Av = aldri. Bare pynt.
 - **Dukkehuset** (R364, `dukkehus`, ⚙ → Innhold og utfordring, standard på): etter hvert nivå vises huset der rommet tennes. Av = rett til neste nivå. Huset finnes uansett i hovedmenyen.
 
 ## Grupper og rekkefølge (v1.18)

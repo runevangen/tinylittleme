@@ -144,6 +144,8 @@ import { makeFallHeight } from './fallheight.js';
 import { GLIDE, createCamGlide } from './camglide_logic.js';
 import { LOOK, lookNorm, createLookTurn } from './lookturn_logic.js';
 import { createGyroView } from './gyro_view.js';
+import { DRAUG, draugMode, draugRoll, draugSpot, clearSight, behindTiny, createDraug } from './draug_logic.js';   // R369: Dodraugen på badet
+import { createDraugView } from './draug_view.js';
 import { GYRO, gyroNorm, createGyro, createGyroAccess, addFavOnce } from './gyro_logic.js';
 import { FPSRUN, normSec as frunNormSec, planRun, createRunner, createStartProbe, tableText as frunTable, logLine as frunLog, saveRun as frunSaveRun, reportText as frunReport, pickLightsOff, kindOfLight, ROOM_FPS, addRoomFps, roomFps } from './fpsrun_logic.js';
 import { makeFpsRunView } from './fpsrun_view.js';   // R217: Fps-runde (⚙ → Admin): 15 s per oppløsning, A/B skygge og lys, og startprøve for 349 ms-hakket
@@ -1590,7 +1592,7 @@ function resetThings() {
   toast(T('toast.thingsReset', { n: SCORE.resetThings }));
 }
 function restartAll() {
-  runDiffMin = DIFFS.indexOf(difficulty); clearProgress(); failCells.clear(); bld.resetAll();
+  runDiffMin = DIFFS.indexOf(difficulty); clearProgress(); failCells.clear(); bld.resetAll(); draugRestart();
   resetPlayer(player, ...LEVEL.start);
   resetBodies(LEVEL, player); resetToys(toyLife); resetShortcutWatch(shortcutWatch);
   save.pos = [...LEVEL.start]; stats.saves = stats.respawns = stats.broken = stats.resets = stats.hits = stats.squashed = stats.crumbs = stats.carried = stats.boss = 0; stats.flew = false; resetAnts(LEVEL); resetBoss(LEVEL); resetCollect(LEVEL); resetPuzzles(LEVEL); resetGates(LEVEL); resetGoals(LEVEL); bridgeGuide = null;
@@ -2384,6 +2386,7 @@ const SETTINGS = [
   fl('tband', 'hjelp', 'Dynamisk toppbånd: ett bånd øverst samler versjon, delmål, NESTE, hint, ℹ og ⚑ (trykk på det for mer). Av gir tilbake de løse boblene', true, () => tbandOn, kp('tlm.tband', (v) => { tbandOn = v; tb.setOn(v); logEv('bånd', v ? 'på' : 'av'); })),
   sl('tbsize', 'hjelp', 'Toppbånd: størrelse', 'compact', [['compact', 'Kompakt'], ['normal', 'Normal']], () => tbSize, kp('tlm.tbsize', (v) => { tbSize = v; tb.setSize(v); })),
   fl('introhint', 'hjelp', 'Nivåstart: hint-boble som nevner riktig knapp', true, () => introHintOn, kp('tlm.introhint', (v) => { introHintOn = v; if (!v) introV.hideHint(); })),
+  sl('draug', 'spill', 'Dodraugen på badet (R369, fra Rune): to store øyne kikker over dokanten når tiny står høyt oppe. Bare pynt, helt ufarlig', DRAUG.def, [['av', 'Av'], ['sjelden', 'Sjelden'], ['alltid', 'Hver runde']], () => draugSet, kp(DRAUG.key, (v) => { draugSet = draugMode(v); draugRestart(); logEv('dodraug', `valg ${draugSet}`); })),
   fl('dukkehus', 'spill', 'Dukkehuset (R364, fra Rune): etter hvert nivå vises et hus i snitt der rommet du klarte tennes og tiny går til neste. Finnes alltid i hovedmenyen', true, () => houseOn, kp('tlm.dukkehus', (v) => { houseOn = v; })),
   fl('story', 'spill', 'Fortelling i starten av hvert nivå', true, () => storyOn, kp('tlm.story', (v) => { storyOn = v; })),
   fl('buildsnap', 'spill', 'Byggeskjerm: delene snapper til rutenett og festepunkter', true, () => buildSnap, kp('tlm.buildsnap', (v) => { buildSnap = v; })),
@@ -3224,6 +3227,20 @@ function missingWinHTML(d) {   // R149: hva som manglet for full score (bare det
 }
 // R364: Dukkehuset: ni rom som tennes etter hvert som nivåene er klare. done = nivået som nettopp ble klart (fra målskjermen), null fra hovedmenyen.
 let houseOn = store.get('tlm.dukkehus', true);
+// R369 (fra Rune): Dodraugen «Titteren» kikker over dokanten når tiny står høyt oppe på badet. Bare pynt (draug_logic.js, draug_view.js).
+let draugSet = draugMode(store.get(DRAUG.key, DRAUG.def));
+const draugAt = isRoomId(levelId) ? null : draugSpot(LEVEL), draug = draugAt && createDraug(draugAt), draugV = draugAt && createDraugView(scene, draugAt), draugP = new THREE.Vector3(), draugQ = new THREE.Vector3();
+const draugRestart = () => { if (draug) draug.reset(draugRoll(draugSet, store.get(DRAUG.seenKey, false))); }; draugRestart();
+function draugTick(dt) {
+  if (!draug) return; let look = false; const ok = mode === 'play' && !won && !menuOpen && !introSweep && !camAnim && !ov.active && !bld.active && !lab3dV.active && !bossFighting();
+  const at = [draugAt.x, draugAt.y + 2.4, draugAt.z], high = !draug.done && player.onGround && player.y >= DRAUG.high;
+  if (draug.active) { draugP.set(...at).project(camera); look = draugP.z < 1 && Math.abs(draugP.x) < 0.9 && Math.abs(draugP.y) < 0.85 && !behindTiny(draugP, draugQ.set(player.x, player.y + 0.5, player.z).project(camera), camera.aspect) && clearSight(LEVEL.boxes, camera.position.toArray(), at); }
+  for (const e of draug.step(dt, { p: player, ok, look, view: high && (clearSight(LEVEL.boxes, camera.position.toArray(), at) || clearSight(LEVEL.boxes, [player.x, player.y + 0.9, player.z], at)), wet: !!floodVar?.floodCfg && floodVar.floorY + floodVar.water > draugAt.y })) {
+    if (e === 'opp') { draugV.start(player); audio?.draug('opp'); cue(T('draug.cue'), 0); } else if (e === 'plask') { draugV.plask(); audio?.draug('plask'); } else if (e === 'sett') store.set(DRAUG.seenKey, true);
+    logEv('dodraug', e);
+  }
+  draugV.update(dt, draug.up, draug.state, player);
+}
 const mainLevels = () => splitLevels(LEVELS, false).main.filter((l) => Number.isFinite(l.n));
 const houseOf = (o = {}) => houseModel({ levels: mainLevels(), runs: normRuns(store.get('tlm.runs', {})), cleared: normCleared(store.get('tlm.cleared', {})), ...o });
 function openHouse({ done = null, back = null, ending = null } = {}) {
@@ -3382,6 +3399,7 @@ function update(dt) {
   { const gb = player.onGround ? player.groundBox : null, e = backStep(backWatch, { x: player.x, z: player.z, ix: inp.mx, iz: inp.mz, built: mode === 'play' && gb?.built ? gb.built : null }); if (e) logEv('bygg', backLine(e)); }   // R321: én linje per gang han skyves bakover på en bygd del
   if (mode === 'play') { const e = insideStep(insideWatch, player, LEVEL.boxes, P.w / 2, P.h); if (e) logEv('bygg', insideLine(e)); }   // R326: én linje per gang figuren havner inne i en bygd del
   if (slickTrack && mode === 'play' && !won) for (const ev of slickTrack.update(player, dt)) slickEvent(ev);
+  draugTick(dt);   // R369
   if (antsOn) for (const ev of stepAnts(LEVEL, player, dt, mode === 'play' && !won)) antEvent(ev);
   if (puzzlesOn || puzzleOpenIds(LEVEL).length) for (const ev of stepPuzzles(LEVEL, dt, puzzlesOn && mode === 'play' && !won)) puzzleEvent(ev);
   if (puzzlesOn && mode === 'play' && !won) puzzleIntro();
@@ -4531,6 +4549,6 @@ window.__fadeCount = () => fadeEntries.filter((e) => e.t > 0.5).length;
 window.__fadeIds = () => fadeEntries.filter((e) => e.t > 0.01).map((e) => e.boxes.map((b) => b.id).join('+') + ':' + e.t.toFixed(2));
 const cine = createCinema({ state: CINE, rng: cineRnd || { reseed() {} }, camera, canvas: renderer.domElement, cam, player, update, render, bld, settings: () => SETTINGS, logEv, onFollow: (h) => { cineH = h; }, snapCam: () => { camFocusY = null; }, isPlay: () => mode === 'play' && !won && !menuOpen && !ov.active, levelId: () => levelId, version: VERSION, THREE, scene, hero, onHeroScale: (k) => { cineHS = k; } });   // R68: kinomodus (cinema_view.js)
 if (CINE.on) bld.showMarks(false);   // de gule rammene rundt byggesteder skjules (gripMarks skjules i render())
-window.__game = { frun: { runner: frun, start: frunStart, stop: frunStop, view: frunView, probe: startProbe }, gg: () => ({ st: ggSt, on: ggOn(glanceSet, DIF.goalGlance) }), fhd, render: (n, d) => render(n, d), vc: () => ({ st: vcSt, x: vcX, level: viewLevel }), rlight, rshape, wthings, lab3d: lab3dV, fr: { log: frLog, stat: frStat, hints: frHints, blind: frBlind, view: frV, active: frAct }, cine, diff: { get: () => difficulty, set: (v) => applyDifficulty(v, { carry: true, why: 'test' }), profile: () => DIF, count: helpVisibleCount, quit: quitToMenu, start: showStart, key: () => progKey, tb }, markPlan: () => markPlan, mv, markers: { goalInfo: () => goalInfo, goalDir: () => goalDir }, way: { v: wayV, s: wayS, quest: () => questNow(nextTarget()), tap: (src = 'linje') => { questTapUntil = performance.now() + WAY.tapMs; logEv('maalvei', src === 'ikon' ? 'trykk på mål-ikonet' : 'trykk på oppdragslinjen'); } }, guide: { v: guideV, showMe, stall, aimOf: guideAimOf, nextTarget, tick: (dt) => { showMeFrame(dt); stepCamAnim(dt); } }, shw, fadeAll: (on) => { for (const e of fadeEntries) { setFadeMats(e, on); if (on) for (const c of e.clone.values()) for (const mt of [].concat(c)) mt.opacity = fadeOp; } return fadeEntries.length; }, programCount: () => programCount(renderer), setGoalFlag: (f) => setGoalFlag(LEVEL, f), mv, ov, bld, doSave, variant, renderer, scene, perfStats: () => ({ ...sceneStats(renderer, scene), low: lowOn, merged: perfMerge, shadow: shadowStats(), warm: warmInfo, warmProg }), shCull, shPacer, sun, setLow: (v) => { lowMode = v; lowP.decide(null, 9, 1, v); if ((v === 'on') !== lowOn) applyLowProfile(v === 'on'); }, react, footSm, h3Lift: () => h3Lift.stats, antMeshes, camera, goalArrow, goalArrowG, say, setMood, touch, get audio() { return audio; }, get music() { return music; }, get evLog() { return evLog; }, unlockAudio, player, LEVEL, P, save, stats, setMode, cam, planCam, restartAll, update, poseHero, animateHero, hero, tick: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); } };   // tick: kjør spillogikk raskt (testing)
+window.__game = { draug: { sight: () => !!draugAt && clearSight(LEVEL.boxes, camera.position.toArray(), [draugAt.x, draugAt.y + 2.4, draugAt.z]), d: draug, v: draugV, at: draugAt, why: () => ({ mode, won, menuOpen, introSweep: !!introSweep, camAnim: !!camAnim, ov: ov.active, bld: bld.active, draugSet, seen: store.get(DRAUG.seenKey, false) }) }, frun: { runner: frun, start: frunStart, stop: frunStop, view: frunView, probe: startProbe }, gg: () => ({ st: ggSt, on: ggOn(glanceSet, DIF.goalGlance) }), fhd, render: (n, d) => render(n, d), vc: () => ({ st: vcSt, x: vcX, level: viewLevel }), rlight, rshape, wthings, lab3d: lab3dV, fr: { log: frLog, stat: frStat, hints: frHints, blind: frBlind, view: frV, active: frAct }, cine, diff: { get: () => difficulty, set: (v) => applyDifficulty(v, { carry: true, why: 'test' }), profile: () => DIF, count: helpVisibleCount, quit: quitToMenu, start: showStart, key: () => progKey, tb }, markPlan: () => markPlan, mv, markers: { goalInfo: () => goalInfo, goalDir: () => goalDir }, way: { v: wayV, s: wayS, quest: () => questNow(nextTarget()), tap: (src = 'linje') => { questTapUntil = performance.now() + WAY.tapMs; logEv('maalvei', src === 'ikon' ? 'trykk på mål-ikonet' : 'trykk på oppdragslinjen'); } }, guide: { v: guideV, showMe, stall, aimOf: guideAimOf, nextTarget, tick: (dt) => { showMeFrame(dt); stepCamAnim(dt); } }, shw, fadeAll: (on) => { for (const e of fadeEntries) { setFadeMats(e, on); if (on) for (const c of e.clone.values()) for (const mt of [].concat(c)) mt.opacity = fadeOp; } return fadeEntries.length; }, programCount: () => programCount(renderer), setGoalFlag: (f) => setGoalFlag(LEVEL, f), mv, ov, bld, doSave, variant, renderer, scene, perfStats: () => ({ ...sceneStats(renderer, scene), low: lowOn, merged: perfMerge, shadow: shadowStats(), warm: warmInfo, warmProg }), shCull, shPacer, sun, setLow: (v) => { lowMode = v; lowP.decide(null, 9, 1, v); if ((v === 'on') !== lowOn) applyLowProfile(v === 'on'); }, react, footSm, h3Lift: () => h3Lift.stats, antMeshes, camera, goalArrow, goalArrowG, say, setMood, touch, get audio() { return audio; }, get music() { return music; }, get evLog() { return evLog; }, unlockAudio, player, LEVEL, P, save, stats, setMode, cam, planCam, restartAll, update, poseHero, animateHero, hero, tick: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); } };   // tick: kjør spillogikk raskt (testing)
 window.__game.verView = verView;   // R77: test-hekte
 window.__game.setOpt = (id, v) => { const d = SETTINGS.find((q) => q.id === id); if (!d) return null; d.set(v); return d.get ? d.get() : v; };   // R339: test-hekte (et valg som fra ⚙)

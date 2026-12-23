@@ -36,6 +36,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R369 · Dodraugen «Titteren» på badet (Fra tester: Rune, valgt 23. des) (v2.459)
+**Gjort:** grønn figur med to store øyne kikker over dokanten når tiny står høyt med sikt til doen (nivå 1 og 4). Regler i `draug_logic.js` (høyde, sikt, høyst én gang per runde, 40 % sjanse etter første gang), modell i `draug_view.js`, valg `draug`. **Gjenstår:** Runes dom: morsom nok, passe sjelden?
+
 ### [x] R368 · Gyro: jevnere når du ser deg rundt (Fra Rune, 23. des) (v2.458)
 **Bakgrunn:** Rune: gyroen ble vanskeligere og rykket under vanlig utkikk. **Gjort:** styrke etter fart (R367) av som standard; vridningen slippes jevnt ut over bildene (`even` i `gyro_logic.js`). **Gjenstår:** Runes dom på iPhone.
 

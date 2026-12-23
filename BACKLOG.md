@@ -32,7 +32,7 @@ R295 roet bare tegningen. Demping av stålkulene (`damp` 0,95 i `GRID_MAT.steel`
 ## Fysikk først (fra Rune, 2026-12-17: «fysikk, fysikk og fysikk»)
 Kostnad er ikke i fokus nå. Neste runder går til fysikken, testet i Byggeskolen.
 
-### [ ] Trekanter bærer som i virkeligheten
+### [x] Trekanter bærer som i virkeligheten (R330, v2.413)
 Første steg (R297, v2.379): «Stiv fysikk (prøve)» under ⚙ → Admin. Årsak funnet: løseren er posisjonsbasert og får for få runder, så lange stavkjeder blir som gummi (sted 16: med vanlig fysikk taper aldri en flat stålbjelke, derfor har stedet bare tre og tau). Ekstra runder bare for staver og ledd gjør fagverket stivt. Neste: lage Byggeskolens leksjoner på nytt for stiv fysikk og gjøre den til standard. Med stiv fysikk endrer disse svar: tre alene taper (lab1), kongestolpe av tre ryker i Ingeniør, uten diagonaler gir bygget etter, tre i stedet for kabel feiler, flate trerader taper, svak tre-bro gir hint, Runes jernbro (test_sack), MONSTERSEKK/klatring og tunnel-trinn. Stjernebyggene lages på nytt med `node tools/make_stars2.mjs` (bare Byggeskolens rader; lab16 er lagt inn for hånd).
 En trekantbro (fagverk) skal tåle klart mer og bøye seg mindre enn en flat bjelke med samme materiale, fordi stavene bare trekkes eller presses. Mål: på et langt spenn (sted 16) ryker eller bøyer den flate broen seg for mye, mens fagverket holder. Se på stive knuter og stavenes bøying (`TRUSS_ALPHA`, `axial` i `build_phys.js`).
 
@@ -59,12 +59,12 @@ En knapp tar opp turen over broen som et kort klipp som kan deles (morsomme, uve
 ### [ ] 4. Idéer til mer moro (velges senere)
 - Sakte film akkurat når broen begynner å gi etter.
 - Spøkelse av forrige forsøk, så du ser hvor det gikk galt.
-- Lyd som bygger spenning: knirk som blir tettere, et stille øyeblikk før bruddet, en komisk lyd når tiny lander.
+- (ferdig, R341, v2.425) Lyd som bygger spenning: knirk som blir tettere, et stille øyeblikk før bruddet, en komisk lyd når tiny lander.
 - Replay etter fall: kameraet viser staven som røk.
 - Små dyr på broen for stemning (en edderkopp, en bille som går over).
 - Belastning vises uten at materialet skifter farge eller får omriss (tre skal se ut som tre, jern som jern): f.eks. synlig bøy, små sprekker, støv eller gnister.
 
-### [ ] Spilleren tar over filmkameraet (fra Rune, 2026-12-19)
+### [x] Spilleren tar over filmkameraet (fra Rune, 2026-12-19) (R338, v2.420)
 Mens tiny går over broen i PRØV, kan spilleren zoome med to fingre eller dra i skjermen selv. Da stopper filmkameraet (R300/R318), og bildet står der spilleren satte det resten av prøven, også i sekkrundene. Neste gang PRØV trykkes, starter filmkameraet igjen. Logges med `logEv` («filmkamera overstyrt»). Gjelder alle steder der filmkameraet er på (delt kode i `build.js`/`build_cine_logic.js`); test i Byggeskolen (BETA 2) på iPhone 14.
 
 ## Idéer til sparring
@@ -207,7 +207,7 @@ Avklart 15. des: Rune vil kunne feste i bakken under broen (stolpe ned til bakke
 ### [x] Fra tester: Rune · Byggeskolen sted 11 (Få staver): nytt design etter mønster av sted 8 (v2.339)
 Avklart 15. des: det gjelder ikke bare sted 11. Alle byggesteder skal ha den nyeste funksjonaliteten (det sted 8 har og de andre mangler). Gjort i v2.346 (R265): virkelighets-utseende på alle 15 og VIS LØSNING i rutenett på 14. Oppdrag med figur og egen forklaring ved tap på alle 15 steder kom i v2.372 (R290). Kabel-løsningen for Hengebro finnes (R267); i v2.371 (R289) er VIS LØSNING ryddet så den er lesbar på mobil (lapper uten overlapp, knappene dekker ikke broen).
 
-### [ ] Fra tester: Rune · Dodraugen: noe skummelt som ser på deg fra høye steder (v2.283)
+### [x] Fra tester: Rune · Dodraugen: noe skummelt som ser på deg fra høye steder (v2.283) (R369, v2.459)
 Rune foreslår: når man står øverst på høye plasser, for eksempel doen, kan en «dodraug» dukke opp og se litt skummelt på deg. Idé, ikke feil. Må vurderes mot aldersvennlighet (barnevennlig, ikke redd), og kan gjøres som en liten overraskelse (kikker fram, forsvinner). Se `docs/ROADMAP.md` for nærmeste figur-/overraskelsespunkt.
 
 ### [~] Fra tester: Rune · «Når jeg flyttet skjermen så blir flagget med» (R235) (v2.283, Byggeskolen)
