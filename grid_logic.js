@@ -349,6 +349,11 @@ export function gApplyImport(B, r) {
 }
 
 // ---------- lagring i «Fortsett» ----------
+// R362: en gammel bro (bygget før rutenettet) står til spilleren har bygget noe nytt: er rutenettet tomt når stedet forlates eller lastes, blir den gamle broen gjeldende igjen
+export function keepOldBridge(B) {
+  if (!isGrid(B) || !B.stash?.classic?.placed?.length || userRods(B.rg).length) return false;
+  return setMode(B, 'classic');
+}
 export function gridSave(B, serializeClassic) {
   if (!isGrid(B) && !B.stash?.grid) return {};
   const cur = isGrid(B) ? B.rg : B.stash.grid.grid;

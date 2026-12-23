@@ -28,4 +28,12 @@ for (const [key, d] of Object.entries(GRID_SITES)) {
   let t = 0; for (; t < 600 && !(p.x > site.x + b.u - 0.35 && p.onGround); t++) PH.step(p, { ...idle, mx: 1 }, 1 / 60, L);
   assert.ok(p.x > site.x + b.u - 0.35 && Math.abs(p.y - site.y - b.v) < 0.7, `${key}: tiny går rett over uten hopp (kom til u=${(p.x - site.x).toFixed(1)}, v=${(p.y - site.y).toFixed(1)} etter ${(t / 60).toFixed(1)} s)`);
 }
+// 4) en gammel, løst bro overlever at BYGG åpnes og lukkes (uten å bygge noe nytt), og et nytt bygg erstatter den
+{
+  const site = lvl('trapp').build.sites[0], B = BL.createBuild(JSON.parse(JSON.stringify(site)), { k1: 'plank_m' }, ['k1']); B.placed = [{ id: 'k1', type: 'plank_m', u: 1, v: 1, rot: 0 }]; const sig = JSON.stringify(BL.serialize(B).placed);
+  assert.equal(G.keepOldBridge(B), false, 'klassisk modus: ingenting å gjøre'); G.setMode(B, 'grid'); assert.equal(B.placed.length, 0);
+  assert.ok(G.keepOldBridge(B)); assert.ok(!G.isGrid(B)); assert.equal(JSON.stringify(BL.serialize(B).placed), sig, 'den gamle broen er uendret');
+  G.setMode(B, 'grid'); assert.ok(GP.applySpec(B, LH.gridSolutionOf(site)).ok); assert.equal(G.keepOldBridge(B), false, 'nytt bygg: det nye gjelder'); assert.ok(G.isGrid(B));
+  const bj = fs.readFileSync(new URL('./build.js', import.meta.url), 'utf8'); assert.equal(bj.split('if (committed.has(active.id)) keepOldBridge(B);').length, 3, 'både ut av byggeskjermen og bytte av sted'); assert.match(bj, /solved\.has\(s\.id\) && keepOldBridge\(getB\(s\)\)/);
+}
 console.log(`gamle byggesteder på rutenett (R362): ok (${Object.keys(GRID_SITES).length} steder)`);

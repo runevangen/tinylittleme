@@ -144,7 +144,7 @@ import { createDeck, deckStep, deckHop, deckPose, deckNews, deckLog, deckSum } f
 import { createWalker, onHop, feetV, leanOf, legT, stepTick, stepGain, stepSurf, partUnder, surfTop, holdZone, holdK, maxStress } from './build_walk_logic.js';   // R292: tiny går over broen (Byggeskolen)   // R276: fast valglinje for det valgte
 import { setText, setStyle } from './dom_write.js';
 import { bounceOn, createBounceWatch, bounceFeed, bounceTarget, hopPlan, hopStep as bHopStep, bounceLine } from './build_bounce_logic.js';   // R339: tiny hopper tilbake når broen ryker i verdenen   // R334: DOM bare når noe er endret (færre rykk i PRØV)
-import { roadRodIds, gridAnchors, mainAnchors, gridStep, isGrid, simDef as gridSimDef, simDefAuto as gridSimDefAuto, loadPass as gridLoadPass, gUndo, gReset, wipe as gridWipe, exportAny, importAny, gApplyImport, gridSave, gridLoad, gridStats } from './grid_logic.js';
+import { keepOldBridge, roadRodIds, gridAnchors, mainAnchors, gridStep, isGrid, simDef as gridSimDef, simDefAuto as gridSimDefAuto, loadPass as gridLoadPass, gUndo, gReset, wipe as gridWipe, exportAny, importAny, gApplyImport, gridSave, gridLoad, gridStats } from './grid_logic.js';
 
 const css = `
 #bld.inworld{transition:opacity .2s ease}#bld.wtrans{opacity:0}
@@ -1360,7 +1360,7 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'on',
     if (!active || !next || next === active) return false;
     stopSim('sted');
     const B = getB(active);
-    if (committed.has(active.id) && committed.get(active.id) !== sigOf(B)) { uncommitWorld(active, 'endret uten ny prøve'); solved.delete(active.id); }
+    if (committed.has(active.id)) keepOldBridge(B); if (committed.has(active.id) && committed.get(active.id) !== sigOf(B)) { uncommitWorld(active, 'endret uten ny prøve'); solved.delete(active.id); }
     closeModal(); tool = null; linkFrom = null; selLink = null; sel = null; drag = null; gest = null; ptrs.clear(); lastTap = null; zoomMsg = ''; grid.reset();
     lhOpen = false; lhHi = -1; lhPc = false; active = next; getB(next).snap = getSnap(); size(); view = fitNow(); hint = ''; if (lab) lab.moved = true;
     bux.reset(); cbx.reset(); how.reset(); trh.reset(); swp.reset(); bn.reset(); buxEnter(); labels(); trayRender();
@@ -1844,7 +1844,7 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'on',
     const B = getB(active);
     if (reqSite(active)) audio?.breq?.('close');   // R196
     logEv('bygg', `ut (${why}): ${B.placed.length}/${B.have.length} plassert`);
-    if (committed.has(active.id) && committed.get(active.id) !== sigOf(B)) { uncommitWorld(active, 'endret uten ny prøve'); solved.delete(active.id); }   // R26: et endret bygg må prøves på nytt før det står i verden
+    if (committed.has(active.id)) keepOldBridge(B); if (committed.has(active.id) && committed.get(active.id) !== sigOf(B)) { uncommitWorld(active, 'endret uten ny prøve'); solved.delete(active.id); }   // R26: et endret bygg må prøves på nytt før det står i verden
     resetRunState('ut'); closeModal(); nofloor.hide(); gguide.reset(); tool = null; linkFrom = null;
     if (lab && (lab.moved || labFar(active, player))) { const h = labHome(active); Object.assign(player, { x: h.x, y: h.y, z: h.z, vx: 0, vy: 0, vz: 0, onGround: true }); logEv('bygglab', `figuren flyttet til sted ${labInfo().n}`); }   // R67: ut fra et annet sted enn der du sto: på sokkelen før gapet
     if (lab) lab.moved = false;
@@ -1909,6 +1909,7 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'on',
       if (lab) lab.reached = labReachedLoad(data.lab?.flags, labSites);
       for (const s of sites) { const d = data.sites?.[s.id]; if (!d) continue; const b = getB(s); if (lab) labRegister(types, d.have); restore(b, { have: d.have, placed: d.placed, links: d.links }); gridLoad(b, d, (B2, c) => restore(B2, { have: d.have, placed: c.placed, links: c.links })); for (const id of data.got || []) addPart(b, id); }
       lastBonusKey = ''; syncBonus(false);
+      for (const s of sites) if (solved.has(s.id) && keepOldBridge(getB(s))) logEv('bygg', `gammel bro beholdt ${s.id}`);   // R362
       for (const s of sites) { const ids = cleanPassed(data.loads?.[s.id]); if (ids.length) passedL.set(s.id, { sig: sigOf(getB(s)), ids }); }
       for (const s of sites) if (solved.has(s.id) && getB(s).placed.length) commitWorld(s, 'fortsett');   // R26: bygget gjenopprettes i verdenen
     },
