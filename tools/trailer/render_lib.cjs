@@ -63,7 +63,7 @@ async function renderClip(clip, opts = {}) {
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   const t0 = Date.now(); let rendered = 0, skipped = 0;
   try {
-    const ctx = await browser.newContext({ viewport: { width: Math.round(fm.w * sc), height: Math.round(fm.h * sc) }, deviceScaleFactor: 1 });
+    const ctx = await browser.newContext({ viewport: fm.dsf ? { width: Math.round(fm.w / fm.dsf), height: Math.round(fm.h / fm.dsf) } : { width: Math.round(fm.w * sc), height: Math.round(fm.h * sc) }, deviceScaleFactor: fm.dsf ? fm.dsf * sc : 1, hasTouch: !!fm.touch, isMobile: !!fm.touch });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => console.error('sidefeil:', e.message));
     const ls = Object.assign({}, sl.innstillinger || {}, clip.localStorage || {});
@@ -75,13 +75,14 @@ async function renderClip(clip, opts = {}) {
     const cine = makeCine(page);
     const c = { page, cine, fps, ticksPerFrame, n, shot: sl, advance: (t) => cine.step(t, 1 / 60) };
     if (clip.setup) await clip.setup(c);
+    if (clip.format) { await page.waitForTimeout(2000); if (!clip.tegner) for (let k = 0; k < 6; k++) { await cine.render(); await page.waitForTimeout(150); } await page.screenshot(); }   // stående klipp: la lasteskjermen gli bort og teksturene komme på plass før første bilde
     for (let i = 0; i < n; i++) {
       await clip.frame(c, i, n);
       await c.advance(ticksPerFrame);
       const file = path.join(dir, String(i + 1).padStart(4, '0') + '.png');
       if (i >= from && i <= to && want(i)) {
         if (fs.existsSync(file)) skipped++;
-        else { await cine.render(); await page.screenshot({ path: file }); rendered++; }
+        else { if (!clip.tegner) await cine.render(); /* tegner: klippet tegner selv i frame() (bygg i verden, der render() også driver tiden) */ await page.screenshot({ path: file }); rendered++; }
         const el = (Date.now() - t0) / 1000, per = rendered ? el / rendered : 0;
         console.log(`[${clip.id}] bilde ${i + 1}/${n} (${rendered} rendret, ${skipped} hoppet over) ${fmt(el)} brukt, ca. ${fmt((to - i) * per)} igjen`);
       }

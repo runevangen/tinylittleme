@@ -47,6 +47,14 @@ python3 tools/trailer/sound_krymp.py bad_calm.wav bad_tense.wav lyd.wav     # mu
 ffmpeg -framerate 30 -i ~/frames/20_krymp_staaende/%04d.png -i lyd.wav -vf "eq=contrast=1.05:saturation=1.08" -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart prove.mp4
 ```
 
+### Hele den stående traileren (ca. 43 s)
+Klippene 20–26 og 28 ligger i `shots/` (felles hjelpere i `shots/_staaende.cjs`): krymping, klatring, sprettboks, veps, edderkopp, sjefmaur, stigende vann, broene og Dodraugen etter logoen. Ta opp ett og ett klipp (høyst to samtidig), og la `hele.py` klippe og lage lyden:
+```
+for c in 20_krymp_staaende 21_klatring 22_sprettboks 23_veps 28b_edderkopp 24_sjefmaur 25_vann 26a_bygg 26b_ryker 26c_holder 26d_slutt 28a_draug; do node tools/trailer/render.cjs --clip $c --out ~/frames; done
+python3 tools/trailer/hele.py ~/frames ~/musikk trailer.mp4     # ~/musikk har bad_calm.wav, bad_tense.wav og bad_win.wav (44100 Hz)
+```
+Broklippene bruker den ekte 3D-verdenen i PRØV: «Bygg i verden» er av i kinomodus, men `cine_opt=tlm.buildinworld:true` slår den på. Da driver `cine.render(dt)` byggetiden, og klippet setter `tegner: true` og tegner selv. Plankene i `26b_ryker` bruker styrke 0,7 (innstillingen i Admin), så de ryker midt på; stålbroen er helt vanlig.
+
 ## Forhistorien «Leggetid»
 Manus: `docs/FORHISTORIE.md`. Fem klipp (`10_leggetid_a_bad`, `_b_skap`, `_c_tablett`, `_d_speil`, `_e_krymp`, 294 bilder) med felles oppsett i `shots/_leggetid.cjs`: badet (nivå 1) om kvelden med figuren skalert 24x (`cine.heroScale`), speil, speilskap, flaske, lapp, glass og tablett som enkle props (`cine.prop`, se `docs/TESTING.md`), speilbildet som flat, speilvendt kopi av figuren (`prop` `hero`, med `blink`) som projiseres inn på speilflata fra kameraet. Armen styres ved at skriptet overstyrer armleddenes rotasjon i siden (`forceArm`), uten å røre spillkoden. Krympingen (`_e_krymp`) lar figuren stå stille på samme sted S (HERO, x -1, z -12) mens skalaen går 24 til 1; kameraet kretser/dollyer ned rundt figurens bryst med jevnt synkende skjermandel til gulvposen `END_CAM` (`_leggetid.cjs`), og `01_bad_oversikt` starter på nøyaktig den posen (samme S, samme spilltid) og løfter så kameraet ut over badet (match-cut). Tekstkort/tankebobler: `edit_leggetid_v3.json` (forhistorien alene) og `edit_v5.json` (forhistorie + trailer).
 ```
