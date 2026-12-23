@@ -126,4 +126,14 @@ function play(load, { obs = undefined } = {}) {
   assert.ok((await import('./changes_text.js')).CHANGES_TEXT['r328-film-tiny']?.[1], 'NYTT-rad på engelsk');
   assert.match(fs.readFileSync(new URL('./beta_data.js', import.meta.url), 'utf8'), /R328/, 'BETA 2-datoen oppdatert (R328)');
 }
+// R373 (fra Rune): aldri for tett på tiny. Bildet viser minst roomH enheter i høyden der han står (før: ned til 0,3 på dette stedet)
+{
+  let min = Infinity, n = 0;
+  for (let run = 0; run < 3; run++) {
+    const v = V.createCine3dView({ THREE, scene: new THREE.Scene() }), sim = BP.createSim(G.simDef(B), { load: 'figure', walk: true }); let acc = 0, done = false; v.begin({ site, dir: 1, env: { ...env, aspect: 390 / 844 }, seed: run + 3 });
+    for (let i = 0; i < 2400 && v.phase !== 'off'; i++) { acc += v.tempo; while (acc >= 1 && sim.state.state === 'run') { acc -= 1; sim.step(); } const pose = sim.pose(), fig = H3.heroPos(site, pose.figure), end = sim.state.state !== 'run', c = v.frame(1 / 60, { pose, cars: [], pass, depth, fig, done: end, won: sim.state.state === 'won' }); if (end && !done) { done = true; v.finish('ferdig'); } if (c && c.phase === 'run') { n++; min = Math.min(min, C.viewH(c.pos, fig, c.fov)); } }
+  }
+  assert.ok(n > 600 && min > C.CINE3D.roomH * 0.85, `hele tiny og litt rundt ham i alle bilder (minst ${min.toFixed(2)} enheter i høyden)`);
+  assert.ok(C.roomyFov([0, 1, 1], [0, 0, 0], 34) === C.CINE3D.roomFov && C.tooTight([0, 1, 1], [0, 0, 0]) && C.roomyFov([0, 1, 9], [0, 0, 0], 40) === 40, 'trangt: videre bilde; god plass: uendret');
+}
 console.log('3D-filmkamera: tiny på dekket og fri sikt (R328) grønn');

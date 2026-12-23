@@ -66,5 +66,16 @@ assert.ok(fs.readFileSync(new URL('./index.html', import.meta.url), 'utf8').incl
     const i2 = SL.sackBreakInfo(f2, G.mainAnchors(site), B.placed.find((p) => p.id === f2?.id)?.type); assert.ok(i2 && i2.where === 'right' && i2.part === 'rod' && i2.mat === 'steel', 'myk fysikk (valget av): ved høyre feste som i rapporten: ' + JSON.stringify(i2)); }
   BP.setStiff(true);
 }
+// R373 (fra Rune): faller tiny i en bonusrunde, sier teksten det først, og så at broen er bestått
+{
+  const SL = await import('./build_sack_logic.js');
+  const T = (k, a = {}) => `${k}(${Object.values(a).join('|')})`, nm = (n) => 'S' + n, d = { best: 1, tried: 2, broke: true, brk: { where: 'mid', how: 'run' } };
+  const s = SL.sackFellText(T, d, { name: nm, what: 'STÅL', where: 'midt' }); assert.equal(s, 'sack.fellWhat(S2|STÅL|midt) sack.how.run() sack.stillPass(S1)');
+  assert.equal(SL.sackFellText(T, { best: 0, tried: 1, broke: true, brk: null }, { name: nm }), 'sack.fell(S1) sack.stillPass0()', 'uten kjent brudd, ingen sekk båret');
+  assert.equal(SL.sackFellText(T, { best: 3, tried: 3, broke: false }, { name: nm }), ''); assert.equal(SL.sackFellText(T, null), '');
+  assert.deepEqual(SL.sackBonus(d), { n: 1, of: SL.SACK.max }); assert.equal(SL.sackBonus(null), null);
+  const i = fs.readFileSync(new URL('./i18n.js', import.meta.url), 'utf8'); for (const k of ['fell', 'fellWhat', 'stillPass', 'stillPass0', 'bonus']) assert.equal(i.split(`'sack.${k}':`).length, 3, 'norsk og engelsk: ' + k);
+  assert.ok(!/FJELLSEKKEN!|MOUNTAIN PACK!/.test(i), 'full stige nevner sekken som faktisk ble båret');
+}
 console.log('test_sack: ok');
 

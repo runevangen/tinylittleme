@@ -17,7 +17,8 @@ export const CINE3D = {
   sweep: 0.7, sweepMax: 1.5, sweepK: 0.06,   // sveip mellom to bilder (s, ease-in-out): lengre jo lengre kameraet skal
   cutDist: 14,                     // så langt (enheter) eller mer: et rent klipp i stedet for en lang sveip (som i film)
   follow: 4,                       // hvor raskt bildet følger tiny innenfor et bilde (per s)
-  fov: 48, faceFov: 34, sideFov: 46,
+  fov: 48, faceFov: 40, sideFov: 46,
+  roomH: 3.4, roomFov: 66,         // R373 (fra Rune): bildet viser minst så mye i høyden der tiny står (han er ca. 1 høy), så hele tiny og litt rundt ham alltid er med; er det trangt (møbel, vegg), blir bildet videre, høyst roomFov grader
   head: 0.85,                      // ansiktshøyde over føttene (enheter)
   margin: 0.6,                     // avstand til vegger, gulv og tak
   boxPad: 0.25,                    // avstand til møbler når kameraet trekkes inn foran dem
@@ -80,6 +81,11 @@ const lerp = (a, b, k) => a + (b - a) * k;
 const lerp3 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
 const ok3 = (p) => Array.isArray(p) && p.length >= 3 && Number.isFinite(p[0]) && Number.isFinite(p[1]) && Number.isFinite(p[2]);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+// R373: hvor mye av rommet (enheter i høyden) bildet viser der tiny står, og bildevinkelen som trengs for minst roomH
+const figD = (pos, fig) => Math.hypot(pos[0] - fig[0], pos[1] - fig[1] - CINE3D.head * 0.7, pos[2] - fig[2]);
+export const viewH = (pos, fig, fov) => 2 * figD(pos, fig) * Math.tan((fov * Math.PI) / 360);
+export const roomyFov = (pos, fig, fov) => Math.max(fov, Math.min(CINE3D.roomFov, (Math.atan(CINE3D.roomH / 2 / Math.max(0.01, figD(pos, fig))) * 360) / Math.PI));
+export const tooTight = (pos, fig) => viewH(pos, fig, CINE3D.roomFov) < CINE3D.roomH;   // selv det videste bildet er for tett
 
 // Kameraet for et bilde. ctx: fig = tiny sine føtter [x, y, z], dir = gangretning (+1/−1), site = { x, y, z, w, d } (byggestedet),
 // span = { x0, x1, y } (kløften i verden), t = tid i bildet (s), aspect = bredde/høyde, side = siden av broen de nære bildene tas fra
@@ -105,7 +111,7 @@ export function shotCam(shot, { fig, dir = 1, site, span, t = 0, aspect = 0.46, 
     const w = ok3(wizAt) ? wizAt : [fig[0] + d * 1.35, fig[1], sz], fov = 46, half2 = Math.abs(w[0] - fig[0]) / 2 + 1.15, dist = clamp(half2 / (Math.tan((fov * Math.PI) / 360) * Math.max(0.4, aspect)), 4, 8.5), mx = (fig[0] + w[0]) / 2;
     return { pos: [mx - d * dist * 0.28, fig[1] + 1.9, sz + s * Math.max(hd + 0.9, dist * 0.94)], look: [mx, fig[1] + H, sz], fov };
   }
-  if (shot === 'face') return { pos: [fig[0] + d * 1.8, fig[1] + H + 0.15, sz + s * (hd + 0.7)], look: [fig[0], fig[1] + H, sz], fov: CINE3D.faceFov };
+  if (shot === 'face') return { pos: [fig[0] + d * 2.7, fig[1] + H + 0.35, sz + s * (hd + 2)], look: [fig[0], fig[1] + H, sz], fov: CINE3D.faceFov };
   if (shot === 'orbit') {  // langsom bue rundt ham, på forsiden (bak ligger hyller og vegg)
     const a = clamp(-d * 0.9 + d * CINE3D.orbitW * t, -1.2, 1.2), R = 4.2;
     return { pos: [fig[0] + Math.sin(a) * R, fig[1] + H + 1.1, sz + s * Math.max(hd + 0.6, Math.cos(a) * R)], look: [fig[0], fig[1] + H * 0.7, sz], fov: CINE3D.fov };
@@ -249,7 +255,7 @@ export function variantCam(cam, i, sz = 0) {
   if (!cam) return null; const v = VARIANTS3D[i] || VARIANTS3D[0];
   let pos = cam.pos.slice(); const look = cam.look.slice();
   if (v[0]) pos[2] = 2 * sz - pos[2];
-  if (v[2] === 2) { const dx = pos[0] - look[0], dy = pos[1] - look[1], dz = pos[2] - look[2], L = Math.hypot(dx, dy, dz) || 1, k = Math.max(CINE3D.closer, (CINE3D.minDist + 0.3) / L); pos = [look[0] + dx * k, look[1] + dy * k, look[2] + dz * k]; }
+  if (v[2] === 2) { const dx = pos[0] - look[0], dy = pos[1] - look[1], dz = pos[2] - look[2], L = Math.hypot(dx, dy, dz) || 1, k = Math.max(CINE3D.closer, (CINE3D.minDist + 0.3) / L, CINE3D.roomH / (2 * Math.tan((cam.fov * Math.PI) / 360) * L)); if (k < 1) pos = [look[0] + dx * k, look[1] + dy * k, look[2] + dz * k]; }
   if (v[1]) pos[1] += CINE3D.raise[v[1] - 1];
   return { pos, look, fov: cam.fov };
 }
@@ -300,6 +306,7 @@ export function createCine3d({ seed = 1, dir = 1, env = {} } = {}) {
   }
   // ser bildet c tiny nå og i neste bilde (st.figP)?
   function seen(c, fig, obs, shot, pad, margin, ahead = false) {
+    if (ahead && tooTight(c.pos, fig)) return false;   // R373: et møbel presset kameraet helt inntil ham: et annet bilde
     const o = { look: c.look, fov: c.fov, aspect: env.aspect || 0.46, pad, whole: shot !== 'face', margin };
     return sightClear(c.pos, fig, obs, o) && (!st.figP || st.figP === fig || sightClear(c.pos, st.figP, obs, o)) && (!ahead || !st.figA || sightClear(c.pos, st.figA, obs, { pad }));   // R331: og der han er om litt (bare fri siktlinje): et valgt bilde holder lenger
   }
@@ -399,6 +406,7 @@ export function createCine3d({ seed = 1, dir = 1, env = {} } = {}) {
       const f = o.fig, a = env.aspect || 0.46, inn = inFrame(st.shown, st.shownL, st.shownF, a, [f[0], f[1] + CINE3D.head, f[2]], 0.85) && inFrame(st.shown, st.shownL, st.shownF, a, [f[0], f[1] + CINE3D.head * 0.4, f[2]], 0.85);
       st.wide = clamp(st.wide + (inn ? -8 : 40) * dt, 0, Math.max(0, 58 - raw.fov)); raw.fov += st.wide;
     } else st.wide = 0;
+    if (GLIDE.on && st.phase === 'run' && !st.taken && ok3(o.fig)) raw.fov = roomyFov(st.shown || raw.pos, o.fig, raw.fov);   // R373: aldri for tett på tiny (endres mykt i kranen)
     let v = gl.apply(raw, dt, { sz: SZ(), pass: st.phase === 'in', fix: fixCam, band, wall });
     if (v.glide && st.phase === 'run' && !st.taken && ok3(o.fig)) {   // R347: kranen glir, men ser ikke tiny (bjelke i veien): kort, så et rent klipp
       st.gChk -= dt;

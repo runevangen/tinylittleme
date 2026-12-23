@@ -29,7 +29,7 @@ import { drawLoad, drawCar, drawBits, drawSackFigure } from './build_loads_view.
 import { createCineCam, cineOn, CINE2 } from './build_cine_logic.js';   // R300: filmatisk gange (prøve)
 import { createCamTake, takeAllowed, isTakeMove, takeLine, againLine, tipOnce } from './build_camtake_logic.js';   // R338: spilleren tar over filmkameraet (dra/klyp under PRØV)
 import { createTension, topLoad, matOfType, hushLine, comicLine, runLine } from './build_tension_logic.js';   // R341: spenningslyd på broen (knirk etter høyeste belastning, stille før brudd, komisk landing)
-import { SACK, sackK, sackSize, sackNext, sackResult, saveSack, sackBest, sackPips, sackBreakInfo } from './build_sack_logic.js';   // R277: figuren med sekk som vokser
+import { SACK, sackK, sackSize, sackNext, sackResult, saveSack, sackBest, sackPips, sackBreakInfo, sackFellText, sackBonus } from './build_sack_logic.js';   // R277: figuren med sekk som vokser
 import { createSway } from './build_sway_logic.js';   // R257: broen gynger litt etter lasten (bare tegningen)
 import { createJuice, carPose, surfaceAt } from './build_juice_logic.js';
 import { STRAIN, createStrain, strainSpots, strainLog } from './build_strain_logic.js';   // R340: belastningen synes uten fargeskift (sprekker, gnister, frynser)
@@ -597,7 +597,7 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'on',
     const skin = bux.on() ? 'on' : null; if (!skin) return null;
     const series = seriesOf(bnList(), active.id), nx = series && series.next, nextLocked = !!nx && stageLockedFor(nx), tn = topNext({ series, nextLocked });
     const phase = phaseOf({ sim: !!sim, done: !!sim && simDone, replaying });
-    const r = phase === 'resultat' ? { won: sim.state.state === 'won', loseKey: sim.state.state !== 'won' ? loseKeyFor(getB(active), active) || (storyNow() ? storyKeys(active.lab.story).lose : '') : '',   /* R290: ellers oppdragets forklaring ved tap */ solved: winSolved, over: winOver, loadMore: !!loadMore, nextLoadName: loadMore ? T('build.load.' + loadMore) : '', loadDone: loadCnt.done, loadTotal: loadCnt.total, stars: winRes ? winRes.stars : 0, nextStar: winRes ? winRes.next : null, round2: winSolved ? winR2 : null, missing: winSolved && getMissing() ? siteMissing({ stars: winRes ? winRes.stars : 0, next: winRes ? winRes.next : null, chips: winR2 && winR2.ev ? r2Chips(winR2.ev, (winR2.rec && winR2.rec.got) || []) : [] }) : null } : {};
+    const r = phase === 'resultat' ? { won: sim.state.state === 'won', loseKey: sim.state.state !== 'won' ? loseKeyFor(getB(active), active) || (storyNow() ? storyKeys(active.lab.story).lose : '') : '',   /* R290: ellers oppdragets forklaring ved tap */ solved: winSolved, over: winOver, loadMore: !!loadMore, nextLoadName: loadMore ? T('build.load.' + loadMore) : '', loadDone: loadCnt.done, loadTotal: loadCnt.total, stars: winRes ? winRes.stars : 0, nextStar: winRes ? winRes.next : null, round2: winSolved ? winR2 : null, bonus: winSolved ? sackBonus(sack.done) : null, missing: winSolved && getMissing() ? siteMissing({ stars: winRes ? winRes.stars : 0, next: winRes ? winRes.next : null, chips: winR2 && winR2.ev ? r2Chips(winR2.ev, (winR2.rec && winR2.rec.got) || []) : [] }) : null } : {};
     const prev = series && series.idx > 0 ? bnList()[series.idx - 1] : null;
     return { skin, series, nextLocked, topState: tn ? tn.state : null, nextName: nx ? bnName(nx) : '', curName: bnName(active), prevName: prev ? bnName(prev) : '', phase, ...r, allDone: !!lab && stagesOf(sites).every((q) => gPass().has(q.id)) };
   }
@@ -1413,7 +1413,7 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'on',
   let camFaceLast = null, camEndT = null;
   const camHold = () => { if (!cam || replaying) return false; if (camEndT === null) camEndT = tNow; return tNow - camEndT < (wzNext() ? WIZ.holdT : CINE2.holdT); };
   function camFace(size, parts) {   // R301: ansiktet til tiny følger filmkameraet (spent, sjokkert, jubel)
-    if (!cam || !sim) return {}; const f = cam.face({ won: sim.state.state === 'won', lost: sim.state.state === 'lost', size, stress: maxStress(parts || []) });
+    if (!cam || !sim) return {}; const f = cam.face({ won: sim.state.state === 'won' && !sack.done?.broke, lost: sim.state.state === 'lost' || !!sack.done?.broke, size, stress: maxStress(parts || []) });
     if (f.face !== camFaceLast) { camFaceLast = f.face; if (f.face !== 'calm' && f.face !== 'tense') logEv('bygg', `R301 ansikt ${active?.id || ''}: ${f.face === 'shock' ? 'sjokkert' : 'jubel'}`); }
     return f;
   }
@@ -1552,9 +1552,10 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'on',
     toast(sackLine()); if (res.full) audio?.bstars?.(3); return false;
   }
   const sackWhy = (d) => (d.brk ? ' ' + T('sack.why', { what: d.brk.part === 'rod' ? realMatName(T, d.brk.mat, realNow()) : T('sack.joint'), where: T('sack.at.' + d.brk.where) }) + (d.brk.how ? ' ' + T('sack.how.' + d.brk.how) : '') + ' ' + T(d.brk.truss ? 'sack.tip.truss' : 'sack.tip.' + d.brk.where) : '');   // R287; R335: hvorfor (strekk/trykk/rett rad) og tips for en stav i et fagverk
-  const sackLine = () => { const d = sack.done; if (!d) return ''; return (d.full ? T('sack.full', { pips: sackPips(d.best) }) : d.best ? T('sack.broke', { best: sackName(d.best), name: sackName(d.tried), pips: sackPips(d.best) }) : T('sack.broke0', { name: sackName(d.tried) })) + sackWhy(d); };
-  const sackShort = () => { const d = sack.done; return !d ? '' : d.full ? T('sack.shortFull', { pips: sackPips(d.best) }) : (d.best ? T('sack.short', { best: sackName(d.best), pips: sackPips(d.best) }) : T('sack.short0')) + (d.brk ? ' ' + T('sack.whyShort', { name: sackName(d.tried), what: d.brk.part === 'rod' ? realMatName(T, d.brk.mat, realNow()) : T('sack.joint'), where: T('sack.at.' + d.brk.where) }) + (d.brk.truss ? ' ' + T('sack.inTruss') : '') + (d.brk.how ? ' ' + T('sack.how.' + d.brk.how) : '') : ''); };   // R287: hvor den røk står igjen i linja; R335: stav i fagverket, og hvorfor
-  function simText() { const hw = walkOn() && !simDone ? ' ' + T('walk.hold') : ''; if (sack.lv && sim && !simDone) return T('sack.run', { name: sackName(sack.lv), n: sack.lv, of: SACK.max }) + hw; if (hw) return simText0() + hw; const t = simText0(), l = simDone ? sackShort() : ''; return l ? t + ' ' + l : t; }
+  const sackLine = () => { const d = sack.done; if (!d) return ''; return (d.full ? T('sack.full', { pips: sackPips(d.best), best: sackName(d.best) }) : d.best ? T('sack.broke', { best: sackName(d.best), name: sackName(d.tried), pips: sackPips(d.best) }) : T('sack.broke0', { name: sackName(d.tried) })) + sackWhy(d); };
+  const sackFell = () => { const d = sack.done, b = d?.brk; return sackFellText(T, d, { name: sackName, what: b ? (b.part === 'rod' ? realMatName(T, b.mat, realNow()) : T('sack.joint')) : '', where: b ? T('sack.at.' + b.where) : '' }); };   // R373
+  const sackShort = () => { const d = sack.done; return !d ? '' : d.full ? T('sack.shortFull', { pips: sackPips(d.best), best: sackName(d.best) }) : (d.best ? T('sack.short', { best: sackName(d.best), pips: sackPips(d.best) }) : T('sack.short0')) + (d.brk ? ' ' + T('sack.whyShort', { name: sackName(d.tried), what: d.brk.part === 'rod' ? realMatName(T, d.brk.mat, realNow()) : T('sack.joint'), where: T('sack.at.' + d.brk.where) }) + (d.brk.truss ? ' ' + T('sack.inTruss') : '') + (d.brk.how ? ' ' + T('sack.how.' + d.brk.how) : '') : ''); };   // R287: hvor den røk står igjen i linja; R335: stav i fagverket, og hvorfor
+  function simText() { const hw = walkOn() && !simDone ? ' ' + T('walk.hold') : ''; if (sack.lv && sim && !simDone) return T('sack.run', { name: sackName(sack.lv), n: sack.lv, of: SACK.max }) + hw; if (hw) return simText0() + hw; if (simDone && sack.done?.broke) return sackFell(); const t = simText0(), l = simDone ? sackShort() : ''; return l ? t + ' ' + l : t; }
   function simText0() {   // R48: teksten nevner lasten som prøves (testfiguren har egne, eldre tekster)
     const L = simLoad !== DEFAULT_LOAD, st = sim.state, nm = loadThe(simLoad);
     if (replaying && !simDone) return T('build.hintReplay');

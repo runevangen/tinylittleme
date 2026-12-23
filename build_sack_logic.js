@@ -23,6 +23,14 @@ export function saveSack(store, siteId, best) {
   const all = cleanSack(store.get(SACK.key, {})), was = all[siteId] || 0; if (!siteId || best <= was) return { best: was, isNew: false };
   all[siteId] = Math.min(SACK.max, best); store.set(SACK.key, all); return { best: all[siteId], isNew: true };
 }
+// R373 (fra Rune): Tiny falt i en bonusrunde, men skjermen sa bare «Klarte det!». Teksten sier nå først hva som skjedde i bonusrunden, så at broen er bestått.
+// d = sack.done { best, tried, broke, full, brk }, T = oversetter, name = (trinn) => sekkens navn, what/where = delen som røk (alt oversatt)
+export function sackFellText(T, d, { name, what = '', where = '' } = {}) {
+  if (!d || !d.broke) return '';
+  const a = d.brk && what ? T('sack.fellWhat', { name: name(d.tried), what, where }) : T('sack.fell', { name: name(d.tried) });
+  return a + (d.brk?.truss ? ' ' + T('sack.inTruss') : '') + (d.brk?.how ? ' ' + T('sack.how.' + d.brk.how) : '') + ' ' + (d.best ? T('sack.stillPass', { best: name(d.best) }) : T('sack.stillPass0'));
+}
+export const sackBonus = (d) => (d ? { n: Math.max(0, Math.min(SACK.max, d.best | 0)), of: SACK.max } : null);   // linja på resultatkortet
 export const sackBest = (store, siteId) => cleanSack(store.get(SACK.key, {}))[siteId] || 0;
 export const sackPips = (n) => '🎒'.repeat(Math.max(0, Math.min(SACK.max, n | 0)));
 // R287 (fra Rune): hvor broen røk i sekk-stigen. brk = første brudd i runden { kind, id, u, v }, anchors = stedets to hovedankre [{u,v}], partType = typen til delen (f.eks. 'rod_steel_350').
