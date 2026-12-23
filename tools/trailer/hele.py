@@ -47,7 +47,7 @@ for n, g in (('21', .5), ('24', .7), ('25', .55)): put(dunk(40, 1.1), AT[n], g)
 for n in ('22', '23', '28b'): put(dunk(52, .5), AT[n], .4)
 z = AT['21']
 for i in range(10): put(noise(.12, 10) * np.exp(-t(.12) * 30), z + 6 + i * 11, .10, .15 * (-1) ** i)
-z = AT['22']; x = t(.7); put(np.sin(2 * np.pi * (190 * x + 60 * x * x) + 5 * np.sin(2 * np.pi * 15 * x) * np.exp(-x * 3)) * np.exp(-x * 4), z + 4, .34); put(glid(300, 900, .5), z + 6, .12); put(dunk(60, .5), z + 34, .5)
+z = AT['22']; x = t(.7); put(np.sin(2 * np.pi * (190 * x + 60 * x * x) + 5 * np.sin(2 * np.pi * 15 * x) * np.exp(-x * 3)) * np.exp(-x * 4), z + 9, .36); put(glid(300, 900, .5), z + 10, .12); put(dunk(60, .5), z + 47, .5)
 z = AT['23']; x = t(1.35); put(fade(np.sign(np.sin(2 * np.pi * np.cumsum(150 + 14 * np.sin(2 * np.pi * 5 * x) + 90 * np.clip((x - .9) / .35, 0, 1)) / SR)), .1, .1) * (.4 + .6 * x / 1.35), z, .09, -.3); put(noise(.4, 12) * np.sin(np.pi * t(.4) / .4), z + 27, .22); put(dunk(64, .5), z + 39, .6)
 z = AT['28b']; put(glid(1500, 420, .5), z, .10); put(dunk(66, .5), z + 9, .5); [put(tapp(2300, .03), z + 14 + i * 2, .12, .2) for i in range(7)]
 z = AT['24']; x = t(1.1); put(fade(norm(smooth(np.sin(2 * np.pi * np.cumsum(70 + 26 * np.sin(np.pi * x / 1.1)) / SR) * (1 + .8 * np.sin(2 * np.pi * 27 * x)) + .4 * rng.normal(size=len(x)), 8)), .15, .4), z + 8, .42)
@@ -58,7 +58,7 @@ z = AT['25']; d = 112 / FPS; put(fade(noise(d, 34) * (.6 + .4 * np.sin(2 * np.pi
 # --- broene ---
 z = AT['26a']; put(fade(part(calm, 100 / FPS), .05, .4), z, .22)
 for i in range(1, 12): put(tapp(900 + 70 * i) + .5 * tre(.05)[:int(SR * .05)], z + 6 + i * 4, .30, .06 * (i - 6))
-z = AT['26b']; B = dict(knak=int(os.environ.get('KNAK', 22)), fall=int(os.environ.get('FALL', 58)), land=int(os.environ.get('LAND', 76)))
+z = AT['26b']; B = dict(knak=int(os.environ.get('KNAK', 26)), fall=int(os.environ.get('FALL', 64)), land=int(os.environ.get('LAND', 84)))
 for i in range(4): put(fade(noise(.18, 24) * np.sin(2 * np.pi * (90 + 12 * i) * t(.18)), .02, .08), z + 2 + i * 5, .3)
 put(tre(.4), z + B['knak'], .9); put(dunk(48, .7), z + B['knak'], .5); put(tre(.3), z + B['knak'] + 9, .55, .3); put(tre(.3), z + B['knak'] + 20, .45, -.3)
 put(glid(1100, 240, (B['land'] - B['fall']) / FPS + .1), z + B['fall'], .16); put(dunk(56, .7), z + B['land'], .8); put(tre(.3), z + B['land'] + 5, .4, .4)
