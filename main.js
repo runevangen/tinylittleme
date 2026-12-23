@@ -2063,7 +2063,7 @@ canvas.addEventListener('pointermove', (e) => {
 // R356 (fra Rune): gyro som finsikte. Små vridninger av telefonen legges oppå tommelens drag; hviler i byggeskjermen, menyer, film og kart, og når et kamerasving går.
 let gyroMode = TOUCH ? gyroNorm(store.get(GYRO.key, GYRO.def)) : 'av', gyroDeg = 0, gyroLast = 0, gyroCard = false;
 if (TOUCH) { const f = addFavOnce(store.get(FAV.key, []), 'gyro', store.get(GYRO.favKey, false)); if (f) store.set(FAV.key, f); store.set(GYRO.favKey, true); }   // fra Rune: ligger i ★ Favoritter fra første start
-let gyroAccel = store.get('tlm.gyroaccel', true);   // R367: styrke etter fart
+let gyroAccel = store.get('tlm.gyroaccel2', false);   // R367: styrke etter fart; av fra R368 (Rune: det rykket), kan prøves i Admin
 let gyroQuick = store.get('tlm.gyroquick', true); const gyro = createGyro({ quick: () => gyroQuick, accel: () => gyroAccel });   // R365: raskt svar
 const gyroV = createGyroView({ T, onAsk: () => gyroAcc.ask(true), onClose: () => { if (gyroAcc.state !== 'paa') { setGyro('av'); store.set(GYRO.key, gyroMode); buildPanel(); } } });   // LUKK uten gyro: valget går tilbake til Av
 const gyroAcc = createGyroAccess({ getEvent: () => window.DeviceOrientationEvent, target: window,
@@ -2090,7 +2090,7 @@ function glideTick(dt, ix, iz) {
   if (camGlide.gliding && !glideWas) logEv('kamera', 'glir bak figuren'); glideWas = camGlide.gliding;
 }
 function gyroTick() {
-  if (gyroMode === 'av') return; const now = performance.now(), late = now - gyroLast > 300, g = gyro.take(GYRO.gain[gyroMode]); gyroLast = now; if (gyroV.open) gyroV.move(g.yaw, g.pitch); else if (!gyroCard && ['venter', 'nektet', 'stille'].includes(gyroAcc.state) && gyroOk()) { gyroCard = true; gyroV.show(); gyroV.state(gyroAcc.state); } if (late /* vridning mens spillet sto stille gir ikke rykk */ || !gyroOk() || (!g.yaw && !g.pitch)) return;
+  if (gyroMode === 'av') return; const now = performance.now(), late = now - gyroLast > 300, g = gyro.take(GYRO.gain[gyroMode], !late && (gyroV.open || gyroOk()) ? (now - gyroLast) / 1000 : 0 /* R368: jevnt; hviler gyroen, tømmes den */); gyroLast = now; if (gyroV.open) gyroV.move(g.yaw, g.pitch); else if (!gyroCard && ['venter', 'nektet', 'stille'].includes(gyroAcc.state) && gyroOk()) { gyroCard = true; gyroV.show(); gyroV.state(gyroAcc.state); } if (late /* vridning mens spillet sto stille gir ikke rykk */ || !gyroOk() || (!g.yaw && !g.pitch)) return;
   cam.yaw += g.yaw; lookT.user(g.yaw); const lim = viewFirst ? [-1.25, 1.25] : viewMode === 'shoulder' ? [-0.85, 1.2] : [-0.85, 1.35]; cam.pitch = Math.min(lim[1], Math.max(lim[0], cam.pitch - g.pitch));
   gyroDeg += Math.hypot(g.yaw, g.pitch) * 57.3; if (g.fast) lastDrag = performance.now() / 1000;
 }
@@ -2642,7 +2642,7 @@ const SETTINGS = [
   ...(!TOUCH ? [fl('mouselook', 'styring', 'Musestyring (klikk i bildet: mus ser deg rundt, venstre = TA, høyre = GREP)', true, () => mouseLook, kp('tlm.mouselook', (v) => { mouseLook = v; if (!v && document.pointerLockElement) document.exitPointerLock(); }))] : []),
   fl('aimthrow', 'styring', 'Kast med dra og slipp (hold TA, dra ned)', true, () => aimThrowOn, kp('tlm.aimthrow', (v) => { aimThrowOn = v; })),
   fl('camrelay', 'kamera', 'Dra fra knapper, kantfeltet rundt dem og toppbåndet dreier kameraet (høyre tommel)', true, () => camRelayOn, kp('tlm.camrelay', (v) => { camRelayOn = v; relay.clear(); logEv('kamera', v ? 'dra fra knapper på' : 'dra fra knapper av'); })),
-  fl('gyroaccel', 'admin', 'Gyro: styrke etter fart (R367): sakte vridning gir fint sikte, rask vridning gir stor sving. Av = samme styrke i alle farter (til sammenligning)', true, () => gyroAccel, kp('tlm.gyroaccel', (v) => { gyroAccel = v; gyro.clear(); logEv('gyro', v ? 'styrke etter fart på' : 'styrke etter fart av'); })),
+  fl('gyroaccel', 'admin', 'Gyro: styrke etter fart (R367): sakte vridning gir fint sikte, rask vridning gir stor sving. Av (standard fra R368) = samme styrke i alle farter', false, () => gyroAccel, kp('tlm.gyroaccel2', (v) => { gyroAccel = v; gyro.clear(); logEv('gyro', v ? 'styrke etter fart på' : 'styrke etter fart av'); })),
   fl('gyroquick', 'admin', 'Gyro: raskt svar (R365): rask vridning glattes ikke, og langsom vridning virker helt ned. Av = som før v2.456 (til sammenligning)', true, () => gyroQuick, kp('tlm.gyroquick', (v) => { gyroQuick = v; gyro.clear(); logEv('gyro', v ? 'raskt svar på' : 'raskt svar av'); })),
   rg('camslop', 'admin', 'Kamera: piksler fingeren må flytte seg fra en knapp før det regnes som dra', CAM_SLOP, 3, 24, 1, () => camSlop, kp('tlm.camslop', (v) => { camSlop = v; })),
   sl('lookturn', 'styring', 'Figuren snur seg dit du ser når den står stille (hodet med en gang, kroppen når du ser langt til siden)', LOOK.def, LOOK.steps, () => lookTurn, (v) => { lookTurn = lookNorm(v); store.set(LOOK.key, lookTurn); lookT.reset(); logEv('innstilling', `figuren snur seg: ${lookTurn}`); }),

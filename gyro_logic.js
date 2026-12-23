@@ -9,6 +9,7 @@ export const GYRO = {
   soft: 3,                     // grader/s: under dette dempes vridningen gradvis (skjelving), men blir aldri null
   // R367: styrke etter fart: ganges med valgt styrke. Normal (2,5) blir 1,5 når du vrir sakte og 4 når du vrir raskt, rett linje imellom
   accMin: 0.6, accMax: 1.6, accLo: 10, accHi: 60,   // grader/s
+  even: 0.022,                 // s: R368: vridningen slippes jevnt ut over bildene, så målinger i utakt med skjermen ikke blir hopp
   hold: 8,                     // grader/s: vrir du raskere enn dette, venter autokameraet
   jump: 25, gap: 250,          // hopp i målingen (grader) eller pause (ms): hoppes over i stedet for å rykke i bildet
   waitMs: 3000,                // så lenge ventes det på første måling før spillet sier fra
@@ -81,7 +82,11 @@ export function createGyro({ quick = () => true, accel = () => false } = {}) {  
       } else if (prev && dt <= 0) return; else vy = vp = sy = sp = 0;
       prev = R; prevT = t; prevA = angle;
     },
-    take(gain) { const o = { yaw: outY * gain, pitch: outP * gain, fast: Math.hypot(vy, vp) / D > GYRO.hold }; outY = outP = 0; return o; },
+    // dt = tiden siden forrige bilde (s): bare en del av vridningen slippes ut, resten i de neste bildene (ingenting blir borte). Uten dt: alt på en gang
+    take(gain, dt) {
+      const k = dt > 0 ? 1 - Math.exp(-dt / GYRO.even) : 1, end = k === 1 || Math.hypot(outY, outP) < 1e-5, y = end ? outY : outY * k, p = end ? outP : outP * k;
+      outY -= y; outP -= p; return { yaw: y * gain, pitch: p * gain, fast: Math.hypot(vy, vp) / D > GYRO.hold };
+    },
   };
 }
 // Bevegelse krever tillatelse på iPhone, og Safari spør bare når spørsmålet kommer rett fra et trykk på en knapp. ask(true) = fra et slikt trykk (spør alltid på nytt, også om et tidligere svar aldri kom).

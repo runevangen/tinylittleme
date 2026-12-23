@@ -26,7 +26,7 @@ I dag er bunnen bygd i lag (grunnskjerm `buildux_view.js`, hjørneknapper R221, 
 ### [x] Fast layout-test i Playwright for byggeskjermen (R282, v2.363)
 `tools/live_buildlayout.cjs` er utdatert (leter etter ⌂ MENY, fjernet i v2.355, og feiler også på `main`). Lag den på nytt: iPhone 14 og 360 px, Bygglab-sted og Hyllebroen, i tre tilstander (bygging, valgt stav, PRØV), og sjekk at knappene ikke dekker hverandre, kostnadslinjen eller broen. Kjør den i `npm run boot`-løpet, så en layoutfeil stopper push til `main`.
 
-### [ ] Stålbroen roligere i selve fysikken (fra Rune, R295)
+### [x] Stålbroen roligere i selve fysikken (fra Rune, R295; gjort i R329, v2.412)
 R295 roet bare tegningen. Demping av stålkulene (`damp` 0,95 i `GRID_MAT.steel`) halverer svingningene på sted 8, men endrer utfallet for stue1, bad1, barn2 og verksted1; et stivere stål (flere delsteg, SUB 8) halverer nedbøyningen, men krever ny kalibrering (37 tester røde). Begge trenger at fasit- og stjernebyggene kalibreres på nytt.
 
 ## Fysikk først (fra Rune, 2026-12-17: «fysikk, fysikk og fysikk»)
@@ -36,7 +36,7 @@ Kostnad er ikke i fokus nå. Neste runder går til fysikken, testet i Byggeskole
 Første steg (R297, v2.379): «Stiv fysikk (prøve)» under ⚙ → Admin. Årsak funnet: løseren er posisjonsbasert og får for få runder, så lange stavkjeder blir som gummi (sted 16: med vanlig fysikk taper aldri en flat stålbjelke, derfor har stedet bare tre og tau). Ekstra runder bare for staver og ledd gjør fagverket stivt. Neste: lage Byggeskolens leksjoner på nytt for stiv fysikk og gjøre den til standard. Med stiv fysikk endrer disse svar: tre alene taper (lab1), kongestolpe av tre ryker i Ingeniør, uten diagonaler gir bygget etter, tre i stedet for kabel feiler, flate trerader taper, svak tre-bro gir hint, Runes jernbro (test_sack), MONSTERSEKK/klatring og tunnel-trinn. Stjernebyggene lages på nytt med `node tools/make_stars2.mjs` (bare Byggeskolens rader; lab16 er lagt inn for hånd).
 En trekantbro (fagverk) skal tåle klart mer og bøye seg mindre enn en flat bjelke med samme materiale, fordi stavene bare trekkes eller presses. Mål: på et langt spenn (sted 16) ryker eller bøyer den flate broen seg for mye, mens fagverket holder. Se på stive knuter og stavenes bøying (`TRUSS_ALPHA`, `axial` i `build_phys.js`).
 
-### [ ] Stålet roes i selve fysikken
+### [x] Stålet roes i selve fysikken (R329, v2.412)
 Se «Stålbroen roligere i selve fysikken» over: demping eller stivere stål, med ny kalibrering av fasit- og stjernebyggene.
 
 ## Brobygging 2.0 (fra Rune, 2026-12-17)
@@ -123,7 +123,7 @@ Rune: styringen er bedre, men kan fortsatt bli bedre. Undersøkt 22. des. **Kild
 
 **Forslag, i rekkefølge**
 1. **Raskere svar (gjort, R365, v2.456):** glatt bare langsom vridning, og bytt sperren under 1,2 grader/s med en myk overgang. Liten jobb, måles i `test_gyro.mjs` (forsinkelse og skjelving).
-2. **Styrke etter fart (gjort, R367, v2.457):** sakte vridning gir fint sikte, rask gir stor sving, så 90 grader krever mindre vridning. Startverdi: ca. 1,5 sakte og 4 raskt.
+2. **Styrke etter fart (prøvd i R367, rykket for Rune; av som standard fra R368, v2.458):** sakte vridning gir fint sikte, rask gir stor sving, så 90 grader krever mindre vridning. Startverdi: ca. 1,5 sakte og 4 raskt.
 3. **Rett fram-knapp:** ett trykk legger kameraet bak tiny (dobbelttrykk og ◎ gjør dette alt; vurder om det må være lettere å finne når gyro er på).
 4. **Gyro av mens tommelen drar** på skjermen, så de to ikke motarbeider hverandre. Usikkert: kilden foretrekker begge samtidig.
 5. **Lavere styrke opp og ned**, som eget valg i Admin først.

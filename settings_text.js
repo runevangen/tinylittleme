@@ -214,7 +214,7 @@ export const SETTING_TEXT = {
   inertia: ['Treghet (lav = kjapp, høy = tung)', 'Inertia (low = quick, high = heavy)'],
   speedscale: ['Gangfart', 'Walking speed'],
   stickcurve: ['Stikke: følsomhet (1 = lineær, høyere = finere i midten)', 'Stick: sensitivity (1 = linear, higher = finer in the middle)'],
-  gyroaccel: ['Gyro: styrke etter fart (av = lik styrke, til sammenligning)', 'Gyro: strength by speed (off = same strength, for comparison)'],
+  gyroaccel: ['Gyro: styrke etter fart (prøve; av = lik styrke)', 'Gyro: strength by speed (trial; off = same strength)'],
   gyroquick: ['Gyro: raskt svar (av = som før, til sammenligning)', 'Gyro: quick response (off = as before, for comparison)'],
   gyro: ['Gyro: finsikte (vri telefonen litt for å justere blikket; dra som før for store vendinger). Hviler når du bygger', 'Gyro: fine aim (turn the phone slightly to adjust the view; drag as before for big turns). Rests while you build'],
   stickfloat: ['Flytende stikke (følger tommelen) i stedet for en fast stikke', 'Floating stick (follows your thumb) instead of a fixed stick'],

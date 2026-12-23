@@ -42,6 +42,12 @@ const feed = (fn, sec, hz = 60, opt = {}) => { const g = createGyro(opt); let Y 
   let last = 0; for (const r of [5, 15, 30, 45, 60, 90]) { const y = Y(r, true); assert.ok(y >= last - 1e-6, `styrken går aldri ned når farten øker (${r})`); last = y; }
   const a = feed((t) => [Math.min(t, 0.5) * 72, 70], 1, 30, { accel: () => true }).Y, b = feed((t) => [Math.min(t, 0.5) * 72, 70], 1, 60, { accel: () => true }).Y; near(a, b, 3, 'likt ved 30 og 60 målinger i sekundet');
   const s = feed((t) => [0.03 * Math.sin(t * 50), 70 + 0.03 * Math.cos(t * 61)], 10, 60, { accel: () => true }); assert.ok(s.m < 0.02, 'skjelving er ikke tydeligere'); }
+// R368: jevnt fra bilde til bilde når målingene kommer i utakt med skjermen (noen bilder får ingen, andre to)
+{ const kjor = (even) => { const g = createGyro(), v = []; let k = 0, seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, ev = Array.from({ length: 60 }, (_, i) => ({ t: i / 60, at: i / 60 + 0.01 + rnd() * 0.01 }));
+    for (let f = 1; f <= 90; f++) { while (k < ev.length && ev[k].at <= f / 60) { const u = ev[k].t; g.push({ alpha: 30 * (u - Math.sin(2 * Math.PI * u) / (2 * Math.PI)), beta: 70, gamma: 0 }, 0, 1000 + u * 1000); k++; } v.push(g.take(1, even ? 1 / 60 : 0).yaw / D); }
+    let s = 0; for (let i = 1; i < v.length; i++) s += (v[i] - v[i - 1]) ** 2; return { hopp: Math.sqrt(s / v.length), sum: v.reduce((a, b) => a + b, 0) }; };
+  const a = kjor(false), b = kjor(true); console.log(`hopp mellom bildene: ${a.hopp.toFixed(3)} -> ${b.hopp.toFixed(3)} grader`); assert.ok(b.hopp < a.hopp * 0.5, 'minst halvert'); near(a.sum, b.sum, 0.01, 'hele vridningen kommer med');
+  const mj = fs.readFileSync('main.js', 'utf8'); assert.ok(/gyroaccel2', false\)/.test(mj), 'styrke etter fart er av som standard'); }
 // tillatelse: bare et trykk på knappen spør; et svar som aldri kommer sperrer ikke neste trykk (v2.439: iPhone spurte aldri)
 { const L = {}, tgt = { addEventListener: (k, f) => { L[k] = f; }, removeEventListener: (k) => { delete L[k]; } }, S = [], T = []; let n = 0, ans = () => Promise.reject(Object.assign(new Error('x'), { name: 'NotAllowedError' })), data = 0;
   const E = { requestPermission: () => { n++; return ans(); } }, A = createGyroAccess({ getEvent: () => E, onData: () => { data++; }, onState: (s) => S.push(s), target: tgt, later: (f) => T.push(f) }), tick = () => new Promise((r) => setTimeout(r, 0));
