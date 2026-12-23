@@ -2,6 +2,7 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r365-gyro-rask', version: '2.456', date: '2026-12-23', title: 'Gyroen svarer raskere: blikket følger telefonen med en gang.', how: 'Trykk ⚙ → ★ Favoritter → «Gyro: finsikte» og velg Normal. Vri telefonen raskt til siden, og så veldig sakte. Blikket skal følge med begge ganger.', level: '', spot: null },
   { id: 'r362-gammel-bro', version: '2.454', date: '2026-12-23', title: 'En bro du bygget før blir stående, også når du bare åpner byggeskjermen og går ut igjen.', how: 'Gå til en bro du har bygget før. Trykk BYGG og så ←. Broen skal fortsatt stå der.', level: 'trapp', spot: null },
   { id: 'r364-dukkehuset', version: '2.453', date: '2026-12-23', title: 'Dukkehuset viser hvor langt du er kommet: ett rom per nivå, og rommet tennes når du er i mål.', how: 'Hovedmenyen → DUKKEHUSET. Trykk på et rom som lyser for å spille det igjen, eller på NESTE. Etter neste mål: trykk NESTE BRETT og se rommet bli tent.', level: '', spot: null },
   { id: 'r363-bygg-admin', version: '2.453', date: '2026-12-23', title: 'Ryddigere innstillinger: byggevalgene er borte fra ⚙, og alle får den nye byggingen.', how: 'Trykk ⚙ og se at gruppen «Bygging og Byggeskolen» er borte.', level: '', spot: null },

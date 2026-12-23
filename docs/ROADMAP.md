@@ -36,6 +36,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R365 · Gyro: raskere svar (Fra Rune, valgt 23. des) (v2.456)
+**Bakgrunn:** forslag 1 i `BACKLOG.md` («Gyro: lære av andre spill»). **Gjort:** bare langsom vridning glattes, og sperren under 1,2 grader/s er en myk overgang. Forsinkelse 37 → 0 ms i `test_gyro.mjs`. **Gjenstår:** Runes dom på iPhone; så forslag 2 (styrke etter fart).
+
 ### [x] R362 · Bygg om de 9 gamle byggestedene til rutenett (Fra Rune, etter R361)
 **Bakgrunn:** 11 av 35 steder mangler rutenett i brettfila. `bro1` (Hyllebroen) og `kjokken1` (Kjøkkenbroen) får det når brettet lastes (`grid_play.js`) og har alt den nye skjermen; de mangler bare eget oppdrag. De 9 andre bruker den gamle skjermen (tape, ledd): `barn1` (barnerom), `kjokk1` (kjokken), `trapp1`, `trapp2a`, `vippe1`, `vippe2a`, `bad1` i `bad2`, og de to stedene i `kontroll`. De har derfor heller ikke sekkrunder, trollmann eller det nye brofestet.
 **Krav:** (1) hvert sted får `grid` med mål (`stage`), budsjett og prøvd fasit (`grid.solution`), broene først, så Trapp (mønster: `lab2`) og Vippe (mønster: `lab3`); (2) nivåene kan fortsatt fullføres, også på Ekspert (den harde veien), og gås med `walk_route`; nivå 4–6 lages på nytt med `make_variants`; (3) et bygg spilleren alt har bestått, forsvinner ikke: stedet er fortsatt løst, og delene kommer tilbake til lageret; (4) `test_boardfasit.mjs` dekker de nye stedene; (5) når ingen steder bruker den lenger, slettes den gamle skjermen og TAPE/LEDD-koden, i en egen utlegging.

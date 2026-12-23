@@ -4,6 +4,9 @@ export const GYRO = {
   key: 'tlm.gyro', favKey: 'tlm.gyrofav', def: 'av', gain: { av: 0, svak: 1.5, normal: 2.5, sterk: 4 },
   dead0: 1.2, dead1: 5,        // grader/s: under dead0 skjer ingenting (skjelving), mykt opp til fullt utslag ved dead1
   tau: 0.045,                  // s: demping av farten (tar bort små hakk, merkes ikke som treghet)
+  // R365: raskt svar (standard). Rask vridning går rett gjennom, bare langsom glattes; og ingen sperre nederst, bare gradvis svakere (GamepadMotionHelpers gjør det slik)
+  slow: 4, quick: 12,          // grader/s: under slow glattes alt, over quick ingenting, gradvis imellom
+  soft: 3,                     // grader/s: under dette dempes vridningen gradvis (skjelving), men blir aldri null
   hold: 8,                     // grader/s: vrir du raskere enn dette, venter autokameraet
   jump: 25, gap: 250,          // hopp i målingen (grader) eller pause (ms): hoppes over i stedet for å rykke i bildet
   waitMs: 3000,                // så lenge ventes det på første måling før spillet sier fra
@@ -11,6 +14,9 @@ export const GYRO = {
 const D = Math.PI / 180;
 export const gyroNorm = (v) => (Object.hasOwn(GYRO.gain, v) ? v : GYRO.def);
 export const softDead = (rate, d0 = GYRO.dead0, d1 = GYRO.dead1) => { const k = Math.min(1, Math.max(0, (Math.abs(rate) - d0) / (d1 - d0))); return rate * k; };
+// R365: hvor stor del av en fart (grader/s) som går rett gjennom uten glatting (0–1), og dempingen helt nederst
+export const directOf = (r) => Math.min(1, Math.max(0, (r - GYRO.slow) / (GYRO.quick - GYRO.slow)));
+export const tighten = (r) => Math.min(1, r / GYRO.soft);
 // telefon → verden (z opp), rekkefølge Z-X-Y som i nettleserens spesifikasjon
 export function rotOf(alpha, beta, gamma) {
   const a = alpha * D, b = beta * D, g = gamma * D, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cg = Math.cos(g), sg = Math.sin(g);
@@ -49,9 +55,9 @@ export function createStay() {
     },
   };
 }
-export function createGyro() {
-  let prev = null, prevT = 0, prevA = 0, vy = 0, vp = 0, outY = 0, outP = 0, n = 0;
-  const stay = createStay(), clear = () => { prev = null; vy = vp = outY = outP = 0; stay.reset(); };
+export function createGyro({ quick = () => true } = {}) {   // quick() = false: svaret som før R365 (Admin, til sammenligning)
+  let prev = null, prevT = 0, prevA = 0, vy = 0, vp = 0, sy = 0, sp = 0, outY = 0, outP = 0, n = 0;
+  const stay = createStay(), clear = () => { prev = null; vy = vp = sy = sp = outY = outP = 0; stay.reset(); };
   return {
     get n() { return n; }, get side() { return stay.side; }, clear,
     push({ alpha, beta, gamma }, angle, t) {
@@ -61,9 +67,14 @@ export function createGyro() {
         const d = turnOf(prev, R, angle);
         if (d.size < GYRO.jump) {
           const k = 1 - Math.exp(-dt / GYRO.tau); vy += (d.yaw / dt - vy) * k; vp += (d.pitch / dt - vp) * k;
-          const r = Math.hypot(vy, vp) / D, f = r > 0 ? softDead(r) / r : 0; if (stay.step(d.yaw / D, vy / D, dt)) outY += vy * f * dt; outP += vp * f * dt;
-        } else vy = vp = 0;
-      } else if (prev && dt <= 0) return; else vy = vp = 0;
+          let ry = vy, rp = vp, f;
+          if (quick()) {   // resten som ikke går rett gjennom, glattes for seg, så hele vridningen kommer med
+            const y = d.yaw / dt, p = d.pitch / dt, w = directOf(Math.hypot(y, p) / D); sy += (y * (1 - w) - sy) * k; sp += (p * (1 - w) - sp) * k;
+            ry = y * w + sy; rp = p * w + sp; f = tighten(Math.hypot(ry, rp) / D);
+          } else { const r = Math.hypot(vy, vp) / D; f = r > 0 ? softDead(r) / r : 0; }
+          if (stay.step(d.yaw / D, vy / D, dt)) outY += ry * f * dt; outP += rp * f * dt;
+        } else vy = vp = sy = sp = 0;
+      } else if (prev && dt <= 0) return; else vy = vp = sy = sp = 0;
       prev = R; prevT = t; prevA = angle;
     },
     take(gain) { const o = { yaw: outY * gain, pitch: outP * gain, fast: Math.hypot(vy, vp) / D > GYRO.hold }; outY = outP = 0; return o; },

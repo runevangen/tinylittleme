@@ -2063,7 +2063,7 @@ canvas.addEventListener('pointermove', (e) => {
 // R356 (fra Rune): gyro som finsikte. Små vridninger av telefonen legges oppå tommelens drag; hviler i byggeskjermen, menyer, film og kart, og når et kamerasving går.
 let gyroMode = TOUCH ? gyroNorm(store.get(GYRO.key, GYRO.def)) : 'av', gyroDeg = 0, gyroLast = 0, gyroCard = false;
 if (TOUCH) { const f = addFavOnce(store.get(FAV.key, []), 'gyro', store.get(GYRO.favKey, false)); if (f) store.set(FAV.key, f); store.set(GYRO.favKey, true); }   // fra Rune: ligger i ★ Favoritter fra første start
-const gyro = createGyro();
+let gyroQuick = store.get('tlm.gyroquick', true); const gyro = createGyro({ quick: () => gyroQuick });   // R365: raskt svar
 const gyroV = createGyroView({ T, onAsk: () => gyroAcc.ask(true), onClose: () => { if (gyroAcc.state !== 'paa') { setGyro('av'); store.set(GYRO.key, gyroMode); buildPanel(); } } });   // LUKK uten gyro: valget går tilbake til Av
 const gyroAcc = createGyroAccess({ getEvent: () => window.DeviceOrientationEvent, target: window,
   onData: (e) => gyro.push(e, screen.orientation?.angle ?? ((window.orientation || 0) + 360) % 360, e.timeStamp || performance.now()),
@@ -2641,6 +2641,7 @@ const SETTINGS = [
   ...(!TOUCH ? [fl('mouselook', 'styring', 'Musestyring (klikk i bildet: mus ser deg rundt, venstre = TA, høyre = GREP)', true, () => mouseLook, kp('tlm.mouselook', (v) => { mouseLook = v; if (!v && document.pointerLockElement) document.exitPointerLock(); }))] : []),
   fl('aimthrow', 'styring', 'Kast med dra og slipp (hold TA, dra ned)', true, () => aimThrowOn, kp('tlm.aimthrow', (v) => { aimThrowOn = v; })),
   fl('camrelay', 'kamera', 'Dra fra knapper, kantfeltet rundt dem og toppbåndet dreier kameraet (høyre tommel)', true, () => camRelayOn, kp('tlm.camrelay', (v) => { camRelayOn = v; relay.clear(); logEv('kamera', v ? 'dra fra knapper på' : 'dra fra knapper av'); })),
+  fl('gyroquick', 'admin', 'Gyro: raskt svar (R365): rask vridning glattes ikke, og langsom vridning virker helt ned. Av = som før v2.456 (til sammenligning)', true, () => gyroQuick, kp('tlm.gyroquick', (v) => { gyroQuick = v; gyro.clear(); logEv('gyro', v ? 'raskt svar på' : 'raskt svar av'); })),
   rg('camslop', 'admin', 'Kamera: piksler fingeren må flytte seg fra en knapp før det regnes som dra', CAM_SLOP, 3, 24, 1, () => camSlop, kp('tlm.camslop', (v) => { camSlop = v; })),
   sl('lookturn', 'styring', 'Figuren snur seg dit du ser når den står stille (hodet med en gang, kroppen når du ser langt til siden)', LOOK.def, LOOK.steps, () => lookTurn, (v) => { lookTurn = lookNorm(v); store.set(LOOK.key, lookTurn); lookT.reset(); logEv('innstilling', `figuren snur seg: ${lookTurn}`); }),
   fl('dbltap', 'styring', 'Dobbelttrykk på skjermen sentrerer kameraet', true, () => dblTapOn, kp('tlm.dbltap', (v) => { dblTapOn = v; })),
@@ -2895,7 +2896,7 @@ function buildReportInfo() {
     buildPhys: (() => { try { return bld.fam?.line?.() || ''; } catch (e) { return ''; } })(),   // R247: byggefysikk (Familie / Ingeniør) og hva som skjedde i siste prøve (varsler, holdt på nådetid, støtte)
     buildCode: (() => { try { const c = bld.exportText?.(); return c && c.length <= 1500 ? c : ''; } catch (e) { return ''; } })(),   // R103: byggekoden følger rapporten når byggeskjermen er oppe, så bygget kan gjenskapes
     where: currentScreen().label, screen: `${innerWidth}×${innerHeight} @${devicePixelRatio}x`, touch: TOUCH, platform: `${TOUCH ? 'mobil' : 'PC'} (${platform.pref === 'auto' ? 'automatisk' : 'valgt'}; berøring ${platform.coarse ? 'hovedpeker' : 'nei'}, mus ${platform.fine ? 'ja' : 'nei'}, berøringspunkter ${platform.touchPoints})`, preset: PRESETS[presetName].label, clock: Math.round(clock), points: points(),
-    perf: perfLine + ' · shadere ' + shw.line() + (gyroMode !== 'av' ? ` · gyro ${gyroMode} (${gyroAcc.state}${gyroAcc.error ? ' ' + gyroAcc.error : ''}), ${gyro.n} målinger, ${Math.round(gyroDeg)}° dreid` : ''),
+    perf: perfLine + ' · shadere ' + shw.line() + (gyroMode !== 'av' ? ` · gyro ${gyroMode}${gyroQuick ? '' : ' uten raskt svar'} (${gyroAcc.state}${gyroAcc.error ? ' ' + gyroAcc.error : ''}), ${gyro.n} målinger, ${Math.round(gyroDeg)}° dreid` : ''),
     fpsRun: [startProbe.done ? startProbe.line() : '', frunReport(store.get(FPSRUN.storeKey, {}))].filter(Boolean).join('\n'),   // R217
     fps: (perf.n ? `${levelId}: ${(1000 * perf.n / perf.sum).toFixed(0)} fps snitt, verste bilde ${Math.round(perf.worst)} ms, oppløsning ${renderer.getPixelRatio().toFixed(2)}×${hakkOn ? ` · lange bilder: ${perf.h33} over 33 ms, ${perf.h50} over 50 ms${perf.bworst ? `, verste i byggeskjermen ${Math.round(perf.bworst)} ms` : ''}` : ''}` : 'fps ukjent') + fpsRoomsLine(),   // R85: snitt per rom (lagret i nettleseren) så rapporten viser hvilke rom som er trege
     pos: [player.x, player.y, player.z].map((v) => +v.toFixed(1)), state: player.state, target: t.final ? 'målet' : t.label, stats: { ...stats },

@@ -122,7 +122,7 @@ Rune: styringen er bedre, men kan fortsatt bli bedre. Undersøkt 22. des. **Kild
 - (4) og (5) mangler: samme styrke i alle farter og begge akser.
 
 **Forslag, i rekkefølge**
-1. **Raskere svar:** glatt bare langsom vridning, og bytt sperren under 1,2 grader/s med en myk overgang. Liten jobb, måles i `test_gyro.mjs` (forsinkelse og skjelving).
+1. **Raskere svar (gjort, R365, v2.456):** glatt bare langsom vridning, og bytt sperren under 1,2 grader/s med en myk overgang. Liten jobb, måles i `test_gyro.mjs` (forsinkelse og skjelving).
 2. **Styrke etter fart:** sakte vridning gir fint sikte, rask gir stor sving, så 90 grader krever mindre vridning. Startverdi: ca. 1,5 sakte og 4 raskt.
 3. **Rett fram-knapp:** ett trykk legger kameraet bak tiny (dobbelttrykk og ◎ gjør dette alt; vurder om det må være lettere å finne når gyro er på).
 4. **Gyro av mens tommelen drar** på skjermen, så de to ikke motarbeider hverandre. Usikkert: kilden foretrekker begge samtidig.
