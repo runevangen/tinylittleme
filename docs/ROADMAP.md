@@ -36,8 +36,11 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R372 · Tydelig materiale på broene (Fra Rune, valgt 23. des) (v2.464)
+Ett atlas og ett tegnekall i PRØV (`build_atlas.js`), samme maling på broen i rommet (`build_tex.js`).
+
 ### [x] R371 · Klatring som en klatrer (Fra Rune, valgt 23. des) (v2.463)
-Hender og føtter har faste punkter i veggen og flyttes ett om gangen (`climb_ik_logic.js`, `climb_ik_view.js`). Fysikken er urørt. Neste: R372 teksturer på broene («tydelig materiale»), bare hvis fps er like god.
+Hender og føtter har faste punkter i veggen og flyttes ett om gangen (`climb_ik_logic.js`, `climb_ik_view.js`). Fysikken er urørt.
 
 ### [x] R370 · Mine broer: skuffen på byggeskjermen (Fra Rune, valgt 23. des) (v2.460)
 **Gjort:** broer som holder i PRØV lagres per sted (`tlm.mybridges`, inntil 12), skuffen viser småbilder med pris og stjerner, ett trykk legger broen på brettet (kan angres). **Gjenstår:** Runes dom på iPhone; mulig neste steg: modellhylla i Dukkehuset (skisse C) og deling med lenke.

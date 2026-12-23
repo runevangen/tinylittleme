@@ -2,12 +2,12 @@
 // Logikken (familie, flisestørrelse, tone, knotter) står i build_tex_logic.js. Ingen normalkart: trekornet og børstingen er malt inn, det holder på mobil og koster ingen ekstra tekstur.
 import { rng, hashStr } from './atmos_logic.js';
 import { texKind, hasKnobs, TILE, SURF, faceRepeats, toneFor, uvOffset, knobGrid, KNOB_R, KNOB_H } from './build_tex_logic.js';
-import { paintBoard, paintSteel, paintRope } from './build_atlas.js';   // R372: samme maling som broen i PRØV
+import { paintBoard, paintSteel, paintTread, paintRope } from './build_atlas.js';   // R372: samme maling som broen i PRØV
 
 // tegneoppskrifter: [bredde, høyde i piksler, funksjon(ctx, w, h, r)]. Nøytrale, lyse bilder: delens farge ganges inn av materialet.
 const DRAW = {
   wood: [512, 128, (g, w, h, r) => paintBoard(g, 0, w, h, r, { knots: 2, joint: true })],        // R372: ett bord per flis: årer, kvister, fuge og spiker
-  steel: [512, 64, (g, w, h, r) => paintSteel(g, 0, w, h, r, { rivets: 10 })],                    // børstet, med flens og nagler
+  steel: [512, 128, (g, w, h, r) => { paintSteel(g, 0, w, 64, r, { rivets: 10 }); paintTread(g, 64, w, 64, 48, 8); }],   // øvre halvdel: bjelken fra siden (flens og nagler), nedre: dekket (tåreplate)
   rope: [256, 48, (g, w, h) => paintRope(g, 0, w, h, 8)],                                         // flettede kordeler
   plastic: [64, 64, (g, w, h, r) => {
     g.fillStyle = '#f4f4f4'; g.fillRect(0, 0, w, h);
@@ -56,6 +56,7 @@ export function createBuildTex(THREE, { make, low = false, aniso = 4 } = {}) {
     const kind = texKind(type), g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv, reps = faceRepeats(kind, w, h, d), off = uvOffset(id); if (kind === 'wood' || kind === 'steel') off.v = 0;   // R372: fugen og flensen følger kanten på delen
    
     for (let f = 0; f < 6; f++) for (let i = 0; i < 4; i++) { const j = f * 4 + i; uv.setXY(j, uv.getX(j) * reps[f].u + off.u, uv.getY(j) * reps[f].v + off.v); }
+    if (kind === 'steel') for (let f = 0; f < 6; f++) for (let i = 0; i < 4; i++) { const j = f * 4 + i, t = uv.getY(j) > 0.001 ? 0.985 : 0.015; uv.setY(j, (f === 2 || f === 3 ? 0 : 0.5) + t * 0.5); }   // R372: én bjelkehøyde på sidene, tåreplate over hele dekket
     let out = g;
     if (hasKnobs(type)) out = withKnobs(g, w, h, d, kind, off);
     const n = out.attributes.position.count, tone = toneFor(id), col = new Float32Array(n * 3).fill(tone); out.setAttribute('color', new THREE.BufferAttribute(col, 3));
