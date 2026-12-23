@@ -11,8 +11,8 @@ export const r2Css = () => `
 #bld .bnres .r2c span.new{box-shadow:0 0 0 2px #ffd23f88}
 #bld .bnres .r2b{font:700 11.5px/1.3 system-ui;color:#cfe8ff;text-align:center}
 #bld .bnres .r2b i{font-style:normal;color:#ffd23f}
-#bld.bux.bxland .bnres .r2b,#bld.cbx.cxland .bnres .r2b{display:none}
-#bld.bux.bxland .bnres .r2c span,#bld.cbx.cxland .bnres .r2c span{font-size:9px;padding:1px 4px}
+#bld.bux.bxland .bnres .r2b{display:none}
+#bld.bux.bxland .bnres .r2c span{font-size:9px;padding:1px 4px}
 `;
 export const chipLabel = (T, c) => (c.ok ? '★ ' : '☆ ') + T('r2.' + c.k) + (c.ok ? '' : c.target != null ? ' ' + T('r2.goal', { c: c.k === 'cheap' ? c.target : weightText(c.target) }) : '');
 export const bestLine = (T, e, i, mine) => `<i>${i + 1}.</i> ${esc(T('r2.entry', { cost: e.cost, k: weightText(e.weight), parts: e.parts }))}${mine ? ' ◀' : ''}`;

@@ -69,7 +69,7 @@ lock.reset(); assert.ok(!root._cls.has('blkon'));
 // ---------- filer, CSS, tekster og hekter ----------
 const html = fs.readFileSync('index.html', 'utf8'), main = fs.readFileSync('main.js', 'utf8'), bld = fs.readFileSync('build.js', 'utf8'), i18 = fs.readFileSync('i18n.js', 'utf8'), ch = fs.readFileSync('changes_data.js', 'utf8');
 for (const m of ['buildlock_logic', 'buildlock_view']) assert.ok(html.includes(`'${m}'`), `${m} mangler i files`);
-const css = V.blkCss(); for (const c of ['.bt.top', '.bt.bot', '.tray', '.share', '.lab', '.loads', '.zoom', '.tools', '.hint', '.bux', '.cbx']) assert.ok(css.includes(`#bld.blkon ${c}`), `gamle ${c} skjules`);
+const css = V.blkCss(); for (const c of ['.bt.top', '.bt.bot', '.tray', '.share', '.lab', '.loads', '.zoom', '.tools', '.hint', '.bux']) assert.ok(css.includes(`#bld.blkon ${c}`), `gamle ${c} skjules`);
 assert.ok(/blkon[^}]*display:none!important/.test(css));
 for (const k of ['blk.title', 'blk.line', 'blk.lineNoN', 'blk.linePlay', 'blk.hint', 'blk.go', 'blk.prev', 'blk.nextAria', 'blk.nextLocked', 'blk.firstName']) assert.equal((i18.match(new RegExp(`'${k.replace('.', '\\.')}':`, 'g')) || []).length, 2, `${k} på norsk og engelsk`);
 for (const w of ['TAB', 'tast', 'Enter', 'Space']) assert.ok(!new RegExp(`'blk\\.[a-zA-Z]+': '[^']*${w}`).test(i18.replace(/\n/g, ' ')) , 'ingen taster nevnt: ' + w);

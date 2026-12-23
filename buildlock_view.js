@@ -10,7 +10,7 @@ const SAFE_T = 'max(8px,env(safe-area-inset-top))', SAFE_B = 'max(8px,env(safe-a
 export const blkCss = () => `
 #bld .blkx{display:none;font-family:system-ui}
 #bld.blkon .blkx{display:block}
-#bld.blkon .bt.top,#bld.blkon .bt.bot,#bld.blkon .zoom,#bld.blkon .tools,#bld.blkon .tray,#bld.blkon .gtools,#bld.blkon .gsim,#bld.blkon .gg,#bld.blkon .lab,#bld.blkon .loads,#bld.blkon .share,#bld.blkon .hint,#bld.blkon .bux,#bld.blkon .cbx,#bld.blkon .cxrail,#bld.blkon .bxsheet,#bld.blkon .cxsheet,#bld.blkon .bnres,#bld.blkon .bnnext,#bld.blkon .cxsel,#bld.blkon .gguide,#bld.blkon .bxrail{display:none!important}
+#bld.blkon .bt.top,#bld.blkon .bt.bot,#bld.blkon .zoom,#bld.blkon .tools,#bld.blkon .tray,#bld.blkon .gtools,#bld.blkon .gsim,#bld.blkon .gg,#bld.blkon .lab,#bld.blkon .loads,#bld.blkon .share,#bld.blkon .hint,#bld.blkon .bux,#bld.blkon .cxrail,#bld.blkon .bxsheet,#bld.blkon .cxsheet,#bld.blkon .bnres,#bld.blkon .bnnext,#bld.blkon .cxsel,#bld.blkon .gguide,#bld.blkon .bxrail{display:none!important}
 #bld .blkx .blkscrim{position:absolute;inset:0;background:rgba(8,12,24,.62);pointer-events:auto;z-index:1}
 #bld .blkx button{pointer-events:auto;font-family:system-ui}
 #bld .blkx .blktop{position:absolute;left:0;right:0;top:${SAFE_T};height:48px;display:flex;gap:8px;padding:0 8px;padding-right:max(52px,calc(env(safe-area-inset-right) + 52px));align-items:stretch;z-index:3}

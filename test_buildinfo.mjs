@@ -6,13 +6,11 @@ import * as I from './buildinfo_logic.js';
 import * as BP from './build_phys.js';
 import { LINK_KINDS } from './build_logic.js';
 import { DICT_KEYS, tl } from './i18n.js';
-import { CBX } from './buildux_classic_logic.js';
 
 // 1) kort for alle delene som er åpne, på begge språk
 assert.deepEqual(I.INFO_KINDS, LINK_KINDS, 'ett kort per festedel');
 assert.deepEqual(I.cardKinds(false), ['tape', 'hinge', 'rope', 'band'], 'uten fjær og trinse: fire kort');
 assert.deepEqual(I.cardKinds(true), LINK_KINDS);
-assert.deepEqual([...CBX.tools, ...CBX.extra].map((t) => t.id), I.INFO_KINDS, 'knappene og kortene er samme deler');
 for (const lang of ['nb', 'en']) {
   const T = (k) => tl(lang, k);
   for (const k of [...I.infoKeys(), ...I.useKeys(), 'bi.use.head']) { assert.ok(T(k) && T(k) !== k, `${lang}: ${k} finnes`); }
@@ -54,10 +52,6 @@ for (const k of ['rope', 'band', 'spring']) {
 { const u = I.createUse(); I.feedUse(u, [{ id: 'a', kind: 'rope', stress: 0, broken: true }]); assert.deepEqual(I.useSummary(u), [{ kind: 'rope', used: 1, unused: 0 }], 'et tau som røk bar'); }
 
 // 6) hekter og filer
-const idx = fs.readFileSync('index.html', 'utf8'), main = fs.readFileSync('main.js', 'utf8'), cv = fs.readFileSync('buildux_classic_view.js', 'utf8'), bj = fs.readFileSync('build.js', 'utf8'), iv = fs.readFileSync('buildinfo_view.js', 'utf8');
-for (const f of ['buildinfo_logic', 'buildinfo_view']) assert.ok(idx.includes(`'${f}'`), `${f} i files`);
-assert.match(main, /sl\('buildinfo', 'spill'/); assert.match(main, /logEv\('bygg', `forklaring:/); assert.match(main, /getInfoMode: \(\) => effectiveInfo\(buildInfo,/);
-assert.match(cv, /pinfo\.show\(t\.id, 'valgt'\)/); assert.match(cv, /pinfo\.swallowClick\(\)/); assert.match(cv, /pinfo\.done\(\)/); assert.match(cv, /\$\{infoMarkup\(\)\}/); assert.match(cv, /\$\{infoCss\(\)\}/);
-assert.match(bj, /cbx\.feedRun\(sim\.pose\(\)\.links\)/); assert.match(bj, /getInfoMode: \(\) => getInfoMode\(\)/);
-assert.match(iv, /logEv\('bygg', logForklart/); assert.match(iv, /logEv\('bygg', logUse/); assert.ok(I.HOLD_MS >= 300 && I.HOLD_MS <= 700, 'lang trykk 0,3–0,7 s');
+const idx = fs.readFileSync('index.html', 'utf8');
+for (const f of ['buildinfo_logic']) assert.ok(idx.includes(`'${f}'`), `${f} i files`);
 console.log('test_buildinfo: ok');

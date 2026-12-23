@@ -36,7 +36,7 @@ console.log('utenfor bygging: rekkefølgen er uendret');
   const top = secs[0];
   assert.equal(top.ctx, 'build'); assert.equal(top.g, 'ctx.build'); assert.equal(top.title, 'g.ctx.build');
   const t = new Set(ids(top.items));
-  for (const id of ['buildphys', 'buildcine', 'buildcine3d', 'buildsack', 'buildinworld', 'buildgait', 'buildhelp', 'labhint', 'labpieces', 'buildjuice', 'buildsway', 'buildguide', 'buildtrh', 'mix_build', 'buildhero3d', 'gridplay', 'squaretip'])
+  for (const id of ['buildphys', 'buildcine', 'buildcine3d', 'buildsack', 'buildinworld', 'buildgait', 'buildhelp', 'labhint', 'labpieces', 'buildjuice', 'buildsway', 'buildguide', 'buildtrh', 'mix_build', 'buildhero3d', 'gridplaylock', 'squaretip'])
     assert.ok(t.has(id), `«${id}» står i Bygging og broer`);
   for (const id of ['buildstiff', 'steelcalm', 'pencilcomp', 'buildwind']) assert.ok(!t.has(id), `admin-valget «${id}» blir i Admin`);
   for (const id of ['lang', 'vol', 'fov', 'menulab8', 'menudaily']) assert.ok(!t.has(id), `«${id}» hører ikke til bygging`);

@@ -74,7 +74,7 @@ for (const [name, sid] of [['bygglab', 'lab1'], ['bygglab', 'lab4'], ['bro', 'br
 // 5) delt kode (R101): modulene vet ikke om enkeltbrett; begge byggeskjermene bruker dem; Ekspert skjuler knappen
 const logic = rd('buildtpl_logic.js'), view = rd('buildtpl_view.js'), bld = rd('build.js'), main = rd('main.js'), idx = rd('index.html');
 assert.ok(!/levelId|lab1|lab\.key|bygglab/.test(logic + view), 'ingen enkeltbrett i malkoden');
-assert.match(bld, /createTemplates\(/); assert.match(bld, /screenOn: \(\) => !!active && \(cbx\.on\(\) \|\| bux\.on\(\)\)/, 'begge byggeskjermene'); assert.match(bld, /tpl\.frame\(\)/); assert.match(bld, /tplCss\(\)/);
+assert.match(bld, /createTemplates\(/); assert.match(bld, /screenOn: \(\) => !!active && bux\.on\(\)/, 'byggeskjermen'); assert.match(bld, /tpl\.frame\(\)/); assert.match(bld, /tplCss\(\)/);
 assert.match(idx, /'buildtpl_logic', 'buildtpl_view'/, 'modulene er i files'); assert.match(main, /fl\('buildtpl', 'spill'/, 'valget i SETTINGS (Bygging og Byggeskolen)'); assert.match(main, /getTpl: \(\) => buildTplOn/);
 assert.match(view, /logEv\('bygg', logLine\(id, 'valgt'/); assert.equal(T.logLine('bridge', 'valgt', '2 deler, 1 feste'), 'mal: bridge (valgt, 2 deler, 1 feste)');
 assert.match(view, /min-height:52px/, 'store trykkflater'); assert.match(view, /height:44px/);

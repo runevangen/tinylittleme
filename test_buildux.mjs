@@ -82,8 +82,9 @@ const mk = (n, sid) => { const L = lvl(n); P.ensurePlayGrid(L.build.sites); cons
   assert.ok(keys.length >= 15); for (const k of keys) { assert.ok(!/\bklikk\b|\btast\b|\bpress\b/i.test(T(k, { name: 'x', n: 1, of: 2, c: 1, budget: 2 }) + En(k, { name: 'x', n: 1, of: 2, c: 1, budget: 2 })), 'ingen taster i ' + k); }
   assert.match(T('bux.hint.start'), /Dra fra/); assert.match(T('bux.hint.node'), /✕/);
   const html = fs.readFileSync(new URL('./index.html', import.meta.url), 'utf8'); assert.ok(/'buildux_logic'/.test(html) && /'buildux_view'/.test(html), 'modulene ligger i files i index.html');
-  const main = fs.readFileSync(new URL('./main.js', import.meta.url), 'utf8'); assert.match(main, /fl\('buildux', 'spill'/, 'SETTINGS: buildux i gruppen spill'); assert.match(main, /tlm\.buildux', true/, 'standard på'); assert.match(main, /logEv\('byggux'/, 'logEv byggux');
-  const bj = fs.readFileSync(new URL('./build.js', import.meta.url), 'utf8'); assert.match(bj, /getBuildUx = \(\) => false/, 'valget er av som standard i byggeskjermen');
+  const main = fs.readFileSync(new URL('./main.js', import.meta.url), 'utf8'); assert.match(main, /getBuildUx: \(\) => true/, 'den nye byggeskjermen er den eneste i spillet (R362)'); assert.ok(!/[fs]l\('(buildux|buildgrid|gridplay|buildspring|buildinfo)'/.test(main), 'ingen valg for den gamle skjermen');
+  const bj = fs.readFileSync(new URL('./build.js', import.meta.url), 'utf8'); assert.match(bj, /getBuildUx = \(\) => false/, 'av uten main.js (tester av rutenettet alene)');
+  assert.ok(!/cbx|data-t="tape"|class="bmode"/.test(bj), 'TAPE/LEDD-raden, MODUS-knappen og det gamle skallet er borte'); for (const f of ['buildux_classic_view.js', 'buildux_classic_logic.js', 'buildinfo_view.js']) assert.ok(!fs.existsSync(new URL(`./${f}`, import.meta.url)), f + ' er slettet');
   const ch = fs.readFileSync(new URL('./changes_data.js', import.meta.url), 'utf8'); assert.match(ch, /r92-/, 'NYTT-rad finnes');
   const css = (await import('./buildux_view.js')).buxCss(); for (const k of ['.bux .bxgo button{height:56px', 'bxmat button{flex:0 0 auto;width:60px;height:60px', '.bxdel{position:absolute;display:none;width:52px;height:52px']) assert.ok(css.includes(k), 'trykkflater: ' + k);
 }

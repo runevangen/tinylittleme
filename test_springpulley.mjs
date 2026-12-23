@@ -138,7 +138,7 @@ const lab = JSON.parse(fs.readFileSync('levels/bygglab.level.json', 'utf8')), si
   for (const lang of ['nb', 'en']) { const { T } = makeT(() => lang); for (const k of ['build.tool.spring', 'build.tool.pulley', 'build.why.spring', 'build.why.pulley', 'build.link.pulley']) assert.ok(DICT_KEYS[lang].includes(k) && T(k) !== k, `${lang}:${k}`);
     assert.ok(!/\b(tast|taster|keyboard|mellomrom|space)\b/i.test(T('build.link.pulley') + T('build.why.pulley')), 'ingen taster nevnt'); assert.match(T('build.why.spring'), /STOPP|STOP/); }
   const html = fs.readFileSync('index.html', 'utf8'), list = (html.match(/const files = \[([^\]]+)\]/) || [])[1] || ''; for (const f of ['build_spring_logic', 'build_spring_view']) assert.ok(list.includes(`'${f}'`), `index.html: ${f} i lista`);
-  const main = fs.readFileSync('main.js', 'utf8'); assert.match(main, /fl\('buildspring', 'spill'/); assert.match(main, /rg\('springk', 'admin'/); assert.match(main, /rg\('springdamp', 'admin'/); assert.match(main, /rg\('pulleyfric', 'admin'/);
+  const main = fs.readFileSync('main.js', 'utf8'); assert.match(main, /rg\('springk', 'admin'/); assert.match(main, /rg\('springdamp', 'admin'/); assert.match(main, /rg\('pulleyfric', 'admin'/);
   for (const f of ['build_spring_logic.js', 'build_spring_view.js']) assert.ok(!/from 'three'|THREE\./.test(fs.readFileSync(f, 'utf8')), `${f} bruker ikke three (ingen nye tegnekall eller shadere)`);
 }
 console.log('test_springpulley: ok');

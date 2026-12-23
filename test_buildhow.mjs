@@ -14,8 +14,6 @@ for (const lang of ['nb', 'en']) {
   for (const k of H.howKeys()) { assert.ok(DICT_KEYS[lang].includes(k), `${lang}: ${k} i ordlisten`); assert.ok(tl(lang, k) && tl(lang, k) !== k, `${lang}: ${k} har tekst`); assert.ok(!/\b(tast|taster|tastatur|keyboard|press the key|Space)\b/i.test(tl(lang, k)), `${lang}: ${k} nevner ikke taster`); }
   for (const k of INFO_KINDS) assert.ok(tl(lang, H.egKey(k)).includes(tl(lang, 'build.tool.' + k)), `${lang}: eksempelet for ${k} nevner knappen`);
 }
-assert.equal(tl('nb', 'bhow.s.pick1', { name: 'TAPE' }), 'TAPE: trykk første planke.'); assert.match(tl('nb', 'bhow.s.done'), /Ferdig: trykk PRØV/); assert.match(tl('nb', 'bhow.s.pick2', { name: 'TAU' }), /andre planke/);
-assert.match(tl('en', 'bhow.s.done'), /tap TRY/);
 
 // 2) hjelpenivå: Nybegynner eksempel og steg, Medium bare steg, Ekspert ingenting; ⚙ overstyrer
 assert.deepEqual(['much', 'some', 'none'].map(H.howModeOf), ['full', 'steps', 'off']);
@@ -36,18 +34,8 @@ assert.equal(fromDifficulty('beginner'), 'much');
 }
 
 // 4) steg byttes når spilleren gjør steget
-assert.equal(H.classicStep({}), null); assert.equal(H.classicStep({ tool: 'tape', sim: true, parts: 3 }), null, 'ingen steg under PRØV');
-assert.equal(H.classicStep({ tool: 'tape', parts: 0 }), 'need'); assert.equal(H.classicStep({ tool: 'tape', parts: 2 }), 'pick1');
-assert.equal(H.classicStep({ tool: 'tape', parts: 2, linkFrom: 'a' }), 'pick2'); assert.equal(H.classicStep({ tool: 'tape', parts: 2, justLinked: true }), 'done');
-assert.equal(H.classicStep({ tool: 'rope', parts: 2, linkFrom: 'a', justLinked: true }), 'pick2', 'nytt første trykk går foran «ferdig»');
-for (const k of INFO_KINDS) assert.equal(H.classicStep({ tool: k, parts: 2 }), 'pick1', `${k}: første steg`);
 assert.equal(H.gridStep({}), 'gstart'); assert.equal(H.gridStep({ rods: 3 }), 'gdone'); assert.equal(H.gridStep({ rods: 3, dragging: true }), 'gdrag'); assert.equal(H.gridStep({ sim: true }), null);
-for (const s of [...H.STEPS, ...H.GSTEPS]) for (const l of ['nb', 'en']) assert.ok(tl(l, H.stepKey(s), { name: 'TAPE' }), `${l}: ${s}`);
-// neste riktige sted lyser
-{ const placed = [{ id: 'a' }, { id: 'b' }, { id: 'c' }]; assert.deepEqual(H.glowIds({ step: 'pick1', placed }), ['a', 'b', 'c']); assert.deepEqual(H.glowIds({ step: 'pick2', placed, linkFrom: 'b' }), ['a', 'c']); assert.deepEqual(H.glowIds({ step: 'done', placed }), []); }
-// kan ikke festes: samme årsaker som spøkelseslinjen
-assert.deepEqual(['far', 'dup', 'part', 'kind'].map(H.whyKey), ['cbx.far', 'cbx.dup', 'cbx.bad', 'cbx.bad']);
-assert.match(tl('nb', 'bhow.s.cant', { why: tl('nb', 'cbx.far') }), /Kan ikke festes her: For langt unna/);
+for (const s of H.GSTEPS) for (const l of ['nb', 'en']) assert.ok(tl(l, H.stepKey(s), { name: 'TAPE' }), `${l}: ${s}`);
 
 // 5) eksempelet: ren funksjon, 4 s løkke, noe beveger seg, alt holder seg i rommet, hånd og festet vises
 for (const k of H.HOW_KINDS) {
@@ -68,36 +56,29 @@ globalThis.document = { createElement: () => mkEl() };
 {
   const { createHow } = await import('./buildhow_view.js');
   const root = mkEl(), logs = [], mem = {}, store = { get: (k, d) => (k in mem ? mem[k] : d), set: (k, v) => { mem[k] = v; } };
-  const S = { mode: 'full', screen: 'classic', tool: null, from: null, sim: false, B: { placed: [{ id: 'a', u: 0, v: 0 }, { id: 'b', u: 3, v: 0 }], links: [], rg: null }, ghost: null, drag: false };
-  const how = createHow({ root, T: (k, p) => tl('nb', k, p), logEv: (t, d) => logs.push(`${t}: ${d}`), store, getMode: () => S.mode, getB: () => S.B, siteId: () => 's1', isSim: () => S.sim, screen: () => S.screen, getTool: () => S.tool, getLinkFrom: () => S.from, getGhost: () => S.ghost, isDragging: () => S.drag, allowed: () => true });
+  const S = { mode: 'full', screen: 'grid', sim: false, B: { placed: [{ id: 'a', u: 0, v: 0 }, { id: 'b', u: 3, v: 0 }], links: [], rg: null }, drag: false };
+  const how = createHow({ root, T: (k, p) => tl('nb', k, p), logEv: (t, d) => logs.push(`${t}: ${d}`), store, getMode: () => S.mode, getB: () => S.B, siteId: () => 's1', isSim: () => S.sim, screen: () => S.screen, isDragging: () => S.drag, allowed: () => true });
   const stepText = () => how.step && root.children[0].textContent;
-  S.tool = 'tape'; assert.ok(how.pick('tape'), 'første gang: eksempel'); assert.ok(root.cls.has('bh-card')); assert.ok(logs.includes('bygg: eksempel: tape (første gang)'), logs.join('|'));
-  how.frame(); assert.equal(root.children[0].textContent, 'TAPE: trykk første planke.'); assert.ok(root.cls.has('bh-step'));
+  assert.ok(how.pick('tape'), 'første gang: eksempel'); assert.ok(root.cls.has('bh-card')); assert.ok(logs.includes('bygg: eksempel: tape (første gang)'), logs.join('|'));
   how.hideCard('forstått'); assert.ok(!root.cls.has('bh-card')); assert.ok(logs.includes('bygg: eksempel: tape (forstått)'));
   assert.ok(!how.pick('tape'), 'andre gang: ikke eksempel'); assert.deepEqual(mem['tlm.howseen'], ['tape'], 'huskes lokalt');
   assert.ok(how.hold('tape') && root.cls.has('bh-card'), 'lang trykk henter det fram igjen'); assert.ok(logs.includes('bygg: eksempel: tape (lang trykk)')); how.hideCard();
-  S.from = 'a'; how.frame(); assert.equal(root.children[0].textContent, 'TAPE: trykk andre planke (eller bakken).'); assert.equal(how.step, 'pick2');
-  S.from = null; how.linked(); S.B.links.push({ id: 'l' }); how.frame(); assert.match(root.children[0].textContent, /Ferdig: trykk PRØV/); assert.equal(how.step, 'done');
-  S.from = 'b'; how.frame(); assert.equal(how.step, 'pick2', 'neste første trykk tar bort «ferdig»'); S.from = null; how.frame(); assert.equal(how.step, 'pick1');
-  S.ghost = { show: true, ok: false, why: 'far' }; how.frame(); assert.match(root.children[0].textContent, /Kan ikke festes her: For langt unna/); assert.ok(root.children[0].cls.has('cant')); S.ghost = null;
-  how.failed('dup'); how.frame(); assert.match(root.children[0].textContent, /Allerede festet/);
-  assert.ok(logs.some((l) => l.startsWith('bygg: steg: tape pick1')), 'steg logges'); assert.ok(logs.some((l) => /steg: tape done/.test(l)));
   S.sim = true; how.frame(); assert.ok(!root.cls.has('bh-step'), 'ingen linje under PRØV'); S.sim = false;
   // Medium: bare steg, aldri eksempel. Ekspert: ingenting
-  S.mode = 'steps'; S.tool = 'rope'; assert.ok(!how.pick('rope') && !how.hold('rope')); how.frame(); assert.ok(root.cls.has('bh-step'));
+  S.mode = 'steps'; assert.ok(!how.pick('rope') && !how.hold('rope')); how.frame(); assert.ok(root.cls.has('bh-step'));
   S.mode = 'off'; how.frame(); assert.ok(!root.cls.has('bh-step') && !root.cls.has('bh-card'), 'Ekspert: ingenting');
   // rutenett: eksempel for staven første gang skjermen åpnes uten staver, og steg-tekst
-  S.mode = 'full'; S.screen = 'grid'; S.tool = null; S.B = { placed: [], links: [], rg: { rods: [{ deck: true }] } }; how.reset(); how.frame(); assert.ok(root.cls.has('bh-card'), 'rutenett: eksempel for staven'); assert.ok(logs.includes('bygg: eksempel: rod (første gang)'));
+  S.mode = 'full'; S.B = { placed: [], links: [], rg: { rods: [{ deck: true }] } }; how.reset(); how.frame(); assert.ok(root.cls.has('bh-card'), 'rutenett: eksempel for staven'); assert.ok(logs.includes('bygg: eksempel: rod (første gang)'));
   assert.equal(root.children[0].textContent, 'Trykk et punkt og dra til neste punkt.'); S.drag = true; how.frame(); assert.equal(how.step, 'gdrag'); S.drag = false; S.B.rg.rods.push({}); how.frame(); assert.equal(how.step, 'gdone');
   how.hideCard(); how.reset(); how.frame(); assert.ok(!root.cls.has('bh-card'), 'staven er sett: ikke igjen');
 }
 
 // 7) delt kode (R101), hekter og filer
-const rd = (f) => fs.readFileSync(f, 'utf8'), logic = rd('buildhow_logic.js'), view = rd('buildhow_view.js'), bj = rd('build.js'), main = rd('main.js'), idx = rd('index.html'), cv = rd('buildux_classic_view.js'), bux = rd('buildux_view.js'), iv = rd('buildinfo_view.js');
+const rd = (f) => fs.readFileSync(f, 'utf8'), logic = rd('buildhow_logic.js'), view = rd('buildhow_view.js'), bj = rd('build.js'), main = rd('main.js'), idx = rd('index.html'), bux = rd('buildux_view.js');
 assert.ok(!/levelId|lab1|lab\.key|bygglab|hylle/i.test(logic + view), 'ingen enkeltbrett i koden');
 assert.match(idx, /'buildhow_logic', 'buildhow_view'/, 'modulene er i files');
-assert.match(bj, /createHow\(/); assert.match(bj, /screen: \(\) => \(!active \? null : bux\.on\(\) \? 'grid' : cbx\.on\(\) \? 'classic' : null\)/, 'begge byggeskjermene'); assert.match(bj, /how\.frame\(\)/); assert.match(bj, /howCss\(\)/); assert.match(bj, /how\.failed\(r\.why\)/); assert.match(bj, /how\.linked\(\)/);
-assert.match(cv, /ctx\.onPick\?\.\(t\.id\)/); assert.match(cv, /ctx\.howDraw\?\.\(g2, sx, tNow\)/); assert.match(iv, /ctx\.onHold\?\.\(k\)/); assert.match(bux, /ctx\.howOn\?\.\(\)/);
+assert.match(bj, /createHow\(/); assert.match(bj, /screen: \(\) => \(!active \? null : bux\.on\(\) \? 'grid' : null\)/, 'byggeskjermen'); assert.match(bj, /how\.frame\(\)/); assert.match(bj, /howCss\(\)/);
+assert.match(bux, /ctx\.howOn\?\.\(\)/);
 assert.match(main, /sl\('buildhow', 'spill'/); assert.match(main, /getHow: \(\) => effectiveHow\(buildHow,/); assert.match(main, /logEv\('bygg', `vis meg hvordan:/); assert.match(main, /store\.get\('tlm\.buildhow', 'auto'\)/);
 assert.match(view, /logEv\('bygg', logExample/); assert.match(view, /logEv\('bygg', logStep/); assert.match(view, /min-height:48px/, 'FORSTÅTT er stor nok for en tommel');
 assert.match(rd('settings_text.js'), /buildhow: \[/, 'forklaring til ⚙-valget på begge språk'); assert.match(rd('docs/INNSTILLINGER.md'), /buildhow/);

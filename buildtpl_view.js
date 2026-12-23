@@ -23,8 +23,8 @@ export const tplCss = () => `
 #bld .btplcard button.over .btc{color:#ff9a8a}
 #bld .btplcard .btclose{min-height:48px;justify-content:center;border-color:#ffffff55;background:#0b1020;color:#cfe0ff;position:sticky;bottom:0}
 #bld.sim .btpl,#bld.sim .btplcard{display:none!important}
-#bld.cbx.cxland .btpl,#bld.bux.bxland .btpl{right:auto;left:50%;top:calc(${SAFE_T} + 48px);margin-left:-48px}
-#bld.cbx.cxland .btplcard,#bld.bux.bxland .btplcard{right:auto;left:50%;top:calc(${SAFE_T} + 96px);margin-left:-165px;max-height:calc(100% - ${SAFE_T} - 130px)}
+#bld.bux.bxland .btpl{right:auto;left:50%;top:calc(${SAFE_T} + 48px);margin-left:-48px}
+#bld.bux.bxland .btplcard{right:auto;left:50%;top:calc(${SAFE_T} + 96px);margin-left:-165px;max-height:calc(100% - ${SAFE_T} - 130px)}
 `;
 
 export function createTemplates(ctx) {

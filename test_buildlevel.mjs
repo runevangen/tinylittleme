@@ -70,9 +70,8 @@ assert.equal(tl('nb', 'bl.more'), 'FLERE DELER'); assert.equal(tl('en', 'bl.more
 assert.match(L.helpLine('much', 'auto'), /^hjelp: much/); assert.match(L.helpLine('none', 'none'), /valgt/);
 
 // 8) hekter og filer
-const idx = fs.readFileSync('index.html', 'utf8'), main = fs.readFileSync('main.js', 'utf8'), cv = fs.readFileSync('buildux_classic_view.js', 'utf8'), bj = fs.readFileSync('build.js', 'utf8'), st = fs.readFileSync('settings_text.js', 'utf8');
+const idx = fs.readFileSync('index.html', 'utf8'), main = fs.readFileSync('main.js', 'utf8'), bj = fs.readFileSync('build.js', 'utf8'), st = fs.readFileSync('settings_text.js', 'utf8');
 assert.ok(idx.includes("'buildlevel_logic'"), 'buildlevel_logic i files');
 assert.match(main, /sl\('buildlevel', 'spill'/); assert.match(main, /getHelpLevel: \(\) => helpLevelOf\(buildLevelSet, difficulty\)/); assert.match(main, /logEv\('bygg', `hjelp: /); assert.match(st, /^  buildlevel:/m);
-assert.match(cv, /data-cx="moreparts"/); assert.match(cv, /actions\.moreparts/); assert.match(cv, /visibleKinds\(/); assert.match(cv, /logEv\('bygg', helpLine/); assert.match(cv, /logEv\('bygg', moreLine/);
-assert.match(bj, /getHelpLevel: \(\) => getHelpLevel\(\)/);
+assert.match(bj, /getHelpLevel\(\)/);
 console.log('test_buildlevel: ok');

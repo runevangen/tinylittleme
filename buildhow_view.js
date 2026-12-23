@@ -1,7 +1,6 @@
 // R202: «vis meg hvordan» (visning). Et lite eksempel første gang en fest velges (og på lang trykk på delknappen), og en kort steg-linje øverst i byggeområdet som sier hva neste trykk er.
 // Logikken (nivåer, steg, eksempel som tall) ligger i buildhow_logic.js. Brukes av begge byggeskjermene (klassisk og rutenett), så Brobygger og Byggeskolen får det likt (R101).
-import { howExample, howSteps, HOW_KINDS, SEEN_KEY, seenRead, seenAdd, exampleDue, HOLD_OK, classicStep, gridStep, stepKey, cantKey, egKey, whyKey, glowIds, FAIL_S, howScene, AW, AH, logExample, logStep } from './buildhow_logic.js';
-import { drawPrims } from './buildinfo_view.js';
+import { howExample, howSteps, HOW_KINDS, SEEN_KEY, seenRead, seenAdd, exampleDue, HOLD_OK, gridStep, stepKey, egKey, howScene, AW, AH, logExample, logStep } from './buildhow_logic.js';
 import { setClass } from './dom_write.js';   // R334: DOM bare når noe er endret
 import { drawGlow } from './buildguide_view.js';
 import { PART_INFO } from './buildinfo_logic.js';
@@ -20,13 +19,28 @@ export const howCss = () => `
 #bld .bhcard span{display:block;font:600 12.5px/1.3 system-ui;color:#dbe7ff}
 #bld .bhcard button{flex:1 1 100%;min-height:48px;border-radius:12px;border:2px solid var(--pc,#ffd23f);background:#16213a;color:#fff;font:800 15px system-ui;touch-action:manipulation;position:relative;height:auto;min-width:0;box-sizing:border-box}
 #bld.sim .bhstep,#bld.sim .bhcard{display:none!important}
-#bld.cbx.cxland .bhstep,#bld.bux.bxland .bhstep{top:calc(${SAFE_T} + 40px)}
-#bld.cbx.cxland .bhcard,#bld.bux.bxland .bhcard{top:calc(${SAFE_T} + 84px)}
+#bld.bux.bxland .bhstep{top:calc(${SAFE_T} + 40px)}
+#bld.bux.bxland .bhcard{top:calc(${SAFE_T} + 84px)}
 `;
+
+// tegner eksempelets former (rektangler, sirkler, streker og en finger)
+function drawPrims(g, list) {
+  for (const s of list) {
+    if (s.k === 'rect') { g.fillStyle = s.c; g.fillRect(s.x, s.y, s.w, s.h); }
+    else if (s.k === 'circ') { g.beginPath(); g.arc(s.x, s.y, s.r, 0, 7); g.fillStyle = s.c; g.fill(); }
+    else if (s.k === 'ring') { g.beginPath(); g.arc(s.x, s.y, s.r, 0, 7); g.strokeStyle = s.c; g.lineWidth = 2; g.stroke(); }
+    else if (s.k === 'finger') { g.beginPath(); g.arc(s.x, s.y + 4, s.down ? 5 : 4, 0, 7); g.fillStyle = '#ffe9c8'; g.fill(); g.strokeStyle = '#7a5a30'; g.lineWidth = 1; g.stroke(); g.fillStyle = '#ffe9c8'; g.fillRect(s.x - 3, s.y + 6, 6, 12); }
+    else if (s.k === 'line' || s.k === 'zig') {
+      g.strokeStyle = s.c; g.lineWidth = s.w; g.setLineDash(s.dash || []); g.beginPath(); g.moveTo(s.x1, s.y1);
+      if (s.k === 'zig') { const n = s.n, dx = (s.x2 - s.x1) / (n + 1), dy = (s.y2 - s.y1) / (n + 1); for (let i = 1; i <= n; i++) g.lineTo(s.x1 + dx * i, s.y1 + dy * i + (i % 2 ? -s.amp : s.amp)); }
+      g.lineTo(s.x2, s.y2); g.stroke(); g.setLineDash([]);
+    }
+  }
+}
 
 export function createHow(ctx) {
   const { root, T, logEv } = ctx;
-  let step = null, card = null, sigS = '', kindShown = null, lastDraw = -1, justLinked = false, failUntil = 0, failWhy = '', logged = '', seenMem = [], gridDone = '';
+  let step = null, card = null, sigS = '', kindShown = null, lastDraw = -1, logged = '', seenMem = [], gridDone = '';
   const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
   const mode = () => ctx.getMode?.() || 'steps', B = () => ctx.getB?.() || null;
   const readSeen = () => { try { return seenRead(ctx.store ? ctx.store.get(SEEN_KEY, seenMem) : seenMem); } catch { return seenMem; } };
@@ -58,8 +72,6 @@ export function createHow(ctx) {
   // lang trykk på delknappen henter eksempelet fram igjen (nivå Nybegynner)
   const holdOk = (kind) => HOLD_OK(mode(), kind) && (!ctx.allowed || ctx.allowed(kind));
   function hold(kind) { if (!holdOk(kind) || ctx.isSim?.()) return false; return showCard(kind, 'lang trykk'); }
-  const linked = () => { justLinked = true; };
-  const failed = (why) => { failUntil = now() + FAIL_S; failWhy = why || 'far'; };
   // tegner eksempelet (ca. 20 bilder i sekundet) mens kortet er åpent
   function tickCard(t) {
     if (!card || t - lastDraw < 0.05) return; lastDraw = t;
@@ -75,33 +87,18 @@ export function createHow(ctx) {
     // rutenett: eksempelet vises første gang skjermen åpnes uten staver (Nivå Nybegynner)
     if (screen === 'grid') { const sid = ctx.siteId?.() || ''; if (gridDone !== sid && b?.rg) { gridDone = sid; if (!b.rg.rods.some((r) => !r.deck)) pick('rod'); } }
     let s = null, name = '';
-    if (screen === 'classic') {
-      const tool = ctx.getTool?.() || null, from = ctx.getLinkFrom?.() || null; if (from) justLinked = false; if (!tool) justLinked = false;
-      s = classicStep({ tool, linkFrom: from, parts: b ? b.placed.length : 0, justLinked, sim }); name = tool ? T('build.tool.' + tool) : '';
-      kindShown = tool;
-    } else { s = gridStep({ rods: b?.rg ? b.rg.rods.filter((r) => !r.deck).length : 0, dragging: !!ctx.isDragging?.(), sim }); kindShown = 'rod'; }
-    const g = screen === 'classic' ? ctx.getGhost?.() : null;
-    const cant = s && ((g && g.show && !g.ok) ? whyKey(g.why) : now() < failUntil ? whyKey(failWhy) : null);
-    const text = !howSteps(m) || !s ? '' : cant ? T(cantKey(), { why: T(cant) }) : T(stepKey(s), { name });
-    const sig = `${text}|${cant ? 1 : 0}`;
+    s = gridStep({ rods: b?.rg ? b.rg.rods.filter((r) => !r.deck).length : 0, dragging: !!ctx.isDragging?.(), sim }); kindShown = 'rod';
+    const text = !howSteps(m) || !s ? '' : T(stepKey(s), { name });
+    const sig = text;
     if (sig !== sigS) {
-      sigS = sig; mk(); el.step.textContent = text; el.step.classList.toggle('cant', !!cant); root.classList.toggle('bh-step', !!text);
-      const key = `${kindShown} ${s}${cant ? ' kan ikke' : ''}`; if (text && key !== logged) { logged = key; logEv('bygg', logStep(kindShown, s + (cant ? ' (kan ikke festes)' : ''))); }
+      sigS = sig; mk(); el.step.textContent = text; root.classList.toggle('bh-step', !!text);
+      const key = `${kindShown} ${s}`; if (text && key !== logged) { logged = key; logEv('bygg', logStep(kindShown, s)); }
       if (!text) logged = '';
     }
     step = text ? s : null;
     if (card && !howExample(m)) hideCard();
     if (card) tickCard(now());
   }
-  // lyser neste riktige sted (pulserende ring) i klassisk skjerm. Kalles fra tegningen i buildux_classic_view.js.
-  function draw(g2, sx, tNow, spec) {
-    if (!howSteps(mode()) || !step || (step !== 'pick1' && step !== 'pick2')) return;
-    const b = B(); if (!b) return;
-    const ids = new Set(glowIds({ step, placed: b.placed, linkFrom: ctx.getLinkFrom?.() || null }));
-    const pts = b.placed.filter((p) => ids.has(p.id)).map((p) => { const s = sx(p.u, p.v); return { x: s.x, y: s.y, near: false }; });
-    const sp = spec && spec.glow !== 'off' ? { ...spec, dim: false, say: false } : { glow: 'soft', dim: false, say: false };
-    drawGlow(g2, pts, tNow, sp, {});
-  }
-  const reset = () => { hideCard(); root.classList.remove('bh-step'); sigS = ''; step = null; justLinked = false; failUntil = 0; logged = ''; gridDone = ''; };
-  return { frame, draw, pick, hold, holdOk, linked, failed, reset, hideCard, get step() { return step; }, get card() { return card; }, get kinds() { return HOW_KINDS; } };
+  const reset = () => { hideCard(); root.classList.remove('bh-step'); sigS = ''; step = null; logged = ''; gridDone = ''; };
+  return { frame, pick, hold, holdOk, reset, hideCard, get step() { return step; }, get card() { return card; }, get kinds() { return HOW_KINDS; } };
 }

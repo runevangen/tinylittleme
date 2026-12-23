@@ -69,7 +69,7 @@ t('build.js er koblet', () => {
   const b = src('build.js');
   assert.match(b, /from '\.\/build_tap_logic\.js'/); assert.match(b, /trayTap\(B, drag\.id\)/); assert.match(b, /capShown\(/); assert.match(b, /capStats\.add/);
   assert.match(b, /logEv\('bygg', `trykk på del i delebrettet legger ut/); assert.match(b, /tapAction\(/);
-  assert.match(b, /!tool && !drag && !hit && isDoubleTap/, 'dobbelttrykk-zoom bare på tomt');
+  assert.match(b, /!drag && !hit && isDoubleTap/, 'dobbelttrykk-zoom bare på tomt');
   assert.ok(!/capKey = key;[\s\S]{0,400}setTimeout\(\(\) => \{[\s\S]{0,200}\}, 160\)/.test(b), 'ingen fast 160');
   assert.match(src('index.html'), /'build_tap_logic'/);
   assert.match(src('i18n.js'), /'tray\.tap'/);

@@ -84,8 +84,8 @@ bn.reset(); assert.ok(!root._cls.has('bnshow') && !root._cls.has('bnser'));
 // ---------- CSS: trykkflater, skall, liggende, ingen taster ----------
 { const css = V.bnCss(), mk2 = V.bnMarkup();
   assert.match(css, /\.bnp\{min-height:54px/); assert.match(css, /\.bnq\{min-height:48px/); assert.match(css, /\.bnnext\{[^}]*height:48px/);
-  assert.match(css, /#bld\.bnshow\.bux \.bux \.bxgo,#bld\.bnshow\.cbx \.cbx \.cxgo\{display:none!important\}/, 'resultatkortet erstatter PRØV-raden');
-  assert.match(css, /#bld\.bux\.bxland \.bnres/); assert.match(css, /#bld\.cbx\.cxland \.bnres/); assert.match(css, /#bld\.bux\.bxland \.bnnext/); assert.match(css, /#bld\.cbx\.cxland \.bnnext/);
+  assert.match(css, /#bld\.bnshow\.bux \.bux \.bxgo\{display:none!important\}/, 'resultatkortet erstatter PRØV-raden');
+  assert.match(css, /#bld\.bux\.bxland \.bnres/); assert.match(css, /#bld\.bux\.bxland \.bnnext/);  assert.ok(!/cbx/.test(css), 'ingen rester av det gamle skallet');
   assert.match(mk2, /class="bnres"`?|class="bnres"/); }
 // tekster finnes på begge språk og nevner ikke taster
 for (const k of ['bn.next', 'bn.nextSub', 'bn.again', 'bn.back', 'bn.finish', 'bn.passed', 'bn.failed', 'bn.over', 'bn.more', 'bn.allDone', 'bn.starHint', 'bn.topAria', 'bn.topLocked', 'bn.lockedMsg']) assert.equal(i18.split(`'${k}'`).length - 1, 2, `${k} på begge språk`);

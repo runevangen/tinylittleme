@@ -19,7 +19,7 @@ for (const f of ['bro2', 'kjokkenbro2', 'badebro', 'barnerom2', 'kjokken2', 'lek
   for (const s of Lv.build?.sites || []) { const ni = N.nameInfo({ n: 1, of: Lv.build.sites.length, name: s.label || s.id, id: s.id, levelId: f }); assert.ok(!ni.short.endsWith('…'), `${f}/${s.id}: navnet kortes ikke: ${ni.short}`); }
 }
 // toppraden (stående) bryter navnet over to linjer mellom ordene i stedet for å kutte det
-for (const f of ['buildux_view.js', 'buildux_classic_view.js']) { const c = fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8'); assert.ok(/name b\{[^}]*-webkit-line-clamp:2[^}]*word-break:normal/.test(c), f + ': navnet går over to linjer'); }
+for (const f of ['buildux_view.js']) { const c = fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8'); assert.ok(/name b\{[^}]*-webkit-line-clamp:2[^}]*word-break:normal/.test(c), f + ': navnet går over to linjer'); }
 const T = (k, p) => ({ 'bn.about': 'Gjelder: {tag} · ' }[k] || k).replace(/\{(\w+)\}/g, (_, q) => p[q]);
 const pre = N.prefillText(T, i); assert.equal(pre, 'Gjelder: 8/15 Materialer · ');
 assert.equal(N.userText(pre, pre), '', 'bare forhåndsutfyllingen = tom tekst');
@@ -36,9 +36,9 @@ const sites = (L.build?.sites || L.buildSites || []).filter((s) => s.lab);
 assert.ok(sites.length >= 15, 'minst 15 Bygglab-steder: ' + sites.length);
 for (const s of sites) assert.ok(src.includes(`'lab.name.${s.lab.key || s.id}'`), 'navn for ' + s.id);
 // delt kode (R101): begge toppradene bruker info.tag; build.js eksponerer navnet og rapporten bruker det
-for (const f of ['buildux_view.js', 'buildux_classic_view.js']) assert.ok(fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8').includes('info.tag'), f + ' viser tag');
+for (const f of ['buildux_view.js']) assert.ok(fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8').includes('info.tag'), f + ' viser tag');
 const bj = fs.readFileSync(new URL('./build.js', import.meta.url), 'utf8'); assert.ok(bj.includes('nameLine:') && bj.includes('nameBind('));
 assert.ok(fs.readFileSync(new URL('./settings_util.js', import.meta.url), 'utf8').includes('info.buildName'));
 assert.ok(fs.readFileSync(new URL('./index.html', import.meta.url), 'utf8').includes("'buildname_logic', 'buildname_view'"), 'modulene i files');
-assert.ok(V.nameCss().includes('.bxname') && V.nameCss().includes('.cxname') && V.nameCss().includes('.lab .nm'), 'navnemerket er trykkbart i alle tre toppradene');
+assert.ok(V.nameCss().includes('.bxname') && V.nameCss().includes('.lab .nm'), 'navnemerket er trykkbart i toppradene');
 console.log('test_buildname: ok');

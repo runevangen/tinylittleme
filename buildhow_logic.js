@@ -21,33 +21,14 @@ export const exampleDue = ({ mode, seen = [], kind, allowed = () => true } = {})
 export const HOLD_OK = (mode, kind) => howExample(mode) && HOW_KINDS.includes(kind);   // lang trykk henter eksempelet fram igjen
 
 // ---------- steg ----------
-export const STEPS = ['need', 'pick1', 'pick2', 'done'];
 export const GSTEPS = ['gstart', 'gdrag', 'gdone'];
-// klassisk: hva er neste trykk? null = ingen linje (ingen del valgt, eller PRØV går)
-export function classicStep({ tool = null, linkFrom = null, parts = 0, justLinked = false, sim = false } = {}) {
-  if (sim || !tool || !INFO_KINDS.includes(tool)) return null;
-  if (linkFrom) return 'pick2';
-  if (parts < 1) return 'need';
-  return justLinked ? 'done' : 'pick1';
-}
 // rutenett: ingen staver ennå / en stav dras / minst en stav ligger
 export function gridStep({ rods = 0, dragging = false, sim = false } = {}) {
   if (sim) return null;
   return dragging ? 'gdrag' : rods > 0 ? 'gdone' : 'gstart';
 }
 export const stepKey = (s) => (s ? `bhow.s.${s}` : null);
-export const cantKey = () => 'bhow.s.cant';
 export const egKey = (kind) => `bhow.eg.${kind}`;
-// hvorfor kan det ikke festes? Samme årsaker og tekster som spøkelseslinjen (cbx.far, cbx.dup, cbx.bad)
-export const whyKey = (why) => (why === 'far' ? 'cbx.far' : why === 'dup' ? 'cbx.dup' : 'cbx.bad');
-// hvilke steder lyser: pick1 = alle deler, pick2 = alle andre deler. Retur liste av del-id-er.
-export function glowIds({ step, placed = [], linkFrom = null } = {}) {
-  if (step === 'pick1') return placed.map((p) => p.id);
-  if (step === 'pick2') return placed.filter((p) => p.id !== linkFrom).map((p) => p.id);
-  return [];
-}
-export const FAIL_S = 3;   // hvor lenge en «kan ikke festes»-melding står etter et mislykket trykk
-
 // ---------- eksempel: 4 s løkke ----------
 export const LOOP_S = 4;
 const HALF = LOOP_S / 2;
@@ -90,7 +71,7 @@ export function howScene(kind, t) {
   return out;
 }
 export { AW, AH };
-export const howKeys = () => [...HOW_KINDS.map(egKey), ...STEPS.map(stepKey), ...GSTEPS.map(stepKey), cantKey(), 'bhow.ok', 'bhow.head.rod', 'bhow.aria'];
+export const howKeys = () => [...HOW_KINDS.map(egKey), ...GSTEPS.map(stepKey), 'bhow.ok', 'bhow.head.rod', 'bhow.aria'];
 // logg (felles tekst for test og spill)
 export const logExample = (kind, how) => `eksempel: ${kind}${how ? ` (${how})` : ''}`;
 export const logStep = (kind, step) => `steg: ${kind} ${step}`;

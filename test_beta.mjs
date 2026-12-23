@@ -42,7 +42,7 @@ assert.equal(B.versionDate([{ version: '2.3', date: '2026-01-01' }, { version: '
 const top = nameInfo({ n: 8, of: 16, name: B.betaSiteName('lab8', 'Materialer'), id: 'lab8', levelId: 'bygglab' });
 assert.equal(top.short, '8/16 BETA 1 · Materialer'); assert.equal(top.line, 'bygglab/lab8 · 8/16 BETA 1 · Materialer');
 assert.equal(B.betaTag('lab16'), `BETA 2 · ${B.shortDate(BETA_SITES.lab16.date)}`); assert.equal(B.betaTag('lab2'), '');
-assert.match(rd('buildux_view.js'), /info\.betaDate/); assert.match(rd('buildux_land_view.js'), /bxpbeta/); assert.match(rd('buildux_classic_view.js'), /info\.betaDate/);
+assert.match(rd('buildux_view.js'), /info\.betaDate/); assert.match(rd('buildux_land_view.js'), /bxpbeta/);
 // Bro-modus virker som før
 assert.deepEqual(BRO_DEF.sites, ['*']);   // R361: Bro på alle steder i rutenettet
 // koblingene: hovedmenyen og byggeskjermen bruker dataene, ikke faste tekster

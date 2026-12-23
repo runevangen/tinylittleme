@@ -2,6 +2,9 @@
 
 Alle valg ligger i **én liste, `SETTINGS` i `main.js`**. Den styrer panelet, «endret fra standard», eksport/import, «Alt til standard» og testrapporten. Legg nye valg inn der så lenge det er mulig (`fl` = av/på, `rg` = glidebryter, `sl` = valgliste). Gi hvert valg `group`, standardverdi og `get`/`set`. Rene hjelpefunksjoner (endret-liste, eksport/import, rapport) står i `settings_util.js` og testes i `test_settings.mjs`.
 
+## Slettet i v2.455 (R362)
+`buildux`, `buildgrid`, `gridplay`, `buildspring` og `buildinfo` finnes ikke lenger: den nye byggeskjermen med rutenett er den eneste. Omtalen av den gamle (klassiske) skjermen lenger ned er historikk.
+
 ## Byggevalgene ligger i Admin (R363)
 Alle byggevalg (`LAYOUT.bygging` og alt som heter `build…`/`grid…`, se `isBuildSetting` i `settings_util.js`) flyttes av `applyLayout` til Admin, i undermenyer «Bygging: …». **Der det står «⚙ → Bygging» eller «⚙ → Spill» for et byggevalg under, gjelder nå ⚙ → Admin.** Spillere ser ingen byggevalg, og byggevalg de hadde endret, settes til standard én gang (`resetHiddenBuild`, `tlm.bygg363`). Med Admin på løftes byggevalgene øverst når ⚙ åpnes i byggeskjermen (R332). Byggelyden (`mix_build`) står fortsatt under Lyd.
 - **Dukkehuset** (R364, `dukkehus`, ⚙ → Innhold og utfordring, standard på): etter hvert nivå vises huset der rommet tennes. Av = rett til neste nivå. Huset finnes uansett i hovedmenyen.
