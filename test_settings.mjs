@@ -1,7 +1,7 @@
 // node test_settings.mjs: endrede innstillinger, eksport/import og testrapport
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { changedSettings, exportSettings, parseSettings, formatReport, GROUPS, LAYOUT, layoutIds, applyLayout, TOP, bumpUse, topIds, FAV, favIds, toggleFav } from './settings_util.js';
+import { changedSettings, exportSettings, parseSettings, formatReport, GROUPS, LAYOUT, layoutIds, applyLayout, isBuildSetting, resetHiddenBuild, TOP, bumpUse, topIds, FAV, favIds, toggleFav } from './settings_util.js';
 
 let a = true, b = 0.5, c = 'both';
 const defs = [
@@ -36,14 +36,20 @@ console.log('innstillings-tester grønne');
 {
   const ids = layoutIds(); assert.equal(new Set(ids).size, ids.length, 'ingen innstilling står to ganger i LAYOUT');
   const gids = GROUPS.map((g) => g[0]); assert.equal(new Set(gids).size, gids.length, 'gruppe-id-er er unike');
-  for (const g of Object.keys(LAYOUT)) assert.ok(gids.includes(g), `LAYOUT-gruppe «${g}» finnes i GROUPS`);
+  for (const g of Object.keys(LAYOUT)) if (g !== 'bygging') assert.ok(gids.includes(g), `LAYOUT-gruppe «${g}» finnes i GROUPS`);
   const src = fs.readFileSync('main.js', 'utf8');
   for (const id of ids) assert.ok(src.includes(`'${id}'`), `innstilling «${id}» i LAYOUT finnes ikke i main.js`);
   const list = [{ id: 'zzz_ny', group: 'spill' }, { id: 'vol', group: 'lyd' }, { id: 'lang', group: 'lyd' }, { id: 'buildstrength', group: 'admin' }, { id: 'buildsnap', group: 'spill' }];
   applyLayout(list);
   assert.deepEqual(list.map((d) => d.id), ['lang', 'buildsnap', 'vol', 'zzz_ny', 'buildstrength'], 'sortert etter oppsettet, ukjente sist');
   const by = Object.fromEntries(list.map((d) => [d.id, d]));
-  assert.equal(by.lang.group, 'spill'); assert.equal(by.vol.group, 'lyd'); assert.equal(by.buildsnap.group, 'bygging'); assert.equal(by.buildsnap.sub, 'Visning og regler');
+  assert.equal(by.lang.group, 'spill'); assert.equal(by.vol.group, 'lyd'); assert.equal(by.buildsnap.group, 'admin', 'R363: byggevalg ligger i Admin'); assert.equal(by.buildsnap.sub, 'Bygging: Visning og regler'); assert.ok(by.buildsnap.bygg && !by.buildstrength.bygg);
+  assert.ok(!gids.includes('bygging'), 'ingen byggegruppe i panelet'); assert.ok(isBuildSetting({ id: 'buildnytt', group: 'spill' }) && isBuildSetting({ id: 'brofart', group: 'spill' }) && !isBuildSetting({ id: 'mix_build', group: 'lyd' }) && !isBuildSetting({ id: 'missing', group: 'innhold' }), 'nye build-valg havner i Admin av seg selv; lyd og målskjerm blir stående');
+  {   // skjulte valg settes til standard én gang for spillere, aldri for admin
+    const mk = () => { const v = { buildfam: 'gammel', vol: 3 }; return { v, s: [{ id: 'buildfam', bygg: true, type: 'select', def: 'ny', get: () => v.buildfam, set: (x) => { v.buildfam = x; } }, { id: 'vol', type: 'range', def: 5, get: () => v.vol, set: (x) => { v.vol = x; } }] }; }, st = () => { const m = {}; return { get: (k, d) => (k in m ? m[k] : d), set: (k, x) => { m[k] = x; } }; };
+    const a = mk(), sa = st(); assert.deepEqual(resetHiddenBuild(a.s, sa, false), ['buildfam']); assert.equal(a.v.buildfam, 'ny'); assert.equal(a.v.vol, 3, 'andre valg røres ikke'); a.v.buildfam = 'x'; assert.deepEqual(resetHiddenBuild(a.s, sa, false), [], 'bare én gang');
+    const b = mk(); assert.deepEqual(resetHiddenBuild(b.s, st(), true), []); assert.equal(b.v.buildfam, 'gammel', 'admin beholder sine valg');
+  }
   assert.equal(by.zzz_ny.group, 'spill', 'ukjent innstilling beholder sin gruppe'); assert.equal(by.buildstrength.group, 'admin', 'admin røres ikke');
   console.log('gruppering: ok');
 }

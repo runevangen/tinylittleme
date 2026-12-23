@@ -41,11 +41,11 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 **Krav:** (1) hvert sted får `grid` med mål (`stage`), budsjett og prøvd fasit (`grid.solution`), broene først, så Trapp (mønster: `lab2`) og Vippe (mønster: `lab3`); (2) nivåene kan fortsatt fullføres, også på Ekspert (den harde veien), og gås med `walk_route`; nivå 4–6 lages på nytt med `make_variants`; (3) et bygg spilleren alt har bestått, forsvinner ikke: stedet er fortsatt løst, og delene kommer tilbake til lageret; (4) `test_boardfasit.mjs` dekker de nye stedene; (5) når ingen steder bruker den lenger, slettes den gamle skjermen og TAPE/LEDD-koden, i en egen utlegging.
 **Ferdig når:** alle 35 steder bruker samme byggeskjerm og fysikk.
 
-### [ ] R363 · Byggeinnstillinger i Admin (Fra Rune, etter R362)
+### [x] R363 · Byggeinnstillinger i Admin (Fra Rune, etter R362)
 **Krav:** (1) alle byggevalg flyttes til gruppen `admin`, så spillerne ikke ser dem; (2) det nye er standard for alle (gjort i R361, `migrateNewBuild`); (3) hver flytting oppdaterer `docs/INNSTILLINGER.md`; (4) lyd og hjelp som ikke bare gjelder bygging, blir stående.
 **Ferdig når:** ⚙ har ingen byggegrupper for vanlige spillere.
 
-### [ ] R364 · Dukkehuset: se hvor langt du er kommet (Fra Rune, etter R363)
+### [x] R364 · Dukkehuset: se hvor langt du er kommet (Fra Rune, etter R363)
 Rune valgte kladd A av fire (Dukkehuset, Høydemåleren, Stien, Samlehylla). **Krav:** (1) et hus i snitt med ni rom, tre i hver etasje, nivå 1 nederst til venstre og motgiften på loftet; (2) klart rom lyser med stjernene du fikk, neste rom har gul ramme, resten er mørke skygger; (3) etter hvert nivå tennes rommet, og tiny går til neste rom; stor knapp NESTE: NIVÅ N; kan hoppes over med ett trykk; (4) åpnes også fra hovedmenyen; trykk på et rom du har klart, starter det igjen; (5) stående og liggende på iPhone, norsk og engelsk; (6) når alle ni lyser, lyser loftet.
 **Ferdig når:** skjermen vises etter nivå 1–9 og fra menyen, og tester og boot er grønne.
 

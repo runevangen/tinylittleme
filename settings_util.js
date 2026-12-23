@@ -104,14 +104,14 @@ export const FAV = { key: 'tlm.setfav' };
 export const favIds = (favs, avail) => { const ok = new Set(avail); return (Array.isArray(favs) ? favs : []).filter((id, i, a) => ok.has(id) && a.indexOf(id) === i); };
 export const toggleFav = (favs, id) => { const a = Array.isArray(favs) ? favs.filter((x) => typeof x === 'string') : []; return a.includes(id) ? a.filter((x) => x !== id) : [...a, id]; };
 export const GROUPS = [
-  ['spill', 'Spill'], ['innhold', 'Innhold og utfordring'], ['bygging', 'Bygging og Byggeskolen'], ['styring', 'Styring'], ['figur', 'Figuren'], ['kamera', 'Kamera'],
+  ['spill', 'Spill'], ['innhold', 'Innhold og utfordring'], ['styring', 'Styring'], ['figur', 'Figuren'], ['kamera', 'Kamera'],
   ['grafikk', 'Grafikk og ytelse'], ['hjelp', 'Hjelp og veiledning'], ['lyd', 'Lyd og stemme'], ['test', 'Test og tilbakemelding'], ['admin', 'Admin'],
 ];
 export const LAYOUT = {
   spill: ['lang', 'setctx', 'autosave', 'startscreen', 'confirm2', 'lostreturn', 'showlogo', 'firstrun'],
-  innhold: ['puzzles', 'gates', 'goals', 'crumbs', 'rewards', 'story', 'ants', 'boss', 'creatures', 'wasp', 'wasplevel', 'toys', 'varmood', 'vartwist', 'combo', 'kick', 'flood', 'beadsolid', 'lego'],
+  innhold: ['puzzles', 'gates', 'goals', 'missing', 'crumbs', 'rewards', 'story', 'dukkehus', 'ants', 'boss', 'creatures', 'wasp', 'wasplevel', 'toys', 'varmood', 'vartwist', 'combo', 'kick', 'flood', 'beadsolid', 'lego'],
   bygging: ['buildphys', { sub: 'Byggeskjerm', ids: ['buildux', 'builduxland', 'buildcap', 'brofart', 'buildlive', 'boyningsforsterkning', 'buildliveants', 'buildbounce', 'buildstress', 'buildbreakfx', 'buildfine', 'builddbl', 'buildloupe', 'buildloupezoom', 'buildloupesize', 'buildtex', 'buildlego', 'buildghost', 'buildloads', 'buildcine', 'buildshare', 'buildprune', 'buildtruss', 'buildsee', 'squaretip', 'buildcard', 'buildfromto', 'partsfromstart', 'autonextload', 'buildnext'] },
-    { sub: 'Rutenett (broene og Byggeskolen)', ids: ['buildgrid', 'gridguide', 'buildgridstress', 'buildgridpeak', 'buildmirror', 'buildswapsteel', 'buildbrace', 'buildtruss2', 'gridplay', 'gridplaylock', 'missing'] },
+    { sub: 'Rutenett (broene og Byggeskolen)', ids: ['buildgrid', 'gridguide', 'buildgridstress', 'buildgridpeak', 'buildmirror', 'buildswapsteel', 'buildbrace', 'buildtruss2', 'gridplay', 'gridplaylock'] },
     { sub: 'Byggeskolen og Bygglab', ids: ['schoolcard', 'gridstage', 'gridlock', 'buildround2', 'fagverkcard', 'buildmoved', 'buildreal', 'buildobj', 'buildstory', 'buildinworld', 'buildworldtrans', 'buildhero3d', 'buildgait', 'builddeckwalk'] },
     { sub: '3D-lab', ids: ['build3d', 'build3dlock', 'buildghostworld'] },
     { sub: 'Visning og regler', ids: ['buildstars2', 'build25d', 'buildview25', 'buildtilt', 'buildstyle', 'buildcable', 'buildspring', 'buildsnap', 'buildslow', 'buildbudget', 'buildbonus', 'labstart'] }],
@@ -125,6 +125,15 @@ export const LAYOUT = {
   lyd: ['sound', 'vol', 'music', 'musicvol', 'spotifymix', 'musicduck', 'voice', 'voicespeech', 'voicevol', { sub: 'Pust og lydnivåer', ids: ['restbreath', 'mix_breath', 'mix_steps', 'mix_move', 'mix_things', 'mix_toys', 'mix_room'] }],
   test: ['qbtn', 'stats', 'replies'],
 };
+// R363 (fra Rune): byggevalgene er for finjustering: alt i LAYOUT.bygging, og alt som heter build…/grid…, flyttes til Admin (undermenyer «Bygging: …»). Spillerne får det nye som standard og ser ingen byggevalg.
+export const BUILD_IDS = new Set(LAYOUT.bygging.flatMap((e) => (typeof e === 'string' ? [e] : e.ids)));
+export const isBuildSetting = (d) => d.group === 'bygging' || BUILD_IDS.has(d.id) || /^(build|grid|lab(hint|pieces)$)/.test(d.id);
+// En spiller som har endret et byggevalg før det ble skjult, får standarden tilbake én gang (det kan ikke lenger endres uten Admin). Admin beholder sine. Returnerer id-ene som ble satt.
+export function resetHiddenBuild(settings, store, admin) {
+  if (!store || store.get('tlm.bygg363', false) === true) return [];
+  store.set('tlm.bygg363', true); if (admin) return [];
+  const ch = settings.filter((d) => d.bygg && !sameValue(d.get(), d.def)); for (const d of ch) d.set(d.def); return ch.map((d) => d.id);
+}
 export const layoutIds = () => Object.values(LAYOUT).flatMap((l) => l.flatMap((e) => (typeof e === 'string' ? [e] : e.ids)));
 // Setter group/sub på hver innstilling og sorterer lista etter oppsettet (ukjente id-er beholder sin gruppe og står sist). Admin røres ikke.
 export function applyLayout(settings) {
@@ -133,6 +142,7 @@ export function applyLayout(settings) {
     rank.set(id, { g, sub: typeof e === 'string' ? null : e.sub, r: i++ });
   }
   for (const d of settings) { const r = rank.get(d.id); if (r && d.group !== 'admin') { d.group = r.g; d.sub = r.sub; } }
+  for (const d of settings) if (d.group !== 'admin' && isBuildSetting(d)) { d.group = 'admin'; d.sub = `Bygging: ${rank.has(d.id) && d.sub ? d.sub : 'annet'}`; d.bygg = true; }   // R363
   const order = new Map(settings.map((d, k) => [d, k]));
   settings.sort((a, b) => (rank.get(a.id)?.r ?? 1e6 + order.get(a)) - (rank.get(b.id)?.r ?? 1e6 + order.get(b)));
   return settings;

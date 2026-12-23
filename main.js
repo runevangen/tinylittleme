@@ -92,6 +92,8 @@ import { createBuildTex } from './build_tex.js';
 import { summaryOf as r2SummaryOf } from './stars2_logic.js';   // R126
 import { progressOf as whatNowProgress, buildTarget as whatNowBuildTarget } from './whatnow_logic.js';   // R197: «Hva nå?» etter mål
 import { createWhatNow } from './whatnow_view.js';
+import { houseModel } from './dukkehus_logic.js';   // R364: Dukkehuset
+import { showHouse } from './dukkehus_view.js';
 import { levelMissing, lineText as missLine } from './missing_logic.js';   // R149: «Mangler for full score» på målskjermen og resultatkortet
 import { fagverkCardShould } from './badebro_logic.js';   // R119
 import { visibleLevels, splitLevels, isRound2 } from './round2_logic.js';   // R125: runde 2 av Klossetrappa og Vippa
@@ -196,7 +198,7 @@ import { ROADHINT } from './roadhint_logic.js';   // R325
 import { ROLE_GAP } from './build_roles.js';   // R157
 import { normZoom, normSizePct } from './build_loupe_logic.js';   // R106   // R102
 import { normAdj } from './build_viewport_logic.js';   // R231
-import { changedSettings, exportSettings, parseSettings, formatReport, GROUPS, applyLayout, TOP, bumpUse, topIds, FAV, favIds, toggleFav } from './settings_util.js';
+import { changedSettings, exportSettings, parseSettings, formatReport, GROUPS, applyLayout, resetHiddenBuild, TOP, bumpUse, topIds, FAV, favIds, toggleFav } from './settings_util.js';
 import { tagHomes, ctxNow, panelSections, ctxLogLine } from './settings_ctx.js';   // R332: ⚙ viser det som hører til der du er øverst
 import { setText } from './dom_write.js';   // R334: DOM bare når noe er endret
 import { HAKK, hitchLine, hitchPhase, shouldLogHitch } from './build_hitch_logic.js';   // R334: hakk-loggen sier hva som skjedde i det lange bildet   // R334: DOM bare når noe er endret
@@ -2381,6 +2383,7 @@ const SETTINGS = [
   fl('tband', 'hjelp', 'Dynamisk toppbånd: ett bånd øverst samler versjon, delmål, NESTE, hint, ℹ og ⚑ (trykk på det for mer). Av gir tilbake de løse boblene', true, () => tbandOn, kp('tlm.tband', (v) => { tbandOn = v; tb.setOn(v); logEv('bånd', v ? 'på' : 'av'); })),
   sl('tbsize', 'hjelp', 'Toppbånd: størrelse', 'compact', [['compact', 'Kompakt'], ['normal', 'Normal']], () => tbSize, kp('tlm.tbsize', (v) => { tbSize = v; tb.setSize(v); })),
   fl('introhint', 'hjelp', 'Nivåstart: hint-boble som nevner riktig knapp', true, () => introHintOn, kp('tlm.introhint', (v) => { introHintOn = v; if (!v) introV.hideHint(); })),
+  fl('dukkehus', 'spill', 'Dukkehuset (R364, fra Rune): etter hvert nivå vises et hus i snitt der rommet du klarte tennes og tiny går til neste. Finnes alltid i hovedmenyen', true, () => houseOn, kp('tlm.dukkehus', (v) => { houseOn = v; })),
   fl('story', 'spill', 'Fortelling i starten av hvert nivå', true, () => storyOn, kp('tlm.story', (v) => { storyOn = v; })),
   fl('buildsnap', 'spill', 'Byggeskjerm: delene snapper til rutenett og festepunkter', true, () => buildSnap, kp('tlm.buildsnap', (v) => { buildSnap = v; })),
   fl('builddbl', 'spill', 'Byggeskjerm: dobbelttrykk zoomer inn (og tilbake til hele byggeplassen)', true, () => buildDbl, kp('tlm.builddbl', (v) => { buildDbl = v; })),
@@ -2754,7 +2757,7 @@ const SETTINGS = [
   // Admin: hoppinnstillinger og fininnstilling av mekanikker (verdiene lagres som egen «custom»)
   ...[...TUNE, ...ADMIN_TUNE].map(([k, label, min, max, st]) => ({ id: 'p_' + k, group: 'admin', type: 'range', label, min, max, step: st, get def() { return defOf(k); }, get: () => P[k], set: PSET(k), digits: 2 })),
 ];
-applyLayout(SETTINGS); tagHomes(SETTINGS);   // R332: merk hvor hvert valg hører hjemme (bygging, kamera)
+applyLayout(SETTINGS); { const ch = resetHiddenBuild(SETTINGS, store, adminOn); if (ch.length) logEv('bygg', `skjulte byggevalg satt til standard: ${ch.join(', ')}`); } tagHomes(SETTINGS);   // R332: merk hvor hvert valg hører hjemme (bygging, kamera)
 const visible = (d) => d.group !== 'admin' || adminOn;
 
 function saveCustom() { const o = { autoGrab: P.autoGrab }; for (const [k] of [...TUNE, ...ADMIN_TUNE]) o[k] = P[k]; store.set('tlm.custom4', o); }
@@ -3221,22 +3224,34 @@ function missingWinHTML(d) {   // R149: hva som manglet for full score (bare det
   logEv('mangler', `${levelId}: ${lines.map((l) => l.key.slice(3) + ' ' + Object.values(l.vars).filter((v) => typeof v === 'number').join('/')).join(', ')}`);
   return `<div id="winmiss" class="wpts" style="font-size:13px;line-height:1.35;margin-top:8px;text-align:center;color:#ffe9a8">${lines.map((l) => `<div>${missLine(l, T).replace(/[<>&]/g, '')}</div>`).join('')}</div>`;
 }
+// R364: Dukkehuset: ni rom som tennes etter hvert som nivåene er klare. done = nivået som nettopp ble klart (fra målskjermen), null fra hovedmenyen.
+let houseOn = store.get('tlm.dukkehus', true);
+const mainLevels = () => splitLevels(LEVELS, false).main.filter((l) => Number.isFinite(l.n));
+const houseOf = (o = {}) => houseModel({ levels: mainLevels(), runs: normRuns(store.get('tlm.runs', {})), cleared: normCleared(store.get('tlm.cleared', {})), ...o });
+function openHouse({ done = null, back = null, ending = null } = {}) {
+  const model = houseOf({ done, next: done ? nextLevel?.id : null, last: !!done && !nextLevel }), names = Object.fromEntries(mainLevels().map((l) => [l.id, l.label.replace(/^[^:]*: /, '')]));
+  logEv('dukkehus', `${done ? 'etter ' + done : 'fra menyen'}: ${model.lit}/${model.total} rom lyser, neste ${model.next?.id || 'ingen'}`); if (done) audio?.checkpoint?.();
+  showHouse($('dukkehus'), { T, names, model, done: done ? levelInfo?.n : null, onEnding: ending,
+    onGo: (id, how) => { unlockAudio(); logEv('dukkehus', `${how === 'next' ? 'neste' : 'spill igjen'}: ${id}`); if (how === 'replay') playFresh(id, difficulty); else if (!done && id === levelId && menuOpen) hideStart(); else goLevel(id); },
+    onClose: back, closeLabel: done ? ft(lang, 'fr.backMenu') : T('dh.back') });
+}
 // R197: «Hva nå?» etter mål: ett hovedvalg og 1–2 mindre (whatnow_logic.js, whatnow_view.js). Av i ⚙ → Spill: de gamle knappene (neste, spill igjen, meny).
 const whatNow = createWhatNow({ $, T: (k, v) => T(k, v), logEv });
 function winNowShow(d, n) {
+  const nextAct = (e) => () => (houseOn && !e.flew ? openHouse({ done: levelId, back: () => quitToMenu('dukkehus') }) : goLevel(nextLevel.id)), endAct = (e) => () => (houseOn && !e.flew ? openHouse({ done: levelId, ending: showEnding }) : showEnding());   // R364: rommet tennes før neste nivå (ett trykk går videre)
   const nb = $('nextLevel'), ag = $('again'), wm = $('winMenu');
   if (!whatNowOn) {
     whatNow.reset();
     nb.style.display = nextLevel || (n && storyOn) ? '' : 'none';
-    if (nextLevel) { nb.textContent = `${T('win.next')} →`; nb.onclick = () => goLevel(nextLevel.id); }
-    else if (n && storyOn) { nb.textContent = `${T('win.ending')} →`; nb.onclick = showEnding; }
+    if (nextLevel) { nb.textContent = `${T('win.next')} →`; nb.onclick = nextAct(d); }
+    else if (n && storyOn) { nb.textContent = `${T('win.ending')} →`; nb.onclick = endAct(d); }
     ag.style.display = ''; ag.textContent = T('win.again'); ag.onclick = playAgain; wm.style.display = ''; wm.textContent = ft(lang, 'fr.backMenu'); wm.onclick = () => quitToMenu('målskjerm');
     return;
   }
   const lines = d.flew ? [] : missingLinesOf(d), target = !d.flew && buildBudget ? whatNowBuildTarget(LEVEL.buildSites, getBuildStars(store, levelId)) : null;
   const prog = whatNowProgress({ levels: splitLevels(LEVELS, false).main.filter((l) => Number.isFinite(l.n)), runs: normRuns(store.get('tlm.runs', {})), cleared: store.get('tlm.cleared', {}) });
   const act = {
-    next: () => goLevel(nextLevel.id), ending: () => showEnding(), retry: () => playAgain(),
+    next: nextAct(d), ending: endAct(d), retry: () => playAgain(),
     build: () => { winParked = true; $('win').classList.add('hide'); if (!bld.open(target.id, { force: true })) { winParked = false; $('win').classList.remove('hide'); } },
     school: () => openSchool('mål'), fixes: () => { quitToMenu('målskjerm'); openFixes(); }, menu: () => quitToMenu('målskjerm'),
   };
@@ -4277,7 +4292,7 @@ function openPicker() { dv.pickLevel({ levels: levelsShown(), st: store, cleared
 function showStart(o = {}) {
   menuOpen = true; keys.clear(); touch.x = touch.y = 0; touch.jump = touch.grab = touch.carry = false; saveProgress();
   if (document.pointerLockElement) document.exitPointerLock();
-  const has = hasProgress(), bl = badgeLine(), dn = dft(lang, 'df.' + difficulty);
+  const hus = houseOf(), has = hasProgress(), bl = badgeLine(), dn = dft(lang, 'df.' + difficulty);
   $('start').classList.remove('dfl', 'fxl');
   const plan = menuPlan({ has, firstRun: isFirstRun(normCleared(store.get('tlm.cleared', {}))), on: firstRunOn }), coll = plan.collapse;   // R97: første gang: én tydelig START, resten under «mer»
   const resume = has ? resumeLine({ label: levelShown(), diff: dn, clock: clock > 4 ? clock : (normProgress(store.get(progKey, null))?.clock || 0) }) : T('menu.nosave');
@@ -4285,6 +4300,7 @@ function showStart(o = {}) {
   const bStart = `<button class="mbtn big" id="mStart">${ft(lang, 'fr.start')}</button>`;
   const rest = `<button class="mbtn ${has ? 'sec' : ''}" id="mNew">${T('menu.new')}</button>
     <button class="mbtn sec" id="mLevels">${dft(lang, 'df.pick')}${bl ? `<small>${bl}</small>` : ''}</button>
+    <button class="mbtn sec" id="mHouse">🏠 ${T('dh.menu')}<small>${T('dh.menuSub', { n: hus.lit, total: hus.total })}</small></button>
     ${menuDailyOn ? `<button class="mbtn sec" id="mDaily">🌉 ${T('daily.btn')}<small>${dailySub()}</small></button>` : ''}
     ${menuLab8On || menuLab16On ? `<div class="mrow">${menuLab8On ? betaBtn('mLab8', QUICK_SITE, 'menu.lab8.sub') : ''}${menuLab16On ? betaBtn('mLab16', QUICK_SITE16, 'menu.lab16.sub') : ''}</div>` : ''}
     <button class="mbtn sec" id="mToys">🧸 ${rwT(lang, 'rw.closet')}</button>
@@ -4306,6 +4322,7 @@ function showStart(o = {}) {
     if (!has || !confirmNewOn) { pick(); return; }
     svView.confirmWipe({ kind: 'new', plan: wipePlan('new', disk.keys('tlm.'), store), onCancel: showStart, onOk: pick });   // R86: vis hva som slettes FØR noe slettes (selve slettingen skjer i newGame)
   };
+  $('mHouse').onclick = () => { unlockAudio(); openHouse({ back: () => {} }); };   // R364
   $('mLevels').onclick = () => { unlockAudio(); openPicker(); };
   if ($('mDaily')) $('mDaily').onclick = () => { unlockAudio(); openDaily(); };   // R261
   if ($('mLab8')) $('mLab8').onclick = () => { unlockAudio(); logEv('byggeskole', `BETA 1 trykket (lab8, endret ${betaOf(QUICK_SITE)?.date || '?'})`); openSchool('hurtiglenke', QUICK_SITE); };   // R258

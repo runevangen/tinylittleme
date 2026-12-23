@@ -38,6 +38,7 @@ export const SETTING_TEXT = {
   tband: ['Dynamisk toppbånd: ett bånd øverst samler versjon, delmål, NESTE, hint, ℹ og ⚑ (trykk på det for mer). Av gir tilbake de løse boblene', 'Dynamic top bar: one bar at the top gathers version, sub-goals, NEXT, hints, ℹ and ⚑ (tap it for more). Off brings back the loose bubbles'],
   tbsize: ['Toppbånd: størrelse', 'Top bar: size'],
   introhint: ['Nivåstart: hintboble som nevner riktig knapp', 'Level start: a hint bubble that names the right button'],
+  dukkehus: ['Dukkehuset: vis hvor langt du er kommet etter hvert nivå', 'The dollhouse: show how far you have come after each level'],
   story: ['Fortelling i starten av hvert nivå', 'Story at the start of each level'],
   buildsnap: ['Byggeskjerm: delene fester seg til rutenettet og festepunkter', 'Build screen: parts snap to the grid and to attach points'],
   builddbl: ['Byggeskjerm: dobbelttrykk zoomer inn (og tilbake til hele byggeplassen)', 'Build screen: double-tap zooms in (and back out to the whole site)'],

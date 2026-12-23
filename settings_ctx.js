@@ -1,7 +1,7 @@
 // R332: ⚙ viser det som hører til der du er øverst. Ren logikk (ingen DOM), testes i test_settings_ctx.mjs.
 // Hver innstilling merkes med hvor den hører hjemme (`d.home`: liste av steder, f.eks. ['build']).
 // Når ⚙ åpnes i et slikt sted (bygging, fri kamera), samles valgene for stedet i én gruppe øverst; alle andre grupper står under i vanlig rekkefølge.
-// Admin-valg flyttes aldri (de blir i Admin). Utenfor et sted er panelet helt som før.
+// Admin-valg flyttes aldri (de blir i Admin), unntatt byggevalgene (`d.bygg`, R363). Utenfor et sted er panelet helt som før.
 
 // Steder: hvilke grupper som hører til (hele gruppa tas med), hvilke id-er (prefiks eller liste) som også hører til, og tittelnøkkel i PANEL_TEXT.
 export const HOMES = {
@@ -52,9 +52,9 @@ export function panelSections(settings, groups, { ctx = null, visible = () => tr
   const out = [];
   if (c) {
     const home = homes[c];
-    const own = vis.filter((d) => d.group !== 'admin' && home.groups.includes(d.group));
+    const own = vis.filter((d) => (d.bygg && c === 'build') || (d.group !== 'admin' && home.groups.includes(d.group)));   // R363: byggevalgene ligger i Admin, men løftes øverst i byggeskjermen når Admin er på
     const pulled = vis.filter((d) => d.group !== 'admin' && !home.groups.includes(d.group) && (d.home || homesOf(d, homes)).includes(c));
-    const items = [...own, ...pulled];
+    const items = own.length ? [...own, ...pulled] : [];   // uten egne valg (vanlig spiller i byggeskjermen): ingen stedsgruppe
     for (const d of items) moved.add(d);
     if (items.length) out.push({ g: 'ctx.' + c, title: home.title, items, ctx: c });
   }

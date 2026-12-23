@@ -2,6 +2,10 @@
 
 Alle valg ligger i **én liste, `SETTINGS` i `main.js`**. Den styrer panelet, «endret fra standard», eksport/import, «Alt til standard» og testrapporten. Legg nye valg inn der så lenge det er mulig (`fl` = av/på, `rg` = glidebryter, `sl` = valgliste). Gi hvert valg `group`, standardverdi og `get`/`set`. Rene hjelpefunksjoner (endret-liste, eksport/import, rapport) står i `settings_util.js` og testes i `test_settings.mjs`.
 
+## Byggevalgene ligger i Admin (R363)
+Alle byggevalg (`LAYOUT.bygging` og alt som heter `build…`/`grid…`, se `isBuildSetting` i `settings_util.js`) flyttes av `applyLayout` til Admin, i undermenyer «Bygging: …». **Der det står «⚙ → Bygging» eller «⚙ → Spill» for et byggevalg under, gjelder nå ⚙ → Admin.** Spillere ser ingen byggevalg, og byggevalg de hadde endret, settes til standard én gang (`resetHiddenBuild`, `tlm.bygg363`). Med Admin på løftes byggevalgene øverst når ⚙ åpnes i byggeskjermen (R332). Byggelyden (`mix_build`) står fortsatt under Lyd.
+- **Dukkehuset** (R364, `dukkehus`, ⚙ → Innhold og utfordring, standard på): etter hvert nivå vises huset der rommet tennes. Av = rett til neste nivå. Huset finnes uansett i hovedmenyen.
+
 ## Grupper og rekkefølge (v1.18)
 Rekkefølgen og grupperingen i panelet styres av `GROUPS` og `LAYOUT` i `settings_util.js` (ikke av hvor innstillingen står i `SETTINGS`). `applyLayout(SETTINGS)` setter `group`/`sub` og sorterer. **Ny innstilling:** legg den i `SETTINGS` som før (med en `group`), og legg id-en til i riktig gruppe i `LAYOUT` (gjerne i en `{ sub, ids }`-undermeny hvis den sjelden brukes). Glemmer du `LAYOUT`, havner den sist i sin egen `group`, så ingenting forsvinner. En test (`test_settings.mjs`) passer på at id-ene i `LAYOUT` finnes og ikke står to ganger.
 

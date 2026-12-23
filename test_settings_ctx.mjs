@@ -27,7 +27,12 @@ console.log('utenfor bygging: rekkefølgen er uendret');
 
 // 2) I bygging: «Bygging og broer» øverst med alle byggevalg, resten under i samme rekkefølge
 {
-  const secs = panelSections(S, G, { ctx: 'build', visible, keep });
+  // R363: en vanlig spiller ser ingen byggevalg, heller ikke i byggeskjermen; panelet er da som ellers
+  const pl = panelSections(S, G, { ctx: 'build', visible, keep }); assert.ok(!pl.some((x) => x.ctx)); assert.deepEqual(pl.map((x) => x.g), before.map((x) => x.g));
+  assert.deepEqual(pl.flatMap((x) => x.items).filter((d) => /^(build|grid)/.test(d.id)), [], 'ingen byggevalg for spillere');
+  // Admin på: byggevalgene løftes øverst i byggeskjermen
+  const beforeA = GROUPS.map(([g, t]) => ({ g, title: t, items: S.filter((d) => d.group === g) }));
+  const secs = panelSections(S, GROUPS, { ctx: 'build', visible: () => true, keep });
   const top = secs[0];
   assert.equal(top.ctx, 'build'); assert.equal(top.g, 'ctx.build'); assert.equal(top.title, 'g.ctx.build');
   const t = new Set(ids(top.items));
@@ -36,18 +41,18 @@ console.log('utenfor bygging: rekkefølgen er uendret');
   for (const id of ['buildstiff', 'steelcalm', 'pencilcomp', 'buildwind']) assert.ok(!t.has(id), `admin-valget «${id}» blir i Admin`);
   for (const id of ['lang', 'vol', 'fov', 'menulab8', 'menudaily']) assert.ok(!t.has(id), `«${id}» hører ikke til bygging`);
   // byggegruppa (med sine undermenyer) kommer først i samme rekkefølge, så valgene hentet fra andre grupper
-  const own = before.find((x) => x.g === 'bygging').items;
+  const own = S.filter((d) => d.bygg);
   assert.deepEqual(ids(top.items.slice(0, own.length)), ids(own), 'byggegruppa først, i vanlig rekkefølge');
   // alle andre grupper under, i samme rekkefølge, minus det som er flyttet opp
   const rest = secs.slice(1);
-  assert.deepEqual(rest.map((x) => x.g), before.map((x) => x.g).filter((g) => g !== 'bygging'), 'de andre gruppene i samme rekkefølge');
-  for (const x of rest) assert.deepEqual(ids(x.items), ids(before.find((b) => b.g === x.g).items.filter((d) => !t.has(d.id))), `gruppa ${x.g} beholder rekkefølgen`);
+  assert.deepEqual(rest.map((x) => x.g), beforeA.map((x) => x.g), 'de andre gruppene i samme rekkefølge');
+  for (const x of rest) assert.deepEqual(ids(x.items), ids(beforeA.find((b) => b.g === x.g).items.filter((d) => !t.has(d.id))), `gruppa ${x.g} beholder rekkefølgen`);
   // ingenting forsvinner og ingenting står to ganger
   const all = secs.flatMap((x) => ids(x.items));
   assert.equal(new Set(all).size, all.length, 'ingen dobbel rad');
-  assert.equal(all.length, before.flatMap((x) => x.items).length, 'alle valg er med');
+  assert.equal(all.length, beforeA.flatMap((x) => x.items).length, 'alle valg er med');
   // alle synlige build*-valg er merket som bygging (nye byggevalg havner der av seg selv)
-  for (const d of S.filter((x) => visible(x) && /^build/.test(x.id))) assert.ok(d.home.includes('build'), `«${d.id}» merket bygging`);
+  for (const d of S.filter((x) => /^build/.test(x.id))) assert.ok(d.home.includes('build'), `«${d.id}» merket bygging`);
   assert.match(ctxLogLine(top), /^⚙ åpnet: bygging øverst \(\d+ valg\)$/);
   console.log(`bygging: ${top.items.length} valg øverst (${own.length} fra Bygging, ${top.items.length - own.length} hentet fra andre grupper)`);
 }
