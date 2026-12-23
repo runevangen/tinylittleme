@@ -4,7 +4,7 @@ import sys, os, wave, subprocess, tempfile
 import numpy as np
 SR, FPS = 44100, 30
 # (klipp, første bilde, siste bilde)
-KLIPP = [('20_krymp_staaende', 1, 250), ('21_klatring', 1, 120), ('22_sprettboks', 1, 57), ('23_veps', 1, 66), ('28b_edderkopp', 1, 36), ('24_sjefmaur', 1, 128), ('25_vann', 1, 112),
+KLIPP = [('20_krymp_staaende', 1, 250), ('21_klatring', 1, 120), ('22_sprettboks', 1, 57), ('23_veps', 1, 66), ('28b_edderkopp', 1, 36), ('24_sjefmaur', 1, 120), ('25_vann', 1, 112),
          ('26a_bygg', 1, 72), ('26b_ryker', 1, 108), ('26c_holder', 1, 114), ('26d_slutt', 1, 150), ('28a_draug', 1, 66)]
 AT, tot = {}, 0
 for k, a, b in KLIPP: AT[k[:3].rstrip('_')] = tot; tot += b - a + 1
@@ -52,7 +52,7 @@ z = AT['23']; x = t(1.35); put(fade(np.sign(np.sin(2 * np.pi * np.cumsum(150 + 1
 z = AT['28b']; put(glid(1500, 420, .5), z, .10); put(dunk(66, .5), z + 9, .5); [put(tapp(2300, .03), z + 14 + i * 2, .12, .2) for i in range(7)]
 z = AT['24']; x = t(1.1); put(fade(norm(smooth(np.sin(2 * np.pi * np.cumsum(70 + 26 * np.sin(np.pi * x / 1.1)) / SR) * (1 + .8 * np.sin(2 * np.pi * 27 * x)) + .4 * rng.normal(size=len(x)), 8)), .15, .4), z + 8, .42)
 for i in range(4): put(dunk(50, .4), z + 26 + i * 5, .32 + .08 * i)
-put(dunk(42, 1), z + 48, .6); [put(tapp(f, .3) + .5 * np.sin(2 * np.pi * f * t(.3)) * np.exp(-t(.3) * 12), z + 58 + i * 6, .12, .3 * (-1) ** i) for i, f in enumerate((1046, 1318, 1568, 1318))]; put(glid(280, 640, .3), z + 84, .16); put(dunk(54, .8), z + 108, .75)
+put(dunk(42, 1), z + 48, .6); [put(tapp(f, .3) + .5 * np.sin(2 * np.pi * f * t(.3)) * np.exp(-t(.3) * 12), z + 58 + i * 6, .12, .3 * (-1) ** i) for i, f in enumerate((1046, 1318, 1568, 1318))]; put(glid(280, 640, .3), z + 84, .16); put(dunk(54, .8), z + 101, .8); put(tre(.3), z + 101, .4)
 z = AT['25']; d = 112 / FPS; put(fade(noise(d, 34) * (.6 + .4 * np.sin(2 * np.pi * .7 * t(d))), .3, .1) * np.linspace(.5, 1.2, int(d * SR)), z, .26); [put(drip(f), z + fr, .16, p) for fr, f, p in ((10, 500, -.4), (31, 620, .5), (55, 440, -.2), (80, 560, .4))]
 
 # --- broene ---
@@ -81,5 +81,5 @@ with tempfile.TemporaryDirectory() as tmp:
             f = os.path.abspath(os.path.join(sys.argv[1], kl, f'{i:04d}.png'))
             if not os.path.exists(f): sys.exit('mangler ' + f)
             j += 1; os.symlink(f, os.path.join(tmp, f'{j:05d}.png'))
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', os.path.join(tmp, '%05d.png'), '-i', lyd, '-vf', 'eq=contrast=1.05:saturation=1.08', '-c:v', 'libx264', '-preset', 'slow', '-crf', os.environ.get('CRF', '19'), '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', sys.argv[3]], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', os.path.join(tmp, '%05d.png'), '-i', lyd, '-vf', 'eq=contrast=1.05:saturation=1.08', '-c:v', 'libx264', '-preset', 'medium', '-crf', os.environ.get('CRF', '19'), '-maxrate', os.environ.get('RATE', '12M'), '-bufsize', '24M', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', sys.argv[3]], check=True)
 print('ok', round(LEN, 1), 's', {k: round(v / FPS, 1) for k, v in AT.items()})

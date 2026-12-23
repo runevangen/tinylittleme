@@ -47,7 +47,7 @@ python3 tools/trailer/sound_krymp.py bad_calm.wav bad_tense.wav lyd.wav     # mu
 ffmpeg -framerate 30 -i ~/frames/20_krymp_staaende/%04d.png -i lyd.wav -vf "eq=contrast=1.05:saturation=1.08" -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart prove.mp4
 ```
 
-### Hele den stående traileren (ca. 43 s)
+### Hele den stående traileren (ca. 42 s)
 Klippene 20–26 og 28 ligger i `shots/` (felles hjelpere i `shots/_staaende.cjs`): krymping, klatring, sprettboks, veps, edderkopp, sjefmaur, stigende vann, broene og Dodraugen etter logoen. Ta opp ett og ett klipp (høyst to samtidig), og la `hele.py` klippe og lage lyden:
 ```
 for c in 20_krymp_staaende 21_klatring 22_sprettboks 23_veps 28b_edderkopp 24_sjefmaur 25_vann 26a_bygg 26b_ryker 26c_holder 26d_slutt 28a_draug; do node tools/trailer/render.cjs --clip $c --out ~/frames; done
