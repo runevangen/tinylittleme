@@ -158,7 +158,7 @@ export function buildHero(look = {}) {
       const f1 = mesh(cap(0.0068, ln, 3, 6), M.glove); f1.position.set(0, -0.009, z); fingers.add(f1);
       const f2 = mesh(cap(0.0062, ln * 0.8, 3, 6), M.glove); f2.position.set(0, -0.008, z); tips.add(f2); }
     fingers.add(tips);
-    a.fingers = fingers; a.tips = tips; a.thumb = thumb;
+    a.fingers = fingers; a.tips = tips; a.thumb = thumb; a.hand = hand;   // R371: hånden er et eget ledd (legges flatt mot veggen i klatring)
     return a;
   };
   const leg = (s) => {
