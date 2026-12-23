@@ -36,6 +36,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R370 · Mine broer: skuffen på byggeskjermen (Fra Rune, valgt 23. des) (v2.460)
+**Gjort:** broer som holder i PRØV lagres per sted (`tlm.mybridges`, inntil 12), skuffen viser småbilder med pris og stjerner, ett trykk legger broen på brettet (kan angres). **Gjenstår:** Runes dom på iPhone; mulig neste steg: modellhylla i Dukkehuset (skisse C) og deling med lenke.
+
 ### [x] R369 · Dodraugen «Titteren» på badet (Fra tester: Rune, valgt 23. des) (v2.459)
 **Gjort:** grønn figur med to store øyne kikker over dokanten når tiny står høyt med sikt til doen (nivå 1 og 4). Regler i `draug_logic.js` (høyde, sikt, høyst én gang per runde, 40 % sjanse etter første gang), modell i `draug_view.js`, valg `draug`. **Gjenstår:** Runes dom: morsom nok, passe sjelden?
 

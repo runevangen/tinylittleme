@@ -73,6 +73,7 @@ function measure(pad) {
       if (fails.length) bad.push(`${tag} ${state}: ${fails.join(' · ')}`);
       if (out) await pg.screenshot({ path: `${out}/layout_${pn}_${vn}_${state}.png` });
     };
+    if (st.grid && st.ex) { await pg.evaluate(() => window.__game.bld.myb.held({ stars: 2, cost: 9, parts: 9 })); await pg.waitForTimeout(500); if (!(await pg.evaluate(() => { const e = document.querySelector('#bld .mybtn'); return !!e && e.getBoundingClientRect().width >= 44; }))) bad.push(`${tag}: knappen MINE BROER kom ikke fram (R370)`); }   // R370: en lagret bro, så knappen måles mot de andre
     await check('bygging');
     if (!pn.startsWith('lab') && !(await pg.evaluate(() => !!document.querySelector('#bld .bhelp.on [data-bh="show"]')))) bad.push(`${tag}: hjelpelinjen med VIS MEG kom ikke fram (R313)`);
     if (vn !== 'liggende') {   // R314: stedsnavnet i toppraden (stående) får plass (to linjer mellom ordene), ikke kuttet midt i et ord

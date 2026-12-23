@@ -215,7 +215,7 @@ Rune skriver i rapporten (Trapp, liggende): når han flyttet skjermen, ble flagg
 
 ## Lagre og dele broer (fra Rune, 2026-12-17, langt bak i køen)
 Spillet har ingen innlogging.
-### [ ] 1. Mine broer på telefonen
+### [x] 1. Mine broer på telefonen (R370, v2.460)
 Broene dine lagres lokalt på telefonen og kan åpnes igjen.
 ### [ ] 2. Del en bro som kode eller lenke
 Bygger videre på byggekodene (TLM1): en kort kode eller lenke som en annen kan åpne og få samme bro.

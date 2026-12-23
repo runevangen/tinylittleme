@@ -104,7 +104,7 @@ export function migrateAll(st, disk) {
 
 // ---------- hva som hører til hva ----------
 const FREMGANG_PREFIX = ['tlm.progress.', 'tlm.storySeen.', 'tlm.cardseen.'];
-const FREMGANG_KEYS = ['tlm.cleared', 'tlm.runs', 'tlm.badges', 'tlm.best', 'tlm.level', 'tlm.difficulty', 'tlm.done', 'tlm.gstage', 'tlm.bstars', 'tlm.bbonus', 'tlm.unlocks', 'tlm.equip'];
+const FREMGANG_KEYS = ['tlm.cleared', 'tlm.runs', 'tlm.badges', 'tlm.best', 'tlm.level', 'tlm.difficulty', 'tlm.done', 'tlm.gstage', 'tlm.bstars', 'tlm.bbonus', 'tlm.unlocks', 'tlm.equip', 'tlm.mybridges'];   // R370: lagrede broer
 const NEWGAME_PREFIX = ['tlm.progress.', 'tlm.storySeen.', 'tlm.cardseen.'];
 const NEWGAME_KEYS = ['tlm.runs'];   // som før R86: «Nytt spill» beholder klarte brett (tlm.cleared), merker og tilbehør
 const TESTER_KEYS = ['tlm.tcode', 'tlm.changechecks', 'tlm.replies'];
@@ -112,7 +112,7 @@ const hasPre = (k, list) => list.some((p) => k.startsWith(p));
 export const isProgressKey = (k) => typeof k === 'string' && (hasPre(k, FREMGANG_PREFIX) || FREMGANG_KEYS.includes(k));
 export const isTesterKey = (k) => TESTER_KEYS.includes(k);
 export const isNewGameKey = (k) => hasPre(k, NEWGAME_PREFIX) || NEWGAME_KEYS.includes(k);
-export const isExportKey = (k) => isProgressKey(k) || k === 'tlm.tcode';
+export const isExportKey = (k) => (isProgressKey(k) && k !== 'tlm.mybridges') || k === 'tlm.tcode';   // R370: broene blir på telefonen (for store til koden)
 export const isSettingKey = (k) => typeof k === 'string' && k.startsWith('tlm.') && !isProgressKey(k) && !isTesterKey(k) && k !== 'tlm.storev' && k !== 'tlm.probe';
 
 // Hva «Nytt spill» og «Nullstill alt» sletter og beholder (for bekreftelsen, før noe slettes). disk.keys('tlm.') gir nøklene.

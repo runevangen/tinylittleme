@@ -150,6 +150,7 @@ const DICT = {
     'build.why.pulley': 'Trinsetauet røk. Motvekten er for tung eller falt for fort. Bruk en lettere vekt. Trykk STOPP og prøv igjen.',
     'build.tool.spring': 'FJÆR', 'build.tool.pulley': 'TRINSE', 'build.link.pulley': 'TRINSE går mellom to deler: trykk første del, så den andre.',
     // R201: maler
+    'myb.head': 'Mine broer her', 'myb.say': 'Trykk på en bro for å legge den på brettet.', 'myb.cost': 'Pris {n}', 'myb.aria': 'Mine broer: {n} lagret her', 'myb.aria.one': 'Lagret bro, pris {n}, {s} av 3 stjerner', 'myb.del': 'SLETT', 'myb.sure': 'TRYKK IGJEN', 'myb.close': 'LUKK', 'myb.used': 'Broen ligger på brettet. ↶ gir tilbake den du hadde.', 'myb.saved': 'Broen din er lagret. Trykk på bro-knappen til venstre for å se den.', 'myb.gone': 'Broen er slettet fra Mine broer.', 'myb.nofit': 'Broen passer ikke her lenger.',
     'bt.btn': 'MALER', 'bt.aria': 'MALER: velg en ferdig bygning som legges inn på stedet', 'bt.head': 'Velg en mal. ANGRE tar den bort igjen, og du kan justere delene etterpå.', 'bt.close': 'LUKK', 'bt.cost': 'Kostnad {n}', 'bt.done': 'Mal lagt inn: {name}. Juster delene, eller trykk ANGRE.', 'bt.none': 'Malen passer ikke her akkurat nå.',
     'bt.bridge': 'Enkel bro', 'bt.bridge.say': 'To planker og tape: tapen holder dem sammen over gapet.',
     'bt.spring': 'Fjærbro', 'bt.spring.say': 'En lang planke med en fjær under som tar imot lasten.',
@@ -519,6 +520,7 @@ const DICT = {
     'build.why.pulley': 'The pulley rope snapped. The counterweight is too heavy or fell too fast. Use a lighter weight. Press STOP and try again.',
     'build.tool.spring': 'SPRING', 'build.tool.pulley': 'PULLEY', 'build.link.pulley': 'PULLEY goes between two parts: tap the first part, then the other.',
     // R201: templates
+    'myb.head': 'My bridges here', 'myb.say': 'Press a bridge to put it on the board.', 'myb.cost': 'Cost {n}', 'myb.aria': 'My bridges: {n} saved here', 'myb.aria.one': 'Saved bridge, cost {n}, {s} of 3 stars', 'myb.del': 'DELETE', 'myb.sure': 'PRESS AGAIN', 'myb.close': 'CLOSE', 'myb.used': 'The bridge is on the board. ↶ gives back the one you had.', 'myb.saved': 'Your bridge is saved. Press the bridge button on the left to see it.', 'myb.gone': 'The bridge is deleted from My bridges.', 'myb.nofit': 'The bridge no longer fits here.',
     'bt.btn': 'TEMPLATES', 'bt.aria': 'TEMPLATES: pick a ready-made build to put on the spot', 'bt.head': 'Pick a template. UNDO takes it away again, and you can adjust the parts afterwards.', 'bt.close': 'CLOSE', 'bt.cost': 'Cost {n}', 'bt.done': 'Template added: {name}. Adjust the parts, or press UNDO.', 'bt.none': "The template doesn't fit here right now.",
     'bt.bridge': 'Simple bridge', 'bt.bridge.say': 'Two planks and tape: the tape holds them together across the gap.',
     'bt.spring': 'Spring bridge', 'bt.spring.say': 'A long plank with a spring under it that takes the load.',
