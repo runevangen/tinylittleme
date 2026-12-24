@@ -164,6 +164,9 @@ import { applyGrade } from './grade_apply.js';
 import { gradeTint } from './grade.js';
 import { buildHero, RIG_S } from './hero.js';
 import { createSlopeView } from './slope_ik.js';   // R375
+import { ONE, oneNorm, createOneThumb } from './onethumb_logic.js';   // R376: Én tommel
+import { BENCH, benchStep, benchSnap, benchLoad, benchSwap, benchLine } from './bench_logic.js';   // R376: PRØVEBENK
+import { createBenchView } from './bench_view.js';
 import { unlockSchool, recordRun, getEquipped, rt as rwT, accById, getBest, getBuildStars } from './rewards.js';
 import { starText } from './build_budget.js';   // R47
 import { applyAccessories, updateAccessories, showCloset, previewSVG } from './rewards_view.js';
@@ -351,6 +354,7 @@ const buzz = (ms) => { if (vibOn && navigator.vibrate) try { navigator.vibrate(m
 // ---------- innstillinger som flagg (selve lista og panelet står lenger ned: SETTINGS) ----------
 let autosaveOn = store.get('tlm.autosave', true), lostReturnOn = store.get('tlm.lostreturn', true), failHintOn = store.get('tlm.failhint', true);
 let confirmNewOn = store.get('tlm.confirmnew', true);   // R86: bekreftelse før «Nytt spill» sletter (admin)
+let benchOn = store.get(BENCH.onKey, false);   // R376
 let confirm2On = store.get('tlm.confirm2', true), aimThrowOn = store.get('tlm.aimthrow', true), dblTapOn = store.get('tlm.dbltap', true), camRelayOn = store.get('tlm.camrelay', true), camSlop = store.get('tlm.camslop', CAM_SLOP), camHintShown = store.get('tlm.camhint', false);
 let showMapBtn = store.get('tlm.showmapbtn2', false), showCenter = store.get('tlm.showcenter2', false),   // v1.35: ◎ og kartknappen er av som standard (nye nøkler, så alle starter uten dem)
    stickDead = store.get('tlm.stickdead', 0.22), btnScale = store.get('tlm.btnscale', 1);
@@ -1244,7 +1248,7 @@ function poseHero(p, now, dt, mode) {
   if (hero.gripNear && (p.state === 'ground' || p.state === 'air') && !p.carry) { T.aR = Math.min(T.aR, -1.75); T.eR = -0.45; T.fgR = 0.05; }   // rekker en arm mot grepet
   if (ownGait && p.onGround && p.state === 'ground' && mode === 'play') {
     T.roll += clampN(-yawRate * 0.06 * kSp, -0.2, 0.2);                            // lener seg inn i svingen
-    const [jx, jz] = camGlide.stick(...axes());                                                       // hodet ser dit du styrer, litt før kroppen har snudd seg
+    const [jx, jz] = steerStick(...axes());                                                       // hodet ser dit du styrer, litt før kroppen har snudd seg
     if (Math.hypot(jx, jz) > 0.2) { const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw); T.hy += clampN(angDiff(hero.yaw, Math.atan2(cy * jx - sy * jz, -sy * jx - cy * jz)), -0.8, 0.8) * 0.5; }
   }
 
@@ -2094,10 +2098,19 @@ function lookTick(dt, ix, iz) {
 // R359 (fra Rune): går tiny langt til siden, glir kameraet rolig bak ham (camglide_logic.js)
 let camGlideOn = store.get(GLIDE.key, true) !== false, glideWas = false; const camGlide = createCamGlide();
 function glideTick(dt, ix, iz) {
-  const p = player, enabled = camGlideOn && !autoCam && !P.faceCam && !viewFirst && mode === 'play' && !won && !camAnim && !introSweep && !ov.active && !bld.active && !lab3dV.active && !p.aiming && !bossFighting(), sp = Math.hypot(p.vx, p.vz);
+  const p = player, enabled = camGlideOn && steerMode !== 'one' && !autoCam && !P.faceCam && !viewFirst && mode === 'play' && !won && !camAnim && !introSweep && !ov.active && !bld.active && !lab3dV.active && !p.aiming && !bossFighting(), sp = Math.hypot(p.vx, p.vz);
   const d = camGlide.step(dt, { enabled, walking: p.onGround, ground: ['ground', 'air'].includes(p.state), moving: sp > 0.25 * P.speed, ix, iz, sinceUser: performance.now() / 1000 - lastDrag });
   if (d) { cam.yaw += d; metrics.yawAuto += Math.abs(d); }
   if (camGlide.gliding && !glideWas) logEv('kamera', 'glir bak figuren'); glideWas = camGlide.gliding;
+}
+// R376 (fra Rune): Én tommel: stikka svinger tiny og kameraet sammen (onethumb_logic.js)
+let steerMode = oneNorm(store.get(ONE.key, ONE.def)), oneTurn = store.get(ONE.turnKey, 1), oneWas = false; const oneT = createOneThumb();
+const steerStick = (ix, iz) => (steerMode === 'one' ? oneT.stick(ix, iz) : camGlide.stick(ix, iz));
+function oneTick(dt, ix, iz) {
+  if (steerMode !== 'one') return; const p = player, enabled = mode === 'play' && !won && !camAnim && !introSweep && !ov.active && !bld.active && !lab3dV.active && !p.aiming && !seqIn && !bossFighting();
+  const d = oneT.step(dt, { enabled, state: p.state, ix, iz, gain: oneTurn }); if (d) { cam.yaw += d; metrics.yawAuto += Math.abs(d); }
+  if (enabled && p.onGround && !viewFirst && Math.hypot(p.vx, p.vz) > 1 && performance.now() / 1000 - lastDrag > ONE.pitchWait) cam.pitch += ((viewMode === 'shoulder' ? pitchBase - 0.08 : pitchBase) - cam.pitch) * Math.min(1, ONE.pitchK * dt);
+  if (oneT.turning && !oneWas) logEv('kamera', 'én tommel: snur helt om'); oneWas = oneT.turning;
 }
 function gyroTick() {
   if (gyroMode === 'av') return; const now = performance.now(), late = now - gyroLast > 300, g = gyro.take(GYRO.gain[gyroMode], !late && (gyroV.open || gyroOk()) ? (now - gyroLast) / 1000 : 0 /* R368: jevnt; hviler gyroen, tømmes den */); gyroLast = now; if (gyroV.open) gyroV.move(g.yaw, g.pitch); else if (!gyroCard && ['venter', 'nektet', 'stille'].includes(gyroAcc.state) && gyroOk()) { gyroCard = true; gyroV.show(); gyroV.state(gyroAcc.state); } if (late /* vridning mens spillet sto stille gir ikke rykk */ || !gyroOk() || (!g.yaw && !g.pitch)) return;
@@ -2641,6 +2654,8 @@ const SETTINGS = [
   // Styring
   ...(!TOUCH ? [rg('mousesens', 'styring', 'Mus: følsomhet (lavere = roligere kamera)', 0.45, 0.15, 1.5, 0.05, () => mouseSens, kp('tlm.mousesens', (v) => { mouseSens = v; }), { pct: true })] : []),
   ...(TOUCH ? [sl('gyro', 'styring', 'Gyro: finsikte (vri telefonen litt for å justere blikket; dra som før for store vendinger). Hviler når du bygger', GYRO.def, [['av', 'Av'], ['svak', 'Svak'], ['normal', 'Normal'], ['sterk', 'Sterk']], () => gyroMode, (v) => { setGyro(v); store.set(GYRO.key, gyroMode); logEv('innstilling', `gyro ${gyroMode}`); })] : []),
+  sl('steermode', 'styring', 'Styringsmåte (Én tommel: stikka til siden svinger figuren og kameraet sammen, rett ned snur helt om)', ONE.def, ONE.steps, () => steerMode, (v) => { steerMode = oneNorm(v); store.set(ONE.key, steerMode); oneT.reset(); camGlide.reset(); logEv('innstilling', `styringsmåte: ${steerMode}`); }),
+  rg('oneturn', 'styring', 'Én tommel: svingfart', 1, 0.5, 1.8, 0.1, () => oneTurn, kp(ONE.turnKey, (v) => { oneTurn = v; }), { pct: true }),
   rg('camsens', 'styring', 'Kamerafølsomhet (dra)', 1, 0.4, 2, 0.1, () => camSens, kp('tlm.camsens', (v) => { camSens = v; })),
   sl('caminvy', 'styring', TOUCH ? 'Kamera: når du drar tommelen opp' : 'Kamera: når du drar musa opp', 'up', [['up', 'Se opp (standard)'], ['down', 'Se ned (omvendt)']], () => (camInvY ? 'down' : 'up'), (v) => { camInvY = v === 'down'; store.set('tlm.caminvy', camInvY); }),
   rg('stickdead', 'styring', 'Stikke: dødsone (mot skjelving)', 0.22, 0, 0.4, 0.02, () => stickDead, kp('tlm.stickdead', (v) => { stickDead = v; })),
@@ -2763,6 +2778,7 @@ const SETTINGS = [
   sl('preset', 'styring', 'Styringsstil', DEFAULT_PRESET, Object.entries(PRESETS).map(([k, v]) => [k, v.label]), () => presetName, (v) => { presetName = v; store.set('tlm.preset4', v); applyPreset(v); store.set('tlm.custom4', {}); if (v === 'pubg') setViewMode('shoulder'); else if (v === 'mario') setViewMode('third'); helpLevel = 'normal'; inertia = 1; speedScale = 1; store.set('tlm.helplevel', 'normal'); store.set('tlm.inertia', 1); store.set('tlm.speedscale', 1); reapplyKnobs(); }),
   sl('platform', 'test', `Enhet (sjekket ved start: ${platform.auto === 'mobil' ? 'mobil' : 'PC'})`, 'auto', [['auto', 'Automatisk'], ['mobil', 'Mobil (berøring)'], ['pc', 'PC (mus og tastatur)']], () => platform.pref, (v) => { store.set('tlm.platform', v); setTimeout(() => location.reload(), 150); }),
   fl('qbtn', 'test', 'Vis vurderingsknappen ⚑ på skjermen', true, () => qbtnOn, kp('tlm.qbtn', (v) => { qbtnOn = v; applyUiFlags(); })),
+  fl('bench', 'test', 'PRØVEBENK: juster styring og kamera på skjermen mens du går, med to oppsett (A og B)', false, () => benchOn, (v) => benchSet(v)),
   fl('fps', 'test', 'Vis bilder per sekund (FPS)', false, () => fpsOn, kp('tlm.fps', (v) => { fpsOn = v; applyUiFlags(); })),
   // Admin: hoppinnstillinger og fininnstilling av mekanikker (verdiene lagres som egen «custom»)
   ...[...TUNE, ...ADMIN_TUNE].map(([k, label, min, max, st]) => ({ id: 'p_' + k, group: 'admin', type: 'range', label, min, max, step: st, get def() { return defOf(k); }, get: () => P[k], set: PSET(k), digits: 2 })),
@@ -3346,7 +3362,7 @@ function update(dt) {
     const yawIn = (held('ArrowLeft') ? 1 : 0) - (held('ArrowRight') ? 1 : 0), pitchIn = (held('ArrowDown') ? 1 : 0) - (held('ArrowUp') ? 1 : 0);
     if (yawIn || pitchIn) { camAnim = null; lastDrag = performance.now() / 1000; cam.yaw += yawIn * 1.9 * camSens * dt; const lim = viewFirst ? [-1.25, 1.25] : viewMode === 'shoulder' ? [-0.85, 1.2] : [-0.85, 1.35]; cam.pitch = Math.min(lim[1], Math.max(lim[0], cam.pitch + pitchIn * 1.2 * camSens * dt)); }
   }
-  gyroTick();   // R356
+  gyroTick(); benchTick();   // R356, R376
   seqTick(dt);
   const [ix, iz] = axes();
   if (mode === 'plan') {
@@ -3358,7 +3374,7 @@ function update(dt) {
     jumpEdge = grabEdge = false;
     return;
   }
-  glideTick(dt, ix, iz);   // R359
+  glideTick(dt, ix, iz); oneTick(dt, ix, iz);   // R359, R376
   const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
   if (mode === 'fly') {
     const sp = boost() ? 38 : 13, cp = Math.cos(cam.pitch), sn = Math.sin(cam.pitch);
@@ -3390,7 +3406,7 @@ function update(dt) {
     const sw = slickWarn.press(performance.now() / 1000, slickGrabNear(player, LEVEL, { HW: P.w / 2, H: P.h }));
     if (sw) { grabEdge = false; if (sw.show) { tip(T('slick.nograb', { grab: TOUCH ? T('btn.grab') : 'Shift' })); logEv('glatt', `kan ikke gripes: ${sw.id}`); } }
   }
-  const [gx, gz] = camGlide.stick(ix, iz);   // R359: samme kurs i rommet mens kameraet glir
+  const [gx, gz] = steerStick(ix, iz);   // R359: samme kurs i rommet mens kameraet glir
   const inp = {
     mx: rx * gx + fx * gz, mz: rz * gx + fz * gz,
     jumpPressed: jumpEdge, jumpHeld: held('Space') || touch.jump,
@@ -3416,7 +3432,7 @@ function update(dt) {
   if (bossOn && LEVEL.bossS) for (const ev of stepBoss(LEVEL, player, dt, mode === 'play' && !won)) bossEvent(ev);
   if (crumbsOn) for (const ev of stepCollect(LEVEL, player, dt, mode === 'play' && !won)) crumbEvent(ev);
   if (goalTotal(LEVEL) && goalsOn) for (const ev of stepGoals(LEVEL, { player, crumbs: crumbCount(LEVEL), stomps: stats.squashed || 0 }, mode === 'play' && !won)) goalEvent(ev);
-  if (autoCam && !P.faceCam && !viewFirst && mode === 'play' && !camAnim && ['ground', 'air'].includes(player.state) && performance.now() / 1000 - lastDrag > 1.1) {      // Mario-stil: kameraet svinger rolig bak deg
+  if (autoCam && steerMode !== 'one' && !P.faceCam && !viewFirst && mode === 'play' && !camAnim && ['ground', 'air'].includes(player.state) && performance.now() / 1000 - lastDrag > 1.1) {      // Mario-stil: kameraet svinger rolig bak deg
     const k = player.onGround ? 1 : 0.5, sp0 = Math.hypot(player.vx, player.vz);
     const y0 = cam.yaw; if (followStrength > 0) cam.yaw = followYaw(cam.yaw, player.vx, player.vz, P.speed, dt * k, { rateScale: followStrength, capScale: followStrength }); metrics.yawAuto += Math.abs(cam.yaw - y0);
     if (sp0 > 1) { const base = viewMode === 'shoulder' ? pitchBase - 0.08 : pitchBase; cam.pitch += (base - cam.pitch) * Math.min(1, 0.35 * dt); }       // vinkelen går sakte tilbake til normal
@@ -4324,6 +4340,20 @@ function devFetch() {   // tallene hentes stille; ingen nett eller treg start gi
   const go = (get, show, left) => get().then((l) => { if (l) show(); else if (left > 0) setTimeout(() => { if ($('mDev') || $('mChg')) go(get, show, left - 1); }, 8000); }).catch(() => {});
   go(fetchChanges, chgBtnRefresh, 2); go(fetchFixes, fixesBtnRefresh, 2);
 }
+// R376 (fra Rune): PRØVEBENK: styring og kamera på skjermen, oppsett A og B (bench_logic.js, bench_view.js)
+let benchSt = null;
+const benchRows = () => BENCH.rows.map(([id, nb, en, st]) => ({ s: SETTINGS.find((x) => x.id === id), nb, en, st })).filter((r) => r.s), benchLive = () => benchSnap(benchRows().map((r) => r.s));
+const benchSub = (k) => T((k === benchSt.cur ? steerMode : benchSt[k].steermode) === 'one' ? 'bench.one' : 'bench.std');
+const benchSave = (why) => { benchSt = { ...benchSt, [benchSt.cur]: { ...benchSt[benchSt.cur], ...benchLive() } }; store.set(BENCH.key, benchSt); benchV.paint(benchSt, benchSub); if (why) logEv('prøvebenk', `${why}: ${benchLine(benchSt)}`); };
+const benchV = createBenchView({ T, lang: () => lang, rows: benchRows,
+  onStep: (id, d) => { const r = benchRows().find((x) => x.s.id === id); r.s.set(benchStep(r.s, r.s.get(), d, r.st)); benchSave(`${id} ${r.s.get()}`); },
+  onSwap: (to) => { if (to === benchSt.cur) return; const o = benchSwap(benchSt, to, benchLive()); benchSt = o.st; for (const [id, v] of o.set) SETTINGS.find((x) => x.id === id)?.set(v); benchSave('byttet'); buzz(12); },
+  onReset: () => { for (const { s } of benchRows()) if (s.id !== 'steermode' && s.get() !== s.def) s.set(s.def); benchSave('standard'); toast(T('bench.wasreset', { k: benchSt.cur })); },
+  onClose: () => { benchSet(false); toast(T('bench.closed')); } });
+function benchSet(v) { benchOn = !!v; store.set(BENCH.onKey, benchOn); if (!benchOn) { benchV.hide(); logEv('prøvebenk', 'lukket'); return; } benchOpen(); }
+function benchOpen() { benchSt = benchLoad(store.get(BENCH.key, null), benchLive()); benchV.show(benchSt, benchSub); benchSave('åpnet'); }
+function benchTick() { if (!benchOn) return; if (!benchV.open) benchOpen(); benchV.vis(benchShown()); }
+const benchShown = () => mode === 'play' && !won && !menuOpen && !introSweep && !ov.active && !bld.active && !lab3dV.active && $('panel').classList.contains('hide');
 function openDev() {
   const lab = labItems({ beta8: menuLab8On, beta16: menuLab16On, build3d, cinema: CINE.on }), beta = lab.filter((k) => k !== 'lab3d'); buildV.style();
   const betaHtml = beta.map((k) => (k === 'beta8' ? betaBtn('mLab8', QUICK_SITE, 'menu.lab8.sub') : betaBtn('mLab16', QUICK_SITE16, 'menu.lab16.sub'))).join('');
@@ -4332,12 +4362,14 @@ function openDev() {
   $('start').innerHTML = `<h1>${T('dev.title')}</h1><p class="tag">${T('dev.sub')}</p>
     <button class="mbtn sec" id="mChg">${chg.buttonLabel(uncheckedCount(chgRows()), lang)}</button>
     ${menuVisible(testerCode(), validCode) ? `<button class="mbtn sec" id="mFix">${buttonLabel(uncheckedCount(fixList))}</button>` : ''}
+    <button class="mbtn sec" id="mBench">🎛 ${T('bench.title')}<small>${T('bench.sub')}</small></button>
     ${buildingGroupHtml(T('dev.lab'), items)}
     <button class="mbtn" id="devBack">${T('dh.back')}</button><div class="ver">v${VERSION}</div>`;
   logEv('spillutvikling', 'åpnet');
   if ($('mLab8')) $('mLab8').onclick = () => { unlockAudio(); logEv('byggeskole', `BETA 1 trykket (lab8, endret ${betaOf(QUICK_SITE)?.date || '?'})`); openSchool('hurtiglenke', QUICK_SITE); };   // R258
   if ($('mLab16')) $('mLab16').onclick = () => { unlockAudio(); logEv('byggeskole', `BETA 2 trykket (lab16, endret ${betaOf(QUICK_SITE16)?.date || '?'})`); openSchool('hurtiglenke', QUICK_SITE16); };   // R307
   if ($('mLab3d')) $('mLab3d').onclick = () => { unlockAudio(); openLab3d('spillutvikling'); };
+  $('mBench').onclick = () => { unlockAudio(); benchSet(true); hideStart(); toast(T('bench.tip')); };   // R376
   $('mChg').onclick = () => { logEv('nytt', 'knapp'); openChanges(); };
   if ($('mFix')) $('mFix').onclick = () => openFixes(openDev);
   $('devBack').onclick = () => showStart();

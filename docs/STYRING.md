@@ -31,3 +31,6 @@ Mobil er hovedplattformen. Status v0.31. Taster nevnes bare på PC.
 - Kameraassistanse på stikkehånden (auto-sentrering ved klatring eller kantgrep).
 - Valg av hånd (venstrehendt: stikke til høyre).
 - Spilletest av størrelser og plassering på flere telefoner.
+
+## Én tommel og PRØVEBENK (R376)
+Se `docs/INNSTILLINGER.md`. «Én tommel» holder kameraet bak Tiny hele tiden: stikka fram = gå, til siden = sving, rett ned = helt om. PRØVEBENK (SPILLUTVIKLING) justerer styring og kamera mens du går.

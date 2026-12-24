@@ -115,7 +115,7 @@ export const LAYOUT = {
     { sub: 'Byggeskolen og Bygglab', ids: ['schoolcard', 'gridstage', 'gridlock', 'buildround2', 'fagverkcard', 'buildmoved', 'buildreal', 'buildobj', 'buildstory', 'buildinworld', 'buildworldtrans', 'buildhero3d', 'buildgait', 'builddeckwalk'] },
     { sub: '3D-lab', ids: ['build3d', 'build3dlock', 'buildghostworld'] },
     { sub: 'Visning og regler', ids: ['buildstars2', 'build25d', 'buildview25', 'buildtilt', 'buildstyle', 'buildcable', 'buildsnap', 'buildslow', 'buildbudget', 'buildbonus', 'labstart'] }],
-  styring: ['preset', 'gyro', 'help', 'stickfloat', 'stickcurve', 'stickdead', 'btnscale', 'speedscale', 'inertia', 'autograb', 'magnet', 'aimthrow', 'lookturn', 'dbltap', 'showcenter', 'showmapbtn', 'vib',
+  styring: ['steermode', 'oneturn', 'preset', 'gyro', 'help', 'stickfloat', 'stickcurve', 'stickdead', 'btnscale', 'speedscale', 'inertia', 'autograb', 'magnet', 'aimthrow', 'lookturn', 'dbltap', 'showcenter', 'showmapbtn', 'vib',
     { sub: 'Mus og tastatur (PC)', ids: ['pcbtns', 'mousesens', 'mouselook'] }],
   figur: ['stepadapt', 'reactanim', 'idlewink', 'shimmy', 'roll', 'careful', 'ropeheavy', 'turnsteps', 'stepover', 'climbfeel', 'gripposes', 'vaultanim'],
   kamera: ['camglide', 'followstr', 'camdist', 'fov', 'pitchbase', 'lookahead', 'camassist', 'fade', 'fadeop', 'camsens', 'camrelay', 'blob', 'view', 'fovauto',
@@ -123,7 +123,7 @@ export const LAYOUT = {
   grafikk: ['gfx', 'grade', 'gradefilter', 'softlight', 'ao', 'rays', 'dust', 'floordetail', 'walldetail', 'veggting', 'romform', 'romlys', 'fallhoyde', 'clutter', 'resq', 'texsmall', 'lowprofile', 'herolod', 'fps'],
   hjelp: ['difficulty', 'tband', 'tbsize', 'guide', 'goalarrow', 'shortcuthint', 'compassmode', 'beacon', 'minimap', 'markers', 'markrank', 'drawercue', 'griphi', 'failhint', 'bubbles', 'hudtech', 'puzcam', 'gatecam', 'questline', 'waypeek', 'slickhint', 'slickmark', 'keyhelp', 'stuehint', 'floodwarn', 'landwarn', { sub: 'Nivåstart', ids: ['introsweep', 'intromark', 'introhint'] }],
   lyd: ['sound', 'vol', 'music', 'musicvol', 'spotifymix', 'musicduck', 'voice', 'voicespeech', 'voicevol', { sub: 'Pust og lydnivåer', ids: ['restbreath', 'mix_breath', 'mix_steps', 'mix_move', 'mix_things', 'mix_toys', 'mix_room'] }],
-  test: ['qbtn', 'stats', 'replies'],
+  test: ['bench', 'qbtn', 'stats', 'replies'],
 };
 // R363 (fra Rune): byggevalgene er for finjustering: alt i LAYOUT.bygging, og alt som heter build…/grid…, flyttes til Admin (undermenyer «Bygging: …»). Spillerne får det nye som standard og ser ingen byggevalg.
 export const BUILD_IDS = new Set(LAYOUT.bygging.flatMap((e) => (typeof e === 'string' ? [e] : e.ids)));
