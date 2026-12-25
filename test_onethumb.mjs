@@ -54,4 +54,5 @@ const rg = { type: 'range', min: 0, max: 1, step: 0.1, pct: true }; assert.equal
 const sl = { type: 'select', options: ONE.steps }; assert.equal(benchStep(sl, 'one', 1), 'std'); assert.equal(benchText(sl, 'one'), 'Én tommel');
 const m = readFileSync('main.js', 'utf8'); for (const [id] of BENCH.rows) assert.ok(m.includes(`('${id}', '`), `${id} finnes i SETTINGS`);
 assert.match(m, /const \[gx, gz\] = steerStick\(ix, iz\)/); assert.ok(m.includes('id=\\"mBench\\"') || m.includes('id="mBench"'), 'knappen i SPILLUTVIKLING');
+{ const v = readFileSync('bench_view.js', 'utf8'); assert.match(v, /body\.benchup #btnBuild\{top:var\(--benchb\)\}/, 'BYGG-knappen under prøvebenken, ikke bak'); assert.match(v, /textContent = css \+ css2/); }
 console.log('test_onethumb OK');
