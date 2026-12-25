@@ -79,13 +79,13 @@ export const actK = (s, t) => (s.act && t - s.actT >= 0 && t - s.actT < GAIT.act
 
 // én tegneramme: u og fot-høyde fra fysikken (feetY = v − r), og tegnet fot-høyde slik build_walk_logic.js ga den (drawnFeet).
 // I en bakke tegnes føttene på planken (fysikken hopper oppover den); ellers som før. Gir tegnet fot-høyde tilbake.
-export function gaitStep(s, { t = 0, dt = 1 / 60, u = 0, feetY = 0, drawnFeet = feetY, parts = [], dir = 1, supported = true } = {}) {
+export function gaitStep(s, { t = 0, dt = 1 / 60, u = 0, feetY = 0, drawnFeet = feetY, parts = [], dir = 1, supported = true, floor = null } = {}) {   // floor (R379): fast dekk (hylla) under ham, eller null; gjelder bare når det ligger nær planken (ikke gulvet langt nede)
   s.dir = dir < 0 ? -1 : 1;
   const inSlope = s.gait === 'trudge' || s.gait === 'crawl', near = supported || inSlope ? groundAt(u, feetY, parts, { reach: 0.5 }) : null;   // i lufta over en stav (et hopp) teller den ikke
   const pulling = s.act === 'pull' && actK(s, t) >= 0;   // drar seg opp på en stav som stiger foran ham
   let slope = near || inSlope || pulling ? groundAt(u, feetY, parts, { reach: GAIT.reach }) : null;   // inn i en bakke bare når foten står på planken (fysikken: supported) eller han drar seg opp på den; i bakken holder han seg på den selv om fysikken hopper
   if (slope || near) { const q = slope || near; s.last = { t, u, top: q.top, ang: q.ang }; }
-  else if (s.last && t - s.last.t < GAIT.gap && Math.abs(upDeg(s.last.ang, s.dir)) >= GAIT.flat) {   // mellom to staver (ved en knute): fortsett langs den forrige
+  else if (s.last && !(floor !== null && floor > s.last.top + Math.tan(s.last.ang) * (u - s.last.u) - 1.5) && t - s.last.t < GAIT.gap && Math.abs(upDeg(s.last.ang, s.dir)) >= GAIT.flat) {   // mellom to staver (ved en knute): fortsett langs den forrige
     const top = s.last.top + Math.tan(s.last.ang) * (u - s.last.u); if (top <= feetY + GAIT.tol && top >= feetY - GAIT.reach) slope = { top, ang: s.last.ang };
   }
   const g = near || slope, ang = g ? g.ang : 0, onSlope = !!slope && Math.abs(upDeg(slope.ang, s.dir)) >= GAIT.flat;

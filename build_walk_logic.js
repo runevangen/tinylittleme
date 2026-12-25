@@ -66,6 +66,8 @@ export function surfTop(x, under, parts = [], half = 0.45) {
   return by;
 }
 
+// R379: høyeste faste dekk (hylla, benken) under punktet, eller null. Der planken er slutt, er det dette han går på
+export function boxTop(x, under, boxes = []) { let by = null; for (const b of boxes || []) if (x >= b.x0 && x <= b.x1 && b.y1 <= under && (by === null || b.y1 > by)) by = b.y1; return by; }
 export function partUnder(x, under, parts = [], half = 0.45) {
   let best = null, by = -Infinity;
   for (const p of parts) {

@@ -51,7 +51,7 @@ import { BOUNCE_SCOPES } from './build_bounce_logic.js';   // R339
 import { sackCapScope } from './build_sackcap_logic.js';   // R351
 import { worldOn as buildWorldOn, worldChoice as buildWorldChoice, WORLD_SCOPES as BW_SCOPES, migrateFreeze, migrateNewBuild, WORLD as BWORLD, inFront as bwInFront, worldFog as bwFog, worldFar as bwFar } from './build_world_logic.js';
 import { WTRANS as BWTRANS, blendCam as bwBlend, gameLook as bwGameLook } from './build_world_trans.js';   // R305: overgang inn og ut (kamerafart)   // R303: Brobygging 2.0, bygg i verden (erstatter R299 frys og zoom)
-import { HERO3D as H3C, heroPos as h3Pos, heroDir as h3Dir, heroYaw as h3Yaw, lookYaw as h3Look, turnTo as h3Turn, heroPhase as h3Phase, packScale as h3Pack, heroMood as h3Mood, heroProxy as h3Proxy, heroLog as h3Log } from './build_hero3d_logic.js';   // R304: ekte 3D-tiny går over broen i PRØV   // R303: Brobygging 2.0, bygg i verden (erstatter R299 frys og zoom)
+import { HERO3D as H3C, heroPos as h3Pos, heroDir as h3Dir, heroYaw as h3Yaw, lookYaw as h3Look, turnTo as h3Turn, heroPhase as h3Phase, packScale as h3Pack, heroMood as h3Mood, heroProxy as h3Proxy, shoreYaw as h3Shore, heroLog as h3Log } from './build_hero3d_logic.js';   // R304: ekte 3D-tiny går over broen i PRØV   // R303: Brobygging 2.0, bygg i verden (erstatter R299 frys og zoom)
 import { gait3d } from './build_gait_logic.js';
 import { setC3Smooth, createFootSmooth } from './build_c3smooth_logic.js';
 import { setGlide } from './build_cine3d_glide_logic.js';   // R347: filmatisk filmkamera (kran, færre bytter, myk sakte film)
@@ -4213,7 +4213,7 @@ function hero3dFrame(site, fig, dt) {   // fysikkfiguren fra byggeskjermen (buil
   dt = Math.max(0, Math.min(0.1, dt || 0));
   if (!h3 || h3.sim !== fig.sim) { const dir = h3Dir(site, fig); h3 = { sim: fig.sim, dir, yaw: h3Yaw(dir), airT: 0, landT: 1, mood: '', end: '' }; hero.yaw = h3.yaw; hero.yawPrev = h3.yaw; hero.pv = null; h3Foot.reset(); h3Lift.reset(); h3Slope.reset(); logEv('bygg', h3Log(site.id, 'går over broen', h3Pos(site, fig))); }
   const k3 = bld.world.cine3d?.(), c3Side = k3 && k3.k > 0.5 && k3.side < 0 ? -1 : 1;   // R327: i 3D-filmen vender tiny ansiktet litt mot den siden de nære bildene tas fra
-  h3.dir = h3Dir(site, fig, h3.dir); const lk = h3Look(h3Pos(site, fig), bld.world.wizLook?.()); h3.yaw = lk === null ? h3Turn(h3.yaw, h3Yaw(h3.dir, H3C.toCam * c3Side * (1 - 0.8 * h3Slope.out.w)), dt) : h3Turn(h3.yaw, lk, dt, H3C.lookTurn);   // R374: mot trollmannen når han er på vei
+  h3.dir = h3Dir(site, fig, h3.dir); const lk = h3Look(h3Pos(site, fig), bld.world.wizLook?.()); h3.yaw = lk === null ? h3Turn(h3.yaw, h3Yaw(h3.dir, H3C.toCam * c3Side * (1 - 0.8 * h3Slope.out.w)) + h3Shore(site, fig.u, h3.dir), dt) : h3Turn(h3.yaw, lk, dt, H3C.lookTurn);   // R374: mot trollmannen når han er på vei
   { const gp = fig.gait, y = gp?.top && h3.plankT > 0 && !['hang', 'leap', 'fall'].includes(gp.deck) ? gp.top(h3Pos(site, fig)[0] - (site.x || 0)) : null;   // R375: små hopp i fysikken like over planken er fortsatt gange (ingen hoppepositur)
     h3.near = y !== null && h3Pos(site, fig)[1] - (site.y || 0) - y < 0.3; }
   if (fig.supported || h3.near) { if (h3.airT > 0) h3.landT = 0; h3.airT = 0; h3.landT += dt; } else h3.airT += dt;
