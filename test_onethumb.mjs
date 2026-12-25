@@ -1,7 +1,7 @@
 // R376: Én tommel (stikka svinger tiny og kameraet sammen) og PRØVEBENK (oppsett A og B)
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ONE, oneNorm, createOneThumb } from './onethumb_logic.js';
+import { ONE, oneNorm, createOneThumb, roomAround, roomSmall } from './onethumb_logic.js';
 import { BENCH, benchStep, benchText, benchLoad, benchSwap, benchLine } from './bench_logic.js';
 const R = Math.PI / 180, dt = 1 / 60, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 // går med stikka i `deg` (0 fram, + høyre) i `s` sekunder; gir kameraets og tinys samlede dreining (høyre +) og posisjon
@@ -30,6 +30,16 @@ for (const d of [180, 170, -165]) {   // rett ned: snu helt om, én gang, og gå
 { const G = createOneThumb(); assert.equal(G.step(dt, { enabled: true, state: 'climb', ix: 1, iz: 0 }), 0); assert.deepEqual(G.stick(1, 0), [1, 0], 'klatring: stikka som før'); assert.equal(G.step(dt, { enabled: false, state: 'ground', ix: 1, iz: 0 }), 0);
   const a = W(), b = W(); run(createOneThumb(), a, 90, 0.6, { state: 'air' }); run(createOneThumb(), b, 90, 0.6); assert.ok(Math.abs(a.yaw) < 0.5 * Math.abs(b.yaw), 'i lufta svinger det mindre'); }
 assert.equal(oneNorm('x'), 'std'); assert.equal(ONE.def, 'std', 'dagens styring er standard til Rune har valgt');
+
+// R378: finstyring på små flater
+{ const L = [{ min: [-10, -1, -10], max: [10, 0, 10] }, { min: [-1, 0, -1], max: [1, 3, 1] }, { min: [5, 0, -10], max: [6, 4, 10], type: 'wall' }], sm = (x, y, z, w = false) => roomSmall(roomAround(L, x, y, z), w);
+  assert.ok(!sm(-5, 0, 0), 'stort gulv'); assert.ok(!sm(4.6, 0, 0), 'inntil en vegg er ikke en kant'); assert.ok(sm(0, 3, 0), 'på en liten kloss'); assert.ok(sm(-9.5, 0, 0), 'nær kanten av et stort bord'); assert.ok(!sm(-8.8, 0, 0) && sm(-8.8, 0, 0, true), 'blinker ikke på grensen'); }
+for (const d of [0, 60, 90, -135, 180]) { const w = W(), G = createOneThumb(); run(G, w, d, 0.8, { fine: true }); assert.equal(w.yaw, 0, `${d}°: kameraet står`); assert.ok(Math.abs(wrap(w.h - d * R)) < 0.01, `${d}°: tiny går rett dit stikka peker`); }
+{ const sp = (d) => { const G = createOneThumb(); run(G, W(), d, 0.5, { fine: true }); return Math.hypot(...G.stick(0, 0)); }; assert.ok(sp(0) > 0.99, 'fullt tilløp rett fram'); assert.ok(sp(90) < 0.65 && sp(180) < 0.65, 'rolig når du justerer'); const G = createOneThumb(); G.step(dt, { enabled: true, state: 'air', ix: 1, iz: 0, fine: true }); assert.ok(Math.hypot(...G.stick(0, 0)) > 0.99, 'full fart i lufta: sidehopp blir ikke kortere'); }
+{ // slipp: kameraet glir rolig bak; rygget du unna kanten, står det; ser du deg rundt, venter det
+  const rel = (deg, o = {}) => { const w = W(), G = createOneThumb(); run(G, w, deg, 0.4, { fine: true }); let f = deg * R, v = 0; for (let i = 0; i < 150; i++) { const d = G.step(dt, { enabled: true, state: 'ground', ix: 0, iz: 0, fine: true, face: f, ...o }); f += d; w.yaw += d; v = Math.max(v, Math.abs(d) / dt); if (i === 20) assert.equal(w.yaw, 0, 'venter litt først'); } return { f: f / R, yaw: w.yaw, v }; };
+  for (const d of [90, -60]) { const r = rel(d); assert.ok(Math.abs(r.f) < 3, `kameraet bak tiny (${r.f.toFixed(1)}°)`); assert.ok(r.v <= ONE.glideRate + 1e-6); } assert.equal(rel(180).yaw, 0); assert.equal(rel(90, { free: false }).yaw, 0); }
+{ const w = W(), G = createOneThumb(); run(G, w, 90, 0.5, { fine: true }); const h0 = w.h; run(G, w, 90, 0.7); assert.ok(Math.abs(wrap(w.h - h0)) < 0.05, 'ut på stort gulv: samme kurs'); assert.ok(-w.yaw > 1.4, 'og kameraet svinger bak'); }
 
 // prøvebenken
 const live = { steermode: 'std', camdist: 5.5 }; let { st } = benchLoad(null, live); assert.equal(st.cur, 'A'); assert.equal(st.B.steermode, 'one');

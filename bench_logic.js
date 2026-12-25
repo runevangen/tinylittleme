@@ -3,7 +3,7 @@
 export const BENCH = {
   key: 'tlm.bench', onKey: 'tlm.benchon',
   rows: [   // [id i SETTINGS, kort navn, engelsk, steg (ellers innstillingens eget)]
-    ['steermode', 'Styring', 'Controls'], ['oneturn', 'Svingfart (Én tommel)', 'Turn speed (One thumb)', 0.1], ['speedscale', 'Gangfart', 'Walking speed', 0.1], ['stickcurve', 'Stikke: finhet', 'Stick: fineness', 0.1], ['stickdead', 'Stikke: dødsone', 'Stick: dead zone', 0.04],
+    ['steermode', 'Styring', 'Controls'], ['oneturn', 'Svingfart (Én tommel)', 'Turn speed (One thumb)', 0.1], ['onefine', 'Finstyring ved kant', 'Fine steps at edges'], ['speedscale', 'Gangfart', 'Walking speed', 0.1], ['stickcurve', 'Stikke: finhet', 'Stick: fineness', 0.1], ['stickdead', 'Stikke: dødsone', 'Stick: dead zone', 0.04],
     ['stickfloat', 'Flytende stikke', 'Floating stick'], ['inertia', 'Treghet', 'Inertia', 0.1], ['camdist', 'Kamera: avstand', 'Camera: distance', 0.5], ['pitchbase', 'Kamera: høyde', 'Camera: height', 0.05], ['lookahead', 'Ser foran deg', 'Looks ahead'],
     ['camsens', 'Dra: fart', 'Drag: speed', 0.1], ['camglide', 'Glir bak (Som før)', 'Glides behind (As before)'], ['autocam', 'Følger alltid (Som før)', 'Always follows (As before)'], ['lookturn', 'Snur seg dit du ser', 'Turns where you look'], ['gyro', 'Gyro', 'Gyro'], ['onelook', 'Gyro ser bare rundt (Én tommel)', 'Gyro only looks around (One thumb)'],
   ],

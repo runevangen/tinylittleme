@@ -232,6 +232,7 @@ export const SETTING_TEXT = {
   vib: ['Vibrasjon', 'Vibration'],
   steermode: ['Styringsmåte (Én tommel: stikka til siden svinger figuren og kameraet sammen, rett ned snur helt om)', 'Control style (One thumb: stick to the side turns the figure and the camera together, straight down turns around)'],
   onelook: ['Én tommel: gyroen ser seg bare rundt (figuren går videre rett fram). Av: gyroen svinger figuren også', 'One thumb: the gyro only looks around (the figure keeps walking straight). Off: the gyro turns the figure too'],
+  onefine: ['Én tommel: finstyring på små flater og nær kanter (figuren går rett dit stikka peker, kameraet står og glir bak når du slipper)', 'One thumb: fine steps on small surfaces and near edges (the figure walks where the stick points, the camera stays and glides behind when you let go)'],
   oneturn: ['Én tommel: svingfart', 'One thumb: turn speed'],
   bench: ['PRØVEBENK: juster styring og kamera på skjermen mens du går, med to oppsett (A og B)', 'TEST BENCH: adjust controls and camera on screen while you walk, with two setups (A and B)'],
   autocam: ['Kameraet følger etter deg automatisk', 'The camera follows you automatically'],

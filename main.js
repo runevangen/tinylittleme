@@ -164,7 +164,7 @@ import { applyGrade } from './grade_apply.js';
 import { gradeTint } from './grade.js';
 import { buildHero, RIG_S } from './hero.js';
 import { createSlopeView } from './slope_ik.js';   // R375
-import { ONE, oneNorm, createOneThumb } from './onethumb_logic.js';   // R376: Én tommel
+import { ONE, ROOM, oneNorm, createOneThumb, roomAround, roomSmall } from './onethumb_logic.js';   // R376: Én tommel
 import { BENCH, benchStep, benchSnap, benchLoad, benchSwap, benchLine } from './bench_logic.js';   // R376: PRØVEBENK
 import { createBenchView } from './bench_view.js';
 import { LOOKG, createGyroLook } from './gyrolook_logic.js';   // R377: gyroen ser seg rundt i Én tommel
@@ -2106,11 +2106,14 @@ function glideTick(dt, ix, iz) {
   if (camGlide.gliding && !glideWas) logEv('kamera', 'glir bak figuren'); glideWas = camGlide.gliding;
 }
 // R376 (fra Rune): Én tommel: stikka svinger tiny og kameraet sammen (onethumb_logic.js)
-let steerMode = oneNorm(store.get(ONE.key, ONE.def)), oneTurn = store.get(ONE.turnKey, 1), oneWas = false; const oneT = createOneThumb();
+let steerMode = oneNorm(store.get(ONE.key, ONE.def)), oneTurn = store.get(ONE.turnKey, 1), oneWas = false, oneFine = store.get(ONE.fineKey, true), fineNow = false, roomT = 0; const oneT = createOneThumb();
 const steerStick = (ix, iz) => (steerMode === 'one' ? oneT.stick(ix, iz) : camGlide.stick(ix, iz));
 function oneTick(dt, ix, iz) {
   if (steerMode !== 'one') return; const p = player, enabled = mode === 'play' && !won && !camAnim && !introSweep && !ov.active && !bld.active && !lab3dV.active && !p.aiming && !seqIn && !bossFighting();
-  const d = oneT.step(dt, { enabled, state: p.state, ix, iz, gain: oneTurn }); if (d) { cam.yaw += d; metrics.yawAuto += Math.abs(d); }
+  if (!oneFine || !enabled) fineNow = false;
+  else if (p.onGround && p.state === 'ground' && (roomT += dt) >= ROOM.every) { roomT = 0; const was = fineNow; fineNow = roomSmall(roomAround(LEVEL.boxes, p.x, p.y, p.z), was); if (fineNow && !was) logEv('kamera', 'én tommel: finstyring (liten flate eller kant)'); }   // R378; i lufta beholdes det du hadde
+  const vy = cam.yaw - gyLook.yaw, face = Math.atan2(p.fx * Math.cos(vy) - p.fz * Math.sin(vy), -p.fx * Math.sin(vy) - p.fz * Math.cos(vy));
+  const d = oneT.step(dt, { enabled, state: p.state, ix, iz, gain: oneTurn, fine: fineNow, face, free: !gyLook.yaw && !pointers.size && performance.now() / 1000 - lastDrag > 1 && !(p.windup > 0) && !(p.recover > 0) }); if (d) { cam.yaw += d; metrics.yawAuto += Math.abs(d); }
   if (enabled && p.onGround && !viewFirst && Math.hypot(p.vx, p.vz) > 1 && performance.now() / 1000 - lastDrag > ONE.pitchWait) cam.pitch += ((viewMode === 'shoulder' ? pitchBase - 0.08 : pitchBase) - gyLook.pitch - cam.pitch) * Math.min(1, ONE.pitchK * dt);
   if (oneT.turning && !oneWas) logEv('kamera', 'én tommel: snur helt om'); oneWas = oneT.turning;
 }
@@ -2668,6 +2671,7 @@ const SETTINGS = [
   sl('steermode', 'styring', 'Styringsmåte (Én tommel: stikka til siden svinger figuren og kameraet sammen, rett ned snur helt om)', ONE.def, ONE.steps, () => steerMode, (v) => { steerMode = oneNorm(v); store.set(ONE.key, steerMode); oneT.reset(); camGlide.reset(); logEv('innstilling', `styringsmåte: ${steerMode}`); }),
   rg('oneturn', 'styring', 'Én tommel: svingfart', 1, 0.5, 1.8, 0.1, () => oneTurn, kp(ONE.turnKey, (v) => { oneTurn = v; }), { pct: true }),
   ...(TOUCH ? [fl('onelook', 'styring', 'Én tommel: gyroen ser seg bare rundt (figuren går videre rett fram). Av: gyroen svinger figuren også', true, () => oneLook, kp(LOOKG.key, (v) => { oneLook = v; }))] : []),
+  fl('onefine', 'styring', 'Én tommel: finstyring på små flater og nær kanter (figuren går rett dit stikka peker, kameraet står og glir bak når du slipper)', true, () => oneFine, kp(ONE.fineKey, (v) => { oneFine = v; })),
   rg('camsens', 'styring', 'Kamerafølsomhet (dra)', 1, 0.4, 2, 0.1, () => camSens, kp('tlm.camsens', (v) => { camSens = v; })),
   sl('caminvy', 'styring', TOUCH ? 'Kamera: når du drar tommelen opp' : 'Kamera: når du drar musa opp', 'up', [['up', 'Se opp (standard)'], ['down', 'Se ned (omvendt)']], () => (camInvY ? 'down' : 'up'), (v) => { camInvY = v === 'down'; store.set('tlm.caminvy', camInvY); }),
   rg('stickdead', 'styring', 'Stikke: dødsone (mot skjelving)', 0.22, 0, 0.4, 0.02, () => stickDead, kp('tlm.stickdead', (v) => { stickDead = v; })),
