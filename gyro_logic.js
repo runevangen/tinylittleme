@@ -60,7 +60,7 @@ export function createStay() {
   };
 }
 export function createGyro({ quick = () => true, accel = () => false } = {}) {   // quick() = false: svaret som før R365 (Admin, til sammenligning)
-  let prev = null, prevT = 0, prevA = 0, vy = 0, vp = 0, sy = 0, sp = 0, outY = 0, outP = 0, n = 0;
+  let prev = null, prevT = 0, prevA = 0, vy = 0, vp = 0, sy = 0, sp = 0, outY = 0, outP = 0, n = 0, rawY = 0, rawP = 0;
   const stay = createStay(), clear = () => { prev = null; vy = vp = sy = sp = outY = outP = 0; stay.reset(); };
   return {
     get n() { return n; }, get side() { return stay.side; }, clear,
@@ -70,6 +70,7 @@ export function createGyro({ quick = () => true, accel = () => false } = {}) {  
       if (prev && dt > 0 && dt * 1000 < GYRO.gap && angle === prevA) {
         const d = turnOf(prev, R, angle);
         if (d.size < GYRO.jump) {
+          rawY += d.yaw; rawP += d.pitch;   // R377: hele vridningen, uten demping
           const k = 1 - Math.exp(-dt / GYRO.tau); vy += (d.yaw / dt - vy) * k; vp += (d.pitch / dt - vp) * k;
           let ry = vy, rp = vp, f;
           if (quick()) {   // resten som ikke går rett gjennom, glattes for seg, så hele vridningen kommer med
@@ -82,6 +83,7 @@ export function createGyro({ quick = () => true, accel = () => false } = {}) {  
       } else if (prev && dt <= 0) return; else vy = vp = sy = sp = 0;
       prev = R; prevT = t; prevA = angle;
     },
+    raw() { const r = { yaw: rawY, pitch: rawP }; rawY = rawP = 0; return r; },   // R377: ren vridning siden sist (gyrolook_logic.js)
     // dt = tiden siden forrige bilde (s): bare en del av vridningen slippes ut, resten i de neste bildene (ingenting blir borte). Uten dt: alt på en gang
     take(gain, dt) {
       const k = dt > 0 ? 1 - Math.exp(-dt / GYRO.even) : 1, end = k === 1 || Math.hypot(outY, outP) < 1e-5, y = end ? outY : outY * k, p = end ? outP : outP * k;

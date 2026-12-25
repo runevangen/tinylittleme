@@ -231,6 +231,7 @@ export const SETTING_TEXT = {
   magnet: ['I lufta: siktehjelp (du trekkes svakt mot grep, kanter og tau du nesten treffer)', 'In the air: aim assist (you are pulled gently toward grips, ledges and ropes you almost hit)'],
   vib: ['Vibrasjon', 'Vibration'],
   steermode: ['Styringsmåte (Én tommel: stikka til siden svinger figuren og kameraet sammen, rett ned snur helt om)', 'Control style (One thumb: stick to the side turns the figure and the camera together, straight down turns around)'],
+  onelook: ['Én tommel: gyroen ser seg bare rundt (figuren går videre rett fram). Av: gyroen svinger figuren også', 'One thumb: the gyro only looks around (the figure keeps walking straight). Off: the gyro turns the figure too'],
   oneturn: ['Én tommel: svingfart', 'One thumb: turn speed'],
   bench: ['PRØVEBENK: juster styring og kamera på skjermen mens du går, med to oppsett (A og B)', 'TEST BENCH: adjust controls and camera on screen while you walk, with two setups (A and B)'],
   autocam: ['Kameraet følger etter deg automatisk', 'The camera follows you automatically'],

@@ -36,6 +36,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R377 · Én tommel med gyro som ser seg rundt (Fra Rune, valgt 25. des) (v2.469)
+Telefonens vinkel løsner blikket fra gangretningen (`gyrolook_logic.js`); på i oppsett B.
+
 ### [x] R376 · Én tommel og PRØVEBENK (Fra Rune, valgt 24. des) (v2.468)
 Stikka svinger Tiny og kameraet sammen (`onethumb_logic.js`); styring og kamera justeres på skjermen i oppsett A og B (`bench_logic.js`). Venter på Runes test: blir Én tommel standard?
 

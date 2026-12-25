@@ -32,10 +32,14 @@ for (const d of [180, 170, -165]) {   // rett ned: snu helt om, én gang, og gå
 assert.equal(oneNorm('x'), 'std'); assert.equal(ONE.def, 'std', 'dagens styring er standard til Rune har valgt');
 
 // prøvebenken
-const live = { steermode: 'std', camdist: 5.5 }; let st = benchLoad(null, live); assert.equal(st.cur, 'A'); assert.equal(st.B.steermode, 'one');
+const live = { steermode: 'std', camdist: 5.5 }; let { st } = benchLoad(null, live); assert.equal(st.cur, 'A'); assert.equal(st.B.steermode, 'one');
 let o = benchSwap(st, 'B', { ...live, camdist: 6 }); assert.deepEqual(o.set, [['steermode', 'one'], ['camdist', 5.5]]); assert.equal(o.st.A.camdist, 6, 'det du endret i A huskes'); assert.equal(o.st.cur, 'B');
 o = benchSwap(o.st, 'A', { steermode: 'one', camdist: 5.5 }); assert.deepEqual(o.set, [['steermode', 'std'], ['camdist', 6]]); assert.match(benchLine(o.st), /oppsett A; A\/B: steermode std\/one, camdist 6\/5\.5/);
-assert.deepEqual(benchLoad({ A: 1 }, live), st, 'ødelagt lagring: ny start');
+assert.deepEqual(benchLoad({ A: 1 }, live).st, st, 'ødelagt lagring: ny start');
+// R377: B får gyro fra start, også når prøvebenken er brukt før; A er urørt, og velger du den bort i B, blir den borte
+{ const L = { steermode: 'std', gyro: 'av', onelook: true }, a = benchLoad(null, L); assert.equal(a.st.A.gyro, 'av'); assert.equal(a.st.B.gyro, 'normal'); assert.equal(a.gyro, null);
+  const o = benchLoad({ cur: 'B', A: L, B: { ...L, steermode: 'one', oneturn: 1.3 } }, { ...L, steermode: 'one' }); assert.equal(o.gyro, 'normal'); assert.equal(o.st.B.oneturn, 1.3, 'det du har justert, beholdes'); assert.equal(o.st.A.gyro, 'av');
+  const off = { ...o.st, B: { ...o.st.B, gyro: 'av' } }; assert.equal(benchLoad(off, { ...L, steermode: 'one' }).st.B.gyro, 'av'); assert.equal(benchLoad(off, { ...L, steermode: 'one' }).gyro, null); }
 const rg = { type: 'range', min: 0, max: 1, step: 0.1, pct: true }; assert.equal(benchStep(rg, 0.95, 1), 1); assert.equal(benchStep(rg, 0, -1), 0); assert.equal(benchStep({ type: 'bool' }, true, 1), false); assert.equal(benchText(rg, 0.5), '50 %'); assert.equal(benchText({ type: 'range' }, 5.5), '5,5');
 const sl = { type: 'select', options: ONE.steps }; assert.equal(benchStep(sl, 'one', 1), 'std'); assert.equal(benchText(sl, 'one'), 'Én tommel');
 const m = readFileSync('main.js', 'utf8'); for (const [id] of BENCH.rows) assert.ok(m.includes(`('${id}', '`), `${id} finnes i SETTINGS`);

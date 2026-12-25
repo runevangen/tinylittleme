@@ -167,6 +167,7 @@ import { createSlopeView } from './slope_ik.js';   // R375
 import { ONE, oneNorm, createOneThumb } from './onethumb_logic.js';   // R376: Én tommel
 import { BENCH, benchStep, benchSnap, benchLoad, benchSwap, benchLine } from './bench_logic.js';   // R376: PRØVEBENK
 import { createBenchView } from './bench_view.js';
+import { LOOKG, createGyroLook } from './gyrolook_logic.js';   // R377: gyroen ser seg rundt i Én tommel
 import { unlockSchool, recordRun, getEquipped, rt as rwT, accById, getBest, getBuildStars } from './rewards.js';
 import { starText } from './build_budget.js';   // R47
 import { applyAccessories, updateAccessories, showCloset, previewSVG } from './rewards_view.js';
@@ -1249,7 +1250,8 @@ function poseHero(p, now, dt, mode) {
   if (ownGait && p.onGround && p.state === 'ground' && mode === 'play') {
     T.roll += clampN(-yawRate * 0.06 * kSp, -0.2, 0.2);                            // lener seg inn i svingen
     const [jx, jz] = steerStick(...axes());                                                       // hodet ser dit du styrer, litt før kroppen har snudd seg
-    if (Math.hypot(jx, jz) > 0.2) { const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw); T.hy += clampN(angDiff(hero.yaw, Math.atan2(cy * jx - sy * jz, -sy * jx - cy * jz)), -0.8, 0.8) * 0.5; }
+    if (gyLook.yaw) T.hy += clampN(gyLook.yaw, -0.9, 0.9) * 0.7;   // R377: hodet ser dit du ser
+    if (Math.hypot(jx, jz) > 0.2) { const cy = Math.cos(cam.yaw - gyLook.yaw), sy = Math.sin(cam.yaw - gyLook.yaw); T.hy += clampN(angDiff(hero.yaw, Math.atan2(cy * jx - sy * jz, -sy * jx - cy * jz)), -0.8, 0.8) * 0.5; }
   }
 
   if (lookHead != null) T.hy = T.hy * 0.25 + lookHead;   // R358: hodet ser dit du ser
@@ -2079,7 +2081,7 @@ let gyroMode = TOUCH ? gyroNorm(store.get(GYRO.key, GYRO.def)) : 'av', gyroDeg =
 if (TOUCH) { const f = addFavOnce(store.get(FAV.key, []), 'gyro', store.get(GYRO.favKey, false)); if (f) store.set(FAV.key, f); store.set(GYRO.favKey, true); }   // fra Rune: ligger i ★ Favoritter fra første start
 let gyroAccel = store.get('tlm.gyroaccel2', false);   // R367: styrke etter fart; av fra R368 (Rune: det rykket), kan prøves i Admin
 let gyroQuick = store.get('tlm.gyroquick', true); const gyro = createGyro({ quick: () => gyroQuick, accel: () => gyroAccel });   // R365: raskt svar
-const gyroV = createGyroView({ T, onAsk: () => gyroAcc.ask(true), onClose: () => { if (gyroAcc.state !== 'paa') { setGyro('av'); store.set(GYRO.key, gyroMode); buildPanel(); } } });   // LUKK uten gyro: valget går tilbake til Av
+const gyroV = createGyroView({ T, onAsk: () => gyroAcc.ask(true), onClose: () => { if (gyroAcc.state !== 'paa') { setGyro('av'); store.set(GYRO.key, gyroMode); buildPanel(); if (benchOn && benchV.open) benchSave('gyro avslått'); } } });   // LUKK uten gyro: valget går tilbake til Av
 const gyroAcc = createGyroAccess({ getEvent: () => window.DeviceOrientationEvent, target: window,
   onData: (e) => gyro.push(e, screen.orientation?.angle ?? ((window.orientation || 0) + 360) % 360, e.timeStamp || performance.now()),
   onState: (s) => { logEv('gyro', s + (['nektet', 'avvist'].includes(s) ? ` (${gyroAcc.error})` : '')); gyroV.state(s); } });
@@ -2091,7 +2093,7 @@ const gyroOk = () => !gyroV.open && mode === 'play' && $('panel').classList.cont
 let lookTurn = lookNorm(store.get(LOOK.key, LOOK.def)), lookHead = null, lookWas = false; const lookT = createLookTurn();
 function lookTick(dt, ix, iz) {
   const p = player, still = mode === 'play' && !P.faceCam && !viewFirst && !won && !camAnim && !introSweep && !ov.active && !bld.active && !lab3dV.active && Math.hypot(ix, iz) < 0.05 && p.onGround && p.state === 'ground' && !(p.windup > 0) && !(p.recover > 0) && !(p.pushT > 0) && Math.hypot(p.vx, p.vz) < 0.3;
-  const o = lookT.step(dt, { level: lookTurn, still, body: !p.carry && !p.aiming, face: Math.atan2(p.fx, p.fz), look: cam.yaw + Math.PI });
+  const o = lookT.step(dt, { level: lookTurn, still, body: !p.carry && !p.aiming && !gyLook.yaw, face: Math.atan2(p.fx, p.fz), look: cam.yaw + Math.PI });
   lookHead = o.head; if (o.face != null) { p.fx = Math.sin(o.face); p.fz = Math.cos(o.face); }
   if (lookT.turning && !lookWas) logEv('figur', 'snur seg dit du ser'); lookWas = lookT.turning;
 }
@@ -2109,11 +2111,20 @@ const steerStick = (ix, iz) => (steerMode === 'one' ? oneT.stick(ix, iz) : camGl
 function oneTick(dt, ix, iz) {
   if (steerMode !== 'one') return; const p = player, enabled = mode === 'play' && !won && !camAnim && !introSweep && !ov.active && !bld.active && !lab3dV.active && !p.aiming && !seqIn && !bossFighting();
   const d = oneT.step(dt, { enabled, state: p.state, ix, iz, gain: oneTurn }); if (d) { cam.yaw += d; metrics.yawAuto += Math.abs(d); }
-  if (enabled && p.onGround && !viewFirst && Math.hypot(p.vx, p.vz) > 1 && performance.now() / 1000 - lastDrag > ONE.pitchWait) cam.pitch += ((viewMode === 'shoulder' ? pitchBase - 0.08 : pitchBase) - cam.pitch) * Math.min(1, ONE.pitchK * dt);
+  if (enabled && p.onGround && !viewFirst && Math.hypot(p.vx, p.vz) > 1 && performance.now() / 1000 - lastDrag > ONE.pitchWait) cam.pitch += ((viewMode === 'shoulder' ? pitchBase - 0.08 : pitchBase) - gyLook.pitch - cam.pitch) * Math.min(1, ONE.pitchK * dt);
   if (oneT.turning && !oneWas) logEv('kamera', 'én tommel: snur helt om'); oneWas = oneT.turning;
 }
-function gyroTick() {
-  if (gyroMode === 'av') return; const now = performance.now(), late = now - gyroLast > 300, g = gyro.take(GYRO.gain[gyroMode], !late && (gyroV.open || gyroOk()) ? (now - gyroLast) / 1000 : 0 /* R368: jevnt; hviler gyroen, tømmes den */); gyroLast = now; if (gyroV.open) gyroV.move(g.yaw, g.pitch); else if (!gyroCard && ['venter', 'nektet', 'stille'].includes(gyroAcc.state) && gyroOk()) { gyroCard = true; gyroV.show(); gyroV.state(gyroAcc.state); } if (late /* vridning mens spillet sto stille gir ikke rykk */ || !gyroOk() || (!g.yaw && !g.pitch)) return;
+// R377 (fra Rune): i Én tommel ser gyroen seg bare rundt; stikka bestemmer hvor tiny går (gangretningen er cam.yaw uten gyLook.yaw)
+let oneLook = store.get(LOOKG.key, true), lookSide = false; const gyLook = createGyroLook();
+function gyroLookTick(dt) {
+  const r = gyro.raw(), on = steerMode === 'one' && oneLook; if (camAnim || introSweep || mode !== 'play' || bossFighting()) { gyLook.zero(); return on; }
+  if (!on && !gyLook.yaw && !gyLook.pitch) return false;
+  const d = gyLook.step(dt, { on: on && gyroMode !== 'av' && gyroOk() && !player.aiming, dy: r.yaw, dp: r.pitch, gain: GYRO.gain[gyroMode] });
+  cam.yaw += d.dy; cam.pitch -= d.dp; if (d.dy) lookT.user(d.dy);
+  const side = Math.abs(gyLook.yaw) > 0.5; if (side && !lookSide) logEv('kamera', 'gyro: ser til siden'); lookSide = side; return on;
+}
+function gyroTick(dt) {
+  const free = gyroLookTick(dt); if (gyroMode === 'av') return; const now = performance.now(), late = now - gyroLast > 300, g = gyro.take(GYRO.gain[gyroMode], !late && (gyroV.open || gyroOk()) ? (now - gyroLast) / 1000 : 0 /* R368: jevnt; hviler gyroen, tømmes den */); gyroLast = now; if (gyroV.open) gyroV.move(g.yaw, g.pitch); else if (!gyroCard && ['venter', 'nektet', 'stille'].includes(gyroAcc.state) && gyroOk()) { gyroCard = true; gyroV.show(); gyroV.state(gyroAcc.state); } if (free || late /* vridning mens spillet sto stille gir ikke rykk */ || !gyroOk() || (!g.yaw && !g.pitch)) return;
   cam.yaw += g.yaw; lookT.user(g.yaw); const lim = viewFirst ? [-1.25, 1.25] : viewMode === 'shoulder' ? [-0.85, 1.2] : [-0.85, 1.35]; cam.pitch = Math.min(lim[1], Math.max(lim[0], cam.pitch - g.pitch));
   gyroDeg += Math.hypot(g.yaw, g.pitch) * 57.3; if (g.fast) lastDrag = performance.now() / 1000;
 }
@@ -2656,6 +2667,7 @@ const SETTINGS = [
   ...(TOUCH ? [sl('gyro', 'styring', 'Gyro: finsikte (vri telefonen litt for å justere blikket; dra som før for store vendinger). Hviler når du bygger', GYRO.def, [['av', 'Av'], ['svak', 'Svak'], ['normal', 'Normal'], ['sterk', 'Sterk']], () => gyroMode, (v) => { setGyro(v); store.set(GYRO.key, gyroMode); logEv('innstilling', `gyro ${gyroMode}`); })] : []),
   sl('steermode', 'styring', 'Styringsmåte (Én tommel: stikka til siden svinger figuren og kameraet sammen, rett ned snur helt om)', ONE.def, ONE.steps, () => steerMode, (v) => { steerMode = oneNorm(v); store.set(ONE.key, steerMode); oneT.reset(); camGlide.reset(); logEv('innstilling', `styringsmåte: ${steerMode}`); }),
   rg('oneturn', 'styring', 'Én tommel: svingfart', 1, 0.5, 1.8, 0.1, () => oneTurn, kp(ONE.turnKey, (v) => { oneTurn = v; }), { pct: true }),
+  ...(TOUCH ? [fl('onelook', 'styring', 'Én tommel: gyroen ser seg bare rundt (figuren går videre rett fram). Av: gyroen svinger figuren også', true, () => oneLook, kp(LOOKG.key, (v) => { oneLook = v; }))] : []),
   rg('camsens', 'styring', 'Kamerafølsomhet (dra)', 1, 0.4, 2, 0.1, () => camSens, kp('tlm.camsens', (v) => { camSens = v; })),
   sl('caminvy', 'styring', TOUCH ? 'Kamera: når du drar tommelen opp' : 'Kamera: når du drar musa opp', 'up', [['up', 'Se opp (standard)'], ['down', 'Se ned (omvendt)']], () => (camInvY ? 'down' : 'up'), (v) => { camInvY = v === 'down'; store.set('tlm.caminvy', camInvY); }),
   rg('stickdead', 'styring', 'Stikke: dødsone (mot skjelving)', 0.22, 0, 0.4, 0.02, () => stickDead, kp('tlm.stickdead', (v) => { stickDead = v; })),
@@ -3362,7 +3374,7 @@ function update(dt) {
     const yawIn = (held('ArrowLeft') ? 1 : 0) - (held('ArrowRight') ? 1 : 0), pitchIn = (held('ArrowDown') ? 1 : 0) - (held('ArrowUp') ? 1 : 0);
     if (yawIn || pitchIn) { camAnim = null; lastDrag = performance.now() / 1000; cam.yaw += yawIn * 1.9 * camSens * dt; const lim = viewFirst ? [-1.25, 1.25] : viewMode === 'shoulder' ? [-0.85, 1.2] : [-0.85, 1.35]; cam.pitch = Math.min(lim[1], Math.max(lim[0], cam.pitch + pitchIn * 1.2 * camSens * dt)); }
   }
-  gyroTick(); benchTick();   // R356, R376
+  gyroTick(dt); benchTick();   // R356, R376
   seqTick(dt);
   const [ix, iz] = axes();
   if (mode === 'plan') {
@@ -3406,9 +3418,10 @@ function update(dt) {
     const sw = slickWarn.press(performance.now() / 1000, slickGrabNear(player, LEVEL, { HW: P.w / 2, H: P.h }));
     if (sw) { grabEdge = false; if (sw.show) { tip(T('slick.nograb', { grab: TOUCH ? T('btn.grab') : 'Shift' })); logEv('glatt', `kan ikke gripes: ${sw.id}`); } }
   }
+  const hy = cam.yaw - gyLook.yaw, hf = [-Math.sin(hy), -Math.cos(hy)], hr = [Math.cos(hy), -Math.sin(hy)];   // R377: gangretningen, uten det gyroen ser til siden
   const [gx, gz] = steerStick(ix, iz);   // R359: samme kurs i rommet mens kameraet glir
   const inp = {
-    mx: rx * gx + fx * gz, mz: rz * gx + fz * gz,
+    mx: hr[0] * gx + hf[0] * gz, mz: hr[1] * gx + hf[1] * gz,
     jumpPressed: jumpEdge, jumpHeld: held('Space') || touch.jump,
     grabPressed: grabEdge, grabHeld: held('ShiftLeft', 'ShiftRight', 'KeyE') || touch.grab,
     carryPressed: carryEdge, carryHeld: held('KeyF') || touch.carry, aim: aimInput(fx, fz, rx, rz) ?? shoulderAim(dt, fx, fz, held('KeyF') || touch.carry),
@@ -4348,10 +4361,10 @@ const benchSave = (why) => { benchSt = { ...benchSt, [benchSt.cur]: { ...benchSt
 const benchV = createBenchView({ T, lang: () => lang, rows: benchRows,
   onStep: (id, d) => { const r = benchRows().find((x) => x.s.id === id); r.s.set(benchStep(r.s, r.s.get(), d, r.st)); benchSave(`${id} ${r.s.get()}`); },
   onSwap: (to) => { if (to === benchSt.cur) return; const o = benchSwap(benchSt, to, benchLive()); benchSt = o.st; for (const [id, v] of o.set) SETTINGS.find((x) => x.id === id)?.set(v); benchSave('byttet'); buzz(12); },
-  onReset: () => { for (const { s } of benchRows()) if (s.id !== 'steermode' && s.get() !== s.def) s.set(s.def); benchSave('standard'); toast(T('bench.wasreset', { k: benchSt.cur })); },
+  onReset: () => { for (const { s } of benchRows()) if (!['steermode', 'gyro'].includes(s.id) && s.get() !== s.def) s.set(s.def); benchSave('standard'); toast(T('bench.wasreset', { k: benchSt.cur })); },
   onClose: () => { benchSet(false); toast(T('bench.closed')); } });
 function benchSet(v) { benchOn = !!v; store.set(BENCH.onKey, benchOn); if (!benchOn) { benchV.hide(); logEv('prøvebenk', 'lukket'); return; } benchOpen(); }
-function benchOpen() { benchSt = benchLoad(store.get(BENCH.key, null), benchLive()); benchV.show(benchSt, benchSub); benchSave('åpnet'); }
+function benchOpen() { const o = benchLoad(store.get(BENCH.key, null), benchLive()); benchSt = o.st; benchV.show(benchSt, benchSub); if (o.gyro) SETTINGS.find((x) => x.id === 'gyro')?.set(o.gyro); benchSave('åpnet'); }
 function benchTick() { if (!benchOn) return; if (!benchV.open) benchOpen(); benchV.vis(benchShown()); }
 const benchShown = () => mode === 'play' && !won && !menuOpen && !introSweep && !ov.active && !bld.active && !lab3dV.active && $('panel').classList.contains('hide');
 function openDev() {

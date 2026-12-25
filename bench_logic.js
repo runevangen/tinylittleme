@@ -5,7 +5,7 @@ export const BENCH = {
   rows: [   // [id i SETTINGS, kort navn, engelsk, steg (ellers innstillingens eget)]
     ['steermode', 'Styring', 'Controls'], ['oneturn', 'Svingfart (Én tommel)', 'Turn speed (One thumb)', 0.1], ['speedscale', 'Gangfart', 'Walking speed', 0.1], ['stickcurve', 'Stikke: finhet', 'Stick: fineness', 0.1], ['stickdead', 'Stikke: dødsone', 'Stick: dead zone', 0.04],
     ['stickfloat', 'Flytende stikke', 'Floating stick'], ['inertia', 'Treghet', 'Inertia', 0.1], ['camdist', 'Kamera: avstand', 'Camera: distance', 0.5], ['pitchbase', 'Kamera: høyde', 'Camera: height', 0.05], ['lookahead', 'Ser foran deg', 'Looks ahead'],
-    ['camsens', 'Dra: fart', 'Drag: speed', 0.1], ['camglide', 'Glir bak (Som før)', 'Glides behind (As before)'], ['autocam', 'Følger alltid (Som før)', 'Always follows (As before)'], ['lookturn', 'Snur seg dit du ser', 'Turns where you look'], ['gyro', 'Gyro', 'Gyro'],
+    ['camsens', 'Dra: fart', 'Drag: speed', 0.1], ['camglide', 'Glir bak (Som før)', 'Glides behind (As before)'], ['autocam', 'Følger alltid (Som før)', 'Always follows (As before)'], ['lookturn', 'Snur seg dit du ser', 'Turns where you look'], ['gyro', 'Gyro', 'Gyro'], ['onelook', 'Gyro ser bare rundt (Én tommel)', 'Gyro only looks around (One thumb)'],
   ],
 };
 const r3 = (v) => Math.round(v * 1000) / 1000;
@@ -21,11 +21,13 @@ export function benchText(s, v, lang = 'nb') {
   const t = s.pct ? `${Math.round(v * 100)} %` : String(r3(v)); return lang === 'en' ? t : t.replace('.', ',');
 }
 export const benchSnap = (defs) => Object.fromEntries(defs.map((s) => [s.id, s.get()]));
-// lagret tilstand → gyldig tilstand. Første gang: A = slik du har det nå, B = det samme med «Én tommel».
+// lagret tilstand → { st, gyro }. Første gang: A = slik du har det nå, B = det samme med «Én tommel» og gyro (R377). Eldre lagring får gyro i B én gang.
+// gyro: står du alt i B når den får gyro, er dette verdien som må settes nå.
 export function benchLoad(raw, live) {
   const ok = raw && typeof raw === 'object' && raw.A && raw.B && typeof raw.A === 'object' && typeof raw.B === 'object';
-  if (ok) return { cur: raw.cur === 'B' ? 'B' : 'A', A: { ...raw.A }, B: { ...raw.B } };
-  const one = live.steermode === 'one'; return { cur: one ? 'B' : 'A', A: { ...live, steermode: 'std' }, B: { ...live, steermode: 'one' } };
+  const wantG = 'gyro' in live, up = (B) => (wantG && B.gyro !== 'av' && B.gyro ? B : wantG ? { ...B, gyro: 'normal', onelook: true } : B);
+  if (ok) { const cur = raw.cur === 'B' ? 'B' : 'A', old = raw.v !== 2, B = old ? up(raw.B) : { ...raw.B }; return { st: { v: 2, cur, A: { ...raw.A }, B }, gyro: old && cur === 'B' && wantG && live.gyro !== B.gyro ? B.gyro : null }; }
+  const one = live.steermode === 'one', B = up({ ...live, steermode: 'one' }); return { st: { v: 2, cur: one ? 'B' : 'A', A: { ...live, steermode: 'std' }, B }, gyro: one && wantG && live.gyro !== B.gyro ? B.gyro : null };
 }
 // bytt oppsett: det du har nå lagres i det gamle; svarer hva som må endres [[id, verdi], …]
 export function benchSwap(st, to, live) {
