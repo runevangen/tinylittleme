@@ -4,6 +4,7 @@ export const CALM = {
   id: 'calm', Q: Math.PI / 2,
   swipe: 56, flickT: 0.24, flickV: 420,   // et kast: minst så mange px, kortere enn så lenge (s) og fortsatt i fart (px/s) når fingeren løftes
   magnet: 0.14,            // slipper du nærmere enn ca. 8° fra en fast side, legger rommet seg helt rett
+  up: 0.78,                // R384: ser du høyere enn rett fram, blir kameraet stående nede ved gulvet og blikket løftes, høyst så stor del av halve synsfeltet: tiny er alltid med nederst i bildet
   dragT: 0.045,            // s: bildet følger fingeren tett
   turnT: 0.16,             // s: hvor mykt kvartsvingen går (ferdig etter ca. 0,8 s)
   dead: 0.45,              // så langt kan tiny flytte seg før kameraet følger (små justeringer gir helt stille bilde)
@@ -18,7 +19,7 @@ export const CALM = {
 };
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const quarter = (yaw) => wrap(Math.round(yaw / CALM.Q) * CALM.Q);
-export const calmPitch = (base, tilt = 0) => clamp(Math.max(CALM.pitchMin, base) + tilt, CALM.lookMin, CALM.lookMax);
+export const calmPitch = (base, tilt = 0, up = 0) => clamp(Math.max(CALM.pitchMin, base) + tilt, CALM.lookMin - up, CALM.lookMax);
 // kritisk dempet fjær: myk start og myk stopp, aldri forbi målet, lik ved 30 og 60 fps
 export function spring(s, to, T, dt) { const w = 1 / T, d = s.x - to, k = (s.v + w * d) * dt, e = Math.exp(-w * dt); s.x = to + (d + k) * e; s.v = (s.v - w * k) * e; return s.x; }
 // stikkas retning: nær rett fram/tilbake/til siden = helt rett, og jevnt imellom
@@ -65,8 +66,8 @@ export function createCalmCam() {
       if (d.t < CALM.flickT && Math.abs(d.px) > CALM.swipe && Math.abs(d.px) > 1.5 * Math.abs(d.py) && Math.abs(d.v) > CALM.flickV && Math.sign(d.v) === s) { goal = -s * CALM.Q * Math.floor((-s * d.g0 + CALM.magnet) / CALM.Q + 1); return -s; }
       if (Math.abs(wrap(quarter(goal) - goal)) < CALM.magnet) goal += wrap(quarter(goal) - goal); return 0;
     },
-    // svarer { yaw, pitch, dist, x, y, z }: punktet kameraet ser på, og hvordan
-    step(dt, { x, y, z, settled, dist, pitch }) {
+    // svarer { yaw, pitch, up, dist, x, y, z }: punktet kameraet ser på, og hvordan (up = så mye blikket løftes over punktet)
+    step(dt, { x, y, z, settled, dist, pitch, fov = 60 }) {
       if (Math.hypot(x - gx, z - gz) > CALM.snapDist || Math.abs(y - gy) > 14) { gx = x; gy = y; gz = z; fx.x = x; fy.x = y; fz.x = z; fx.v = fy.v = fz.v = 0; }
       const ox = x - gx, oz = z - gz, o = Math.hypot(ox, oz); if (o > CALM.dead) { const k = (o - CALM.dead) / o; gx += ox * k; gz += oz * k; }
       gy = settled ? y : clamp(gy, y - CALM.air, y + CALM.air);
@@ -76,8 +77,9 @@ export function createCalmCam() {
         if (drg.t > CALM.flickT && hold !== null) { const y = hold.y ?? hold; hold = { y: y + wrap(goal - y) * (1 - Math.exp(-dt / 0.12)), r: hold.r ?? null }; if (Math.abs(wrap(goal - hold.y)) < 0.02) hold = null; }
       }
       tw = drg ? CALM.dragT : tw + (CALM.turnT - tw) * Math.min(1, dt * 20); const y0 = yaw.x; spring(yaw, goal, tw, dt); tot += Math.abs(yaw.x - y0);
-      const p0 = Math.max(CALM.pitchMin, pitch); tilt = clamp(tilt, CALM.lookMin - p0, CALM.lookMax - p0);
-      return { yaw: yaw.x, pitch: spring(pit, calmPitch(pitch, tilt), drg ? CALM.dragT : CALM.turnT, dt), dist: spring(dis, Math.max(CALM.distMin, dist), CALM.zoomT, dt), x: fx.x, y: fy.x, z: fz.x };
+      const p0 = Math.max(CALM.pitchMin, pitch), up = CALM.up * fov * Math.PI / 360; tilt = clamp(tilt, CALM.lookMin - up - p0, CALM.lookMax - p0);
+      const pn = spring(pit, calmPitch(pitch, tilt, up), drg ? CALM.dragT : CALM.turnT, dt);
+      return { yaw: yaw.x, pitch: Math.max(CALM.lookMin, pn), up: Math.max(0, CALM.lookMin - pn), dist: spring(dis, Math.max(CALM.distMin, dist), CALM.zoomT, dt), x: fx.x, y: fy.x, z: fz.x };
     },
     // stikka fra skjermen til retning fra blikket (cam.yaw). into: [x, z] mot flaten når tiny henger eller klatrer: opp på stikka er alltid opp
     stick(ix, iz, camYaw, into) {

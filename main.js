@@ -2109,14 +2109,15 @@ function glideTick(dt, ix, iz) {
 // R376 (fra Rune): Én tommel: stikka svinger tiny og kameraet sammen (onethumb_logic.js)
 let steerMode = oneNorm(store.get(ONE.key, ONE.def)), oneTurn = store.get(ONE.turnKey, 1), oneWas = false, oneFine = store.get(ONE.fineKey, true), fineNow = false, roomT = 0; const oneT = createOneThumb();
 // R382 (fra Rune): Rolig kamera: fast side, dreier aldri av seg selv (calmcam_logic.js). Hviler i 1. person, PUBG-styring og sjefkamp.
+let calmLook = 0;   // R384: har du dratt for å se deg rundt mens tiny står, lyser hjelmlykten dit du ser til tiny går igjen
 const calmT = createCalmCam(), calmWant = () => steerMode === 'calm' && !viewFirst && !P.faceCam && mode === 'play' && !bossFighting();
 const calmInto = () => { const p = player, c = p.state === 'climb' ? p.climb : p.state === 'hang' ? p.hang : null; return c ? [-c.nx, -c.nz] : null; };
 function calmFrame(dt) {   // svarer true når det rolige kameraet har tatt bildet
-  if (!calmWant()) { if (calmT.on) { calmT.stop(); camFocusY = null; } return false; }
-  const p = player; camAnim = null; hiTurn = null; if (!calmT.on) { const first = metrics.t < 0.5; calmT.start({ yaw: cam.yaw, pitch: first ? pitchBase : cam.pitch, dist: first ? cam.dist : cam.cur, at: first ? [p.x, p.y, p.z] : [cam.target.x, cam.target.y - 0.62, cam.target.z] }, first); logEv('kamera', 'rolig kamera: på'); }
-  const o = calmT.step(dt, { x: p.x, y: p.y, z: p.z, settled: p.onGround || ['hang', 'mantle', 'swing', 'climb', 'zip'].includes(p.state), dist: cam.dist, pitch: pitchBase });
-  cam.yaw = o.yaw; cam.pitch = o.pitch; cam.cur = o.dist; camFocusY = o.y; cam.target.set(o.x, o.y + 0.62 + cineH, o.z);
-  if (!window.__camLock) { const c = Math.cos(o.pitch), yv = o.yaw + ggYaw(ggSt); camera.position.set(o.x + Math.sin(yv) * c * o.dist, cam.target.y + Math.sin(o.pitch) * o.dist, o.z + Math.cos(yv) * c * o.dist); camera.lookAt(cam.target.x, cam.target.y, cam.target.z); }
+  if (!calmWant()) { if (calmT.on) { calmT.stop(); camFocusY = null; calmLook = 0; } return false; }
+  const p = player; camAnim = null; hiTurn = null; if (Math.hypot(p.vx, p.vz) > 0.5) calmLook = 0; if (!calmT.on) { const first = metrics.t < 0.5; calmT.start({ yaw: cam.yaw, pitch: first ? pitchBase : cam.pitch, dist: first ? cam.dist : cam.cur, at: first ? [p.x, p.y, p.z] : [cam.target.x, cam.target.y - 0.62, cam.target.z] }, first); logEv('kamera', 'rolig kamera: på'); }
+  const o = calmT.step(dt, { x: p.x, y: p.y, z: p.z, settled: p.onGround || ['hang', 'mantle', 'swing', 'climb', 'zip'].includes(p.state), dist: cam.dist, pitch: pitchBase, fov: camera.fov });
+  cam.yaw = o.yaw; cam.pitch = o.pitch - o.up; cam.cur = o.dist; camFocusY = o.y; cam.target.set(o.x, o.y + 0.62 + cineH, o.z);
+  if (!window.__camLock) { const c = Math.cos(o.pitch), yv = o.yaw + ggYaw(ggSt); camera.position.set(o.x + Math.sin(yv) * c * o.dist, cam.target.y + Math.sin(o.pitch) * o.dist, o.z + Math.cos(yv) * c * o.dist); const g = o.pitch - o.up, h = Math.cos(g) * o.dist; camera.lookAt(camera.position.x - Math.sin(yv) * h, camera.position.y - Math.sin(g) * o.dist, camera.position.z - Math.cos(yv) * h); }   // R384: blikket kan løftes over tiny
   return true;
 }
 // kameraet utenfor veggen: rommet skjæres åpent mens bildet tegnes (projeksjonen settes tilbake etterpå, så piler og merker regnes som før)
@@ -2153,7 +2154,7 @@ function gyroTick(dt) {
   gyroDeg += Math.hypot(g.yaw, g.pitch) * 57.3; if (g.fast) lastDrag = performance.now() / 1000;
 }
 function dragCam(dx, dy) {                                           // felles for canvas, knapper og toppbånd (R59)
-  if (calmT.on && mode === 'play') { const y = -yawDelta(dx, camSens); calmT.drag(dx, dy, y, pitchDelta(dy, camSens, camInvY)); lastDrag = performance.now() / 1000; metrics.dragPx += Math.abs(dx) + Math.abs(dy); metrics.yawUser += Math.abs(y); return; }
+  if (calmT.on && mode === 'play') { const y = -yawDelta(dx, camSens); calmT.drag(dx, dy, y, pitchDelta(dy, camSens, camInvY)); calmLook = 1; lastDrag = performance.now() / 1000; metrics.dragPx += Math.abs(dx) + Math.abs(dy); metrics.yawUser += Math.abs(y); return; }
   const c = activeCam();
   camAnim = null; c.yaw -= yawDelta(dx, camSens); if (c === cam) lookT.user(-yawDelta(dx, camSens)); lastDrag = performance.now() / 1000; metrics.dragPx += Math.abs(dx) + Math.abs(dy); metrics.yawUser += Math.abs(yawDelta(dx, camSens));
   c.pitch += pitchDelta(dy, camSens, camInvY && mode !== 'plan');
@@ -3642,7 +3643,7 @@ const dust = gfxLow ? null : look.makeDust(); if (dust) scene.add(dust.points);
 let floodMode = store.get('tlm.flood', 'av'), floodMult = store.get('tlm.floodrate', 1);   // R42: stigende vann i nivå 4 (variant.js: floodCfg)
 let variantMoodOn = store.get('tlm.varmood', true), variantTwistOn = store.get('tlm.vartwist', true), lampPower = store.get('tlm.lamp', 1);   // R12
 const variant = makeVariant({ scene, LEVEL, renderer, sun, floorY: Math.max(0, ...LEVEL.boxes.filter((b) => b.type === 'floor').map((b) => b.max[1])),
-  opts: { moods: () => variantMoodOn, twists: () => variantTwistOn, lamp: () => lampPower, aim: () => cam.pitch, beam: (dt, face) => beamT.step(dt, { face, view: cam.yaw + Math.PI, look: gyLook.yaw, head: lookHead }), P, say: (k) => toast(T(k, { jump: T('btn.jump'), grab: T('btn.grab') })), logEv,
+  opts: { moods: () => variantMoodOn, twists: () => variantTwistOn, lamp: () => lampPower, aim: () => cam.pitch, beam: (dt, face) => beamT.step(dt, { face, view: cam.yaw + Math.PI, look: gyLook.yaw || calmLook, head: lookHead }), P, say: (k) => toast(T(k, { jump: T('btn.jump'), grab: T('btn.grab') })), logEv,
     flood: () => floodMode, floodMult: () => floodMult,
     onDrown: () => { failAt('druknet'); audio?.splash?.('pit'); buzz(60); say('knockout'); resetPlayer(player, ...save.pos); stats.respawns++; variant.restartFlood(); toast(T('flood.drown', { jump: T('btn.jump'), grab: T('btn.grab') }) + `  −${SCORE.respawn} poeng`); } } });
 floodVar = variant;

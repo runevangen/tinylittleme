@@ -14,6 +14,6 @@ for (const [out, back] of [[0.3, 0.3], [0.3, 2], [2, 0.3]]) { const L = createGy
 { const go = (B, o, n = 90) => { let a, v = 0, l = null; for (let i = 0; i < n; i++) { a = B.step(dt, o); if (l !== null) v = Math.max(v, Math.abs(Math.atan2(Math.sin(a - l), Math.cos(a - l)))); l = a; } return { a, v }; }, near = (a, b, m) => assert.ok(Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < 0.01, m);
   const B = createBeam(); near(go(B, { face: 0.4, view: 1.5 }).a, 0.4, 'uten gyro: dit kroppen vender'); const r = go(B, { face: 0.4, view: 1.8, look: 1.4 }); near(r.a, 1.8, 'gyro til siden: dit du ser'); assert.ok(r.v < 0.2, 'mykt'); near(go(B, { face: 0.4, view: 0.4, look: 0 }).a, 0.4, 'rettet opp: tilbake');
   near(go(B, { face: 3, view: 0, head: 0.6 }).a, 3.6, 'uten gyro, snudd hode: dit hodet peker'); near(go(createBeam(), { face: 3, view: -2.6, look: 0.7 }).a, -2.6, 'over ±180°'); }
-{ const v = readFileSync('variant_view.js', 'utf8'); assert.match(v, /beamOpt\(dt, Math\.atan2\(fx, fz\)\)/); assert.match(readFileSync('main.js', 'utf8'), /view: cam\.yaw \+ Math\.PI, look: gyLook\.yaw/); }
+{ const v = readFileSync('variant_view.js', 'utf8'); assert.match(v, /beamOpt\(dt, Math\.atan2\(fx, fz\)\)/); assert.match(readFileSync('main.js', 'utf8'), /view: cam\.yaw \+ Math\.PI, look: gyLook\.yaw \|\| calmLook/); }
 const m = readFileSync('main.js', 'utf8'); assert.match(m, /hy = cam\.yaw - gyLook\.yaw/, 'gangretningen er uten gyroen'); assert.match(m, /mx: hr\[0\] \* gx \+ hf\[0\] \* gz/);
 console.log('test_gyrolook OK');
