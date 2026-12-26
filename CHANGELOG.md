@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.479** – R387 (fra Rune): Rolig kamera: går Tiny til høyre eller venstre i ca. ett sekund, glir bildet sakte bak Tiny (kvart omgang på ca. 3 s). Tiny holder kursen, og ombestemmer du deg tidlig, går bildet tilbake. Ny innstilling `calmside`. Drar du mens bildet svinger av seg selv, stopper svingen der (`calmcam_logic.js`, `main.js`, `bench_logic.js`, `test_calmcam.mjs`).
 - **2.478** – R386 (fra Rune): Rolig kamera: går Tiny mot deg i ca. ett sekund, svinger bildet mykt en halv omgang, så du ser hvor Tiny går. Tiny holder kursen, og stikka gjelder den nye retningen når du slipper. Ny innstilling `calmback` (`calmcam_logic.js`, `main.js`, `bench_logic.js`, `test_calmcam.mjs`).
 - **2.477** – R385 (fra Rune): Rolig kamera med gyro: vri telefonen for å titte til siden, opp eller ned, rett den opp og bildet er tilbake. Svai under 5° flytter ingenting, Tiny holder kursen, og lykten følger blikket. Følger valget «Gyro» (`gyrolook_logic.js`, `calmcam_logic.js`, `main.js`, `test_calmcam.mjs`).
 - **2.476** – R384 (fra tester: Rune): i Rolig kamera kan du se oppover, mot hyller og tak. Kameraet blir stående nede ved gulvet, blikket løftes, og Tiny er med nederst i bildet. Hjelmlykten lyser dit du ser når du drar mens Tiny står (`calmcam_logic.js`, `main.js`, `test_calmcam.mjs`).
