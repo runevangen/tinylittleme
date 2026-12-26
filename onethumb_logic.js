@@ -2,7 +2,7 @@
 // rett ned = snu helt om. Kameraet er alltid bak tiny, så høyre tommel trengs bare til knappene. Ren logikk (ingen THREE, ingen DOM; test_onethumb.mjs).
 // Vinkler er regnet fra blikkets retning, positive mot høyre. Dreier kameraet til høyre, blir cam.yaw mindre.
 export const ONE = {
-  key: 'tlm.steermode', turnKey: 'tlm.oneturn', steps: [['std', 'Som før (to tomler)'], ['one', 'Én tommel (stikka svinger kameraet også)']], def: 'std',
+  key: 'tlm.steermode', turnKey: 'tlm.oneturn', steps: [['std', 'Som før (to tomler)'], ['one', 'Én tommel (stikka svinger kameraet også)'], ['calm', 'Rolig kamera (fast side, dreier aldri av seg selv)']], def: 'std',
   cone: 0.16,               // ca. 9° til hver side regnes som rett fram: ingen ufrivillig sving på smale planker
   full: 1.4,                // ca. 80°: full sving
   back: 2.45,               // over ca. 140° (rett ned): snu helt om
@@ -20,7 +20,7 @@ export const ONE = {
   glideWait: 0.45, glideMin: 0.14, glideMax: 2.2, glideRate: 1.9, glideK: 3.2,   // går tiny bakover (over ca. 125°), blir kameraet stående: du rygget bare unna kanten
   pitchWait: 1.5, pitchK: 0.8, // vinkelen opp/ned går rolig tilbake etter at du selv har sett opp eller ned
 };
-export const oneNorm = (v) => (v === 'one' ? 'one' : 'std');
+export const oneNorm = (v) => (v === 'one' || v === 'calm' ? v : 'std');
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // R378: hvor mye plass har tiny? Ser i åtte retninger etter kanter (fall på mer enn 0,6). near = nærmeste kant, width = smaleste bredde (enheter). Vegger og ting i veien er ikke kanter.

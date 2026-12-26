@@ -1,5 +1,6 @@
 // R376 (fra Rune): PRØVEBENK. Styring og kamera justeres på skjermen mens du går, i to oppsett (A og B) som byttes med ett trykk.
 // Ren logikk: hvilke valg som er med, hvordan en verdi trappes, og hvordan A og B lagres. Selve valgene ligger i SETTINGS (main.js).
+import { CALM } from './calmcam_logic.js';
 export const BENCH = {
   key: 'tlm.bench', onKey: 'tlm.benchon',
   rows: [   // [id i SETTINGS, kort navn, engelsk, steg (ellers innstillingens eget)]
@@ -21,13 +22,13 @@ export function benchText(s, v, lang = 'nb') {
   const t = s.pct ? `${Math.round(v * 100)} %` : String(r3(v)); return lang === 'en' ? t : t.replace('.', ',');
 }
 export const benchSnap = (defs) => Object.fromEntries(defs.map((s) => [s.id, s.get()]));
-// lagret tilstand → { st, gyro }. Første gang: A = slik du har det nå, B = det samme med «Én tommel» og gyro (R377). Eldre lagring får gyro i B én gang.
-// gyro: står du alt i B når den får gyro, er dette verdien som må settes nå.
+// R382: B er «Rolig kamera» (calmcam_logic.js) fra v: 3; eldre lagring får det i B én gang. set = [[id, verdi], …] som må settes nå fordi du står i B.
+// lagret tilstand → { st, set }. Første gang: A = slik du har det nå, B = det samme med «Rolig kamera».
 export function benchLoad(raw, live) {
-  const ok = raw && typeof raw === 'object' && raw.A && raw.B && typeof raw.A === 'object' && typeof raw.B === 'object';
-  const wantG = 'gyro' in live, up = (B) => (wantG && B.gyro !== 'av' && B.gyro ? B : wantG ? { ...B, gyro: 'normal', onelook: true } : B);
-  if (ok) { const cur = raw.cur === 'B' ? 'B' : 'A', old = raw.v !== 2, B = old ? up(raw.B) : { ...raw.B }; return { st: { v: 2, cur, A: { ...raw.A }, B }, gyro: old && cur === 'B' && wantG && live.gyro !== B.gyro ? B.gyro : null }; }
-  const one = live.steermode === 'one', B = up({ ...live, steermode: 'one' }); return { st: { v: 2, cur: one ? 'B' : 'A', A: { ...live, steermode: 'std' }, B }, gyro: one && wantG && live.gyro !== B.gyro ? B.gyro : null };
+  const ok = raw && typeof raw === 'object' && raw.A && raw.B && typeof raw.A === 'object' && typeof raw.B === 'object', calm = Object.fromEntries(Object.entries(CALM.set).filter(([k]) => k in live)), up = (B) => ({ ...B, ...calm });
+  const diff = (st) => (st.cur === 'B' ? Object.keys(calm).filter((k) => live[k] !== st.B[k]).map((k) => [k, st.B[k]]) : []);
+  if (ok) { const old = raw.v !== 3, st = { v: 3, cur: raw.cur === 'B' ? 'B' : 'A', A: { ...raw.A }, B: old ? up(raw.B) : { ...raw.B } }; return { st, set: old ? diff(st) : [] }; }
+  const st = { v: 3, cur: (live.steermode || 'std') === 'std' ? 'A' : 'B', A: { ...live, steermode: 'std' }, B: up(live) }; return { st, set: diff(st) };
 }
 // bytt oppsett: det du har nå lagres i det gamle; svarer hva som må endres [[id, verdi], …]
 export function benchSwap(st, to, live) {

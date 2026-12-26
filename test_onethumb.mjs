@@ -42,16 +42,16 @@ for (const d of [0, 60, 90, -135, 180]) { const w = W(), G = createOneThumb(); r
 { const w = W(), G = createOneThumb(); run(G, w, 90, 0.5, { fine: true }); const h0 = w.h; run(G, w, 90, 0.7); assert.ok(Math.abs(wrap(w.h - h0)) < 0.05, 'ut på stort gulv: samme kurs'); assert.ok(-w.yaw > 1.4, 'og kameraet svinger bak'); }
 
 // prøvebenken
-const live = { steermode: 'std', camdist: 5.5 }; let { st } = benchLoad(null, live); assert.equal(st.cur, 'A'); assert.equal(st.B.steermode, 'one');
-let o = benchSwap(st, 'B', { ...live, camdist: 6 }); assert.deepEqual(o.set, [['steermode', 'one'], ['camdist', 5.5]]); assert.equal(o.st.A.camdist, 6, 'det du endret i A huskes'); assert.equal(o.st.cur, 'B');
-o = benchSwap(o.st, 'A', { steermode: 'one', camdist: 5.5 }); assert.deepEqual(o.set, [['steermode', 'std'], ['camdist', 6]]); assert.match(benchLine(o.st), /oppsett A; A\/B: steermode std\/one, camdist 6\/5\.5/);
+const live = { steermode: 'std', camdist: 5.5 }; let { st } = benchLoad(null, live); assert.equal(st.cur, 'A'); assert.equal(st.B.steermode, 'calm'); assert.equal(st.B.camdist, 9);
+let o = benchSwap(st, 'B', { ...live, camdist: 6 }); assert.deepEqual(o.set, [['steermode', 'calm'], ['camdist', 9]]); assert.equal(o.st.A.camdist, 6, 'det du endret i A huskes'); assert.equal(o.st.cur, 'B');
+o = benchSwap(o.st, 'A', { steermode: 'calm', camdist: 9 }); assert.deepEqual(o.set, [['steermode', 'std'], ['camdist', 6]]); assert.match(benchLine(o.st), /oppsett A; A\/B: steermode std\/calm, camdist 6\/9/);
 assert.deepEqual(benchLoad({ A: 1 }, live).st, st, 'ødelagt lagring: ny start');
-// R377: B får gyro fra start, også når prøvebenken er brukt før; A er urørt, og velger du den bort i B, blir den borte
-{ const L = { steermode: 'std', gyro: 'av', onelook: true }, a = benchLoad(null, L); assert.equal(a.st.A.gyro, 'av'); assert.equal(a.st.B.gyro, 'normal'); assert.equal(a.gyro, null);
-  const o = benchLoad({ cur: 'B', A: L, B: { ...L, steermode: 'one', oneturn: 1.3 } }, { ...L, steermode: 'one' }); assert.equal(o.gyro, 'normal'); assert.equal(o.st.B.oneturn, 1.3, 'det du har justert, beholdes'); assert.equal(o.st.A.gyro, 'av');
-  const off = { ...o.st, B: { ...o.st.B, gyro: 'av' } }; assert.equal(benchLoad(off, { ...L, steermode: 'one' }).st.B.gyro, 'av'); assert.equal(benchLoad(off, { ...L, steermode: 'one' }).gyro, null); }
+// R382: B blir «Rolig kamera» én gang, også når prøvebenken er brukt før; A er urørt, og det du velger i B etterpå, blir stående
+{ const L = { steermode: 'std', gyro: 'normal', camdist: 8, pitchbase: 0.11 }, old = { v: 2, cur: 'B', A: L, B: { ...L, steermode: 'one', oneturn: 1.3 } }, o = benchLoad(old, { ...L, steermode: 'one' });
+  assert.deepEqual(o.set, [['steermode', 'calm'], ['camdist', 9], ['pitchbase', 0.6]]); assert.deepEqual(o.st.A, L); assert.equal(o.st.B.oneturn, 1.3); assert.equal(o.st.B.gyro, 'normal'); assert.deepEqual(benchLoad({ ...old, cur: 'A' }, L).set, [], 'står du i A, endres ingenting nå');
+  const own = { ...o.st, B: { ...o.st.B, steermode: 'one' } }; assert.equal(benchLoad(own, { ...L, steermode: 'one' }).st.B.steermode, 'one'); assert.deepEqual(benchLoad(own, { ...L, steermode: 'one' }).set, []); }
 const rg = { type: 'range', min: 0, max: 1, step: 0.1, pct: true }; assert.equal(benchStep(rg, 0.95, 1), 1); assert.equal(benchStep(rg, 0, -1), 0); assert.equal(benchStep({ type: 'bool' }, true, 1), false); assert.equal(benchText(rg, 0.5), '50 %'); assert.equal(benchText({ type: 'range' }, 5.5), '5,5');
-const sl = { type: 'select', options: ONE.steps }; assert.equal(benchStep(sl, 'one', 1), 'std'); assert.equal(benchText(sl, 'one'), 'Én tommel');
+const sl = { type: 'select', options: ONE.steps }; assert.equal(benchStep(sl, 'one', 1), 'calm'); assert.equal(benchStep(sl, 'calm', 1), 'std'); assert.equal(benchText(sl, 'one'), 'Én tommel');
 const m = readFileSync('main.js', 'utf8'); for (const [id] of BENCH.rows) assert.ok(m.includes(`('${id}', '`), `${id} finnes i SETTINGS`);
 assert.match(m, /const \[gx, gz\] = steerStick\(ix, iz\)/); assert.ok(m.includes('id=\\"mBench\\"') || m.includes('id="mBench"'), 'knappen i SPILLUTVIKLING');
 { const v = readFileSync('bench_view.js', 'utf8'); assert.match(v, /body\.benchup #btnBuild\{top:var\(--benchb\)\}/, 'BYGG-knappen under prøvebenken, ikke bak'); assert.match(v, /textContent = css \+ css2/); }

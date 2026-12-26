@@ -230,7 +230,7 @@ export const SETTING_TEXT = {
   ropeheavy: ['Tyngre tau: lengre sving med mer treghet og fart i utsvinget', 'Heavier rope: longer swings with more inertia and speed at the end of the swing'],
   magnet: ['I lufta: siktehjelp (du trekkes svakt mot grep, kanter og tau du nesten treffer)', 'In the air: aim assist (you are pulled gently toward grips, ledges and ropes you almost hit)'],
   vib: ['Vibrasjon', 'Vibration'],
-  steermode: ['Styringsmåte (Én tommel: stikka til siden svinger figuren og kameraet sammen, rett ned snur helt om)', 'Control style (One thumb: stick to the side turns the figure and the camera together, straight down turns around)'],
+  steermode: ['Styringsmåte (Én tommel: stikka til siden svinger figuren og kameraet sammen, rett ned snur helt om. Rolig kamera: fast side, et sveip dreier rommet en kvart omgang)', 'Control style (One thumb: stick to the side turns the figure and the camera together, straight down turns around. Calm camera: fixed side, a swipe turns the room a quarter)'],
   onelook: ['Én tommel: gyroen ser seg bare rundt (figuren går videre rett fram). Av: gyroen svinger figuren også', 'One thumb: the gyro only looks around (the figure keeps walking straight). Off: the gyro turns the figure too'],
   onefine: ['Én tommel: finstyring på små flater og nær kanter (figuren går rett dit stikka peker, kameraet står og glir bak når du slipper)', 'One thumb: fine steps on small surfaces and near edges (the figure walks where the stick points, the camera stays and glides behind when you let go)'],
   oneturn: ['Én tommel: svingfart', 'One thumb: turn speed'],
