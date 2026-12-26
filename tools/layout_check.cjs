@@ -75,6 +75,13 @@ function measure(pad) {
     };
     if (st.grid && st.ex) { await pg.evaluate(() => window.__game.bld.myb.held({ stars: 2, cost: 9, parts: 9 })); await pg.waitForTimeout(500); if (!(await pg.evaluate(() => { const e = document.querySelector('#bld .mybtn'); return !!e && e.getBoundingClientRect().width >= 44; }))) bad.push(`${tag}: knappen MINE BROER kom ikke fram (R370)`); }   // R370: en lagret bro, så knappen måles mot de andre
     await check('bygging');
+    if (vn === 'liggende' && st.grid && st.ex && await pg.evaluate(() => !!document.querySelector('#bld .lhint.on'))) {   // R381: VIS LØSNING kan stå nede eller oppe i liggende (lhSpot); MINE BROER skal være fri i begge
+      for (const high of [false, true]) {
+        const r = await pg.evaluate(([src, pad, h]) => { const e = document.querySelector('#bld'), was = e.classList.contains('lhhigh'); e.classList.toggle('lhhigh', h); const q = (0, eval)('(' + src + ')')(pad); e.classList.toggle('lhhigh', was); return q; }, [measure.toString(), PAD, high]);
+        const hit = r.hit.filter((h) => /lhint|mybtn/.test(h)), t = `${tag} VIS LØSNING ${high ? 'oppe' : 'nede'}`; checks++;
+        console.log(`${hit.length ? 'FEIL' : 'ok  '} ${t}${hit.length ? ': ' + hit.join(', ') : ''}`); if (hit.length) bad.push(`${t}: overlapp: ${hit.join(', ')}`);
+      }
+    }
     if (!pn.startsWith('lab') && !(await pg.evaluate(() => !!document.querySelector('#bld .bhelp.on [data-bh="show"]')))) bad.push(`${tag}: hjelpelinjen med VIS MEG kom ikke fram (R313)`);
     if (vn !== 'liggende') {   // R314: stedsnavnet i toppraden (stående) får plass (to linjer mellom ordene), ikke kuttet midt i et ord
       const nm = await pg.evaluate(() => { const e = document.querySelector('#bld .bux .bxname b') || document.querySelector('#bld .cbx .cxname b'); if (!e || !e.offsetParent) return null; return { t: e.textContent, cut: e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2 }; });

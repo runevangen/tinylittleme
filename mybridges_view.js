@@ -26,6 +26,7 @@ export const mybCss = () => `
 #bld .mybox .myba button:disabled{opacity:.4}
 #bld.sim .mybtn,#bld.sim .mybox{display:none!important}
 #bld.bux.bxland .mybtn{left:calc(var(--bxl) + 166px);top:auto;bottom:max(8px,env(safe-area-inset-bottom));width:44px;min-width:44px;height:44px}
+#bld.bux.bxland:not(.lhhigh):has(.lhint.on) .mybtn{left:calc(var(--bxl) + 8px);bottom:calc(max(8px,env(safe-area-inset-bottom)) + 52px)}
 #bld.bux.bxland .mybox{left:var(--bxl);right:var(--bxr);padding:8px 10px 10px;gap:10px;flex-direction:row;align-items:center}
 #bld.bux.bxland .mybox h4,#bld.bux.bxland .mybox p{display:none}
 #bld.bux.bxland .mybox .mybl{flex:1 1 0;min-width:0}
