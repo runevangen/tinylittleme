@@ -1,14 +1,15 @@
 // R382 (fra Rune): «Rolig kamera». Kameraet ser rommet litt ovenfra fra én av fire faste sider og glir mykt etter tiny. Det dreier aldri av seg selv.
-// Et sveip dreier rommet en kvart omgang og stopper der. Stikka går dit den peker på skjermen. Ren logikk (ingen THREE, ingen DOM; test_calmcam.mjs).
+// Dra = se deg fritt rundt (blir stående, R383); et raskt kast dreier rommet til neste faste side. Stikka går dit den peker på skjermen. Ren logikk (ingen THREE, ingen DOM; test_calmcam.mjs).
 export const CALM = {
   id: 'calm', Q: Math.PI / 2,
-  swipe: 56,               // px sidelengs før rommet dreier
-  lean: 0.0032, leanMax: 0.16,   // rommet følger fingeren litt før det slår om, så du kjenner at det henger med
+  swipe: 56, flickT: 0.24, flickV: 420,   // et kast: minst så mange px, kortere enn så lenge (s) og fortsatt i fart (px/s) når fingeren løftes
+  magnet: 0.14,            // slipper du nærmere enn ca. 8° fra en fast side, legger rommet seg helt rett
+  dragT: 0.045,            // s: bildet følger fingeren tett
   turnT: 0.16,             // s: hvor mykt kvartsvingen går (ferdig etter ca. 0,8 s)
   dead: 0.45,              // så langt kan tiny flytte seg før kameraet følger (små justeringer gir helt stille bilde)
   followT: 0.2, liftT: 0.32, zoomT: 0.3, air: 1.5,   // i lufta følger høyden først når tiny er mer enn 1,5 unna: vanlige hopp gynger ikke bildet
   snapDist: 12,            // respawn: hopp rett dit
-  pitchMin: 0.5, pitchMax: 1.15, distMin: 7.5, tilt: 0.0035,
+  pitchMin: 0.5, lookMin: 0.04, lookMax: 1.3, distMin: 7.5,   // vinkelen er minst pitchMin til du selv ser opp (lookMin) eller ned (lookMax)
   axis: 0.18,              // ca. 10° til hver side av rett fram/til siden regnes som helt rett: lett å gå langs planker og kanter
   regrip: 0.6,             // dreier du rommet mens tiny går, holder tiny kursen til stikka flyttes så mye (ca. 35°)
   cut: 1, cutHero: 0.6, cutMin: 0.25,   // står kameraet utenfor rommet, skjæres det åpent så langt innenfor veggen (dør, pynt og lister er borte), men aldri inn på tiny
@@ -17,7 +18,7 @@ export const CALM = {
 };
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const quarter = (yaw) => wrap(Math.round(yaw / CALM.Q) * CALM.Q);
-export const calmPitch = (base, tilt = 0) => clamp(Math.max(CALM.pitchMin, base) + tilt, CALM.pitchMin, CALM.pitchMax);
+export const calmPitch = (base, tilt = 0) => clamp(Math.max(CALM.pitchMin, base) + tilt, CALM.lookMin, CALM.lookMax);
 // kritisk dempet fjær: myk start og myk stopp, aldri forbi målet, lik ved 30 og 60 fps
 export function spring(s, to, T, dt) { const w = 1 / T, d = s.x - to, k = (s.v + w * d) * dt, e = Math.exp(-w * dt); s.x = to + (d + k) * e; s.v = (s.v - w * k) * e; return s.x; }
 // stikkas retning: nær rett fram/tilbake/til siden = helt rett, og jevnt imellom
@@ -41,24 +42,28 @@ export function obliqueNear(m, C) {
 }
 export function createCalmCam() {
   const yaw = { x: 0, v: 0 }, pit = { x: 0, v: 0 }, dis = { x: 0, v: 0 }, fx = { x: 0, v: 0 }, fy = { x: 0, v: 0 }, fz = { x: 0, v: 0 };
-  let on = false, goal = 0, tilt = 0, dx = 0, dy = 0, axis = null, fired = false, gx = 0, gy = 0, gz = 0, hold = null, tot = 0;
+  let on = false, goal = 0, tilt = 0, drg = null, gx = 0, gy = 0, gz = 0, hold = null, tot = 0, tw = CALM.turnT;
   const near = (g) => yaw.x + wrap(g - yaw.x);
   const go = (g) => { if (hold === null) hold = goal; goal += wrap(quarter(g) - goal); };
   return {
     get on() { return on; }, get goal() { return quarter(goal); }, get turning() { return on && Math.abs(yaw.x - goal) > 0.02; }, get turned() { return tot; },
     // start: fra der kameraet er nå (ingen hopp); snap = rett på plass (nytt brett)
     start(c, snap) {
-      on = true; hold = null; dx = dy = 0; axis = null; fired = false; goal = quarter(c.yaw); yaw.x = snap ? goal : c.yaw; goal = near(goal); yaw.v = 0;
+      on = true; hold = null; drg = null; goal = quarter(c.yaw); yaw.x = snap ? goal : c.yaw; goal = near(goal); yaw.v = 0;
       pit.x = c.pitch; pit.v = 0; dis.x = c.dist; dis.v = 0; [gx, gy, gz] = c.at; fx.x = gx; fy.x = gy; fz.x = gz; fx.v = fy.v = fz.v = 0;
     },
-    stop() { on = false; hold = null; },
-    face(y) { go(y); },                        // du ba om det (dobbelttrykk, midtstill): nærmeste faste side
-    begin() { dx = dy = 0; axis = null; fired = false; }, end() { dx = dy = 0; axis = null; fired = false; },
-    drag(x, y) {                               // én finger: sidelengs = én kvart omgang per sveip, opp/ned = litt høyere eller lavere
-      dx += x; dy += y; if (!axis && Math.hypot(dx, dy) > 14) axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
-      if (axis === 'y') { tilt = clamp(tilt + y * CALM.tilt, -0.5, 0.6); return 0; }
-      if (axis === 'x' && !fired && Math.abs(dx) > CALM.swipe) { fired = true; const s = Math.sign(dx); go(goal - s * CALM.Q); return -s; }
-      return 0;
+    stop() { on = false; hold = null; drg = null; },
+    face(y) { tilt = 0; go(y); },                        // du ba om det (dobbelttrykk, midtstill): nærmeste faste side
+    // R383: dra = se deg fritt rundt, og bildet blir stående der du slipper. px: fingerens vei sidelengs og opp/ned; yaw og pitch: vinklene det gir
+    drag(px, py, dyaw, dpitch) {
+      if (!drg) { drg = { t: 0, px: 0, py: 0, v: 0, acc: 0, g0: goal }; if (hold === null) hold = goal; }
+      drg.px += px; drg.py += py; drg.acc += px; goal += dyaw; tilt += dpitch;
+    },
+    // fingeren løftes: et raskt kast sidelengs = videre til neste faste side (svarer −1/1), ellers blir bildet stående (nesten rett på en fast side = helt rett). 0 = ingenting
+    end() {
+      if (!drg) return 0; const d = drg, s = Math.sign(d.px); drg = null;
+      if (d.t < CALM.flickT && Math.abs(d.px) > CALM.swipe && Math.abs(d.px) > 1.5 * Math.abs(d.py) && Math.abs(d.v) > CALM.flickV && Math.sign(d.v) === s) { goal = -s * CALM.Q * Math.floor((-s * d.g0 + CALM.magnet) / CALM.Q + 1); return -s; }
+      if (Math.abs(wrap(quarter(goal) - goal)) < CALM.magnet) goal += wrap(quarter(goal) - goal); return 0;
     },
     // svarer { yaw, pitch, dist, x, y, z }: punktet kameraet ser på, og hvordan
     step(dt, { x, y, z, settled, dist, pitch }) {
@@ -66,16 +71,20 @@ export function createCalmCam() {
       const ox = x - gx, oz = z - gz, o = Math.hypot(ox, oz); if (o > CALM.dead) { const k = (o - CALM.dead) / o; gx += ox * k; gz += oz * k; }
       gy = settled ? y : clamp(gy, y - CALM.air, y + CALM.air);
       spring(fx, gx, CALM.followT, dt); spring(fz, gz, CALM.followT, dt); spring(fy, gy, CALM.liftT, dt);
-      const lean = axis === 'x' && !fired ? -clamp(dx * CALM.lean, -CALM.leanMax, CALM.leanMax) : 0, y0 = yaw.x; spring(yaw, goal + lean, CALM.turnT, dt); tot += Math.abs(yaw.x - y0);
-      const p0 = Math.max(CALM.pitchMin, pitch); tilt = clamp(tilt, CALM.pitchMin - p0, CALM.pitchMax - p0);
-      return { yaw: yaw.x, pitch: spring(pit, calmPitch(pitch, tilt), CALM.zoomT, dt), dist: spring(dis, Math.max(CALM.distMin, dist), CALM.zoomT, dt), x: fx.x, y: fy.x, z: fz.x };
+      if (drg) {                               // går tiny mens du ser deg rundt, holder tiny kursen så lenge det kan være et kast, og svinger så mykt med blikket
+        drg.t += dt; drg.v += (drg.acc / dt - drg.v) * Math.min(1, dt * 25); drg.acc = 0;
+        if (drg.t > CALM.flickT && hold !== null) { const y = hold.y ?? hold; hold = { y: y + wrap(goal - y) * (1 - Math.exp(-dt / 0.12)), r: hold.r ?? null }; if (Math.abs(wrap(goal - hold.y)) < 0.02) hold = null; }
+      }
+      tw = drg ? CALM.dragT : tw + (CALM.turnT - tw) * Math.min(1, dt * 20); const y0 = yaw.x; spring(yaw, goal, tw, dt); tot += Math.abs(yaw.x - y0);
+      const p0 = Math.max(CALM.pitchMin, pitch); tilt = clamp(tilt, CALM.lookMin - p0, CALM.lookMax - p0);
+      return { yaw: yaw.x, pitch: spring(pit, calmPitch(pitch, tilt), drg ? CALM.dragT : CALM.turnT, dt), dist: spring(dis, Math.max(CALM.distMin, dist), CALM.zoomT, dt), x: fx.x, y: fy.x, z: fz.x };
     },
     // stikka fra skjermen til retning fra blikket (cam.yaw). into: [x, z] mot flaten når tiny henger eller klatrer: opp på stikka er alltid opp
     stick(ix, iz, camYaw, into) {
       const m = Math.hypot(ix, iz); if (m < 0.05) { hold = null; return [ix, iz]; }
       let [a, b] = axisStick(ix, iz); const raw = Math.atan2(ix, iz);
       if (into) { hold = null; if (into[0] * Math.sin(camYaw) + into[1] * Math.cos(camYaw) > 0.7) b = -b; return [a, b]; }
-      if (hold !== null) { if (hold.y === undefined) hold = { y: hold, r: raw }; if (Math.abs(wrap(raw - hold.r)) > CALM.regrip) hold = null; }
+      if (hold !== null) { if (hold.y === undefined) hold = { y: hold, r: raw }; if (hold.r === null) hold.r = raw; if (Math.abs(wrap(raw - hold.r)) > CALM.regrip) hold = null; }
       const h = hold ? hold.y : goal, t = camYaw - h, c = Math.cos(t), s = Math.sin(t); return [a * c + b * s, b * c - a * s];
     },
   };

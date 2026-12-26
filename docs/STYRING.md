@@ -33,4 +33,4 @@ Mobil er hovedplattformen. Status v0.31. Taster nevnes bare på PC.
 - Spilletest av størrelser og plassering på flere telefoner.
 
 ## Én tommel og PRØVEBENK (R376)
-Se `docs/INNSTILLINGER.md`. «Rolig kamera» (R382) dreier aldri av seg selv: stikka går dit den peker på skjermen, og et sveip dreier rommet en kvart omgang. «Én tommel» holder kameraet bak Tiny hele tiden: stikka fram = gå, til siden = sving, rett ned = helt om. PRØVEBENK (SPILLUTVIKLING) justerer styring og kamera mens du går.
+Se `docs/INNSTILLINGER.md`. «Rolig kamera» (R382) dreier aldri av seg selv: stikka går dit den peker på skjermen, dra på bildet ser rundt og blir stående, og et raskt sveip dreier rommet en kvart omgang. «Én tommel» holder kameraet bak Tiny hele tiden: stikka fram = gå, til siden = sving, rett ned = helt om. PRØVEBENK (SPILLUTVIKLING) justerer styring og kamera mens du går.

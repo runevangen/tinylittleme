@@ -2126,7 +2126,7 @@ function renderCut() {
   camera.updateMatrixWorld(); _cutPl.normal.set(c.a === 0 ? c.s : 0, 0, c.a === 2 ? c.s : 0); _cutPl.constant = -c.s * c.at; _cutPl.applyMatrix4(camera.matrixWorldInverse);
   _cutPm.copy(camera.projectionMatrix); obliqueNear(camera.projectionMatrix.elements, [_cutPl.normal.x, _cutPl.normal.y, _cutPl.normal.z, _cutPl.constant]); renderer.render(scene, camera); camera.projectionMatrix.copy(_cutPm);
 }
-document.addEventListener('pointerdown', () => { if (calmT.on) calmT.begin(); }, true); for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, () => { if (calmT.on) calmT.end(); }, true);
+for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, (e) => { if (!calmT.on || !(pointers.has(e.pointerId) || relay.has(e.pointerId))) return; const s = calmT.end(); if (s) { buzz(8); logEv('kamera', `rolig kamera: kvart omgang ${s < 0 ? 'mot høyre' : 'mot venstre'}`); } }, true);
 const steerStick = (ix, iz) => (calmT.on && steerMode === 'calm' ? calmT.stick(ix, iz, cam.yaw, calmInto()) : steerMode === 'one' ? oneT.stick(ix, iz) : camGlide.stick(ix, iz));
 function oneTick(dt, ix, iz) {
   if (steerMode !== 'one') return; const p = player, enabled = mode === 'play' && !won && !camAnim && !introSweep && !ov.active && !bld.active && !lab3dV.active && !p.aiming && !seqIn && !bossFighting();
@@ -2153,7 +2153,7 @@ function gyroTick(dt) {
   gyroDeg += Math.hypot(g.yaw, g.pitch) * 57.3; if (g.fast) lastDrag = performance.now() / 1000;
 }
 function dragCam(dx, dy) {                                           // felles for canvas, knapper og toppbånd (R59)
-  if (calmT.on && mode === 'play') { const s = calmT.drag(dx, dy); lastDrag = performance.now() / 1000; metrics.dragPx += Math.abs(dx) + Math.abs(dy); if (s) { metrics.yawUser += CALM.Q; buzz(8); logEv('kamera', `rolig kamera: kvart omgang ${s < 0 ? 'mot høyre' : 'mot venstre'}`); } return; }
+  if (calmT.on && mode === 'play') { const y = -yawDelta(dx, camSens); calmT.drag(dx, dy, y, pitchDelta(dy, camSens, camInvY)); lastDrag = performance.now() / 1000; metrics.dragPx += Math.abs(dx) + Math.abs(dy); metrics.yawUser += Math.abs(y); return; }
   const c = activeCam();
   camAnim = null; c.yaw -= yawDelta(dx, camSens); if (c === cam) lookT.user(-yawDelta(dx, camSens)); lastDrag = performance.now() / 1000; metrics.dragPx += Math.abs(dx) + Math.abs(dy); metrics.yawUser += Math.abs(yawDelta(dx, camSens));
   c.pitch += pitchDelta(dy, camSens, camInvY && mode !== 'plan');
@@ -2690,7 +2690,7 @@ const SETTINGS = [
   // Styring
   ...(!TOUCH ? [rg('mousesens', 'styring', 'Mus: følsomhet (lavere = roligere kamera)', 0.45, 0.15, 1.5, 0.05, () => mouseSens, kp('tlm.mousesens', (v) => { mouseSens = v; }), { pct: true })] : []),
   ...(TOUCH ? [sl('gyro', 'styring', 'Gyro: finsikte (vri telefonen litt for å justere blikket; dra som før for store vendinger). Hviler når du bygger', GYRO.def, [['av', 'Av'], ['svak', 'Svak'], ['normal', 'Normal'], ['sterk', 'Sterk']], () => gyroMode, (v) => { setGyro(v); store.set(GYRO.key, gyroMode); logEv('innstilling', `gyro ${gyroMode}`); })] : []),
-  sl('steermode', 'styring', 'Styringsmåte (Én tommel: stikka til siden svinger figuren og kameraet sammen, rett ned snur helt om. Rolig kamera: fast side, et sveip dreier rommet en kvart omgang)', ONE.def, ONE.steps, () => steerMode, (v) => { steerMode = oneNorm(v); store.set(ONE.key, steerMode); oneT.reset(); camGlide.reset(); logEv('innstilling', `styringsmåte: ${steerMode}`); }),
+  sl('steermode', 'styring', 'Styringsmåte (Én tommel: stikka til siden svinger figuren og kameraet sammen, rett ned snur helt om. Rolig kamera: står stille, dra for å se deg rundt, raskt sveip = kvart omgang)', ONE.def, ONE.steps, () => steerMode, (v) => { steerMode = oneNorm(v); store.set(ONE.key, steerMode); oneT.reset(); camGlide.reset(); logEv('innstilling', `styringsmåte: ${steerMode}`); }),
   rg('oneturn', 'styring', 'Én tommel: svingfart', 1, 0.5, 1.8, 0.1, () => oneTurn, kp(ONE.turnKey, (v) => { oneTurn = v; }), { pct: true }),
   ...(TOUCH ? [fl('onelook', 'styring', 'Én tommel: gyroen ser seg bare rundt (figuren går videre rett fram). Av: gyroen svinger figuren også', true, () => oneLook, kp(LOOKG.key, (v) => { oneLook = v; }))] : []),
   fl('onefine', 'styring', 'Én tommel: finstyring på små flater og nær kanter (figuren går rett dit stikka peker, kameraet står og glir bak når du slipper)', true, () => oneFine, kp(ONE.fineKey, (v) => { oneFine = v; })),
