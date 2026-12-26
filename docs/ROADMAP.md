@@ -36,6 +36,8 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R385 · Rolig kamera: titte med gyro (fra Rune) (v2.477)
+
 ### [x] R384 · Rolig kamera: se oppover (Fra tester: Rune) (v2.476)
 
 ### [x] R383 · Rolig kamera: dra for å se deg fritt rundt (fra Rune) (v2.475)

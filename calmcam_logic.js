@@ -67,7 +67,7 @@ export function createCalmCam() {
       if (Math.abs(wrap(quarter(goal) - goal)) < CALM.magnet) goal += wrap(quarter(goal) - goal); return 0;
     },
     // svarer { yaw, pitch, up, dist, x, y, z }: punktet kameraet ser på, og hvordan (up = så mye blikket løftes over punktet)
-    step(dt, { x, y, z, settled, dist, pitch, fov = 60 }) {
+    step(dt, { x, y, z, settled, dist, pitch, fov = 60, look = null }) {
       if (Math.hypot(x - gx, z - gz) > CALM.snapDist || Math.abs(y - gy) > 14) { gx = x; gy = y; gz = z; fx.x = x; fy.x = y; fz.x = z; fx.v = fy.v = fz.v = 0; }
       const ox = x - gx, oz = z - gz, o = Math.hypot(ox, oz); if (o > CALM.dead) { const k = (o - CALM.dead) / o; gx += ox * k; gz += oz * k; }
       gy = settled ? y : clamp(gy, y - CALM.air, y + CALM.air);
@@ -79,7 +79,8 @@ export function createCalmCam() {
       tw = drg ? CALM.dragT : tw + (CALM.turnT - tw) * Math.min(1, dt * 20); const y0 = yaw.x; spring(yaw, goal, tw, dt); tot += Math.abs(yaw.x - y0);
       const p0 = Math.max(CALM.pitchMin, pitch), up = CALM.up * fov * Math.PI / 360; tilt = clamp(tilt, CALM.lookMin - up - p0, CALM.lookMax - p0);
       const pn = spring(pit, calmPitch(pitch, tilt, up), drg ? CALM.dragT : CALM.turnT, dt);
-      return { yaw: yaw.x, pitch: Math.max(CALM.lookMin, pn), up: Math.max(0, CALM.lookMin - pn), dist: spring(dis, Math.max(CALM.distMin, dist), CALM.zoomT, dt), x: fx.x, y: fy.x, z: fz.x };
+      const pv = look ? clamp(pn - look.pitch, Math.min(pn, CALM.lookMin - up), Math.max(pn, CALM.lookMax)) : pn;   // R385: gyroen titter oppå bildet; det du har dratt, er uendret
+      return { yaw: yaw.x + (look ? look.yaw : 0), pitch: Math.max(CALM.lookMin, pv), up: Math.max(0, CALM.lookMin - pv), dist: spring(dis, Math.max(CALM.distMin, dist), CALM.zoomT, dt), x: fx.x, y: fy.x, z: fz.x };
     },
     // stikka fra skjermen til retning fra blikket (cam.yaw). into: [x, z] mot flaten når tiny henger eller klatrer: opp på stikka er alltid opp
     stick(ix, iz, camYaw, into) {

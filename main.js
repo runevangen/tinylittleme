@@ -168,7 +168,7 @@ import { createSlopeView } from './slope_ik.js';   // R375
 import { ONE, ROOM, oneNorm, createOneThumb, roomAround, roomSmall } from './onethumb_logic.js';   // R376: Én tommel
 import { BENCH, benchStep, benchSnap, benchLoad, benchSwap, benchLine } from './bench_logic.js';   // R376: PRØVEBENK
 import { createBenchView } from './bench_view.js';
-import { LOOKG, createGyroLook, createBeam } from './gyrolook_logic.js';   // R377: gyroen ser seg rundt i Én tommel
+import { LOOKG, LOOKC, createGyroLook, createBeam } from './gyrolook_logic.js';   // R377: gyroen ser seg rundt i Én tommel
 import { unlockSchool, recordRun, getEquipped, rt as rwT, accById, getBest, getBuildStars } from './rewards.js';
 import { starText } from './build_budget.js';   // R47
 import { applyAccessories, updateAccessories, showCloset, previewSVG } from './rewards_view.js';
@@ -2114,8 +2114,8 @@ const calmT = createCalmCam(), calmWant = () => steerMode === 'calm' && !viewFir
 const calmInto = () => { const p = player, c = p.state === 'climb' ? p.climb : p.state === 'hang' ? p.hang : null; return c ? [-c.nx, -c.nz] : null; };
 function calmFrame(dt) {   // svarer true når det rolige kameraet har tatt bildet
   if (!calmWant()) { if (calmT.on) { calmT.stop(); camFocusY = null; calmLook = 0; } return false; }
-  const p = player; camAnim = null; hiTurn = null; if (Math.hypot(p.vx, p.vz) > 0.5) calmLook = 0; if (!calmT.on) { const first = metrics.t < 0.5; calmT.start({ yaw: cam.yaw, pitch: first ? pitchBase : cam.pitch, dist: first ? cam.dist : cam.cur, at: first ? [p.x, p.y, p.z] : [cam.target.x, cam.target.y - 0.62, cam.target.z] }, first); logEv('kamera', 'rolig kamera: på'); }
-  const o = calmT.step(dt, { x: p.x, y: p.y, z: p.z, settled: p.onGround || ['hang', 'mantle', 'swing', 'climb', 'zip'].includes(p.state), dist: cam.dist, pitch: pitchBase, fov: camera.fov });
+  const p = player; camAnim = null; hiTurn = null; if (Math.hypot(p.vx, p.vz) > 0.5) calmLook = 0; if (!calmT.on) { const first = metrics.t < 0.5; calmT.start({ yaw: cam.yaw - gyLook.yaw, pitch: first ? pitchBase : cam.pitch, dist: first ? cam.dist : cam.cur, at: first ? [p.x, p.y, p.z] : [cam.target.x, cam.target.y - 0.62, cam.target.z] }, first); logEv('kamera', 'rolig kamera: på'); }
+  const o = calmT.step(dt, { x: p.x, y: p.y, z: p.z, settled: p.onGround || ['hang', 'mantle', 'swing', 'climb', 'zip'].includes(p.state), dist: cam.dist, pitch: pitchBase, fov: camera.fov, look: gyLook });
   cam.yaw = o.yaw; cam.pitch = o.pitch - o.up; cam.cur = o.dist; camFocusY = o.y; cam.target.set(o.x, o.y + 0.62 + cineH, o.z);
   if (!window.__camLock) { const c = Math.cos(o.pitch), yv = o.yaw + ggYaw(ggSt); camera.position.set(o.x + Math.sin(yv) * c * o.dist, cam.target.y + Math.sin(o.pitch) * o.dist, o.z + Math.cos(yv) * c * o.dist); const g = o.pitch - o.up, h = Math.cos(g) * o.dist; camera.lookAt(camera.position.x - Math.sin(yv) * h, camera.position.y - Math.sin(g) * o.dist, camera.position.z - Math.cos(yv) * h); }   // R384: blikket kan løftes over tiny
   return true;
@@ -2128,7 +2128,7 @@ function renderCut() {
   _cutPm.copy(camera.projectionMatrix); obliqueNear(camera.projectionMatrix.elements, [_cutPl.normal.x, _cutPl.normal.y, _cutPl.normal.z, _cutPl.constant]); renderer.render(scene, camera); camera.projectionMatrix.copy(_cutPm);
 }
 for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, (e) => { if (!calmT.on || !(pointers.has(e.pointerId) || relay.has(e.pointerId))) return; const s = calmT.end(); if (s) { buzz(8); logEv('kamera', `rolig kamera: kvart omgang ${s < 0 ? 'mot høyre' : 'mot venstre'}`); } }, true);
-const steerStick = (ix, iz) => (calmT.on && steerMode === 'calm' ? calmT.stick(ix, iz, cam.yaw, calmInto()) : steerMode === 'one' ? oneT.stick(ix, iz) : camGlide.stick(ix, iz));
+const steerStick = (ix, iz) => (calmT.on && steerMode === 'calm' ? calmT.stick(ix, iz, cam.yaw - gyLook.yaw, calmInto()) : steerMode === 'one' ? oneT.stick(ix, iz) : camGlide.stick(ix, iz));
 function oneTick(dt, ix, iz) {
   if (steerMode !== 'one') return; const p = player, enabled = mode === 'play' && !won && !camAnim && !introSweep && !ov.active && !bld.active && !lab3dV.active && !p.aiming && !seqIn && !bossFighting();
   if (!oneFine || !enabled) fineNow = false;
@@ -2141,14 +2141,14 @@ function oneTick(dt, ix, iz) {
 // R377 (fra Rune): i Én tommel ser gyroen seg bare rundt; stikka bestemmer hvor tiny går (gangretningen er cam.yaw uten gyLook.yaw)
 let oneLook = store.get(LOOKG.key, true), lookSide = false; const gyLook = createGyroLook(), beamT = createBeam();
 function gyroLookTick(dt) {
-  const r = gyro.raw(), on = steerMode === 'one' && oneLook; if (camAnim || introSweep || mode !== 'play' || bossFighting()) { gyLook.zero(); return on; }
+  const r = gyro.raw(), calm = calmWant(), on = calm || (steerMode === 'one' && oneLook);   // R385: i Rolig kamera titter gyroen oppå bildet (calmFrame legger det til)
+  if (camAnim || introSweep || mode !== 'play' || bossFighting()) { gyLook.zero(); return on; }
   if (!on && !gyLook.yaw && !gyLook.pitch) return false;
-  const d = gyLook.step(dt, { on: on && gyroMode !== 'av' && gyroOk() && !player.aiming, dy: r.yaw, dp: r.pitch, gain: GYRO.gain[gyroMode] });
-  cam.yaw += d.dy; cam.pitch -= d.dp; if (d.dy) lookT.user(d.dy);
+  const d = gyLook.step(dt, { on: on && gyroMode !== 'av' && gyroOk() && !player.aiming, dy: r.yaw, dp: r.pitch, gain: GYRO.gain[gyroMode], cfg: calm ? LOOKC : null });
+  if (!calm) { cam.yaw += d.dy; cam.pitch -= d.dp; if (d.dy) lookT.user(d.dy); }
   const side = Math.abs(gyLook.yaw) > 0.5; if (side && !lookSide) logEv('kamera', 'gyro: ser til siden'); lookSide = side; return on;
 }
 function gyroTick(dt) {
-  if (calmWant()) { gyro.clear(); gyLook.zero(); return; }   // R382: gyroen flytter ikke det rolige kameraet
   const free = gyroLookTick(dt); if (gyroMode === 'av') return; const now = performance.now(), late = now - gyroLast > 300, g = gyro.take(GYRO.gain[gyroMode], !late && (gyroV.open || gyroOk()) ? (now - gyroLast) / 1000 : 0 /* R368: jevnt; hviler gyroen, tømmes den */); gyroLast = now; if (gyroV.open) gyroV.move(g.yaw, g.pitch); else if (!gyroCard && ['venter', 'nektet', 'stille'].includes(gyroAcc.state) && gyroOk()) { gyroCard = true; gyroV.show(); gyroV.state(gyroAcc.state); } if (free || late /* vridning mens spillet sto stille gir ikke rykk */ || !gyroOk() || (!g.yaw && !g.pitch)) return;
   cam.yaw += g.yaw; lookT.user(g.yaw); const lim = viewFirst ? [-1.25, 1.25] : viewMode === 'shoulder' ? [-0.85, 1.2] : [-0.85, 1.35]; cam.pitch = Math.min(lim[1], Math.max(lim[0], cam.pitch - g.pitch));
   gyroDeg += Math.hypot(g.yaw, g.pitch) * 57.3; if (g.fast) lastDrag = performance.now() / 1000;
@@ -2691,7 +2691,7 @@ const SETTINGS = [
   // Styring
   ...(!TOUCH ? [rg('mousesens', 'styring', 'Mus: følsomhet (lavere = roligere kamera)', 0.45, 0.15, 1.5, 0.05, () => mouseSens, kp('tlm.mousesens', (v) => { mouseSens = v; }), { pct: true })] : []),
   ...(TOUCH ? [sl('gyro', 'styring', 'Gyro: finsikte (vri telefonen litt for å justere blikket; dra som før for store vendinger). Hviler når du bygger', GYRO.def, [['av', 'Av'], ['svak', 'Svak'], ['normal', 'Normal'], ['sterk', 'Sterk']], () => gyroMode, (v) => { setGyro(v); store.set(GYRO.key, gyroMode); logEv('innstilling', `gyro ${gyroMode}`); })] : []),
-  sl('steermode', 'styring', 'Styringsmåte (Én tommel: stikka til siden svinger figuren og kameraet sammen, rett ned snur helt om. Rolig kamera: står stille, dra for å se deg rundt, raskt sveip = kvart omgang)', ONE.def, ONE.steps, () => steerMode, (v) => { steerMode = oneNorm(v); store.set(ONE.key, steerMode); oneT.reset(); camGlide.reset(); logEv('innstilling', `styringsmåte: ${steerMode}`); }),
+  sl('steermode', 'styring', 'Styringsmåte (Én tommel: stikka til siden svinger figuren og kameraet sammen, rett ned snur helt om. Rolig kamera: står stille, dra for å se deg rundt, raskt sveip = kvart omgang, vri telefonen for å titte når Gyro er på)', ONE.def, ONE.steps, () => steerMode, (v) => { steerMode = oneNorm(v); store.set(ONE.key, steerMode); oneT.reset(); camGlide.reset(); logEv('innstilling', `styringsmåte: ${steerMode}`); }),
   rg('oneturn', 'styring', 'Én tommel: svingfart', 1, 0.5, 1.8, 0.1, () => oneTurn, kp(ONE.turnKey, (v) => { oneTurn = v; }), { pct: true }),
   ...(TOUCH ? [fl('onelook', 'styring', 'Én tommel: gyroen ser seg bare rundt (figuren går videre rett fram). Av: gyroen svinger figuren også', true, () => oneLook, kp(LOOKG.key, (v) => { oneLook = v; }))] : []),
   fl('onefine', 'styring', 'Én tommel: finstyring på små flater og nær kanter (figuren går rett dit stikka peker, kameraet står og glir bak når du slipper)', true, () => oneFine, kp(ONE.fineKey, (v) => { oneFine = v; })),

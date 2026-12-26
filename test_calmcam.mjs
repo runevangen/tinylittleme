@@ -1,6 +1,6 @@
 // node test_calmcam.mjs (R382): «Rolig kamera»: dreier aldri av seg selv, ett sveip = én kvart omgang, stikka går dit den peker, myk og lik bane ved 30 og 60 fps.
 import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import { CALM, createCalmCam, axisStick, quarter, cutPlane, obliqueNear } from './calmcam_logic.js';
+import { LOOKC, createGyroLook } from './gyrolook_logic.js'; import { CALM, createCalmCam, axisStick, quarter, cutPlane, obliqueNear } from './calmcam_logic.js';
 const Q = CALM.Q, near = (a, b, e, m) => assert.ok(Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < e, `${m}: ${a} mot ${b}`), base = { settled: true, dist: 9, pitch: 0.6 };
 const mk = (yaw = 0.35) => { const C = createCalmCam(); C.start({ yaw, pitch: 0.6, dist: 9, at: [0, 0, 0] }, true); return C; };
 const go = (C, n, o = {}, dt = 1 / 60) => { let r; for (let i = 0; i < n; i++) r = C.step(dt, { x: 0, y: 0, z: 0, ...base, ...o }); return r; };
@@ -31,5 +31,10 @@ const pull = (C, px, py, sec, still = 0, o = {}) => { const n = Math.round(sec *
   const Rm = { x0: -26, x1: 26, z0: -25, z1: 25 }; assert.equal(cutPlane(Rm, [0, 5, 10], [0, 0, 3]), null, 'inne i rommet: ingenting skjæres'); let c = cutPlane(Rm, [0, 5, 27], [0, 0, 19]); assert.deepEqual([c.a, c.s, c.at], [2, -1, 24]); c = cutPlane(Rm, [0, 5, 32], [0, 0, 24.6]); assert.ok(c.at > 24.6 && c.at <= 25.3, 'aldri inn på tiny'); assert.equal(cutPlane(Rm, [-30, 5, 0], [-20, 0, 0]).a, 0);
   const n = 0.05, f = 400, m = [1.8, 0, 0, 0, 0, 1.2, 0, 0, 0, 0, -(f + n) / (f - n), -1, 0, 0, -2 * f * n / (f - n), 0], C = [0, -0.56, -0.83, -3], M = obliqueNear([...m], C), clip = (v) => { const r = [0, 1, 2, 3].map((i) => M[i] * v[0] + M[4 + i] * v[1] + M[8 + i] * v[2] + M[12 + i]); return r[2] / r[3]; }, side = (v) => C[0] * v[0] + C[1] * v[1] + C[2] * v[2] + C[3];
   for (const v of [[0, 0, -1], [1, 1, -4], [0, -2, -3], [2, 1, -9], [0, 0, -60]]) assert.equal(clip(v) >= -1, side(v) >= 0, `bare det foran planet er borte (${v})`); assert.deepEqual([0, 1, 3, 4, 5, 7].map((i) => M[i]), [0, 1, 3, 4, 5, 7].map((i) => m[i]), 'plassen i bildet er uendret'); }
-{ const m = readFileSync('main.js', 'utf8'); assert.match(m, /else if \(calmFrame\(dt\)\)/); assert.match(m, /if \(calmWant\(\)\) \{ gyro\.clear\(\)/); assert.match(m, /autoCam && steerMode === 'std'/); }
+{ // R385: gyroen titter oppå bildet, og alt er tilbake når telefonen rettes opp
+  const C = mk(), G = createGyroLook(), dt = 1 / 60, D = Math.PI / 180, f = (n, dy = 0, dp = 0) => { let r; for (let i = 0; i < n; i++) { G.step(dt, { on: true, dy: dy * D / n, dp: dp * D / n, gain: 2.5, cfg: LOOKC }); r = go(C, 1, { look: G }); } return r; };
+  let w = 0; for (let i = 0; i < 600; i++) { const a = (t) => 3.5 * D * Math.sin(t / 25); G.step(dt, { on: true, dy: a(i + 1) - a(i), dp: 0, gain: 2.5, cfg: LOOKC }); w = Math.max(w, Math.abs(go(C, 1, { look: G }).yaw)); } assert.equal(w, 0, 'svai på 3,5° flytter ikke bildet'); G.zero();
+  let r = f(30, 20); r = f(60); near(r.yaw, 15 * 2.5 * D, 0.03, 'ser til siden'); const b = r.yaw - G.yaw; near(b, 0, 1e-6, 'fast side uendret'); near(Math.atan2(...C.stick(0, 1, b)), 0, 1e-6, 'tiny holder kursen'); r = f(30, -20); r = f(120); near(r.yaw, 0, 1e-3, 'rettet opp: tilbake'); assert.ok(Math.abs(r.pitch - 0.6) < 1e-3);
+  r = f(30, 0, 25); assert.ok(f(60).pitch < 0.1, 'vipp opp: ser oppover'); f(30, 0, -25); near(f(120).pitch, 0.6, 1e-3, 'og ned igjen'); f(20, 90); assert.ok(f(60).yaw <= 80 * D + 1e-6, 'aldri helt bak seg'); }
+{ const m = readFileSync('main.js', 'utf8'); assert.match(m, /else if \(calmFrame\(dt\)\)/); assert.match(m, /if \(!calm\) \{ cam\.yaw \+= d\.dy/); assert.match(m, /calmT\.stick\(ix, iz, cam\.yaw - gyLook\.yaw/); assert.match(m, /autoCam && steerMode === 'std'/); }
 console.log('test_calmcam OK');
