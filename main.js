@@ -2122,7 +2122,7 @@ function calmFrame(dt) {   // svarer true når det rolige kameraet har tatt bild
 // kameraet utenfor veggen: rommet skjæres åpent mens bildet tegnes (projeksjonen settes tilbake etterpå, så piler og merker regnes som før)
 const _cutPl = new THREE.Plane(), _cutPm = new THREE.Matrix4();
 function renderCut() {
-  const c = calmT.on ? cutPlane(LEVEL.room, camera.position.toArray(), [player.x, player.y, player.z]) : null; if (!c) return renderer.render(scene, camera);
+  const c = calmT.on && !CINE.on ? cutPlane(LEVEL.room, camera.position.toArray(), [player.x, player.y, player.z]) : null; if (!c) return renderer.render(scene, camera);
   camera.updateMatrixWorld(); _cutPl.normal.set(c.a === 0 ? c.s : 0, 0, c.a === 2 ? c.s : 0); _cutPl.constant = -c.s * c.at; _cutPl.applyMatrix4(camera.matrixWorldInverse);
   _cutPm.copy(camera.projectionMatrix); obliqueNear(camera.projectionMatrix.elements, [_cutPl.normal.x, _cutPl.normal.y, _cutPl.normal.z, _cutPl.constant]); renderer.render(scene, camera); camera.projectionMatrix.copy(_cutPm);
 }
