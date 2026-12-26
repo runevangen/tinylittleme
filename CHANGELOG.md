@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.473** – R381 (fra tester: Rune): hjelmlykten i mørke rom lyser dit du ser når du ser deg rundt med gyroen, og dit hodet peker når Tiny snur på hodet; før fulgte den bare kroppen (`gyrolook_logic.js`, `variant_view.js`, `main.js`, `test_gyrolook.mjs`).
 - **2.472** – R380 (fra tester: Rune): BYGG-knappen er synlig også når PRØVEBENK er åpen; den lå bak boksen (`bench_view.js`, `test_onethumb.mjs`).
 - **2.471** – R379 (fra Rune): Tiny går ikke lenger i løse lufta når broen slutter foran krydderhylla: øverst på broen svinger Tiny inn på den ekte hylla. Høyden følger hylla med en gang planken er slutt (før kunne Tiny gå videre langs den skrå linja og så synke ned i hylla). Gjelder alle broer; fysikken er uendret (`build_hero3d_logic.js`, `build_walk_logic.js`, `build_gait_logic.js`, `build.js`, `main.js`, `test_hylle.mjs`).
 - **2.470** – R378 (fra Rune): Én tommel på små flater. Er flaten liten eller en kant nær, går Tiny rett dit stikka peker (også sidelengs og bakover, i rolig fart), og kameraet står. Slipper du stikka, glir kameraet rolig bak. På store gulv er alt som før (`onethumb_logic.js`, `main.js`, `bench_logic.js`, `test_onethumb.mjs`).

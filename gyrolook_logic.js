@@ -10,6 +10,16 @@ export const LOOKG = {
   tau: 0.06, back: 0.3,        // s: glatting, og hvor rolig blikket slippes når gyroen hviler
 };
 const soft = (a) => Math.sign(a) * Math.max(0, Math.abs(a) - LOOKG.dead), clamp = (v, m) => Math.max(-m, Math.min(m, v));
+// R381 (fra tester): lykta lyser dit du ser. Vinkelen fra dit kroppen vender (face) til dit strålen skal: blikket (view) når gyroen ser til siden, ellers hodet (head). Følger mykt etter.
+export const BEAM = { full: 0.3, tau: 0.12 };
+const wrapA = (a) => { a = (a + Math.PI) % (2 * Math.PI); return (a < 0 ? a + 2 * Math.PI : a) - Math.PI; };
+export function createBeam() {
+  let dir = null;
+  return { step(dt, { face, view, look = 0, head = 0 }) {
+    const k = Math.min(1, Math.abs(look) / BEAM.full), h = head || 0, want = face + h + wrapA(view - face - h) * k;
+    if (dir === null) dir = want; else dir += wrapA(want - dir) * (1 - Math.exp(-Math.max(0, dt) / BEAM.tau)); dir = wrapA(dir); return dir;
+  } };
+}
 export function createGyroLook() {
   let py = 0, pp = 0, t = 0, y = 0, p = 0;
   return {

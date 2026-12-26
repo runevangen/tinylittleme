@@ -167,7 +167,7 @@ import { createSlopeView } from './slope_ik.js';   // R375
 import { ONE, ROOM, oneNorm, createOneThumb, roomAround, roomSmall } from './onethumb_logic.js';   // R376: Én tommel
 import { BENCH, benchStep, benchSnap, benchLoad, benchSwap, benchLine } from './bench_logic.js';   // R376: PRØVEBENK
 import { createBenchView } from './bench_view.js';
-import { LOOKG, createGyroLook } from './gyrolook_logic.js';   // R377: gyroen ser seg rundt i Én tommel
+import { LOOKG, createGyroLook, createBeam } from './gyrolook_logic.js';   // R377: gyroen ser seg rundt i Én tommel
 import { unlockSchool, recordRun, getEquipped, rt as rwT, accById, getBest, getBuildStars } from './rewards.js';
 import { starText } from './build_budget.js';   // R47
 import { applyAccessories, updateAccessories, showCloset, previewSVG } from './rewards_view.js';
@@ -2118,7 +2118,7 @@ function oneTick(dt, ix, iz) {
   if (oneT.turning && !oneWas) logEv('kamera', 'én tommel: snur helt om'); oneWas = oneT.turning;
 }
 // R377 (fra Rune): i Én tommel ser gyroen seg bare rundt; stikka bestemmer hvor tiny går (gangretningen er cam.yaw uten gyLook.yaw)
-let oneLook = store.get(LOOKG.key, true), lookSide = false; const gyLook = createGyroLook();
+let oneLook = store.get(LOOKG.key, true), lookSide = false; const gyLook = createGyroLook(), beamT = createBeam();
 function gyroLookTick(dt) {
   const r = gyro.raw(), on = steerMode === 'one' && oneLook; if (camAnim || introSweep || mode !== 'play' || bossFighting()) { gyLook.zero(); return on; }
   if (!on && !gyLook.yaw && !gyLook.pitch) return false;
@@ -3620,7 +3620,7 @@ const dust = gfxLow ? null : look.makeDust(); if (dust) scene.add(dust.points);
 let floodMode = store.get('tlm.flood', 'av'), floodMult = store.get('tlm.floodrate', 1);   // R42: stigende vann i nivå 4 (variant.js: floodCfg)
 let variantMoodOn = store.get('tlm.varmood', true), variantTwistOn = store.get('tlm.vartwist', true), lampPower = store.get('tlm.lamp', 1);   // R12
 const variant = makeVariant({ scene, LEVEL, renderer, sun, floorY: Math.max(0, ...LEVEL.boxes.filter((b) => b.type === 'floor').map((b) => b.max[1])),
-  opts: { moods: () => variantMoodOn, twists: () => variantTwistOn, lamp: () => lampPower, aim: () => cam.pitch, P, say: (k) => toast(T(k, { jump: T('btn.jump'), grab: T('btn.grab') })), logEv,
+  opts: { moods: () => variantMoodOn, twists: () => variantTwistOn, lamp: () => lampPower, aim: () => cam.pitch, beam: (dt, face) => beamT.step(dt, { face, view: cam.yaw + Math.PI, look: gyLook.yaw, head: lookHead }), P, say: (k) => toast(T(k, { jump: T('btn.jump'), grab: T('btn.grab') })), logEv,
     flood: () => floodMode, floodMult: () => floodMult,
     onDrown: () => { failAt('druknet'); audio?.splash?.('pit'); buzz(60); say('knockout'); resetPlayer(player, ...save.pos); stats.respawns++; variant.restartFlood(); toast(T('flood.drown', { jump: T('btn.jump'), grab: T('btn.grab') }) + `  −${SCORE.respawn} poeng`); } } });
 floodVar = variant;
