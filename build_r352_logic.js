@@ -82,9 +82,9 @@ export function createLift() {
   }
   // beinet: løft (i verden) som trengs for dette beinets punkter når kroppen alt er løftet off. 0 = beinet er fritt
   // count = false: en ekstra runde for samme bein (telles ikke på nytt)
-  function legFix(lows, obs, count = true) {
+  function legFix(lows, obs, count = true, base = off) {   // base = hvor mye punktene alt er løftet (0: de er lest etter løftet)
     if (!R352.on) return 0;
-    const r = needLift(lows, obs, off); if (r <= 0) return 0;
+    const r = needLift(lows, obs, base); if (r <= 0) return 0;
     if (count) legs++; if (r > legPeak) legPeak = r;
     return r + R352.aim;
   }

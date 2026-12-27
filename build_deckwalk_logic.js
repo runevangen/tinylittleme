@@ -129,7 +129,7 @@ export const deckNews = (s) => s.news.splice(0);
 
 // én tegneramme. Inn: fysikkens føtter (u, feet = v − r, vy, supported), gangretning, dekket (parts/boxes/skip, eller segs ferdig) og
 // tegnet fot-høyde slik gangarten ga den (drawn). Ut: { feet (tegnet fot-høyde), act, crouch 0..1, leap 0..1 eller −1, grab 0..1, pull 0..1 eller −1, hand, face, faceK }.
-export function deckStep(s, { t = 0, dt = 1 / 60, u = 0, feet = 0, drawn = feet, vy = 0, supported = true, dir = 1, parts = [], boxes = [], skip = null, segs = null, goal = null } = {}) {
+export function deckStep(s, { t = 0, dt = 1 / 60, u = 0, feet = 0, drawn = feet, vy = 0, supported = true, dir = 1, parts = [], boxes = [], skip = null, segs = null, goal = null, same = null } = {}) {
   const o = DECKWALK, out = { feet: drawn, act: 'walk', crouch: 0, leap: -1, grab: 0, pull: -1, hand: null, face: '', faceK: 0 };
   if (!o.on) { s.dy = null; return out; }
   const S = segs || deckSegs(parts, { boxes, skip, out: s.segs }); dir = dir < 0 ? -1 : 1;
@@ -160,7 +160,7 @@ export function deckStep(s, { t = 0, dt = 1 / 60, u = 0, feet = 0, drawn = feet,
         go(s, 'leap', t); s.gap = { x0: u + dir * sc.at, x1: u + dir * (sc.at + 0.45 + 0.15 * sc.h), y0: lvl, y1: sc.top, w: 0.3 }; news(s, 'hopdown', sc.h.toFixed(2));
       } else if (((sc.kind === 'gap' && sc.w > o.jumpMax) || sc.kind === 'void') && sc.at <= o.worryAt) {
         if (s.act !== 'worry') { go(s, 'worry', t); news(s, 'worry', sc.kind === 'void' ? 'ingen landing' : sc.w.toFixed(2)); }
-      } else if (sc.kind === 'up' && sc.h <= o.reachUp && sc.at <= o.grabAt) {
+      } else if (sc.kind === 'up' && sc.h <= o.reachUp && sc.at <= o.grabAt && !(same && same({ u: u + dir * (sc.at + o.dx * 0.5), v: sc.top }))) {   // R388: ikke når det bare er broen han går på som bøyer seg
         go(s, 'climb', t); s.hand = { u: u + dir * (sc.at + o.dx * 0.5), v: sc.top }; news(s, 'grab', sc.h.toFixed(2));
       } else if (s.act !== 'walk') go(s, 'walk', t);
       if (s.act === 'worry') { out.face = 'tense'; out.faceK = 1; out.crouch = 0.25; }
@@ -219,11 +219,12 @@ export function deckStep(s, { t = 0, dt = 1 / 60, u = 0, feet = 0, drawn = feet,
 }
 // fysikken hopper (lasten står fast mot noe foran seg, build_phys.js «hop»): er det en kant foran ham innen rekkevidde, griper han den og drar seg opp
 // (hendene på kanten mens fysikken klatrer), ellers er det et vanlig lite hopp (R292/R320). Gir true når han griper.
-export function deckHop(s, t, { u = 0, feet = 0, dir = 1, parts = [], boxes = [], skip = null, segs = null } = {}) {
+export function deckHop(s, t, { u = 0, feet = 0, dir = 1, parts = [], boxes = [], skip = null, segs = null, same = null } = {}) {
   if (!DECKWALK.on || !(s.act === 'walk' || s.act === 'worry' || s.act === 'crouch')) return false;
   const o = DECKWALK, S = segs || deckSegs(parts, { boxes, skip, out: s.segs }); dir = dir < 0 ? -1 : 1;
   const e = grabEdge(S, u, feet, dir, { ...o, handLo: o.hopGrab, handHi: o.reachUp }, true);
   if (!e || (e.u - u) * dir < 0.05) return false;
+  if (same && same(e)) return false;   // R388: samme dekk som han alt går på (en bro som bøyer seg), ingen kant
   go(s, 'climb', t); s.hand = e; news(s, 'grab', (e.v - feet).toFixed(2)); return true;
 }
 // til gangposen (build_gait_logic.gaitPose): hopp over sprekken som et hopp, grep som armer opp, sats som bøyde knær

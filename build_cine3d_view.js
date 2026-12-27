@@ -3,6 +3,7 @@
 // Broen tegnes fra fysikkens pose hvert bilde (samme deler, nedbøyning og brudd som byggeskjermen), som ÉN InstancedMesh med farge per del:
 // ingen nye shadere midt i prøven (meshen ligger i scenen fra start, så forvarmingen i main.js kompilerer den), og ingen nye objekter per bilde.
 import { createCine3d, cine3dLog, CINE3D, shotName } from './build_cine3d_logic.js';
+import { CALMFILM, createCalmCine } from './build_calmcine_logic.js';   // R389: ett rolig bilde fra siden
 import { partType } from './build_logic.js';
 import { atlasTexture, patchMaterial, kindOf, KIND } from './build_atlas.js'; import { texKind, toneFor, hash01 } from './build_tex_logic.js';   // R372: tydelig materiale på broen i PRØV (ett bilde, fortsatt ett tegnekall)
 import { chainEnds } from './build_chain_draw.js';
@@ -123,7 +124,7 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
   function begin({ site: s, dir = 1, env = {}, hideGroup = null, round = false } = {}) {
     if (round && c3 && c3.active) { c3.run(); hideAgain(hideGroup); return true; }   // R338: bare en sekkrunde fortsetter (og en overtakelse gjelder fortsatt); ny PRØV = nytt filmkamera. Ny sekkrunde: kameraet blir i 3D (R328: og et bygg som nå står i verdenen skjules, ellers står det to broer oppå hverandre)
     end('ny prøve', true);
-    bip.reset(); bip.clearStats(); landLogged = false; site = s; c3 = createCine3d({ seed: 11 + 37 * ++runs, dir, env: { ...env, obs: env.obs || (() => obs) } }); cur = null; logged = false; peak = 0; perf.n = perf.sum = perf.max = perf.slow = perf.hits = 0;
+    bip.reset(); bip.clearStats(); landLogged = false; site = s; c3 = (CALMFILM.on ? createCalmCine : createCine3d)({ seed: 11 + 37 * ++runs, dir, env: { ...env, obs: env.obs || (() => obs) } }); cur = null; logged = false; peak = 0; perf.n = perf.sum = perf.max = perf.slow = perf.hits = 0;
     hidden = hideGroup && hideGroup.visible ? hideGroup : null; if (hidden) hidden.visible = false;   // et bygg som alt står i verdenen skjules (3D-broen følger prøven)
     mesh.visible = true; root?.classList.add('c3');
     logEv('bygg', `R327 3D-filmkamera ${s?.id || ''}: inn (${CINE3D.inDur.toFixed(2)} s), første bilde ${shotName(c3.first)}`); return true;
@@ -179,7 +180,7 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
     begin, frame, finish, end, take, down, move, up, drawBridge, drawStrain3d, mesh, sMesh, get atlas() { return atlas; }, get strainCount() { return ns; }, get landed() { return nLand; }, get glowCount() { return ng; }, get ipStats() { return bip.stats; },
     cam: () => (c3 && cur ? cur : null),
     get on() { return !!c3; }, get active() { return !!c3 && c3.active; }, get taken() { return c3 ? c3.taken : null; },
-    get tempo() { return c3 ? c3.tempo : 1; }, get perf() { return { ...perf, cuts: c3 ? c3.cuts : 0, sightCuts: c3 ? c3.sightCuts : 0, catches: c3 ? c3.catches : 0, glides: c3 ? c3.glides : 0, maxStep: c3 ? c3.maxStep : 0 }; },
+    get tempo() { return c3 ? c3.tempo : 1; }, get calm() { return !!c3?.calm; }, get perf() { return { ...perf, cuts: c3 ? c3.cuts : 0, sightCuts: c3 ? c3.sightCuts : 0, catches: c3 ? c3.catches : 0, glides: c3 ? c3.glides : 0, maxStep: c3 ? c3.maxStep : 0 }; },
     hits: (p) => { if (!c3 || !p) return 0; const n = bodyHits(p, obs); if (n) perf.hits++; return n; },   /* R331: main.js spør hvert bilde om en del står inne i kroppen til 3D-tiny (det som vises) */ get list() { return c3 ? c3.list : []; }, get phase() { return c3 ? c3.phase : 'off'; }, get shot() { return c3 ? c3.shot : ''; }, get count() { return n; }, get obs() { return obs; }, get cars() { return nCars; }, get sight() { return c3 ? c3.sight : null; },
   };
 }

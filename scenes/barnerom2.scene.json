@@ -294,9 +294,41 @@
       "material": "wood",
       "color": "#d9c39a",
       "box": [
-        208,
+        248,
         300,
         0,
+        70,
+        147,
+        150
+      ],
+      "confidence": 1,
+      "photos": []
+    },
+    {
+      "id": "skrivebord_side_s2",
+      "kind": "box",
+      "material": "wood",
+      "color": "#d9c39a",
+      "box": [
+        208,
+        218,
+        0,
+        70,
+        147,
+        150
+      ],
+      "confidence": 1,
+      "photos": []
+    },
+    {
+      "id": "skrivebord_side_s3",
+      "kind": "box",
+      "material": "wood",
+      "color": "#d9c39a",
+      "box": [
+        218,
+        248,
+        50,
         70,
         147,
         150

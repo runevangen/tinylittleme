@@ -5,6 +5,7 @@ import { register } from 'node:module';
 import assert from 'node:assert/strict';
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify(new URL('./lib/three.module.min.js', import.meta.url).href)},shortCircuit:true}; return n(s,c); }`));
 const C = await import('./build_cine3d_logic.js'), V = await import('./build_cine3d_view.js'), THREE = await import('three');
+(await import('./build_calmcine_logic.js')).setCalmFilm({ on: false });   // R389: her prøves filmen med flere bilder (⚙ «Rolig brofilm» av); den rolige har de samme kravene i test_wizard.mjs og test_r389.mjs
 const GP = await import('./grid_play.js'), BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), BW = await import('./build_world.js'), H3 = await import('./build_hero3d_logic.js');
 
 // ---- hvem får 3D-filmkameraet ----

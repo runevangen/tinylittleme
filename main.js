@@ -61,6 +61,7 @@ import { R352, setR352, soleLow, kneeLow, needLift, createLift, r352Log } from '
 import { setWiz } from './build_wizard_logic.js';   // R353: trollmannen mellom sekkrundene
 import { setKollaps } from './build_kollaps_logic.js';   // R354: jevnt når broen kollapser
 import { setBrkFlow } from './build_brkflow_logic.js';   // R337   // R331: jevn 3D-film i PRØV (kameraet på fjær, 3D-tiny glattet og på dekket, ingen del i kroppen)
+import { setCalmFilm } from './build_calmcine_logic.js';   // R389
 import { MODES3D as C3_MODES } from './build_cine3d_logic.js';   // R327: 3D-filmkamera i PRØV (build.js og build_cine3d_view.js; kameraet settes i worldFrame)   // R320: gangart (kryper, går tungt, drar seg opp) også på 3D-tiny
 import { setStep3d, createBackWatch, backStep, backLine } from './build_step3d_logic.js';
 import { setBeamSolid, createInsideWatch, insideStep, insideLine } from './build_beamsolid_logic.js';   // R326: bjelker og skråstag i en bygd bro er faste for figuren; logg hvis han likevel havner inne i en bygd del   // R321: jevn gange over skjøter i en bygd bro (fysikken i physics.js), logg hvis han likevel skyves bakover
@@ -468,6 +469,7 @@ let buildFloor3d = store.get('tlm.buildfloor3d', true) !== false; setFloor3dCfg(
 let buildStrain = store.get('tlm.buildstrain', true) !== false, buildStrainFrom = store.get('tlm.buildstrainfrom', STRAIN_DEF.from); if (buildStrainFrom === STRAIN_OLD_FROM) buildStrainFrom = STRAIN_DEF.from; setStrainCfg({ on: buildStrain, from: buildStrainFrom });   // R345: lagret gammel standard (0,6) løftes til 0,8   // R340: sprekker, gnister og frynser nær grensen (på som standard)
 let buildTension = store.get('tlm.buildtension', true) !== false;   // R341: spenningslyd på broen (knirk etter høyeste belastning, stille før brudd, komisk landing)
 let buildCamTake = store.get('tlm.camtake', true) !== false;   // R338: dra/klyp under PRØV tar over filmkameraet resten av prøven (på som standard)
+let calmFilm = store.get('tlm.calmfilm', true) !== false; setCalmFilm({ on: calmFilm });   // R389: rolig brofilm (standard)
 let buildCine3d = C3_MODES.includes(store.get('tlm.buildcine3d', 'on')) ? store.get('tlm.buildcine3d', 'on') : 'on';   // R327: 3D-filmkamera i PRØV (R361: alle brobrett)
 let buildCine = store.get('tlm.buildcine', true) !== false;   // R300: filmkamera i PRØV (alle brobrett fra R317); R318: på som standard
 setJuiceCfg({ on: buildJuice }); setFamCfg({ fall: buildFall }); setSwayCfg({ on: buildSway }); setStiff(buildStiff);
@@ -2599,6 +2601,7 @@ const SETTINGS = [
   fl('buildstrainglow', 'admin', 'Belastning: rød glød i stedet for sprekker (R348). Av = sprekker, fliser, gnister og frynser som i R345', true, () => buildStrainGlow, kp('tlm.buildstrainglow', (v) => { buildStrainGlow = v; setStrainCfg({ glow: v }); logEv('bygg', `R348 rød glød ${v ? 'på' : 'av'}`); })),
   rg('buildstrainfrom', 'admin', 'Belastning uten fargeskift (R340, R345): fra hvor stor del av grensen sprekker, gnister og frynser begynner (0,8 = 80 %)', STRAIN_DEF.from, 0.3, 0.95, 0.05, () => buildStrainFrom, kp('tlm.buildstrainfrom', (v) => { buildStrainFrom = v; setStrainCfg({ from: v }); }), { digits: 2 }),
   fl('buildtension', 'bygging', 'Spenningslyd på broen (R341, fra Rune): under PRØV knirker broen etter den høyeste belastningen, svakt og sjeldent når den tåler lasten, tettere og høyere nær grensen, med egen klang for tre, stål og tau. Rett før første brudd blir det stille et øyeblikk, så kommer bruddet. Tiny får en komisk landingslyd når han faller ned eller lander i mål. Følger «Lyd på» og volumet. Av = knirk og brudd som før', true, () => buildTension, kp('tlm.buildtension', (v) => { buildTension = v; logEv('bygg', `R341 spenningslyd ${v ? 'på' : 'av'}`); })),
+  fl('calmfilm', 'bygging', 'Rolig brofilm i PRØV (R389, fra Rune): ett bilde fra siden på god avstand som glir rolig med figuren hele veien, også når trollmannen kommer. Av = filmen fra før, med nærbilder, bytter og sakte film', true, () => calmFilm, kp('tlm.calmfilm', (v) => { calmFilm = v; setCalmFilm({ on: v }); logEv('bygg', `R389 rolig brofilm ${v ? 'på' : 'av'}`); })),
   fl('camtake', 'bygging', 'Ta over filmkameraet (R338, fra Rune): drar du med én finger eller klyper med to under PRØV, stopper filmkameraet (i byggeskjermen og 3D-filmen) og bildet står der du setter det resten av prøven, også i sekkrundene. Neste PRØV: filmkameraet igjen. Av = filmen styrer alltid', true, () => buildCamTake, kp('tlm.camtake', (v) => { buildCamTake = v; logEv('bygg', `R338 ta over filmkameraet ${v ? 'på' : 'av'}`); })),
   fl('r346', 'admin', 'Jevn PRØV (R346, fra tester: Rune): forberedelsen av bygget i verden (R334) venter til tiny er i gang (0,75 s) og tar ett fysikksteg per bilde (før tre fra første bilde); bildet der PRØV trykkes tar ingen fysikksteg; fysikken varmes opp én gang per økt mens byggeskjermen står i ro; og broen i verden (tekstur og skygge) forvarmes skjult ved oppstart, så ingen ny shader kompileres når filmen er ferdig. Av = som før (gjelder fra neste PRØV; forvarmingen fra neste oppstart)', true, () => R346.on, kp('tlm.r346', (v) => { R346.on = v; logEv('innstilling', `R346 jevn PRØV ${v ? 'på' : 'av'}`); })),
   fl('r352', 'admin', 'Føttene oppå plankene (R352, fra tester: Rune): i 3D-filmen i PRØV måles de ekte sålene (og knærne) til tiny slik gangarten tegner dem (kryper, tar sats, går i bakke), og hele figuren løftes mykt så ingen såle står inne i en planke (høyst 0,02), også ved skjøter, i skråninger og når dekket bøyer seg. Av = som før (bare punktet mellom føttene holdes oppå dekket)', true, () => R352.on, kp('tlm.r352', (v) => { setR352({ on: v }); logEv('innstilling', `R352 føttene oppå plankene ${v ? 'på' : 'av'}`); })),
@@ -4257,6 +4260,7 @@ function hero3dFrame(site, fig, dt) {   // fysikkfiguren fra byggeskjermen (buil
   { const gp = fig.gait, on = !!gp && (gp.onPlank || h3.near) && gp.deck !== 'fall' && gp.deck !== 'hang' && gp.deck !== 'leap', sx = (site.x || 0);   // R375: framoverbøyd, og hender og føtter på planken når det er bratt
     hero.root.position.y += h3FeetLift(on && h3Slope.out.w >= 1 ? null : bld.world.c3obs?.() || null, dt) * (1 - h3Slope.out.w); bld.world.c3hits?.(fp);
     const o = h3Slope.frame([fp[0], hero.root.position.y, fp[2]], dt, { on, ang: gp ? gp.up : 0, dir: h3.dir, top: gp?.top ? (x) => gp.top(x - sx) : null, scale: cineHS });
+    { const ob = o.w > 0 && R352.on ? bld.world.c3obs?.() : null; if (ob && ob.length) h3LegsUp(ob, true); }
     if (o.w > 0 && !h3.slopeLog) { h3.slopeLog = true; logEv('bygg', `R375 bratt bakke ${site.id}: ${Math.round((gp ? gp.up : 0) * 57.3)} grader`); } }
   { const w = fig.wz; hero.root.scale.setScalar(cineHS * (w ? Math.max(0.01, w.s) : 1)); if (w) { hero.root.rotation.y += w.spin; hero.root.position.y += w.lift; if (!w.s) { hero.root.visible = false; return; } } }   // R353: krymper til en stjerne, er borte mens den flyr, spretter ut   // R352: sålene (slik gangarten tegner dem) oppå plankene
 
@@ -4270,15 +4274,19 @@ function h3FeetLift(obs, dt) {
   let k = 0;
   for (const l of [hero.legL, hero.legR]) { l.footG.updateWorldMatrix(true, false); soleLow(l.footG, h3Low[k++]); kneeLow(l.mid, 0.046, h3Low[k++]); }
   const off = h3Lift.step(dt, needLift(h3Low, obs));
+  h3LegsUp(obs); return off;
+}
+// hvert bein for seg: det kroppen ikke rekker. low = les sålene på nytt (R388: etter bakke-gangen, der tåa ellers sto litt i planken)
+function h3LegsUp(obs, low = false) {
+  if (low) { let k = 0; for (const l of [hero.legL, hero.legR]) { l.footG.updateWorldMatrix(true, false); soleLow(l.footG, h3Low[k++]); kneeLow(l.mid, 0.046, h3Low[k++]); } }
   for (let i = 0; i < 2; i++) {
     const l = i ? hero.legR : hero.legL; for (let j = 0; j < 3; j++) { h3LegLow[0][j] = h3Low[i * 2][j]; h3LegLow[1][j] = h3Low[i * 2 + 1][j]; }
     for (let pass = 0; pass < 2; pass++) {   // to runder: lener han seg, flytter løftet i hofta foten litt sidelengs også (kan havne over en annen del)
       if (pass) { l.footG.updateWorldMatrix(true, false); soleLow(l.footG, h3LegLow[0]); kneeLow(l.mid, 0.046, h3LegLow[1]); }
-      const r = h3Lift.legFix(h3LegLow, obs, !pass); if (!(r > 0)) break;
+      const r = h3Lift.legFix(h3LegLow, obs, !pass, low ? 0 : h3Lift.off); if (!(r > 0)) break;
       const e = l.top.parent.matrixWorld.elements; l.top.position.y += r / Math.max(0.3, e[5]);   // rig-lokalt: figuren er skalert og kan lene seg (e[5] = hvor mye lokal y løfter i verden)
     }
   }
-  return off;
 }
 // R320: gangarten på 3D-tiny: lener seg og pumper med armene i slak bakke, kryper på alle fire i bratt bakke, drar seg opp med armene ved en kant.
 // Legges oppå spillets egen gange (poseHero/animateHero) med en myk vekt, så overgangene ikke rykker.

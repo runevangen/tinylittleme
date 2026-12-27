@@ -10,6 +10,7 @@ const dt = 1 / 60, G0 = GL.GLIDE_DEF;
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const d2 = (a, b, c) => Math.hypot(a[0] - 2 * b[0] + c[0], a[1] - 2 * b[1] + c[1], a[2] - 2 * b[2] + c[2]);
 import * as W from './build_wizard_logic.js';
+import { setCalmFilm } from './build_calmcine_logic.js';
 import { createWizardView, drawWizard2d } from './build_wizard_view.js';
 const len3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), acc3 = (a, b, c) => Math.hypot(a[0] - 2 * b[0] + c[0], a[1] - 2 * b[1] + c[1], a[2] - 2 * b[2] + c[2]);
 
@@ -60,7 +61,8 @@ function film({ massK = 1, wiz = true, takeAt = 0, seedRuns = 0 } = {}) {
   return { rows, logs, v, round, lost: sim.state.state === 'lost', broke: nb };
 }
 const R = lab.room, m = C.CINE3D.margin;
-for (const [name, o] of [['holder, trollmannen', {}], ['holder, annen film', { seedRuns: 1 }], ['holder, tredje film', { seedRuns: 2 }], ['ryker', { massK: 45, wiz: false }], ['spilleren tar over midt i reisen', { takeAt: 0.9 }]]) {
+for (const calm of [false, true]) for (const [name0, o] of [['holder, trollmannen', {}], ['holder, annen film', { seedRuns: 1 }], ['holder, tredje film', { seedRuns: 2 }], ['ryker', { massK: 45, wiz: false }], ['spilleren tar over midt i reisen', { takeAt: 0.9 }]]) {
+  const name = calm ? `rolig: ${name0}` : name0; setCalmFilm({ on: calm });   // R389: begge filmene, samme krav
   const r = film(o), cs = r.rows; let step = 0, jerk = 0, lj = 0, hid = 0, hmax = 0, tr = 0, starOut = 0, at = 0;
   for (const [i, c] of cs.entries()) {
     const p = c.pos; assert.ok(!c.cut, `${name}: ingen rene klipp (bilde ${i})`); assert.ok(!c.inn, `${name}: aldri inne i en bit av broen (bilde ${i}, ${p.map((x) => x.toFixed(1))})`);

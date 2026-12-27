@@ -36,6 +36,15 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R390 · Utgang i skrivebordet på nivå 2 og 5 (Fra tester: Rune) (v2.480)
+Under bordet var eneste vei ut bak det. Nå en åpning på 30 × 50 cm mot rommet. Ruta er gått på begge brettene.
+
+### [x] R389 · Rolig brofilm fra siden (Fra tester: Rune) (v2.480)
+Ett bilde fra siden på god avstand som glir med Tiny (`build_calmcine_logic.js`). Filmen fra før kan velges i ⚙ (`tlm.calmfilm`).
+
+### [x] R388 · Tiny blir oppå broen (Fra tester: Rune) (v2.480)
+Gjenskapt med Runes bro og sekkrunder: broen fjærte opp, og glattingen i tegningen holdt Tiny igjen (`build_r388_logic.js`). Mål på nytt med `tools/live_r388.cjs`.
+
 ### [x] R387 · Rolig kamera: glir bak når Tiny går til siden (fra Rune) (v2.479)
 
 ### [x] R386 · Rolig kamera: snur når Tiny går mot deg (fra Rune) (v2.478)
