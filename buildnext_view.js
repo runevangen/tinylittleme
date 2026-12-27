@@ -23,6 +23,8 @@ export const bnCss = () => r2Css() + `
 #bld .bnres button{pointer-events:auto;font-family:system-ui;margin:0}
 #bld .bnres .bnp{min-height:${BN.touch + 6}px;border-radius:16px;border:3px solid #3df0b0;background:#2a7f62;color:#fff;font:800 18px/1.1 system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 8px}
 #bld .bnres .bnp small{font:700 13px/1.2 system-ui;color:#d8fff0;max-width:100%}
+#bld .bnres .bnheavy{border-color:#ffd23f;background:#6b4a12}
+#bld .bnres .bnheavy small{color:#ffe9a8}
 #bld .bnres.bad .bnp{border-color:#ffa940;background:#7a4a14}
 #bld .bnres .bnq{min-height:${BN.touch}px;border-radius:14px;border:2px solid #ffa940;background:#121a2ce6;color:#ffd9a0;font:800 14px/1.1 system-ui;padding:0 8px}
 #bld .bnnext{flex:0 0 auto;min-width:56px;max-width:96px;height:48px;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0 4px;border-radius:14px;border:2px solid #3df0b0;background:#0f3b2c;color:#e8fff6;line-height:1;pointer-events:auto}
@@ -40,8 +42,8 @@ export const bnCss = () => r2Css() + `
 #bld.bux.bxland .bnres .bnt{font-size:13px}
 #bld.bux.bxland .bnres .bnh{display:none}
 #bld.bux.bxland .bnres .bnp{font-size:13px;min-height:62px;padding:3px 2px;border-radius:12px;border-width:2px}
-#bld.bux.bxland .bnres .bnp small{font-size:13px}
-#bld.bux.bxland .bnres .bnq{font-size:13px;padding:0 1px;border-radius:12px;min-width:0;overflow:hidden}
+#bld.bux.bxland .bnres .bnp small{display:none}
+#bld.bux.bxland .bnres .bnq{font-size:13px;padding:0 1px;border-radius:12px;min-width:0;overflow:hidden;white-space:normal;text-align:center}
 #bld.bux.bxland .bnres .bnp{min-width:0;overflow:hidden;font-size:13px}
 #bld.bux.bxland .bnres .bnp span{max-width:100%;white-space:normal;text-align:center;overflow-wrap:anywhere}
 `;
@@ -74,15 +76,16 @@ export function createBuildNext(ctx) {
     const sub = c.primary === 'next' ? `<small>${esc(T('bn.nextSub', { name: s.nextName, n: s.series.nextN, of: s.series.of }))}</small>` : '';
     const label = c.primary === 'next' ? T('bn.next') : T(primaryKey(c.primary));
     res.className = `bnres${c.kind === 'passed' ? '' : ' bad'}`;
-    res.innerHTML = `<div class="bnt">${t}${stTag}</div>${c.kind === 'failed' && s.loseKey ? `<div class="bnh">${esc(T(s.loseKey))}</div>` : ''}${c.kind === 'passed' && s.bonus ? `<div class="bnh bnbonus">${esc(T('sack.bonus', s.bonus))}</div>` : ''}${c.kind === 'passed' ? r2CardHtml(T, s.round2) : ''}${c.kind === 'more' && s.nextLoadName ? `<div class="bnh">${esc(T('bn.nextLoad', { name: s.nextLoadName, n: (s.loadDone || 0) + 1, of: s.loadTotal || 0 }))}</div>` : ''}${s.missing && c.kind === 'passed' ? (s.missing.length ? `<div class="bnh bnmiss">${esc(siteMissingText(s.missing, T, weightText))}</div>` : '') : sl ? `<div class="bnh">${esc(T('bn.starHint', { cost: sl.cost, parts: sl.parts ?? '' }))}</div>` : ''}`
+    res.innerHTML = `<div class="bnt">${t}${stTag}</div>${c.kind === 'failed' && s.loseKey ? `<div class="bnh">${esc(T(s.loseKey))}</div>` : ''}${c.kind === 'passed' && s.bonus ? `<div class="bnh bnbonus">${esc(s.sackMsg || T('sack.bonus', s.bonus))}</div>` : ''}${c.kind === 'passed' ? r2CardHtml(T, s.round2) : ''}${c.kind === 'more' && s.nextLoadName ? `<div class="bnh">${esc(T('bn.nextLoad', { name: s.nextLoadName, n: (s.loadDone || 0) + 1, of: s.loadTotal || 0 }))}</div>` : ''}${s.missing && c.kind === 'passed' ? (s.missing.length ? `<div class="bnh bnmiss">${esc(siteMissingText(s.missing, T, weightText))}</div>` : '') : sl ? `<div class="bnh">${esc(T('bn.starHint', { cost: sl.cost, parts: sl.parts ?? '' }))}</div>` : ''}`
       + `<button type="button" class="bnp" data-bn="${c.primary}"><span>${esc(label)}</span>${sub}</button>`
+      + (c.kind === 'passed' && s.heavier ? `<button type="button" class="bnp bnheavy" data-bn="heavier"><span>${esc(T('bn.heavier'))}</span><small>${esc(s.heavier)}</small></button>` : '')
       + (c.secondary ? `<button type="button" class="bnq" data-bn="${c.secondary}">${esc(T('bn.again'))}</button>` : '');
   }
 
   // hver tegning: oppdaterer bare når noe er endret
   function frame() {
     const s = ctx.state(), skin = s && s.skin, tn = skin ? (s.topState ? { state: s.topState } : null) : null, c = skin ? cardOf(s) : null;
-    const sg = [skin, tn && tn.state, s && s.nextName, s && s.series && s.series.n, c && c.kind, c && c.primary, c && c.secondary, c && c.final, s && s.loseKey, s && s.stars, s && s.nextStar && s.nextStar.cost, s && s.loadMore, s && s.nextLoadName, s && s.loadDone, T('bn.again'), r2Sig(s && s.round2), s && s.bonus ? s.bonus.n : -1, s && s.missing ? s.missing.length : -1].join('|');
+    const sg = [skin, tn && tn.state, s && s.nextName, s && s.series && s.series.n, c && c.kind, c && c.primary, c && c.secondary, c && c.final, s && s.loseKey, s && s.stars, s && s.nextStar && s.nextStar.cost, s && s.loadMore, s && s.nextLoadName, s && s.loadDone, T('bn.again'), r2Sig(s && s.round2), s && s.bonus ? s.bonus.n : -1, s && s.heavier, s && s.sackMsg, s && s.missing ? s.missing.length : -1].join('|');
     if (sg === sig) return; sig = sg;
     root.classList.toggle('bnser', !!tn); root.classList.toggle('bnshow', !!c);
     if (tn) paintTop(s, tn);
@@ -99,6 +102,7 @@ export function createBuildNext(ctx) {
     }
     use.hit();
     if (k === 'next') { if (ctx.goNext('resultatknapp')) logEv('bygglab', 'neste sted via resultatknapp'); return; }
+    if (k === 'heavier') { ctx.heavier?.(); return; }   // R405
     if (k === 'again') { ctx.again(); logEv('bygg', 'prøv igjen via resultatknapp'); return; }
     if (k === 'back' || k === 'finish') { logEv('bygg', 'tilbake til spillet via resultatknapp'); ctx.back(); }
   }

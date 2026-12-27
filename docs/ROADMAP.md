@@ -38,6 +38,10 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R406 · Etappe 2, punkt 12: «!» ved staven før brudd (v2.491)
+Samme staver som den røde gløden, høyst tre, i byggeskjermen og 3D-filmen. Kan slås av i ⚙ → Bygging.
+### [x] R405 · Etappe 2, punkt 9: knappen TYNGRE SEKK (v2.491)
+Prøven stopper med «Bestått». Spilleren velger selv en tyngre sekk, én runde per trykk. Kan slås av i ⚙ → Bygging (da kommer rundene av seg selv, som før).
 ### [x] R404 · Etappe 1, punkt 8: «Reduser bevegelse», minst 13 px tekst, språk fra telefonen (v2.490)
 
 ### [x] R403 · Etappe 1, punkt 7: vanlig glass på mobil (v2.490)

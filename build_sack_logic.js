@@ -15,6 +15,9 @@ export function sackNext({ on, lv = 0, won, solved, over, replay, grid }) {
   if (lv === 0 && (!solved || over)) return null;
   return lv < SACK.max ? lv + 1 : null;
 }
+// R405 (fra Rune): etter en bestått runde stopper prøven med «Bestått», og spilleren velger selv TYNGRE SEKK. ask = valget, nx = trinnet sackNext gir.
+// Sann = stopp og tilby knappen (offer = nx); usann = neste runde starter av seg selv (som før).
+export const sackAsks = (ask, nx) => !!ask && Number.isFinite(nx);
 // resultatet av en stige: best = største ekstrasekk broen bar (0–3), broke = røk på neste, full = bar den største
 export const sackResult = (lv, won) => { const best = Math.max(0, won ? lv : lv - 1); return { best, broke: !won, full: best >= SACK.max }; };
 // lagring: { stedId: trinn }. Bare kjente trinn, og bare det beste beholdes.

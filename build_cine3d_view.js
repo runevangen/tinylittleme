@@ -9,6 +9,7 @@ import { atlasTexture, patchMaterial, kindOf, KIND } from './build_atlas.js'; im
 import { chainEnds } from './build_chain_draw.js';
 import { BEAM_NARROW, darken } from './build_roles_view.js';
 import { walkStrip, bodyHits, C3SMOOTH } from './build_c3smooth_logic.js';
+import { createBang3d } from './build_bang_view.js';   // R406
 import { strainMarks, toSite, creakShake, STRAIN, glowK } from './build_strain_logic.js';   // R340: sprekker, fliser, frynser og gnister i 3D (samme som byggeskjermen)
 import { glideLine } from './build_cine3d_glide_logic.js';   // R347: filmatisk kamera (logglinja)
 import { restBit, floorLine } from './build_floor3d_logic.js';   // R350: bitene lander på gulvet (ikke gjennom)
@@ -118,6 +119,7 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
     return n;
   }
 
+  const bang = createBang3d({ THREE, scene });
   let c3 = null, cur = null, site = null, runs = 0, hidden = null, logged = false, peak = 0;
   const perf = { n: 0, sum: 0, max: 0, slow: 0, hits: 0, last: 0 };   // R331: tid per bilde for filmens egen logikk (broen + kameraet), og bilder med en del i kroppen til tiny
   const touch = { two: null };
@@ -140,6 +142,7 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
     plain = !!strain; tS += dt > 0 ? dt : 0; glowOf.clear(); if (strain && strain.spots && STRAIN.glow) for (const q of strain.spots) glowOf.set(q.id, glowK(q.k));   // R348
     gnd = ground; if (c3.phase !== 'off' && pose) { const k = drawBridge(site, pose, pass, depth, cars, ip); if (k > peak) peak = k; if (nLand && !landLogged) { landLogged = true; logEv('bygg', floorLine(site?.id, 'deler', nLand)); } }
     if (c3.phase !== 'off' && strain) drawStrain3d(strain, site?.x || 0, site?.y || 0, site?.z || 0, depth, pass, tS); else if (sMesh.visible) { sMesh.visible = false; sMesh.count = 1; }
+    if (c3.phase !== 'off' && strain && !done) bang.show(strain.spots, site?.x || 0, site?.y || 0, (site?.z || 0) + depth / 2 + 0.1); else bang.hide();   // R406
     cur = c3.step(dt, { fig, done, broke, fell, won, stress, xf, wiz, wizAt });   // R353
     if (t0) { const ms = performance.now() - t0; perf.n++; perf.sum += ms; perf.last = ms; if (ms > perf.max) perf.max = ms; if (ms > 4) perf.slow++; }
     if (c3.phase === 'out') root?.classList.remove('c3');
@@ -148,7 +151,7 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
   }
   function finish(why = 'ferdig') { if (!c3 || !c3.finish(why === 'stopp')) return false; if (!c3.leaving) root?.classList.remove('c3'); logRun();   /* R353: på baksiden: byggeskjermen kommer først når kameraet er over på forsiden */ logEv('bygg', `R327 3D-filmkamera ${site?.id || ''}: tilbake til byggeskjermen (${why}, ${CINE3D.outDur.toFixed(2)} s)`); if (c3.phase === 'off') end(why, true); return true; }
   function end(why, quiet = false) {
-    if (!c3) return; logRun(); c3.stop(); c3 = null; cur = null; glowOf.clear(); mesh.visible = false; mesh.count = 1; sMesh.visible = false; sMesh.count = 1; ns = 0; root?.classList.remove('c3');
+    if (!c3) return; logRun(); c3.stop(); c3 = null; bang.hide(); cur = null; glowOf.clear(); mesh.visible = false; mesh.count = 1; sMesh.visible = false; sMesh.count = 1; ns = 0; root?.classList.remove('c3');
     if (hidden) { hidden.visible = true; hidden = null; } pts.clear(); touch.two = null;
     if (!quiet) logEv('bygg', `R327 3D-filmkamera ${site?.id || ''}: av (${why})`);
   }
@@ -177,7 +180,7 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
   }
   function up(id) { pts.delete(id); if (pts.size < 2) touch.two = null; }
   return {
-    begin, frame, finish, end, take, down, move, up, drawBridge, drawStrain3d, mesh, sMesh, get atlas() { return atlas; }, get strainCount() { return ns; }, get landed() { return nLand; }, get glowCount() { return ng; }, get ipStats() { return bip.stats; },
+    begin, frame, finish, end, take, down, move, up, drawBridge, drawStrain3d, mesh, sMesh, get atlas() { return atlas; }, get strainCount() { return ns; }, get landed() { return nLand; }, get bangCount() { return bang.n; }, get glowCount() { return ng; }, get ipStats() { return bip.stats; },
     cam: () => (c3 && cur ? cur : null),
     get on() { return !!c3; }, get active() { return !!c3 && c3.active; }, get taken() { return c3 ? c3.taken : null; },
     get tempo() { return c3 ? c3.tempo : 1; }, get calm() { return !!c3?.calm; }, get perf() { return { ...perf, cuts: c3 ? c3.cuts : 0, sightCuts: c3 ? c3.sightCuts : 0, catches: c3 ? c3.catches : 0, glides: c3 ? c3.glides : 0, maxStep: c3 ? c3.maxStep : 0 }; },
