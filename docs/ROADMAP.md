@@ -38,6 +38,12 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R410 · Fra Rune: NYTT SPILL gir et mørkt hus (v2.492)
+Bare rom klart i det nye spillet lyser. Brettene som er klart før, er fortsatt åpne i Velg brett.
+### [x] R409 · Etappe 2, punkt 13: «Klarer du bedre?» (v2.492)
+Lenke til samme sted med tre tall: kostnad, største sekk og antall staver. Ingen navn, ingen kode, ikke selve broen.
+### [x] R408 · Etappe 3, punkt 18: engelske hull tettet (v2.492)
+Farer, valg i ⚙, lydord, sjef-maur, korte beskjeder og desimaltegn. En test stopper nye hull.
 ### [x] R406 · Etappe 2, punkt 12: «!» ved staven før brudd (v2.491)
 Samme staver som den røde gløden, høyst tre, i byggeskjermen og 3D-filmen. Kan slås av i ⚙ → Bygging.
 ### [x] R405 · Etappe 2, punkt 9: knappen TYNGRE SEKK (v2.491)

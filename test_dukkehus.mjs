@@ -38,6 +38,10 @@ for (const l of ['nb', 'en']) {
   const main = rd('main.js'); assert.ok(rd('index.html').includes("'dukkehus_logic'") && rd('index.html').includes("'dukkehus_view'")); assert.ok(rd('index.html').includes('id="dukkehus"'));
   assert.ok(/logEv\('dukkehus'/.test(main) && /id="mHouse"/.test(main) && /openHouse\(\{ done: levelId/.test(main) && /'dukkehus', 'spill'/.test(main)); assert.ok(rd('docs/INNSTILLINGER.md').includes('dukkehus'));
 }
+{ // R410: NYTT SPILL: huset starter mørkt, men brettene er fortsatt åpne i Velg brett
+  const M = rd('main.js'); assert.ok(/store\.set\('tlm\.newgame', true\)/.test(M) && (M.match(/cleared: clearedNow\(\)/g) || []).length === 2, 'huset og framgangslinja teller bare dette spillet'); assert.ok(/cleared: store\.get\('tlm\.cleared', \{\}\), current: difficulty/.test(M), 'Velg brett bruker fortsatt alle klarte brett');
+  const lv = [1, 2, 3].map((n) => ({ id: 'n' + n, n })), hm = houseModel({ levels: lv, runs: { n1: { crumbs: 0, total: 5 } }, cleared: {}, done: 'n1', next: 'n2' }); assert.equal(hm.lit, 1); assert.equal(hm.next.id, 'n2');
+}
 console.log('test_dukkehus: ok');
 // R397: huset står opplyst etter avslutningen (til Nytt spill), det du står på tones ikke ut, beskjeder dekker ikke BYGG, og ingen merkenavn i tekstene
 {

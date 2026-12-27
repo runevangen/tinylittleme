@@ -206,7 +206,7 @@ export function createLand(ctx) {
   // ---- tekster for land-elementene (plate, prøve-knapp) ----
   function plate(info, over) {
     const p = q('.bxplate'); if (!p) return;
-    setText(q('.bxpc'), (info.budgetShown ? T('bux.cost', { c: info.cost, budget: info.budget }) : T('bux.costPlain', { c: info.cost })) + (info.maxRods ? ' · ' + T('bux.rods', { n: info.rods, max: info.maxRods }) : ''));   // R237 (R334: hvert bilde, så bare når teksten er ny)
+    setText(q('.bxpc'), (info.budgetShown ? T('bux.cost', { c: info.cost, budget: info.budget }) : T('bux.costPlain', { c: info.cost })) + (info.maxRods ? ' · ' + T('bux.rods', { n: info.rods, max: info.maxRods }) : '') + (info.beat ? ' · ' + T('ch.beat', { c: info.beat }) : ''));   // R237 (R334: hvert bilde, så bare når teksten er ny)
     setText(q('.bxpbeta'), info.betaTag || '');   // R322: «BETA 1 · 19.12» liggende (navnet under platen dekkes av hjelpeteksten)
     setText(q('.bxps'), info.starsText); setStyle(q('.bxpbar i'), 'width', Math.round(100 * info.ratio) + '%'); setClass(p, 'over', !!over);
   }

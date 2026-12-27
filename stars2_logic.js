@@ -9,6 +9,7 @@ import { parseRod, GRID_MAT } from './build_materials.js';
 import { buildCost } from './build_budget.js';
 import { exampleSpec } from './grid_example.js';
 import { STARS2_DATA } from './stars2_data.js';
+import { dec } from './rest_text.js';
 
 export const STARS2 = { key: 'tlm.best2', top: 3, bonusR: 0.06, extraW: 0.6, kinds: ['cheap', 'light', 'bonus'] };
 
@@ -19,7 +20,7 @@ export function measure(placed, links, extra) {
   const c = buildCost(placed, links, extra), w = (placed || []).reduce((s, p) => s + rodWeight(p.type), 0) + (Number.isFinite(extra?.cost) ? extra.cost * STARS2.extraW : 0);
   return { cost: c.cost, parts: c.parts, weight: +w.toFixed(3) };
 }
-export const weightText = (w) => String(+(+w || 0).toFixed(1)).replace('.', ',');
+export const weightText = (w) => dec(+(+w || 0).toFixed(1));
 
 // ---------- steder ----------
 const dataOf = (site, levelId) => { const d = STARS2_DATA[site?.id]; return d && (!levelId || d.level === levelId) ? d : null; };

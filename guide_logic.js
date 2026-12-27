@@ -1,5 +1,6 @@
 // R64: veiledning når målet er under, bak eller ikke i bildet. Ren logikk (ingen DOM/three, testes i test_guide.mjs); visning i guide_view.js, kobling i main.js.
 // Én retning for alt: pila i bildet, pila i båndet og kantmerket bruker samme `aim` (også loddrett: mål under = ned).
+import { dec } from './rest_text.js';
 export const GUIDE = {
   vertMin: 0.6,        // høydeforskjell (brettenheter) før «opp»/«ned» nevnes
   vertDom: 0.7,        // loddrett veier mest når |dy| >= vertDom * vannrett avstand
@@ -23,7 +24,7 @@ export function aim({ dx, dy, dz, yaw }) {
   return { ang, hdist, dy, vert, vertDom, behind: !vertDom && fwd < 0 && Math.abs(lat) < -fwd * 0.5, meters: (vertDom ? Math.abs(dy) : hdist) * GUIDE.unit };
 }
 export const glyph = (a) => (a.vert === 'up' ? '▲' : a.vert === 'down' ? '▼' : '');
-export const fmtM = (m) => `${m.toFixed(1).replace('.', ',')} m`;
+export const fmtM = (m) => `${dec(m.toFixed(1))} m`;
 
 // Hvilken fase er dangler (edderkopp i tråd) i? 'wait' = oppe, trygg; 'warn' = rister; 'low' = henger lavt (knus nå); 'rise' = trekkes opp
 export function danglerPhase(t) {

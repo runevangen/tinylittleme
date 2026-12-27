@@ -1,6 +1,7 @@
 // R118: FRA og TIL ved byggestedet. Ren logikk (ingen DOM/three, testes i node: test_buildspan.mjs). Tegningen står i buildspan_view.js, koblingen i build.js.
 // Spennet er der byggingen starter (FRA, grønn, venstre) og slutter (TIL, gul, høyre), regnet fra det som allerede ligger i brettdataene:
 // kantene på underlaget (deck) rundt gapet, ellers rutenett-ankrene, ellers en fast bredde foran målet. Ingen byggesteder, ankre eller mål endres.
+import { dec } from './rest_text.js';
 export const SPAN = {
   showR: 22,          // markørene vises innenfor så langt fra stedets midte (mer enn BYGG-knappens rekkevidde, så de er synlige når du kommer)
   minGap: 2,          // minste vannrette spenn (enheter à 5 cm) før vi regner det som et gap; ellers (trapp) brukes ankre eller fast bredde
@@ -47,7 +48,7 @@ export function spanGuideShould({ on = true, expert = false, seen = [], id }) { 
 // Tall til tekst: «35 cm» eller «1,2 m».
 export function fmtLen(m) {
   const cm = Math.round(Math.abs(m) * 100);
-  return cm < 100 ? `${cm} cm` : `${(cm / 100).toFixed(1).replace('.', ',')} m`;
+  return cm < 100 ? `${cm} cm` : `${dec((cm / 100).toFixed(1))} m`;
 }
 // Delene av «gap …, … høyere»: { gap, dir: 'up'|'down'|'level', dv } (strenger er ferdig formatert; T står i i18n).
 export function spanParts(sp) {

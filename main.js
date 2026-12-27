@@ -186,6 +186,8 @@ import { vaultPose, isVaulting } from './vault_anim.js';   // R41: stavhopp-anim
 import { KICK, tryKick, tickKick } from './toy_kick.js';   // R34: sprettboksen kaster figuren   // R18: leker som lever og reagerer
 import { animateToy } from './toys_view.js';
 import { makeT, LANGS } from './i18n.js';
+import { CHQ, chParse, chUrl } from './challenge_logic.js';   // R409
+import { rt, optText, dec, setNumLang } from './rest_text.js';   // R408: engelsk for valg, farer, lydord og korte beskjeder
 import { localizeLevels, setLevelLang } from './levels_lang.js';   // R147: brettnavn og brett-tekster følger språkvalget
 import { stepOffset, createReact, hangSway, fpsWatch, createAutoQ } from './polish.js';
 import { MOVE, createTurnSteps, createStepOver, gripPose, effectiveStepUp } from './hero_move.js';
@@ -303,6 +305,8 @@ const lab3dMis = lab3dVisit ? new URLSearchParams(location.search).get('m') : nu
 const schoolVisit = levelParam === SCHOOL.levelId && (lab3dVisit || new URLSearchParams(location.search).get('skole') === '1');   // R95: åpnet fra BYGGESKOLE: «sist spilte brett» beholdes
 const dagensVisit = schoolVisit && new URLSearchParams(location.search).get('dagens') === '1';   // R261
 const schoolSite = schoolVisit ? schoolSiteParam(new URLSearchParams(location.search).get('sted')) : '';   // R258: hurtiglenke rett til ett sted i Byggeskolen
+const challenge = (() => { const q = new URLSearchParams(location.search); return chParse(q.get(CHQ), schoolVisit ? schoolSite : (q.get('sted') || '')); })();   // R409: «Klarer du bedre?»-lenke: resultatet å slå
+if (challenge) { try { const u = new URL(location.href); u.searchParams.delete(CHQ); u.searchParams.delete('sted'); history.replaceState(null, '', u.pathname + u.search); } catch { /* ingen historikk */ } }
 if (!schoolVisit) store.set('tlm.level', levelId);
 if (schoolVisit) { try { const u = new URL(location.href); u.searchParams.delete('skole'); u.searchParams.delete('sted'); u.searchParams.delete('lab3d'); u.searchParams.delete('m'); history.replaceState(null, '', u.pathname + u.search); } catch { /* ingen historikk */ } }
 const levelInfo = LEVELS.find((l) => l.id === levelId), levelLabel = levelInfo?.nb?.short || levelId, levelShown = () => levelInfo?.short || levelId;   // levelLabel (norsk) går i rapporter; levelShown() følger språket
@@ -340,7 +344,7 @@ for (const ev of ['pointerdown', 'pointerup', 'keydown', 'click']) addEventListe
 addEventListener('touchstart', unlockAudio, { passive: true }); addEventListener('touchend', unlockAudio, { passive: true });   // iPhone låser opp lyden først når fingeren løftes (touchend/pointerup/click): prøv ved alle
 // v0.87: etter «Neste nivå» lastes siden på nytt og lyden er låst til første trykk er løftet. Holder du stikka, kommer lyden sent: vis en liten knapp til lyden går
 {
-  const pill = document.createElement('button'); pill.id = 'soundPill'; pill.textContent = '🔈 Trykk for lyd';
+  const pill = document.createElement('button'); pill.id = 'soundPill'; pill.textContent = rt(lang, '🔈 Trykk for lyd');
   pill.style.cssText = 'position:fixed;left:50%;top:max(90px,calc(env(safe-area-inset-top) + 84px));transform:translateX(-50%);z-index:6;display:none;padding:7px 12px;border-radius:999px;border:2px solid #ffa94099;background:#121a2cdd;color:#ffd9a0;font:700 13px system-ui;white-space:nowrap';   // R14, R392: under HUD-linja og delmålet, vekk fra figuren og TA/HOPP; skjules mens infokortet er ute
   document.body.appendChild(pill);
   const t0 = performance.now(); let logged = false;
@@ -591,7 +595,7 @@ addEventListener('pagehide', () => { store.set('tlm.evlog', evLog.slice(-120)); 
 // lydtekst: viser korte tekster for viktige lyder (for hørselshemmede, og når lyden er av). Skritt og pust er utelatt.
 let cuesOn = store.get('tlm.cues', false);
 function cue(text, pan = 0) {
-  if (!cuesOn) return;
+  if (!cuesOn) return; text = rt(lang, text);
   const box = document.getElementById('cues'); if (!box) return;
   const el = document.createElement('div'); el.className = 'cue'; el.textContent = `${pan < -0.3 ? '◀ ' : ''}🔊 ${text}${pan > 0.3 ? ' ▶' : ''}`;
   box.appendChild(el); while (box.children.length > 4) box.firstChild.remove();
@@ -1447,7 +1451,7 @@ const antMeshes = (LEVEL.antList || []).map((t, i) => {
 });
 // sjef-maur (R9): én stor modell, premien (gyllen smule) og helsebaren
 const bossMesh = LEVEL.bossS ? (() => { const m = buildBoss(), prize = buildPrize(); prize.visible = false; scene.add(m.root, prize); if (!gfxLow) look.detailize(m.root); return { ...m, prize, rot: 0 }; })() : null;
-const bossBar = LEVEL.bossS ? createBossBar(document.body, TOUCH ? T('btn.jump') : 'Mellomrom') : null;
+const bossBar = LEVEL.bossS ? createBossBar(document.body, TOUCH ? T('btn.jump') : 'Mellomrom', (q) => rt(lang, q)) : null;
 // smuler (R3): gylne smuler som flyter og snurrer; tatt = skjult
 const gateViews = buildGateViews(scene, LEVEL);   // R60: plater, dører, broer og brytere (ingenting tegnes i brett uten `gates`)
 const puzzleViews = buildPuzzleViews(scene, LEVEL);                                                                              // R7: plate og bro
@@ -1500,7 +1504,13 @@ if (hasGates(LEVEL)) { const gb = gatesBudget(LEVEL); logEv('gåte', `${gateView
 let buildSndLogged = false;   // R99: logg første bygglyd
 const buildSnd = (n) => (...a) => { if (!buildSndLogged && audio) { buildSndLogged = true; logEv('lyd', `første bygglyd: ${n}`); } return audio?.[n]?.(...a); };
 const buildAudio = Object.fromEntries(['crumb', 'bcreak', 'bbreak', 'bsplash', 'bhop', 'win', 'bplace', 'brod', 'battach', 'bknot', 'bpop', 'bstart', 'barrive', 'bstars', 'bspring', 'bpulley', 'bwarn', 'btension', 'bcomic', 'bhush', 'bwizard', 'blive', 'bhelp', 'bseq', 'breq', 'bscan'].map((n) => [n, buildSnd(n)]));
-const bld = createBuildMode({ getBeta: () => devShow(), getBuildUx: () => true, getCine: () => buildCine, getCine3d: () => buildCine3d, getSack: () => buildSack, getSackAsk: () => buildSackAsk, getWheels: () => buildWheels, getPunch: () => buildPunch, onWin: (w) => dailyOnWin(w), getDblBtn: () => buildDblBtn, onSettings: () => { buildPanel(); $('help').classList.add('hide'); $('panel').classList.remove('hide'); }, onNameTap: () => { if ($('qpop')?.classList.contains('hide') ?? true) openFlagTab(''); }, getHelp: () => ({ on: buildHelpOn, site: needsBuild(LEVEL, buildRequiredOn) ? requiredOf(LEVEL)?.site || null : null, all: buildHelpAll }), getStars2: () => buildStars2, getMissing: () => missingOn, getView25: () => buildView25, getReal: () => buildReal, getObj: () => buildObj, getStory: () => buildStory, getBuildStyle: () => buildStyle, getBend: () => buildBend, getCorners: () => buildCorners, getTapAdj: () => buildTapAdj, getDouble: () => build25d, getCable: () => buildCable, getHow: () => effectiveHow(buildHow, helpLevelOf(buildLevelSet, difficulty)), getHelpLevel: () => helpLevelOf(buildLevelSet, difficulty), getHelpSetting: () => buildLevelSet, getGuide: () => buildGuideOn, getTpl: () => buildTplOn, getMyBridges: () => myBridgesOn, getPrune: () => buildPrune, onGoLevel: (id) => goLevel(id), getInWorld: () => buildWorldOn({ on: inWorldNow(), lab: levelId === 'bygglab', cine: CINE.on && buildInWorld !== true, scope: buildWorldScope }), getFov: () => buildWorldFov, getWorldTrans: () => ({ on: buildWorldTrans, dur: buildWorldTransDur }), getHero3d: () => buildHero3d, getGait: () => buildGait, getSettle: () => ({ on: buildSettle, k: buildSettleK }), getCamTake: () => buildCamTake, getTension: () => buildTension, getBounce: () => ({ on: buildBounce, scope: buildBounceScope }), getSackCap: () => buildSackCap, onOpen: (id) => { schoolOnBuildOpen(id); }, onClose: () => { worldLeave(); schoolV.hide(); seqTryStart(); if (winParked) { winParked = false; $('win').classList.remove('hide'); } }, onStagePass: (id, r) => schoolOnPass(id, r), onMenu: () => quitToMenu('bygg'), onStat: (name, data) => { if (name === 'build_try' && data) reqTries.tried(data.sted); sts.track(name, levelId, data); }, menuLabel: () => dft(lang, 'df.menu'), scene, LEVEL, player, $, T, logEv, toast, TOUCH, buzz, audio: buildAudio, getSlow: () => buildSlow, getStrength: () => buildStrength, getWorld: () => buildWorld, getBuildTex: () => buildTex, getTexLow: () => texLow, getSeeHint: () => buildSeeHint, getDbl: () => buildDbl, getFine: () => buildFine, getStress: () => buildStress, getBreakFx: () => buildBreakFx, getLego: () => buildLego, store, levelId, getBudget: () => buildBudget, getBonus: () => buildBonus, getBonusStep: () => buildBonusStep, getLoads: () => buildLoads, getLabFree: () => labFree, getShare: () => buildShare, getGhost: () => buildGhost, getCap: () => buildCap, getTruss: () => buildTruss, getAxial: () => buildAxial, getGridHint: () => DIF.gridHint, getSquareTip: () => squareTipOn, getGridGuide: () => gridGuide, getGridMax: () => buildGridMax, getGridStress: () => buildGridStress, getGridPeak: () => buildGridPeak, getGridDeck: () => buildGridDeck, getGridGamma: () => buildGridGamma, getGridSlow: () => buildGridSlow, getStage: () => ({ on: gridStage, lock: gridLock, massK: gridMassK, budgetK: gridBudgetK }), getLoupe: () => buildLoupe, getLoupeZoom: () => buildLoupeZoom, getLoupeSize: () => buildLoupeSize, getBuildNext: () => buildNext, getAutoNextLoad: () => autoNextLoad, getLabHint: () => labHintOn, getLabPieces: () => labPiecesOn, getPartsStart: () => partsStart, getMirror: () => buildMirror, getSwapSteel: () => buildSwapSteel, getBrace: () => buildBrace, getLite: () => buildLite, getClear: () => buildClear, getLive: () => buildLive, getLiveStiff: () => buildLiveStiff, getLiveAnts: () => ({ on: buildLiveAnts && antsOn, load: buildLiveAntLoad }), getAnts: () => LEVEL.antList || [], getGhostW: () => buildGhostW, getCard: () => buildCard, getSpan: () => ({ on: buildSpan, expert: difficulty === 'expert', help: helpLevel }), getTruss2: () => ({ mode: buildTruss2, expert: difficulty === 'expert' }), getBuxHelp: () => ({ labels: DIF.gridHint && buildUxLand, suggest: difficulty === 'beginner' && buildUxLand }), getPlayLock: () => gridPlayLock, getVersion: () => VERSION, getCode: () => store.get('tlm.tcode', ''), getCrumbs: () => (crumbsOn ? Math.max(crumbCount(LEVEL), getBest(store)[levelId]?.crumbs || 0) : 0), onSolved: (id) => { if (setGoalFlag(LEVEL, id)) logEv('delmål', `bygget ${id} klart`); if (requiredOf(LEVEL)?.site === id && !reqLogged.has(id)) { reqLogged.add(id); if (needsBuild(LEVEL, buildRequiredOn)) seqPending = id; logEv('bygg', needsBuild(LEVEL, buildRequiredOn) ? solvedLine(reqTries.solved(id)) : `valgfritt bygg ${id}: bestått etter ${reqTries.solved(id)} forsøk`); } }, isPlay: () => mode === 'play', isMenu: () => menuOpen, isBoss: () => bossFighting(), isWon: () => won, isOv: () => ov.active, getSnap: () => buildSnap, setSnap: (v) => { buildSnap = v; store.set('tlm.buildsnap', v); }, allParts: () => buildAll, onChange: () => saveProgress() }); toast.sink = (m) => bld.say(m);   // R24: byggeskjermen (build.js, build_logic.js)
+async function shareChallenge(r) {   // R409: telefonens egen delemeny, ellers kopieres lenken
+  const url = chUrl(location.href, { levelId, site: r.site, lab: r.lab }, r); if (!url) return;
+  try { if (navigator.share) { await navigator.share({ title: 'tinylittleme', text: r.text, url }); return; } } catch (e) { if (e?.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(`${r.text} ${url}`); toast(T('ch.copied')); } catch { window.prompt(T('ch.show'), url); }
+}
+let chShareOn = store.get('tlm.chshare', true) !== false;
+const bld = createBuildMode({ getChallenge: () => challenge, getChShare: () => chShareOn, onChShare: (r) => shareChallenge(r), getBeta: () => devShow(), getBuildUx: () => true, getCine: () => buildCine, getCine3d: () => buildCine3d, getSack: () => buildSack, getSackAsk: () => buildSackAsk, getWheels: () => buildWheels, getPunch: () => buildPunch, onWin: (w) => dailyOnWin(w), getDblBtn: () => buildDblBtn, onSettings: () => { buildPanel(); $('help').classList.add('hide'); $('panel').classList.remove('hide'); }, onNameTap: () => { if ($('qpop')?.classList.contains('hide') ?? true) openFlagTab(''); }, getHelp: () => ({ on: buildHelpOn, site: needsBuild(LEVEL, buildRequiredOn) ? requiredOf(LEVEL)?.site || null : null, all: buildHelpAll }), getStars2: () => buildStars2, getMissing: () => missingOn, getView25: () => buildView25, getReal: () => buildReal, getObj: () => buildObj, getStory: () => buildStory, getBuildStyle: () => buildStyle, getBend: () => buildBend, getCorners: () => buildCorners, getTapAdj: () => buildTapAdj, getDouble: () => build25d, getCable: () => buildCable, getHow: () => effectiveHow(buildHow, helpLevelOf(buildLevelSet, difficulty)), getHelpLevel: () => helpLevelOf(buildLevelSet, difficulty), getHelpSetting: () => buildLevelSet, getGuide: () => buildGuideOn, getTpl: () => buildTplOn, getMyBridges: () => myBridgesOn, getPrune: () => buildPrune, onGoLevel: (id) => goLevel(id), getInWorld: () => buildWorldOn({ on: inWorldNow(), lab: levelId === 'bygglab', cine: CINE.on && buildInWorld !== true, scope: buildWorldScope }), getFov: () => buildWorldFov, getWorldTrans: () => ({ on: buildWorldTrans, dur: buildWorldTransDur }), getHero3d: () => buildHero3d, getGait: () => buildGait, getSettle: () => ({ on: buildSettle, k: buildSettleK }), getCamTake: () => buildCamTake, getTension: () => buildTension, getBounce: () => ({ on: buildBounce, scope: buildBounceScope }), getSackCap: () => buildSackCap, onOpen: (id) => { schoolOnBuildOpen(id); if (challenge && challenge.site === id && !challenge.told) { challenge.told = true; setTimeout(() => toast(T(challenge.sack ? 'ch.openPack' : 'ch.open', { c: challenge.cost, pack: challenge.sack ? T('sack.lv.' + challenge.sack) : '' })), 900); logEv('bygg', `åpnet fra «Klarer du bedre?»: ${id}, slå ${challenge.cost}`); } }, onClose: () => { worldLeave(); schoolV.hide(); seqTryStart(); if (winParked) { winParked = false; $('win').classList.remove('hide'); } }, onStagePass: (id, r) => schoolOnPass(id, r), onMenu: () => quitToMenu('bygg'), onStat: (name, data) => { if (name === 'build_try' && data) reqTries.tried(data.sted); sts.track(name, levelId, data); }, menuLabel: () => dft(lang, 'df.menu'), scene, LEVEL, player, $, T, logEv, toast, TOUCH, buzz, audio: buildAudio, getSlow: () => buildSlow, getStrength: () => buildStrength, getWorld: () => buildWorld, getBuildTex: () => buildTex, getTexLow: () => texLow, getSeeHint: () => buildSeeHint, getDbl: () => buildDbl, getFine: () => buildFine, getStress: () => buildStress, getBreakFx: () => buildBreakFx, getLego: () => buildLego, store, levelId, getBudget: () => buildBudget, getBonus: () => buildBonus, getBonusStep: () => buildBonusStep, getLoads: () => buildLoads, getLabFree: () => labFree, getShare: () => buildShare, getGhost: () => buildGhost, getCap: () => buildCap, getTruss: () => buildTruss, getAxial: () => buildAxial, getGridHint: () => DIF.gridHint, getSquareTip: () => squareTipOn, getGridGuide: () => gridGuide, getGridMax: () => buildGridMax, getGridStress: () => buildGridStress, getGridPeak: () => buildGridPeak, getGridDeck: () => buildGridDeck, getGridGamma: () => buildGridGamma, getGridSlow: () => buildGridSlow, getStage: () => ({ on: gridStage, lock: gridLock, massK: gridMassK, budgetK: gridBudgetK }), getLoupe: () => buildLoupe, getLoupeZoom: () => buildLoupeZoom, getLoupeSize: () => buildLoupeSize, getBuildNext: () => buildNext, getAutoNextLoad: () => autoNextLoad, getLabHint: () => labHintOn, getLabPieces: () => labPiecesOn, getPartsStart: () => partsStart, getMirror: () => buildMirror, getSwapSteel: () => buildSwapSteel, getBrace: () => buildBrace, getLite: () => buildLite, getClear: () => buildClear, getLive: () => buildLive, getLiveStiff: () => buildLiveStiff, getLiveAnts: () => ({ on: buildLiveAnts && antsOn, load: buildLiveAntLoad }), getAnts: () => LEVEL.antList || [], getGhostW: () => buildGhostW, getCard: () => buildCard, getSpan: () => ({ on: buildSpan, expert: difficulty === 'expert', help: helpLevel }), getTruss2: () => ({ mode: buildTruss2, expert: difficulty === 'expert' }), getBuxHelp: () => ({ labels: DIF.gridHint && buildUxLand, suggest: difficulty === 'beginner' && buildUxLand }), getPlayLock: () => gridPlayLock, getVersion: () => VERSION, getCode: () => store.get('tlm.tcode', ''), getCrumbs: () => (crumbsOn ? Math.max(crumbCount(LEVEL), getBest(store)[levelId]?.crumbs || 0) : 0), onSolved: (id) => { if (setGoalFlag(LEVEL, id)) logEv('delmål', `bygget ${id} klart`); if (requiredOf(LEVEL)?.site === id && !reqLogged.has(id)) { reqLogged.add(id); if (needsBuild(LEVEL, buildRequiredOn)) seqPending = id; logEv('bygg', needsBuild(LEVEL, buildRequiredOn) ? solvedLine(reqTries.solved(id)) : `valgfritt bygg ${id}: bestått etter ${reqTries.solved(id)} forsøk`); } }, isPlay: () => mode === 'play', isMenu: () => menuOpen, isBoss: () => bossFighting(), isWon: () => won, isOv: () => ov.active, getSnap: () => buildSnap, setSnap: (v) => { buildSnap = v; store.set('tlm.buildsnap', v); }, allParts: () => buildAll, onChange: () => saveProgress() }); toast.sink = (m) => bld.say(m);   // R24: byggeskjermen (build.js, build_logic.js)
 
 // R130: 3D-laben (grid3d_view.js, grid3d_ctl.js, grid3d_cam.js, grid3d_world.js). Egen skjerm som dekker spillet (3D-verdenen pauses som under byggeskjermen); bestått bygg står i rommet (bare tegnet, ingen kollisjon).
 let lab3dTex = null, lab3dWorld = null;
@@ -1532,6 +1542,7 @@ function heroSeen(check) {
   hero.root.traverse((o) => { if (!o.isMesh) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) { if (m.userData.dt0 === undefined) m.userData.dt0 = m.depthTest; m.depthTest = want ? false : m.userData.dt0; } o.renderOrder = want ? 40 : 0; });
 }
 function toast(msg, low = false) {
+  msg = rt(lang, msg);
   if (!scoreOn) msg = noPoints(msg);   // R400
   if (toast.sink?.(msg)) return;   // R395: er byggeskjermen åpen, vises beskjeden der (spillets egen er skjult under den)
   const t = $('toast'); t.textContent = msg; t.classList.toggle('low', low); t.classList.add('show');
@@ -1541,7 +1552,7 @@ function toast(msg, low = false) {
 // R53: viktige tekster går via toppbåndet når det er på (ellers vanlig toast). prio: PRIO.danger / reply / hint.
 let tbReady = null;
 const bandSay = (id, prio, msg, ttl = 5, kind = 'msg') => { if (!(tbReady && tbReady.push(id, prio, msg, ttl, kind))) toast(msg); };
-const tip = (msg) => { if (DIF.contextHints) bandSay('tip', PRIO.hint, msg, 6, 'hint'); };   // R69: Ekspert har ingen hint som dukker opp
+const tip = (msg) => { if (DIF.contextHints) bandSay('tip', PRIO.hint, rt(lang, msg), 6, 'hint'); };   // R69: Ekspert har ingen hint som dukker opp
 const points = () => Math.max(0, SCORE.start - stats.saves * SCORE.save - stats.respawns * SCORE.respawn - stats.broken * SCORE.broken - stats.resets * SCORE.resetThings - stats.hard * SCORE.hardLand - (stats.hits || 0) * SCORE.antHit - Math.floor(clock / 10) * SCORE.perTenSeconds + (stats.crumbs || 0) * SCORE.crumb + (stats.carried || 0) * SCORE.carried + (stats.boss || 0) * SCORE.boss);
 let camReady = false;       // cam er deklarert lenger ned
 function placeFlag() {          // flagget settes ved siden av figuren (ikke under beina), og bare der det finnes gulv
@@ -1745,7 +1756,7 @@ const openThingList = () => {
   body.innerHTML = '';
   for (const t of [...tagList].sort((a, b) => dist(a) - dist(b))) {
     const b = document.createElement('button'), m = Math.round(dist(t) * 5) / 100;   // 1 enhet = 5 cm
-    b.innerHTML = `<span></span><small></small>`; b.firstChild.textContent = t.name; b.lastChild.textContent = `${m.toFixed(1).replace('.', ',')} m`;
+    b.innerHTML = `<span></span><small></small>`; b.firstChild.textContent = t.name; b.lastChild.textContent = `${dec(m.toFixed(1))} m`;
     b.onclick = () => { $('thingList').classList.add('hide'); highlightThing(t); };
     body.appendChild(b);
   }
@@ -2033,7 +2044,7 @@ function compassFrame(now) {
   compArrow.style.transform = `rotate(${ang}rad)`;
   const dy = t.y - player.y;
   setText($('compLbl'), floodSt.drop ? `💧 ${T('water.below')}` : t.final ? T('compass.goal') : T('compass.next', { name: t.label.toUpperCase() }));   // R334: bare når teksten er ny (før: to skrivinger per bilde)
-  const distTxt = guideOn ? fmtM(ga.meters) : `${(dist * 0.05).toFixed(1).replace('.', ',')} m`;
+  const distTxt = guideOn ? fmtM(ga.meters) : `${dec((dist * 0.05).toFixed(1))} m`;
   const hintTxt = guideOn ? bandHint(guideAction(t, ga), ga, (k) => T(k, guideP())) : t.act ? `▲ ${t.act}` : Math.abs(dy) > 0.6 ? (dy > 0 ? '▲ opp' : '▼ ned') : '';
   setText(compTxt, distTxt + (hintTxt ? ` · ${hintTxt}` : ''));
   // R65: pila viser vannvarselet når nedhoppet lander i vann (skrevet over)   // R65: pila viser vannvarselet når nedhoppet lander i vann
@@ -2539,6 +2550,7 @@ const SETTINGS = [
   fl('labhint', 'spill', 'VIS LØSNING (R233): i Byggeskolen dukker knappen VIS LØSNING opp etter et mislykket forsøk på et sted; den viser første løsning som en blek ghost over brettet uten å flytte på delene dine. Trykk igjen for å skjule. Av = knappen vises ikke.', true, () => labHintOn, kp('tlm.labhint', (v) => { labHintOn = v; logEv('bygglab', v ? 'vis løsning på' : 'vis løsning av'); })),
   fl('labpieces', 'spill', 'LEGG TIL NESTE BIT (R248): når VIS LØSNING er åpen, legger knappen LEGG TIL NESTE BIT løsningen på det ekte brettet en stav om gangen (ANGRE tar bort siste bit). Av = bare VIS LØSNING som før.', true, () => labPiecesOn, kp('tlm.labpieces', (v) => { labPiecesOn = v; logEv('bygglab', v ? 'bit for bit på' : 'bit for bit av'); })),
   fl('buildsackask', 'bygging', 'Tyngre sekk er ditt valg (R405): når broen holder, får du «Bestått» med en gang, og knappen TYNGRE SEKK hvis du vil prøve mer. Av = figuren kommer igjen av seg selv med større sekk', true, () => buildSackAsk, kp('tlm.buildsackask', (v) => { buildSackAsk = v; logEv('bygg', v ? 'tyngre sekk: knapp' : 'tyngre sekk: av seg selv'); })),
+  fl('chshare', 'bygging', 'Knappen «Klarer du bedre?» når broen holder: sender en lenke til samme sted med resultatet å slå', true, () => chShareOn, kp('tlm.chshare', (v) => { chShareOn = v; })),
   fl('buildbang', 'bygging', 'Utropstegn ved staven rett før den ryker (R406), i tillegg til den røde fargen', true, () => BANG.on, kp('tlm.buildbang', (v) => setBang(v))),
   fl('buildsack', 'spill', 'Sekken vokser (R277): når et byggested er bestått, kommer figuren igjen av seg selv med større sekk (tre runder: STOR SEKK, KJEMPESEKK, MONSTERSEKK, R319) til broen ryker eller den største er båret over. Stjernene og kostnaden endres ikke; du får et sekk-merke. Av = bare stedets egen prøve.', true, () => buildSack, kp('tlm.buildsack', (v) => { buildSack = v; logEv('bygg', v ? 'sekken vokser på' : 'sekken vokser av'); })),
   sl('buildsackcap', 'spill', 'Forklar sekkrundene (R351, fra Rune): når du trykker PRØV står det kort øverst at broen prøves flere ganger med tyngre sekk (3 runder), og mellom rundene «Holdt! Nå en tyngre sekk: STOR SEKK (1 av 3)», også i 3D-filmen. Ingen sperre: teksten blekner av seg selv. Standard: alle brobrett (R361); Av = som før (kort melding)', 'all', [['lab', 'Bare Byggeskolen'], ['all', 'Alle brobrett'], ['off', 'Av']], () => buildSackCap, kp('tlm.buildsackcap', (v) => { buildSackCap = sackCapScope(v); logEv('bygg', `R351 forklar sekkrundene: ${buildSackCap === 'all' ? 'alle brobrett' : buildSackCap === 'lab' ? 'bare Byggeskolen' : 'av'}`); })),
@@ -3042,7 +3054,7 @@ function buildPanel() {
   const row0 = (d, lb = settingLabel(d)) => {
     if (d.type === 'bool') return `<label class="chk"><input type="checkbox" data-s="${d.id}"> ${lb}</label>`;
     if (d.type === 'range') return `<label>${lb}<span data-v="${d.id}"></span></label><input type="range" data-s="${d.id}" min="${d.min}" max="${d.max}" step="${d.step}">`;
-    return `<label>${lb}</label><select data-s="${d.id}">${d.options.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>`;
+    return `<label>${lb}</label><select data-s="${d.id}">${d.options.map(([v, l]) => `<option value="${v}">${optText(lang, d.id, v, l)}</option>`).join('')}</select>`;
   };
   const favSet = new Set(favIds(store.get(FAV.key, []), SETTINGS.filter(visible).map((d) => d.id)));
   const row = (d) => `<div class="srow" data-q="${(settingLabel(d) + ' ' + d.label + ' ' + d.id).toLowerCase().replace(/"/g, '')}">${row0(d)}<button type="button" class="sstar${favSet.has(d.id) ? ' on' : ''}" data-fav="${d.id}" aria-label="${PT(favSet.has(d.id) ? 'favDel' : 'favAdd')}">${favSet.has(d.id) ? '★' : '☆'}</button></div>`;   // innpakket så søket kan skjule enkeltrader
@@ -3066,7 +3078,7 @@ function buildPanel() {
       <details><summary>${T('mix.title')}</summary><label>${T('mix.reverb')} <span id="v_rev"></span></label><input type="range" id="s_rev" min="0" max="0.8" step="0.02">${mixerHtml()}
         <div class="row"><button id="mixAll100">${T('mix.all100')}</button><button id="mixAllOff">${T('mix.allOff')}</button><button id="mixReset">${T('mix.reset')}</button></div></details>
       ${helperCount ? `<label class="chk"><input type="checkbox" id="chkHelpers"> Merk ${helperCount} hjelpeobjekter (lagt inn av brettlageren)</label><small>${(LEVEL.report?.helpers || []).map((h) => `${h.id}: ${h.size_cm.join('×')} cm, topp ${h.top_cm} cm ved (${h.at_cm.join(', ')})`).join('<br>')}</small>` : ''}
-      <small><b>Tung og presis:</b> vekt og treghet: du bygger opp fart, snur ikke på stedet, hopp har forberedelse, landing etter fall tar tid og å hive seg opp tar tid. ${TOUCH ? 'Skyv stikken forsiktig for å gå forsiktig.' : 'Hold C for å gå forsiktig.'}<br><b>Klassisk:</b> raskt, dobbelthopp, kanten grips av seg selv.<br><b>Spenning:</b> tyngre og tregere hopp, ingen dobbelthopp. Du må trykke ${GREP}${key('Shift/E')} i riktig øyeblikk for å gripe kant eller tau.</small>
+      <small><b>Tung og presis:</b> vekt og treghet: du bygger opp fart, snur ikke på stedet, hopp har forberedelse, landing etter fall tar tid og å hive seg opp tar tid. ${rt(lang, TOUCH ? 'Skyv stikken forsiktig for å gå forsiktig.' : 'Hold C for å gå forsiktig.')}<br><b>Klassisk:</b> raskt, dobbelthopp, kanten grips av seg selv.<br><b>Spenning:</b> tyngre og tregere hopp, ingen dobbelthopp. Du må trykke ${GREP}${key('Shift/E')} i riktig øyeblikk for å gripe kant eller tau.</small>
       <div class="row"><button id="lockAdmin">Lås admin</button></div>`;
     const n = changedSettings(items).length;
     return `<details data-g="${g}"${ctxId ? ` data-ctx="${ctxId}"` : ''} ${(ctxId ? open[g] !== false : open[g]) ? 'open' : ''}${g === 'admin' ? ' class="adm"' : ''}><summary>${title}${n ? ` <em>${n} ${PT('changedTag')}</em>` : ''}</summary>${items.filter((d) => !d.sub).map(row).join('')}${[...new Set(items.filter((d) => d.sub).map((d) => d.sub))].map((sb) => { const si = items.filter((d) => d.sub === sb), sn = changedSettings(si).length; return `<details class="sub" data-sub="${g}:${sb}"><summary>${panelText('sub.' + sb, lang, sb)}${sn ? ` <em>${sn} ${PT('changedTag')}</em>` : ''}</summary>${si.map(row).join('')}</details>`; }).join('')}${extra}</details>`;
@@ -3128,7 +3140,7 @@ function buildPanel() {
     p.querySelectorAll('details[data-g]').forEach((el) => { const hit = !q || [...el.querySelectorAll('.srow')].some((r) => r.style.display !== 'none'); el.style.display = hit ? '' : 'none'; setOpen(el, q ? hit : !!open[el.dataset.g]); });
   };
   $('levelSel').value = levelId; $('levelSel').onchange = (e) => { store.set('tlm.level', e.target.value); location.search = `?level=${e.target.value}`; };
-  confirmed($('pRestart'), 'Start på nytt', 0, () => { restartAll(); $('panel').classList.add('hide'); toast(T('toast.restarted')); });
+  confirmed($('pRestart'), rt(lang, 'Start på nytt'), 0, () => { restartAll(); $('panel').classList.add('hide'); toast(T('toast.restarted')); });
   $('pMenu').onclick = () => quitToMenu('⚙');
   $('closePanel').onclick = () => $('panel').classList.add('hide');
   $('pCloseTop').onclick = () => $('panel').classList.add('hide');
@@ -3173,10 +3185,10 @@ function buildPanel() {
   for (const [id, fn, what] of [['bBldCopy', 'shareCopy', 'kode kopiert'], ['bBldPaste', 'sharePaste', 'lim inn åpnet']]) if ($(id)) $(id).onclick = () => { $('panel').classList.add('hide'); bld[fn](); logEv('bygg', what + ' fra innstillinger'); };   // R270: KODE og LIM INN flyttet fra ⋯-menyen til ⚙
   for (const [id, how] of [['bBldMirAdd', 'add'], ['bBldMirFlip', 'flip']]) if ($(id)) $(id).onclick = () => { $('panel').classList.add('hide'); const ok = bld.bux.mirror(how); logEv('bygg', `speil (${how}) fra innstillinger: ${ok ? 'utført' : 'ikke mulig'}`); };   // R272: speil flyttet fra ⋯-menyen til ⚙
   if ($('bLabResetAll')) confirmed($('bLabResetAll'), 'Nullstill alle steder i Byggeskolen', 0, () => { bld.lab.resetAll(); logEv('bygglab', 'alle steder nullstilt fra innstillinger'); });   // R260
-  confirmed($('bResetAll'), 'Alt til standard', 0, () => { resetAllSettings(); logEv('alt til standard'); buildPanel(); applyUiFlags(); toast(T('toast.allDefault')); });
+  confirmed($('bResetAll'), rt(lang, 'Alt til standard'), 0, () => { resetAllSettings(); logEv('alt til standard'); buildPanel(); applyUiFlags(); toast(T('toast.allDefault')); });
   // lyd
   for (const [id, snd] of [['bHearBreath', 'breath'], ['bHearStep', 'step:wood'], ['bHearJump', 'jump']]) $(id).onclick = () => { unlockAudio(); Promise.resolve(audio?.resume()).then(() => { applySession(); audio?.preview(snd); }); };
-  if ($('voiceNote')) $('voiceNote').textContent = hasTTS ? (ttsVoice ? `Stemme: ${ttsVoice.name} (${ttsVoice.lang}). Lyden kommer fra telefonen.` : 'Fant ingen norsk stemme på denne enheten: da vises bare snakkebobler.') : '';
+  if ($('voiceNote')) $('voiceNote').textContent = hasTTS ? rt(lang, ttsVoice ? `Stemme: ${ttsVoice.name} (${ttsVoice.lang}). Lyden kommer fra telefonen.` : 'Fant ingen norsk stemme på denne enheten: da vises bare snakkebobler.') : '';
   // admin
   if (adminOn) {
     $('bFpsRun').onclick = () => frunStart();
@@ -3356,7 +3368,9 @@ function draugTick(dt) {
   draugV.update(dt, draug.up, draug.state, player);
 }
 const mainLevels = () => splitLevels(LEVELS, false).main.filter((l) => Number.isFinite(l.n));
-const houseOf = (o = {}) => houseModel({ levels: mainLevels(), runs: normRuns(store.get('tlm.runs', {})), cleared: normCleared(store.get('tlm.cleared', {})), ...o });
+// R410 (fra Rune): etter NYTT SPILL starter huset mørkt: bare rom klart i dette spillet (tlm.runs, tømt av NYTT SPILL) lyser. tlm.cleared beholdes, så brettene er åpne i Velg brett
+const clearedNow = () => (store.get('tlm.newgame', false) === true ? {} : normCleared(store.get('tlm.cleared', {})));
+const houseOf = (o = {}) => houseModel({ levels: mainLevels(), runs: normRuns(store.get('tlm.runs', {})), cleared: clearedNow(), ...o });
 function openHouse({ done = null, back = null, ending = null } = {}) {
   const model = houseOf({ done, next: done ? nextLevel?.id : null, last: !!done && !nextLevel }), names = Object.fromEntries(mainLevels().map((l) => [l.id, l.label.replace(/^[^:]*: /, '')]));
   logEv('dukkehus', `${done ? 'etter ' + done : 'fra menyen'}: ${model.lit}/${model.total} rom lyser, neste ${model.next?.id || 'ingen'}`); if (done) audio?.checkpoint?.();
@@ -3379,7 +3393,7 @@ function winNowShow(d, n) {
     return;
   }
   const lines = d.flew ? [] : missingLinesOf(d), target = !d.flew && buildBudget ? whatNowBuildTarget(LEVEL.buildSites, getBuildStars(store, levelId)) : null;
-  const prog = whatNowProgress({ levels: splitLevels(LEVELS, false).main.filter((l) => Number.isFinite(l.n)), runs: normRuns(store.get('tlm.runs', {})), cleared: store.get('tlm.cleared', {}) });
+  const prog = whatNowProgress({ levels: splitLevels(LEVELS, false).main.filter((l) => Number.isFinite(l.n)), runs: normRuns(store.get('tlm.runs', {})), cleared: clearedNow() });
   const act = {
     next: nextAct(d), ending: endAct(d), retry: () => playAgain(),
     build: () => { winParked = true; $('win').classList.add('hide'); if (!bld.open(target.id, { force: true })) { winParked = false; $('win').classList.remove('hide'); } },
@@ -3582,7 +3596,7 @@ function update(dt) {
     failAt(hz.type || 'fare');
     audio?.splash(hz.type === 'flush' ? 'flush' : 'pit'); cue(hz.type === 'flush' ? 'skylling' : 'plask'); say(hz.type === 'flush' ? 'flush' : 'pit');
     resetPlayer(player, ...(hz.type === 'flush' ? LEVEL.start : save.pos)); stats.respawns++;
-    toast(`${hz.message || 'Fare!'}  −${SCORE.respawn} poeng`); bandSay('hazard', PRIO.danger, hz.message || 'Fare!', 3, 'danger');
+    bandSay('hazard', PRIO.danger, rt(lang, hz.message || 'Fare!'), 3, 'danger');   // R408: én beskjed (båndet), uten poeng
   }
 
   const g = LEVEL.goal;
@@ -4065,7 +4079,7 @@ function updateCarryButton() {
   if (sig === taPrev) return; taPrev = sig;
   const tb = $('btnCarry'); tb.textContent = label; tb.className = `tbtn ${s.tone} ${s.ready ? 'ready' : 'dim'}${label.length > 6 ? ' long' : ''}`;
 }
-function applyLang() { if (typeof pickVoice === 'function') pickVoice(); if (typeof refreshLevelLang === 'function') refreshLevelLang(); GREP = TOUCH ? T('btn.grab') : 'Shift/E'; $('btnGrab').textContent = T('btn.grab'); $('btnJump').textContent = T('btn.jump'); taPrev = ''; if (typeof player !== 'undefined') updateCarryButton(); applyIxText(); if (qpopRebuild) qpopRebuild(); }
+function applyLang() { setNumLang(lang); for (const [id, t, x] of [['btnLightUp', 'Lysere', 'LYSERE'], ['btnLightDn', 'Mørkere', 'MØRKERE'], ['thingListClose', 'Lukk'], ['minimap', 'Minikart: trykk for oversikt']]) { const e = $(id); if (e) { e.setAttribute('aria-label', rt(lang, t)); if (x) e.textContent = rt(lang, x); } } if (typeof pickVoice === 'function') pickVoice(); if (typeof refreshLevelLang === 'function') refreshLevelLang(); GREP = TOUCH ? T('btn.grab') : 'Shift/E'; $('btnGrab').textContent = T('btn.grab'); $('btnJump').textContent = T('btn.jump'); taPrev = ''; if (typeof player !== 'undefined') updateCarryButton(); applyIxText(); if (qpopRebuild) qpopRebuild(); }
 // navn på ting: fra kind (norsk/engelsk), ellers lappen eller id-en
 const nameOfId = (id) => kindName(LEVEL.bodies?.find((b) => b.id === id)?.kind ?? LEVEL.boxes.find((b) => b.id === id)?.kind, nice(id));
 const nameOfObj = (o) => kindName(o?.kind, nice(o?.id));
@@ -4138,7 +4152,7 @@ function quitToMenu(from = 'meny') {
   showStart({ saved: true });
 }
 function newGame(diff = difficulty) {
-  clearAllProgress(); if (gameDone) store.set('tlm.cleared', {}); logEv('nytt spill', diff);
+  clearAllProgress(); store.set('tlm.newgame', true); if (gameDone) store.set('tlm.cleared', {}); logEv('nytt spill', diff);
   gameDone = false; store.set('tlm.done', false);
   applyDifficulty(diff, { why: 'nytt spill' });
   if (levelId === 'bad') { restartAll(); hideStart(); toast(T('toast.newGame')); resumed = false; showIntro(); }

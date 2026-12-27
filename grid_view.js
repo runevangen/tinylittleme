@@ -17,6 +17,7 @@ import { ROADHINT, ROADHINT_STYLE, roadHintSpans, floorSpans, showRoadTag, userR
 import { styleParts, skelNodeRadius, nodeFill } from './buildstyle_logic.js';   // R219: Byggestil
 import { drawRealRod, drawSkelLine } from './buildstyle_view.js';
 import { allowedMats, gridAnchors, roadAnchors, extraAnchors, roadLevel, isGrid, setMode, isDeckRod, gridStep, siteHasGrid, latticePoints, nearestPoint, nodeOf, rodOf, nodeAt, rodLen, hitNode, hitRod, HIT, NODE_HIT_PX, gAddNode, gAddRod, gAddRodTo, gRemoveNode, gRemoveRod, gMoveNode, canMoveTo, maxLenOf } from './grid_logic.js';
+import { dec } from './rest_text.js';
 
 export const GRID_PX = 44;   // minste avstand (px) mellom rutenettpunkter i standardvisningen
 export const gridCss = () => `
@@ -45,7 +46,7 @@ ${guideCss()}
 `;
 export const gridMarkup = () => `<div class="gtools"><button data-g="wood"></button><button data-g="steel"></button><button data-g="rope"></button><button data-g="cable"></button><button data-g="example" class="ex"></button></div><div class="gsim"><button data-gs="slow"></button><button data-gs="pause"></button></div>`;
 
-const COMMA = (x) => String(+x.toFixed(2)).replace('.', ',');
+const COMMA = (x) => dec(+x.toFixed(2));
 export const colRow = (site, p) => { const a = gridAnchors(site), st = gridStep(site); return { c: Math.round((p.u - (a[0]?.u ?? 0)) / st), r: Math.round(p.v / st) }; };
 
 export function createGridUI(ctx) {

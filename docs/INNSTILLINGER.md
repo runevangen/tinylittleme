@@ -210,6 +210,7 @@ Skjult som standard. Slå på ved å trykke 7 ganger raskt på «Innstillinger»
 
 ## Mål og vei (R98)
 - **Tyngre sekk på knapp** (`tlm.buildsackask`, ⚙ → Bygging, på): prøven stopper med «Bestått», og TYNGRE SEKK er spillerens valg. Av: rundene kommer av seg selv (R405).
+- **Klarer du bedre?** (`tlm.chshare`, ⚙ → Bygging, på): knappen på resultatkortet som deler en lenke til samme sted (R409).
 - **«!» før brudd** (`tlm.buildbang`, ⚙ → Bygging, på): gult merke ved stavene som er nær ved å ryke (R406).
 - **Rolig hjelp** (`tlm.calmhelp`, ⚙ → Hjelp, på): på Medium vises bare én linje og én pil. Minikart, avstand, grep-merker og lysende flate kommer etter 30 sekunder uten framdrift, eller når spilleren trykker på linja (R402).
 - **Oppdragslinje** (`tlm.questline`, ⚙ → Spill, `auto`/`on`/`off`, standard `auto`): «ikon + neste mål» rett under toppbåndet. `auto` følger vanskelighetsprofilens rad `questLine` (på for Nybegynner og Medium, av for Ekspert). Trykk på ⋯ i toppbåndet eller på mål-ikonet (Ekspert) henter den fram i ca. 6 s.

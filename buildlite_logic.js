@@ -1,13 +1,14 @@
 // R236: «Lite tekst» i byggeskjermen: valgt stav viser bare ikoner og én liten chip, og hjelpeordene ligger bak (i).
 // Ren logikk (ingen DOM; testes i node: test_buildlite.mjs). Visningen står i buildlite_view.js; delt av Brobygger og Byggeskolen (R101).
 // Delt flagg: valget i ⚙ → Bygging «Lite tekst» settes av build.js, og alle byggevisningene (rutenett, speil, stål, trekant, flagg, roller) leser det her.
+import { dec } from './rest_text.js';
 export const LITE = { touch: 44, chipSecs: 2.6, roleW: 104, iBtn: 48 };   // minste treffflate (px), hvor lenge chipen vises etter valg av stav (s), bredden på GULV/BJELKE-bryteren med bare ikoner
 const state = { on: false };
 export const setLiteOn = (v) => { state.on = !!v; };
 export const isLite = () => state.on;
 export const chipFlag = { on: false };   // chipen vises nå (satt av grid_view.js hver tegning); +pris-merket ved trekantforslaget venter da, så de aldri ligger oppå hverandre
 
-export const COMMA = (x) => String(+Number(x).toFixed(2)).replace('.', ',');
+export const COMMA = (x) => dec(+Number(x).toFixed(2));
 
 // ordene (toppbanneren og hjelpelinja) vises når «Lite tekst» er av, og i begynnelsen: til første stav er lagt (i denne økten). Bak (i) ligger de alltid.
 export const liteWords = ({ lite, laid }) => !lite || !laid;

@@ -5,6 +5,7 @@ import { GRID_MAT, GRID_MATS, rodPrice } from './build_materials.js';
 import { nearestPoint, nodeAt, nodeOf, rodOf, rodCheck, hitNode, hitRod, gridStep, maxLenOf, siteHasGrid } from './grid_logic.js';
 import { starThresholds } from './build_budget.js';
 import { pickEnd } from './buildguide_logic.js';   // R200: ved to like nære knuter vinner den som gir en fornuftig stav
+import { dec } from './rest_text.js';
 
 export const BUX = {
   levels: { bro: ['bro1'], kjokkenbro: ['kjokken1'], badebro: ['bad1'], bro2: ['hylle2'], kjokkenbro2: ['kjk2'], barnerom2: ['barn2'], kjokken2: ['kjk6'] },   // vanlige brett: byggestedene som får skjermen
@@ -114,7 +115,7 @@ export function budgetOf({ site, cost, stageBudget = null }) {
   const budget = Number.isFinite(stageBudget) && stageBudget > 0 ? stageBudget : starThresholds(site, true).two.cost;
   return { cost, budget, ratio: budget > 0 ? Math.min(1, cost / budget) : 0, over: cost > budget };
 }
-export const COMMA = (x) => String(+Number(x).toFixed(2)).replace('.', ',');
+export const COMMA = (x) => dec(+Number(x).toFixed(2));
 export const matInfo = (id) => { const m = BUX_VIEW_MATS.find((q) => q.id === id), g = GRID_MAT[id]; return m && g ? { id, icon: m.icon, price: g.price, strength: m.strength, color: g.color } : null; };
 export const strengthBars = (n) => '▮'.repeat(Math.max(0, Math.min(3, n))) + '▯'.repeat(3 - Math.max(0, Math.min(3, n)));
 

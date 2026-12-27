@@ -7,6 +7,7 @@ import { swapPlan, gSwap, hintOf, hintValid, swappable } from './grid_swap.js';
 import { pct } from './grid_stress.js';
 import { isLite, plusText, rowSlots, ROW } from './buildlite_logic.js';   // R236: Lite tekst
 import { steelSvg } from './buildlite_view.js';
+import { dec } from './rest_text.js';
 
 export const swCss = () => `
 #bld .gsw{position:absolute;display:none;z-index:4;pointer-events:auto;height:44px;padding:0 16px;border-radius:22px;border:3px solid #fff;background:#2a6fa8;color:#fff;font:800 14px system-ui;transform:translate(-50%,-50%);white-space:nowrap;box-shadow:0 3px 10px #0008}
@@ -17,7 +18,7 @@ export const swCss = () => `
 `;
 export const swMarkup = () => '<button data-sw="swap" class="gsw"></button>';
 
-const COMMA = (x) => String(+Number(x).toFixed(2)).replace('.', ',');
+const COMMA = (x) => dec(+Number(x).toFixed(2));
 
 export function createSwapUI(ctx) {
   const { root, T, toast, logEv, buzz, audio, grid } = ctx;

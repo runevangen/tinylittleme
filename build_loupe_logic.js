@@ -2,6 +2,7 @@
 // Fingeren dekker stedet du plasserer på. Mens en finger gjør en plasserende handling vises et rundt glass i et hjørne
 // (motsatt side av fingeren) med et utsnitt av byggetegningen rundt fingerpunktet, forstørret 2×/3×/4×.
 // Glasset er en kopi av byggecanvaset (drawImage), ingen ny scene. Visningen ligger i build_loupe_view.js.
+import { dec } from './rest_text.js';
 
 export const LOUPE = {
   size: 140,         // diameter (px), stående (112 + 25 %, ønske fra Rune)
@@ -83,4 +84,4 @@ export const holdReached = (t0, now, still = true) => !!still && t0 != null && n
 export const wantsLoupe = ({ on = true, sim = false, fingers = 1, placing = false } = {}) => !!on && !sim && fingers === 1 && !!placing;
 
 // linja under glasset: lengde/koordinater i rutenett (samme tekst som ellers) eller kort tekst for klassiske deler
-export const partLine = (T, s, u, v) => (s && s.anchored ? T('loupe.anchor') : T('loupe.pos', { m: String(+u.toFixed(2)).replace('.', ','), n: String(+v.toFixed(2)).replace('.', ',') }));
+export const partLine = (T, s, u, v) => (s && s.anchored ? T('loupe.anchor') : T('loupe.pos', { m: dec(+u.toFixed(2)), n: dec(+v.toFixed(2)) }));

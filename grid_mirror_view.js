@@ -6,6 +6,7 @@ import { isLite, rowSlots } from './buildlite_logic.js';   // R236: Lite tekst
 import { copySvg } from './buildlite_view.js';
 import { nearestPoint, gridStep, nodeOf, maxLenOf } from './grid_logic.js';
 import { gMirror, gCopy, copyPlan, selectField, startOffset, gridCost } from './grid_mirror.js';
+import { dec } from './rest_text.js';
 
 export const mirrorCss = () => `
 #bld .bux .bxcopy,#bld .bux .bxcopyx{position:absolute;display:none;z-index:4;pointer-events:auto;box-shadow:0 3px 10px #0008}
@@ -22,7 +23,7 @@ export const mirrorBubbleMarkup = () => '<button data-bx="copy" class="bxcopy"><
 export const mirrorSheetMarkup = () => '<div class="bxsec bxmir"><small></small><div class="bxgrid"><button data-bx="mirrorAdd"></button><button data-bx="mirrorFlip"></button></div></div>';
 
 const r3 = (x) => Math.round(x * 1000) / 1000;
-const COMMA = (x) => String(+Number(x).toFixed(2)).replace('.', ',');
+const COMMA = (x) => dec(+Number(x).toFixed(2));
 
 export function createMirrorUI(ctx) {
   const { root, T, toast, logEv, buzz, audio, grid } = ctx;

@@ -7,6 +7,7 @@ import { GRID_MAT } from './build_materials.js';
 import { isLite, plusText, chipFlag } from './buildlite_logic.js';   // R236: Lite tekst: «+2» uten ordet poeng
 import { nodeOf, gridStep } from './grid_logic.js';
 import { TH, baseOf, trianglesFor, addTriangle, findQuads, diagonalFor, addDiagonal, quadCenter, trussShow, sigOf } from './grid_truss_help.js';
+import { dec } from './rest_text.js';
 
 const SAFE_B = 'max(8px,env(safe-area-inset-bottom))';
 export const trhCss = () => `
@@ -20,7 +21,7 @@ export const trhCss = () => `
 `;
 export const trhMarkup = () => `<div class="gtr"><button data-th="tri" class="tr" hidden></button><button data-th="diag" class="dg" hidden></button><button data-th="help" class="q" aria-label="?">?</button></div>`;
 
-const COMMA = (x) => String(+Number(x).toFixed(2)).replace('.', ',');
+const COMMA = (x) => dec(+Number(x).toFixed(2));
 
 export function createTrussHelp(ctx) {
   const { root, T, toast, logEv, buzz, audio, grid } = ctx;
