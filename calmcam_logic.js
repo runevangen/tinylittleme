@@ -15,6 +15,7 @@ export const CALM = {
   regrip: 0.6,             // dreier du rommet mens tiny går, holder tiny kursen til stikka flyttes så mye (ca. 35°)
   backAfter: 0.9, backCos: 0.77, backV: 1, backT: 0.32, backGrip: 1.3, backKey: 'tlm.calmback',   // R386: går tiny mot deg (innenfor ca. 40°) så lenge (s), svinger bildet en halv omgang på ca. 1,6 s og blir stående bak tiny
   sideAfter: 1, sideCos: 0.64, sideT: 0.52, sideKey: 'tlm.calmside', sideOff: 0.87, sideUndo: 0.5, sideStep: 0.35,   // R387: til siden (50–140° fra rett inn) så lenge: en rolig kvart omgang på ca. 3 s. Styrer du et annet sted i første halvdel, eller slipper før en tredjedel, går bildet tilbake
+  gripSide: 0.7, gripWait: 0.35, gripKeep: 0.35,   // R394: griper tiny en vegg på siden av bildet (mer enn ca. 45° fra rett inn), er opp på stikka likevel opp, og bildet svinger rolig så du ser rett på veggen
   cut: 1, cutHero: 0.6, cutMin: 0.25,   // står kameraet utenfor rommet, skjæres det åpent så langt innenfor veggen (dør, pynt og lister er borte), men aldri inn på tiny
   wall: 0.02,              // en vegg mellom deg og rommet er nesten usynlig
   set: { steermode: 'calm', camdist: 9, pitchbase: 0.6 },   // oppsett B i PRØVEBENK
@@ -62,7 +63,7 @@ export function obliqueNear(m, C) {
 }
 export function createCalmCam() {
   const yaw = { x: 0, v: 0 }, pit = { x: 0, v: 0 }, dis = { x: 0, v: 0 }, fx = { x: 0, v: 0 }, fy = { x: 0, v: 0 }, fz = { x: 0, v: 0 };
-  let on = false, goal = 0, tilt = 0, drg = null, gx = 0, gy = 0, gz = 0, hold = null, tot = 0, tw = CALM.turnT, slow = false, toward = 0, aside = 0, back = 0, raw0 = Math.PI, m0 = 0;
+  let on = false, goal = 0, tilt = 0, drg = null, gx = 0, gy = 0, gz = 0, hold = null, tot = 0, tw = CALM.turnT, slow = false, toward = 0, aside = 0, back = 0, raw0 = Math.PI, m0 = 0, gup = null, gripT = 0, gripDone = false;
   const near = (g) => yaw.x + wrap(g - yaw.x);
   const go = (g) => { slow = false; if (hold === null) hold = goal; goal += wrap(quarter(g) - goal); };
   return {
@@ -73,6 +74,7 @@ export function createCalmCam() {
       pit.x = c.pitch; pit.v = 0; dis.x = c.dist; dis.v = 0; [gx, gy, gz] = c.at; fx.x = gx; fy.x = gy; fz.x = gz; fx.v = fy.v = fz.v = 0;
     },
     stop() { on = false; hold = null; drg = null; },
+    turnTo(y, p, base) { slow = false; if (hold === null) hold = goal; goal = near(y); tilt = p - Math.max(CALM.pitchMin, base); },   // R394: «Vis meg», porter og broer viser veien; stikka holder kursen imens
     face(y) { tilt = 0; go(y); },                        // du ba om det (dobbelttrykk, midtstill): nærmeste faste side
     // R383: dra = se deg fritt rundt, og bildet blir stående der du slipper. px: fingerens vei sidelengs og opp/ned; yaw og pitch: vinklene det gir
     drag(px, py, dyaw, dpitch) {
@@ -86,7 +88,7 @@ export function createCalmCam() {
       if (Math.abs(wrap(quarter(goal) - goal)) < CALM.magnet) goal += wrap(quarter(goal) - goal); return 0;
     },
     // svarer { yaw, pitch, up, dist, x, y, z }: punktet kameraet ser på, og hvordan (up = så mye blikket løftes over punktet)
-    step(dt, { x, y, z, settled, dist, pitch, fov = 60, look = null, walk = null, turnBack = true, turnSide = true }) {
+    step(dt, { x, y, z, settled, dist, pitch, fov = 60, look = null, walk = null, grip = null, turnBack = true, turnSide = true }) {
       if (Math.hypot(x - gx, z - gz) > CALM.snapDist || Math.abs(y - gy) > 14) { gx = x; gy = y; gz = z; fx.x = x; fy.x = y; fz.x = z; fx.v = fy.v = fz.v = 0; }
       const ox = x - gx, oz = z - gz, o = Math.hypot(ox, oz); if (o > CALM.dead) { const k = (o - CALM.dead) / o; gx += ox * k; gz += oz * k; }
       gy = settled ? y : clamp(gy, y - CALM.air, y + CALM.air);
@@ -100,6 +102,8 @@ export function createCalmCam() {
       toward = tow ? toward + dt : Math.max(0, toward - 2 * dt); aside = sid && aside * sd >= 0 ? aside + dt * Math.sign(sd) : 0;
       if (toward > CALM.backAfter) { toward = 0; back = 2; slow = tw = CALM.backT; hold = { y: hold ? hold.y ?? hold : goal, r: raw0, back: true }; goal += (sd > 0 ? -1 : 1) * Math.PI; }
       else if (Math.abs(aside) > CALM.sideAfter) { const s = Math.sign(aside); aside = 0; back = 1; slow = tw = CALM.sideT; hold = { y: goal, r: raw0, side: s, u: 0, g: goal - s * CALM.Q }; goal = hold.g; }
+      if (!grip) { gripT = 0; gripDone = false; }
+      else if (!gripDone && turnSide && !drg && (gripT += dt) > CALM.gripWait) { gripDone = true; if (Math.abs(grip[0] * Math.sin(goal) + grip[1] * Math.cos(goal)) < CALM.gripSide) { back = 3; slow = tw = CALM.sideT; goal = near(Math.atan2(-grip[0], -grip[1])); } }   // én gang per tak: drar du etterpå, blir bildet der du vil
       if (slow && hold?.side) hold.u = Math.max(hold.u, 1 - Math.abs(yaw.x - goal) / CALM.Q);
       if (slow && Math.abs(yaw.x - goal) < 0.02) slow = false;
       tw = drg ? CALM.dragT : tw + ((slow || CALM.turnT) - tw) * Math.min(1, dt * 20); const y0 = yaw.x; spring(yaw, goal, tw, dt); tot += Math.abs(yaw.x - y0);
@@ -110,9 +114,16 @@ export function createCalmCam() {
     },
     // stikka fra skjermen til retning fra blikket (cam.yaw). into: [x, z] mot flaten når tiny henger eller klatrer: opp på stikka er alltid opp
     stick(ix, iz, camYaw, into) {
-      const m = Math.hypot(ix, iz); m0 = m; if (m < 0.05) { if (hold?.side && slow && hold.u < CALM.sideStep) { goal = hold.y; slow = CALM.backT; } hold = null; return [ix, iz]; }
+      const m = Math.hypot(ix, iz); m0 = m; if (m < 0.05) { gup = null; if (hold?.side && slow && hold.u < CALM.sideStep) { goal = hold.y; slow = CALM.backT; } hold = null; return [ix, iz]; }
       let [a, b] = axisStick(ix, iz); const raw = Math.atan2(ix, iz); raw0 = raw;
-      if (into) { hold = null; if (into[0] * Math.sin(camYaw) + into[1] * Math.cos(camYaw) > 0.7) b = -b; return [a, b]; }
+      if (into) {
+        hold = null; const c = Math.cos(camYaw), s = Math.sin(camYaw), d = into[0] * s + into[1] * c, r = into[0] * c - into[1] * s;   // d: veggen vender fra deg (−1) eller mot deg (1); r: den er til høyre (1) eller venstre (−1)
+        if (gup && Math.abs(wrap(raw - gup.r)) > CALM.gripKeep) gup = null;
+        if (!gup && Math.abs(d) < CALM.gripSide) gup = { r: raw, up: Math.abs(b) >= Math.abs(a) ? (b > 0 ? 1 : -1) : Math.sign(a * r), y: goal };   // R394: opp er opp, og rett mot veggen er også opp
+        if (gup) return [gup.up * r * m, -gup.up * d * m];   // holdes til du flytter stikka, også mens bildet svinger
+        if (d > CALM.gripSide) b = -b; return [a, b];
+      }
+      if (gup) { if (Math.abs(wrap(raw - gup.r)) < CALM.gripKeep) hold = { y: gup.y, r: raw }; gup = null; }   // over kanten: samme stikke fortsetter samme vei
       if (hold?.side) {   // R387: u går fra 0 til 1 mens bildet svinger: fra den gamle retningen til den nye, uten brå sving. Rett opp (eller ned) på stikka: den nye retningen gjelder alene
         const H = hold, s = H.side, q = wrap(raw * s), r = wrap(H.r * s);
         if (slow && H.u < CALM.sideUndo && Math.abs(q - r) > CALM.sideOff) { goal = H.y; slow = CALM.backT; hold = null; }

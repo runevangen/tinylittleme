@@ -69,4 +69,16 @@ const pull = (C, px, py, sec, still = 0, o = {}) => { const n = Math.round(sec *
   const src = (await import('node:fs')).readFileSync(new URL('./main.js', import.meta.url), 'utf8'); assert.ok(/CALMDEF = TOUCH && !CINE\.on/.test(src) && /if \(CALMDEF\) calmAll\(store\)/.test(src)); assert.ok(src.indexOf('calmAll(store)') < src.indexOf("store.get('tlm.camdist'"), 'før verdiene leses');
   assert.ok(/gyroSelf \? gyroOffer\(\)/.test(src), 'gyroen tilbys rolig'); assert.ok(/tipup/.test(src) && /body\.tipup #btnBuild/.test((await import('node:fs')).readFileSync(new URL('./build.js', import.meta.url), 'utf8')), 'R392: BYGG-knappen står under hjelpekortet');
 }
+// R394: klatring på en vegg på siden av bildet: opp er opp, mot veggen er opp, ned er ned, også mens bildet svinger; og «Vis meg» dreier bildet dit og tilbake
+{
+  const { createCalmCam } = await import('./calmcam_logic.js'), W = (o, y) => [o[0] * Math.cos(y) - o[1] * Math.sin(y), -o[0] * Math.sin(y) - o[1] * Math.cos(y)], at = { x: 0, y: 2, z: 0, settled: true, dist: 9, pitch: 0.6 };
+  for (const cy of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) for (const into of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const [st, want] of [[[0, 1], 1], [[0, -1], -1], ['mot', 1]]) {
+    const c = createCalmCam(); c.start({ yaw: cy, pitch: 0.6, dist: 9, at: [0, 2, 0] }, true); const rt = into[0] * Math.cos(cy) - into[1] * Math.sin(cy); if (st === 'mot' && Math.abs(rt) < 0.7) continue; const S = st === 'mot' ? [Math.sign(rt), 0] : st;
+    let y = cy; for (let i = 0; i < 240; i++) { const w = W(c.stick(...S, y, into), y); assert.ok((w[0] * into[0] + w[1] * into[1]) * want > 0.9, `kamera ${cy.toFixed(1)}, vegg ${into}, stikke ${S}, bilde ${i}: ${w.map((v) => v.toFixed(2))}`); y = c.step(1 / 60, { ...at, grip: into }).yaw; }
+    if (Math.abs(rt) > 0.7) { assert.ok(Math.abs(Math.sin(y) + into[0]) + Math.abs(Math.cos(y) + into[1]) < 0.05, 'bildet står rett mot veggen'); c.stick(0, 0, y, into); const s = W(c.stick(1, 0, y, into), y); assert.ok(Math.abs(s[0] * into[0] + s[1] * into[1]) < 0.05, 'etterpå er til siden til siden igjen'); }
+  }
+  const c = createCalmCam(); c.start({ yaw: 0, pitch: 0.6, dist: 9, at: [0, 2, 0] }, true); const go = (n) => { let o; for (let i = 0; i < n; i++) { const [a, b] = W(c.stick(0, 1, o ? o.yaw : 0, null), o ? o.yaw : 0); assert.ok(b < -0.95 && Math.abs(a) < 0.2, 'stikka holder kursen mens bildet viser veien'); o = c.step(1 / 60, at); } return o; };
+  c.turnTo(1.2, 0.95, 0.6); let o = go(60); assert.ok(Math.abs(o.yaw - 1.2) < 0.05 && Math.abs(o.pitch - 0.95) < 0.05, 'dit'); c.turnTo(0, 0.6, 0.6); o = go(60); assert.ok(Math.abs(o.yaw) < 0.05 && Math.abs(o.pitch - 0.6) < 0.05, 'og tilbake');
+  assert.ok(/function turnCamera\(toYaw, toPitch\) \{ if \(calmT\.on\) return calmT\.turnTo\(/.test((await import('node:fs')).readFileSync(new URL('./main.js', import.meta.url), 'utf8')));
+}
 console.log('test_calmcam OK');

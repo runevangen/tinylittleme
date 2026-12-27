@@ -1787,7 +1787,7 @@ const mixGet = (id) => store.get('tlm.mix2', {})[id] ?? 1;
 let stickFloat = store.get('tlm.stickfloat', false), mouseLook = store.get('tlm.mouselook', true);
 let camAnim = null;                                                           // mykt kameraskift: {from, to, pf, pt, t}
 const angDiff = (a, b) => ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
-function turnCamera(toYaw, toPitch) { camAnim = { from: cam.yaw, d: angDiff(cam.yaw, toYaw), pf: cam.pitch, pt: toPitch ?? cam.pitch, t: 0 }; lastDrag = -99; }
+function turnCamera(toYaw, toPitch) { if (calmT.on) return calmT.turnTo(toYaw, toPitch ?? cam.pitch, pitchBase); /* R394: Rolig kamera har sin egen bevegelse */ camAnim = { from: cam.yaw, d: angDiff(cam.yaw, toYaw), pf: cam.pitch, pt: toPitch ?? cam.pitch, t: 0 }; lastDrag = -99; }
 const camBehind = () => calmT.on ? calmT.face(Math.atan2(-player.fx, -player.fz)) : turnCamera(Math.atan2(-player.fx, -player.fz), viewFirst ? 0.1 : 0.32);                       // bak figuren, litt ovenfra
 // neste hinder: ruta fra rute-grafen (flater og grep-flater i rekkefølge); uten rute (håndlagde brett) er det målet
 let routeCur = 0, goalLockMsg = 0, goalView = null;
@@ -2125,8 +2125,8 @@ const calmInto = () => { const p = player, c = p.state === 'climb' ? p.climb : p
 function calmFrame(dt) {   // svarer true når det rolige kameraet har tatt bildet
   if (!calmWant()) { if (calmT.on) { calmT.stop(); camFocusY = null; calmLook = 0; } return false; }
   const p = player; camAnim = null; hiTurn = null; if (Math.hypot(p.vx, p.vz) > 0.5) calmLook = 0; if (!calmT.on) { const first = metrics.t < 0.5; calmT.start({ yaw: cam.yaw - gyLook.yaw, pitch: first ? pitchBase : cam.pitch, dist: first ? cam.dist : cam.cur, at: first ? [p.x, p.y, p.z] : [cam.target.x, cam.target.y - 0.62, cam.target.z] }, first); logEv('kamera', 'rolig kamera: på'); }
-  const o = calmT.step(dt, { x: p.x, y: p.y, z: p.z, settled: p.onGround || ['hang', 'mantle', 'swing', 'climb', 'zip'].includes(p.state), dist: cam.dist, pitch: pitchBase, fov: camera.fov, look: gyLook, turnBack: calmBack, turnSide: calmSide, walk: p.onGround && p.state === 'ground' && !p.aiming && !(p.pushT > 0) && p.vx * p.fx + p.vz * p.fz > 0.7 * Math.hypot(p.vx, p.vz) ? [p.vx, p.vz] : null });
-  { const b = calmT.backed; if (b) logEv('kamera', b > 1 ? 'rolig kamera: snur bak figuren (gikk mot deg)' : 'rolig kamera: glir bak figuren (gikk til siden)'); }
+  const o = calmT.step(dt, { x: p.x, y: p.y, z: p.z, settled: p.onGround || ['hang', 'mantle', 'swing', 'climb', 'zip'].includes(p.state), dist: cam.dist, pitch: pitchBase, fov: camera.fov, look: gyLook, turnBack: calmBack, turnSide: calmSide, walk: p.onGround && p.state === 'ground' && !p.aiming && !(p.pushT > 0) && p.vx * p.fx + p.vz * p.fz > 0.7 * Math.hypot(p.vx, p.vz) ? [p.vx, p.vz] : null, grip: calmInto() });
+  { const b = calmT.backed; if (b) logEv('kamera', b > 2 ? 'rolig kamera: svinger mot veggen (klatrer)' : b > 1 ? 'rolig kamera: snur bak figuren (gikk mot deg)' : 'rolig kamera: glir bak figuren (gikk til siden)'); }
   cam.yaw = o.yaw; cam.pitch = o.pitch - o.up; cam.cur = o.dist; camFocusY = o.y; cam.target.set(o.x, o.y + 0.62 + cineH, o.z);
   if (!window.__camLock) { const c = Math.cos(o.pitch), yv = o.yaw + ggYaw(ggSt); camera.position.set(o.x + Math.sin(yv) * c * o.dist, cam.target.y + Math.sin(o.pitch) * o.dist, o.z + Math.cos(yv) * c * o.dist); const g = o.pitch - o.up, h = Math.cos(g) * o.dist; camera.lookAt(camera.position.x - Math.sin(yv) * h, camera.position.y - Math.sin(g) * o.dist, camera.position.z - Math.cos(yv) * h); }   // R384: blikket kan løftes over tiny
   return true;
