@@ -8,6 +8,7 @@ export const LOGO = {
   ratio: 335 / 208,             // bredde / høyde på logofilene
   splashMaxMs: 6000,            // lasteskjermen lukkes uansett etter dette (også hvis menyen aldri kommer)
   splashMinMs: 700,             // vises minst så lenge (så den ikke blinker forbi)
+  arriveMs: 450,                // R417: er Tiny på broen synlig, får den gå fram til flagget først
   fadeMs: 350,
   icons: { favicon: 'favicon-32.png', apple: 'icon-180.png', i192: 'icon-192.png', i512: 'icon-512.png' },
   theme: '#F7B500',

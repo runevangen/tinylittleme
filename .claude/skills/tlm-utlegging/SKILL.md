@@ -7,6 +7,7 @@ description: Legg ut en ferdig endring i tinylittleme: versjon, CHANGELOG, NYTT-
 Mål: brukeren tester fra GitHub Pages (`main`), så hver ferdig endring skal ut uten å spørre, men bare når alt er grønt.
 
 1. **Versjon:** øk `VERSION` i `version.js` (sjekk først `git fetch origin main` og `git show origin/main:version.js`; runneren kan ha økt den). Aldri skriv filen med `open('w').write(open().read())`: den blir tom.
+   Når alle `.js`-filer er ferdige: `node tools/pack.mjs` (R416), og på nytt etter sammenslåing hvis en fil kom inn.
 2. **CHANGELOG.md:** én linje øverst (`- **2.NNN** – Rxx: hva og hvorfor (filer)`).
 3. **NYTT-meny (R83):** hver brukersynlig endring får rad i `changes_data.js` (id, version, date, title, how, level, spot) *og* engelsk rad i `changes_text.js` (`'<id>': [null, enTitle, enHow]`). `how` = 1–3 trinn med knappene (TA, HOPP, GREP, ⚙ …), ikke taster. Bruk ekte linjeskift, aldri bokstavelig `\n`.
 4. **ROADMAP/INNSTILLINGER:** marker punktet `[x]` i `docs/ROADMAP.md`; nye innstillinger i `docs/INNSTILLINGER.md`.

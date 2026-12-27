@@ -15,15 +15,20 @@ const srv = http.createServer((q, r) => {
   await new Promise((ok) => srv.listen(0, ok)); const port = srv.address().port;
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   const bad = [];
-  for (const url of ['/', '/?level=bad&start=0']) {
+  // R416: både filene i roten og den pakkede koden (pakke/) som spillerne får. Pakken prøves bare når den hører til versjonen; ellers bruker siden filene i roten
+  const vt = fs.readFileSync(path.join(root, 'version.js'), 'utf8'), ver0 = (vt.match(/VERSION = '([^']+)'/) || [])[1], packed = ((vt.match(/PACK = '([^:']+):/) || [])[1]) === ver0;
+  if (!packed) console.log('merk: koden er ikke pakket for denne versjonen (node tools/pack.mjs)');
+  for (const url of ['/', '/?level=bad&start=0', ...(packed ? ['/?pack=1', '/?level=bygglab&start=0&pack=1'] : [])]) {
     const pg = await (await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] })).newPage(); const errs = []; let failNow; const failed = new Promise((r) => { failNow = r; });   // feiler fort: første pageerror eller 4xx avbryter ventingen (i stedet for å vente 120 s)
     pg.on('pageerror', (e) => { errs.push('pageerror: ' + e.message.slice(0, 250)); failNow(false); });
     pg.on('console', (m) => m.type() === 'error' && errs.push('console: ' + m.text().slice(0, 250)));
     pg.on('response', (r) => { if (r.status() >= 400) { errs.push(r.status() + ' ' + r.url().slice(-80)); failNow(false); } });
+    const rootJs = []; pg.on('request', (r) => { const m = new URL(r.url()).pathname.match(/^\/([a-z0-9_]+\.js)$/); if (m && m[1] !== 'version.js') rootJs.push(m[1]); });
     await pg.goto(`http://localhost:${port}${url}`);
     const ok = await Promise.race([pg.waitForFunction(() => window.__game && window.__game.LEVEL, null, { timeout: 120000 }).then(() => true, () => false), failed]);
     const ver = await pg.evaluate(() => (document.getElementById('hud') || {}).textContent || '').catch(() => '');
     console.log(`${url}: ${ok ? 'startet' : 'STARTET IKKE'}${errs.length ? ', ' + errs.length + ' feil' : ''}${ver ? ' · ' + ver.trim().slice(0, 40) : ''}`);
+    if (/pack=1/.test(url) === !!rootJs.length) errs.push(rootJs.length ? `pakken henter filer fra roten: ${rootJs.slice(0, 3)}` : 'filene i roten ble ikke brukt');
     if (!ok || errs.length) bad.push(`${url}: ${ok ? '' : 'startet ikke; '}${errs.slice(0, 3).join(' | ')}`);
     await pg.context().close();
   }

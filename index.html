@@ -202,9 +202,19 @@
   #panel small{display:block;margin-top:8px;color:#555;line-height:1.4}
   /* startskjerm (v0.73): meny over spillet; ⚙ fra menyen legger innstillingene øverst */
   /* R134: lasteskjerm med logo; ligger over alt, tar aldri imot trykk, og lukkes av CSS selv om ingenting annet laster */
-  #splash{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#2b3550,#141a2c);pointer-events:none;opacity:1;transition:opacity .35s;animation:splashgone .01s linear 8s forwards}
+  #splash{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;gap:min(34px,5vh);align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#2b3550,#141a2c);pointer-events:none;opacity:1;transition:opacity .35s;animation:splashgone .01s linear 75s forwards}
   #splash.out{opacity:0}#splash img{width:min(360px,78vw);height:auto;max-height:50vh;object-fit:contain}
   @keyframes splashgone{to{opacity:0;visibility:hidden}}
+  /* R417: Tiny går over broen mens spillet hentes. Bare transform og opacity, så det går jevnt også når spillkoden arbeider */
+  #loadw{width:min(340px,86vw);text-align:center;color:#fff;font-family:system-ui,sans-serif;opacity:0;transition:opacity .25s}#loadw.on{opacity:1}
+  #loadb{position:relative;height:118px;overflow:hidden}
+  #loadb .cl{position:absolute;bottom:0;width:15%;height:36px;background:#5c7a4a;border-top:6px solid #86a86b;border-radius:3px 3px 0 0}#loadb .cl.r{right:0}#loadb .cl.l{left:0}
+  #loadb .pl{position:absolute;bottom:26px;height:10px;width:6.4%;background:#c98b4e;border:1.5px solid #7a4e22;border-radius:2px;opacity:0;transform:translateY(-14px);transition:opacity .18s,transform .18s}#loadb .pl.on{opacity:1;transform:none}
+  #loadb .fl{position:absolute;right:3%;bottom:36px;width:10%;height:66px;border-left:4px solid #e6edf5}#loadb .fl::after{content:'';position:absolute;left:0;top:2px;width:28px;height:20px;background:#22c55e;clip-path:polygon(0 0,100% 0,72% 50%,100% 100%,0 100%)}
+  #loadt{position:absolute;left:0;bottom:33px;width:100%;transform:translateX(0);transition:transform .45s linear}#loadt svg{display:block;width:62px;height:74px;margin-left:-6px;transform-origin:50% 95%;animation:loadbob .32s ease-in-out infinite alternate}#loadw.done #loadt svg{animation:none}
+  @keyframes loadbob{from{transform:rotate(-4deg)}to{transform:rotate(4deg) translateY(-4px)}}
+  #loadp{font-size:30px;font-weight:800;margin-top:10px;font-variant-numeric:tabular-nums}#loads{font-size:16px;opacity:.8;margin-top:2px}
+  @media (orientation:landscape) and (max-height:520px){#splash img{max-height:34vh}#loadp{font-size:24px;margin-top:6px}}
   #start{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom);background:radial-gradient(ellipse at 50% 35%,#2b3550cc,#141a2cf2);backdrop-filter:blur(5px);color:#fff;text-align:center;touch-action:manipulation}
   #start h1{margin:0;font:800 clamp(34px,9vw,56px)/1 Georgia,serif;font-style:italic;color:#ffd9a0;text-shadow:0 3px 14px #0008}
   #start .tag{max-width:min(420px,88vw);font:500 15px/1.4 system-ui;color:#dfe6f5;margin:0 0 14px}
@@ -303,21 +313,43 @@
 // Uten dette kunne nettleseren (særlig på mobil) bli sittende med gamle filer i flere minutter, eller blande gamle og nye.
 // Gjøres mens siden leses inn (før noen modul er lastet), så import-kartet virker i alle nettlesere som støtter slike kart.
 (function () {
-  var v = String(Date.now());
-  try { var x = new XMLHttpRequest(); x.open('GET', './version.js?t=' + Date.now(), false); x.send(); var m = x.status === 200 && x.responseText.match(/VERSION = '([^']+)'/); if (m) v = m[1]; } catch (e) { /* uten nett: bruk det som finnes */ }
+  var v = String(Date.now()), txt = '', retry = false;
+  try { var x = new XMLHttpRequest(); x.open('GET', './version.js?t=' + Date.now(), false); x.send(); var m = x.status === 200 && x.responseText.match(/VERSION = '([^']+)'/); if (m) { v = m[1]; txt = x.responseText; } } catch (e) { /* uten nett: bruk det som finnes */ }
   // R275: oppstartsvakt. Har en tidligere start feilet for denne versjonen, hentes alle filene med et ekstra merke (forbi nettleserens og nettverkets mellomlager).
-  try { var fr = JSON.parse(window.localStorage.getItem('tlm.bootfresh') || 'null'); if (fr && fr.v === v && fr.f) v = v + '.' + fr.f; } catch (e) { /* uten lagring */ }
+  try { var fr = JSON.parse(window.localStorage.getItem('tlm.bootfresh') || 'null'); if (fr && fr.v === v && fr.f) { retry = true; v = v + '.' + fr.f; } } catch (e) { /* uten lagring */ }
   window.__assetV = v;
-  try { if (window.localStorage && window.localStorage.getItem('tlm.showlogo') === 'false') { var sp = document.createElement('style'); sp.textContent = '#splash{display:none!important}'; document.head.appendChild(sp); } } catch (e) { /* uten lagring: vis lasteskjermen */ }
+  // R416: pakket kode (én stor fil i pakke/, laget av tools/pack.mjs): omtrent halvparten å hente. Brukes bare når den hører til denne versjonen. Etter en mislykket start, med ?raw=1 og på localhost (uten ?pack=1) hentes filene i roten som før.
+  var pk = txt.match(/PACK = '([^:']+):(main-[A-Z0-9]+\.js)'/), pf = txt.match(/PACK_FILES = '([^']+)'/), q = location.search, local = /^(localhost|127\.|192\.168\.|\[::1\]|$)/.test(location.hostname);
+  window.__pack = pk && pk[1] === v && !retry && !/[?&]raw=1/.test(q) && (!local || /[?&]pack=1/.test(q)) ? './pakke/' + pk[2] : null;
+  window.__packFiles = window.__pack && pf ? pf[1].split(',').map(function (s) { var a = s.split(':'); return { url: './' + a[0], bytes: +a[1] }; }) : null;   // R417: filene som må hentes før start, med størrelse, til prosenten på lasteskjermen
+  try { if (window.localStorage && window.localStorage.getItem('tlm.showlogo') === 'false') { var sp = document.createElement('style'); sp.textContent = '#splashimg{display:none!important}'; document.head.appendChild(sp); } } catch (e) { /* uten lagring: vis lasteskjermen */ }
   const files = ['main', 'opening_view', 'build_bang_view', 'rest_text', 'challenge_logic', 'startup_logic', 'calmhelp_logic', 'mybridges_logic', 'mybridges_view', 'draug_logic', 'draug_view', 'physics', 'selbar_view', 'buildbot_logic', 'buildbot_view', 'build_sack_logic', 'build_sackcap_logic', 'build_sackcap_view', 'build_kollaps_logic', 'build_wizard_logic', 'build_wizard_view', 'build_walk_logic', 'build_gait_logic', 'build_world_logic', 'build_world_trans', 'build_hero3d_logic', 'build_cine_logic', 'build_c3smooth_logic', 'build_brkflow_logic', 'build_r346_logic', 'build_r352_logic', 'build_r388_logic', 'build_calmcine_logic', 'build_deckwalk_logic', 'build_cine3d_glide_logic', 'build_cine3d_logic', 'build_floor3d_logic', 'build_cine3d_view', 'build_camtake_logic', 'build_strain_logic', 'build_strain_view', 'build_tension_logic', 'build_chain_draw', 'brofart_logic', 'difficulty', 'difficulty_view', 'furniture', 'props', 'look', 'atmos', 'atmos_logic', 'softlight', 'softlight_logic', 'shaderwarm', 'flyt_logic', 'dom_write', 'build_hitch_logic', 'hero', 'audio', 'audio_fx', 'audio_events_logic', 'audiosession_logic', 'flag_fixes', 'flag_tabs_logic', 'audio_samples', 'voice', 'i18n', 'camera_util', 'camcalm_logic', 'viewcam_logic', 'goalglance_logic', 'camdrag', 'settings_util', 'settings_ctx', 'ants', 'foes', 'creatures', 'creatures_view', 'wasp', 'wasp_view', 'boss', 'boss_model', 'boss_ui', 'collect', 'puzzle', 'puzzle_view', 'plates_logic', 'workshop_logic', 'slickmark_logic', 'plates_view', 'stue_logic', 'version', 'level', 'kinds', 'toys', 'toys_live', 'toy_kick', 'toys_view', 'shortcut', 'music', 'grade', 'grade_apply', 'story', 'polish', 'hero_move', 'variant', 'variant_view', 'perf_budget', 'perf2_logic', 'markers', 'markers_logic', 'readable', 'readable_view', 'overview', 'overview_logic', 'rewards', 'rewards_view', 'intro', 'intro_view', 'goals', 'firstrun_logic', 'firstrun_view', 'goal_lock_logic', 'goals_view', 'topband_logic', 'topband_view', 'flag_logic', 'build', 'build_logic', 'partsbonus_logic', 'build_zoom', 'build_loupe_logic', 'build_loupe_view', 'buildnext_logic', 'buildnext_view', 'buildlock_logic', 'buildlock_view', 'build_phys', 'build_spring_logic', 'build_spring_view', 'grid3d_logic', 'build_phys3', 'grid3d_cam', 'grid3d_site', 'grid3d_missions', 'grid3d_ctl', 'grid3d_world', 'grid3d_view', 'build_capacity', 'build_materials', 'build_roles', 'build_roles_view', 'build_nofloor', 'grid_logic', 'grid_guide_logic', 'grid_play', 'grid_guide_view', 'roadhint_logic', 'grid_view', 'grid_mirror', 'grid_mirror_view', 'grid_truss_help', 'grid_truss_view', 'grid_swap', 'grid_swap_view', 'grid_brace_logic', 'grid_brace_view', 'grid_25d', 'grid25d_view', 'build_view25', 'build_view25_view', 'bygg_real_logic', 'bygg_real_view', 'bygg_obj_logic', 'bygg_story_logic', 'bygg_story_view', 'bygg_obj_view', 'buildstyle_logic', 'buildstyle_view', 'build_flag_logic', 'build_flag_view', 'buildux_logic', 'buildzone_logic', 'buildzone_view', 'buildux_land_logic', 'buildux_land_view', 'buildux_view', 'build_touch_logic', 'build_viewport_logic', 'build_viewport_view', 'build_tap_logic', 'buildinfo_logic', 'buildhow_logic', 'buildhow_view', 'buildlevel_logic', 'buildguide_logic', 'buildguide_view', 'buildtpl_logic', 'buildtpl_view', 'grid_stress', 'grid_example', 'grid_stage', 'build_eff_logic', 'build_truss', 'build_stress', 'build_world', 'build_step3d_logic', 'build_beamsolid_logic', 'build_live_logic', 'build_bounce_logic', 'build_bend_logic', 'corners_logic', 'corners_view', 'peakinfo_logic', 'peakinfo_view', 'buildlite_logic', 'buildlite_view', 'buildname_logic', 'buildname_view', 'buildclear_logic', 'buildclear_view', 'build_tex_logic', 'build_atlas', 'build_tex', 'build_toys', 'build_toys_view', 'build_budget', 'build_loads', 'build_juice_logic', 'build_sway_logic', 'dagens_logic', 'autoload_logic', 'build_loads_view', 'build_replay', 'build_runstate', 'build_replay_view', 'build_ghost', 'buildspan_logic', 'buildspan_view', 'buildsay_view', 'buildghostw_logic', 'buildghostw_view', 'buildreq_logic', 'buildhelp_logic', 'buildhelp_view', 'build_net', 'floordetail', 'floordetail_logic', 'wall_decor_logic', 'wall_decor', 'room_shape_logic', 'room_shape', 'wall_things_logic', 'wall_things', 'room_light_logic', 'room_light', 'fallheight_logic', 'fallheight', 'fpsrun_logic', 'gyro_logic', 'gyro_view', 'lookturn_logic', 'camglide_logic', 'fpsrun_view', 'solid_decor_logic', 'landing', 'finpuss', 'lekerom_logic', 'lekerom_view', 'feedback_send', 'combos', 'vault_anim', 'climbfeel', 'climb_ik_logic', 'climb_ik_view', 'slope_ik', 'onethumb_logic', 'calmcam_logic', 'gyrolook_logic', 'bench_logic', 'bench_view', 'drawers', 'guide_logic', 'markers_rank', 'guide_view', 'goalway_logic', 'goalway_view', 'flood_logic', 'flood_view', 'beta_data', 'beta_logic', 'bygglab_logic', 'bygglab_view', 'labhint_logic', 'labpieces_logic', 'ropeflat_logic', 'build_bridge', 'build_family', 'build_family_view', 'build_solid', 'labhint_view', 'byggeskole_logic', 'badebro_logic', 'stars2_data', 'stars2_logic', 'missing_logic', 'whatnow_logic', 'whatnow_view', 'dag_logic', 'dukkehus_logic', 'dukkehus_view', 'stars2_view', 'round2_logic', 'byggeskole_view', 'bygging_logic', 'bygging_view', 'cinema_logic', 'cinema_view', 'version_check_logic', 'version_check_view', 'fixes_logic', 'fixes_text', 'fixes_view', 'changes_data', 'changes_text', 'changes_logic', 'settings_text', 'levels_lang', 'storage_logic', 'storage_view', 'privacy_logic', 'privacy_view', 'stats_logic', 'stats_net', 'logo_logic', 'logo_view', 'leveleditor_logic', 'rooms_logic', 'rooms_text', 'rooms_view', 'scene2level_core', 'leditor_logic', 'leditor_text', 'kindnames', 'leditor_view', 'scan_logic', 'scan_view'];
-  var imports = { three: './lib/three.module.min.js' }; files.forEach(function (f) { imports['./' + f + '.js'] = './' + f + '.js?v=' + v; });
+  window.__rootFiles = files;
+  var imports = { three: './lib/three.module.min.js' }; if (!window.__pack) files.forEach(function (f) { imports['./' + f + '.js'] = './' + f + '.js?v=' + v; });
   document.write('<script type="importmap">' + JSON.stringify({ imports: imports }) + '<\/script>');
 })();
 </script>
 </head>
 <body>
-<div id="splash"><img id="splashimg" alt="tinylittleme" width="335" height="208"></div>
-<script>(function(){var i=document.getElementById("splashimg");if(i){i.addEventListener("error",function(){var s=document.getElementById("splash");if(s)s.style.display="none"});i.src="./brand/logo-mork.png?v="+window.__assetV}})();</script>
+<div id="splash"><img id="splashimg" alt="tinylittleme" width="335" height="208">
+  <div id="loadw" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div id="loadb"><div class="cl l"></div><div class="cl r"></div><div class="fl"></div><div id="loadt"><svg class="shero hi" viewBox="0 0 80 96" aria-hidden="true"><ellipse cx="40" cy="92" rx="22" ry="4" fill="#0004"/><path d="M26 54 L12 62" stroke="#f2c29b" stroke-width="7" stroke-linecap="round"/><path d="M54 54 L68 44" stroke="#f2c29b" stroke-width="7" stroke-linecap="round"/><rect x="27" y="48" width="26" height="30" rx="9" fill="#d9692a"/><rect x="27" y="48" width="26" height="6" rx="3" fill="#1f9a94"/><rect x="29" y="74" width="9" height="16" rx="4" fill="#35475a"/><rect x="42" y="74" width="9" height="16" rx="4" fill="#35475a"/><circle cx="40" cy="30" r="20" fill="#f2c29b"/><path d="M19 27 Q20 5 40 6 Q60 5 61 27 Q50 20 40 21 Q30 20 19 27Z" fill="#f0b530"/><path d="M19 27 Q30 20 40 21 Q50 20 61 27" stroke="#c98f1c" stroke-width="2" fill="none"/><circle cx="40" cy="12" r="3.5" fill="#fff6c8"/><circle cx="33" cy="32" r="3" fill="#222"/><circle cx="47" cy="32" r="3" fill="#222"/><path d="M32 41 Q40 49 48 41" stroke="#222" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></div></div><div id="loadp">0 %</div><div id="loads"></div></div></div>
+<script>
+// R417: lasteskjermen viser hvor langt det er igjen. window.__load(0–1) flytter Tiny; bare framover. Vises først når det har tatt et halvt sekund.
+(function () {
+  var w = document.getElementById('loadw'), b = document.getElementById('loadb'), t = document.getElementById('loadt'), P = document.getElementById('loadp'), S = document.getElementById('loads'), N = 11, pl = [], at = 0, en = false;
+  try { var ks = Object.keys(localStorage), l = JSON.parse(localStorage.getItem('tlm.lang') || 'null'); en = l ? l === 'en' : !ks.some(function (k) { return /^tlm\.(cleared|progress|storySeen|badges|fr\.hints|stats|difficulty)/.test(k); }) && !/^(nb|nn|no|sv|da)\b/i.test((navigator.languages || [navigator.language])[0] || ''); } catch (e) { /* uten lagring */ }
+  var TX = en ? ['Loading the game …', 'Getting the room ready …', 'Ready!'] : ['Henter spillet …', 'Gjør klar rommet …', 'Klart!'];
+  w.setAttribute('aria-label', en ? 'Loading' : 'Laster'); S.textContent = TX[0];
+  for (var i = 0; i < N; i++) { var d = document.createElement('div'); d.className = 'pl'; d.style.left = (15 + i * 70 / N) + '%'; b.insertBefore(d, t); pl.push(d); }
+  window.__load = function (p) {
+    p = Math.min(1, p); if (!(p > at)) return; at = p; var n = Math.floor(p * 100);
+    t.style.transform = 'translateX(' + (p * 78) + '%)'; P.textContent = n + ' %'; w.setAttribute('aria-valuenow', n); S.textContent = TX[p >= 1 ? 2 : p >= 0.8 ? 1 : 0];
+    for (var i = 0; i < N; i++) if (p * 78 + 14 > 15 + i * 70 / N) pl[i].className = 'pl on';
+    if (p >= 1) w.className += ' done';
+  };
+  setTimeout(function () { if (at < 1) { w.className += ' on'; window.__loadShown = true; } }, 500);
+})();
+(function(){var i=document.getElementById("splashimg");if(i){i.addEventListener("error",function(){i.style.display="none"});i.src="./brand/logo-mork.png?v="+window.__assetV}})();</script>
 <canvas id="c"></canvas>
 <div id="hud"></div>
 <div id="fps"></div>
@@ -412,7 +444,26 @@
     if (Date.now() - t0 > 60000 && !document.hidden) fail('tidsavbrudd: ikke startet etter 60 s');
   }, 1000);
 })();
-document.write('<script type="module" src="./main.js?v=' + window.__assetV + '" onerror="window.__bootLoadErr&&window.__bootLoadErr()"><\/script>');
+// R417: hent pakken med telling først (0–80 %), og start den så fra mellomlageret. Går tellingen galt, startes spillet likevel på vanlig måte.
+(function () {
+  var L = window.__load || function () {}, F = window.__packFiles, started = false;
+  function start() {
+    if (started) return; started = true;
+    var s = document.createElement('script'); s.type = 'module'; s.src = window.__pack || './main.js?v=' + window.__assetV; s.onerror = function () { window.__bootLoadErr && window.__bootLoadErr(); }; document.body.appendChild(s);
+  }
+  if (F && window.fetch && window.Promise) {
+    var sum = 0, got = 0; F.forEach(function (f) { sum += f.bytes; });
+    Promise.all(F.map(function (f) {
+      return fetch(f.url).then(function (r) {
+        if (!r.ok) throw new Error(r.status); if (!r.body || !r.body.getReader) return r.arrayBuffer().then(function () { got += f.bytes; L(0.8 * got / sum); });
+        var rd = r.body.getReader(); return (function next() { return rd.read().then(function (x) { if (x.done) return; got += x.value.length; L(Math.min(0.8, 0.8 * got / sum)); return next(); }); })();
+      });
+    })).then(start, start); return;
+  }
+  // filene i roten: tell hvor mange som er kommet
+  try { var seen = 0, all = window.__rootFiles.length; new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { if (/\.js(\?|$)/.test(e.name)) seen++; }); L(Math.min(0.8, 0.8 * seen / all)); }).observe({ type: 'resource', buffered: true }); } catch (e) { /* ikke støttet: Tiny går når rommet gjøres klart */ }
+  start();
+})();
 </script>
 </body>
 </html>

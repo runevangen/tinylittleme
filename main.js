@@ -290,7 +290,7 @@ else if (levelId && levelId !== 'soverom') {
   try {
     const r = await fetch(`./levels/${encodeURIComponent(levelId)}.level.json?v=${encodeURIComponent(window.__assetV || VERSION)}`);       // brettet følger versjonen, så et ombygd brett ikke hentes fra mellomlageret
     if (!r.ok) throw new Error(r.status);
-    LEVEL = await r.json(); levelName = levelId;
+    LEVEL = await r.json(); levelName = levelId; window.__load?.(0.86);
   } catch { LEVEL = null; }
 }
 if (!LEVEL) { LEVEL = (await import('./level.js')).LEVEL; levelId = 'soverom'; }
@@ -4600,7 +4600,7 @@ function warmUpSpread() {
     try { fn(); } finally { if (sc) { renderer.setScissorTest(false); renderer.setScissor(0, 0, innerWidth, innerHeight); } for (const o of fc) o.frustumCulled = true; for (const [o, v] of was) o.visible = v; for (const o of hidden) o.visible = false; }
   };
   const run = (s) => {
-    warmProg.i++;
+    warmProg.i++; window.__load?.(0.9 + 0.09 * warmProg.i / Math.max(1, warmProg.n));   // R417
     if (s.kind === 'tex') { for (const t of texs.slice(s.from, s.to)) { try { renderer.initTexture(t); } catch { /* ikke støttet */ } } }
     else if (s.kind === 'draw') { const only = new Set(s.idx.map((i) => items[i])); for (const o of transItems) only.add(o); withVisible(only, () => { renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); }); }
     else if (s.kind === 'fades') {

@@ -38,6 +38,10 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R417 · Fra Rune: lasteskjerm som viser hvor langt det er igjen (v2.495)
+Tiny går over broen mot flagget. 0–80 % er bytes som er hentet, resten er at rommet gjøres klart. Vises først etter et halvt sekund, også ved bytte av rom.
+### [x] R416 · Fra Rune: raskere lasting, koden pakkes ved utlegging (v2.495)
+`node tools/pack.mjs` etter versjonsøkning og før commit. Pakken gjelder bare sin egen versjon; ellers brukes filene i roten.
 ### [x] R415 · Fra Rune: et brobrett åpnes når et rom er klart (v2.494)
 Rekkefølgen står i `BRIDGE_OF` (`dag_logic.js`). Vises på målskjermen, i Dukkehuset og under BROBRETT i Velg brett.
 ### [x] R414 · Fra Rune: Dodraugen er «noen» (v2.494)

@@ -12,3 +12,7 @@ bilder/
 research_notes/
 reports/
 !brand/*.png
+
+# R416: midlertidig mappe under pakking
+.pakke-*/
+node_modules/

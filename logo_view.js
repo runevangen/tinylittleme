@@ -1,5 +1,5 @@
 // R134: visning av logoen: stil for hovedmenyen og styring av lasteskjermen (#splash i index.html). Lasteskjermen blokkerer aldri:
-// den har pointer-events:none, en CSS-animasjon lukker den uansett (selv om denne modulen aldri laster), og den fjernes hvis bildet ikke laster.
+// den har pointer-events:none, en CSS-animasjon lukker den uansett (selv om denne modulen aldri laster), og mangler bildet, vises bare Tiny på broen (R417).
 import { LOGO, menuLogoHtml, splashCloseDelay } from './logo_logic.js';
 
 export function createLogo({ doc = document, win = window, logEv = () => {}, getOn = () => true, version = '', now = () => Date.now() } = {}) {
@@ -17,7 +17,8 @@ export function createLogo({ doc = document, win = window, logEv = () => {}, get
   }
   function schedule() {
     if (st.closed) return; if (st.timer) win.clearTimeout(st.timer);
-    const d = splashCloseDelay({ elapsed: now() - st.t0, menuShown: st.shown });
+    if (st.shown) win.__load?.(1);   // R417: Tiny når flagget
+    const d = Math.max(splashCloseDelay({ elapsed: now() - st.t0, menuShown: st.shown }), st.shown && win.__loadShown ? LOGO.arriveMs : 0);
     st.timer = win.setTimeout(() => closeSplash(st.shown ? st.why || 'menyen vises' : 'tidsfrist'), d);
   }
   // kalles fra showStart: setter logoen inn i menyen (eller vanlig tekst når valget er av) og lukker lasteskjermen
@@ -31,6 +32,6 @@ export function createLogo({ doc = document, win = window, logEv = () => {}, get
   // R324: spillet er klart (forvarmingen før første bilde er ferdig): lasteskjermen lukkes når den har stått minst splashMinMs, ikke først etter splashMaxMs
   function ready(why = 'spillet er klart') { if (st.closed) return; st.shown = true; st.why = why; schedule(); }
   const sp = splash();
-  if (sp) { const im = sp.querySelector('img'); if (im) im.addEventListener('error', () => closeSplash('bildet lastet ikke', true)); if (!getOn()) closeSplash('valget er av', true); else schedule(); }
+  if (sp) schedule();   // R417: uten logo (valget er av, eller bildet mangler) står fortsatt Tiny på broen der
   return { menu, ready, closeSplash, st };
 }

@@ -1,6 +1,7 @@
 # Arbeidsregler for tinylittleme
 
 - **Nye filer:** en ny `.js`-modul i roten må legges i lista `files` i `index.html` (den laster filene med `?v=<versjon>` så brukeren alltid får nyeste). En test passer på dette.
+- **Pakking (R416):** etter at `VERSION` er økt og alle `.js`-filer er ferdige, kjør `node tools/pack.mjs` før testene og commit. Den lager `pakke/` og skriver `PACK` i `version.js`; spillerne får pakken. Rediger aldri i `pakke/`. Endres en fil etterpå, pakk på nytt (`test_pakke.mjs` sier fra). Uten pakking virker spillet fortsatt, bare med tregere lasting.
 - **Nivåer:** et nytt eller endret brett skal gås med `node tools/walk_route.mjs levels/<navn>.level.json` før det legges ut (se `docs/NIVAER.md`). Nivåene sjekkes av `npm test`. Nivå 4–6 lages av grunnscenene med `node tools/make_variants.mjs` (kjør på nytt hvis en grunnscene endres).
 - **Versjonsnummer:** for hver endring som committes: øk `VERSION` i `version.js` og legg en linje øverst i `CHANGELOG.md`. Versjonen vises i HUD-en i spillet, slik at brukeren ser hvilken versjon som kjører (spillet testes fra GitHub Pages / `main`).
 - `npm test` skal være grønn før commit.
