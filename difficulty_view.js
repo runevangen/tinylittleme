@@ -11,7 +11,7 @@ const CSS = `#start.dfl{justify-content:flex-start;overflow-y:auto;-webkit-overf
 #quitmenu{margin-top:4px}`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-export function createDifficultyView({ $, lang, logEv }) {
+export function createDifficultyView({ score = () => true, $, lang, logEv }) {
   const L = () => lang();
   if (!document.getElementById('dfcss')) { const s = document.createElement('style'); s.id = 'dfcss'; s.textContent = CSS; document.head.appendChild(s); }
   const root = () => $('start');
@@ -32,7 +32,7 @@ export function createDifficultyView({ $, lang, logEv }) {
     const el = root(), open = unlockedLevels(levels, cleared, getBadges(st));
     el.classList.add('dfl');
     el.innerHTML = `<h1>${esc(dt(L(), 'df.pick'))}</h1><p class="tag">${esc(dt(L(), open.length ? 'df.pickSub' : 'df.pickNone'))}</p>`
-      + open.map((l) => `<button class="mbtn sec lvrow" data-l="${l.id}"><span>${esc(l.label)}${cleared && cleared[l.id] ? ' ✓' : ''}<small>${esc(dt(L(), 'df.fresh'))}</small></span><span>${badgeRow(st, l.id)}</span></button>`).join('')
+      + open.map((l) => `<button class="mbtn sec lvrow" data-l="${l.id}"><span>${esc(l.label)}${cleared && cleared[l.id] ? ' ✓' : ''}<small>${esc(dt(L(), 'df.fresh'))}</small></span>${score() ? `<span>${badgeRow(st, l.id)}</span>` : ''}</button>`).join('')
       + (building ? building.html : '')   // R133: gruppen BYGGING nederst (BYGGESKOLE og 3D-LAB), tegnet av bygging_view.js
       + `<button class="mbtn sec" id="dfBack">${esc(dt(L(), 'df.back'))}</button>`;
     if (building) for (const [id, fn] of Object.entries(building.on || {})) { const b = $(id); if (b) b.onclick = fn; }

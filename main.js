@@ -125,7 +125,7 @@ import { createTopBand } from './topband_view.js';   // R53: dynamisk toppbånd
 import { PRIO } from './topband_logic.js';
 import { slickGrabNear, createSlickWarn } from './slickmark_logic.js';   // R229: «Glatt – kan ikke gripes»
 import { createSlickTracker, nextLevelOf, isLastLevel } from './workshop_logic.js';   // R63: verkstedet: glatte flater og nivårekkefølge
-import { introKey, shouldShowIntro, finishData, winHTML, showCard, heroSVG, totals, endHTML } from './story.js';
+import { introKey, shouldShowIntro, finishData, winHTML, noPoints, showCard, heroSVG, totals, endHTML } from './story.js';
 import { firstTarget, reachedFirst, createSweep, sweepPose } from './intro.js';
 import { createIntroView } from './intro_view.js';
 import { initBoss, resetBoss, stepBoss } from './boss.js';   // R9: sjef-maur i siste rom (egen logikk, modell og helsebar)
@@ -208,7 +208,7 @@ import { ROADHINT } from './roadhint_logic.js';   // R325
 import { ROLE_GAP } from './build_roles.js';   // R157
 import { normZoom, normSizePct } from './build_loupe_logic.js';   // R106   // R102
 import { normAdj } from './build_viewport_logic.js';   // R231
-import { changedSettings, exportSettings, parseSettings, formatReport, GROUPS, applyLayout, resetHiddenBuild, TOP, bumpUse, topIds, FAV, favIds, toggleFav } from './settings_util.js';
+import { changedSettings, exportSettings, parseSettings, formatReport, GROUPS, applyLayout, resetHiddenBuild, TOP, bumpUse, topIds, FRONT, frontIds, FAV, favIds, toggleFav } from './settings_util.js';
 import { tagHomes, ctxNow, panelSections, ctxLogLine } from './settings_ctx.js';   // R332: ⚙ viser det som hører til der du er øverst
 import { setText } from './dom_write.js';   // R334: DOM bare når noe er endret
 import { HAKK, hitchLine, hitchPhase, shouldLogHitch } from './build_hitch_logic.js';   // R334: hakk-loggen sier hva som skjedde i det lange bildet   // R334: DOM bare når noe er endret
@@ -360,6 +360,7 @@ const buzz = (ms) => { if (vibOn && navigator.vibrate) try { navigator.vibrate(m
 // ---------- innstillinger som flagg (selve lista og panelet står lenger ned: SETTINGS) ----------
 let autosaveOn = store.get('tlm.autosave', true), lostReturnOn = store.get('tlm.lostreturn', true), failHintOn = store.get('tlm.failhint', true);
 let confirmNewOn = store.get('tlm.confirmnew', true);   // R86: bekreftelse før «Nytt spill» sletter (admin)
+let scoreOn = store.get('tlm.showscore', false) === true;   // R400 (fra Rune): poeng og merker er skjult
 let benchOn = false; disk.remove(BENCH.onKey);   // R376, R399 (fra Rune): panelet ligger ikke over brettene; det åpnes for hånd (admin) og er lukket igjen på neste brett
 let confirm2On = store.get('tlm.confirm2', true), aimThrowOn = store.get('tlm.aimthrow', true), dblTapOn = store.get('tlm.dbltap', true), camRelayOn = store.get('tlm.camrelay', true), camSlop = store.get('tlm.camslop', CAM_SLOP), camHintShown = store.get('tlm.camhint', false);
 let showMapBtn = store.get('tlm.showmapbtn2', false), showCenter = store.get('tlm.showcenter2', false),   // v1.35: ◎ og kartknappen er av som standard (nye nøkler, så alle starter uten dem)
@@ -1491,7 +1492,7 @@ if (hasGates(LEVEL)) { const gb = gatesBudget(LEVEL); logEv('gåte', `${gateView
 let buildSndLogged = false;   // R99: logg første bygglyd
 const buildSnd = (n) => (...a) => { if (!buildSndLogged && audio) { buildSndLogged = true; logEv('lyd', `første bygglyd: ${n}`); } return audio?.[n]?.(...a); };
 const buildAudio = Object.fromEntries(['crumb', 'bcreak', 'bbreak', 'bsplash', 'bhop', 'win', 'bplace', 'brod', 'battach', 'bknot', 'bpop', 'bstart', 'barrive', 'bstars', 'bspring', 'bpulley', 'bwarn', 'btension', 'bcomic', 'bhush', 'bwizard', 'blive', 'bhelp', 'bseq', 'breq', 'bscan'].map((n) => [n, buildSnd(n)]));
-const bld = createBuildMode({ getBuildUx: () => true, getCine: () => buildCine, getCine3d: () => buildCine3d, getSack: () => buildSack, getWheels: () => buildWheels, getPunch: () => buildPunch, onWin: (w) => dailyOnWin(w), getDblBtn: () => buildDblBtn, onSettings: () => { buildPanel(); $('help').classList.add('hide'); $('panel').classList.remove('hide'); }, onNameTap: () => { if ($('qpop')?.classList.contains('hide') ?? true) openFlagTab(''); }, getHelp: () => ({ on: buildHelpOn, site: needsBuild(LEVEL, buildRequiredOn) ? requiredOf(LEVEL)?.site || null : null, all: buildHelpAll }), getStars2: () => buildStars2, getMissing: () => missingOn, getView25: () => buildView25, getReal: () => buildReal, getObj: () => buildObj, getStory: () => buildStory, getBuildStyle: () => buildStyle, getBend: () => buildBend, getCorners: () => buildCorners, getTapAdj: () => buildTapAdj, getDouble: () => build25d, getCable: () => buildCable, getHow: () => effectiveHow(buildHow, helpLevelOf(buildLevelSet, difficulty)), getHelpLevel: () => helpLevelOf(buildLevelSet, difficulty), getHelpSetting: () => buildLevelSet, getGuide: () => buildGuideOn, getTpl: () => buildTplOn, getMyBridges: () => myBridgesOn, getPrune: () => buildPrune, onGoLevel: (id) => goLevel(id), getInWorld: () => buildWorldOn({ on: inWorldNow(), lab: levelId === 'bygglab', cine: CINE.on && buildInWorld !== true, scope: buildWorldScope }), getFov: () => buildWorldFov, getWorldTrans: () => ({ on: buildWorldTrans, dur: buildWorldTransDur }), getHero3d: () => buildHero3d, getGait: () => buildGait, getSettle: () => ({ on: buildSettle, k: buildSettleK }), getCamTake: () => buildCamTake, getTension: () => buildTension, getBounce: () => ({ on: buildBounce, scope: buildBounceScope }), getSackCap: () => buildSackCap, onOpen: (id) => { schoolOnBuildOpen(id); }, onClose: () => { worldLeave(); schoolV.hide(); seqTryStart(); if (winParked) { winParked = false; $('win').classList.remove('hide'); } }, onStagePass: (id, r) => schoolOnPass(id, r), onMenu: () => quitToMenu('bygg'), onStat: (name, data) => { if (name === 'build_try' && data) reqTries.tried(data.sted); sts.track(name, levelId, data); }, menuLabel: () => dft(lang, 'df.menu'), scene, LEVEL, player, $, T, logEv, toast, TOUCH, buzz, audio: buildAudio, getSlow: () => buildSlow, getStrength: () => buildStrength, getWorld: () => buildWorld, getBuildTex: () => buildTex, getTexLow: () => texLow, getSeeHint: () => buildSeeHint, getDbl: () => buildDbl, getFine: () => buildFine, getStress: () => buildStress, getBreakFx: () => buildBreakFx, getLego: () => buildLego, store, levelId, getBudget: () => buildBudget, getBonus: () => buildBonus, getBonusStep: () => buildBonusStep, getLoads: () => buildLoads, getLabFree: () => labFree, getShare: () => buildShare, getGhost: () => buildGhost, getCap: () => buildCap, getTruss: () => buildTruss, getAxial: () => buildAxial, getGridHint: () => DIF.gridHint, getSquareTip: () => squareTipOn, getGridGuide: () => gridGuide, getGridMax: () => buildGridMax, getGridStress: () => buildGridStress, getGridPeak: () => buildGridPeak, getGridDeck: () => buildGridDeck, getGridGamma: () => buildGridGamma, getGridSlow: () => buildGridSlow, getStage: () => ({ on: gridStage, lock: gridLock, massK: gridMassK, budgetK: gridBudgetK }), getLoupe: () => buildLoupe, getLoupeZoom: () => buildLoupeZoom, getLoupeSize: () => buildLoupeSize, getBuildNext: () => buildNext, getAutoNextLoad: () => autoNextLoad, getLabHint: () => labHintOn, getLabPieces: () => labPiecesOn, getPartsStart: () => partsStart, getMirror: () => buildMirror, getSwapSteel: () => buildSwapSteel, getBrace: () => buildBrace, getLite: () => buildLite, getClear: () => buildClear, getLive: () => buildLive, getLiveStiff: () => buildLiveStiff, getLiveAnts: () => ({ on: buildLiveAnts && antsOn, load: buildLiveAntLoad }), getAnts: () => LEVEL.antList || [], getGhostW: () => buildGhostW, getCard: () => buildCard, getSpan: () => ({ on: buildSpan, expert: difficulty === 'expert', help: helpLevel }), getTruss2: () => ({ mode: buildTruss2, expert: difficulty === 'expert' }), getBuxHelp: () => ({ labels: DIF.gridHint && buildUxLand, suggest: difficulty === 'beginner' && buildUxLand }), getPlayLock: () => gridPlayLock, getVersion: () => VERSION, getCode: () => store.get('tlm.tcode', ''), getCrumbs: () => (crumbsOn ? Math.max(crumbCount(LEVEL), getBest(store)[levelId]?.crumbs || 0) : 0), onSolved: (id) => { if (setGoalFlag(LEVEL, id)) logEv('delmål', `bygget ${id} klart`); if (requiredOf(LEVEL)?.site === id && !reqLogged.has(id)) { reqLogged.add(id); if (needsBuild(LEVEL, buildRequiredOn)) seqPending = id; logEv('bygg', needsBuild(LEVEL, buildRequiredOn) ? solvedLine(reqTries.solved(id)) : `valgfritt bygg ${id}: bestått etter ${reqTries.solved(id)} forsøk`); } }, isPlay: () => mode === 'play', isMenu: () => menuOpen, isBoss: () => bossFighting(), isWon: () => won, isOv: () => ov.active, getSnap: () => buildSnap, setSnap: (v) => { buildSnap = v; store.set('tlm.buildsnap', v); }, allParts: () => buildAll, onChange: () => saveProgress() }); toast.sink = (m) => bld.say(m);   // R24: byggeskjermen (build.js, build_logic.js)
+const bld = createBuildMode({ getBeta: () => devShow(), getBuildUx: () => true, getCine: () => buildCine, getCine3d: () => buildCine3d, getSack: () => buildSack, getWheels: () => buildWheels, getPunch: () => buildPunch, onWin: (w) => dailyOnWin(w), getDblBtn: () => buildDblBtn, onSettings: () => { buildPanel(); $('help').classList.add('hide'); $('panel').classList.remove('hide'); }, onNameTap: () => { if ($('qpop')?.classList.contains('hide') ?? true) openFlagTab(''); }, getHelp: () => ({ on: buildHelpOn, site: needsBuild(LEVEL, buildRequiredOn) ? requiredOf(LEVEL)?.site || null : null, all: buildHelpAll }), getStars2: () => buildStars2, getMissing: () => missingOn, getView25: () => buildView25, getReal: () => buildReal, getObj: () => buildObj, getStory: () => buildStory, getBuildStyle: () => buildStyle, getBend: () => buildBend, getCorners: () => buildCorners, getTapAdj: () => buildTapAdj, getDouble: () => build25d, getCable: () => buildCable, getHow: () => effectiveHow(buildHow, helpLevelOf(buildLevelSet, difficulty)), getHelpLevel: () => helpLevelOf(buildLevelSet, difficulty), getHelpSetting: () => buildLevelSet, getGuide: () => buildGuideOn, getTpl: () => buildTplOn, getMyBridges: () => myBridgesOn, getPrune: () => buildPrune, onGoLevel: (id) => goLevel(id), getInWorld: () => buildWorldOn({ on: inWorldNow(), lab: levelId === 'bygglab', cine: CINE.on && buildInWorld !== true, scope: buildWorldScope }), getFov: () => buildWorldFov, getWorldTrans: () => ({ on: buildWorldTrans, dur: buildWorldTransDur }), getHero3d: () => buildHero3d, getGait: () => buildGait, getSettle: () => ({ on: buildSettle, k: buildSettleK }), getCamTake: () => buildCamTake, getTension: () => buildTension, getBounce: () => ({ on: buildBounce, scope: buildBounceScope }), getSackCap: () => buildSackCap, onOpen: (id) => { schoolOnBuildOpen(id); }, onClose: () => { worldLeave(); schoolV.hide(); seqTryStart(); if (winParked) { winParked = false; $('win').classList.remove('hide'); } }, onStagePass: (id, r) => schoolOnPass(id, r), onMenu: () => quitToMenu('bygg'), onStat: (name, data) => { if (name === 'build_try' && data) reqTries.tried(data.sted); sts.track(name, levelId, data); }, menuLabel: () => dft(lang, 'df.menu'), scene, LEVEL, player, $, T, logEv, toast, TOUCH, buzz, audio: buildAudio, getSlow: () => buildSlow, getStrength: () => buildStrength, getWorld: () => buildWorld, getBuildTex: () => buildTex, getTexLow: () => texLow, getSeeHint: () => buildSeeHint, getDbl: () => buildDbl, getFine: () => buildFine, getStress: () => buildStress, getBreakFx: () => buildBreakFx, getLego: () => buildLego, store, levelId, getBudget: () => buildBudget, getBonus: () => buildBonus, getBonusStep: () => buildBonusStep, getLoads: () => buildLoads, getLabFree: () => labFree, getShare: () => buildShare, getGhost: () => buildGhost, getCap: () => buildCap, getTruss: () => buildTruss, getAxial: () => buildAxial, getGridHint: () => DIF.gridHint, getSquareTip: () => squareTipOn, getGridGuide: () => gridGuide, getGridMax: () => buildGridMax, getGridStress: () => buildGridStress, getGridPeak: () => buildGridPeak, getGridDeck: () => buildGridDeck, getGridGamma: () => buildGridGamma, getGridSlow: () => buildGridSlow, getStage: () => ({ on: gridStage, lock: gridLock, massK: gridMassK, budgetK: gridBudgetK }), getLoupe: () => buildLoupe, getLoupeZoom: () => buildLoupeZoom, getLoupeSize: () => buildLoupeSize, getBuildNext: () => buildNext, getAutoNextLoad: () => autoNextLoad, getLabHint: () => labHintOn, getLabPieces: () => labPiecesOn, getPartsStart: () => partsStart, getMirror: () => buildMirror, getSwapSteel: () => buildSwapSteel, getBrace: () => buildBrace, getLite: () => buildLite, getClear: () => buildClear, getLive: () => buildLive, getLiveStiff: () => buildLiveStiff, getLiveAnts: () => ({ on: buildLiveAnts && antsOn, load: buildLiveAntLoad }), getAnts: () => LEVEL.antList || [], getGhostW: () => buildGhostW, getCard: () => buildCard, getSpan: () => ({ on: buildSpan, expert: difficulty === 'expert', help: helpLevel }), getTruss2: () => ({ mode: buildTruss2, expert: difficulty === 'expert' }), getBuxHelp: () => ({ labels: DIF.gridHint && buildUxLand, suggest: difficulty === 'beginner' && buildUxLand }), getPlayLock: () => gridPlayLock, getVersion: () => VERSION, getCode: () => store.get('tlm.tcode', ''), getCrumbs: () => (crumbsOn ? Math.max(crumbCount(LEVEL), getBest(store)[levelId]?.crumbs || 0) : 0), onSolved: (id) => { if (setGoalFlag(LEVEL, id)) logEv('delmål', `bygget ${id} klart`); if (requiredOf(LEVEL)?.site === id && !reqLogged.has(id)) { reqLogged.add(id); if (needsBuild(LEVEL, buildRequiredOn)) seqPending = id; logEv('bygg', needsBuild(LEVEL, buildRequiredOn) ? solvedLine(reqTries.solved(id)) : `valgfritt bygg ${id}: bestått etter ${reqTries.solved(id)} forsøk`); } }, isPlay: () => mode === 'play', isMenu: () => menuOpen, isBoss: () => bossFighting(), isWon: () => won, isOv: () => ov.active, getSnap: () => buildSnap, setSnap: (v) => { buildSnap = v; store.set('tlm.buildsnap', v); }, allParts: () => buildAll, onChange: () => saveProgress() }); toast.sink = (m) => bld.say(m);   // R24: byggeskjermen (build.js, build_logic.js)
 
 // R130: 3D-laben (grid3d_view.js, grid3d_ctl.js, grid3d_cam.js, grid3d_world.js). Egen skjerm som dekker spillet (3D-verdenen pauses som under byggeskjermen); bestått bygg står i rommet (bare tegnet, ingen kollisjon).
 let lab3dTex = null, lab3dWorld = null;
@@ -1523,6 +1524,7 @@ function heroSeen(check) {
   hero.root.traverse((o) => { if (!o.isMesh) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) { if (m.userData.dt0 === undefined) m.userData.dt0 = m.depthTest; m.depthTest = want ? false : m.userData.dt0; } o.renderOrder = want ? 40 : 0; });
 }
 function toast(msg, low = false) {
+  if (!scoreOn) msg = noPoints(msg);   // R400
   if (toast.sink?.(msg)) return;   // R395: er byggeskjermen åpen, vises beskjeden der (spillets egen er skjult under den)
   const t = $('toast'); t.textContent = msg; t.classList.toggle('low', low); t.classList.add('show');
   { const g = ['btnBuild', 'btnBuildSpan'].map((id) => $(id)?.getBoundingClientRect()).filter((r) => r && r.height); t.style.top = ''; if (g.length && !low) { const r = t.getBoundingClientRect(), end = Math.max(...g.map((q) => q.bottom)); if (g.some((q) => r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top)) t.style.top = Math.round(end + 8) + 'px'; } }   // R397: beskjeden dekker aldri BYGG
@@ -2296,7 +2298,7 @@ function confirmed(btn, label, cost, fn) {
   btn.onclick = () => {
     if (!confirm2On) { fn(); return; }
     if (t) { clearTimeout(t); t = null; btn.classList.remove('armed'); btn.textContent = orig(); fn(); return; }
-    btn.classList.add('armed'); btn.textContent = cost ? T('ix.sure', { n: cost }) : T('ix.again2');
+    btn.classList.add('armed'); btn.textContent = cost && scoreOn ? T('ix.sure', { n: cost }) : T('ix.again2');
     t = setTimeout(() => { t = null; btn.classList.remove('armed'); btn.textContent = orig(); }, 2500);
   };
 }
@@ -2833,13 +2835,17 @@ const SETTINGS = [
   sl('preset', 'styring', 'Styringsstil', DEFAULT_PRESET, Object.entries(PRESETS).map(([k, v]) => [k, v.label]), () => presetName, (v) => { presetName = v; store.set('tlm.preset4', v); applyPreset(v); store.set('tlm.custom4', {}); if (v === 'pubg') setViewMode('shoulder'); else if (v === 'mario') setViewMode('third'); helpLevel = 'normal'; inertia = 1; speedScale = 1; store.set('tlm.helplevel', 'normal'); store.set('tlm.inertia', 1); store.set('tlm.speedscale', 1); reapplyKnobs(); }),
   sl('platform', 'test', `Enhet (sjekket ved start: ${platform.auto === 'mobil' ? 'mobil' : 'PC'})`, 'auto', [['auto', 'Automatisk'], ['mobil', 'Mobil (berøring)'], ['pc', 'PC (mus og tastatur)']], () => platform.pref, (v) => { store.set('tlm.platform', v); setTimeout(() => location.reload(), 150); }),
   fl('qbtn', 'test', 'Vis vurderingsknappen ⚑ på skjermen', true, () => qbtnOn, kp('tlm.qbtn', (v) => { qbtnOn = v; applyUiFlags(); })),
+  fl('showscore', 'admin', 'Vis poeng og merker (målskjermen, menyen, beskjeder)', false, () => scoreOn, kp('tlm.showscore', (v) => { scoreOn = v; logEv('poeng', v ? 'vises' : 'skjult'); })),
   fl('bench', 'admin', 'PRØVEBENK: juster styring og kamera på skjermen mens du går, med to oppsett (A og B)', false, () => benchOn, (v) => benchSet(v)),
   fl('fps', 'test', 'Vis bilder per sekund (FPS)', false, () => fpsOn, kp('tlm.fps', (v) => { fpsOn = v; applyUiFlags(); })),
   // Admin: hoppinnstillinger og fininnstilling av mekanikker (verdiene lagres som egen «custom»)
   ...[...TUNE, ...ADMIN_TUNE].map(([k, label, min, max, st]) => ({ id: 'p_' + k, group: 'admin', type: 'range', label, min, max, step: st, get def() { return defOf(k); }, get: () => P[k], set: PSET(k), digits: 2 })),
 ];
 applyLayout(SETTINGS); { const ch = resetHiddenBuild(SETTINGS, store, adminOn); if (ch.length) logEv('bygg', `skjulte byggevalg satt til standard: ${ch.join(', ')}`); } tagHomes(SETTINGS);   // R332: merk hvor hvert valg hører hjemme (bygging, kamera)
-const visible = (d) => d.group !== 'admin' || adminOn;
+// R400 (fra Rune): SPILLUTVIKLING, NYTT, RETTELSER, BETA og 3D-LAB vises bare for den som har fått en kode av Rune (eller har admin på)
+const devShow = () => adminOn || givenCode(testerCode());
+const DEV_SET = new Set(['menulab8', 'menulab16', 'menubetadate', 'build3d', 'build3dlock']);
+const visible = (d) => (d.group !== 'admin' || adminOn) && (devShow() || !DEV_SET.has(d.id));
 
 function saveCustom() { const o = { autoGrab: P.autoGrab }; for (const [k] of [...TUNE, ...ADMIN_TUNE]) o[k] = P[k]; store.set('tlm.custom4', o); }
 function resetAllSettings() {
@@ -2981,7 +2987,7 @@ updateMarkBadge();
 function buildReportInfo() {
   const t = nextTarget();
   return {
-    version: VERSION, level: levelLabel, difficulty: `${difficulty}${isCustomHelp(store) ? ' (egendefinert hjelp)' : ''} · hjelp av: ${offElements(difficulty).join(', ') || 'ingen'} · merker ${badgeLine() || 'ingen'}`, when: new Date().toLocaleString('nb-NO'), device: shortDevice(navigator.userAgent),
+    version: VERSION, level: levelLabel, difficulty: `${difficulty}${isCustomHelp(store) ? ' (egendefinert hjelp)' : ''} · hjelp av: ${offElements(difficulty).join(', ') || 'ingen'} · merker ${bestBadge(store, levelId) || 'ingen'}`, when: new Date().toLocaleString('nb-NO'), device: shortDevice(navigator.userAgent),
     verCheck: verView ? verView.info() : '',
     buildRoles: (() => { try { return bld.roles?.text?.() || ''; } catch (e) { return ''; } })(),   // R157: rollefordelingen (gulv / bjelke / tau) per byggested
     buildName: (() => { try { return bld.nameLine?.() || ''; } catch (e) { return ''; } })(),   // R241: «Bro: bygglab/lab8 · 8/15 Materialer»
@@ -3017,8 +3023,7 @@ function buildPanel() {
   const PT = (id) => panelText(id, lang);
   const p = $('panel'), open = store.get('tlm.panelopen', { spill: true });
   const nChanged = changedSettings(SETTINGS.filter(visible)).length;
-  const row0 = (d) => {
-    const lb = settingLabel(d);
+  const row0 = (d, lb = settingLabel(d)) => {
     if (d.type === 'bool') return `<label class="chk"><input type="checkbox" data-s="${d.id}"> ${lb}</label>`;
     if (d.type === 'range') return `<label>${lb}<span data-v="${d.id}"></span></label><input type="range" data-s="${d.id}" min="${d.min}" max="${d.max}" step="${d.step}">`;
     return `<label>${lb}</label><select data-s="${d.id}">${d.options.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>`;
@@ -3060,9 +3065,13 @@ function buildPanel() {
   const favHtml = `<details data-g="fav" ${open.fav !== false ? 'open' : ''}><summary>${PT('g.fav')}${favList.length ? ` <em>${favList.length}</em>` : ''}</summary>${favList.length ? favList.map(row).join('') : `<small>${PT('favNote')}</small>`}</details>`;
   const topList = topIds(store.get(TOP.key, {}), SETTINGS.filter((d) => visible(d) && d.group !== 'admin').map((d) => d.id)).map((id) => SETTINGS.find((d) => d.id === id)).filter(Boolean);   // R188
   const topHtml = topList.length ? `<details data-g="top" ${open.top !== false ? 'open' : ''}><summary>${PT('g.top')}</summary><small>${PT('topNote')}</small>${topList.map(row).join('')}</details>` : '';
+  const mainList = frontIds(SETTINGS.filter(visible).map((d) => d.id), TOUCH).map((id) => SETTINGS.find((d) => d.id === id));   // R400
   p.innerHTML = `<div class="phead"><button id="pCloseTop" class="pclose" aria-label="${PT('close')}">${PT('closeTop')}</button><button id="pFlag" aria-label="Meld og vurder">⚑</button><h3 id="pTitle">${PT('title')}</h3><span class="pver">v${VERSION}${adminOn ? ' · ADMIN' : ''}</span></div>
     <div id="repHead" class="rhead">${repHeadHtml()}</div>
-    <div class="row"><button id="bVerCheck"></button><button id="bPriv">${T('priv.btn')}</button></div><small id="verNote"></small>
+    <div id="setMain">${mainList.map((d) => `<div class="sfront">${row0(d, PT('f.' + d.id))}</div>`).join('')}</div>
+    <div class="row"><button id="bPriv">${T('priv.btn')}</button></div>
+    <details id="setMore" ${store.get(FRONT.key, false) ? 'open' : ''}><summary>${PT('more')}</summary><small>${PT('moreNote')}</small>
+    <div class="row"><button id="bVerCheck"></button></div><small id="verNote"></small>
     <input type="search" id="pSearch" placeholder="${PT('search')}" autocomplete="off" enterkeyhint="search">
     ${nChanged ? `<div class="pchg">${nChanged} ${PT(nChanged > 1 ? 'changedN' : 'changed1')}</div>` : ''}
     ${bld.active ? `<div class="row"><button id="bBldCopy">${T('tp.bldCopy')}</button><button id="bBldPaste">${T('tp.bldPaste')}</button></div>` : ''}${bld.active && bld.bux?.mirrorOk?.() ? `<div class="row"><button id="bBldMirAdd">${T('mir.add')}</button><button id="bBldMirFlip">${T('mir.flip')}</button></div>` : ''}
@@ -3070,7 +3079,7 @@ function buildPanel() {
     ${ctxHtml}
     ${favHtml}
     ${topHtml}
-    ${secs.filter((x) => !x.ctx).map((x) => groupHtml(x.g, PT('g.' + x.g), x.items)).join('')}
+    ${secs.filter((x) => !x.ctx).map((x) => groupHtml(x.g, PT('g.' + x.g), x.items)).join('')}</details>
     <div class="row"><button id="closePanel">${PT('close')}</button></div>`;
 
   // koble hver rad til registeret
@@ -3090,6 +3099,7 @@ function buildPanel() {
   p.querySelectorAll('.sstar').forEach((b) => { b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); const id = b.dataset.fav, y = p.scrollTop; store.set(FAV.key, toggleFav(store.get(FAV.key, []), id)); logEv('innstilling', `favoritt ${id} ${favSet.has(id) ? 'fjernet' : 'lagt til'}`); buildPanel(); p.scrollTop = y; }; });   // R193: stjerne = favoritt
   const allOpen = (v) => { p.querySelectorAll('details[data-g]').forEach((el) => { if (el.style.display === 'none') return; el._prog = el.open !== v; el.open = v; open[el.dataset.g] = v; }); store.set('tlm.panelopen', open); };   // R188
   $('pOpenAll').onclick = () => allOpen(true); $('pCloseAll').onclick = () => allOpen(false);
+  $('setMore').addEventListener('toggle', () => { const v = $('setMore').open; if (v !== store.get(FRONT.key, false)) { store.set(FRONT.key, v); logEv('innstilling', v ? 'flere valg åpnet' : 'flere valg lukket'); } });   // R400
   const subOpen = store.get('tlm.subopen', {});
   p.querySelectorAll('details[data-g]').forEach((el) => el.addEventListener('toggle', () => { if (el._prog) { el._prog = false; return; } open[el.dataset.g] = el.open; store.set('tlm.panelopen', open); }));
   p.querySelectorAll('details[data-sub]').forEach((el) => { el.open = !!subOpen[el.dataset.sub]; el.addEventListener('toggle', () => { if (el._prog) { el._prog = false; return; } subOpen[el.dataset.sub] = el.open; store.set('tlm.subopen', subOpen); }); });
@@ -3340,7 +3350,7 @@ function openHouse({ done = null, back = null, ending = null } = {}) {
     onClose: back, closeLabel: done ? ft(lang, 'fr.backMenu') : T('dh.back') });
 }
 // R197: «Hva nå?» etter mål: ett hovedvalg og 1–2 mindre (whatnow_logic.js, whatnow_view.js). Av i ⚙ → Spill: de gamle knappene (neste, spill igjen, meny).
-const whatNow = createWhatNow({ $, T: (k, v) => T(k, v), logEv });
+const whatNow = createWhatNow({ $, T: (k, v) => T(!scoreOn && (k === 'wn.prog' || k === 'wn.retry') ? k + '0' : k, v), logEv });
 function winNowShow(d, n) {
   const nextAct = (e) => () => (houseOn && !e.flew ? openHouse({ done: levelId, back: () => quitToMenu('dukkehus') }) : goLevel(nextLevel.id)), endAct = (e) => () => (houseOn && !e.flew ? openHouse({ done: levelId, ending: showEnding }) : showEnding());   // R364: rommet tennes før neste nivå (ett trykk går videre)
   const nb = $('nextLevel'), ag = $('again'), wm = $('winMenu');
@@ -3359,7 +3369,7 @@ function winNowShow(d, n) {
     build: () => { winParked = true; $('win').classList.add('hide'); if (!bld.open(target.id, { force: true })) { winParked = false; $('win').classList.remove('hide'); } },
     school: () => openSchool('mål'), fixes: () => { quitToMenu('målskjerm'); openFixes(); }, menu: () => quitToMenu('målskjerm'),
   };
-  whatNow.show({ hasNext: !!nextLevel, ending: !nextLevel && !!n && storyOn, retry: lines.some((l) => l.key !== 'ms.sites'), build: !!target, flew: d.flew, school: levelId !== SCHOOL.levelId && !schoolProg().done, fixes: repliesOn && validCode(testerCode()) && uncheckedCount(fixList) > 0, prog, act });
+  whatNow.show({ hasNext: !!nextLevel, ending: !nextLevel && !!n && storyOn, retry: lines.some((l) => l.key !== 'ms.sites'), build: !!target, flew: d.flew, school: levelId !== SCHOOL.levelId && !schoolProg().done, fixes: repliesOn && devShow() && uncheckedCount(fixList) > 0, prog, act });
 }
 function goalsWinHTML() {
   if (!goalTotal(LEVEL) || !goalsOn) return '';
@@ -3570,7 +3580,7 @@ function update(dt) {
       bdg = awardBadge(store, levelId, DIFFS[runDiffMin]); logEv('vanskelighet', `merke ${DIFFS[runDiffMin]}${bdg.isNew ? ' (nytt)' : ''} på ${levelId}`);   // R69: merke per brett og nivå (det letteste nivået brukt i løpet)
       d = finishData({ n, nextExists: !!nextLevel, clock, stats, crumbs: crumbCount(LEVEL), crumbTotal: crumbTotal(LEVEL), points: points(), prevBest, flew: stats.flew });
       $('winTitle').textContent = n ? (nextLevel ? T('win.level', { n }) : T('win.all')) : T('win.top');
-      $('winStats').innerHTML = winHTML(d, T) + goalsWinHTML() + buildStarsWinHTML() + missingWinHTML(d) + (rw?.unlocked && rewardsOn ? `<div class="wpts" style="font-size:17px;line-height:1.3">🎁 ${rwT(lang, 'rw.new', { name: rwT(lang, 'acc.' + rw.unlocked.id) })}</div>` : '') + (rw?.newBestTime ? `<div class="wpts" style="font-size:15px"><small>${rwT(lang, 'rw.newbest')}</small></div>` : '') + (bdg ? dv.winBadgeHtml({ levelId, diff: DIFFS[runDiffMin], isNew: bdg.isNew, st: store }) : ''); logEv('målskjerm', `${d.time}, maur ${d.squashed}, smuler ${d.crumbs}/${d.total}`);
+      $('winStats').innerHTML = winHTML(d, T, scoreOn) + goalsWinHTML() + (scoreOn ? buildStarsWinHTML() + missingWinHTML(d) : '') + (rw?.unlocked && rewardsOn ? `<div class="wpts" style="font-size:17px;line-height:1.3">🎁 ${rwT(lang, 'rw.new', { name: rwT(lang, 'acc.' + rw.unlocked.id) })}</div>` : '') + (rw?.newBestTime ? `<div class="wpts" style="font-size:15px"><small>${rwT(lang, 'rw.newbest')}</small></div>` : '') + (bdg && scoreOn ? dv.winBadgeHtml({ levelId, diff: DIFFS[runDiffMin], isNew: bdg.isNew, st: store }) : ''); logEv('målskjerm', `${d.time}, maur ${d.squashed}, smuler ${d.crumbs}/${d.total}`);
       winNowShow(d, n);
       }
     $('win').classList.remove('hide'); $('winHero').innerHTML = heroArt(d.stars >= 2 ? 'cheer' : 'hi'); $('winConfetti').innerHTML = Array.from({ length: 22 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${(i % 7) * 0.12}s;background:${['#ffd9a0', '#e85d4a', '#9fe0c8', '#8fb4ff'][i % 4]}"></i>`).join(''); clearProgress();
@@ -3954,7 +3964,7 @@ function render(now, dt) {
   const crumbHud = crumbsOn && crumbTotal(LEVEL) ? ` · ★ ${crumbCount(LEVEL)}/${crumbTotal(LEVEL)}` : '';
   $('hud').textContent = !(hudTech || hudOpen) ? `v${VERSION} · ${levelShown()}${crumbHud}${player.stam < P.stamina - 0.05 ? '  grep ' + '▮'.repeat(Math.max(0, Math.round(10 * player.stam / P.stamina))) : ''}` :
     `v${VERSION} · ${levelShown()} · ${mode === 'plan' ? 'PLAN' : mode === 'fly' ? 'FLY' : player.state}${player.sliding ? ' (glir)' : ''}${player.reach > 0 ? ' · GREPER' : ''}\n` +
-    `høyde ${player.y.toFixed(1)}  tid ${clock.toFixed(0)}s${player.state === 'climb' || player.stam < P.stamina - 0.05 ? '  grep ' + '▮'.repeat(Math.max(0, Math.round(10 * player.stam / P.stamina))) + '▯'.repeat(10 - Math.max(0, Math.round(10 * player.stam / P.stamina))) : ''}\nlagret ${stats.saves} · tilbake ${stats.respawns}${crumbHud} · poeng ${points()}${renderer.getPixelRatio() < basePr - 0.01 ? `\noppløsning ${renderer.getPixelRatio().toFixed(2)}× (⚙ → Test)` : ''}`;
+    `høyde ${player.y.toFixed(1)}  tid ${clock.toFixed(0)}s${player.state === 'climb' || player.stam < P.stamina - 0.05 ? '  grep ' + '▮'.repeat(Math.max(0, Math.round(10 * player.stam / P.stamina))) + '▯'.repeat(10 - Math.max(0, Math.round(10 * player.stam / P.stamina))) : ''}\nlagret ${stats.saves} · tilbake ${stats.respawns}${crumbHud}${scoreOn ? ` · poeng ${points()}` : ''}${renderer.getPixelRatio() < basePr - 0.01 ? `\noppløsning ${renderer.getPixelRatio().toFixed(2)}× (⚙ → Test)` : ''}`;
 }
 
 // ---------- kamerahjelp: tone ut det som står i veien, og vis hvor figuren er når den er utenfor skjermen ----------
@@ -4073,7 +4083,7 @@ const saveWarn = () => (disk.status().failures > 0 || !disk.status().available ?
 function clearAllProgress() { disk.keys('tlm.').filter((k) => isNewGameKey(k) && k !== 'tlm.cleared').forEach((k) => disk.remove(k)); }   // R86: «Nytt spill» (tlm.cleared settes tom av kalleren)
 function hideStart() { buildV.hide(); statsLevelStart(); menuOpen = false; $('start').classList.add('hide'); $('start').classList.remove('dfl'); document.body.classList.remove('instart'); }
 // R69: vanskelighet. Bare hjelpen endres (tabellen i difficulty.js). carry: ta fremgangen med til det nye nivåets nøkkel (endring midt i et brett).
-const dv = createDifficultyView({ $, lang: () => lang, logEv });
+const dv = createDifficultyView({ score: () => scoreOn, $, lang: () => lang, logEv });
 function applyDifficulty(v, { carry = false, why = 'valgt' } = {}) {
   const nv = normDiff(v), old = difficulty;
   if (carry && nv !== old) { saveProgress(); const cur = store.get(progKey, null); progKey = diffProgKey(levelId, LEVEL.rev, nv); if (cur && store.get(progKey, null) === null) store.set(progKey, cur); }
@@ -4099,7 +4109,7 @@ function helpVisibleCount() {
   };
   n.sum = Object.values(n).reduce((a, b) => a + b, 0); return n;
 }
-const badgeLine = () => { const t = badgeTotals(store, LEVELS.filter((l) => l.n).map((l) => l.id)); return t.total ? `🥉${t.beginner} 🥈${t.medium} 🥇${t.expert}` : ''; };
+const badgeLine = () => { if (!scoreOn) return ''; const t = badgeTotals(store, LEVELS.filter((l) => l.n).map((l) => l.id)); return t.total ? `🥉${t.beginner} 🥈${t.medium} 🥇${t.expert}` : ''; };
 // «Avslutt til meny»: lagrer og går til startskjermen. Virker fra spill, bygg, oversikt, boss-kamp og målskjerm.
 function quitToMenu(from = 'meny') {
   logEv('avslutt til meny', from); statsLevelEnd('quit');
@@ -4448,7 +4458,7 @@ function openDev() {
   $('devBack').onclick = () => showStart();
   devFetch();
 }
-function openToys(back) { logEv('belønning', 'lekerom åpnet'); showCloset($('start'), { st: store, lang, all: rewardsAll, levels: LEVELS, onChange: (e) => { refreshAccessories(); logEv('belønning', `valgt ${Object.values(e).filter(Boolean).join(',') || 'ingen'}`); }, onBack: back }); }
+function openToys(back) { logEv('belønning', 'lekerom åpnet'); showCloset($('start'), { score: scoreOn, st: store, lang, all: rewardsAll, levels: LEVELS, onChange: (e) => { refreshAccessories(); logEv('belønning', `valgt ${Object.values(e).filter(Boolean).join(',') || 'ingen'}`); }, onBack: back }); }
 function showStart(o = {}) {
   menuOpen = true; keys.clear(); touch.x = touch.y = 0; touch.jump = touch.grab = touch.carry = false; saveProgress();
   if (document.pointerLockElement) document.exitPointerLock();
@@ -4464,7 +4474,7 @@ function showStart(o = {}) {
     <button class="mbtn sec" id="mHouse">🏠 ${T('dh.menu')}<small>${T('dh.menuSub', { n: hus.lit, total: hus.total })}</small></button>
     ${menuDailyOn ? `<button class="mbtn sec" id="mDaily">🌉 ${T('daily.btn')}<small>${dailySub()}</small></button>` : ''}
     <button class="mbtn sec" id="mSet">${T('menu.settings')}</button>
-    <button class="mbtn sec" id="mDev">${devLabel()}</button>${has ? newBtn : ''}`;
+    ${devShow() ? `<button class="mbtn sec" id="mDev">${devLabel()}</button>` : ''}${has ? newBtn : ''}`;
   const adjBtn = isRoomId(levelId) && ledShow() && loadRoomScene(store, levelId) ? `<button class="mbtn sec" id="mLedThis">✏️ ${ledTx(lang, 'adjThis')}</button>` : '';   // R167: i et eget brett fra bilder er editoren ett trykk unna
   $('start').innerHTML = `<h1>tinylittleme</h1><p class="tag">${o.saved ? '✓ ' + dft(lang, 'df.saved') : T(gameDone ? 'menu.taglineDone' : 'menu.tagline')}</p>${saveWarn()}${adjBtn}
     ${coll ? `${has ? bContinue : bStart}<button class="mmore" id="mMore">${ft(lang, 'fr.more')} ▾</button><div class="mfold" id="mFold">${rest}</div>` : `${bContinue}${rest}`}
@@ -4488,7 +4498,7 @@ function showStart(o = {}) {
     store.set(BYGGING.seenKey, true);
     if (show) { logEv('byggeskole', 'flyttet-varsel vist (SPILLUTVIKLING, R366)'); buildV.showMoved({ onOk: () => logEv('byggeskole', 'flyttet-varsel lukket') }); }
   }
-  $('mDev').onclick = () => { unlockAudio(); openDev(); };   // R366
+  if ($('mDev')) $('mDev').onclick = () => { unlockAudio(); openDev(); };   // R366
   devFetch();
   $('mSet').onclick = () => { buildPanel(); $('help').classList.add('hide'); $('panel').classList.remove('hide'); };
 }

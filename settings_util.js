@@ -93,6 +93,9 @@ export function formatReport(info) {
 // Nye innstillinger som ikke står her havner sist i sin egen `group` (fra SETTINGS), så det er trygt å glemme dem, men legg dem gjerne inn her.
  // R188: «Topp 10»: de innstillingene du endrer oftest (telles i tlm.setuse), fylt opp med en fast startliste
 export const TOP = { n: 10, key: 'tlm.setuse', defaults: ['difficulty', 'lang', 'vol', 'music', 'camsens', 'btnscale', 'fov', 'gfx', 'minimap', 'help'] };
+// R400 (fra Rune): disse ti står framme i ⚙; alt annet ligger bak «Flere valg». Knappestørrelse og gyro vises bare på mobil.
+export const FRONT = { key: 'tlm.setmore', ids: ['difficulty', 'lang', 'vol', 'music', 'gyro', 'camsens', 'btnscale', 'camdist', 'gfx', 'help'], touch: ['gyro', 'btnscale'] };
+export const frontIds = (avail, touch = true) => FRONT.ids.filter((id) => avail.includes(id) && (touch || !FRONT.touch.includes(id)));
 export const bumpUse = (use, id) => ({ ...(use && typeof use === 'object' ? use : {}), [id]: ((use && +use[id]) || 0) + 1 });
 export function topIds(use, avail, defaults = TOP.defaults, n = TOP.n) {
   const ok = new Set(avail), u = use && typeof use === 'object' ? use : {};

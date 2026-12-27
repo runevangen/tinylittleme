@@ -37,7 +37,7 @@ async function session(b, { code }) {
   {
     const { ctx, pg, calls, errs } = await session(b, { code: 'rune' });
     const shot = async (n) => { if (shots) await pg.screenshot({ path: path.join(shots, 'nytt_' + n + '.png') }); };
-    await pg.goto(base + '/'); await pg.waitForSelector('#mDev', { state: 'attached', timeout: 120000 }); await pg.evaluate(() => document.getElementById('mDev').click()); await pg.waitForSelector('#mChg');
+    await pg.goto(base + '/?admin=1'); await pg.waitForSelector('#mDev', { state: 'attached', timeout: 120000 }); await pg.evaluate(() => document.getElementById('mDev').click()); await pg.waitForSelector('#mChg');
     await pg.waitForFunction((n) => document.getElementById('mChg').textContent.trim() === `NYTT · ${n - 1}`, N, { timeout: 60000 }).catch(async (e) => { console.error('dbg', await pg.textContent('#mChg'), JSON.stringify(calls), errs.join('|')); throw e; });   // serveren har én ✓
     assert.ok(await pg.$('#mFix'), 'RETTELSER på samme side'); await shot('1_meny');
     const bb = await pg.evaluate(() => ['mChg', 'mFix'].map((i) => { const r = document.getElementById(i).getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom, r.height]; }));
@@ -68,7 +68,7 @@ async function session(b, { code }) {
   // ---- uten kode: lokalt, og synk når kode finnes ----
   {
     const { ctx, pg, calls, errs, server } = await session(b, { code: '' });
-    await pg.goto(base + '/'); await pg.waitForSelector('#mDev', { state: 'attached', timeout: 120000 }); await pg.evaluate(() => document.getElementById('mDev').click()); await pg.waitForSelector('#mChg');
+    await pg.goto(base + '/?admin=1'); await pg.waitForSelector('#mDev', { state: 'attached', timeout: 120000 }); await pg.evaluate(() => document.getElementById('mDev').click()); await pg.waitForSelector('#mChg');
     assert.ok(!(await pg.$('#mFix')), 'ingen RETTELSER uten kode'); assert.equal((await pg.textContent('#mChg')).trim(), `NYTT · ${N}`);
     await pg.click('#mChg'); await pg.waitForSelector('[data-fx]'); await pg.click(`[data-ok="${FIRST}"]`); await pg.waitForTimeout(300);
     assert.deepEqual(calls.filter((c) => c.name === 'tlm_check_change'), [], 'ingen server-kall uten kode');

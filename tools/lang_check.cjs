@@ -18,7 +18,7 @@ const srv = http.createServer((q, r) => {
   await ctx.route('**/rest/v1/rpc/**', (route) => route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, apikey, content-type' }, contentType: 'application/json', body: JSON.stringify({ ok: true, checks: [], replies: [], me: { sent: 0, fixed: 0, working: 0 }, all: { sent: 0, fixed: 0, testers: 1 } }) }));
   const pg = await ctx.newPage();
   pg.on('pageerror', (e) => errs.push('pageerror: ' + e.message.slice(0, 250))); pg.on('console', (m) => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && errs.push('console: ' + m.text().slice(0, 250)));
-  await pg.goto(`http://localhost:${port}/?level=bad&start=0`);
+  await pg.goto(`http://localhost:${port}/?level=bad&start=0&admin=1`);
   await pg.waitForFunction(() => window.__game && window.__game.LEVEL, null, { timeout: 120000 });
   const shot = async (n) => { if (shots) await pg.screenshot({ path: path.join(shots, n + '.png') }); };
   await pg.addStyleTag({ content: '#story,#intro{display:none !important}' });   // åpningskortet dekker ellers skjermbildene

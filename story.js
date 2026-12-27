@@ -23,8 +23,11 @@ export function finishData({ n, nextExists, clock, stats, crumbs, crumbTotal, po
   return { n, last: !!n && !nextExists, time: fmtTime(clock), squashed: stats.squashed || 0, crumbs, total, all, points, record: !flew && prevBest > 0 && points > prevBest, flew: !!flew, stars: starCount({ crumbs, total }) };
 }
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-export function winHTML(d, T) {
+// R400 (fra Rune): poeng og merker er skjult. Målskjermen viser tid og det du har samlet; score = true (⚙ → Admin) gir den gamle visningen
+export const noPoints = (s) => String(s).replace(/\s*[−+-]\s?\d+ (poeng|points?)(?=[.!\s]|$)/g, '');
+export function winHTML(d, T, score = true) {
   const row = (ico, label, val) => `<div class="wrow"><span>${ico} ${esc(label)}</span><b>${esc(val)}</b></div>`;
+  if (!score) return `<div class="wgrid">${row('⏱', T('win.time'), d.time)}${d.total ? row('✨', T('win.crumbs'), `${d.crumbs}/${d.total}`) : ''}</div>` + (d.flew ? `<i>${T('win.flew')}</i>` : '');
   return starsHTML(d.stars) + `<div class="wgrid">${row('⏱', T('win.time'), d.time)}${row('🐜', T('win.ants'), d.squashed)}${d.total ? row('★', T('win.crumbs'), `${d.crumbs}/${d.total}${d.all ? ' ★' : ''}`) : ''}</div>`
     + `<div class="wpts">${T('win.points')}: ${d.points}${d.record ? `<small>${T('win.record')}</small>` : ''}</div>` + (d.flew ? `<i>${T('win.flew')}</i>` : '');
 }

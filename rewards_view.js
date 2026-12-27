@@ -125,7 +125,7 @@ export function showCloset(el, ctx) {
       return `<button class="acc ${open ? '' : 'lock'} ${on ? 'on' : ''}" data-acc="${a.id}" ${open ? '' : 'aria-disabled="true"'}><b>${open ? ICON[a.id] : '🔒'}</b>${L('acc.' + a.id)}<small>${open ? (on ? L('rw.on') : L('rw.slot.' + a.slot)) : (a.school ? L('rw.lockedSchool') : L('rw.locked', { n: a.n }))}</small></button>`; }).join('');
     const recs = levels.filter((l) => l.n).map((l) => { const b = best[l.id]; return `<span>${l.short}</span><span>${b ? L('rw.best', { crumbs: b.crumbs, total: b.total, time: b.t ? fmtTime(b.t) : '-' }) : L('rw.none')}</span>`; }).join('');
     el.innerHTML = `<div class="closet"><h2>${L('rw.title')}</h2><p class="tag">${L('rw.sub')}</p>${previewSVG(eq).replace('<svg ', '<svg class="prev" ')}
-      <small style="opacity:.75">${L('rw.count', { n: unl.size, total: ACCESSORIES.length })}${(() => { const b = badgeCount(st); return b.total ? ` · 🥉${b.beginner} 🥈${b.medium} 🥇${b.expert}` : ''; })()}</small><div class="cgrid">${cards}</div>
+      <small style="opacity:.75">${L('rw.count', { n: unl.size, total: ACCESSORIES.length })}${(() => { const b = badgeCount(st); return ctx.score && b.total ? ` · 🥉${b.beginner} 🥈${b.medium} 🥇${b.expert}` : ''; })()}</small><div class="cgrid">${cards}</div>
       <div class="recs">${recs}</div><button class="mbtn" id="cBack">${L('rw.back')}</button></div>`;
     el.querySelectorAll('[data-acc]').forEach((b) => { b.onclick = () => { const r = toggleEquip(st, b.dataset.acc, all); if (r) { ctx.onChange?.(r); draw(); } }; });
     el.querySelector('#cBack').onclick = () => ctx.onBack?.();

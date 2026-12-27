@@ -29,7 +29,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   await pg.waitForFunction(() => window.__game && window.__game.bld, null, { timeout: 120000 }); await pg.waitForTimeout(4000); await shot('5_byggeskole');
   const school = await pg.evaluate(() => ({ lvl: window.__game.LEVEL?.id, bld: window.__game.bld.active })); ok('BYGGESKOLE åpnet', school.bld && /level=bygglab/.test(pg.url()), JSON.stringify(school));
   // 3D-LAB
-  await pg.goto(`http://localhost:${port}/`); await pg.waitForSelector('#mDev'); await pg.click('#mDev'); await pg.waitForSelector('#mLab3d');
+  await pg.goto(`http://localhost:${port}/?admin=1`); await pg.waitForSelector('#mDev'); await pg.click('#mDev'); await pg.waitForSelector('#mLab3d');
   await Promise.all([pg.waitForNavigation({ timeout: 120000 }), pg.click('#mLab3d')]);
   await pg.waitForFunction(() => window.__game && window.__game.lab3d && window.__game.lab3d.active, null, { timeout: 120000 }).catch(() => {}); await pg.waitForTimeout(3000); await shot('6_lab3d');
   ok('3D-LAB åpnet', await pg.evaluate(() => !!window.__game.lab3d.active));

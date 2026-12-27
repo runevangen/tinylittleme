@@ -72,3 +72,14 @@ console.log('innstillings-tester grønne');
   assert.ok(src.indexOf('${favHtml}') < src.indexOf('${topHtml}'), 'Favoritter står over Topp 10');
   console.log('favoritter: ok');
 }
+// R400 (fra Rune): ti valg framme, resten bak «Flere valg»; prøveverktøy bare med kode fra Rune; poeng og merker skjult
+{
+  const { FRONT, frontIds } = await import('./settings_util.js'), { winHTML, noPoints } = await import('./story.js'), m = fs.readFileSync('main.js', 'utf8'), T = (k) => k;
+  assert.equal(FRONT.ids.length, 10); for (const id of FRONT.ids) assert.ok(new RegExp(`(fl|sl|rg)\\('${id}'`).test(m), `${id} finnes i SETTINGS`);
+  assert.equal(frontIds(FRONT.ids).length, 10); assert.ok(!frontIds(FRONT.ids, false).includes('gyro'), 'PC: ikke gyro'); assert.deepEqual(frontIds(['lang']), ['lang']);
+  { const { panelText } = await import('./settings_text.js'); for (const id of FRONT.ids) for (const l of ['nb', 'en']) assert.ok(panelText('f.' + id, l) !== 'f.' + id && panelText('f.' + id, l).length < 42, `kort navn: ${id}`); }
+  const main = m.indexOf('id="setMain"'), more = m.indexOf('id="setMore"'); assert.ok(main > 0 && main < more && more < m.indexOf('id="pSearch"') && more < m.indexOf('${topHtml}'), 'resten ligger bak Flere valg');
+  assert.ok(/devShow\(\) \? `<button class="mbtn sec" id="mDev"/.test(m) && /const devShow = \(\) => adminOn \|\| givenCode\(testerCode\(\)\);/.test(m) && /getBeta: \(\) => devShow\(\)/.test(m));
+  const h = winHTML({ stars: 2, time: '1:23', squashed: 4, crumbs: 3, total: 5, points: 912, record: true }, T, false); assert.ok(h.includes('1:23') && h.includes('3/5') && !h.includes('912') && !h.includes('win.points') && !h.includes('win.record'));
+  for (const [a, b] of [['Falt: tilbake til lagringspunkt  −10 poeng', 'Falt: tilbake til lagringspunkt'], ['Au! En maur støtet deg  −4 poeng. Hopp på ryggen', 'Au! En maur støtet deg. Hopp på ryggen'], ['Crumb 2/9  +5 points', 'Crumb 2/9'], ['Den siste smula! +25 poeng', 'Den siste smula!'], ['Koster 5 poeng', 'Koster 5 poeng']]) assert.equal(noPoints(a), b);
+}
