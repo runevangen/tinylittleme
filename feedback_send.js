@@ -108,6 +108,9 @@ export async function fetchInbox(code, opts) {
 }
 // R396: finnes koden og er den i bruk? 'ok' | 'bad' (ukjent eller slått av) | 'unknown' (uten nett: da lagres den likevel)
 export async function codeState(code, opts) { const r = await rpc('tlm_my_inbox', { c: cleanCode(code) }, opts); return !r.ok || !r.data || typeof r.data.ok !== 'boolean' ? 'unknown' : r.data.ok ? 'ok' : 'bad'; }
+// R398: en kode spillet har laget selv gjelder bare meldinger og svar; dette er koder fra Rune (statistikk om rettelser, broer til topplista, bilder)
+export const givenCode = (s) => validCode(s) && !isAutoCode(s);
+export async function deleteMine(code, opts) { if (!isAutoCode(code)) return false; const r = await rpc('tlm_delete_mine', { c: cleanCode(code) }, opts); return !!(r.ok && r.data?.ok); }
 // R396: kodelinja i ⚑ viser bare de fire siste tegnene (andre kan se skjermen, og bilder deles)
 export const codeTail = (code) => (validCode(code) ? '…' + cleanCode(code).slice(-4) : '');
 export async function markRead(code, ids, opts) {

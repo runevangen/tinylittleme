@@ -26,7 +26,7 @@ export const PRESETS = {
   // Prince of Persia-følelse: du bygger opp fart, snur ikke på stedet, hopp har forberedelse,
   // landing etter høyt fall tar tid, og å hive seg opp på en kant er en bevegelse som tar tid.
   prince: {
-    label: 'Prince', faceCam: false, stepUp: 0, speed: 2.8, accel: 7, decel: 12, turnDecel: 10, gravity: -22, jump: 12.2, airJump: 0, airJumps: 0, airAccel: 8,
+    label: 'Tung og presis', faceCam: false, stepUp: 0, speed: 2.8, accel: 7, decel: 12, turnDecel: 10, gravity: -22, jump: 12.2, airJump: 0, airJumps: 0, airAccel: 8,
     gaitMode: true, jumpBoost: 2.0, turnRate: 8, stepMin: 0.25, cadence0: 1.8, cadenceK: 0.6, creep: 0.45,
     autoGrab: false, reachTime: 0.45, reachCooldown: 0.6, ledgeAbove: 0.3, reachAbove: 0.75,
     ropeReach: 2.0, wallKick: 7, wallUp: 11, slide: -3.5, swingPush: 14, ropeJump: 10,
@@ -36,7 +36,7 @@ export const PRESETS = {
 };
 
 // PUBG-lik styring: figuren ser alltid dit kameraet ser, og du går sidelengs og bakover uten å snu deg (se `faceCam`). Resten (hopp, landing, klatring) som i Prince.
-PRESETS.pubg = { ...PRESETS.prince, autoGrab: true, label: 'PUBG (kamera styrer)', gaitMode: false, faceCam: true, speed: 4.2, accel: 34, decel: 44, turnDecel: 44, airAccel: 10, jumpBoost: 1.35, jumpWindup: 0, turnRate: 20, walkFactor: 0.45, stepUp: 0.5 };
+PRESETS.pubg = { ...PRESETS.prince, autoGrab: true, label: 'Kameraet styrer', gaitMode: false, faceCam: true, speed: 4.2, accel: 34, decel: 44, turnDecel: 44, airAccel: 10, jumpBoost: 1.35, jumpWindup: 0, turnRate: 20, walkFactor: 0.45, stepUp: 0.5 };
 
 export const P = {
   w: 0.6,
@@ -112,7 +112,7 @@ export const P = {
 };
 
 // Mario-stil: figuren snur mot gangretningen (kamera og kropp er uavhengige), kameraet følger etter (se camera_util.js)
-PRESETS.mario = { ...PRESETS.pubg, label: 'Mario (kameraet følger etter)', faceCam: false, turnRate: 14, autoGrab: true };
+PRESETS.mario = { ...PRESETS.pubg, label: 'Kameraet følger etter', faceCam: false, turnRate: 14, autoGrab: true };
 
 export function applyPreset(name) {
   const { label, ...vals } = PRESETS[name];
@@ -1040,6 +1040,16 @@ function climbStep(p, inp, wx, wz, dt, L) {
   if (into > 0.25 && p.y + H >= b.max[1] - 0.05) {                                    // helt opp: hiv deg over kanten
     if (tryLedge(p, { box: b.parent || (b.onto && L.boxes.find((x) => x.id === b.onto)) || b, nx: c.nx, nz: c.nz }, L)) { p.climb = null; return; }   // gel/bånd: kanten er veggen bak
     p.y = Math.min(p.y, b.max[1] - H);
+    slideToLedge(p, b, tx, tz, dt, L);
+  }
+}
+// R397: er kanten rett over deg sperret av tingen ved siden av (sømmen mellom to badekåper), flytter figuren seg sidelengs mot nærmeste ledige kant i stedet for å bruke opp kreftene
+const LEDGE_SEEK = 3;
+function slideToLedge(p, b, tx, tz, dt, L) {
+  const c = p.climb, ax = c.nx ? 2 : 0, pos = ax ? p.z : p.x, lo = b.min[ax] + 0.2, hi = b.max[ax] - 0.2, top = b.max[1];
+  const ok = (v) => { const x = ax ? p.x : v, z = ax ? v : p.z; return v >= lo && v <= hi && freeAt(L, x - c.nx * (HW + 0.35), top + 0.02, z - c.nz * (HW + 0.35)) && !L.boxes.some((o) => o !== b && o !== p.carry && !o.carried && overlaps(o, x, p.y, z)); };
+  for (let d = 0.05; d <= LEDGE_SEEK; d += 0.05) for (const s of [1, -1]) if (ok(pos + s * d)) {
+    const v = pos + s * Math.min(d, P.climbSide * dt); if (ax) p.z = v; else p.x = v; p.climbMove = P.climbSide; return;
   }
 }
 

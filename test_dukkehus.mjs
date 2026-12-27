@@ -39,3 +39,9 @@ for (const l of ['nb', 'en']) {
   assert.ok(/logEv\('dukkehus'/.test(main) && /id="mHouse"/.test(main) && /openHouse\(\{ done: levelId/.test(main) && /'dukkehus', 'spill'/.test(main)); assert.ok(rd('docs/INNSTILLINGER.md').includes('dukkehus'));
 }
 console.log('test_dukkehus: ok');
+// R397: huset står opplyst etter avslutningen (til Nytt spill), det du står på tones ikke ut, beskjeder dekker ikke BYGG, og ingen merkenavn i tekstene
+{
+  const f = (await import('node:fs')).readFileSync, rd = (n) => f(new URL('./' + n, import.meta.url), 'utf8'), m = rd('main.js'), end = m.slice(m.indexOf('function showEnding()'), m.indexOf('// ---------- startskjerm'));
+  assert.ok(!/store\.set\('tlm\.cleared', \{\}\)/.test(end) && /if \(gameDone\) store\.set\('tlm\.cleared', \{\}\)/.test(m)); assert.ok(/!\(st && !segHitsBox\(a, dh, b/.test(m) && /beskjeden dekker aldri BYGG/.test(m));
+  const words = rd('i18n.js') + rd('settings_text.js') + rd('kindnames.js'); assert.ok(!/\b(Lego|Mario|PUBG|Prince)\b/.test(words) && !/[^a-z'_]lego(kloss|plate|knott)/i.test(words.replace(/legoblock/g, '')), 'ingen andres merkenavn');
+}

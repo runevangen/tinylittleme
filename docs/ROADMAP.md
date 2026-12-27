@@ -38,6 +38,12 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R398 · Etappe 1, punkt 2: personvern (v2.486)
+Selvlagde koder gjelder bare meldinger og svar. Egen sletteknapp (`tlm_delete_mine`), fast advarsel (valgt av Rune), riktig tekst.
+
+### [x] R397 · Etappe 1, punkt 1: feil med klart svar (v2.486)
+Sømmen, hylla som forsvant, Dukkehuset etter slutten, tekster, merkenavn, personverntekst, beskjed over BYGG. Gjenstår: trappa som ligger sammenrast (BYGG-6). «Den lange veien» i nivå 8 vises bare på Ekspert og var riktig.
+
 ### [x] R396 · Tester-koden legges inn og byttes i ⚑ (fra Rune) (v2.485)
 Kodelinje med BYTT KODE nederst i ⚑; ukjente og avslåtte koder lagres ikke.
 

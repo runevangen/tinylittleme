@@ -42,6 +42,7 @@ import { ghostChoice } from './build_ghost.js';   // R78
 import { createLabHint, createLabSteps, createLabPieces, drawPieceGhost, drawPieceChecks, lhStepsCss, drawLabGhost, drawGridGhost, lhCss } from './labhint_view.js';   // R233: VIS LØSNING (Byggeskolen)
 import { pieceState, nextPiece, addPiece, pieceAvailable, pieceLabel, costLine, doneLine, pieceLog, failKey, failOnce } from './labpieces_logic.js';   // R248: LEGG TIL NESTE BIT
 import { createLabFails, hintAvailable, lhSpot, ghostBuildOf, gridGhostOf, solutionSteps, stepText, stepsLine, stepLog, nextStep, logLines as lhLog } from './labhint_logic.js';
+import { givenCode } from './feedback_send.js';
 import { submitBridge, bestBridges, bridgeLevel, netReady, standing } from './build_net.js';   // R50: beste bygg på nett
 import { createBuildTex } from './build_tex.js';
 import { R346, settlePace, jitWarmPace, r346Line } from './build_r346_logic.js';   // R346: jevn PRØV (forberedelsen av bygget i verden venter til tiny er i gang; skjult forvarming av broen i verden)   // R117: teksturer på bygde deler i verdenen
@@ -1739,7 +1740,7 @@ export function createBuildMode({ getCine = () => false, getCine3d = () => 'on',
     logEv('bygg', `replay ${active.id}: ${rec.frames.length - 1} steg, last ${simLoad}`); return true;
   }
   function submitBest() {   // etter et vellykket bygg: send til topplista (bare med tester-kode og nett; ellers skjer ingenting)
-    if (!netOk() || !active) return; const B = getB(active), code = exportAny(B, exportCode); if (!code) return;
+    if (!netOk() || !active || !givenCode(getCode())) return; const B = getB(active), code = exportAny(B, exportCode); if (!code) return;
     const r = sfor(active, B), lvl = netLevelKey(bridgeLevel(levelId, active.id), netModeFor(active));   // R247: modusen følger med bygget, og listene er per modus
 
     submitBridge({ code: getCode(), level: lvl, version: getVersion(), parts: r.parts, cost: r.cost, stars: r.stars, bcode: code }, netFetch ? { fetchFn: netFetch } : undefined).then((res) => {

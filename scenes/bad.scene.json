@@ -1701,7 +1701,7 @@
       "grip": true,
       "onto": "kurv_knagg",
       "grip_drain": -0.7,
-      "help": "Ny vei til motgiften\nMotgiften ligger nå på toppen av medisinskapet. Klatre opp på kurven (GREP) og videre opp badekåpa til knaggrekka."
+      "help": "Veien til motgiften\nMotgiften står på toppen av medisinskapet. Klatre opp på kurven (GREP) og videre opp badekåpa til knaggrekka."
     },
     {
       "id": "knagg_hylle",

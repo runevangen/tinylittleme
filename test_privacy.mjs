@@ -53,7 +53,7 @@ assert.ok(formatReport({ version: '1', level: 'l', when: 'n', device: shortDevic
 
 // linja før første sending
 const mem = new Map(); const st = { get: (k, d) => (mem.has(k) ? mem.get(k) : d), set: (k, v) => mem.set(k, v) };
-assert.ok(noteWanted(st)); assert.ok(!noteWanted(st, false)); st.set(NOTE_KEY, true); assert.ok(!noteWanted(st));
+assert.ok(noteWanted(st)); assert.ok(!noteWanted(st, false)); st.set(NOTE_KEY, true); assert.ok(noteWanted(st), 'R398: advarselen står også etter første sending (valgt av Rune)');
 
 // DOM (minimal falsk document)
 const mkEl = () => { const set = new Set(); const e = { children: [], _h: {}, style: {}, attrs: {}, classList: { add: (c) => set.add(c), remove: (c) => set.delete(c), contains: (c) => set.has(c) }, set className(v) { set.clear(); v.split(' ').filter(Boolean).forEach((c) => set.add(c)); }, setAttribute(k, v) { this.attrs[k] = v; }, appendChild(c) { this.children.push(c); return c; }, addEventListener(t, f) { this._h[t] = f; }, querySelector() { return this._btn || null; }, scrollTop: 0 }; return e; };
@@ -88,3 +88,12 @@ assert.ok(fs.readFileSync('main.js', 'utf8').includes("store.get(STATS.onKey, fa
   assert.ok(main.includes('createStatsNet') && idx.includes("'stats_logic', 'stats_net'"), 'hekter');
 }
 console.log('personvern-tester grønne');
+// R398: uten kode fra Rune sendes ingenting av seg selv, og spilleren kan slette det som er sendt
+{
+  const { givenCode, deleteMine } = await import('./feedback_send.js'), m = fs.readFileSync('main.js', 'utf8'), b = fs.readFileSync('build.js', 'utf8');
+  assert.ok(givenCode('tlm-abcdef12') && !givenCode('s-abcdefgh23') && !givenCode('')); assert.ok(/!givenCode\(getCode\(\)\)\) return;/.test(b), 'broer sendes bare med kode fra Rune');
+  assert.ok(/if \(givenCode\(store\.get\('tlm\.tcode', ''\)\)\) refreshInbox\(false\); \}, 4000\)/.test(m) && /ledShow = \(\) => givenCode/.test(m) && /if \(!givenCode\(testerCode\(\)\)\) return;\n  const go/.test(m));
+  let n = 0, url = ''; const ok = async (u) => { n++; url = u; return { ok: true, status: 200, json: async () => ({ ok: true, deleted: 2 }), text: async () => '{"ok":true}' }; };
+  assert.equal(await deleteMine('tlm-abcdef12', { fetchFn: ok }), false); assert.equal(n, 0, 'koder fra Rune slettes aldri fra spillet'); assert.equal(await deleteMine('s-abcdefgh23', { fetchFn: ok }), true); assert.ok(url.endsWith('/rpc/tlm_delete_mine'));
+  assert.equal(await deleteMine('s-abcdefgh23', { fetchFn: async () => { throw new Error('offline'); } }), false); console.log('test_privacy R398 ok');
+}

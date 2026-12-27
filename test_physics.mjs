@@ -562,6 +562,17 @@ const fwd = { ...idle, mz: 1 };
   applyPreset('klassisk');
 }
 
+// 24b. R397: sømmen mellom to badekåper (nivå 1): hele veggen fører til en ledig kant, også der tingen ved siden av sperrer rett over figuren
+{
+  applyPreset('mario'); const src = JSON.parse((await import('node:fs')).readFileSync(new URL('./levels/bad.level.json', import.meta.url), 'utf8'));
+  for (const [id, zs] of [['badekape_bla', [4.2, 5.2, 6.1]], ['badekape_lilla', [6.7, 6.9, 7.6, 8.3, 9.2, 9.6]]]) for (const z of zs) {
+    const L = { ...src, boxes: src.boxes.map((b) => ({ ...b, min: [...b.min], max: [...b.max] })), events: [], ropes: [] }, b = L.boxes.find((q) => q.id === id), p = newPlayer(b.min[0] - P.w / 2, b.max[1] - 3, z);
+    p.state = 'climb'; p.climb = { box: b, nx: -1, nz: 0 }; let i = 0; for (; i < 420 && p.state === 'climb'; i++) step(p, { ...idle, mx: 1 }, 1 / 60, L);
+    assert.ok(['hang', 'mantle'].includes(p.state), `${id} z ${z}: når kanten (${p.state} y ${p.y.toFixed(1)})`);
+  }
+  applyPreset('klassisk');
+}
+
 // 25. klatring på grep-flater: fest med REKK UT, klatre opp og over kanten, sidelengs, ned igjen, stamina, hopp løs
 {
   applyPreset('prince');

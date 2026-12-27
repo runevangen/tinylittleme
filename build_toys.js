@@ -13,7 +13,7 @@ export const STUD = 0.5;                 // knott-avstand (enheter): samme som r
 export const TOY_TYPES = {
   pencil: { w: 5, h: 0.4, name: 'Blyant', en: 'Pencil', color: '#f2c230', toy: true, icon: '✏️', snd: 'Tikk!' },
   ruler: { w: 10, h: 0.4, name: 'Linjal', en: 'Ruler', color: '#e8dfb0', toy: true, icon: '📏', snd: 'Klonk!' },
-  lego: { w: 2, h: 1.2, name: 'Legoklosse', en: 'Lego brick', color: '#d8362f', toy: true, icon: '🧱', snd: 'Klikk!', knobs: 4 },
+  lego: { w: 2, h: 1.2, name: 'Byggekloss', en: 'Toy brick', color: '#d8362f', toy: true, icon: '🧱', snd: 'Klikk!', knobs: 4 },
   book: { w: 3, h: 2, name: 'Bok', en: 'Book', color: '#3b6fb5', toy: true, icon: '📘', snd: 'Dunk!' },
   sponge: { w: 4, h: 1.4, name: 'Svamp', en: 'Sponge', color: '#f0d24a', toy: true, icon: '🧽', snd: 'Pøff!' },
 };

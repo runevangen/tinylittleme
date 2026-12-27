@@ -1883,13 +1883,13 @@
   },
   {
    "id": "kurv_knagg",
-   "text": "Ny vei til motgiften\nMotgiften ligger nå på toppen av medisinskapet. Klatre opp på kurven (GREP) og videre opp badekåpa til knaggrekka.",
+   "text": "Veien til motgiften\nMotgiften står på toppen av medisinskapet. Klatre opp på kurven (GREP) og videre opp badekåpa til knaggrekka.",
    "pos": [
     5.7,
     12.9,
     7.4
    ],
-   "en": "New way to the antidote\nThe antidote is now on top of the medicine cabinet. Climb up the basket (GRAB) and on up the bathrobe to the hook rail."
+   "en": "The way to the antidote\nThe antidote is on top of the medicine cabinet. Climb up the basket (GRAB) and on up the bathrobe to the hook rail."
   },
   {
    "id": "knagg_hylle",

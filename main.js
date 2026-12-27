@@ -11,7 +11,7 @@ import { createSampleBank } from './audio_samples.js';   // R99: valgfrie ekte l
 import { createMusic, themeFor, moodFor } from './music.js';
 import { VERSION } from './version.js';
 import { SPRING, PULLEY, setSpringCfg } from './build_materials.js';   // R51: fjær og trinse
-import { buildPayload, sendFeedback, validCode, cleanCode, reasonText, fetchInbox, markRead, unreadReplies, statsLines, checkReply, codeState, codeTail } from './feedback_send.js';
+import { buildPayload, sendFeedback, validCode, cleanCode, reasonText, fetchInbox, markRead, unreadReplies, statsLines, checkReply, codeState, codeTail, givenCode, deleteMine, isAutoCode } from './feedback_send.js';
 import { fetchChangeChecks, checkChange, ensureCode } from './feedback_send.js';
 import { parseChangeChecks, pendingChecks } from './changes_logic.js';
 import { menuVisible, buttonLabel, uncheckedCount, parseGo, safePlacement, goUrl } from './fixes_logic.js';   // R80: Rettelser-menyen (fixes_logic.js, fixes_view.js)
@@ -1525,6 +1525,7 @@ function heroSeen(check) {
 function toast(msg, low = false) {
   if (toast.sink?.(msg)) return;   // R395: er byggeskjermen åpen, vises beskjeden der (spillets egen er skjult under den)
   const t = $('toast'); t.textContent = msg; t.classList.toggle('low', low); t.classList.add('show');
+  { const g = ['btnBuild', 'btnBuildSpan'].map((id) => $(id)?.getBoundingClientRect()).filter((r) => r && r.height); t.style.top = ''; if (g.length && !low) { const r = t.getBoundingClientRect(), end = Math.max(...g.map((q) => q.bottom)); if (g.some((q) => r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top)) t.style.top = Math.round(end + 8) + 'px'; } }   // R397: beskjeden dekker aldri BYGG
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1700);
 }
 // R53: viktige tekster går via toppbåndet når det er på (ellers vanlig toast). prio: PRIO.danger / reply / hint.
@@ -2587,7 +2588,7 @@ const SETTINGS = [
   fl('buildbonus', 'spill', 'Byggeskjerm: smuler åpner ekstradeler (en ekstra planke/kloss ved et antall smuler)', true, () => buildBonus, kp('tlm.buildbonus', (v) => { buildBonus = v; })),
   rg('buildbonusstep', 'admin', 'Byggeskjerm: smuler per ekstradel (faktor på 3/6/9 smuler, 1 = standard)', 1, 0.5, 3, 0.5, () => buildBonusStep, kp('tlm.buildbonusstep', (v) => { buildBonusStep = v; }), { digits: 1 }),
   fl('buildtex', 'spill', 'Teksturer på bygde deler: tre, stål, tau, plast og leker får ekte overflate i verden (av = enkle farger som før)', true, () => buildTex, kp('tlm.buildtex', (v) => { buildTex = v; logEv('bygg', v ? 'teksturer på bygde deler: på' : 'teksturer på bygde deler: av'); bld.world.redraw?.(); })),
-  fl('buildlego', 'spill', 'Byggeskjerm: legoklosser klikker sammen (snapper til knottene på andre legoklosser)', true, () => buildLego, kp('tlm.buildlego', (v) => { buildLego = v; })),
+  fl('buildlego', 'spill', 'Byggeskjerm: byggeklosser klikker sammen (snapper til knottene på andre klosser)', true, () => buildLego, kp('tlm.buildlego', (v) => { buildLego = v; })),
   fl('buildloads', 'spill', 'Byggeskjerm: leker som testlast (tennisball, leke-bil og robot kan prøves i stedet for testfiguren, velges med knappene over delene)', true, () => buildLoads, kp('tlm.buildloads', (v) => { buildLoads = v; })),
   fl('buildshare', 'spill', 'Byggeskjerm: dele bygg (kopier og lim inn kode; med tester-kode og nett sendes vellykkede bygg til «Beste bygg» anonymt, og du kan prøve andres)', true, () => buildShare, kp('tlm.buildshare', (v) => { buildShare = v; })),
   fl('buildghost', 'spill', 'Byggeskjerm: spøkelse av forrige prøve vises under neste PRØV, og SE IGJEN spiller av siste prøve (standard av: skyggen av forrige runde forvirret)', false, () => buildGhost, kp('tlm.buildghost', (v) => { buildGhost = v; })),
@@ -2677,8 +2678,8 @@ const SETTINGS = [
     fl('beadsolid', 'spill', 'Perler på gulvet er solide: du stoppes av dem og kan stå på dem (Detaljert grafikk)', true, () => beadSolidOn, kp('tlm.beadsolid', (v) => { beadSolidOn = v; logEv('perler', v ? 'solide' : 'gjennomtrengelige'); })),
     fl('decorsolid', 'admin', 'Dekor på hyller og lignende (glass, krydderbokser) er solid: du stoppes av dem, kan hoppe over og stå på dem', true, () => decorSolidOn, kp('tlm.decorsolid', (v) => { decorSolidOn = v; logEv('dekor', v ? 'solid' : 'gjennomtrengelig'); })),
     fl('pencilsolid', 'admin', 'Blyanter og viskelær på gulvet er solide: du stoppes av dem, kan hoppe over og stå på dem (Detaljert grafikk)', true, () => pencilSolidOn, kp('tlm.pencilsolid', (v) => { pencilSolidOn = v; logEv('gulvdetaljer', v ? 'blyanter solide' : 'blyanter gjennomtrengelige'); })),
-    fl('lego', 'spill', 'Legoknotter på gulv og tak i lekerommet, nivå 7 (Detaljert grafikk)', true, () => legoOn, kp('tlm.lego', (v) => { legoOn = v; logEv('legoknotter', v ? 'på' : 'av'); })),
-    sl('legodens', 'admin', 'Legoknotter: tetthet (laster siden på nytt)', '1', [['0.5', 'Få'], ['1', 'Vanlig'], ['1.6', 'Mange']], () => String(legoDens), (v) => { if (+v === +legoDens) return; store.set('tlm.legodens', +v); logEv('legoknotter', `tetthet ${v}`); setTimeout(() => location.reload(), 150); }),
+    fl('lego', 'spill', 'Knotter på gulv og tak i lekerommet, nivå 7 (Detaljert grafikk)', true, () => legoOn, kp('tlm.lego', (v) => { legoOn = v; logEv('legoknotter', v ? 'på' : 'av'); })),
+    sl('legodens', 'admin', 'Knotter: tetthet (laster siden på nytt)', '1', [['0.5', 'Få'], ['1', 'Vanlig'], ['1.6', 'Mange']], () => String(legoDens), (v) => { if (+v === +legoDens) return; store.set('tlm.legodens', +v); logEv('legoknotter', `tetthet ${v}`); setTimeout(() => location.reload(), 150); }),
     sl('cinema', 'admin', 'Kinomodus for trailer-opptak: skjuler all UI, ingen lyd og lagring, fast frø, skript styrer kamera og tid (laster siden på nytt; slå av igjen med ?cinema=0 eller ved å fjerne cinema fra adressen)', 'av', [['av', 'Av'], ['paa', 'På (kinomodus)']], () => (CINE.on ? 'paa' : 'av'), (v) => { if ((v === 'paa') === CINE.on) return; logEv('kino', `valg: ${v}`); setTimeout(() => (v === 'paa' ? window.__game.cine.on() : window.__game.cine.off()), 150); }),
     sl('qfps', 'admin', 'Auto-oppløsning: senk bildet når FPS er under (laster siden på nytt)', '27', [['24', '24 fps (sjeldnere)'], ['27', '27 fps (standard)'], ['30', '30 fps (tidligere)']], () => String(qFps), (v) => { if (+v === +qFps) return; store.set('tlm.qfps', +v); logEv('ytelse', `kvalitetsgrense ${v} fps`); setTimeout(() => location.reload(), 150); }),
     sl('texmax', 'admin', 'Teksturer: største kantlengde på store flater, f.eks. gulvet (laster siden på nytt). 512 gir ca. 70 % mindre teksturminne enn 1024 uten synlig tap på mobil', String(TEX_MAX.def), [['512', '512 (standard)'], ['1024', '1024 (tidligere)']], () => String(texMax), (v) => { if (+v === +texMax) return; store.set('tlm.texmax', +v); logEv('ytelse', `teksturtak ${v}`); setTimeout(() => location.reload(), 150); }),
@@ -2715,11 +2716,11 @@ const SETTINGS = [
   rg('stickdead', 'styring', 'Stikke: dødsone (mot skjelving)', 0.22, 0, 0.4, 0.02, () => stickDead, kp('tlm.stickdead', (v) => { stickDead = v; })),
   rg('btnscale', 'styring', 'Knappestørrelse', 1, 0.8, 1.3, 0.05, () => btnScale, kp('tlm.btnscale', (v) => { btnScale = v; applyUiFlags(); })),
   sl('difficulty', 'hjelp', 'Vanskelighet (Nybegynner: all hjelp · Medium: mindre · Ekspert: ingen piler, kompass eller hint). Endrer du hjelpevalg under, står det Egendefinert', DEFAULT_DIFF, [['beginner', dft('nb', 'df.beginner')], ['medium', dft('nb', 'df.medium')], ['expert', dft('nb', 'df.expert')], ['custom', dft('nb', 'df.custom')]], () => (isCustomHelp(store) ? 'custom' : difficulty), (v) => { if (v !== 'custom') applyDifficulty(v, { carry: true, why: '⚙' }); }),
-  sl('help', 'styring', 'Hjelp-nivå (tilgivende hopp, kantgrep, hinder)', 'normal', [['none', 'Ingen (som Prince)'], ['normal', 'Normal'], ['much', 'Mye hjelp']], () => helpLevel, kp('tlm.helplevel', (v) => { helpLevel = v; reapplyKnobs(); })),
+  sl('help', 'styring', 'Hjelp-nivå (tilgivende hopp, kantgrep, hinder)', 'normal', [['none', 'Ingen'], ['normal', 'Normal'], ['much', 'Mye hjelp']], () => helpLevel, kp('tlm.helplevel', (v) => { helpLevel = v; reapplyKnobs(); })),
   rg('inertia', 'styring', 'Treghet (lav = kjapp, høy = tung)', 1, 0.5, 1.6, 0.05, () => inertia, kp('tlm.inertia', (v) => { inertia = v; reapplyKnobs(); }), { pct: true }),
   rg('speedscale', 'styring', 'Gangfart', 1, 0.6, 1.5, 0.05, () => speedScale, kp('tlm.speedscale', (v) => { speedScale = v; reapplyKnobs(); }), { pct: true }),
   rg('stickcurve', 'styring', 'Stikke: følsomhet (1 = lineær, høyere = finere i midten)', 1.3, 1, 2.2, 0.1, () => stickCurve, kp('tlm.stickcurve', (v) => { stickCurve = v; })),
-  fl('stickfloat', 'styring', 'Flytende stikke (følger tommelen) i stedet for fast som i PUBG', false, () => stickFloat, kp('tlm.stickfloat', (v) => { stickFloat = v; })),
+  fl('stickfloat', 'styring', 'Flytende stikke (følger tommelen) i stedet for en fast stikke', false, () => stickFloat, kp('tlm.stickfloat', (v) => { stickFloat = v; })),
   ...(!TOUCH ? [fl('mouselook', 'styring', 'Musestyring (klikk i bildet: mus ser deg rundt, venstre = TA, høyre = GREP)', true, () => mouseLook, kp('tlm.mouselook', (v) => { mouseLook = v; if (!v && document.pointerLockElement) document.exitPointerLock(); }))] : []),
   fl('aimthrow', 'styring', 'Kast med dra og slipp (hold TA, dra ned)', true, () => aimThrowOn, kp('tlm.aimthrow', (v) => { aimThrowOn = v; })),
   fl('camrelay', 'kamera', 'Dra fra knapper, kantfeltet rundt dem og toppbåndet dreier kameraet (høyre tommel)', true, () => camRelayOn, kp('tlm.camrelay', (v) => { camRelayOn = v; relay.clear(); logEv('kamera', v ? 'dra fra knapper på' : 'dra fra knapper av'); })),
@@ -2758,7 +2759,7 @@ const SETTINGS = [
   rg('pitchbase', 'kamera', 'Kameravinkel (høyere = mer ovenfra)', PITCH0, 0.05, 0.7, 0.01, () => pitchBase, kp('tlm.pitchbase', (v) => { pitchBase = v; if (viewMode !== 'first') cam.pitch = viewMode === 'shoulder' ? v - 0.08 : v; })),
   fl('lookahead', 'kamera', 'Kameraet ser litt foran deg når du går', true, () => lookAheadOn, kp('tlm.lookahead', (v) => { lookAheadOn = v; })),
   fl('blob', 'kamera', 'Skygge under figuren og landingsmarkør', true, () => blobOn, kp('tlm.blob', (v) => { blobOn = v; })),
-  sl('view', 'kamera', 'Kamerasyn / View', DEFAULT_VIEW, [['third', '3. person (bak figuren)'], ['shoulder', 'Over skulderen (som PUBG)'], ['first', '1. person (prøve)']], () => viewMode, setViewMode),
+  sl('view', 'kamera', 'Kamerasyn / View', DEFAULT_VIEW, [['third', '3. person (bak figuren)'], ['shoulder', 'Over skulderen'], ['first', '1. person (prøve)']], () => viewMode, setViewMode),
   rg('shdist', 'kamera', 'Skulderkamera: avstand', 3, 1.6, 5, 0.1, () => shDist, kp('tlm.shdist', (v) => { shDist = v; })),
   rg('shoff', 'kamera', 'Skulderkamera: sideforskyvning', 0.5, 0.2, 1.3, 0.05, () => shOff, kp('tlm.shoff', (v) => { shOff = v; })),
   sl('shside', 'kamera', 'Skulderkamera: side', 'right', [['right', 'Høyre skulder'], ['left', 'Venstre skulder']], () => (shSide < 0 ? 'left' : 'right'), (v) => { shSide = v === 'left' ? -1 : 1; store.set('tlm.shside', v); }),
@@ -2852,7 +2853,7 @@ const fmtVal = (d, v) => (d.pct ? `${Math.round(v * 100)} %` : typeof v === 'num
 // ---------- testrapport ----------
 // R87: personvern: PERSONVERN-siden og linja «Sendes til utvikleren» (vises til første sending er gjort)
 let privNoteOn = store.get('tlm.privnotes', true);
-const priv = createPrivacy({ T, logEv, stats: { get: () => statsOn, set: (v) => { statsOn = v; if (!v) sts.clear(); store.set(STATS.onKey, v); logEv('statistikk', v ? 'på' : 'av'); const c = document.querySelector('[data-s="stats"]'); if (c) c.checked = v; } } });
+const priv = createPrivacy({ T, logEv, del: { can: () => isAutoCode(store.get('tlm.tcode', '')), run: async () => { const ok = await deleteMine(store.get('tlm.tcode', '')); if (ok) { disk.remove('tlm.tcode'); inbox = null; fixList = []; renderInbox(); fixesBtnRefresh(); } return ok; } }, stats: { get: () => statsOn, set: (v) => { statsOn = v; if (!v) sts.clear(); store.set(STATS.onKey, v); logEv('statistikk', v ? 'på' : 'av'); const c = document.querySelector('[data-s="stats"]'); if (c) c.checked = v; } } });
 const syncStatsBtn = () => priv.sync?.();
 const syncPrivNotes = () => document.querySelectorAll('.privnote').forEach((n) => { n.style.display = noteWanted(store, privNoteOn) ? '' : 'none'; });
 const addPrivNote = (host, from) => { if (host) { priv.note(host, from); syncPrivNotes(); } };
@@ -2957,7 +2958,7 @@ async function refreshInbox(opened) {
   if (fresh.length && !inboxToast && !opened) { inboxToast = true; bandSay('reply', PRIO.reply, `✉ ${T('fb.reply', { msg: fresh[0].message })}`, 9, 'reply'); logEv('svar', `${fresh.length} nytt`); }
   if (fresh.length && opened) { markRead(code, fresh.map((r) => r.id)); fresh.forEach((r) => { r.read = true; }); $('qbtn').classList.remove('hasreply'); }
 }
-setTimeout(() => refreshInbox(false), 4000);
+setTimeout(() => { if (givenCode(store.get('tlm.tcode', ''))) refreshInbox(false); }, 4000);   // R398: uten kode fra Rune ser spillet bare etter svar når ⚑ eller RETTELSER åpnes
 
 // «Send til Claude» (v1.27): sender rapporten + teksten direkte til tabellen tlm_feedback (se feedback_send.js, docs/TILBAKEMELDING.md).
 let sending = false, sendState = '';
@@ -3044,7 +3045,7 @@ function buildPanel() {
       <details><summary>${T('mix.title')}</summary><label>${T('mix.reverb')} <span id="v_rev"></span></label><input type="range" id="s_rev" min="0" max="0.8" step="0.02">${mixerHtml()}
         <div class="row"><button id="mixAll100">${T('mix.all100')}</button><button id="mixAllOff">${T('mix.allOff')}</button><button id="mixReset">${T('mix.reset')}</button></div></details>
       ${helperCount ? `<label class="chk"><input type="checkbox" id="chkHelpers"> Merk ${helperCount} hjelpeobjekter (lagt inn av brettlageren)</label><small>${(LEVEL.report?.helpers || []).map((h) => `${h.id}: ${h.size_cm.join('×')} cm, topp ${h.top_cm} cm ved (${h.at_cm.join(', ')})`).join('<br>')}</small>` : ''}
-      <small><b>Prince:</b> vekt og treghet: du bygger opp fart, snur ikke på stedet, hopp har forberedelse, landing etter fall tar tid og å hive seg opp tar tid. ${TOUCH ? 'Skyv stikken forsiktig for å gå forsiktig.' : 'Hold C for å gå forsiktig.'}<br><b>Klassisk:</b> raskt, dobbelthopp, kanten grips av seg selv.<br><b>Spenning:</b> tyngre og tregere hopp, ingen dobbelthopp. Du må trykke ${GREP}${key('Shift/E')} i riktig øyeblikk for å gripe kant eller tau.</small>
+      <small><b>Tung og presis:</b> vekt og treghet: du bygger opp fart, snur ikke på stedet, hopp har forberedelse, landing etter fall tar tid og å hive seg opp tar tid. ${TOUCH ? 'Skyv stikken forsiktig for å gå forsiktig.' : 'Hold C for å gå forsiktig.'}<br><b>Klassisk:</b> raskt, dobbelthopp, kanten grips av seg selv.<br><b>Spenning:</b> tyngre og tregere hopp, ingen dobbelthopp. Du må trykke ${GREP}${key('Shift/E')} i riktig øyeblikk for å gripe kant eller tau.</small>
       <div class="row"><button id="lockAdmin">Lås admin</button></div>`;
     const n = changedSettings(items).length;
     return `<details data-g="${g}"${ctxId ? ` data-ctx="${ctxId}"` : ''} ${(ctxId ? open[g] !== false : open[g]) ? 'open' : ''}${g === 'admin' ? ' class="adm"' : ''}><summary>${title}${n ? ` <em>${n} ${PT('changedTag')}</em>` : ''}</summary>${items.filter((d) => !d.sub).map(row).join('')}${[...new Set(items.filter((d) => d.sub).map((d) => d.sub))].map((sb) => { const si = items.filter((d) => d.sub === sb), sn = changedSettings(si).length; return `<details class="sub" data-sub="${g}:${sb}"><summary>${panelText('sub.' + sb, lang, sb)}${sn ? ` <em>${sn} ${PT('changedTag')}</em>` : ''}</summary>${si.map(row).join('')}</details>`; }).join('')}${extra}</details>`;
@@ -3983,8 +3984,10 @@ function updateFades(dt) {
   const on = fadeOn && mode !== 'plan' && cam.cur > 0.6 && !(viewFirst && mode === 'play');
   const a = [camera.position.x, camera.position.y, camera.position.z], d = [cam.target.x - a[0], cam.target.y - a[1], cam.target.z - a[2]];
   const hc = [player.x, player.y + 0.5, player.z], insideBody = (b) => hc[0] > b.min[0] - 0.05 && hc[0] < b.max[0] + 0.05 && hc[1] > b.min[1] && hc[1] < b.max[1] && hc[2] > b.min[2] - 0.05 && hc[2] < b.max[2] + 0.05;
+  const now = performance.now(), feet = player.y, dh = [player.x - a[0], feet + 0.9 - a[1], player.z - a[2]];
   for (const e of fadeEntries) {
-    const hit = on && e.boxes.some((b) => !b.carried && (segHitsBox(a, d, b, 0.12) || insideBody(b) || (calmT.on && a[0] > b.min[0] - 0.7 && a[0] < b.max[0] + 0.7 && a[1] > b.min[1] - 0.7 && a[1] < b.max[1] + 0.7 && a[2] > b.min[2] - 0.7 && a[2] < b.max[2] + 0.7)));   // v0.80: sitter figuren inni tingen (henger i kanten bak en gardin), tones den ut uansett kameravinkel
+    if (e.boxes.some((b) => !b.carried && Math.abs(b.max[1] - feet) < 0.2 && player.x > b.min[0] - 0.4 && player.x < b.max[0] + 0.4 && player.z > b.min[2] - 0.4 && player.z < b.max[2] + 0.4)) e.stood = now;   // R397: det du står på, eller nettopp sto på, tones bare ut når det skjuler selve figuren (kameraet henger etter i høyden når du hopper opp et trinn)
+    const st = now - (e.stood ?? -1e9) < 900, hit = on && e.boxes.some((b) => !b.carried && ((segHitsBox(a, d, b, 0.12) && !(st && !segHitsBox(a, dh, b, 0.02))) || insideBody(b) || (calmT.on && a[0] > b.min[0] - 0.7 && a[0] < b.max[0] + 0.7 && a[1] > b.min[1] - 0.7 && a[1] < b.max[1] + 0.7 && a[2] > b.min[2] - 0.7 && a[2] < b.max[2] + 0.7)));   // v0.80: sitter figuren inni tingen (henger i kanten bak en gardin), tones den ut uansett kameravinkel
     const was = e.t;
     e.t = Math.max(0, Math.min(1, e.t + (hit ? 1 : -1) * dt * 6));
     if (e.t > 0 && was === 0) setFadeMats(e, true);
@@ -4056,7 +4059,7 @@ function showIntro() {
 function showEnding() {
   logEv('avslutning');
   const tt = totals(store.get('tlm.runs', {}));
-  showCard($('story'), { art: `<div class="sconf">${Array.from({ length: 22 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${(i % 7) * 0.12}s;background:${['#ffd9a0', '#e85d4a', '#9fe0c8', '#8fb4ff'][i % 4]}"></i>`).join('')}</div>` + heroArt('cheer'), title: T('story.endTitle'), text: T('story.end'), extra: `<b class="stot">${T('story.endTotal')}</b>${endHTML(tt, T)}`, btn: T('story.endBtn'), onDone: () => { gameDone = true; clearAllProgress(); store.set('tlm.done', true); store.set('tlm.cleared', {}); store.set('tlm.level', 'bad'); $('win').classList.add('hide'); showStart(); } });
+  showCard($('story'), { art: `<div class="sconf">${Array.from({ length: 22 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${(i % 7) * 0.12}s;background:${['#ffd9a0', '#e85d4a', '#9fe0c8', '#8fb4ff'][i % 4]}"></i>`).join('')}</div>` + heroArt('cheer'), title: T('story.endTitle'), text: T('story.end'), extra: `<b class="stot">${T('story.endTotal')}</b>${endHTML(tt, T)}`, btn: T('story.endBtn'), onDone: () => { gameDone = true; const runs = store.get('tlm.runs', {}); clearAllProgress(); store.set('tlm.runs', runs); store.set('tlm.done', true);   /* R397: huset står opplyst til du selv velger Nytt spill */ store.set('tlm.level', 'bad'); $('win').classList.add('hide'); showStart(); } });
 }
 
 // ---------- startskjerm (v0.73): Nytt spill · Fortsett · Innstillinger · Avslutt ----------
@@ -4108,7 +4111,7 @@ function quitToMenu(from = 'meny') {
   showStart({ saved: true });
 }
 function newGame(diff = difficulty) {
-  clearAllProgress(); logEv('nytt spill', diff);
+  clearAllProgress(); if (gameDone) store.set('tlm.cleared', {}); logEv('nytt spill', diff);
   gameDone = false; store.set('tlm.done', false);
   applyDifficulty(diff, { why: 'nytt spill' });
   if (levelId === 'bad') { restartAll(); hideStart(); toast(T('toast.newGame')); resumed = false; showIntro(); }
@@ -4141,7 +4144,7 @@ const chgLocal = () => chg.parseLocal(JSON.stringify(store.get(chg.LOCAL_KEY, {}
 const chgRows = () => chg.buildRows(CHANGES, chg.mergeChecks(chgServer, chgLocal()), (c) => changeText(c, lang));   // R146: tittel og «slik tester du» på valgt språk
 function chgBtnRefresh() { const b = $('mChg'); if (b) b.textContent = chg.buttonLabel(uncheckedCount(chgRows()), lang); if ($('mDev')) $('mDev').textContent = devLabel(); }
 async function fetchChanges() {
-  const code = testerCode(); if (!validCode(code)) return null;
+  const code = testerCode(); if (!givenCode(code)) return null;
   const d = await fetchChangeChecks(code); if (!d) return null;
   chgServer = parseChangeChecks(d);
   for (const p of pendingChecks(chgServer, chgLocal())) {   // synk det som ble krysset av uten kode eller nett
@@ -4156,7 +4159,7 @@ function openChanges() {
     check: async (id, res, note) => {
       const at = new Date().toISOString(), cur = chgLocal(), v = { check: res, note: res === 'fail' ? String(note || '').slice(0, 200) : '', checked_at: at };
       store.set(chg.LOCAL_KEY, { ...cur, [id]: v });   // lokalt først: virker uten kode og uten nett
-      if (validCode(testerCode())) { try { if (await checkChange(testerCode(), id, res, v.note, VERSION, (CHANGES.find((c) => c.id === id) || {}).level || '')) chgServer[id] = v; } catch { /* sendes ved neste henting */ } }
+      if (givenCode(testerCode())) { try { if (await checkChange(testerCode(), id, res, v.note, VERSION, (CHANGES.find((c) => c.id === id) || {}).level || '')) chgServer[id] = v; } catch { /* sendes ved neste henting */ } }
       return true;
     },
     onChange: () => chgBtnRefresh(),
@@ -4382,7 +4385,7 @@ function openRooms() {
   roomsV.show();
 }
 let ledV = null;
-const ledShow = () => ledAvailable({ on: ledOn, code: testerCode(), cinema: CINE.on });
+const ledShow = () => givenCode(testerCode()) && ledAvailable({ on: ledOn, code: testerCode(), cinema: CINE.on });
 // R191: «brett ferdig» er sticky: banneret står til du åpner brettet (SENERE skjuler det bare i denne økta), og kommer tilbake når appen åpnes igjen
 let ledBannerHidden = false;
 function refreshLedBanner() {
@@ -4406,7 +4409,7 @@ function openPicker() { dv.pickLevel({ levels: levelsShown(), st: store, cleared
 // R366 (fra Rune): SPILLUTVIKLING samler NYTT, RETTELSER og TESTLAB (BETA 1, BETA 2 og 3D-LAB) bak én knapp på hovedmenyen. Tallet på knappen er det som ikke er sjekket.
 const devLabel = () => { const n = devCount(uncheckedCount(chgRows()), menuVisible(testerCode(), validCode) ? uncheckedCount(fixList) : 0); return `🛠 ${T('dev.menu')}${n ? ' · ' + n : ''}`; };
 function devFetch() {   // tallene hentes stille; ingen nett eller treg start gir nytt forsøk, ikke feil
-  if (!validCode(testerCode())) return;
+  if (!givenCode(testerCode())) return;
   const go = (get, show, left) => get().then((l) => { if (l) show(); else if (left > 0) setTimeout(() => { if ($('mDev') || $('mChg')) go(get, show, left - 1); }, 8000); }).catch(() => {});
   go(fetchChanges, chgBtnRefresh, 2); go(fetchFixes, fixesBtnRefresh, 2);
 }
@@ -4463,7 +4466,7 @@ function showStart(o = {}) {
     <button class="mbtn sec" id="mSet">${T('menu.settings')}</button>
     <button class="mbtn sec" id="mDev">${devLabel()}</button>${has ? newBtn : ''}`;
   const adjBtn = isRoomId(levelId) && ledShow() && loadRoomScene(store, levelId) ? `<button class="mbtn sec" id="mLedThis">✏️ ${ledTx(lang, 'adjThis')}</button>` : '';   // R167: i et eget brett fra bilder er editoren ett trykk unna
-  $('start').innerHTML = `<h1>tinylittleme</h1><p class="tag">${o.saved ? '✓ ' + dft(lang, 'df.saved') : T('menu.tagline')}</p>${saveWarn()}${adjBtn}
+  $('start').innerHTML = `<h1>tinylittleme</h1><p class="tag">${o.saved ? '✓ ' + dft(lang, 'df.saved') : T(gameDone ? 'menu.taglineDone' : 'menu.tagline')}</p>${saveWarn()}${adjBtn}
     ${coll ? `${has ? bContinue : bStart}<button class="mmore" id="mMore">${ft(lang, 'fr.more')} ▾</button><div class="mfold" id="mFold">${rest}</div>` : `${bContinue}${rest}`}
     <div class="ver">v${VERSION}</div>`;
   $('start').classList.remove('hide'); document.body.classList.add('instart'); logoUi.menu($('start'));   // R134
