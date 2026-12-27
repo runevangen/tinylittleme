@@ -14,7 +14,7 @@ const F = await import(R + 'build_family.js');
 // R309: i Byggeskolen kjøres prøven i Familie med stiv fysikk og gangfart (slik spillet gjør), så bevisbyggene må vinne både i Ingeniør og der (med Familie-lasten), ellers er stjernen ikke mulig i spillet
 const famSt = (site) => (F.famOn(site) ? GS.stageIn(GS.stageOf(site), true) : null);
 const wins = (site, st, spec) => { const B = tryB(site, spec); if (!B) return false; const d = G.simDefAuto(B).def, fs2 = famSt(site);
-  return st.loads.every((l) => BP.runSim(d, { load: l, massK: st.massK }).result === 'won') && (!fs2 || fs2.loads.every((l) => [false, true].every((w) => BP.runSim(d, { load: l, massK: fs2.massK, ...F.famOpts(site), ...(w ? { walk: true } : {}) }).result === 'won'))) && B; };
+  return st.loads.every((l) => BP.runSim(d, { load: l, massK: st.massK }).result === 'won') && (!fs2 || fs2.loads.every((l) => [F.famOpts(site), F.famOptsOf('familie')].every((o) => [false, true].every((w) => BP.runSim(d, { load: l, massK: fs2.massK, ...o, ...(w ? { walk: true } : {}) }).result === 'won'))   /* R407: i både Bro og Familie */)) && B; };
 // spesifikasjon uten foreldreløse knuter (indeks 0 og 1 er ankrene)
 let NA = 2;   // antall ankre på stedet (R297: noen steder har fire, f.eks. lab10)
 function clean(spec) {
@@ -43,6 +43,9 @@ function minimise(site, st, start, score, keep) {
 // R309: STARS2_ONLY=bygglab (kommaliste med nivå-id) regner bare de nivåene på nytt og beholder resten av stars2_data.js som det er
 const only = (process.env.STARS2_ONLY || '').split(',').filter(Boolean);
 const prev = only.length ? await import(R + 'stars2_data.js') : null, out = only.length ? { ...prev.STARS2_DATA } : {}, skip = only.length ? { ...(prev.STARS2_SKIP || {}) } : {};
+// R407: STARS2_SITES=lab6,lab7 sammen med STARS2_PART=<fil> regner bare de stedene og skriver en del; STARS2_MERGE=<fil,fil> setter delene sammen (flere kan da kjøre samtidig)
+const onlySites = (process.env.STARS2_SITES || '').split(',').filter(Boolean), merge = (process.env.STARS2_MERGE || '').split(',').filter(Boolean);
+for (const f of merge) { const p = JSON.parse(fs.readFileSync(f, 'utf8')); for (const id of [...Object.keys(p.out), ...Object.keys(p.skip)]) { delete out[id]; delete skip[id]; } Object.assign(out, p.out); Object.assign(skip, p.skip); }
 // R312: steder med oppdrag som ikke får runde 2 skal ha en grunn (står i stars2_data.js som STARS2_SKIP og i docs/NIVAER.md); test_stars2.mjs krever data eller grunn for hvert sted
 const NO_DECK = { trapp: 'Trapp: ankrene står i ulik høyde (opp til en kant), så det finnes ingen veilinje å måle billigst/lettest eller legge smulen på; to staver er allerede minste bygg',
   vippe: 'Vippe: ankrene står i ulik høyde (skrå vei opp), så det finnes ingen veilinje; to staver opp til kanten er allerede minste bygg',
@@ -53,9 +56,9 @@ for (const [file] of sources) {
   if (only.length && !only.includes(file.match(/levels\/(.+)\.level\.json/)[1])) continue;
   const L = rd(file);
   for (const site of L.build.sites) {
-    const st = GS.stageOf(site); if (!st) continue; if (!G.deckPoints(site)) { skipIt(file, site, noDeckWhy(site)); continue; } NA = site.grid?.anchors?.length || 2;
+    if (merge.length || (onlySites.length && !onlySites.includes(site.id))) continue; const st = GS.stageOf(site); if (!st) continue; if (!G.deckPoints(site)) { skipIt(file, site, noDeckWhy(site)); continue; } NA = site.grid?.anchors?.length || 2;
     if (st.wind) { skipIt(file, site, 'vind: bare dobbel bro tåler den, og runde 2 måler ikke dobbel bro'); continue; }
-    let start = null; for (const rows of [1, 2]) { const sp = pratt(site, rows, 'steel'); if (sp && wins(site, st, sp)) { start = sp; break; } } if (!start && site.ref?.grid) start = site.ref.grid.rods.some(() => true) ? site.ref.grid : null;
+    let start = null; for (const rows of [1, 2]) { const sp = pratt(site, rows, !site.grid?.mats || site.grid.mats.includes('steel') ? 'steel' : 'wood'); if (sp && wins(site, st, sp)) { start = sp; break; } } if (!start && site.ref?.grid) start = site.ref.grid.rods.some(() => true) ? site.ref.grid : null;
     const own = site.grid?.solution && wins(site, st, site.grid.solution) ? site.grid.solution : null;   // R246: stedets egen løsning (data) er også en startbro: en liten kongestolpe er ofte billigere enn minimert Pratt
     if (!start && own) start = own;
     if (!start || !wins(site, st, start)) { skipIt(file, site, 'ingen startbro som består alle lastene (verken Pratt, ref eller stedets fasit)'); continue; }
@@ -73,6 +76,9 @@ for (const [file] of sources) {
     console.log(site.id, 'billigst', mc.cost, 'lettest', ml.weight.toFixed(2), 'bonus', bonus ? JSON.stringify(bonus) : '-', withBonus ? 'bevist' : 'ikke bevist');
   }
 }
+const sortK = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true })));
+if (process.env.STARS2_PART) { const w = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => onlySites.includes(k))); fs.writeFileSync(process.env.STARS2_PART, JSON.stringify({ out: w(out), skip: w(skip) })); process.exit(0); }
+if (merge.length) for (const o of [out, skip]) { const q = sortK(o); for (const k of Object.keys(o)) delete o[k]; Object.assign(o, q); }
 const body = '// R126: generert av tools/make_stars2.mjs (ikke rediger for hånd). Terskler for runde 2-stjerner og bevisbygg (applySpec-format: 0 og 1 = ankrene, 2.. = nodes) per byggested.\n'
   + 'export const STARS2_DATA = ' + JSON.stringify(out, null, 1).replace(/\n\s+/g, ' ') + ';\n'
   + '// R312: steder med oppdrag uten runde 2, med grunnen (også i docs/NIVAER.md). test_stars2.mjs krever at hvert sted står her eller i STARS2_DATA.\n'

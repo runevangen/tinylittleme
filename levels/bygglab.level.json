@@ -2222,30 +2222,39 @@
     },
     "d": 4,
     "grid": {
-     "step": 1.25,
+     "step": 2.5,
      "stars": {
       "three": {
-       "cost": 4,
-       "parts": 4
+       "cost": 10,
+       "parts": 5
       },
       "two": {
-       "cost": 6,
-       "parts": 5
+       "cost": 12,
+       "parts": 7
       }
      },
      "stage": {
       "loads": [
        "car"
       ],
-      "massK": 2,
-      "budget": 7
+      "massK": 3,
+      "famMassK": 8,
+      "budget": 14
      },
+     "mats": [
+      "wood",
+      "rope"
+     ],
      "solution": {
-      "name": "to deler av tre",
+      "name": "trekant over veien",
       "nodes": [
        [
         0,
         0
+       ],
+       [
+        0,
+        2.5
        ]
       ],
       "rods": [
@@ -2258,9 +2267,25 @@
         2,
         1,
         "wood"
+       ],
+       [
+        0,
+        3,
+        "wood"
+       ],
+       [
+        3,
+        1,
+        "wood"
+       ],
+       [
+        3,
+        2,
+        "wood"
        ]
       ]
-     }
+     },
+     "loseKey": "lab.lose.flat"
     },
     "ref": {
      "placed": [
@@ -2566,13 +2591,23 @@
     "d": 4,
     "grid": {
      "step": 1.75,
+     "extra": [
+      {
+       "u": -3.5,
+       "v": 3.5
+      },
+      {
+       "u": 3.5,
+       "v": 3.5
+      }
+     ],
      "stars": {
       "three": {
-       "cost": 9,
-       "parts": 5
+       "cost": 8,
+       "parts": 4
       },
       "two": {
-       "cost": 11,
+       "cost": 10,
        "parts": 7
       }
      },
@@ -2580,20 +2615,28 @@
       "loads": [
        "car"
       ],
-      "massK": 3,
-      "famMassK": 4,
-      "budget": 11
+      "massK": 2,
+      "famMassK": 6,
+      "budget": 12
      },
+     "mats": [
+      "wood",
+      "rope"
+     ],
      "solution": {
-      "name": "tre-bro med tau som henger",
+      "name": "veien hengt i to tau",
       "nodes": [
        [
         0,
         0
        ],
        [
-        0,
-        1.75
+        -3.5,
+        3.5
+       ],
+       [
+        3.5,
+        3.5
        ]
       ],
       "rods": [
@@ -2608,22 +2651,18 @@
         "wood"
        ],
        [
-        0,
         3,
-        "wood"
+        2,
+        "rope"
        ],
        [
-        3,
-        1,
-        "wood"
-       ],
-       [
-        3,
+        4,
         2,
         "rope"
        ]
       ]
-     }
+     },
+     "loseKey": "lab.lose.tau"
     },
     "ref": {
      "placed": [
@@ -3078,12 +3117,12 @@
      ],
      "stars": {
       "three": {
-       "cost": 9,
-       "parts": 7
+       "cost": 6,
+       "parts": 3
       },
       "two": {
-       "cost": 11,
-       "parts": 9
+       "cost": 9,
+       "parts": 7
       }
      },
      "stage": {
@@ -3092,27 +3131,24 @@
        "car",
        "robot"
       ],
-      "massK": 4,
+      "massK": 2,
+      "famMassK": 5,
       "budget": 11
      },
+     "mats": [
+      "wood",
+      "rope"
+     ],
      "solution": {
-      "name": "kongestolpe av tre",
+      "name": "søyle fra gulvet",
       "nodes": [
        [
-        -1.75,
-        0
-       ],
-       [
         0,
         0
        ],
        [
-        1.75,
-        0
-       ],
-       [
         0,
-        1.75
+        -3.5
        ]
       ],
       "rods": [
@@ -3123,36 +3159,17 @@
        ],
        [
         2,
-        3,
-        "wood"
-       ],
-       [
-        3,
-        4,
-        "wood"
-       ],
-       [
-        4,
         1,
         "wood"
        ],
        [
-        0,
-        5,
-        "wood"
-       ],
-       [
-        5,
-        1,
-        "wood"
-       ],
-       [
-        5,
         3,
+        2,
         "wood"
        ]
       ]
-     }
+     },
+     "loseKey": "lab.lose.last"
     },
     "ref": {
      "placed": [
@@ -3289,42 +3306,109 @@
      "step": 1.25,
      "stars": {
       "three": {
-       "cost": 8,
-       "parts": 4
+       "cost": 12,
+       "parts": 11
       },
       "two": {
-       "cost": 9,
-       "parts": 6
+       "cost": 14,
+       "parts": 13
       }
      },
      "stage": {
       "loads": [
        "car"
       ],
-      "massK": 12,
-      "budget": 9
+      "massK": 3,
+      "famMassK": 25,
+      "budget": 16
      },
+     "mats": [
+      "wood",
+      "rope"
+     ],
      "solution": {
-      "name": "to deler av stål",
+      "name": "tre trekanter på rad",
       "nodes": [
+       [
+        -1.25,
+        0
+       ],
        [
         0,
         0
+       ],
+       [
+        1.25,
+        0
+       ],
+       [
+        -1.25,
+        1.25
+       ],
+       [
+        1.25,
+        1.25
        ]
       ],
       "rods": [
        [
         0,
         2,
-        "steel"
+        "wood"
        ],
        [
         2,
+        3,
+        "wood"
+       ],
+       [
+        3,
+        4,
+        "wood"
+       ],
+       [
+        4,
         1,
-        "steel"
+        "wood"
+       ],
+       [
+        0,
+        5,
+        "wood"
+       ],
+       [
+        5,
+        3,
+        "wood"
+       ],
+       [
+        3,
+        6,
+        "wood"
+       ],
+       [
+        6,
+        1,
+        "wood"
+       ],
+       [
+        5,
+        6,
+        "wood"
+       ],
+       [
+        5,
+        2,
+        "wood"
+       ],
+       [
+        6,
+        4,
+        "wood"
        ]
       ]
-     }
+     },
+     "loseKey": "lab.lose.taaler"
     },
     "ref": {
      "placed": [
@@ -3922,12 +4006,12 @@
      ],
      "stars": {
       "three": {
-       "cost": 12,
-       "parts": 4
+       "cost": 8,
+       "parts": 6
       },
       "two": {
-       "cost": 14,
-       "parts": 6
+       "cost": 10,
+       "parts": 8
       }
      },
      "stage": {
@@ -3935,11 +4019,15 @@
        "car"
       ],
       "massK": 3,
-      "famMassK": 4,
-      "budget": 16
+      "famMassK": 7,
+      "budget": 14
      },
+     "mats": [
+      "wood",
+      "rope"
+     ],
      "solution": {
-      "name": "tre-bro med to skråstøtter fra bakken",
+      "name": "V fra gulvet",
       "nodes": [
        [
         -1.75,
@@ -3990,7 +4078,8 @@
         "wood"
        ]
       ]
-     }
+     },
+     "loseKey": "lab.lose.bred"
     },
     "ref": {
      "placed": [
@@ -4388,43 +4477,68 @@
      "step": 1.75,
      "stars": {
       "three": {
-       "cost": 11,
-       "parts": 2
+       "cost": 9,
+       "parts": 5
       },
       "two": {
-       "cost": 11,
-       "parts": 3
+       "cost": 10,
+       "parts": 5
       }
      },
      "stage": {
       "loads": [
        "car"
       ],
-      "massK": 6,
-      "budget": 11,
-      "maxRods": 3
+      "massK": 2,
+      "famMassK": 7,
+      "budget": 12,
+      "maxRods": 5
      },
+     "mats": [
+      "wood",
+      "rope"
+     ],
      "solution": {
-      "name": "to deler av stål",
+      "name": "én trekant med fem staver",
       "nodes": [
        [
-        -1.75,
+        0,
         0
+       ],
+       [
+        0,
+        1.75
        ]
       ],
       "rods": [
        [
         0,
         2,
-        "steel"
+        "wood"
        ],
        [
         2,
         1,
-        "steel"
+        "wood"
+       ],
+       [
+        0,
+        3,
+        "wood"
+       ],
+       [
+        3,
+        1,
+        "wood"
+       ],
+       [
+        3,
+        2,
+        "wood"
        ]
       ]
-     }
+     },
+     "loseKey": "lab.lose.faa"
     },
     "ref": {
      "placed": [
@@ -4561,12 +4675,12 @@
      "step": 1.75,
      "stars": {
       "three": {
-       "cost": 11,
-       "parts": 2
+       "cost": 16,
+       "parts": 11
       },
       "two": {
-       "cost": 11,
-       "parts": 3
+       "cost": 18,
+       "parts": 13
       }
      },
      "stage": {
@@ -4574,31 +4688,97 @@
        "car",
        "robot"
       ],
-      "massK": 14,
-      "budget": 11,
-      "maxRods": 3
+      "massK": 3,
+      "famMassK": 14,
+      "budget": 20
      },
+     "mats": [
+      "wood",
+      "rope"
+     ],
      "solution": {
-      "name": "to deler av stål",
+      "name": "fagverk med topprad",
       "nodes": [
        [
         -1.75,
         0
+       ],
+       [
+        0,
+        0
+       ],
+       [
+        1.75,
+        0
+       ],
+       [
+        -1.75,
+        1.75
+       ],
+       [
+        1.75,
+        1.75
        ]
       ],
       "rods": [
        [
         0,
         2,
-        "steel"
+        "wood"
        ],
        [
         2,
+        3,
+        "wood"
+       ],
+       [
+        3,
+        4,
+        "wood"
+       ],
+       [
+        4,
         1,
-        "steel"
+        "wood"
+       ],
+       [
+        0,
+        5,
+        "wood"
+       ],
+       [
+        5,
+        3,
+        "wood"
+       ],
+       [
+        3,
+        6,
+        "wood"
+       ],
+       [
+        6,
+        1,
+        "wood"
+       ],
+       [
+        5,
+        6,
+        "wood"
+       ],
+       [
+        5,
+        2,
+        "wood"
+       ],
+       [
+        6,
+        4,
+        "wood"
        ]
       ]
-     }
+     },
+     "loseKey": "lab.lose.tung"
     },
     "ref": {
      "placed": [
@@ -4733,45 +4913,96 @@
     "d": 4,
     "grid": {
      "step": 2.25,
+     "extra": [
+      {
+       "u": -2.25,
+       "v": -3.5
+      },
+      {
+       "u": 2.25,
+       "v": -3.5
+      }
+     ],
      "stars": {
       "three": {
-       "cost": 14,
-       "parts": 2
+       "cost": 12,
+       "parts": 6
       },
       "two": {
        "cost": 14,
-       "parts": 3
+       "parts": 8
       }
      },
      "stage": {
       "loads": [
        "car"
       ],
-      "massK": 10,
-      "budget": 14,
-      "maxRods": 3
+      "massK": 2,
+      "famMassK": 5,
+      "budget": 18
      },
+     "mats": [
+      "wood",
+      "rope"
+     ],
      "solution": {
-      "name": "to deler av stål",
+      "name": "to søyler fra gulvet",
       "nodes": [
+       [
+        -2.25,
+        0
+       ],
        [
         0,
         0
+       ],
+       [
+        2.25,
+        0
+       ],
+       [
+        -2.25,
+        -3.5
+       ],
+       [
+        2.25,
+        -3.5
        ]
       ],
       "rods": [
        [
         0,
         2,
-        "steel"
+        "wood"
        ],
        [
         2,
+        3,
+        "wood"
+       ],
+       [
+        3,
+        4,
+        "wood"
+       ],
+       [
+        4,
         1,
-        "steel"
+        "wood"
+       ],
+       [
+        5,
+        2,
+        "wood"
+       ],
+       [
+        6,
+        4,
+        "wood"
        ]
       ]
-     }
+     },
+     "loseKey": "lab.lose.hull"
     },
     "ref": {
      "placed": [
@@ -4936,13 +5167,19 @@
        "v": 3.5
       }
      ],
+     "extra": [
+      {
+       "u": 0,
+       "v": -3.25
+      }
+     ],
      "stars": {
       "three": {
-       "cost": 12,
-       "parts": 2
+       "cost": 7,
+       "parts": 3
       },
       "two": {
-       "cost": 12,
+       "cost": 9,
        "parts": 3
       }
      },
@@ -4951,31 +5188,46 @@
        "car",
        "robot"
       ],
-      "massK": 8,
-      "budget": 12,
+      "massK": 1,
+      "famMassK": 4,
+      "budget": 13,
       "maxRods": 3
      },
+     "mats": [
+      "wood",
+      "rope"
+     ],
      "solution": {
-      "name": "to deler av stål opp til kanten",
+      "name": "skrå vei med søyle midt under",
       "nodes": [
        [
-        -1.625,
-        0
+        0,
+        1.625
+       ],
+       [
+        0,
+        -3.25
        ]
       ],
       "rods": [
        [
         0,
         2,
-        "steel"
+        "wood"
        ],
        [
         2,
         1,
-        "steel"
+        "wood"
+       ],
+       [
+        3,
+        2,
+        "wood"
        ]
       ]
-     }
+     },
+     "loseKey": "lab.lose.skraa"
     },
     "ref": {
      "placed": [
@@ -5087,14 +5339,24 @@
     "d": 4,
     "grid": {
      "step": 2.25,
+     "extra": [
+      {
+       "u": -4.5,
+       "v": -2.25
+      },
+      {
+       "u": 4.5,
+       "v": -2.25
+      }
+     ],
      "stars": {
       "three": {
-       "cost": 14,
-       "parts": 2
+       "cost": 29,
+       "parts": 13
       },
       "two": {
-       "cost": 14,
-       "parts": 2
+       "cost": 32,
+       "parts": 16
       }
      },
      "stage": {
@@ -5102,31 +5364,115 @@
        "car",
        "robot"
       ],
-      "massK": 10,
-      "budget": 14,
-      "maxRods": 2
+      "massK": 2,
+      "famMassK": 10,
+      "budget": 36
      },
+     "mats": [
+      "wood",
+      "rope"
+     ],
      "solution": {
-      "name": "to deler av stål",
+      "name": "fagverk med støtter fra veggene",
       "nodes": [
+       [
+        -2.25,
+        0
+       ],
        [
         0,
         0
+       ],
+       [
+        2.25,
+        0
+       ],
+       [
+        -2.25,
+        2.25
+       ],
+       [
+        2.25,
+        2.25
+       ],
+       [
+        -4.5,
+        -2.25
+       ],
+       [
+        4.5,
+        -2.25
        ]
       ],
       "rods": [
        [
         0,
         2,
-        "steel"
+        "wood"
        ],
        [
         2,
+        3,
+        "wood"
+       ],
+       [
+        3,
+        4,
+        "wood"
+       ],
+       [
+        4,
         1,
-        "steel"
+        "wood"
+       ],
+       [
+        0,
+        5,
+        "wood"
+       ],
+       [
+        5,
+        3,
+        "wood"
+       ],
+       [
+        3,
+        6,
+        "wood"
+       ],
+       [
+        6,
+        1,
+        "wood"
+       ],
+       [
+        5,
+        6,
+        "wood"
+       ],
+       [
+        5,
+        2,
+        "wood"
+       ],
+       [
+        6,
+        4,
+        "wood"
+       ],
+       [
+        7,
+        2,
+        "wood"
+       ],
+       [
+        8,
+        4,
+        "wood"
        ]
       ]
-     }
+     },
+     "loseKey": "lab.lose.slutt"
     },
     "ref": {
      "placed": [

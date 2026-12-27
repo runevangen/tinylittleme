@@ -43,8 +43,8 @@ BM.setRunBeamCfg({ on: false }); assert.equal(won(defs.flat, S16, 56), true, 'f�
 { const fl = T.build(S8, M.flat, 'steel'), sg = T.build(S8, M.stige, 'steel'), tr = T.build(S8, M.fagverk, 'steel');
   assert.equal(won(fl, S8, 96), false, 'flat stålrad over 7 ryker på x96'); assert.equal(won(sg, S8, 96), false, 'stige over 7 ryker på x96');
   assert.equal(won(tr, S8, 160), true, 'fagverket over 7 bærer x160'); }
-// 5) en flat bjelke på et kort spenn kan fortsatt holde: to blyanter over 5 (fasiten på sted 4) bærer stedets last og STOR SEKK
-{ const s4 = T.site('lab4'), sol = JSON.parse(read('levels/bygglab.level.json')).build.sites.find((q) => q.id === 'lab4').grid.solution, d = T.build(s4, { nodes: sol.nodes, rods: sol.rods }, 'wood');
+// 5) en flat bjelke på et kort spenn kan fortsatt holde: to blyanter over 5 (den gamle fasiten på sted 4) bærer ×4
+{ const s4 = T.site('lab4'), sol = { nodes: [[0, 0]], rods: [[0, 2, 'wood'], [2, 1, 'wood']] } /* R407: den gamle fasiten; sted 4 har nå tyngre last, så der ryker den (test_ideer.mjs) */, d = T.build(s4, { nodes: sol.nodes, rods: sol.rods }, 'wood');
   assert.deepEqual(runsOf(d, s4).map((r) => r.L), [5], 'to blyanter over 5 er én rad'); assert.equal(won(d, s4, 4), true, 'kort flat rad bærer STOR SEKK (x4)'); }
 
 // 6) innstillinger, logg, tekster og dokumentasjon

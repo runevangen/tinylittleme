@@ -115,6 +115,7 @@ function rollback(B, before) {
 // ---------- rutenett ----------
 export const gridOk = (id, B) => {
   const t = tplOf(id); if (!t || t.mode !== 'grid' || !B || !isGrid(B) || !B.rg) return { ok: false, why: 'site' };
+  if (id === 'cheap' && Array.isArray(B.site?.grid?.mats) && !B.site.grid.mats.includes('steel')) return { ok: false, why: 'site' };   // R407: uten stål er fagverket alt i tre, så «billig» er samme bro
   return exampleSpec(B.site, t.opts) ? { ok: true, why: '' } : { ok: false, why: 'site' };
 };
 export function applyGrid(B, id) {

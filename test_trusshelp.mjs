@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify(new URL('./lib/three.module.min.js', import.meta.url).href)},shortCircuit:true}; return n(s,c); }`));
 const BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), H = await import('./grid_truss_help.js'), P = await import('./grid_play.js'), I18 = await import('./i18n.js'), BM = await import('./build_materials.js');
 const lvl = (n) => JSON.parse(fs.readFileSync(new URL(`./levels/${n}.level.json`, import.meta.url), 'utf8'));
-const lab = lvl('bygglab'), fag = lab.build.sites.find((s) => s.lab.key === 'fagverk'), st = G.gridStep(fag);
+const lab = lvl('bygglab'), fag = lab.build.sites.find((s) => s.lab.key === 'taaler') /* R407: samme gap og trinn som sted 4 hadde */, st = G.gridStep(fag);
+delete fag.grid.mats;   // R407: hjelpen prøves med stål; at stedet selv bare har tre og tau, testes i test_ideer.mjs
 const mk = (site, deck = false) => { const B = BL.createBuild(site, {}, []); B.gridDeck = deck; G.setMode(B, 'grid'); return B; };
 const run = (B, load) => BP.runSim(G.simDefAuto(B).def, { load });
 const nodeId = (B, u, v) => G.nodeAt(B.rg, u, v).id;
@@ -32,6 +33,8 @@ const legal = (B, G0, aId, bId, mat, budgetLeft) => {
   }
   return t;
 };
+{ // R407: også på sted 4 (to felt) kommer det et trekantforslag over veien
+  const f4 = lab.build.sites.find((s) => s.lab.key === 'fagverk'), B4 = mk(f4, true), t4 = legal(B4, B4.rg, 'a1', 'd1', 'wood', null); assert.ok(t4.list.length >= 1, 'trekantforslag på sted 4'); }
 {
   const B = mk(fag, true), g = B.rg, d1 = 'd1', d2 = 'd2';
   const t = legal(B, g, d1, d2, 'steel', null); assert.ok(t.list.length >= 1 && t.list.length <= H.TH.perSide * 2, 'forslag over dekket'); assert.ok(t.list.every((c) => c.v > 0 && c.side === 'over'), 'under veien er klippen: bare forslag over');

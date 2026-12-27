@@ -19,18 +19,18 @@ export const KNOWN = {
   lab1: { nodes: [[-1.75, 0]], rods: [[0, 2, W], [2, 1, W]] },
   lab2: { nodes: [[-0.75, 1.25]], rods: [[0, 2, W], [2, 1, W]] },
   lab3: { nodes: [[-1.625, 1.625]], rods: [[0, 2, W], [2, 1, W]] },
-  lab4: { nodes: [], rods: [[0, 1, W]] },
+  lab4: null,
   lab5: null,
   lab6: null,
-  lab7: { nodes: [], rods: [[0, 1, S]] },
+  lab7: null,
   lab8: { nodes: [[-1.75, 0]], rods: [[0, 2, S], [2, 1, S]] },
-  lab9: { nodes: [[-1.75, 0]], rods: [[0, 2, S], [2, 1, S]] },
+  lab9: null,
   lab10: { nodes: [[-1.75, 0], [0, 0], [1.75, 0], [0, 1.75]], rods: [[0, 4, W], [4, 5, W], [5, 6, W], [6, 1, W], [0, 7, W], [7, 1, W], [7, 5, W]] },   // R309: med stiv fysikk henger en flat rad av tre ikke lenger over 7 ruter; en kongestolpe av tre gjør det (fortsatt bare tre, ★★★)
-  lab11: { nodes: [[-1.75, 0]], rods: [[0, 2, S], [2, 1, S]] },
-  lab12: { nodes: [[-1.75, 0]], rods: [[0, 2, S], [2, 1, S]] },
-  lab13: { nodes: [[0, 0]], rods: [[0, 2, S], [2, 1, S]] },
-  lab14: { nodes: [[-1.625, 1.625]], rods: [[0, 2, S], [2, 1, S]] },
-  lab15: { nodes: [[0, 0]], rods: [[0, 2, S], [2, 1, S]] },
+  lab11: null,
+  lab12: null,
+  lab13: null,
+  lab14: null,
+  lab15: null,
   lab16: { nodes: [[-5.25, 0], [-3.5, 0], [-1.75, 0], [0, 0], [1.75, 0], [3.5, 0], [5.25, 0], [-5.25, 3.5], [-1.75, 3.5], [1.75, 3.5], [5.25, 3.5]], rods: [[0, 2, W], [2, 3, W], [3, 4, W], [4, 5, W], [5, 6, W], [6, 7, W], [7, 8, W], [8, 1, W], [9, 10, W], [10, 11, W], [11, 12, W], [0, 9, W], [3, 9, W], [3, 10, W], [5, 10, W], [5, 11, W], [7, 11, W], [7, 12, W], [1, 12, W]] },   // R296: Warren-fagverk av tre (bare tre og tau på stedet)
 };
 const sites = labSitesOf(JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8'))), fam = famOptsOf('familie');

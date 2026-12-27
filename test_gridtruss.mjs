@@ -6,10 +6,10 @@ import assert from 'node:assert/strict';
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify(new URL('./lib/three.module.min.js', import.meta.url).href)},shortCircuit:true}; return n(s,c); }`));
 const BM = await import('./build_materials.js'), BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), BB = await import('./build_budget.js'), GS = await import('./grid_stress.js'), EX = await import('./grid_example.js'), I18 = await import('./i18n.js');
 const lab = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8'));
-const gridSites = lab.build.sites.filter((s) => s.grid && !s.grid.anchors && !s.grid.stage?.maxRods && !s.grid.mats),   // R296: Langt spenn (bare tre og tau, 8 felt) prøves for seg under   // R237: steder med stavbudsjett har ikke eksempelbro;   // R74: de to med egne ankre (trapp, vippe) har ikke kjøredekk
+const gridSites = lab.build.sites.filter((s) => s.grid && !s.grid.anchors && !s.grid.stage?.maxRods && !['henge', 'langt'].includes(s.lab.key)),   // R296: Langt spenn (bare tre og tau, 8 felt) prøves for seg under   // R237: steder med stavbudsjett har ikke eksempelbro;   // R74: de to med egne ankre (trapp, vippe) har ikke kjøredekk
   allGrid = lab.build.sites.filter((s) => s.grid), site = (k) => lab.build.sites.find((s) => s.lab.key === k);
 const mk = (s, deck = true) => { const B = BL.createBuild(s, {}, []); B.gridDeck = deck; G.setMode(B, 'grid'); return B; };
-assert.equal(allGrid.length, 16, 'R74 (R237, R296): seksten rutenettsteder i Bygglab'); assert.equal(gridSites.length, 7, 'sju av dem har to ankre på lik høyde og vanlige materialer');
+assert.equal(allGrid.length, 16, 'R74 (R237, R296): seksten rutenettsteder i Bygglab'); assert.deepEqual(gridSites.map((s) => s.lab.key), ['bro', 'fagverk', 'tau', 'last', 'taaler', 'materialer', 'bred', 'tung', 'hull', 'slutt'], 'ti steder med dekk på lik høyde, med vanlig dekk (R407)');
 { const L16 = site('langt'), B16 = mk(L16), r16 = EX.applyExample(B16); assert.ok(r16.ok && B16.rg.rods.every((q) => G.allowedMats(L16).includes(q.mat)), 'R296: eksempelbroen på Langt spenn bruker bare tillatte materialer (tre)'); }
 
 // ---------- 1) farge-skala ----------
@@ -66,6 +66,7 @@ assert.equal(allGrid.length, 16, 'R74 (R237, R296): seksten rutenettsteder i Byg
 // ---------- 3) eksempelbroen (SÅ SLIK) ----------
 {
   for (const s of gridSites) {
+    if (s.lab.key === 'fagverk') { assert.equal(EX.hasExample(s), false, 'R407: sted 4 har bare to felt, så eksempelfagverket passer ikke'); continue; }
     const B = mk(s), r = EX.applyExample(B); assert.ok(r.ok && r.rods === 9, `${s.id}: 9 staver`); assert.ok(EX.hasExample(s));
     const rods = B.rg.rods.filter((q) => !q.deck); assert.ok(rods.every((q) => G.rodCheck({ ...B.rg, rods: B.rg.rods.filter((x) => x !== q) }, q.a, q.b, 6.5).ok), 'alle staver er lovlige etter reglene');
     // trekanter: hver topp-knute har minst tre staver (loddrett, topp, skrå), og alle dekk-knuter har minst to staver i tillegg til dekket
@@ -76,7 +77,7 @@ assert.equal(allGrid.length, 16, 'R74 (R237, R296): seksten rutenettsteder i Byg
   assert.equal(EX.hasExample(site('trapp')), false, 'steder uten rutenett: ingen eksempelbro'); assert.equal(EX.hasExample({ ...site('bro'), anchors: [{ u: -1, v: 0 }, { u: 1, v: 0 }], grid: { step: 1.75 } }), false, 'for kort spenn');
   const f = (s) => JSON.stringify(EX.exampleGrid(s)); assert.equal(f(site('bro')), f(site('bro')), 'samme eksempel hver gang');
   // eksempelet er billigere enn terskelen for tre stjerner? (bare informasjon: det skal gi minst én stjerne)
-  const B = mk(site('fagverk')); EX.applyExample(B); const st = BB.starsFor(B.site, B.placed, B.links); assert.ok(st.stars >= 1 && st.parts === 13, JSON.stringify(st));
+  const B = mk(site('taaler')); EX.applyExample(B); const st = BB.starsFor(B.site, B.placed, B.links); assert.ok(st.stars >= 1 && st.parts === 13, JSON.stringify(st));
 }
 
 // ---------- 4) belastning under prøven: deterministisk, og «største belastning» ----------
@@ -86,7 +87,7 @@ assert.equal(allGrid.length, 16, 'R74 (R237, R296): seksten rutenettsteder i Byg
     while (sim.state.state === 'run' && sim.t < 25) { sim.step(); P.feed(sim.axial(), sim.t); for (const e of sim.drain()) if (e.type === 'break') br.push({ id: e.id, t: e.t, mode: e.mode }); if (!live && sim.t > 1) live = [...GS.loadsNow(sim.axial())]; }
     return { P, br, state: sim.state.state, live };
   };
-  const B = mk(site('fagverk')); EX.applyExample(B);
+  const B = mk(site('taaler')); EX.applyExample(B);
   const a = track(B, 'car'), b = track(B, 'car'); assert.equal(JSON.stringify([...a.P.peaks]), JSON.stringify([...b.P.peaks]), 'samme bygg og last gir samme belastning (deterministisk)'); assert.equal(JSON.stringify(a.live), JSON.stringify(b.live));
   assert.equal(a.P.peaks.size, B.rg.rods.length, 'alle staver følges'); assert.equal(a.state, 'won');
   const sum = GS.peakSummary(a.P.peaks, a.br); assert.equal(sum.first, null, 'ingen brudd'); assert.ok(sum.top && sum.top.r > 0 && sum.top.r < 1 && sum.list.length === B.rg.rods.length); assert.ok(sum.list.every((x, i) => i === 0 || sum.list[i - 1].r >= x.r), 'sortert etter belastning');
@@ -96,7 +97,7 @@ assert.equal(allGrid.length, 16, 'R74 (R237, R296): seksten rutenettsteder i Byg
   const ws = GS.peakSummary(wk.P.peaks, wk.br); assert.ok(ws.first && ws.first.id === wk.br.slice().sort((x, y) => x.t - y.t)[0].id && ws.first.kind, 'første brudd'); assert.equal(wk.P.peaks.get(ws.first.id).r >= 0.99, true, 'staven som brakk står med full belastning'); assert.ok(wk.P.peaks.get(ws.first.id).broken);
   const w2 = track(W, 'car', 0.05); assert.equal(JSON.stringify([...w2.P.peaks]), JSON.stringify([...wk.P.peaks]), 'også bruddet er deterministisk');
   // R74: tre er svakt i rutenett. Trailer-broen (9 staver Pratt på «fagverk», som i tools/trailer/shots/06b_bro_brister.cjs) brister på standardstyrke med Leke-bil; samme geometri i stål holder; lette laster holder på tre; deterministisk
-  const trailer = (mat) => { const S = site('fagverk'), B = mk(S), st = G.gridStep(S), d = B.rg.nodes.filter((n) => n.deck).sort((p, q) => p.u - q.u), an = B.rg.nodes.filter((n) => n.fixed).sort((p, q) => p.u - q.u), c = [an[0], ...d, an[1]];
+  const trailer = (mat) => { const S = JSON.parse(JSON.stringify(site('taaler'))); delete S.grid.mats;   /* R407: samme gap og trinn som sted 4 hadde, med stål for målingen */ const B = mk(S), st = G.gridStep(S), d = B.rg.nodes.filter((n) => n.deck).sort((p, q) => p.u - q.u), an = B.rg.nodes.filter((n) => n.fixed).sort((p, q) => p.u - q.u), c = [an[0], ...d, an[1]];
     const t = [null, 1, 2, 3].map((i) => i && G.gAddNode(B, c[i].u, st).node), add = (a, b) => assert.ok(G.gAddRod(B, a.id, b.id, mat).ok);
     add(c[0], t[1]); add(t[1], t[2]); add(t[2], t[3]); add(t[3], c[4]); add(c[1], t[1]); add(c[2], t[2]); add(c[3], t[3]); add(t[1], c[2]); add(t[3], c[2]); return B; };
   const WA = 0.7;   // R238: avstivet tre (trekanter) tåler mer enn før (R74-kalibreringen: brøt ved 1): den tåler Leke-bilen på standard, og brister med 30 % svakere materiale

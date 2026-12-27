@@ -23,8 +23,8 @@ for (const s of sites) {
 // 2) Tau og gummi: forklaringen sier at broen må henges opp; to stjerner og tre stjerner kan nås med oppgitte løsninger
 {
   const t = sites.find((s) => s.lab.key === 'tau');
-  assert.match(nb(labTaskKey(t)), /Tau og gummi holder bare strekk: heng broen opp i taket\./); assert.match(en(labTaskKey(t)), /Rope and band only hold when pulled: hang the bridge from the ceiling\./);
-  assert.equal(H.solutionCheck(t).budget, 11); /* R246: grid-løsningen (tre-bro med tau som henger) koster 9; budsjettet er 11 */ const stars = t.lab.solutions.map((q) => ({ n: q.name, ...H.solutionCheck(t, q) }));
+  assert.match(nb(labTaskKey(t)), /heng midten opp i TAU fra begge festene\./); assert.match(en(labTaskKey(t)), /hang the middle in ROPE from both anchors\./);
+  assert.equal(H.solutionCheck(t).budget, 12); /* R407: veien hengt i to tau koster 8; budsjettet er 12 */ const stars = t.lab.solutions.map((q) => ({ n: q.name, ...H.solutionCheck(t, q) }));
   assert.ok(stars.some((q) => q.stars === 3 && q.cost <= H.solutionCheck(t).budget), 'tre stjerner nås med en oppgitt løsning');
   const band = t.lab.solutions.find((q) => q.links.some((l) => l.kind === 'band')); assert.ok(band, 'løsning med gummistrikk finnes');
   const bc = H.solutionCheck(t, band); assert.ok(bc.stars >= 2 && bc.cost <= H.solutionCheck(t).budget, `gummistrikk-løsningen gir minst to stjerner innen budsjettet (kostnad ${bc.cost}, ${bc.stars} stjerner)`);
@@ -93,7 +93,7 @@ assert.ok(H.hintShown({ ...base, toggled: true }) && !H.hintShown({ ...base, tog
   assert.ok(!/\b(tast|mellomrom|key press)\b/i.test(H.stepsLine(st8, nb) + H.stepsLine(st8, en)), 'ingen taster');
   // sted 5 har egen løsning som data; stegene følger rekkefølgen og materialene i dataene, ikke noe håndskrevet
   const st5 = H.solutionSteps(s5); assert.equal(st5.length, s5.grid.solution.rods.length); assert.deepEqual(st5.map((q) => q.mat), s5.grid.solution.rods.map((r) => r[2]));
-  assert.equal(H.stepsLine(st5, nb), 'Bygg stavene i rekkefølge etter merkene 1–5 på skissen (4 TRE, 1 TAU). Trykk PRØV.'); assert.match(H.stepsLine(st5, en), /1 ROPE/);
+  assert.equal(H.stepsLine(st5, nb), '1: TRE venstre anker → knute A. 2: TRE knute A → høyre anker. 3: TAU knute B → knute A. 4: TAU knute C → knute A. Trykk PRØV.'); assert.match(H.stepsLine(st5, en), /4: ROPE/); assert.equal(H.stepsLine([...st5, { ...st5[0], n: 5 }], nb), 'Bygg stavene i rekkefølge etter merkene 1–5 på skissen (3 TRE, 2 TAU). Trykk PRØV.');
   assert.deepEqual(H.solutionSteps({ lab: {} }), []); assert.equal(H.stepsLine([], nb), '');
   assert.ok(H.stepsLine(H.solutionSteps({ ...s5, grid: { ...s5.grid, solution: { nodes: [[-1.75, 0], [0, 0], [1.75, 0]], rods: [[0, 2, 'wood'], [2, 3, 'wood'], [3, 4, 'wood'], [4, 1, 'wood']] } } }), nb).includes('1: TRE venstre anker → knute A.'), 'tre til fire steg gir den korte formen');
   // alle kjente løsninger vinner fortsatt (sted 5 og 8 fra stedets data)

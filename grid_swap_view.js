@@ -55,7 +55,7 @@ export function createSwapUI(ctx) {
     const id = grid.selRod; if (!active() || !id || !sxFn) { hide(); return; }
     const g = G(), r = rodOf(g, id); if (!r || !swappable(r)) { hide(); return; }
     const a = nodeOf(g, r.a), c = nodeOf(g, r.b); if (!a || !c) { hide(); return; }
-    const p = swapPlan(B(), id, left()), pl = swapPlan(B(), id, null), m = sxFn((a.u + c.u) / 2, (a.v + c.v) / 2), W = ctx.width();
+    const p = swapPlan(B(), id, left()), pl = swapPlan(B(), id, null); if (pl.why === 'mat') { hide(); return; } const m = sxFn((a.u + c.u) / 2, (a.v + c.v) / 2), W = ctx.width();
     const lt0 = isLite(), x = lt0 ? rowSlots(m.x, W).swap : Math.min(Math.max(m.x, 96), W - 96), y = lt0 ? Math.max(ctx.topY() + 36, m.y - ROW.dy) : Math.max(ctx.topY() + 40, Math.min(ctx.botY() - 82, m.y + 44));   // R236: Lite tekst: på raden over staven
     const lt = isLite(), hot = !!hintNow() && hint.id === id, txt = lt ? plusText(COMMA(pl.delta ?? 0)) : T('sw.btn', { n: COMMA(pl.delta ?? 0) }), cls = 'gsw show' + (lt ? ' lite' : '') + (p.ok ? (hot ? ' hot' : '') : ' bad');   // R236: bare et stål-ikon og «+2»
     const sig = `${Math.round(x)}|${Math.round(y)}|${txt}|${cls}`; if (sig === btnSig) return; btnSig = sig;

@@ -55,9 +55,9 @@ for (const [n, sid] of [['vippe', 'vippe1'], ['vippe2', 'vippe2a']]) {
 
 // 4) rutenett: fagverk over kjøredekket, ett trinn i ANGRE, dekket står, alle laster vinner
 const mkG = (s, deck = true) => { const B = BL.createBuild(clone(s), {}, []); B.gridDeck = deck; G.setMode(B, 'grid'); return B; };
-for (const [name, sid] of [['bygglab', 'lab1'], ['bygglab', 'lab4'], ['bro', 'bro1'], ['kjokkenbro', 'kjokken1']]) {
+for (const [name, sid] of [['bygglab', 'lab1'], ['bygglab', 'lab8'], ['bro', 'bro1'], ['kjokkenbro', 'kjokken1']]) {
   const L = lvl(name); PG.ensurePlayGrid?.(L.build.sites); const s = L.build.sites.find((q) => q.id === sid);
-  for (const id of ['truss', 'tall', ...(sid === 'lab4' ? [] : ['cheap'])]) {
+  for (const id of ['truss', 'tall', ...(sid === 'lab8' ? [] : ['cheap'])]) {
     const B = mkG(s), r = T.applyGrid(B, id); assert.ok(r.ok && r.rods >= 9, `${id} på ${sid}`); assert.equal(B.history.length, 1, 'ett trinn i ANGRE');
     G.GRIDOPT.pass = true; for (const ld of id === 'tall' || name !== 'bro' ? ['ball', 'car', 'robot', 'figure'] : ['ball', 'robot', 'figure']) assert.equal(BP.runSim(G.simDefAuto(B).def, { load: ld }).result, 'won', `${id} på ${sid} ${ld}`);
     assert.ok(G.gUndo(B) && B.rg.rods.every((q) => q.deck) && B.rg.rods.length >= 4, 'ANGRE tar malen bort, dekket står');

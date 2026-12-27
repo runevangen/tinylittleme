@@ -62,7 +62,7 @@ const judge = (k, B, won) => GS.judge(B.site, GS.stageOf(site(k)), B.placed, B.l
   const wood = build('materialer', { nodes: sol.nodes, rods: sol.rods.map(([a, b]) => [a, b, 'wood']) }); assert.ok(!wins('materialer', wood), 'samme fagverk i bare tre taper');
   const steel = build('materialer', { nodes: sol.nodes, rods: sol.rods.map(([a, b]) => [a, b, 'steel']) }); assert.ok(wins('materialer', steel) && judge('materialer', steel, true).over, 'samme fagverk i bare stål holder, men er for dyrt');
   const old = build('materialer', { nodes: [[-1.75, 0]], rods: [[0, 2, 'rope'], [2, 1, 'steel']] }); assert.ok(!wins('materialer', old), 'gammel løsning (tau + stål i veien) taper nå');
-  assert.equal(RF.loseKeyFor(old, s8), 'lab.lose.ropeflat', 'tapsmeldingen forklarer tau i veien'); assert.equal(RF.loseKeyFor(B, s8), 'lab.lose.materialer', 'ellers stedets egen melding'); assert.equal(RF.loseKeyFor(B, site('faa')), '', 'steder uten melding: ingen'); assert.equal(RF.loseKeyFor(null, null), '');
+  assert.equal(RF.loseKeyFor(old, s8), 'lab.lose.ropeflat', 'tapsmeldingen forklarer tau i veien'); assert.equal(RF.loseKeyFor(B, s8), 'lab.lose.materialer', 'ellers stedets egen melding'); assert.equal(RF.loseKeyFor(B, site('bro')), '', 'steder uten melding: ingen'); assert.equal(RF.loseKeyFor(null, null), '');
   const a = JSON.stringify(run('materialer', build('materialer', sol))), b = JSON.stringify(run('materialer', build('materialer', sol))); assert.equal(a, b, 'deterministisk');
 }
 

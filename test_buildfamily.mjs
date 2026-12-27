@@ -94,9 +94,9 @@ const SOL8 = 'TLM1.WzIsImxhYjgiLFtbLTE3NTAsMF0sWzAsMF0sWzE3NTAsMF0sWzAsMTc1MF1dL
 // ---------- 5) trinn: famMassK i nivå og scene ----------
 {
   assert.deepEqual(GS.stageIn({ massK: 2 }, true), { massK: 2 }); assert.equal(GS.stageIn({ massK: 2, famMassK: 4 }, true).massK, 4); assert.equal(GS.stageIn({ massK: 2, famMassK: 4 }, false).massK, 2, 'Ingeniør bruker den vanlige lasten');
-  const withK = sites.filter((s) => GS.stageOf(s)?.famMassK).map((s) => s.id); assert.deepEqual(withK, ['lab5', 'lab8', 'lab9', 'lab16'], 'tau-stedet, Materialer, den brede broa og Langt spenn (R296) har tyngre last i Familie');
+  const withK = sites.filter((s) => GS.stageOf(s)?.famMassK).map((s) => s.id); assert.deepEqual(withK, ['lab4', 'lab5', 'lab6', 'lab7', 'lab8', 'lab9', 'lab11', 'lab12', 'lab13', 'lab14', 'lab15', 'lab16'], 'R407: hvert sted fra 4 har tyngre last i Familie (unntatt Hengebro), så en flat vei ryker der også');
   for (const id of withK) { const st = GS.stageOf(siteOf(id)); assert.ok(st.famMassK > st.massK); assert.equal(GS.stageScaled(siteOf(id), { fam: true }).massK, st.famMassK); assert.equal(GS.stageScaled(siteOf(id), {}).massK, st.massK); }
-  const scene = JSON.parse(read('scenes/bygglab.scene.json')); assert.equal((JSON.stringify(scene).match(/"famMassK":4/g) || []).length, 2, 'scenen har de samme verdiene (make_bygglab)'); assert.equal((JSON.stringify(scene).match(/"famMassK":14/g) || []).length, 1, 'sted 8 har bil ×14 i Familie');
+  const scene = JSON.parse(read('scenes/bygglab.scene.json')); assert.deepEqual((JSON.stringify(scene).match(/"famMassK":[\d.]+/g) || []).map((x) => +x.split(':')[1]).sort((a, b) => a - b), withK.map((id) => GS.stageOf(siteOf(id)).famMassK).sort((a, b) => a - b), 'scenen har de samme verdiene (make_bygglab)'); assert.equal(GS.stageOf(siteOf('lab8')).famMassK, 14, 'sted 8 har bil ×14 i Familie');
   // sted 8 (Materialer): leksjonen «stål ytterst» gjelder også i Familie: kongestolpen av bare tre taper, løsningen med stål ytterst vinner (med margin på lasten til begge sider)
   { const s8 = siteOf('lab8'), king = G.simDefAuto(impB(s8, KING8)).def, sol = G.simDefAuto(impB(s8, SOL8)).def, run = (d, k) => BP.runSim(d, { load: 'car', massK: k, ...F.famOptsOf('familie') }).result;
     for (const k of [14]) { assert.equal(run(king, k), 'lost', `tre alene taper på sted 8 i Familie (bil ×${k})`); assert.equal(run(sol, k), 'won', `stål ytterst vinner på sted 8 i Familie (bil ×${k})`); } }
@@ -119,8 +119,8 @@ const SOL8 = 'TLM1.WzIsImxhYjgiLFtbLTE3NTAsMF0sWzAsMF0sWzE3NTAsMF0sWzAsMTc1MF1dL
     for (const k of ['solution', 'refCheap', 'refLight', 'refBonus']) { const spec = k === 'solution' ? s.grid?.solution : d[k]; if (!spec) continue; nRef++; const e = tryAll(s, spec, 'ingenior'), f = tryAll(s, spec, 'familie'); if (!e) continue; refs.push({ id: s.id, k, e: wins(e), f: wins(f) }); }
   }
   assert.ok(nRow >= 10, 'flate rader er prøvd på stedene med gulv'); assert.ok(nRef >= 20, 'referansebyggene er prøvd');
-  // Kjent unntak (docs/NIVAER.md): på lab4 (lett bil ×2) holder en flat rad av korte trestaver i Familie etter at festene i klippen ble faste (v2.315). Der vant en lang trestav allerede i Familie, og en rad av to i Ingeniør.
-  assert.deepEqual(flatWin, ['lab4'], 'en flat rad av tre vinner ikke i Familie der den taper i Ingeniør (ett kjent unntak: lab4)');
+  // R407: det gamle unntaket (lab4) er borte: ingen flate rader i tre holder i Familie der de taper i Ingeniør
+  assert.deepEqual(flatWin, [], 'en flat rad av tre vinner ikke i Familie der den taper i Ingeniør');
   assert.deepEqual(refs.filter((r) => !r.e).map((r) => `${r.id}:${r.k}`), [], 'referansebyggene består i Ingeniør (som før)');
   // R309: tools/make_stars2.mjs krever nå at bevisbyggene i Byggeskolen også vinner i Familie (stiv fysikk, med og uten gangfart), så det gamle unntaket (lab4 refBonus) er borte: lab4 har ikke lenger smule i runde 2
   assert.deepEqual(refs.filter((r) => !r.f).map((r) => `${r.id}:${r.k}`), [], 'referansebyggene består i Familie');

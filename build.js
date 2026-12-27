@@ -417,10 +417,11 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
   // Nøkkelen er hele simuleringsoppsettet, så et ferdig resultat brukes bare når det er nøyaktig samme bygg; ellers regnes det som før.
   let settle = null;
   const settleDef = (B) => (isGrid(B) ? gridSimDef(B) : cdef(B));
+  const settleOpts = (site, B) => ({ strength: getStrength(), ...(isGrid(B) ? famOpts(site) : {}) });   // R411 (BYGG-6): rommet regner med samme byggefysikk som PRØV; før falt en godkjent trapp sammen i rommet (enklere fysikk uten stive ledd)
   const settleKey = (site, def) => `${site.id}|${getStrength()}|${JSON.stringify(def)}`;
   function settlePrep(site, B) {
     settle = null; const so = getSettle(); if (!so.on || !getWorld() || !LEVEL.boxes || !site) return;
-    try { const def = settleDef(B), mk = () => createSettler(def, { strength: getStrength() }); settle = { key: settleKey(site, def), s: R346.on ? null : mk(), mk, t0: tNow }; } catch { settle = null; }   // R346: settleren lages først når den trengs (ikke i bildet der PRØV starter)
+    try { const def = settleDef(B), mk = () => createSettler(def, settleOpts(site, B)); settle = { key: settleKey(site, def), s: R346.on ? null : mk(), mk, t0: tNow }; } catch { settle = null; }   // R346: settleren lages først når den trengs (ikke i bildet der PRØV starter)
   }
   const settleTick = () => {
     if (!settle || (settle.s && settle.s.done)) return;
@@ -441,9 +442,9 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
   }
   function settleFor(site, B) {
     const def = settleDef(B), key = settleKey(site, def), pre = settle && settle.key === key ? settle : null; settle = null;
-    if (pre && !pre.s) { try { pre.s = pre.mk(); } catch { return settledPlaced(def, { strength: getStrength() }); } }   // R346: ikke laget ennå (svært rask seier)
+    if (pre && !pre.s) { try { pre.s = pre.mk(); } catch { return settledPlaced(def, settleOpts(site, B)); } }   // R346: ikke laget ennå (svært rask seier)
     if (pre) { const left = pre.s.n - pre.s.steps; if (left > 0) logEv('ytelse', `R334 bygget i verden: ${left} av ${pre.s.n} fysikksteg igjen da broen holdt (regnes nå)`); return pre.s.result(); }
-    return settledPlaced(def, { strength: getStrength() });
+    return settledPlaced(def, settleOpts(site, B));
   }
   function commitWorld(site, why) {          // R26: flytt bygget ut i verdenen som solid
     if (!getWorld() || !LEVEL.boxes) return 0; const B = getB(site); liveRestore(site);

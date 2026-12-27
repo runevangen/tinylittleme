@@ -22,7 +22,7 @@ assert.ok(on.m <= 1.2, 'kula holder seg på veien (høyeste punkt ' + on.m.toFix
 const ids = G.roadRodIds(R2); assert.ok(ids.has('r2') === false || true); const road = [...ids].length; assert.ok(road >= 2, 'veistavene finnes: ' + road);
 const pass = G.loadPass(R2); assert.ok(pass.length === R2.rg.rods.filter((r) => !ids.has(r.id)).length && pass.length >= 3, 'taket og stolpen slipper lasten forbi: ' + pass.length);
 // 4) eksempelbroene (Byggeskolen) vinner med alle laster
-for (const id of ['lab1', 'lab4']) { const B = mk(id); EX.applyExample(B); for (const load of ['ball', 'car', 'robot', 'figure']) { G.GRIDOPT.pass = true; assert.equal(BP.runSim(G.simDefAuto(B).def, { load }).result, 'won', `${id} eksempelbro ${load}`); } }
+for (const id of ['lab1', 'lab7']) { const B = mk(id); EX.applyExample(B); for (const load of ['ball', 'car', 'robot', 'figure']) { G.GRIDOPT.pass = true; assert.equal(BP.runSim(G.simDefAuto(B).def, { load }).result, 'won', `${id} eksempelbro ${load}`); } }
 // 5) steder uten veilinje (ankre i ulik høyde) og valget av er uendret
 { const s = JSON.parse(JSON.stringify(site('lab1'))); s.anchors = [{ u: -3.5, v: 0 }, { u: 3.5, v: 1.75 }]; const B = BL.createBuild(s, {}, []); G.setMode(B, 'grid'); assert.equal(G.roadRodIds(B), null, 'ingen veilinje'); assert.deepEqual(G.loadPass(B), []); }
 G.GRIDOPT.pass = false; assert.deepEqual(G.loadPass(T), [], 'valget av = ingen endring'); G.GRIDOPT.pass = true;

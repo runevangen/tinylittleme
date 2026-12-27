@@ -14,7 +14,7 @@ const W = 'wood', S = 'steel', R = 'rope';
 const build = (k, spec) => { const B = mk(k), ids = ['a1', 'a2']; for (const [u, v] of spec.nodes || []) ids.push(G.gAddNode(B, u, v).node.id); for (const [a, b, m] of spec.rods) { const r = G.gAddRod(B, ids[a], ids[b], m); assert.ok(r.ok, `${k}: ${JSON.stringify(r)}`); } return B; };
 // rett rad av staver mellom ankrene (som en bro uten dekk)
 const row = (k, mats) => { const s = site(k), a = G.mainAnchors(s), st = G.gridStep(s), N = mats.length, nodes = [], rods = []; for (let i = 1; i < N; i++) nodes.push([a[0].u + i * st, 0]); for (let i = 0; i < N; i++) rods.push([i === 0 ? 0 : i + 1, i === N - 1 ? 1 : i + 2, mats[i]]); return { nodes, rods }; };
-const run = (k, B) => { const st = GS.stageOf(site(k)); return st.loads.map((l) => BP.runSim(G.simDef(B), { load: l, massK: st.massK }).result); };
+const run = (k, B) => { const st = GS.stageOf(site(k)); return st.loads.map((l) => BP.runSim(site(k).lab.n >= 4 ? G.simDefAuto(B).def /* R407: som i PRØV, lasten går bare på veien */ : G.simDef(B), { load: l, massK: st.massK }).result); };
 const wins = (k, B) => run(k, B).every((x) => x === 'won');
 const judge = (k, B) => { const st = GS.stageOf(site(k)); return GS.judge(B.site, st, B.placed, B.links, { loadsDone: wins(k, B) }); };
 
@@ -26,12 +26,12 @@ const judge = (k, B) => { const st = GS.stageOf(site(k)); return GS.judge(B.site
     assert.ok(s.grid.stars?.three && s.grid.stars?.two && s.grid.stars.three.cost <= s.grid.stars.two.cost && s.grid.stars.two.cost <= st.budget, `${s.id}: stjerner ligger innenfor budsjettet`);
   }
   assert.equal(GS.stageOf(site('bro')).loads.join(), 'ball', 'lett last først'); assert.ok(GS.stageOf(site('materialer')).massK >= 5 && GS.stageOf(site('materialer')).loads.includes('car'), 'tung bil på materialer (R238: ×5)');
-  const ks = GS.stagesOf(sites).filter((s) => s.lab.n <= 8).map((s) => GS.stageOf(s).massK); assert.ok(ks[ks.length - 1] > ks[0] && Math.max(...ks) >= 12, 'lasten blir tyngre: ' + ks);
+  const ks = GS.stagesOf(sites).filter((s) => s.lab.n <= 8).map((s) => GS.stageIn(GS.stageOf(s), true).massK) /* R407: lasten i Familie, som er den spilleren møter */; assert.ok(ks[ks.length - 1] > ks[0] && Math.max(...ks) >= 12, 'lasten blir tyngre: ' + ks);
   // ugyldig data: ukjente laster forkastes, uten budsjett finnes ingen oppdrag, massK begrenses
   assert.equal(GS.stageOf({ grid: { stage: { loads: ['car'], budget: 0 } } }), null); assert.equal(GS.stageOf({ grid: {} }), null); assert.equal(GS.stageOf(null), null);
   assert.deepEqual(GS.stageOf({ id: 'x', grid: { stage: { loads: ['kanon', 'car', 'car'], massK: 999, budget: 5 } } }), { loads: ['car'], massK: GS.STAGE.massMax, budget: 5, key: 'x' });
   assert.deepEqual(GS.stageOf({ id: 'x', grid: { stage: { loads: [], budget: 5 } } }).loads, ['figure']);
-  const sc = GS.stageScaled(site('tau'), { massK: 0.5, budgetK: 2 }); assert.equal(sc.massK, 1.5); assert.equal(sc.budget, 22); assert.equal(GS.stageScaled(site('tau')).massK, 3);
+  const sc = GS.stageScaled(site('tau'), { massK: 0.5, budgetK: 2 }); assert.equal(sc.massK, 1); assert.equal(sc.budget, 24); assert.equal(GS.stageScaled(site('tau')).massK, 2);
   assert.equal(GS.stageSite({ id: 'q', loads: ['ball'] }, { loads: ['car'] }).loads[0], 'car'); const q = { id: 'q' }; assert.equal(GS.stageSite(q, null), q);
   // trapp og vippe har egne ankre i rutenett-modus, de andre bruker klippene
   assert.equal(site('trapp').grid.anchors.length, 2); assert.equal(G.mainAnchors(site('vippe'))[1].v, 3.5); assert.deepEqual(G.mainAnchors(site('bro')), site('bro').anchors);
@@ -43,10 +43,10 @@ const CASES = {
   bro: { good: [row('bro', [W, W, W, W]), row('bro', [S, W, W, W])], weak: [{ nodes: row('bro', [W, W, W, W]).nodes.slice(0, 2), rods: [[0, 2, W], [2, 3, W]] }] },
   trapp: { good: [{ nodes: [[0.5, 0]], rods: [[0, 2, W], [2, 1, W]] }], weak: [{ nodes: [[0.5, 2.5]], rods: [[0, 2, W], [2, 1, W]] }] },
   vippe: { good: [{ nodes: [[0, 3.25]], rods: [[0, 2, W], [2, 1, W]] }], weak: [{ nodes: [[0, 1.625]], rods: [[0, 2, W], [2, 1, W]] }] },
-  fagverk: { good: [row('fagverk', [R, W, W, R]), row('fagverk', [W, R, R, R])], weak: [row('fagverk', [W, W, W, W])] },
-  tau: { good: [row('tau', [W, R, R, W])], weak: [row('tau', [W, W, W, W]), row('tau', [R, R, R, R])] },
-  last: { good: [row('last', [R, R, W, W])], weak: [row('last', [W, W, W, W])] },
-  taaler: { good: [row('taaler', [S, S, S, S])], weak: [row('taaler', [R, W, W, R]), row('taaler', [S, S, S, R])] },
+  fagverk: { good: [site('fagverk').grid.solution], weak: [row('fagverk', [W, W])] },
+  tau: { good: [site('tau').grid.solution], weak: [row('tau', [W, W, W, W]), row('tau', [R, R, R, R])] },
+  last: { good: [site('last').grid.solution], weak: [row('last', [W, W, W, W])] },
+  taaler: { good: [site('taaler').grid.solution], weak: [row('taaler', [W, W, W, W])] },
   materialer: { good: [row('materialer', [S, S, S, S])], weak: [row('materialer', [W, R, R, W]), row('materialer', [R, R, S, S])] },
 };
 {
@@ -60,7 +60,7 @@ const CASES = {
     assert.ok(c.good.some((g) => BB.starsFor(B_of(k, g).site, B_of(k, g).placed, B_of(k, g).links).stars === 3), `${k}: en kjent løsning gir tre stjerner`);
     for (const w of c.weak) { const B = build(k, w); assert.ok(!wins(k, B), `${k}: for svakt bygg feiler (${run(k, B)})`); assert.equal(judge(k, B).passed, false); }
     // tre alene holder ikke på de vanskelige stedene (fra sted 4: hele raden i tre)
-    if (s.lab.n >= 4) assert.ok(!wins(k, build(k, row(k, [W, W, W, W]))), `${k}: tre alene holder ikke`);
+    if (s.lab.n >= 4) assert.ok(!wins(k, build(k, row(k, k === 'fagverk' ? [W, W] : [W, W, W, W]))), `${k}: en flat rad i tre holder ikke`);
     // uten noe bygg kommer ingen over
     assert.ok(!wins(k, mk(k)), `${k}: tomt rutenett vinner ikke`);
   }

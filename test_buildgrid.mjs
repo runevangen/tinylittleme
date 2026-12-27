@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { register } from 'node:module';
 import assert from 'node:assert/strict';
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify(new URL('./lib/three.module.min.js', import.meta.url).href)},shortCircuit:true}; return n(s,c); }`));
-const BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), BM = await import('./build_materials.js'), BB = await import('./build_budget.js'), BW = await import('./build_world.js'), I18 = await import('./i18n.js');
+const BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), BM = await import('./build_materials.js'), BB = await import('./build_budget.js'), BW = await import('./build_world.js'), I18 = await import('./i18n.js'), GP = await import('./grid_play.js');
 const lab = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8'));
 const labSite = (key) => lab.build.sites.find((s) => s.lab.key === key);
 const mk = (site, ...a) => { const B = BL.createBuild(site, {}, []); G.setMode(B, 'grid'); B.gridMaxLen = a[0] || 6.5; return B; };
@@ -149,6 +149,7 @@ const bridge = (site, mat = 'wood', order = null) => {   // flatt dekke fra anke
     const pts = G.latticePoints(s); for (const an of s.anchors) assert.ok(pts.some((p) => Math.abs(p.u - an.u) < 1e-6 && Math.abs(p.v - an.v) < 1e-6), `${s.id}: ankrene ligger på rutenettet`);
     assert.ok(G.gridStep(s) > 0.5 && G.gridStep(s) <= 3 && s.grid.stars?.three && s.grid.stars?.two, `${s.id}: trinn og terskler`);
     for (const load of ['figure', ...(s.loads || [])]) { const B = bridge(s), r = BP.runSim(G.simDef(B), { load }); assert.equal(r.result, 'won', `${s.id}: flatt dekke i rutenettet vinner med ${load}`); }
+    if (s.lab.n >= 4 && s.lab.key !== 'materialer' && s.lab.key !== 'henge' && s.lab.key !== 'langt') { const Q = BL.createBuild(JSON.parse(JSON.stringify(s)), {}, []); Q.gridDeck = false; G.setMode(Q, 'grid'); assert.ok(GP.applySpec(Q, s.grid.solution).ok); assert.equal(BB.starsFor(s, Q.placed, Q.links).stars, 3, `${s.id}: stedets egen løsning gir tre stjerner`); continue; }   // R407: her er det ideen som gir tre stjerner, ikke det flate dekket (som ryker under stedets last, test_ideer.mjs)
     const st = BB.starsFor(s, bridge(s).placed, bridge(s).links); assert.equal(st.stars, 3, `${s.id}: enkleste bro gir tre stjerner (${JSON.stringify(st)})`);
   }
   // bygget står i verden som faste flater (figuren kan gå på dem), og stedene uten rutenett er uendret

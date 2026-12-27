@@ -9,7 +9,8 @@ const lab = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', im
 const sites = lab.build.sites, site = (k) => sites.find((s) => s.lab.key === k);
 const mk = (k) => { const B = BL.createBuild(JSON.parse(JSON.stringify(site(k))), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); return B; };
 // en rett rad av fire tre-staver mellom ankrene (tre knuter midt på)
-const row = (k, mat = 'wood') => { const B = mk(k), ch = ['a1']; for (const u of [-1.75, 0, 1.75]) ch.push(G.gAddNode(B, u, 0).node.id); ch.push('a2'); for (let i = 0; i < 4; i++) assert.ok(G.gAddRod(B, ch[i], ch[i + 1], mat).ok); return B; };
+const row = (k, mat = 'wood') => { const B = mk(k); if (mat === 'steel') delete B.site.grid.mats;   // R407: sted 9 har bare tre og tau; her prøves planene og tverrstagene, ikke stedet
+  const ch = ['a1']; for (const u of [-1.75, 0, 1.75]) ch.push(G.gAddNode(B, u, 0).node.id); ch.push('a2'); for (let i = 0; i < 4; i++) assert.ok(G.gAddRod(B, ch[i], ch[i + 1], mat).ok); return B; };
 const def2 = (B) => ({ ...G.simDefAuto(B).def, layers: X.layersOf(B) });
 const stageOf = (k) => GS.stageOf(site(k));
 X.setLegacyWind(true);   // R245: avsnitt 1–6 tester den gamle sidevind-fysikken (admin-valget buildwind); avsnitt 7 nederst tester standarden (av)
@@ -101,13 +102,13 @@ X.setLegacyWind(true);   // R245: avsnitt 1–6 tester den gamle sidevind-fysikk
 // ---------- 5) R245: standard (buildwind av): ren 2D, bred bro er bare utseende ----------
 X.setLegacyWind(false);
 {
-  const st = stageOf('bred'); assert.ok(st && !st.wind && st.budget === 16 && st.massK === 3 && st.loads[0] === 'car', 'Bred bro: ingen sidevind, tyngre last (bil ×3), budsjett 16 (R267: plass til tårnbro)');
+  const st = stageOf('bred'); assert.ok(st && !st.wind && st.budget === 14 && st.massK === 3 && st.loads[0] === 'car', 'Bred bro: ingen sidevind, tyngre last (bil ×3), budsjett 14 (R407)');
   assert.equal(sites.filter((s) => GS.stageOf(s)?.wind).length, 0, 'ingen sted har vind lenger'); assert.equal(X.windOf(st), 0);
   assert.equal(site('bred').lab.n, 9); assert.ok(GS.stageLocked(sites, new Set(), 'lab9') && !GS.stageLocked(sites, new Set(['lab8']), 'lab9'), 'rekkefølge og nøkkel (lab9) uendret: låst til Materialer er bestått');
   const run = (B, mat) => BP.runSim2(G.simDefAuto(B).def, { load: 'car', massK: st.massK, wind: X.windFor(B, st) }).result;
   assert.equal(X.windFor(row('bred'), st), 0, 'ingen vind uansett stage'); assert.equal(X.layersOf(row('bred')), null);
   assert.equal(run(row('bred', 'wood')), 'lost', 'tre alene faller under bil ×3');
-  const S = row('bred', 'steel'); assert.equal(run(S), 'won', 'stål hele veien står (kjent løsning)'); const j = GS.judge(S.site, GS.stageScaled(site('bred'), {}), S.placed, S.links, { loadsDone: true, extra: X.extraOf(S) }); assert.ok(j.passed && !j.over && j.stars === 3, `innenfor budsjettet (${j.cost} av ${j.budget})`);
+  const S = row('bred', 'steel'); assert.equal(run(S), 'won', 'stål hele veien står (kjent løsning)'); const j = GS.judge(S.site, GS.stageScaled(site('bred'), {}), S.placed, S.links, { loadsDone: true, extra: X.extraOf(S) }); assert.ok(j.passed && !j.over, `innenfor budsjettet (${j.cost} av ${j.budget})`);
   // enkel bro i ett plan velter ikke av vind (ingen sidevind finnes)
   const B1 = row('bro'); assert.equal(BP.runSim2(G.simDefAuto(B1).def, { load: 'ball', wind: X.windFor(B1, { wind: 3 }) }).result, 'won', 'selv med stage.wind: ingen vind uten buildwind');
   // bred bro påvirker ikke kostnad, poeng, utfall eller trasé

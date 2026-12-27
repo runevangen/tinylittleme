@@ -46,12 +46,13 @@ assert.equal(R.partRole(P('r', 'rod_rope_300', 0, 0, 0, 'gulv')), 'tau', 'tau er
 
 // ---------- 2) rutenett: veilinje som før, uten veilinje etter helning, bytte, lagring og kode ----------
 {
-  const s = site('lab4'), B = BL.createBuild(s, {}, []); B.gridDeck = false; G.setMode(B, 'grid'); const [a1, a2] = B.rg.nodes.map((n) => n.id), st = G.gridStep(s);
+  const s = JSON.parse(JSON.stringify(site('lab7'))); delete s.grid.mats;   // R407: samme gap og trinn som sted 4 hadde
+  const B = BL.createBuild(s, {}, []); B.gridDeck = false; G.setMode(B, 'grid'); const [a1, a2] = B.rg.nodes.map((n) => n.id), st = G.gridStep(s);
   let r = G.gAddRodTo(B, a1, -2.5 + st, 0, 'steel'); const d1 = r.node.id; r = G.gAddRodTo(B, d1, -2.5 + 2 * st, 0, 'steel'); const d2 = r.node.id; r = G.gAddRodTo(B, d2, -2.5 + 3 * st, 0, 'steel'); const d3 = r.node.id; G.gAddRod(B, d3, a2, 'steel');
   r = G.gAddRodTo(B, a1, -2.5 + st, st, 'steel'); const t1 = r.node.id, sup = r.rod.id; G.gAddRod(B, t1, d1, 'steel'); const rope = G.gAddRod(B, t1, d2, 'rope').rod.id;
   const road = G.roadRodIds(B), roles = G.rodRoles(B);
   for (const q of B.rg.rods) assert.equal(roles.get(q.id), q.mat === 'rope' ? 'tau' : road.has(q.id) ? 'gulv' : 'bjelke', `${q.id}: veilinjen gir standardrollen (som R108)`);
-  { const T0 = BL.createBuild(site('lab4'), {}, []); T0.gridDeck = false; G.setMode(T0, 'grid'); const rr = G.gAddRodTo(T0, T0.rg.nodes[0].id, -2.5 + st, 0, 'rope'); assert.equal(G.rodRole(T0, rr.rod), 'tau', 'R246: tau PÅ veilinjen er IKKE veibane (et flatt tau bærer ikke bilen)'); assert.equal(G.rodCanSwitch(rr.rod), false); }
+  { const T0 = BL.createBuild(s, {}, []); T0.gridDeck = false; G.setMode(T0, 'grid'); const rr = G.gAddRodTo(T0, T0.rg.nodes[0].id, -2.5 + st, 0, 'rope'); assert.equal(G.rodRole(T0, rr.rod), 'tau', 'R246: tau PÅ veilinjen er IKKE veibane (et flatt tau bærer ikke bilen)'); assert.equal(G.rodCanSwitch(rr.rod), false); }
   assert.deepEqual(G.loadPass(B).sort(), B.rg.rods.filter((q) => !road.has(q.id)).map((q) => q.id).sort(), 'loadPass er som før på et sted med veilinje');
   assert.equal(G.rodCanSwitch(G.rodOf(B.rg, rope)), false, 'tau kan ikke bytte rolle'); assert.equal(G.gSetRole(B, rope), null);
   // bytte: skrå støtte -> gulv og tilbake; ANGRE

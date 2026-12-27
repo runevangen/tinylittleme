@@ -22,7 +22,7 @@ assert.equal(GL.roadLevel(s), 0, 'veien ligger der den lå'); { const dp = GL.de
 const ground = ex.find((e) => e.v < 0), back = ex.filter((e) => e.v === 0);
 assert.ok(ground && ground.u === 0 && ground.v === -2 * st, 'ett feste i bakken midt under broen'); assert.equal(back.length, 2); assert.deepEqual(back.map((b) => b.u).sort((a, b) => a - b), [main[0].u - st, main[1].u + st], 'ett feste bak på hver kant');
 for (const e of ex) assert.ok(GL.latticePoints(s).some((p) => p.u === e.u && p.v === e.v), 'festene kan trykkes på i rutenettet');
-assert.deepEqual(sites.filter((q) => GL.extraAnchors(q).length).map((q) => q.id), ['lab6', 'lab8', 'lab9'], 'ekstra fester på sted 6, 8 og 9 (R273)'); for (const q of sites) if (GL.extraAnchors(q).length) assert.deepEqual(GL.extraAnchors(q), ex, `${q.id}: samme tre fester som sted 9`);
+assert.deepEqual(sites.filter((q) => GL.extraAnchors(q).length).map((q) => q.id), ['lab5', 'lab6', 'lab8', 'lab9', 'lab13', 'lab14', 'lab15'], 'ekstra fester på sted 6, 8 og 9 (R273), og på 5, 13, 14 og 15 (R407)'); for (const q of sites) if (['lab6', 'lab8', 'lab9'].includes(q.id)) assert.deepEqual(GL.extraAnchors(q), ex, `${q.id}: samme tre fester som sted 9`);
 
 // 2) festene er faste noder og kan ikke flyttes eller fjernes
 { const B = BL.createBuild(JSON.parse(JSON.stringify(s)), {}, []); GL.setMode(B, 'grid'); const fx = B.rg.nodes.filter((n) => n.fixed); assert.equal(fx.length, 5, 'fem faste punkter'); assert.equal(GL.gRemoveNode(B, fx[2].id), false, 'bakkefestet kan ikke fjernes'); }
@@ -57,7 +57,8 @@ for (const m of ['familie', 'ingenior']) { assert.equal(run(deck, m), false, `${
   const { B } = hrun({ nodes: D4, rods: [[0, 4, 'wood'], [4, 5, 'wood'], [5, 6, 'wood'], [6, 1, 'cable']] }, 'ingenior'), fx = B.links.filter((l) => l.kind === 'hinge' && !l.b); assert.equal(fx.length, 2); assert.deepEqual(fx.map((l) => !!l.rock), [true, false], 'bare stive staver er boltet; kabel er som før'); }
 // 7) R273: byggekoder. En kode laget FØR stedet fikk ekstra fester leses som før, og en kode med stav i et ekstra feste går fram og tilbake
 for (const id of ['lab6', 'lab8', 'lab9']) {
-  const q = sites.find((z) => z.id === id), old = JSON.parse(JSON.stringify(q)); delete old.grid.extra;
+  const q = sites.find((z) => z.id === id), old = JSON.parse(JSON.stringify(q)); delete old.grid.extra; delete old.grid.mats;   // R407: uten stedets materialgrense, for å prøve festene alene
+ 
   const mkB = (site) => { const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; GL.setMode(B, 'grid'); return B; };
   const rodsOf = (G) => G.rods.map((r) => { const a = GL.nodeOf(G, r.a), b = GL.nodeOf(G, r.b); return [a.u, a.v, b.u, b.v, r.mat].join(','); }).sort();
   const O = mkB(old); assert.ok(applySpec(O, { nodes: [[-st, 0], [0, 0], [st, 0], [0, st]], rods: [[0, 2, 'steel'], [2, 3, 'steel'], [3, 4, 'steel'], [4, 1, 'steel'], [0, 5, 'wood'], [5, 1, 'wood'], [5, 3, 'wood']] }).ok);

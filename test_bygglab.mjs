@@ -172,7 +172,7 @@ for (const s of sites) {
   for (const l of ['nb', 'en']) { lang = l; for (const k of keys) { const t = T(k, { n: 3, of: 8, name: 'X', task: 'Y', total: 2 }); assert.ok(!/\{\w+\}/.test(t) && t !== k, `${l}:${k}`); assert.ok(!/\b(mellomrom|space|tast|taster|keyboard|key)\b/i.test(t), `${l}:${k} nevner taster`); }
     for (const s of sites) assert.match(T(`lab.task.${s.lab.key}`, { n: 10 }), /PRØV|TRY|TAPE|LEDD|HINGE|TAU|ROPE|GUMMI|BAND|↺|knappene|buttons|Tåler|Holds|LEDD|BAND/, `${l}: oppgaven for ${s.lab.key} nevner en knapp`);
     assert.match(T('lab.resetSite'), l === 'nb' ? /NULLSTILL/ : /RESET/); assert.match(T('lab.resetAll'), l === 'nb' ? /ALLE/ : /ALL/); }
-  lang = 'nb'; assert.equal(T('lab.line', { n: 4, of: 8, name: T('lab.name.fagverk'), task: T('lab.task.fagverk') }).slice(0, 31), 'Sted 4/8: Fagverk — bygg en bro');
+  lang = 'nb'; assert.equal(T('lab.line', { n: 4, of: 8, name: T('lab.name.fagverk'), task: T('lab.task.fagverk') }).slice(0, 31), 'Sted 4/8: Fagverk — bilen er tu');
   const main = fs.readFileSync('main.js', 'utf8'), html = fs.readFileSync('index.html', 'utf8'), settings = fs.readFileSync('settings_util.js', 'utf8');
   assert.match(main, /id: 'bygglab', label: 'Byggeskole/, 'Bygglab (Byggeskole) i nivålista (?level=bygglab)'); assert.match(main, /fl\('labstart', 'spill'/); assert.match(main, /fl\('labfree', 'admin'/); assert.match(main, /store\.get\('tlm\.labstart', true\)/, 'start i byggemodus er på som standard'); assert.ok(settings.includes("'labstart'"), 'labstart står i LAYOUT');
   assert.match(main, /labAutoOpen\(/); assert.match(main, /logEv\('bygglab'/); assert.ok(fs.readFileSync('build.js', 'utf8').includes("logEv('bygglab'"), 'hendelser logges som bygglab');

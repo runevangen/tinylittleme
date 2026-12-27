@@ -12,7 +12,7 @@ const rest = (def, mode, near = () => true, n = 300) => {   // broen hviler i n/
 const out = [];
 for (const site of lab) {
   if (!site.grid?.solution) continue; const B = mk(site), fixed = B.links.filter((l) => l.kind === 'hinge' && !l.b);
-  for (const l of fixed) { const rod = B.placed.find((p) => p.id === l.a); assert.equal(!!(l.seat || l.rock), !/rope|cable|tau/.test(rod.type), `${site.id}: stive staver hviler i festet, tau er som før (${rod.type})`); }
+  for (const l of fixed) { const rod = B.placed.find((p) => p.id === l.a); const ex = G.extraAnchors(site).some((e) => Math.abs(e.u - l.g.u) < 1e-6 && Math.abs(e.v - l.g.v) < 1e-6); assert.equal(!!(l.seat || l.rock), ex /* R267: ekstra fester er boltet, også for tau */ || !/rope|cable|tau/.test(rod.type), `${site.id}: stive staver hviler i festet, tau er som før (${rod.type})`); }
   if (['lab2', 'lab3', 'lab6', 'lab8', 'lab9', 'lab14', 'lab16'].includes(site.id)) {
     const r = rest(G.simDef(B), 'bro'); out.push(`${site.id} ${r.sag.toFixed(3)}`); assert.ok(r.sag < 0.12, `${site.id}: hvilende bro synker ikke ved kanten (${r.sag.toFixed(3)}; før R269 0,24–0,43)`); assert.ok(r.jit < 0.002, `${site.id}: ingen sitring (${r.jit})`);
   }

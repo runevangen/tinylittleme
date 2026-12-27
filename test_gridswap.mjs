@@ -98,7 +98,7 @@ const nd = (B, u, v) => { const r = G.gAddNode(B, u, v); assert.ok(r.ok); return
   const bro = lvl('bro'); P.ensurePlayGrid(bro.build.sites); const lab = lvl('bygglab'); P.ensurePlayGrid(lab.build.sites);
   const a = await run(bro, 'bro', bro.build.sites[0].id, 'Hyllebroen');
   assert.ok(a, 'Hyllebroen: en svak tre-bro feiler og gir hint');
-  const labSite = lab.build.sites.find((q) => q.lab && q.lab.key === 'fagverk') || lab.build.sites.find((q) => G.siteHasGrid(q) && G.roadLevel(q) != null);
+  const labSite = lab.build.sites.find((q) => q.lab && q.lab.key === 'materialer') || lab.build.sites.find((q) => G.siteHasGrid(q) && G.roadLevel(q) != null);
   const b = await run(lab, 'bygglab', labSite.id, 'Byggeskolen');
   assert.ok(b, 'Byggeskolen: en svak tre-bro feiler og gir hint');
   for (const x of [a, b]) {
@@ -111,6 +111,7 @@ const nd = (B, u, v) => { const r = G.gAddNode(B, u, v); assert.ok(r.ok); return
     assert.equal(bm.swp.hint, null, 'hintet er borte etter bytte'); assert.ok(log.some(([t, d]) => t === 'bygg' && new RegExp(`^bytt til stål: stav ${h.id} (wood|rope) → steel`).test(d)), 'bytte logges');
   }
   // valget av: ingen bytte, ingen hint
+  { const w = JSON.parse(JSON.stringify(lab.build.sites.find((q) => q.lab.key === 'tung'))), B = BL.createBuild(w, {}, []); B.gridDeck = false; G.setMode(B, 'grid'); const r = G.gAddRodTo(B, 'a1', -1.75, 0, 'wood').rod; assert.equal(S.swapPlan(B, r.id).why, 'mat', 'R407: ingen bytte til stål der stedet ikke har stål'); assert.equal(S.hintOf(B, [{ id: r.id, r: 0.9, broken: true }]), null); }
   const off = mkBm(false, bro, 'bro'); off.bm.update(0.016, true); off.bm.open(bro.build.sites[0].id, { force: true }); off.bm.grid.toggle(); assert.equal(off.bm.swp.active(), false, 'valget av: hjelpen er ikke aktiv'); assert.equal(off.bm.swp.swap('st1'), false);
 }
 console.log('test_gridswap: ok');
