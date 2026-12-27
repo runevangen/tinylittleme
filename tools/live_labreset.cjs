@@ -2,7 +2,7 @@
 const { chromium, devices } = require('playwright');
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  const ctx = await b.newContext({ ...devices['iPhone 14'] }), pg = await ctx.newPage(); const errs = [];
+  const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }), pg = await ctx.newPage(); const errs = [];
   pg.on('pageerror', (e) => errs.push(e.message));
   await pg.goto('http://localhost:8765/?level=bygglab'); await pg.waitForFunction(() => window.__game && window.__game.bld, null, { timeout: 90000 });
   await pg.evaluate(() => window.__game.tick(60, 1 / 60));

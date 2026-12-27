@@ -17,7 +17,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   const rows = [], errs = [];
   for (const [level, site, nm] of [['bygglab', 'lab1', 'Byggeskolen'], ['bro2', 'hylle2', 'Hyllebroen 2']]) {
-    const ctx = await b.newContext({ ...devices['iPhone 14'] }), pg = await ctx.newPage();
+    const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }), pg = await ctx.newPage();
     pg.on('pageerror', (e) => errs.push(`${level}: ${e.message}`)); pg.on('console', (m) => m.type() === 'error' && !/navigator.vibrate|AudioContext/.test(m.text()) && errs.push(`${level}: ${m.text()}`));
     const extra = Object.fromEntries((process.env.FLYT_LS || '').split(',').filter(Boolean).map((kv) => kv.split('=')));
     await pg.addInitScript((extra) => { try { for (const [k, v] of Object.entries({ 'tlm.buildinworld': 'true', 'tlm.buildhero3d': 'true', 'tlm.buildcine': 'true', 'tlm.buildslow': 'true', 'tlm.buildux': 'true', 'tlm.buildall': 'true', 'tlm.resq': 'low', 'tlm.lowprofile': 'off', 'tlm.gridlock': 'false', 'tlm.gridguide': 'false', 'tlm.intro': '0', 'tlm.introsweep': 'false', 'tlm.story': 'false', 'tlm.skole': JSON.stringify({ opened: true, card: 'skipped', done: false }) })) localStorage.setItem(k, v); for (const [k, v] of Object.entries(extra)) localStorage.setItem(k, v); } catch (e) { /* ok */ } }, extra);

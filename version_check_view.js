@@ -7,7 +7,7 @@ import { runCheck, dueNow, intervalMs, calmNow, cardText, menuLine, upToDateText
 export function createVersionCheck({ version, $, logEv, toast, getScreen, getClock, isBoss, isCinema, isTesting, isOn, getIntervalMin, beforeUpdate, store, lang = () => 'nb', doc = document, win = window, now = () => Date.now() }) {
   const st = { remote: null, last: 0, lastStatus: 'ikke sjekket', checking: false, updating: false, manual: false };
   const style = doc.createElement('style');
-  style.textContent = `#vercard{position:fixed;left:max(10px,env(safe-area-inset-left));right:max(58px,calc(env(safe-area-inset-right) + 54px));top:max(8px,env(safe-area-inset-top));z-index:12;box-sizing:border-box;padding:8px 8px;border-radius:14px;border:2px solid #9fe0c8;background:#10261ff2;color:#eafff6;font:700 12px/1.2 system-ui;text-align:center;white-space:nowrap;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  style.textContent = `#vercard{position:fixed;left:max(10px,env(safe-area-inset-left));right:max(58px,calc(env(safe-area-inset-right) + 54px));top:max(8px,env(safe-area-inset-top));z-index:12;box-sizing:border-box;padding:8px 8px;border-radius:14px;border:2px solid #9fe0c8;background:#10261ff2;color:#eafff6;font:700 13px/1.2 system-ui;text-align:center;white-space:nowrap;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   #vercard.hide,body.cinema #vercard{display:none}`;
   doc.head.appendChild(style);
   const card = doc.createElement('button'); card.id = 'vercard'; card.className = 'hide'; card.type = 'button'; card.setAttribute('aria-live', 'polite');

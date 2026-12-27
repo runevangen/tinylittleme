@@ -13,7 +13,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   let bad = 0; const ok = (k, c, d = '') => { console.log(c ? 'ok  ' : 'FEIL', k, d); if (!c) bad++; };
   const errs = [];
   async function session(init, fn) {
-    const ctx = await b.newContext({ ...devices['iPhone 14'] }), pg = await ctx.newPage();
+    const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }), pg = await ctx.newPage();
     pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
     await pg.addInitScript(init); await fn(ctx, pg); return { ctx, pg };
   }

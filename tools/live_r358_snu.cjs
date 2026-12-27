@@ -8,7 +8,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
 let bad = 0; const ok = (c, m) => { console.log(c ? 'ok  ' : 'FEIL', m); if (!c) bad++; };
 (async () => {
   await new Promise((r) => srv.listen(0, r));
-  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), pg = await (await b.newContext({ ...devices['iPhone 14'], deviceScaleFactor: 1 })).newPage(), errs = [];
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), pg = await (await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'], deviceScaleFactor: 1 })).newPage(), errs = [];
   pg.on('pageerror', (e) => errs.push(e.message));
   await pg.addInitScript(() => { for (const [k, v] of [['tlm.intro', 0], ['tlm.introsweep', false], ['tlm.story', false], ['tlm.trh.off', 1]]) if (localStorage.getItem(k) === null) localStorage.setItem(k, JSON.stringify(v)); });
   const load = async () => { await pg.goto(`http://localhost:${srv.address().port}/?level=bad`); await pg.waitForFunction(() => window.__game && window.__game.perfStats && window.__game.perfStats().warm, null, { timeout: 300000 }); await pg.waitForTimeout(500);

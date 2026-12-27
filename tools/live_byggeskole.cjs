@@ -7,7 +7,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
 (async () => {
   const out = process.argv[2] || '.'; await new Promise((o) => srv.listen(0, o)); const port = srv.address().port;
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }); let bad = 0; const ok = (k, c, d = '') => { console.log(c ? 'ok  ' : 'FEIL', k, d); if (!c) bad++; };
-  const ctx = await b.newContext({ ...devices['iPhone 14'] }), pg = await ctx.newPage(), errs = []; pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+  const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }), pg = await ctx.newPage(), errs = []; pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   const shot = async (n) => { await pg.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await pg.screenshot({ path: `${out}/byggeskole_${n}.png` }); };
   await pg.goto(`http://localhost:${port}/`); await pg.waitForSelector('#mSchool', { timeout: 120000 });
   const r = await pg.evaluate(() => { const e = document.querySelector('#mSchool'), b = e.getBoundingClientRect(); return { t: e.textContent, h: b.height, w: b.width, x: b.x, vw: innerWidth }; }); console.log(JSON.stringify(r));

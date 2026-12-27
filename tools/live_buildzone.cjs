@@ -34,7 +34,7 @@ const GAP = 8, TOUCH = 44;
     return { vw, vh, hit, small, over: boxes.filter((q) => q.over).map((q) => q.k), outside: boxes.filter((q) => q.x < -0.5 || q.y < -0.5 || q.x + q.w > vw + 0.5 || q.y + q.h > vh + 0.5).map((q) => q.k), n: boxes.length, keys: boxes.map((q) => q.k) };
   });
   async function session(vname, vp, target, fn) {
-    const ctx = await b.newContext({ ...devices['iPhone 14 landscape'], viewport: vp }), pg = await ctx.newPage(), errs = [];
+    const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14 landscape'], viewport: vp }), pg = await ctx.newPage(), errs = [];
     pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
     await pg.addInitScript(() => { try { localStorage.setItem('tlm.buildux', 'true'); localStorage.setItem('tlm.buildall', 'true'); localStorage.setItem('tlm.gridlock', 'false'); localStorage.setItem('tlm.labfails', JSON.stringify({ lab1: 1, lab5: 1, lab8: 1, lab15: 1 })); localStorage.setItem('tlm.skole', JSON.stringify({ opened: true, card: 'skipped', done: false })); localStorage.setItem('tlm.buxhand', '1'); } catch (e) { /* ok */ } });
     await pg.goto(`http://localhost:${port}/?level=${target.level}${target.level === 'bro' ? '&start=0' : ''}`); await pg.waitForFunction(() => window.__game && window.__game.bld, null, { timeout: 120000 });

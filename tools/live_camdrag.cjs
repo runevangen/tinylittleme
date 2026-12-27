@@ -6,7 +6,7 @@ const { chromium, devices } = require('playwright');
   const out = process.argv[2] || '.', port = process.argv[3] || 8359, res = {}, errs = [];
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   const open = async (dev, lv) => {
-    const ctx = await b.newContext({ ...devices[dev] }); const pg = await ctx.newPage();
+    const ctx = await b.newContext({ locale: 'nb-NO', ...devices[dev] }); const pg = await ctx.newPage();
     pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
     await pg.addInitScript(() => { try { localStorage.setItem('tlm.introsweep', 'false'); } catch {} });
     await pg.goto(`http://localhost:${port}/?level=${lv}&start=0`);

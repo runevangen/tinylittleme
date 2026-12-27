@@ -13,7 +13,7 @@ const LABS = (process.env.LABS || '16,5,8,10').split(',').map(Number);
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   let bad = 0; const ok = (k, c, d = '') => { console.log(c ? 'ok  ' : 'FEIL', k, d); if (!c) bad++; };
   for (const lab of LABS) {
-    const ctx = await b.newContext({ ...devices['iPhone 14'] }), pg = await ctx.newPage(), errs = [], tag = `sted ${lab}`;
+    const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }), pg = await ctx.newPage(), errs = [], tag = `sted ${lab}`;
     pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
     await pg.addInitScript((lab) => { try {
       const fails = {}; for (let i = 1; i <= 16; i++) fails['lab' + i] = 3;

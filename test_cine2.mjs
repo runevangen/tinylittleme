@@ -23,7 +23,7 @@ for (let seed = 1; seed < 12; seed++) {
 { const cam = C.createCineCam({ base, seed: 3, prevFirst: 'close' }); cam.step(1 / 60, { fig, broke: true }); assert.equal(cam.shot, 'close', 'noe røk: tett på'); }
 { const cam = C.createCineCam({ base, seed: 3, prevFirst: 'close' }); cam.step(1 / 60, { fig, fell: true }); assert.equal(cam.shot, 'close', 'faller: tett på'); }
 const main = fs.readFileSync('main.js', 'utf8'), b = fs.readFileSync('build.js', 'utf8');
-assert.ok(/tlm\.buildcine', true\) !== false/.test(main) && /fl\('buildcine', 'bygging'/.test(main), 'valget: Bygging, på som standard (R318)');
+assert.ok(/tlm\.buildcine', MOT\.cine\) !== false/.test(main) && /fl\('buildcine', 'bygging'/.test(main), 'valget: Bygging, på som standard (R318)');
 assert.ok(/cineOn\(\{ on: getCine\(\), site: active \}\)/.test(b), 'build.js: alle brobrett (R317)');
 assert.ok(/camStart\(\);[^\n]*\n[^\n]*root\.classList\.add\('sim'\)/.test(b), 'kameraet startes før startSim returnerer');
 // R301: i mål: tett på til ferdig, så hele broen

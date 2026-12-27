@@ -51,7 +51,7 @@ async function measure() {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   const res = {};
   for (const lv of levels) {
-    const pg = await (await b.newContext({ ...devices['iPhone 14'] })).newPage(); const errs = [];
+    const pg = await (await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] })).newPage(); const errs = [];
     const ls = arg('ls', ''); if (ls) await pg.addInitScript((kv) => { for (const p of kv.split(',')) { const [k, v] = p.split('='); localStorage.setItem(k, v); } }, ls);   // R94: --ls tlm.texmax=1024,tlm.shcull=false: sammenlign innstillinger
     pg.on('pageerror', (e) => errs.push(e.message.slice(0, 200)));
     await pg.goto(`http://localhost:${port}/?level=${lv}&start=0`);

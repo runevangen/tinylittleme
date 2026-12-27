@@ -6,10 +6,10 @@ export const LAB_TOP_LAND = 46;   // liggende: uendret (R76 strammet bare ståen
 export const labCss = () => `
 #bld .lab{position:absolute;left:0;right:0;top:calc(max(8px,env(safe-area-inset-top)) + 54px);display:none;gap:5px;padding:0 8px;pointer-events:none;align-items:stretch}
 #bld.lab .lab{display:flex}
-#bld.lab .hint{top:calc(max(8px,env(safe-area-inset-top)) + 100px);font-size:12px;line-height:1.25}
+#bld.lab .hint{top:calc(max(8px,env(safe-area-inset-top)) + 100px);font-size:13px;line-height:1.25}
 #bld.lab .zoom{top:calc(max(8px,env(safe-area-inset-top)) + 148px)}
 #bld .lab button{pointer-events:auto;flex:0 0 auto;height:44px;min-width:44px;padding:0 6px;border-radius:12px;border:2px solid #6ab8ff;background:#121a2ce6;color:#cfe8ff;font:800 18px system-ui;white-space:normal;line-height:1.05}
-#bld .lab button[data-lb="site"],#bld .lab button[data-lb="all"]{font:700 10px system-ui;width:72px;padding:0 1px;border-color:#ffa940;color:#ffd9a0}
+#bld .lab button[data-lb="site"],#bld .lab button[data-lb="all"]{font:700 13px system-ui;width:72px;padding:0 1px;border-color:#ffa940;color:#ffd9a0}
 #bld .lab .nm{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:12px;background:#0b1020cc;border:2px solid #3df0b0;color:#e8fff6;font:800 13px system-ui;padding:0 4px;line-height:1.1}
 #bld.sim .lab button{opacity:.55}
 @media (orientation:landscape) and (max-height:520px){#bld .lab button{height:38px}#bld.lab .hint{top:calc(max(8px,env(safe-area-inset-top)) + 94px)}#bld.lab .zoom{top:calc(max(8px,env(safe-area-inset-top)) + 130px)}}

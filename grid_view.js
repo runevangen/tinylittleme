@@ -20,7 +20,7 @@ import { allowedMats, gridAnchors, roadAnchors, extraAnchors, roadLevel, isGrid,
 
 export const GRID_PX = 44;   // minste avstand (px) mellom rutenettpunkter i standardvisningen
 export const gridCss = () => `
-#bld .share button.bmode{display:none;white-space:normal;line-height:1.1;font-size:11px;max-width:120px}
+#bld .share button.bmode{display:none;white-space:normal;line-height:1.1;font-size:13px;max-width:120px}
 #bld.hasgrid .share button.bmode{display:block}
 #bld.sim .share button.bmode{display:none}
 #bld.gridmode .bt.bot button[data-a="del"]{flex:0 1 240px}

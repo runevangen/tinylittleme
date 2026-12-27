@@ -16,7 +16,7 @@ const srv = http.createServer((q, r) => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   const bad = [];
   for (const url of ['/', '/?level=bad&start=0']) {
-    const pg = await (await b.newContext({ ...devices['iPhone 14'] })).newPage(); const errs = []; let failNow; const failed = new Promise((r) => { failNow = r; });   // feiler fort: første pageerror eller 4xx avbryter ventingen (i stedet for å vente 120 s)
+    const pg = await (await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] })).newPage(); const errs = []; let failNow; const failed = new Promise((r) => { failNow = r; });   // feiler fort: første pageerror eller 4xx avbryter ventingen (i stedet for å vente 120 s)
     pg.on('pageerror', (e) => { errs.push('pageerror: ' + e.message.slice(0, 250)); failNow(false); });
     pg.on('console', (m) => m.type() === 'error' && errs.push('console: ' + m.text().slice(0, 250)));
     pg.on('response', (r) => { if (r.status() >= 400) { errs.push(r.status() + ' ' + r.url().slice(-80)); failNow(false); } });

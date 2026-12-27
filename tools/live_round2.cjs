@@ -12,7 +12,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   let bad = 0; const ok = (k, c, d = '') => { console.log(c ? 'ok  ' : 'FEIL', k, d); if (!c) bad++; }; const errs = [], stats = {};
   async function session(level, fn, viewport) {
     const dev = { ...devices['iPhone 14'], ...(viewport ? { viewport, screen: viewport } : {}) };
-    const ctx = await b.newContext(dev), pg = await ctx.newPage();
+    const ctx = await b.newContext({ locale: 'nb-NO', ...dev }), pg = await ctx.newPage();
     pg.on('pageerror', (e) => errs.push(level + ': ' + e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(level + ': ' + m.text()));
     await pg.addInitScript(() => { try { localStorage.setItem('tlm.buildall', 'true'); } catch {} });
     await pg.goto(`http://localhost:${port}/?level=${level}&start=0`); await pg.waitForFunction(() => window.__game && window.__game.bld, null, { timeout: 120000 });

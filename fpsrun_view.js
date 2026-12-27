@@ -11,7 +11,7 @@ export function makeFpsRunView({ doc = document, onStop, onCopy, text = (k) => k
     setBar(s) { const t = bar && bar.querySelector('#frunTxt'); if (t) t.textContent = s; },
     hideBar() { if (bar) { bar.remove(); bar = null; } },
     showCard(table, head = '') {
-      this.hideCard(); card = mk('div', 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;width:min(94vw,520px);max-height:80vh;overflow:auto;background:#fffffff2;color:#1d2433;padding:12px 14px;border-radius:14px;font:13px system-ui,sans-serif', `<b>${head}</b><pre id="frunTab" style="white-space:pre-wrap;font:10.5px/1.5 ui-monospace,monospace;margin:8px 0"></pre><small>${text('note')}</small><div style="display:flex;gap:10px;margin-top:10px"><button type="button" id="frunCopy" style="${btn}">${text('copy')}</button><button type="button" id="frunClose" style="${btn}">${text('close')}</button></div>`);
+      this.hideCard(); card = mk('div', 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;width:min(94vw,520px);max-height:80vh;overflow:auto;background:#fffffff2;color:#1d2433;padding:12px 14px;border-radius:14px;font:13px system-ui,sans-serif', `<b>${head}</b><pre id="frunTab" style="white-space:pre-wrap;font:13px/1.5 ui-monospace,monospace;margin:8px 0"></pre><small>${text('note')}</small><div style="display:flex;gap:10px;margin-top:10px"><button type="button" id="frunCopy" style="${btn}">${text('copy')}</button><button type="button" id="frunClose" style="${btn}">${text('close')}</button></div>`);
       card.id = 'frunCard'; card.querySelector('#frunTab').textContent = table;
       card.querySelector('#frunCopy').onclick = () => onCopy && onCopy(table); card.querySelector('#frunClose').onclick = () => this.hideCard();
     },

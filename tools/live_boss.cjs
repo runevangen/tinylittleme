@@ -8,7 +8,7 @@ const HX = 16, HY = 28, GAP = 2;                          // figurens skjermboks
 (async () => {
   const out = process.argv[2] || '.', port = process.argv[3] || 8302;
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  const ctx = await b.newContext({ ...devices['iPhone 14'], deviceScaleFactor: Number(process.env.DPR || 1) });
+  const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'], deviceScaleFactor: Number(process.env.DPR || 1) });
   const pg = await ctx.newPage(); const errs = [];
   pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   await pg.goto(`http://localhost:${port}/?level=kjokken2&start=0`);

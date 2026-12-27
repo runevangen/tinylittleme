@@ -9,8 +9,8 @@ const CSS = `#start.fxl{justify-content:flex-start;overflow-y:auto;-webkit-overf
   #start .fxc{width:min(360px,90vw);box-sizing:border-box;padding:12px;border-radius:16px;background:#ffffff1c;text-align:left;display:flex;flex-direction:column;gap:8px}
   #start .fxc.ok{background:#1f4a36cc;box-shadow:inset 0 0 0 2px #9fe0c8}#start .fxc.fail{background:#5a2a24cc;box-shadow:inset 0 0 0 2px #ff9a8a}
   #start .fxm{font:700 15px/1.35 system-ui;color:#fff}
-  #start .fxs{font:600 12px/1.3 system-ui;color:#c9d4ea}
-  #start .fxt{display:inline-block;align-self:flex-start;padding:3px 9px;border-radius:999px;font:800 11px system-ui;background:#ffffff30;color:#fff}
+  #start .fxs{font:600 13px/1.3 system-ui;color:#c9d4ea}
+  #start .fxt{display:inline-block;align-self:flex-start;padding:3px 9px;border-radius:999px;font:800 13px system-ui;background:#ffffff30;color:#fff}
   #start .fxc.ok .fxt{background:#9fe0c8;color:#10261f}#start .fxc.fail .fxt{background:#ff9a8a;color:#3a0f0a}
   #start .fxr{display:flex;gap:8px}#start .fxr>button{flex:1}
   #start .fxb{min-height:48px;padding:10px 8px;border:0;border-radius:14px;font:800 14px system-ui;background:#ffffff30;color:#fff;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -18,10 +18,10 @@ const CSS = `#start.fxl{justify-content:flex-start;overflow-y:auto;-webkit-overf
   #start .fxb.on{outline:3px solid #fff}#start .fxb:disabled{opacity:.45}#start .fxb:active{transform:scale(.97)}
   #start .fxn{display:flex;flex-direction:column;gap:6px}
   #start .fxn input{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:2px solid #ffffff55;background:#0006;color:#fff;font:600 16px system-ui}
-  #start .fxq{display:flex;flex-wrap:wrap;gap:6px}#start .fxq button{padding:8px 10px;border:0;border-radius:999px;background:#ffffff26;color:#fff;font:700 12px system-ui;min-height:36px}
+  #start .fxq{display:flex;flex-wrap:wrap;gap:6px}#start .fxq button{padding:8px 10px;border:0;border-radius:999px;background:#ffffff26;color:#fff;font:700 13px system-ui;min-height:36px}
   #start .fxtabs{display:flex;gap:8px;width:min(360px,90vw)}#start .fxtabs>button{flex:1;min-height:48px;border:0;border-radius:14px;background:#ffffff26;color:#fff;font:800 13px system-ui;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   #start .fxtabs>button.on{background:var(--accent);color:var(--ink)}
-  #start .fxe{font:600 12px system-ui;color:#ffd23f}`;
+  #start .fxe{font:600 13px system-ui;color:#ffd23f}`;
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ctx: { list (rader fra tlm_my_inbox), version, levels, logEv, refresh(): Promise<list|null>, check(id,res,note): Promise<boolean>,

@@ -15,7 +15,7 @@ const SITE = process.env.R339_SITE || 'lab1';
   const out = process.argv[2] || '/tmp'; fs.mkdirSync(out, { recursive: true });
   await new Promise((ok) => srv.listen(0, ok)); const port = srv.address().port;
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  const ctx = await b.newContext({ ...devices['iPhone 14'] }), pg = await ctx.newPage(), errs = [];
+  const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }), pg = await ctx.newPage(), errs = [];
   pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && !/navigator.vibrate|AudioContext/.test(m.text()) && errs.push(m.text()));
   await pg.addInitScript(() => { try { for (const [k, v] of [['tlm.intro', 0], ['tlm.introsweep', false], ['tlm.story', false], ['tlm.muted', true], ['tlm.buildlive', true], ['tlm.buildlivestiff', 3], ['tlm.skole', { opened: true, card: 'skipped', done: false }]]) localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ok */ } });
   await pg.goto(`http://localhost:${port}/?level=bygglab`);

@@ -27,8 +27,8 @@ export const buxCss = () => landCss() + mirrorCss() + `
 #bld .bux button{pointer-events:auto;font-family:system-ui}
 #bld .bux .bxback,#bld .bux .bxmore{flex:0 0 52px;height:48px;border-radius:14px;border:2px solid #6ab8ff;background:#121a2ce6;color:#cfe8ff;font:800 24px/1 system-ui;padding:0}
 #bld .bux .bxname{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;border-radius:14px;background:#0b1020cc;border:2px solid #3df0b0;color:#e8fff6;padding:0 6px;text-align:center;line-height:1.1}
-#bld .bux .bxname b{font:800 12.5px/1.08 system-ui;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;word-break:normal;overflow-wrap:normal;hyphens:manual}
-#bld .bux .bxname.long b{font-size:11px}   /* lange navn får plass på to linjer på smale telefoner */
+#bld .bux .bxname b{font:800 13px/1.08 system-ui;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;word-break:normal;overflow-wrap:normal;hyphens:manual}
+#bld .bux .bxname.long b{font-size:13px}   /* lange navn får plass på to linjer på smale telefoner */
 #bld .bux .bxname i{font:700 13px system-ui;font-style:normal;color:#ffd23f;letter-spacing:1px}
 #bld:not(.bot) .bux .bxbot{position:absolute;left:0;right:0;bottom:${SAFE_B};padding:0 10px;display:flex;flex-direction:column;gap:6px;pointer-events:none;z-index:3}
 #bld .bux .bxcost{display:flex;align-items:center;gap:8px;color:#fff;font:800 13px system-ui;pointer-events:none;background:rgba(14,20,36,.82);border-radius:9px;padding:2px 9px}
@@ -46,13 +46,13 @@ export const buxCss = () => landCss() + mirrorCss() + `
 #bld .bux .bxmat{display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
 #bld:not(.bot) .bux .bxmat{flex:0 0 auto;width:84px}
 #bld:not(.bot) .bux .bxmat button{flex:0 0 auto;width:60px;height:60px;min-width:60px}
-#bld .bux .bxmat button{border-radius:50%;padding:0;border:3px solid #ffffff55;background:#121a2ce6;font:800 11px/1.05 system-ui;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:inset 0 -6px 0 var(--mc,#c98a45)}
+#bld .bux .bxmat button{border-radius:50%;padding:0;border:3px solid #ffffff55;background:#121a2ce6;font:800 13px/1.05 system-ui;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:inset 0 -6px 0 var(--mc,#c98a45)}
 #bld .bux .bxmat button span{font-size:20px;line-height:1}
 #bld .bux .bxmat button span svg{display:block;max-width:100%;height:auto}
 #bld .bux .bxmat button.on{border-color:#ffd23f;background:#2b3552;box-shadow:inset 0 -6px 0 var(--mc,#c98a45),0 0 0 3px #ffd23f66}
-#bld .bux .bxmat button b.real{font-size:9.5px;letter-spacing:-.2px}
+#bld .bux .bxmat button b.real{font-size:13px;letter-spacing:-.2px}
 #bld .bux .bxmat em.real{white-space:pre-line;line-height:1.15}
-#bld .bux .bxmat em{font:700 10.5px/1.1 system-ui;font-style:normal;color:#ffd9a0;text-align:center;white-space:nowrap}
+#bld .bux .bxmat em{font:700 13px/1.1 system-ui;font-style:normal;color:#ffd9a0;text-align:center;white-space:nowrap}
 #bld:not(.bot) .bux .bxundo{flex:0 0 56px;width:56px;height:56px;min-width:56px;margin-top:2px}
 #bld .bux .bxundo{border-radius:50%;padding:0;border:2px solid #ffa940;background:#121a2ce6;color:#ffd9a0;font:800 26px/1 system-ui}
 #bld .bux .bxundo[disabled]{opacity:.35}
@@ -76,7 +76,7 @@ export const buxCss = () => landCss() + mirrorCss() + `
 #bld .bxsheet .card{width:min(460px,100%);max-height:86%;overflow:auto;background:#17203a;border:2px solid #6ab8ff;border-radius:18px 18px 0 0;padding:12px 12px calc(${SAFE_B} + 8px);display:flex;flex-direction:column;gap:10px;color:#fff}
 #bld .bxsheet h3{margin:0;font:800 16px system-ui;color:#cfe8ff}
 #bld .bxsheet .bxsec{display:flex;flex-direction:column;gap:6px}
-#bld .bxsheet .bxsec small{font:700 11px system-ui;color:#9fb0d8;text-transform:uppercase;letter-spacing:.5px}
+#bld .bxsheet .bxsec small{font:700 13px system-ui;color:#9fb0d8;text-transform:uppercase;letter-spacing:.5px}
 #bld .bxsheet .bxgrid{display:flex;flex-wrap:wrap;gap:8px}
 #bld .bxsheet .bxgrid button,#bld .bxsheet .loads button,#bld .bxsheet .share button,#bld .bxsheet .lab button{height:52px;min-width:48px;flex:1 1 40%;max-width:none;font:800 14px system-ui;border-radius:14px;white-space:normal;line-height:1.1}
 #bld .bxsheet .loads,#bld .bxsheet .share,#bld .bxsheet .lab{position:static;display:flex;flex-wrap:wrap;gap:8px;padding:0;pointer-events:auto}
@@ -92,7 +92,7 @@ export const buxCss = () => landCss() + mirrorCss() + `
 @media (orientation:landscape) and (max-height:520px){
 #bld .bux .bxtop{height:42px}
 #bld .bux .bxback,#bld .bux .bxmore{height:42px;flex-basis:48px}
-#bld.bux .hint{top:calc(${SAFE_T} + 46px);font-size:11.5px}
+#bld.bux .hint{top:calc(${SAFE_T} + 46px);font-size:13px}
 #bld:not(.bot) .bux .bxbot{left:auto;right:0;width:min(62%,520px);bottom:${SAFE_B};gap:4px}
 #bld:not(.bot) .bux .bxrow{gap:6px}
 #bld:not(.bot) .bux .bxmat{width:64px}#bld:not(.bot) .bux .bxmat button{width:48px;height:48px;min-width:48px}#bld .bux .bxmat button span{font-size:16px}#bld .bux .bxmat em{display:none}

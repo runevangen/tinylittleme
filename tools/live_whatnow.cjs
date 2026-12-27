@@ -5,7 +5,7 @@ const { chromium, devices } = require('playwright');
   const out = process.argv[2] || '.', port = process.argv[3] || 8470, base = `http://localhost:${port}/`, res = {}, bad = [], errs = [];
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   const run = async (name, url, init) => {
-    const ctx = await b.newContext({ ...devices['iPhone 14'] }); ctx.setDefaultTimeout(150000); const pg = await ctx.newPage();
+    const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }); ctx.setDefaultTimeout(150000); const pg = await ctx.newPage();
     pg.on('pageerror', (e) => errs.push(name + ': ' + e.message));
     await pg.addInitScript((i) => { try { if (!localStorage.getItem('__init')) { localStorage.setItem('__init', '1'); for (const [k, v] of Object.entries(i)) localStorage.setItem(k, JSON.stringify(v)); } } catch {} }, init);
     await pg.goto(base + url); await pg.waitForFunction(() => window.__game && window.__game.LEVEL, null, { timeout: 120000 }); await pg.waitForTimeout(2500);

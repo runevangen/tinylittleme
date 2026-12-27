@@ -16,7 +16,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   if (pick.length < 2) { console.log('fant ikke to ting å teste på'); process.exit(1); }
   await new Promise((ok) => srv.listen(0, ok)); const port = srv.address().port;
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  const pg = await (await b.newContext({ ...devices['iPhone 14'], hasTouch: false })).newPage(); const errs = [];
+  const pg = await (await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'], hasTouch: false })).newPage(); const errs = [];
   pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && !/Failed to load resource|net::/.test(m.text()) && errs.push(m.text()));
   await pg.addInitScript(([fx]) => { try { localStorage.setItem('tlm.bygging.moved', 'true'); localStorage.setItem('tlm.cleared', JSON.stringify({ 1: 100 })); localStorage.setItem('tlm.tcode', JSON.stringify('rune'));
     localStorage.setItem('tlm.rooms', JSON.stringify([{ id: 'mine-abc123', name: 'Stuen', code: '', mine: true, at: 1 }])); localStorage.setItem('tlm.room.mine-abc123', JSON.stringify(fx.level));

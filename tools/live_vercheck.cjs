@@ -14,7 +14,7 @@ const srv = http.createServer((q, r) => {
 (async () => {
   await new Promise((ok) => srv.listen(0, ok)); const port = srv.address().port;
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  const pg = await (await b.newContext({ ...devices['iPhone 14'] })).newPage(); const errs = [];
+  const pg = await (await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] })).newPage(); const errs = [];
   pg.on('pageerror', (e) => errs.push('pageerror: ' + e.message.slice(0, 200)));
   pg.on('console', (m) => m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text()) && errs.push('console: ' + m.text().slice(0, 200)));
   let bad = 0; const ok = (k, c, d = '') => { console.log(c ? 'ok  ' : 'FEIL', k, d); if (!c) bad++; };

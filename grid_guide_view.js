@@ -16,7 +16,7 @@ export const guideCss = () => `
 #bld .gg li{counter-increment:g;display:flex;gap:10px;align-items:flex-start;margin:7px 0}
 #bld .gg li::before{content:counter(g);flex:none;width:26px;height:26px;border-radius:50%;background:#ffd23f;color:#1a1208;font:800 15px/26px system-ui;text-align:center}
 #bld .gg svg{display:block;margin:4px auto 8px;width:100%;max-width:240px;height:auto}
-#bld .gg .foot{font:500 12px/1.3 system-ui;color:#b9c4e6;margin:0 0 10px}
+#bld .gg .foot{font:500 13px/1.3 system-ui;color:#b9c4e6;margin:0 0 10px}
 #bld .gg .row{display:flex;gap:8px}
 #bld .gg .row button{flex:1 1 0;height:50px;font-size:15px;font-weight:800}
 #bld .gg .row button.ok{background:#1f7a52;border-color:#3df0b0;color:#fff}

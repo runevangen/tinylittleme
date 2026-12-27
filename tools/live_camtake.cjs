@@ -16,7 +16,7 @@ const CODE16 = 'TLM1.WzIsImxhYjE2IixbWy01MjUwLDBdLFstMzUwMCwwXSxbLTE3NTAsMF0sWzA
   let bad = 0; const ok = (k, c, d = '') => { console.log(c ? 'ok  ' : 'FEIL', k, d); if (!c) bad++; };
   const errs = [];
   async function page(world) {
-    const ctx = await b.newContext({ ...devices['iPhone 14'] }), pg = await ctx.newPage();
+    const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }), pg = await ctx.newPage();
     pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && !/navigator.vibrate|AudioContext/.test(m.text()) && errs.push(m.text()));
     await pg.addInitScript((world) => { try { const fails = {}; for (let i = 1; i <= 16; i++) fails['lab' + i] = 3; for (const [k, v] of Object.entries({ 'tlm.buildinworld': String(world), 'tlm.buildhero3d': 'true', 'tlm.buildcine': 'true', 'tlm.buildux': 'true', 'tlm.buildall': 'true', 'tlm.labfails': JSON.stringify(fails), 'tlm.resq': 'low', 'tlm.gridlock': 'false', 'tlm.gridguide': 'false', 'tlm.gridstage': 'false', 'tlm.intro': '0', 'tlm.introsweep': 'false', 'tlm.story': 'false', 'tlm.skole': JSON.stringify({ opened: true, card: 'skipped', done: false }) })) localStorage.setItem(k, v); } catch (e) { /* ok */ } }, world);
     return { ctx, pg };

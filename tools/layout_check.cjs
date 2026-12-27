@@ -50,7 +50,7 @@ function measure(pad) {
   const bad = []; let checks = 0;
   const only = (process.env.LAYOUT || '').split(',').filter(Boolean);   // LAYOUT=lab8,meny: bare noen steder (for å kjøre delene samtidig); uten: alt
   for (const [pn, url] of PLACES) if (!only.length || only.includes(pn)) for (const [vn, opts] of VIEWS) {
-    const ctx = await b.newContext({ ...opts }), pg = await ctx.newPage(), errs = [];
+    const ctx = await b.newContext({ locale: 'nb-NO', ...opts }), pg = await ctx.newPage(), errs = [];
     await pg.addInitScript(() => { try { localStorage.setItem('tlm.labfails', JSON.stringify({ lab8: 1, lab10: 1 })); localStorage.setItem('tlm.reqfails', JSON.stringify({ bro: { bro1: 5 }, bro2: { hylle2: 5 }, vippe: { vippe1: 5 } })); localStorage.setItem('tlm.schoolcard', 'false'); localStorage.setItem('tlm.fagverkcard', 'false'); localStorage.setItem('tlm.newbuild361', 'true'); localStorage.setItem('tlm.bygg363', 'true'); localStorage.setItem('tlm.buildcine3d', '"off"'); /* R361 og R363: engangsflyttingene skal ikke slå filmen på igjen; her måles den flate skjermen */ localStorage.setItem('tlm.buildsack', 'false'); localStorage.setItem('tlm.buildcine', 'false'); } catch (e) { /* ok */ } });   // «Ny til bygging?»-kortet dekker skjermen første gang; R318: filmkameraet (på som standard) zoomer med vilje tett på i PRØV, så knuter kan havne under knappene: testen sjekker den faste visningen
     pg.on('pageerror', (e) => errs.push(e.message.slice(0, 200))); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text().slice(0, 200)));
     pg.on('response', (r) => { if (r.status() >= 400) errs.push(r.status() + ' ' + r.url().slice(-60)); });
@@ -101,7 +101,7 @@ function measure(pad) {
   }
   // R322: hovedmenyen: BETA 1 og BETA 2 (med dato) side om side, minst 44 px høye, ikke over hverandre eller andre knapper, innenfor skjermen
   if (!only.length || only.includes('meny')) for (const [vn, opts] of VIEWS) {
-    const ctx = await b.newContext({ ...opts }), pg = await ctx.newPage(), errs = [];
+    const ctx = await b.newContext({ locale: 'nb-NO', ...opts }), pg = await ctx.newPage(), errs = [];
     pg.on('pageerror', (e) => errs.push(e.message.slice(0, 200)));
     await pg.goto(`http://localhost:${port}/`); if (await pg.waitForFunction(() => window.__game && document.querySelector('#start button'), null, { timeout: 120000 }).then(() => pg.$('#mDev'))) bad.push(`hovedmeny ${vn}: SPILLUTVIKLING vises for en ny spiller (R400)`);
     await pg.goto(`http://localhost:${port}/?admin=1`); await pg.waitForFunction(() => window.__game && window.__game.LEVEL, null, { timeout: 120000 }); await pg.waitForTimeout(800);

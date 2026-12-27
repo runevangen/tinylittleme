@@ -12,7 +12,7 @@ export const cornersCss = () => `
 #bld.bux.cnr .zoom button{width:${CORNER.touch}px;height:${CORNER.touch}px;border-radius:50%;font-size:22px}
 #bld.bux.cnr .zoom button[data-z="fit"]{font-size:18px}
 #bld.bux.cnr.sim .zoom{display:none!important}
-#bld.bux.cnr .cnrgrid{display:flex;align-items:center;justify-content:center;position:absolute;z-index:3;right:calc(var(--bxr,80px) + 8px);bottom:var(--cnb);width:${CORNER.touch}px;height:${CORNER.touch}px;min-width:${CORNER.touch}px;flex:none;padding:0;border-radius:50%;font:800 11px/1.05 system-ui;white-space:pre-line;text-align:center;border-color:#6ab8ff;color:#cfe8ff}
+#bld.bux.cnr .cnrgrid{display:flex;align-items:center;justify-content:center;position:absolute;z-index:3;right:calc(var(--bxr,80px) + 8px);bottom:var(--cnb);width:${CORNER.touch}px;height:${CORNER.touch}px;min-width:${CORNER.touch}px;flex:none;padding:0;border-radius:50%;font:800 13px/1.05 system-ui;white-space:pre-line;text-align:center;border-color:#6ab8ff;color:#cfe8ff}
 #bld.bux.cnr .cnrgrid.on{background:#2b3552;border-color:#ffd23f;color:#ffe9a8}
 #bld.bux.cnr.sim .cnrgrid{display:none}
 }

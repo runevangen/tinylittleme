@@ -8,7 +8,7 @@ const { chromium, devices } = require('playwright');
   let bad = 0; const ok = (k, c, d = '') => { console.log(c ? 'ok  ' : 'FEIL', k, d); if (!c) bad++; };
   const cases = [['Byggeskolen Bro', 'bygglab', 'lab1'], ['Byggeskolen Trapp', 'bygglab', 'lab2'], ['Hyllebroen', 'bro', 'bro1']];
   for (const [vn, opts] of [['stående', devices['iPhone 14']], ['liggende', devices['iPhone 14 landscape']]]) for (const [ln, level, site] of cases) {
-    const tag = `${ln} ${vn}`, ctx = await b.newContext({ ...opts }), pg = await ctx.newPage(), errs = [];
+    const tag = `${ln} ${vn}`, ctx = await b.newContext({ locale: 'nb-NO', ...opts }), pg = await ctx.newPage(), errs = [];
     pg.on('pageerror', (e) => errs.push(e.message));
     await pg.addInitScript(() => { try { localStorage.setItem('tlm.buildall', 'true'); localStorage.setItem('tlm.skole', JSON.stringify({ opened: true, card: 'skipped', done: [] })); } catch (e) {} });
     await pg.goto(`http://localhost:${port}/?level=${level}`); await pg.waitForFunction(() => window.__game && window.__game.bld, null, { timeout: 90000 });

@@ -10,7 +10,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   const bad = []; const shots = process.env.SHOTS || '/tmp';
   for (const on of [true, false]) {
-    const ctx = await b.newContext({ ...devices['iPhone 14'] }); const pg = await ctx.newPage(); const posts = []; const errs = [];
+    const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }); const pg = await ctx.newPage(); const posts = []; const errs = [];
     pg.on('pageerror', (e) => errs.push(e.message));
     await pg.route('https://pthpjpxfbfvgoqkqxotj.supabase.co/**', (rt) => { const rq = rt.request(); if (/tlm_events/.test(rq.url())) posts.push(rq.postData()); rt.fulfill({ status: 201, body: '' }); });
     if (!on) await pg.addInitScript(() => { try { localStorage.setItem('tlm.stats', 'false'); } catch {} });
@@ -38,7 +38,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
     await ctx.close();
   }
   // PERSONVERN-siden med statistikkavsnitt og knapp
-  { const ctx = await b.newContext({ ...devices['iPhone 14'] }); const pg = await ctx.newPage();
+  { const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }); const pg = await ctx.newPage();
     await pg.goto(`http://localhost:${port}/?level=bad&start=0`); await pg.waitForFunction(() => window.__game && window.__game.LEVEL, null, { timeout: 120000 });
     await pg.evaluate(() => { document.querySelector('#gear, #bGear, [aria-label="Innstillinger"]')?.click(); });
     await pg.waitForTimeout(500);

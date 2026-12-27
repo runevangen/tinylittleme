@@ -110,13 +110,13 @@ export function createLabSteps(ctx) {
   return { sync, reset() { sig = ''; sync(null); }, get el() { return el; } };
 }
 export const lhStepsCss = () => `
-#bld .lhsteps{display:none;position:absolute;z-index:6;left:0;right:0;top:calc(max(8px,env(safe-area-inset-top)) + 58px);text-align:center;color:#fff;font:700 12.5px/1.25 system-ui;padding:0 10px;text-shadow:0 1px 3px #000;overflow:hidden;max-height:62px;pointer-events:auto}
+#bld .lhsteps{display:none;position:absolute;z-index:6;left:0;right:0;top:calc(max(8px,env(safe-area-inset-top)) + 58px);text-align:center;color:#fff;font:700 13px/1.25 system-ui;padding:0 10px;text-shadow:0 1px 3px #000;overflow:hidden;max-height:62px;pointer-events:auto}
 #bld .lhsteps.on{display:block}
 #bld .lhsteps [data-st]{background:rgba(58,44,122,.88);border-radius:8px;padding:1px 5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 #bld .lhsteps [data-st].cur{background:#ffd23f;color:#2b1f00;text-shadow:none}
 #bld.lhs .hint,#bld.lhs .bhstep{visibility:hidden!important}
 #bld.bux .lhsteps{top:calc(max(8px,env(safe-area-inset-top)) + 56px)}
-#bld.bux.bxland .lhsteps{left:var(--bxl);right:var(--bxr);top:calc(max(6px,env(safe-area-inset-top)) + 70px);font-size:12px}
+#bld.bux.bxland .lhsteps{left:var(--bxl);right:var(--bxr);top:calc(max(6px,env(safe-area-inset-top)) + 70px);font-size:13px}
 `;
 
 // R248: LEGG TIL NESTE BIT (knapp i samme sone som VIS LØSNING). ctx: root, T, state() -> { show }, onAdd()

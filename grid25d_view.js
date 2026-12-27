@@ -11,7 +11,7 @@ export const D25_CSS = `
 #bld .d25 p{margin:0;font:600 13px/1.3 system-ui;color:#9fb0d8}
 #bld .d25 canvas{position:static;inset:auto;flex:0 0 auto;width:100%;height:190px;border-radius:12px;background:#0b1224;touch-action:none;display:block}
 #bld .d25 .row{display:flex;gap:6px;align-items:center}
-#bld .d25 .row b{flex:0 0 74px;font:800 12px system-ui;color:#9fb0d8;text-transform:uppercase}
+#bld .d25 .row b{flex:0 0 74px;font:800 13px system-ui;color:#9fb0d8;text-transform:uppercase}
 #bld .d25 .row button,#bld .d25 .acts button{flex:1 1 0;min-width:0;padding:0 2px;min-height:48px;border-radius:12px;border:2px solid #6ab8ff;background:#121a2ce6;color:#cfe8ff;font:800 13px system-ui;pointer-events:auto}
 #bld .d25 .row button.on{background:#1f7a52;border-color:#3df0b0;color:#fff}
 #bld .d25 .acts{display:flex;gap:6px}

@@ -11,7 +11,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   let bad = 0; const ok = (k, c, d = '') => { console.log(c ? 'ok  ' : 'FEIL', k, d); if (!c) bad++; };
   for (const [name, opts, pre] of [['staaende', devices['iPhone 14'], null], ['liggende', devices['iPhone 14 landscape'], null], ['lenke', devices['iPhone 14'], 'link']]) {
-    const ctx = await b.newContext({ ...opts }), pg = await ctx.newPage(), errs = [];
+    const ctx = await b.newContext({ locale: 'nb-NO', ...opts }), pg = await ctx.newPage(), errs = [];
     pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
     if (pre === 'link') await pg.addInitScript(() => { try { localStorage.setItem('tlm.build3dlock', 'false'); } catch { /* ok */ } });
     await pg.goto(`http://localhost:${port}/?level=bygglab&lab3d=1${pre === 'link' ? '&m=tripod3d' : ''}`);

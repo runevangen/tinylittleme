@@ -125,6 +125,8 @@ import { createTopBand } from './topband_view.js';   // R53: dynamisk toppbånd
 import { PRIO } from './topband_logic.js';
 import { slickGrabNear, createSlickWarn } from './slickmark_logic.js';   // R229: «Glatt – kan ikke gripes»
 import { createSlickTracker, nextLevelOf, isLastLevel } from './workshop_logic.js';   // R63: verkstedet: glatte flater og nivårekkefølge
+import { startLang, motionDefaults } from './startup_logic.js';
+import { calmFor, createCalm, stepCalm, calmLine } from './calmhelp_logic.js';   // R402: én linje og én pil
 import { OPENING, showOpening } from './opening_view.js';   // R401: åpningen som tegneserie
 import { introKey, shouldShowIntro, finishData, winHTML, noPoints, showCard, heroSVG, totals, endHTML } from './story.js';
 import { firstTarget, reachedFirst, createSweep, sweepPose } from './intro.js';
@@ -200,7 +202,7 @@ import { stepView as vcStep, viewExtra as vcExtra, newState as vcNew, normLevel 
 import { stepGlance as ggStep, glanceYaw as ggYaw, newState as ggNew, logLine as ggLog, glanceOn as ggOn } from './goalglance_logic.js';   // R215: målblikk (hold GREP stille: kameraet ser mot målet og tilbake)
 import { fovForAspect, effectiveFov, fovChosen, migrateCalm, camLine } from './camcalm_logic.js';
 import { followYaw, impactSpeed, landingClass, bossFrame, bossCamStep, angleDiff, anchorLook, shiftLookX, BOSS_HERO_X, BOSS_HERO_Y } from './camera_util.js';
-import { createShadowCull, createShadowPacer, movedBy, planWarm, chunkByKey, runSteps, transmissiveItems, SHADOW, TEX_MAX, ANT_Q, antQ, HERO_SHADOW, heroShadowNorm, heroShadowLod, HERO_LOD, heroLodNorm, heroLodPick } from './perf2_logic.js';   // R94: teksturtak, skyggeutvalg og -tempo, maurdetalj, oppstart i små steg
+import { createShadowCull, createShadowPacer, movedBy, planWarm, chunkByKey, runSteps, transmissiveItems, glassT, SHADOW, TEX_MAX, ANT_Q, antQ, HERO_SHADOW, heroShadowNorm, heroShadowLod, HERO_LOD, heroLodNorm, heroLodPick } from './perf2_logic.js';   // R94: teksturtak, skyggeutvalg og -tempo, maurdetalj, oppstart i små steg
 import { programCount, programKeys, warmRender, warmFades, setSunShadowLow, createShaderWatch } from './shaderwarm.js';
 import { FLYT, lerpDt } from './flyt_logic.js';   // R324: flyt (forvarming før første bilde, jevn kamerafølging)   // R35: forvarming av alle shadervarianter, Lav profil uten ny kompilering
 import { shrinkSceneTextures, mergeStatic, mergeRigid, refsIn, movingNodes, sceneStats, overBudget, statsLine, createLowProfile, memLine, memOver, roomCaps, BUDGET, MEM_BUDGET } from './perf_budget.js';   // R15: tegnekall-budsjett, sammenslåing av statiske meshes, Lav profil
@@ -234,7 +236,10 @@ const applyPlatformUi = () => {
   if (!TOUCH) for (const [id, k] of [['btnCarry', 'F'], ['btnJump', 'Mellomrom'], ['btnGrab', 'E / Shift'], ['btnCenter', 'Z']]) { const el = document.getElementById(id); if (el) el.dataset.k = k; }
 };
 applyPlatformUi();
-let lang = disk.get('tlm.lang', 'nb') || 'nb';
+const sl0 = startLang({ stored: disk.get('tlm.lang', null), languages: navigator.languages?.length ? navigator.languages : [navigator.language || 'nb'], keys: (() => { try { return Object.keys(localStorage); } catch { return []; } })() });   // R404: nye spillere får språket fra telefonen
+if (sl0.save) disk.set('tlm.lang', sl0.lang);
+let lang = sl0.lang;
+const MOT = motionDefaults(matchMedia('(prefers-reduced-motion:reduce)').matches);   // R404: «Reduser bevegelse» på telefonen
 const { T, name: kindName } = makeT(() => lang);
 let GREP = TOUCH ? T('btn.grab') : 'Shift/E', TA = TOUCH ? T('btn.take') : 'F';          // TA følger knappen: sier den SMØR, heter den SMØR i teksten
 const key = (k) => (TOUCH ? '' : ` (${k})`);
@@ -374,7 +379,7 @@ let slickHintOn = store.get('tlm.slickhint', true);   // glatte flater (R63): hi
 P.slickAccel = +store.get('tlm.slickaccel', P.slickAccel) || P.slickAccel;
 let gatesOn = store.get('tlm.gates', true), gateCamOn = store.get('tlm.gatecam', true);   // gåteverktøy (R60)
 let puzzlesOn = store.get('tlm.puzzles', true), puzCamOn = store.get('tlm.puzcam', true), bridgeGuide = null;   // nøkkel og lås (R7)
-let introSweepOn = store.get('tlm.introsweep', true), introMarkOn = store.get('tlm.intromark', true), introHintOn = store.get('tlm.introhint', true);   // R22: start-lesbarhet (intro.js, intro_view.js)
+let introSweepOn = store.get('tlm.introsweep', MOT.introSweep), introMarkOn = store.get('tlm.intromark', true), introHintOn = store.get('tlm.introhint', true);   // R22: start-lesbarhet (intro.js, intro_view.js)
 let ledOn = store.get('tlm.ledon', true);
 let scanShow = store.get('tlm.scanshow', true), scanCell = store.get('tlm.scancell', 8), scanLow = store.get('tlm.scanlow', 6);   // R194: skannet rom (GLB): vis GLB-en som utseende, og cellestørrelse (cm) på kollisjonsboksene
 let ledModel = store.get('tlm.ledmodel', 'auto'), ledMode = store.get('tlm.ledmode', 'auto');   // R179: bildetolkning: modell og modus per kall (admin). auto = tjenestens standard.   // R152: LAG BRETT FRA BILDER i VELG BRETT (bare med tester-kode)
@@ -464,7 +469,7 @@ let buildGait = store.get('tlm.buildgait', true) !== false;   // R320: tiny går
 let buildHero3d = store.get('tlm.buildhero3d', true) !== false;   // R304: bygg i verden: ekte 3D-tiny går over broen i PRØV (på som standard)
 R346.on = store.get('tlm.r346', true) !== false;   // R346: jevn PRØV (på som standard)
 setR352({ on: store.get('tlm.r352', true) !== false }); const h3Lift = createLift(), h3Low = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]];   // R352: på som standard
-let buildWiz = store.get('tlm.buildwizard', true) !== false; setWiz({ on: buildWiz });   // R353 (på som standard)
+let buildWiz = store.get('tlm.buildwizard', MOT.wizard) !== false; setWiz({ on: buildWiz });   // R353 (på som standard)
 let buildKollaps = store.get('tlm.buildkollaps', true) !== false; setKollaps({ on: buildKollaps });   // R354 (på som standard)
 let buildBrkFlow = store.get('tlm.buildbrkflow', true) !== false; setBrkFlow({ on: buildBrkFlow }); setC3Smooth({ liftAir: buildBrkFlow });   // R337: jevnt når treet sprekker, tiny oppå plankene (på som standard)
 let buildC3Smooth = store.get('tlm.c3smooth', true) !== false; setC3Smooth({ on: buildC3Smooth }); const h3Foot = createFootSmooth();   // R331: på som standard
@@ -475,8 +480,8 @@ let buildStrain = store.get('tlm.buildstrain', true) !== false, buildStrainFrom 
 let buildTension = store.get('tlm.buildtension', true) !== false;   // R341: spenningslyd på broen (knirk etter høyeste belastning, stille før brudd, komisk landing)
 let buildCamTake = store.get('tlm.camtake', true) !== false;   // R338: dra/klyp under PRØV tar over filmkameraet resten av prøven (på som standard)
 let calmFilm = store.get('tlm.calmfilm', true) !== false; setCalmFilm({ on: calmFilm });   // R389: rolig brofilm (standard)
-let buildCine3d = C3_MODES.includes(store.get('tlm.buildcine3d', 'on')) ? store.get('tlm.buildcine3d', 'on') : 'on';   // R327: 3D-filmkamera i PRØV (R361: alle brobrett)
-let buildCine = store.get('tlm.buildcine', true) !== false;   // R300: filmkamera i PRØV (alle brobrett fra R317); R318: på som standard
+let buildCine3d = C3_MODES.includes(store.get('tlm.buildcine3d', MOT.cine3d)) ? store.get('tlm.buildcine3d', MOT.cine3d) : 'on';   // R327: 3D-filmkamera i PRØV (R361: alle brobrett)
+let buildCine = store.get('tlm.buildcine', MOT.cine) !== false;   // R300: filmkamera i PRØV (alle brobrett fra R317); R318: på som standard
 setJuiceCfg({ on: buildJuice }); setFamCfg({ fall: buildFall }); setSwayCfg({ on: buildSway }); setStiff(buildStiff);
 let solidDeg = +store.get('tlm.buildsolid_deg', SOLID_DEF.maxDeg), solidTint = store.get('tlm.buildsolid_tint', SOLID_DEF.tint);   // R250: solide staver i Familie: største synlige bøy (grader; 0 = ingen begrensning) og varselfarge
 setSolidCfg({ maxDeg: Number.isFinite(solidDeg) ? solidDeg : SOLID_DEF.maxDeg, tint: solidTint });
@@ -682,7 +687,7 @@ function material(b) {
     case 'plastic': return glossy(b, { color: col, roughness: 0.3, metalness: 0.1 }, 0.7, 0.18);     // R1: blank plast
     case 'porcelain': return glossy(b, { color: col, roughness: 0.1 }, 0.8, 0.12);
     case 'ceramic': return glossy(b, { color: col, roughness: 0.15 }, 0.7, 0.15);
-    case 'glass': return new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.04, transparent: true, opacity: 0.4, transmission: 0.6 });
+    case 'glass': return new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.04, transparent: true, opacity: 0.4, transmission: glassT(0.6) });
     case 'metal': return std({ color: col, roughness: 0.22, metalness: 1 });
     case 'mirror': return std({ color: 0xffffff, roughness: 0.02, metalness: 1 });
     case 'fabric': return std({ color: col, roughness: 1 });
@@ -945,7 +950,7 @@ function updateArc() {
 
 // mål: flaske
 const goal = new THREE.Group();
-const glass = new THREE.MeshPhysicalMaterial({ color: 0x77ffd0, emissive: 0x1fbf90, emissiveIntensity: 0.9, roughness: 0.1, transmission: 0.2, transparent: true, opacity: 0.9 });
+const glass = new THREE.MeshPhysicalMaterial({ color: 0x77ffd0, emissive: 0x1fbf90, emissiveIntensity: 0.9, roughness: 0.1, transmission: glassT(0.2), transparent: true, opacity: 0.9 });
 goal.add(new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.72, 1.1, 20), glass));
 const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.3, 0.5, 14), glass); neck.position.y = 0.78; goal.add(neck);
 const cork = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.2, 12), new THREE.MeshStandardMaterial({ color: 0xa9774b, roughness: 0.9 })); cork.position.y = 1.12; goal.add(cork);
@@ -1867,7 +1872,8 @@ function introBegin() {            // kalles ved friskt nivåstart (etter fortel
   else introEnd(false);
 }
 const mv = createMarkerView({ scene, camera, LEVEL, player, P, $, isPlay: () => mode === 'play' && !won, isOn: () => markersOn, logEv, getRank: () => markPlan, slickMark: () => slickMarkOn });   // R14: markører som holder seg unna knappene (readable.js, readable_view.js)
-const ov = createOverview({ scene, camera, LEVEL, player, mv, $, getYaw: () => cam.yaw, getSave: () => save.pos, getSaves: () => stats.saves, crumbsOn: () => crumbsOn, miniOn: () => (miniOn ?? !gfxLow) && DIF.minimap, isPlay: () => mode === 'play', isMenu: () => menuOpen, isBoss: () => bossFighting(), isWon: () => won, logEv, toast, getSpans: () => (buildSpan && bld.enabled ? spanMapDots(bld.spanSites()) : []) });   // R20: minikart (R118: byggesteder som spenn) og oversikt (overview.js, overview_logic.js)
+let calmHelpOn = store.get('tlm.calmhelp', true), calmH = { calm: false, help: false, ev: '' }; const calmS = createCalm();   // R402
+const ov = createOverview({ scene, camera, LEVEL, player, mv, $, getYaw: () => cam.yaw, getSave: () => save.pos, getSaves: () => stats.saves, crumbsOn: () => crumbsOn, miniOn: () => (miniOn ?? !gfxLow) && DIF.minimap && !calmH.calm, isPlay: () => mode === 'play', isMenu: () => menuOpen, isBoss: () => bossFighting(), isWon: () => won, logEv, toast, getSpans: () => (buildSpan && bld.enabled ? spanMapDots(bld.spanSites()) : []) });   // R20: minikart (R118: byggesteder som spenn) og oversikt (overview.js, overview_logic.js)
 let compKey = '', compShowUntil = 0, compIdleSince = 0;
 const bossFighting = () => bossOn && !!LEVEL.bossS && !LEVEL.bossS.gone && ['windup', 'charge', 'stunned', 'hit', 'tired'].includes(LEVEL.bossS.mode);   // under sjefkamp: skjul NESTE-pillen så varsel og tekst får plass
 // R14: infokortet skal aldri dekke HUD-en eller NESTE-bobla: kortet legges under HUD-en, og bobla under kortet (eller skjules når bruksanvisningen er åpen)
@@ -1918,8 +1924,10 @@ const wayS = createWay();
 const wayV = createGoalWayView({ scene, T, logEv, onTap: (src) => { questTapUntil = performance.now() + WAY.tapMs; logEv('maalvei', src === 'ikon' ? 'trykk på mål-ikonet' : 'trykk på oppdragslinjen'); if (src === 'linje' && DIF.showMe) startShowMeNow(); } });
 const questNow = (t) => questModel({ L: LEVEL, goal: goalsOn ? activeGoal(LEVEL) : null, t, T, lang, ctx: { crumbs: crumbCount(LEVEL), stomps: stats.squashed || 0, stars: buildBudget && bld.enabled ? bld.starsMap() : null } });
 function wayFrame(now, t, ga) {
+  calmH = stepCalm(calmS, now, { on: calmFor(calmHelpOn, difficulty), stallMs: mode === 'play' && !won && !menuOpen && markStall.t0 !== null ? now - markStall.t0 : 0, asked: now < questTapUntil || now < frGlowUntil, key: goalInfo.key || '' });
+  if (calmH.ev) logEv('veiledning', calmH.ev === 'på' ? `står fast: mer hjelp mot ${t.label}` : 'rolig igjen: én linje og én pil');
   const play = mode === 'play' && !won && !menuOpen && !introSweep && !bossFighting();
-  const q = play ? questNow(t) : null, vis = play && questVisible({ mode: questMode, diffOn: DIF.questLine, tapUntil: questTapUntil, now }) && !infoCard.classList.contains('show');
+  const q = play ? questNow(t) : null, vis = play && questVisible({ mode: questMode, diffOn: DIF.questLine && !calmH.calm, tapUntil: questTapUntil, now }) && !infoCard.classList.contains('show');
   wayV.setQuest(q, vis, now < questTapUntil);
   const peekOn = play && wayPeekOn && !DIF.worldArrow && !DIF.compass;           // peilingen kommer i stedet for piler (Ekspert)
   const w = innerWidth, h = innerHeight, sc = peekOn ? mv?.toScreen(t.x, t.y, t.z) ?? null : null, inFrame = !!sc && !edgeMark({ s: sc, a: ga, w, h }), seen = !!sc && sc.x >= 0 && sc.x <= w && sc.y >= 0 && sc.y <= h;
@@ -1930,6 +1938,7 @@ function wayFrame(now, t, ga) {
   wayV.setPeek(r.showing && !inFrame ? peekMark({ a: ga, w, h }) : null, q?.icon || '📍');
   wayV.setGlow(r.glow && seen ? t : null, now);
 }
+const edgeTop = () => (innerHeight > innerWidth ? 92 : GUIDE.edgePadTop);   // R402: pila skal ikke ligge under toppbåndet når linja går over to linjer
 const guideP = () => ({ jump: TOUCH ? T('btn.jump') : 'mellomrom', grab: GREP, take: TA, drop: TOUCH ? T('btn.drop') : 'F' });
 const guideAimOf = (t) => aim({ dx: t.x - player.x, dy: t.y - player.y, dz: t.z - player.z, yaw: cam.yaw });
 const guideAction = (t, a) => actionFor({ kind: t.kind || 'route', a, phase: danglerPhase(t.ref), grip: !!t.grip, act: t.act });
@@ -1949,7 +1958,7 @@ function showMeFrame(dt) {
 document.addEventListener('pointerdown', (e) => { if ((showMe.phase === 'to' || showMe.phase === 'hold') && !e.target.closest?.('#guideEdge')) { skipShowMe(showMe); logEv('veiledning', 'vis meg: hoppet over'); } }, true);
 document.addEventListener('keydown', () => { if (showMe.phase === 'to' || showMe.phase === 'hold') skipShowMe(showMe); }, true);
 // R65: stigende vann i Nivå 4 (flood_logic.js, flood_view.js). Bare aktivt når «stigende vann» er på; «Av (vanlig vann)» er uendret.
-let floodWarnOn = store.get('tlm.floodwarn', true), floodShakeK = store.get('tlm.floodshake', 1), floodPick = null, floodVar = null;
+let floodWarnOn = store.get('tlm.floodwarn', true), floodShakeK = store.get('tlm.floodshake', MOT.shake), floodPick = null, floodVar = null;
 const floodV = createFloodView(), floodSt = { drop: null, under: 0, shake: 0, highAt: -1e9, pct: -1, keys: {}, sayAt: {} };
 function floodNow() { const cfg = floodWarnOn && DIF.waterWarn && floodVar?.floodCfg; return cfg ? { cfg, level: floodVar.water, wl: floodVar.water > 0.05 ? floodVar.floorY + floodVar.water : -Infinity, under: floodVar.under } : null; }   // wl = -Infinity så lenge vannet ikke har begynt å stige
 const refugeOf = (fw) => refuge(LEVEL, fw.wl, player);
@@ -1984,12 +1993,12 @@ function guideFrame(now, t, a, show) {
   if (!guideOn || !show || mode !== 'play' || won) { guideHide(now, show && mode === 'play' && !won ? a : null, t); return; }
   if (menuOpen || introSweep || showMe.phase !== 'idle') { stall.t0 = stall.t0 === null ? null : now; }    // pause: menyen og sveipene teller ikke som stillstand
   stepStall(stall, now, { goalKey: (t.final ? '!' : '') + t.label, routeIdx: idx, done: goalDone(LEVEL), dist: a.hdist });
-  const w = innerWidth, h = innerHeight, sc = mv?.toScreen(t.x, t.y, t.z) ?? null, markRaw = edgeMark({ s: sc, a, w, h }), hidden = !!markRaw || a.vertDom;
+  const w = innerWidth, h = innerHeight, sc = mv?.toScreen(t.x, t.y, t.z) ?? null, markRaw = edgeMark({ s: sc, a, w, h, padTop: edgeTop() }), hidden = !!markRaw || a.vertDom;
   const mark = markPlan.on && helpLevel === 'none' ? null : markRaw;   // R66: Ingen hjelp = ingen verdensmarkører (båndet viser retningen)
-  const surf = nextSurface(R, idx), routeOn = (now < frGlowUntil || (DIF.routeGlow && stalled(stall, now))) && !!surf;   // R97: hjelp til en som står fast tvinger lysglød en stund
+  const surf = nextSurface(R, idx), routeOn = (now < frGlowUntil || calmH.help || (DIF.routeGlow && stalled(stall, now))) && !!surf;   // R97: hjelp til en som står fast tvinger lysglød en stund
   let ledge = null;
   if (showMe.phase === 'hold') { const cur = R?.[idx]; const lp = cur && !cur.grip ? ledgePoint(cur, t) : null; if (lp && Math.hypot(lp.x - player.x, lp.z - player.z) > 0.5 && (a.vert !== 'up' || a.vertDom)) ledge = lp; }
-  guideV.update({ ...(hidden && a.hdist + Math.abs(a.dy) > 1.5 && !(markPlan.on && helpLevel === 'none') ? { ghost: t, pulseGhost: !markPlan.on || !markCalm || (markPlan.primary === 'goal:goal' && !routeOn) } : markPlan.on && goalDir.ring ? ringSpec(t, a) : { ghost: null }), pulseFrame: !markPlan.on || !markCalm || routeOn, ledge, mark, markText: mark ? (floodSt.drop ? `💧 ${T('water.edge')}` : `${glyph(a)} ${a.vertDom ? T(a.vert === 'down' ? 'guide.edge.down' : 'guide.edge.up') : T('guide.show')}`.trim()) : '', route: surf, routeOn }, now);
+  guideV.update({ ...(hidden && a.hdist + Math.abs(a.dy) > 1.5 && !(markPlan.on && helpLevel === 'none') ? { ghost: t, pulseGhost: !markPlan.on || !markCalm || (markPlan.primary === 'goal:goal' && !routeOn) } : markPlan.on && goalDir.ring ? ringSpec(t, a) : { ghost: null }), pulseFrame: !markPlan.on || !markCalm || routeOn, ledge, mark, markText: mark && (!calmH.calm || floodSt.drop) ? (floodSt.drop ? `💧 ${T('water.edge')}` : `${glyph(a)} ${a.vertDom ? T(a.vert === 'down' ? 'guide.edge.down' : 'guide.edge.up') : T('guide.show')}`.trim()) : '', route: surf, routeOn }, now);
   if (routeOn && surf && guideRouteLogged !== surf.id) { guideRouteLogged = surf.id; logEv('veiledning', `rute utheves etter ${Math.round(GUIDE.stallMs / 1000)} s uten framdrift: ${surf.id}`); }
   if (!routeOn) guideRouteLogged = '';
   if (hidden && DIF.guideText) {                                                    // hele handlingssetningen i båndet når målet er skjult (ved nytt mål og så med jevne mellomrom)
@@ -2027,8 +2036,9 @@ function compassFrame(now) {
   setText(compTxt, distTxt + (hintTxt ? ` · ${hintTxt}` : ''));
   // R65: pila viser vannvarselet når nedhoppet lander i vann (skrevet over)   // R65: pila viser vannvarselet når nedhoppet lander i vann
   if (bandNext) { compState.text = `${$('compLbl').textContent} · ${distTxt}`; compState.hint = hintTxt; compState.ang = ang; compState.action = guideOn ? (() => { const ac = guideAction(t, ga); return T(ac.key, { ...guideP(), ...ac.params }); })() : ''; }   // R56: knappehintet for seg, så det aldri kuttes
+  if (bandNext && calmH.calm && !floodSt.drop) compState.text = calmLine(questNow(t), t.final ? $('compLbl').textContent : t.label);   // R402: oppdraget med vanlige ord
   if (bandNext && DIF.nextLine !== 'full') { compState.hint = ''; compState.ang = null; compState.action = ''; }   // R69: Medium: bare navn og avstand i NESTE-linja (ingen pil, ingen handlingstekst)
-  { const gsc = mv?.toScreen(t.x, t.y, t.z) ?? null, inFrame = !edgeMark({ s: gsc, a: ga, w: innerWidth, h: innerHeight });      // R66: én retningsangivelse om gangen
+  { const gsc = mv?.toScreen(t.x, t.y, t.z) ?? null, inFrame = !edgeMark({ s: gsc, a: ga, w: innerWidth, h: innerHeight, padTop: edgeTop() });      // R66: én retningsangivelse om gangen
     goalDir = markRankOn ? goalDirection({ inFrame, help: helpLevel, show: true }) : { ring: false, arrow: true, chevron: true };
     goalInfo = { show: true, inFrame, sx: gsc?.x, sy: gsc?.y, dist: ga.hdist + Math.abs(ga.dy), key: (t.final ? '!' : '') + t.label }; }
   const lowCam = innerWidth > innerHeight; guideFrame(now, t, ga, DIF.worldArrow); goalArrowG.scale.setScalar(lowCam ? 1.35 : 1);   // liggende: lavere kamera, så pila er større og hevet litt
@@ -2048,7 +2058,7 @@ const routeIdSet = new Set((LEVEL.route || []).filter((w) => !w.via).map((w) => 
 const markStall = createStall();
 function markerPlanFrame(now) {
   if (!markRankOn) { if (markPlan.on) markPlan = { on: false, allow: new Set(), order: [], primary: null }; return; }
-  const play = mode === 'play' && !won && markersOn, budget = play ? diffBudget(difficulty, helpLevel, { normal: markBudN, much: markBudM }) : 0;   // R69: vanskelighetens tak (6/2/0), aldri over Hjelp-nivå
+  const play = mode === 'play' && !won && markersOn, budgetAll = play ? diffBudget(difficulty, helpLevel, { normal: markBudN, much: markBudM }) : 0, budget = calmH.calm ? Math.min(1, budgetAll) : budgetAll;   // R69: vanskelighetens tak (6/2/0), aldri over Hjelp-nivå
   if (menuOpen || !play) { if (markStall.t0 !== null) markStall.t0 = now; }
   else stepStall(markStall, now, { goalKey: goalInfo.key || '', routeIdx: routeCur, done: goalDone(LEVEL), dist: goalInfo.dist ?? 0 });
   const cands = [];
@@ -2442,6 +2452,7 @@ const SETTINGS = [
   fl('keyhelp', 'hjelp', 'PC: vis tastehjelp-kortet de første 15 sekundene ved start (H henter det fram når som helst)', false, () => keyHelpOn, kp('tlm.keyhelp', (v) => { keyHelpOn = v; logEv('hjelp', v ? 'tastehjelp ved start på' : 'tastehjelp ved start av'); })),
   fl('stuehint', 'hjelp', 'Stuen: hint om fjernkontrollen, den gule plata og broen mellom sofaen og bordet (nivå 8)', true, () => stueHintOn, kp('tlm.stuehint', (v) => { stueHintOn = v; logEv('stue', v ? 'hint på' : 'hint av'); })),
   fl('shortcuthint', 'hjelp', 'Verktøy-genveier: varsel når du klatrer en trapp med hårgelé (nivå 4–6)', true, () => shortcutHintOn, kp('tlm.shortcuthint', (v) => { shortcutHintOn = v; logEv('genvei', v ? 'varsel på' : 'varsel av'); })),
+  fl('calmhelp', 'hjelp', 'Rolig hjelp (Medium): én linje og én pil. Minikart, avstand, grep-merker og lysende flate kommer først når du står fast eller trykker på linja', true, () => calmHelpOn, kp('tlm.calmhelp', (v) => { calmHelpOn = v; logEv('veiledning', v ? 'rolig hjelp på' : 'rolig hjelp av'); })),
   sl('questline', 'spill', 'Oppdragslinje: «ikon + neste mål» under toppbåndet (Etter vanskelighet: på for Nybegynner og Medium, av for Ekspert; trykk ⋯ eller mål-ikonet for å hente den fram)', 'auto', [['auto', 'Etter vanskelighet'], ['on', 'På'], ['off', 'Av']], () => questMode, kp('tlm.questline', (v) => { questMode = normQuestMode(v); logEv('maalvei', `oppdragslinje: ${questMode}`); })),
   fl('waypeek', 'spill', 'Peiling uten piler (Ekspert): et mål-ikon glir kort inn ved kanten i riktig retning når du har stått stille eller gått feil vei en stund, og målet gløder når det kommer i syne', true, () => wayPeekOn, kp('tlm.waypeek', (v) => { wayPeekOn = v; logEv('maalvei', v ? 'peiling på' : 'peiling av'); })),
   rg('waypeekms', 'admin', 'Peiling: sekunder uten framdrift før ikonet vises', 8, 3, 30, 1, () => Math.round(WAY.idleMs / 1000), kp('tlm.waypeekms', (v) => { WAY.idleMs = v * 1000; }), { digits: 0 }),
@@ -4023,7 +4034,7 @@ function updateOffscreen() {
   const behind = _v3.z > 1, x = behind ? -_v3.x : _v3.x, y = behind ? -_v3.y : _v3.y;
   const out = behind || Math.abs(_v3.x) > 1.02 || _v3.y > 1.02 || _v3.y < -1.02;
   const fpv = viewFirst && mode === 'play';
-  offEl.style.display = out && mode === 'play' && !fpv ? 'flex' : 'none';
+  offEl.style.display = out && mode === 'play' && !fpv && !introSweep ? 'flex' : 'none';
   if (!out || mode !== 'play' || fpv) return;
   const k = 1 / Math.max(Math.abs(x) / 0.86, Math.abs(y) / 0.72, 1e-3);
   offEl.style.left = `${(x * k * 0.5 + 0.5) * innerWidth}px`; offEl.style.top = `${(-y * k * 0.5 + 0.5) * innerHeight}px`;

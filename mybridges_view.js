@@ -6,7 +6,7 @@ export const mybCss = () => `
 #bld .mybtn,#bld .mybox{display:none;position:absolute;box-sizing:border-box;font-family:system-ui}
 #bld.myb-on .mybtn{display:flex;align-items:center;justify-content:center;z-index:5;left:calc(env(safe-area-inset-left) + 10px);top:calc(${SAFE_T} + 158px);width:48px;min-width:48px;height:48px;padding:0;border-radius:50%;border:2px solid #6ab8ff;background:#121a2cee;color:#fff;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 #bld .mybtn svg{width:28px;height:20px;pointer-events:none}
-#bld .mybtn u{position:absolute;right:-5px;top:-5px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#ffd23f;color:#1b2234;font:800 12px/20px system-ui;text-decoration:none;text-align:center;pointer-events:none}
+#bld .mybtn u{position:absolute;right:-5px;top:-5px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#ffd23f;color:#1b2234;font:800 13px/20px system-ui;text-decoration:none;text-align:center;pointer-events:none}
 #bld.myb-new .mybtn{border-color:#ffd23f;animation:mybp 1s ease-in-out 3}
 @keyframes mybp{50%{transform:scale(1.14)}}
 #bld.myb-on.myb-open .mybox{display:flex}

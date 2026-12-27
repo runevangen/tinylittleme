@@ -16,7 +16,7 @@ export const howCss = () => `
 #bld .bhcard canvas{position:static;inset:auto;flex:0 0 120px;width:120px;height:60px;border-radius:8px;background:#16213a;touch-action:auto}
 #bld .bhcard .bht{flex:1 1 130px;min-width:0}
 #bld .bhcard b{display:block;font:800 14px system-ui;color:var(--pc,#ffd23f);margin-bottom:2px}
-#bld .bhcard span{display:block;font:600 12.5px/1.3 system-ui;color:#dbe7ff}
+#bld .bhcard span{display:block;font:600 13px/1.3 system-ui;color:#dbe7ff}
 #bld .bhcard button{flex:1 1 100%;min-height:48px;border-radius:12px;border:2px solid var(--pc,#ffd23f);background:#16213a;color:#fff;font:800 15px system-ui;touch-action:manipulation;position:relative;height:auto;min-width:0;box-sizing:border-box}
 #bld.sim .bhstep,#bld.sim .bhcard{display:none!important}
 #bld.bux.bxland .bhstep{top:calc(${SAFE_T} + 40px)}

@@ -109,11 +109,11 @@ export function previewSVG(equipped = {}, pose = 'hi') {
 const CSS = `#start .closet{width:min(420px,92vw);display:flex;flex-direction:column;gap:10px;align-items:center;max-height:94vh;padding:8px 0 16px;overflow:auto;-webkit-overflow-scrolling:touch}
 #start .closet .prev{width:72px;height:86px;flex:none}#start .closet h2{margin:0;font:800 26px Georgia,serif;font-style:italic;color:#ffd9a0}
 #start .closet .tag{margin:0}#start .cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
-#start .acc{border:2px solid #ffffff30;border-radius:14px;background:#ffffff18;color:#fff;padding:6px 4px;font:600 12px system-ui;text-align:center;min-height:74px}
-#start .acc b{display:block;font-size:26px;line-height:1.1}#start .acc small{display:block;font-size:10px;opacity:.75;margin-top:2px}
+#start .acc{border:2px solid #ffffff30;border-radius:14px;background:#ffffff18;color:#fff;padding:6px 4px;font:600 13px system-ui;text-align:center;min-height:74px}
+#start .acc b{display:block;font-size:26px;line-height:1.1}#start .acc small{display:block;font-size:13px;opacity:.75;margin-top:2px}
 #start .acc.on{border-color:#ffd23f;background:#ffd23f33}#start .acc.lock{opacity:.45}#start .acc.lock b{filter:grayscale(1)}
 #start .acc:active{transform:scale(.96)}
-#start .recs{width:100%;font:600 12px system-ui;color:#dfe6f5;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;text-align:left}#start .recs span:nth-child(odd){opacity:.75}`;
+#start .recs{width:100%;font:600 13px system-ui;color:#dfe6f5;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;text-align:left}#start .recs span:nth-child(odd){opacity:.75}`;
 
 // Viser skapet i #start-elementet. ctx: { st, lang, all, levels:[{id,n,short}], onChange(equipped), onBack() }. Alt med trykk.
 export function showCloset(el, ctx) {

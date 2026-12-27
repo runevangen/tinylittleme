@@ -14,7 +14,7 @@ const src = fs.readFileSync(path.join(root, 'changes_data.js'), 'utf8');
 const N = (src.match(/^\s*\{ id: '/gm) || []).length, FIRST = src.match(/\{ id: '([^']+)'/)[1], PLATE = 'r79-trykkplate-flush';
 const NOW = '2026-11-19T12:00:00Z';
 async function session(b, { code }) {
-  const ctx = await b.newContext({ ...devices['iPhone 14'] }), calls = [], errs = [], server = [{ id: 'r81-rettelser-faner', check: 'ok', note: '', checked_at: '2026-11-18T10:00:00Z' }];
+  const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }), calls = [], errs = [], server = [{ id: 'r81-rettelser-faner', check: 'ok', note: '', checked_at: '2026-11-18T10:00:00Z' }];
   await ctx.addInitScript(([c, now]) => { try { if (c && !localStorage.getItem('tlm.tcode')) localStorage.setItem('tlm.tcode', JSON.stringify(c)); } catch { /* */ } const real = Date.now, t0 = real(), base = new Date(now).getTime(); Date.now = () => base + (real() - t0); }, [code, NOW]);
   await ctx.route('**/rest/v1/rpc/**', async (route) => {
     const name = new URL(route.request().url()).pathname.split('/').pop(), body = JSON.parse(route.request().postData() || '{}'); calls.push({ name, body });

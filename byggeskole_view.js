@@ -4,7 +4,7 @@ import { schoolBadge } from './byggeskole_logic.js';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export const schoolCss = () => `
-#start .sktag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:10px;background:#3df0b0;color:#06281d;font:800 11px system-ui;letter-spacing:.5px;vertical-align:middle}
+#start .sktag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:10px;background:#3df0b0;color:#06281d;font:800 13px system-ui;letter-spacing:.5px;vertical-align:middle}
 #start .sktag.p{background:#ffd36a;color:#3a2a00}
 .skcard{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 8px);transform:translateX(-50%);z-index:60;width:min(92vw,380px);box-sizing:border-box;padding:12px 14px;border-radius:16px;background:#0b1020f2;border:2px solid #3df0b0;color:#e8fff6;font:600 14px/1.3 system-ui;text-align:center;box-shadow:0 6px 24px #0008}
 .skcard b{display:block;font:800 16px system-ui;margin-bottom:4px}

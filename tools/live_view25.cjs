@@ -6,7 +6,7 @@ const { chromium, devices } = require('playwright');
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }); let bad = 0; const ok = (k, c, d = '') => { console.log(c ? 'ok  ' : 'FEIL', k, d); if (!c) bad++; };
   for (const [level, tag] of [['bro', 'hylle'], ['bygglab', 'lab']]) for (const land of [false, true]) for (const t25 of [false, true]) {
     const dev = { ...devices['iPhone 14'] }; if (land) { dev.viewport = { width: 844, height: 390 }; dev.screen = { width: 844, height: 390 }; }
-    const ctx = await b.newContext(dev), pg = await ctx.newPage(), errs = [];
+    const ctx = await b.newContext({ locale: 'nb-NO', ...dev }), pg = await ctx.newPage(), errs = [];
     pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
     await pg.addInitScript((v) => { try { localStorage.setItem('tlm.buildview25', v); } catch (e) { /* ok */ } }, String(t25));
     await pg.goto(`http://localhost:${port}/?level=${level}`);

@@ -4,11 +4,11 @@ import { activeGoal, goalDone, goalTotal, goalLine, goalLabel, isRequired, locki
 
 const CSS = `#goals{position:fixed;left:max(10px,env(safe-area-inset-left));top:46px;z-index:4;max-width:min(78vw,300px);display:none;font:600 13px/1.3 system-ui;color:#fff;background:#121a2cee;border:2px solid #ffd23f;border-radius:14px;padding:5px 10px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .25s}
 #goals.show{display:block}
-#goals .gl{display:flex;gap:7px;align-items:baseline}#goals .gs{color:#ffd23f;flex:none}#goals small{color:#ffd9a0;font-weight:700;font-size:11px;display:block}
+#goals .gl{display:flex;gap:7px;align-items:baseline}#goals .gs{color:#ffd23f;flex:none}#goals small{color:#ffd9a0;font-weight:700;font-size:13px;display:block}
 #goals ul{list-style:none;margin:6px 0 2px;padding:0;display:none}#goals.open ul{display:block}
 #goals li{padding:3px 0;display:flex;gap:7px;align-items:baseline}#goals li.done{opacity:.6;text-decoration:line-through}#goals li.act{color:#ffd23f}
-#goals li i{font-style:normal;flex:none;width:14px;text-align:center}#goals li em{font-style:normal;font-size:10px;opacity:.75;margin-left:4px;text-decoration:none;display:inline-block}
-#goals .hint{display:none;font-size:10px;opacity:.7;margin-top:2px}#goals.open .hint{display:block}
+#goals li i{font-style:normal;flex:none;width:14px;text-align:center}#goals li em{font-style:normal;font-size:13px;opacity:.75;margin-left:4px;text-decoration:none;display:inline-block}
+#goals .hint{display:none;font-size:13px;opacity:.7;margin-top:2px}#goals.open .hint{display:block}
 #goals.cheer{animation:goalpop .9s ease-out}
 @keyframes goalpop{0%{transform:scale(1)}25%{transform:scale(1.14);background:#ffd23fee;color:#1d2433}100%{transform:scale(1)}}
 @media (max-height:500px){#goals{left:max(230px,calc(env(safe-area-inset-left) + 220px));top:max(10px,env(safe-area-inset-top))}}

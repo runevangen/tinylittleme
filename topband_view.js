@@ -2,7 +2,7 @@
 // Trykk på båndet åpner et panel (delmål, brett og versjon, siste svar, send-status, tellere) som lukkes etter ca. 6 s eller ved trykk utenfor.
 import { createQueue, push, clear, compose, statusParts, bandKey, panelModel, shouldClose, bandHeight, AUTO_CLOSE_MS } from './topband_logic.js';
 
-const CSS = `#topband{position:fixed;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));top:max(6px,env(safe-area-inset-top));z-index:5;display:none;font:600 12px/16px system-ui;color:#fff;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;-webkit-tap-highlight-color:transparent;touch-action:manipulation;--tbh:32px}
+const CSS = `#topband{position:fixed;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));top:max(6px,env(safe-area-inset-top));z-index:5;display:none;font:600 13px/16px system-ui;color:#fff;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;-webkit-tap-highlight-color:transparent;touch-action:manipulation;--tbh:32px}
 body.tb #topband{display:block}
 body.tb.ovview #topband{visibility:hidden}
 #topband .tbm{display:flex;align-items:center;gap:6px;min-height:var(--tbh);box-sizing:border-box;padding:0 4px 0 9px;background:#121a2ce6;border:1px solid #ffffff2a;border-radius:16px;cursor:pointer}
@@ -15,7 +15,7 @@ body.tb.ovview #topband{visibility:hidden}
 #topband.danger .tbm{background:#b3261eee;border-color:#fff}#topband.reply .tbm{background:#2f6b45ee;border-color:#5ad17a}
 #topband .tbw{flex:none;color:#8fe3ff;font-weight:700;display:none;white-space:nowrap}#topband .tbw.on{display:block}
 #topband .tbs{flex:none;color:#ffd23f;font-weight:700;display:none}#topband .tbs.on{display:block}
-#topband .tbv{flex:none;font:600 11px ui-monospace,monospace;color:#cfd8ea}
+#topband .tbv{flex:none;font:600 13px ui-monospace,monospace;color:#cfd8ea}
 #topband .tbb{flex:none;position:relative;width:32px;height:var(--tbh);min-height:30px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;color:#ffd9a0;font:700 16px system-ui;display:flex;align-items:center;justify-content:center}
 #topband #tbi{font:800 17px/1 Georgia,serif;font-style:italic}
 #topband .tbb.off{display:none}
@@ -26,7 +26,7 @@ body.tb.ovview #topband{visibility:hidden}
 #topband .tbp .ph{font:700 13px ui-monospace,monospace;color:#ffd9a0;margin-bottom:6px}
 #topband .tbp ul{list-style:none;margin:4px 0;padding:0}#topband .tbp li{padding:2px 0;display:flex;gap:7px}#topband .tbp li.done{opacity:.6;text-decoration:line-through}#topband .tbp li.act{color:#ffd23f}#topband .tbp li i{font-style:normal;flex:none;width:14px;text-align:center}
 #topband .tbp .pr{margin-top:6px;background:#ffffff18;border-radius:8px;padding:5px 8px}#topband .tbp .pr.rep{background:#2f6b45;border:1px solid #5ad17a}
-#topband .tbp .qs1{color:#cfe8d6;font:600 12px system-ui}
+#topband .tbp .qs1{color:#cfe8d6;font:600 13px system-ui}
 #topband .tbp button{margin-top:7px;border:0;border-radius:9px;padding:9px 12px;background:#ffffff26;color:#ffd9a0;font:700 13px system-ui}
 @media (orientation:landscape) and (max-height:520px){#topband{right:max(122px,calc(env(safe-area-inset-right) + 114px))}#topband .tbp{max-height:calc(100vh - 70px)}}   /* liggende: knappekolonnen (TA, HOPP, GREP) ligger helt til høyre og starter høyt, så båndet stopper foran den */
 body.tb #hud,body.tb #goals,body.tb #compass,body.tb #introhint,body.tb #qbtn,body.tb #help{display:none!important}

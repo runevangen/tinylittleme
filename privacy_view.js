@@ -12,8 +12,8 @@ const CSS = `#privacy{position:fixed;inset:0;z-index:30;background:#101a2c;color
   #privacy .pvb{min-height:52px;border:0;border-radius:14px;background:var(--accent,#ffa940);color:#1d2433;font:800 16px system-ui;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   #privacy .pvd{background:#ff8a7a}
   #privacy .pvb:active{transform:scale(.97)}
-  .privnote{display:block;color:#cfd7e6;font:600 12px/1.35 system-ui;margin-top:4px}
-  .privnote button{background:none;border:0;padding:6px 0;color:#7cc4ff;font:800 12px system-ui;text-decoration:underline;min-height:32px}
+  .privnote{display:block;color:#cfd7e6;font:600 13px/1.35 system-ui;margin-top:4px}
+  .privnote button{background:none;border:0;padding:6px 0;color:#7cc4ff;font:800 13px system-ui;text-decoration:underline;min-height:32px}
   #panel .privnote{color:#3d475c}#panel .privnote button{color:#1f5fae}`;
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 

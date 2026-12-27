@@ -15,7 +15,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   const OLD = '#bld .bt.top button,#bld .bt.bot button,#bld .tools button,#bld .share button,#bld .zoom button,#bld .lab button,#bld .loads button,#bld [data-a="mode"],#bld .gtools button,#bld .gsim button';
   const oldVisible = (pg) => pg.evaluate((sel) => { const vis = (e) => { for (let n = e; n && n !== document.body; n = n.parentElement) { const cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden') return false; } const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }; return [...document.querySelectorAll(sel)].filter(vis).map((e) => (e.dataset.a || e.dataset.t || e.dataset.s || e.className || e.tagName) + ':' + e.textContent.trim().slice(0, 12)); }, OLD);
   async function session(level, vp, init, fn) {
-    const ctx = await b.newContext({ ...devices['iPhone 14'], viewport: vp }), pg = await ctx.newPage();
+    const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'], viewport: vp }), pg = await ctx.newPage();
     pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
     await pg.addInitScript((o) => { try { localStorage.clear(); for (const [k, v] of Object.entries(o)) localStorage.setItem(k, v); } catch { /* ok */ } }, init);
     await pg.goto(`http://localhost:${port}/?level=${level}&start=0`); await pg.waitForFunction(() => window.__game && window.__game.bld, null, { timeout: 120000 });

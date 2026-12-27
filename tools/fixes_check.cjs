@@ -25,7 +25,7 @@ const rows = [
 (async () => {
   await new Promise((ok) => srv.listen(0, ok)); const port = srv.address().port, base = `http://localhost:${port}`;
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  const ctx = await b.newContext({ ...devices['iPhone 14'] }), calls = [], errs = [];
+  const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }), calls = [], errs = [];
   await ctx.addInitScript(() => { try { if (!localStorage.getItem('tlm.tcode')) localStorage.setItem('tlm.tcode', JSON.stringify('rune')); } catch { /* */ } });
   await ctx.route('**/rest/v1/rpc/**', async (route) => {
     const name = new URL(route.request().url()).pathname.split('/').pop(), body = JSON.parse(route.request().postData() || '{}'); calls.push({ name, body });

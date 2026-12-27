@@ -7,7 +7,7 @@ const { chromium, devices } = require('playwright');
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   let bad = 0; const ok = (k, c, d = '') => { console.log(c ? 'ok  ' : 'FEIL', k, d); if (!c) bad++; };
   for (const [vn, opts] of [['stående', devices['iPhone 14']], ['liggende', devices['iPhone 14 landscape']]]) for (const [ln, level, sites] of [['Hyllebroen', 'bro', ['bro1']], ['Byggeskolen', 'bygglab', ['lab1', 'lab2', 'lab3']]]) {
-    const ctx = await b.newContext({ ...opts }), pg = await ctx.newPage(), errs = [];
+    const ctx = await b.newContext({ locale: 'nb-NO', ...opts }), pg = await ctx.newPage(), errs = [];
     pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
     await pg.addInitScript(() => { try { localStorage.setItem('tlm.buildall', 'true'); localStorage.setItem('tlm.skole', JSON.stringify({ opened: true, card: 'skipped', done: [] })); } catch (e) { /* ok */ } });
     await pg.goto(`http://localhost:${port}/?level=${level}`); await pg.waitForFunction(() => window.__game && window.__game.bld, null, { timeout: 90000 });
@@ -51,7 +51,7 @@ const { chromium, devices } = require('playwright');
     await pg.screenshot({ path: `${out}/corners_${ln}_${vn}_sim.png`, timeout: 60000 });
     await ctx.close();
     // valget av: gammel plassering (zoom er skjult i den forenklede skjermen, ingen RUTENETT-knapp)
-    const c2 = await b.newContext({ ...opts }), p2 = await c2.newPage();
+    const c2 = await b.newContext({ locale: 'nb-NO', ...opts }), p2 = await c2.newPage();
     await p2.addInitScript(() => { try { localStorage.setItem('tlm.buildall', 'true'); localStorage.setItem('tlm.buildcorners', 'false'); localStorage.setItem('tlm.skole', JSON.stringify({ opened: true, card: 'skipped', done: [] })); } catch (e) { /* ok */ } });
     await p2.goto(`http://localhost:${port}/?level=${level}`); await p2.waitForFunction(() => window.__game && window.__game.bld, null, { timeout: 90000 }); await p2.evaluate(() => window.__game.tick(30, 1 / 60));
     await p2.evaluate((id) => { window.__game.bld.open(id, { force: true }); window.__game.tick(6, 1 / 60); }, sites[0]); await p2.waitForTimeout(200);

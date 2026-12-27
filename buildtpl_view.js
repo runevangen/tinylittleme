@@ -12,14 +12,14 @@ export const tplCss = () => `
 #bld.btpl-on.btpl-open .btpl{background:#ffd23f;color:#1b2234}
 #bld .btplcard{right:calc(env(safe-area-inset-right) + 10px);top:calc(${SAFE_T} + 200px);width:min(330px,calc(100% - 20px));max-height:calc(100% - ${SAFE_T} - 270px);overflow:auto;padding:8px;border-radius:16px;background:#0b1020f2;border:2px solid #ffd23f;color:#fff;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch}
 #bld.btpl-on.btpl-open .btplcard{display:flex}
-#bld .btplcard h4{margin:2px 4px 0;font:800 12px/1.25 system-ui;color:#ffd23f}
+#bld .btplcard h4{margin:2px 4px 0;font:800 13px/1.25 system-ui;color:#ffd23f}
 #bld .btplcard button{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 10px;border-radius:12px;border:2px solid #6ab8ff;background:#16213a;color:#fff;text-align:left;font:700 14px/1.2 system-ui;touch-action:manipulation;white-space:normal;position:relative;flex:0 0 auto;height:auto;min-width:0;box-sizing:border-box}
 #bld .btplcard button>div{position:static;inset:auto;transform:none;margin:0;padding:0;background:none;border:0;box-shadow:none}
 #bld .btplcard button .bti{flex:0 0 34px;font-size:24px;text-align:center}
 #bld .btplcard button .btt{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 #bld .btplcard button .btt b{display:block;font:800 14px/1.2 system-ui}
-#bld .btplcard button .btt i{display:block;font:600 12px/1.25 system-ui;font-style:normal;color:#cfe0ff;margin-top:2px}
-#bld .btplcard button .btc{flex:0 0 auto;font:800 12px system-ui;color:#ffe9a8;text-align:right;max-width:76px}
+#bld .btplcard button .btt i{display:block;font:600 13px/1.25 system-ui;font-style:normal;color:#cfe0ff;margin-top:2px}
+#bld .btplcard button .btc{flex:0 0 auto;font:800 13px system-ui;color:#ffe9a8;text-align:right;max-width:76px}
 #bld .btplcard button.over .btc{color:#ff9a8a}
 #bld .btplcard .btclose{min-height:48px;justify-content:center;border-color:#ffffff55;background:#0b1020;color:#cfe0ff;position:sticky;bottom:0}
 #bld.sim .btpl,#bld.sim .btplcard{display:none!important}

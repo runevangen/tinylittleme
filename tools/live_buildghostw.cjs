@@ -13,7 +13,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   const cases = [['bro', null, 'hylle', 'bridge'], ['trapp', null, 'trapp', 'stairs'], ['vippe', null, 'vippe', 'seesaw'], ['bygglab', 'lab1', 'skole1', 'bridge'], ['bygglab', 'lab2', 'skole2', 'stairs'], ['bygglab', 'lab3', 'skole3', 'seesaw']];
   for (const [fmt, opts] of [['st', devices['iPhone 14']], ['li', devices['iPhone 14 landscape']]]) {
     for (const [lvl, siteId, tag, kind] of cases.filter((c) => fmt === 'st' || ['bro', 'skole3'].includes(c[2]))) {
-      const ctx = await b.newContext({ ...opts }), pg = await ctx.newPage(), errs = [];
+      const ctx = await b.newContext({ locale: 'nb-NO', ...opts }), pg = await ctx.newPage(), errs = [];
       pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
       await pg.addInitScript(() => { try { localStorage.setItem('tlm.labstart', 'false'); localStorage.setItem('tlm.intro', '0'); } catch (e) { /* */ } });
       await pg.goto(`http://localhost:${port}/?level=${lvl}`);

@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   let bad = 0; const ok = (k, c, d = '') => { console.log(c ? 'ok  ' : 'FEIL', k, d); if (!c) bad++; };
   const open = async (q, vp = { width: 1280, height: 720 }) => {
-    const ctx = await b.newContext({ viewport: vp, deviceScaleFactor: 1 }), pg = await ctx.newPage(), errs = [];
+    const ctx = await b.newContext({ locale: 'nb-NO', viewport: vp, deviceScaleFactor: 1 }), pg = await ctx.newPage(), errs = [];
     pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
     await pg.goto(base + q); await pg.waitForFunction(() => window.__game && window.__game.player && window.__game.cine, null, { timeout: 90000 });
     return { ctx, pg, errs };

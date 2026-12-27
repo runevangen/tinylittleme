@@ -4,7 +4,7 @@ import { rtx, rerr } from './rooms_text.js';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const CSS = `#start.rml{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-top:max(26px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}
 #start .rmcard{width:min(340px,88vw);background:#ffffff14;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;text-align:left}
-#start .rmcard b{font:800 17px system-ui;overflow-wrap:anywhere}#start .rmcard small{font:500 12px system-ui;color:#c4cee3}
+#start .rmcard b{font:800 17px system-ui;overflow-wrap:anywhere}#start .rmcard small{font:500 13px system-ui;color:#c4cee3}
 #start .rmrow{display:flex;gap:6px}#start .rmrow .mbtn{flex:1;min-width:0;padding:10px 4px;font-size:15px}
 #start .rmin{width:min(320px,84vw);box-sizing:border-box;font:700 18px system-ui;letter-spacing:2px;text-align:center;padding:12px;border-radius:10px;border:2px solid #ffffff55;background:#0b1226;color:#fff;text-transform:uppercase}
 #start .rmmsg{min-height:20px;max-width:min(340px,88vw);font:600 14px/1.3 system-ui;color:#ffd9a0;text-align:center}`;

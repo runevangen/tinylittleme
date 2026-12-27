@@ -11,7 +11,7 @@ export const landCss = () => `
 #bld .bux .bxmat button .bxlock{position:absolute;right:-2px;top:-2px;font-size:15px;line-height:1;text-decoration:none}
 #bld .bux .bxmat button{position:relative}
 #bld .bxprobe{display:block;position:absolute;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);pointer-events:none}
-#bld.bux .bxbanner.show{display:flex;position:absolute;left:120px;right:62px;top:calc(max(8px,env(safe-area-inset-top)) + 96px);z-index:3;align-items:center;gap:4px;padding:0 0 0 12px;min-height:48px;border-radius:14px;background:#2b3552f2;border:2px solid #ffd23f;color:#fff;font:700 13.5px/1.2 system-ui;pointer-events:auto}
+#bld.bux .bxbanner.show{display:flex;position:absolute;left:120px;right:62px;top:calc(max(8px,env(safe-area-inset-top)) + 96px);z-index:3;align-items:center;gap:4px;padding:0 0 0 12px;min-height:48px;border-radius:14px;background:#2b3552f2;border:2px solid #ffd23f;color:#fff;font:700 13.13px/1.2 system-ui;pointer-events:auto}
 #bld .bxbanner span{flex:1 1 auto}
 #bld .bxbanner button{flex:0 0 48px;width:48px;height:48px;border:0;background:none;color:#ffd23f;font:800 20px/1 system-ui;padding:0}
 #bld.bux.bxland .bux{display:contents}
@@ -36,10 +36,10 @@ export const landCss = () => `
 #bld.bux.bxland .bux .bxmat button{width:var(--bxb);height:var(--bxb);min-width:var(--bxb);border-radius:14px;box-shadow:inset 0 -5px 0 var(--mc,#c98a45)}
 #bld.bux.bxland .bux .bxmat button.on{box-shadow:inset 0 -5px 0 var(--mc,#c98a45),0 0 0 3px #ffd23f99,0 0 14px 2px #ffd23f88}
 #bld.bux.bxland .bux .bxmat button span{font-size:24px}
-#bld.bux.bxland .bux .bxmat button b{display:none;font:800 10px/1 system-ui}
+#bld.bux.bxland .bux .bxmat button b{display:none;font:800 13px/1 system-ui}
 #bld.bux.bxland.bxlabels .bux .bxmat button b{display:block}
 #bld.bux.bxland.bxlabels .bux .bxmat button span{font-size:19px}
-#bld.bux.bxland .bux .bxmat em{display:block;font:700 11px/1.1 system-ui;color:#ffd9a0;white-space:nowrap}
+#bld.bux.bxland .bux .bxmat em{display:block;font:700 13px/1.1 system-ui;color:#ffd9a0;white-space:nowrap}
 #bld.bux.bxland .bux .bxmat button.locked{opacity:.4;filter:grayscale(.8);border-color:#ffffff33;box-shadow:none}
 #bld.bux.bxland .bux .bxmat button.locked .bxlock{display:block}
 #bld.bux.bxland.sim .bux .bxmat{display:none}
@@ -47,7 +47,7 @@ export const landCss = () => `
 #bld.bux.bxland .bux .bxgo button{position:absolute;z-index:3;right:calc(env(safe-area-inset-right) + 4px);width:calc(var(--pw,80px) - 8px);flex:none;margin:0;padding:0;border-radius:14px;line-height:1.05}
 #bld.bux.bxland .bux .bxgo .try{bottom:max(8px,env(safe-area-inset-bottom));height:60px;font:800 13px/1.05 system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:16px}
 #bld.bux.bxland .bux .bxgo .try .bxi{font-size:22px;line-height:1}
-#bld.bux.bxland .bux .bxgo .bxsp{display:none;height:48px;font:800 12px/1.05 system-ui}
+#bld.bux.bxland .bux .bxgo .bxsp{display:none;height:48px;font:800 13px/1.05 system-ui}
 #bld.bux.bxland.sim .bux .bxgo .bxsp{display:block}
 #bld.bux.bxland .bux .bxgo [data-bx="pause"]{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px)}
 #bld.bux.bxland .bux .bxgo [data-bx="slow"]{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px + 54px)}
@@ -60,11 +60,11 @@ export const landCss = () => `
 #bld.bux.bxland .bxplate .bxpbar i{display:block;height:100%;width:0;background:#3df0b0}
 #bld.bux.bxland .bxplate.over .bxpbar i{background:#ff6a5a}
 #bld.bux.bxland .bux .bxname{position:absolute;z-index:3;top:calc(max(6px,env(safe-area-inset-top)) + ${LAND.plateH + 4}px);left:var(--bxl);right:var(--bxr);margin:0 auto;width:max-content;max-width:calc(100% - var(--bxl) - var(--bxr) - 16px);flex:none;background:none;border:0;padding:0;height:auto;pointer-events:none}
-#bld.bux.bxland .bux .bxname b{font:700 11.5px system-ui;color:#cfe8ff;text-shadow:0 1px 3px #000}
+#bld.bux.bxland .bux .bxname b{font:700 13px system-ui;color:#cfe8ff;text-shadow:0 1px 3px #000}
 #bld.bux.bxland .bux .bxname i{display:none}
-#bld.bux.bxland .hint{left:var(--bxl);right:var(--bxr);top:calc(max(6px,env(safe-area-inset-top)) + ${LAND.plateH + 24}px);font-size:12px;padding:3px 8px;max-width:calc(100% - var(--bxl) - var(--bxr) - 12px)}
+#bld.bux.bxland .hint{left:var(--bxl);right:var(--bxr);top:calc(max(6px,env(safe-area-inset-top)) + ${LAND.plateH + 24}px);font-size:13px;padding:3px 8px;max-width:calc(100% - var(--bxl) - var(--bxr) - 12px)}
 /* tips ved langt trykk */
-#bld.bux .bxtip.show{display:block;position:absolute;z-index:5;max-width:200px;padding:6px 10px;border-radius:10px;background:#0b1020f5;border:2px solid #ffd23f;color:#fff;font:700 12.5px/1.2 system-ui;pointer-events:none;transform:translateY(-50%)}
+#bld.bux .bxtip.show{display:block;position:absolute;z-index:5;max-width:200px;padding:6px 10px;border-radius:10px;background:#0b1020f5;border:2px solid #ffd23f;color:#fff;font:700 13px/1.2 system-ui;pointer-events:none;transform:translateY(-50%)}
 /* arket: sentrert i byggeområdet */
 #bld.bux.bxland .bxsheet{align-items:center}
 #bld.bux.bxland .bxsheet .card{border-radius:18px;width:min(520px,calc(100% - var(--bxl) - var(--bxr)));max-height:calc(100% - 12px);padding-bottom:10px}
@@ -75,7 +75,7 @@ export const landCss = () => `
 @media (orientation:landscape) and (max-height:340px){
 #bld.bux.bxland{--bxb:48px}
 #bld.bux.bxland .bux .bxmat{width:60px}
-#bld.bux.bxland .bux .bxmat em{font-size:10.5px}
+#bld.bux.bxland .bux .bxmat em{font-size:13px}
 }
 `;
 export const landMarkup = () => '<div class="bxrail l"></div><div class="bxrail r"></div><div class="bxplate"><span class="bxpbeta"></span><span class="bxpc"></span><span class="bxps"></span><span class="bxpbar"><i></i></span></div><div class="bxtip"></div><div class="bxbanner"><span></span><button data-bx="banner" type="button">✕</button></div><div class="bxprobe"></div>';

@@ -12,7 +12,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   let bad = 0; const ok = (k, c, d = '') => { console.log(c ? 'ok  ' : 'FEIL', k, d); if (!c) bad++; }; const errs = [];
   for (const [level, site, nm] of [...(process.env.ONLY_LAB ? [] : [['bro2', 'hylle2', 'Hyllebroen runde 2'], ['verksted', 'verksted1', 'Verkstedet'], ['vippe', 'vippe1', 'Vippe (klassisk)']]).filter((q) => !process.env.ONLY || q[0] === process.env.ONLY), ['bygglab', 'lab1', 'Byggeskolen sted 1']]) {
-    const ctx = await b.newContext({ ...devices['iPhone 14'] }), pg = await ctx.newPage();
+    const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }), pg = await ctx.newPage();
     pg.on('pageerror', (e) => errs.push(`${site}: ${e.message}`)); pg.on('console', (m) => m.type() === 'error' && !/navigator.vibrate/.test(m.text()) && errs.push(`${site}: ${m.text()}`));
     await pg.addInitScript(([lv, id]) => { try { for (const [k, v] of Object.entries({ 'tlm.buildinworld': 'true', 'tlm.buildhero3d': 'true', 'tlm.buildcine': 'false', 'tlm.buildworldtrans': 'false', 'tlm.buildux': 'true', 'tlm.buildall': 'true', 'tlm.gridlock': 'false', 'tlm.gridguide': 'false', 'tlm.intro': '0', 'tlm.introsweep': 'false', 'tlm.story': 'false', 'tlm.skole': JSON.stringify({ opened: true, card: 'skipped', done: false }) })) localStorage.setItem(k, v); localStorage.setItem('tlm.reqfails', JSON.stringify({ [lv]: { [id]: 5 } })); } catch (e) { /* ok */ } }, [level, site]);
     await pg.goto(`http://localhost:${port}/?level=${level}${level === 'bygglab' ? '&skole=1&sted=' + site : '&start=0'}`);

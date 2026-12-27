@@ -129,7 +129,7 @@ const WATCH = `(() => {
 })()`;
 
 async function newPlayer(b, port, errs, diff) {
-  const ctx = await b.newContext({ ...devices['iPhone 14'] }); ctx.setDefaultTimeout(150000);
+  const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }); ctx.setDefaultTimeout(150000);
   const pg = await ctx.newPage();
   pg.on('pageerror', (e) => errs.push('pageerror: ' + e.message.slice(0, 200))); pg.on('console', (m) => m.type() === 'error' && errs.push('console: ' + m.text().slice(0, 200)));
   await pg.addInitScript(WATCH);

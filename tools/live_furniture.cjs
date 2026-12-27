@@ -21,7 +21,7 @@ const fs = require('fs'), { execFileSync } = require('child_process');
   fs.writeFileSync('/tmp/furntest.scene.json', JSON.stringify(scene)); execFileSync('node', ['tools/scene2level.mjs', '/tmp/furntest.scene.json', '/tmp/furntest.level.json'], { stdio: 'pipe' });
   const lvl = fs.readFileSync('/tmp/furntest.level.json', 'utf8');
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  const ctx = await b.newContext({ ...devices['iPhone 14'] });
+  const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] });
   const pg = await ctx.newPage(); const errs = [];
   pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   await pg.route('**/levels/furntest.level.json*', (r) => r.fulfill({ contentType: 'application/json', body: lvl }));

@@ -14,7 +14,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   const ON = () => { try { localStorage.setItem('tlm.buildux', 'true'); localStorage.setItem('tlm.buildall', 'true'); localStorage.setItem('tlm.gridlock', 'false'); localStorage.setItem('tlm.gridguide', 'false'); localStorage.setItem('tlm.skole', JSON.stringify({ opened: true, card: 'skipped', done: false })); localStorage.setItem('tlm.intro', '0'); localStorage.setItem('tlm.story', 'false'); } catch (e) { /* ok */ }
     window.__toasts = []; const watch = () => { const t = document.getElementById('toast'); if (!t) return setTimeout(watch, 200); new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.textContent) window.__toasts.push(n.textContent); }).observe(t, { childList: true, characterData: true, subtree: true }); }; document.addEventListener('DOMContentLoaded', watch); };
   for (const [level, site, nm, want, never] of [['badebro', 'bad1', 'Badebroen', /Bestått! Broen holder\./, /rutenett-stedene/], ['bygglab', 'lab4', 'Byggeskolen · Fagverk', /Bestått! Sted \d+ er åpnet/, /Broen holder/]]) {
-    const ctx = await b.newContext({ ...devices['iPhone 14'] }), pg = await ctx.newPage();
+    const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }), pg = await ctx.newPage();
     pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && !/navigator.vibrate/.test(m.text()) && errs.push(m.text()));
     await pg.addInitScript(ON); await pg.goto(`http://localhost:${port}/?level=${level}`); await pg.waitForFunction(() => window.__game && window.__game.bld, null, { timeout: 90000 });
     const run = (n) => pg.evaluate((n) => window.__game.tick(n, 1 / 60), n); await run(60);

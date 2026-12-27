@@ -2,7 +2,7 @@
 // Delt kode: Brobygger og Byggeskolen bruker samme byggeskjerm (R101), så merket følger med overalt; hvilken modus som gjelder avgjøres av famModeFor(site).
 const SAFE_B = 'max(8px,env(safe-area-inset-bottom))';
 export const famCss = () => `
-#bld .bfam{display:none;position:absolute;z-index:5;right:max(10px,env(safe-area-inset-right));bottom:calc(${SAFE_B} + 86px);padding:2px 8px;border-radius:9px;border:1px solid rgba(255,233,168,.35);background:rgba(14,20,36,.72);color:rgba(255,233,168,.85);font:700 10px/1.4 system-ui;letter-spacing:.3px;pointer-events:none;white-space:nowrap}
+#bld .bfam{display:none;position:absolute;z-index:5;right:max(10px,env(safe-area-inset-right));bottom:calc(${SAFE_B} + 86px);padding:2px 8px;border-radius:9px;border:1px solid rgba(255,233,168,.35);background:rgba(14,20,36,.72);color:rgba(255,233,168,.85);font:700 13px/1.4 system-ui;letter-spacing:.3px;pointer-events:none;white-space:nowrap}
 #bld .bfam.on{display:block}
 #bld .bfam.on.hid{display:none}
 #bld .bfam.ing{border-color:rgba(160,190,230,.4);color:rgba(190,210,240,.85)}

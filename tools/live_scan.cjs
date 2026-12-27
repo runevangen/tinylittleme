@@ -11,7 +11,7 @@ let errs = [];
   const { roomMesh, writeGLB } = await import('./glb_make.mjs'); const glb = writeGLB(roomMesh());
   await new Promise((ok) => srv.listen(0, ok)); const port = srv.address().port;
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  const pg = await (await b.newContext({ ...devices['iPhone 14'] })).newPage(); errs = [];
+  const pg = await (await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] })).newPage(); errs = [];
   pg.on('pageerror', (e) => errs.push(e.message)); const all = []; pg.on('console', (m) => { all.push(m.type() + ': ' + m.text().slice(0, 160)); if (m.type() === 'error' && !/ERR_TUNNEL_CONNECTION_FAILED/.test(m.text())) errs.push(m.text()); });   // tunnel-feil = nett utenfor localhost i sandkassen, ikke en spillfeil
   await pg.route('**/skann/test.glb', (rt) => rt.fulfill({ status: 200, contentType: 'model/gltf-binary', body: glb }));   // ?scan=<sti>: filen ligger ikke i repoet, bare i testen
   await pg.addInitScript(() => { try { if (!sessionStorage.getItem('init')) { sessionStorage.setItem('init', '1'); localStorage.setItem('tlm.bygging.moved', 'true'); localStorage.setItem('tlm.cleared', JSON.stringify({ 1: 100 })); localStorage.setItem('tlm.tcode', JSON.stringify('rune')); } } catch {} });

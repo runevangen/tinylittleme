@@ -15,7 +15,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   let r2on = true;
   async function session(level, init, fn, viewport) {
     const dev = { ...devices['iPhone 14'], ...(viewport ? { viewport, screen: viewport } : {}) };
-    const ctx = await b.newContext(dev), pg = await ctx.newPage();
+    const ctx = await b.newContext({ locale: 'nb-NO', ...dev }), pg = await ctx.newPage();
     pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
     await pg.addInitScript(init, r2on); await pg.goto(`http://localhost:${port}/?level=${level}`); await pg.waitForFunction(() => window.__game && window.__game.bld, null, { timeout: 120000 }); await pg.evaluate(() => window.__game.tick(30, 1 / 60));
     const cdp = await ctx.newCDPSession(pg), tp = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });

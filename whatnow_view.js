@@ -3,7 +3,7 @@
 //  #winNow = framgangslinja (liten, dempet). Av i ⚙ → Spill: kalleren bruker den gamle oppførselen og kaller reset().
 import { choices, labelKey } from './whatnow_logic.js';
 
-const CSS = `#win #winNow{font:600 12px/1.3 system-ui;opacity:.72;margin:2px 12px 0}
+const CSS = `#win #winNow{font:600 13px/1.3 system-ui;opacity:.72;margin:2px 12px 0}
 #win #nextLevel.wnmain{font-size:17px;padding:13px 26px}
 #win #winBtns button.wnsub{font-size:13px;padding:8px 14px}
 #win #winBtns{gap:8px}#win #winBr{flex-basis:100%;height:0;margin:0}

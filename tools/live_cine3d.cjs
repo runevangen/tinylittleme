@@ -15,7 +15,7 @@ const CODE = 'TLM1.WzIsImxhYjE2IixbWy01MjUwLDBdLFstMzUwMCwwXSxbLTE3NTAsMF0sWzAsM
   await new Promise((ok) => srv.listen(0, ok)); const port = srv.address().port;
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   let bad = 0; const ok = (k, c, d = '') => { console.log(c ? 'ok  ' : 'FEIL', k, d); if (!c) bad++; };
-  const ctx = await b.newContext({ ...devices['iPhone 14'] }), pg = await ctx.newPage(), errs = [];
+  const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }), pg = await ctx.newPage(), errs = [];
   pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && !/navigator.vibrate|AudioContext/.test(m.text()) && errs.push(m.text()));
   await pg.addInitScript((mode) => { try { if (mode) localStorage.setItem('tlm.buildcine3d', JSON.stringify(mode)); for (const [k, v] of Object.entries({ 'tlm.buildinworld': 'true', 'tlm.buildhero3d': 'true', 'tlm.buildcine': 'true', 'tlm.buildux': 'true', 'tlm.resq': 'low', 'tlm.gridlock': 'false', 'tlm.gridguide': 'false', 'tlm.intro': '0', 'tlm.introsweep': 'false', 'tlm.story': 'false', 'tlm.skole': JSON.stringify({ opened: true, card: 'skipped', done: false }) })) localStorage.setItem(k, v); } catch (e) { /* ok */ } }, process.env.C3_MODE || '');
   await pg.goto(`http://localhost:${port}/?level=bygglab&skole=1&sted=lab16`);
@@ -76,7 +76,7 @@ const CODE = 'TLM1.WzIsImxhYjE2IixbWy01MjUwLDBdLFstMzUwMCwwXSxbLTE3NTAsMF0sWzAsM
   // R324-målingen: ingen NYE shaderprogram på grunn av filmen. En vanlig prøve (filmen av) i en ny side gir fasiten: det bygde i verden etter en vunnet prøve
   // (commitWorld, teksturerte deler) kompilerer ett program også uten R327; filmen skal ikke legge til flere.
   const ref = await (async () => {
-    const c2 = await b.newContext({ ...devices['iPhone 14'] }), q = await c2.newPage();
+    const c2 = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }), q = await c2.newPage();
     await q.addInitScript(() => { try { for (const [k, v] of Object.entries({ 'tlm.buildcine3d': '"off"', 'tlm.buildinworld': 'true', 'tlm.buildhero3d': 'true', 'tlm.buildcine': 'true', 'tlm.buildux': 'true', 'tlm.resq': 'low', 'tlm.gridlock': 'false', 'tlm.gridguide': 'false', 'tlm.intro': '0', 'tlm.introsweep': 'false', 'tlm.story': 'false', 'tlm.skole': JSON.stringify({ opened: true, card: 'skipped', done: false }) })) localStorage.setItem(k, v); } catch (e) { /* ok */ } });
     await q.goto(`http://localhost:${port}/?level=bygglab&skole=1&sted=lab16`);
     await q.waitForFunction(() => window.__game && window.__game.bld && window.__game.frun.probe.done, null, { timeout: 180000 });

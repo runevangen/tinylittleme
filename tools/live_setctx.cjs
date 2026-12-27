@@ -14,7 +14,7 @@ const groups = () => [...document.querySelectorAll('#panel > details[data-g]')].
   const init = { 'tlm.resq': 'low', 'tlm.intro': '0', 'tlm.introsweep': 'false', 'tlm.story': 'false', 'tlm.firstrun': 'false', 'tlm.skole': JSON.stringify({ opened: true, card: 'skipped', done: false }) };
   // 1) Byggeskolen, Bygglab-sted 1: ⚙ fra byggeskjermen
   {
-    const ctx = await b.newContext({ ...devices['iPhone 14'] }), pg = await ctx.newPage(), errs = [];
+    const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }), pg = await ctx.newPage(), errs = [];
     pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && !/navigator.vibrate|AudioContext/.test(m.text()) && errs.push(m.text()));
     await pg.addInitScript((o) => { try { for (const [k, v] of Object.entries(o)) localStorage.setItem(k, v); } catch (e) { /* ok */ } }, init);
     await pg.goto(`http://localhost:${port}/?level=bygglab&skole=1&sted=lab1`);
@@ -39,7 +39,7 @@ const groups = () => [...document.querySelectorAll('#panel > details[data-g]')].
   }
   // 2) Vanlig spill: rekkefølgen som før
   {
-    const ctx = await b.newContext({ ...devices['iPhone 14'] }), pg = await ctx.newPage(), errs = [];
+    const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }), pg = await ctx.newPage(), errs = [];
     pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && !/navigator.vibrate|AudioContext/.test(m.text()) && errs.push(m.text()));
     await pg.addInitScript((o) => { try { for (const [k, v] of Object.entries(o)) localStorage.setItem(k, v); } catch (e) { /* ok */ } }, init);
     await pg.goto(`http://localhost:${port}/?level=verksted&start=0`);

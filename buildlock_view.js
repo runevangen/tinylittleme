@@ -19,11 +19,11 @@ export const blkCss = () => `
 #bld .blkx .blkb.nav[hidden]{display:none}
 #bld .blkx .blkname{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;border-radius:14px;background:#0b1020cc;border:2px solid #ffa940;color:#fff0d8;padding:0 6px;text-align:center;line-height:1.1;pointer-events:none}
 #bld .blkx .blkname b{font:800 13px system-ui;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#bld .blkx .blkname i{font:700 12px system-ui;font-style:normal;color:#ffd9a0}
+#bld .blkx .blkname i{font:700 13px system-ui;font-style:normal;color:#ffd9a0}
 #bld .blkx .blkcard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 32px));box-sizing:border-box;padding:14px 16px;border-radius:18px;background:#0b1020;border:2px solid #ffa940;color:#fff0d8;text-align:center;z-index:2;display:flex;flex-direction:column;gap:6px;align-items:center}
 #bld .blkx .blkic{font-size:30px;line-height:1}
 #bld .blkx .blkt{font:800 16px/1.25 system-ui}
-#bld .blkx .blkh{font:700 12.5px/1.25 system-ui;color:#ffd9a0}
+#bld .blkx .blkh{font:700 13px/1.25 system-ui;color:#ffd9a0}
 #bld .blkx .blkgo{position:absolute;left:0;right:0;bottom:${SAFE_B};display:flex;justify-content:center;padding:0 10px;z-index:3;pointer-events:none}
 #bld .blkx .blkgo button{pointer-events:auto;flex:0 1 440px;min-height:56px;border-radius:28px;border:3px solid #3df0b0;background:#2a7f62;color:#fff;font:800 18px/1.1 system-ui;padding:0 12px}
 #bld .blkx .blkgo button[disabled]{opacity:.4}

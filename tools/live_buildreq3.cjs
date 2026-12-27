@@ -10,7 +10,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   let bad = 0; const ok = (k, c, d = '') => { console.log(c ? 'ok  ' : 'FEIL', k, d); if (!c) bad++; };
   const open = async (level, opts, pre) => {
-    const ctx = await b.newContext({ ...opts }), pg = await ctx.newPage(), errs = [];
+    const ctx = await b.newContext({ locale: 'nb-NO', ...opts }), pg = await ctx.newPage(), errs = [];
     pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && !/navigator.vibrate/.test(m.text()) && errs.push(m.text()));
     await pg.addInitScript((pre) => { try { localStorage.setItem('tlm.intro', '0'); localStorage.setItem('tlm.labstart', 'false'); localStorage.setItem('tlm.story', 'false'); localStorage.setItem('tlm.introsweep', 'false'); for (const [k, v] of Object.entries(pre || {})) localStorage.setItem(k, v); } catch (e) { /* */ } }, pre);
     await pg.goto(`http://localhost:${port}/?level=${level}`);

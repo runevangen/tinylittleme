@@ -12,7 +12,7 @@ const PLACES = [['lab8', '/?level=bygglab&skole=1&sted=lab8', true], ['lab5', '/
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   let bad = 0; const ok = (k, c, d = '') => { console.log(c ? 'ok  ' : 'FEIL', k, d); if (!c) bad++; };
   for (const [pn, url, lab] of PLACES) {
-    const ctx = await b.newContext({ ...devices['iPhone 14'] }), pg = await ctx.newPage(), errs = [];
+    const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }), pg = await ctx.newPage(), errs = [];
     pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
     await pg.addInitScript(() => { try { localStorage.setItem('tlm.labfails', JSON.stringify({ lab5: 1, lab8: 1 })); localStorage.setItem('tlm.schoolcard', 'false'); localStorage.setItem('tlm.fagverkcard', 'false'); localStorage.setItem('tlm.buildlite', 'false'); } catch {} });
     await pg.goto(`http://localhost:${port}${url}`); await pg.waitForFunction(() => window.__game && window.__game.LEVEL, null, { timeout: 120000 });

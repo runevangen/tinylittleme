@@ -13,7 +13,7 @@ const srv = http.createServer((q, r) => {
 (async () => {
   await new Promise((ok) => srv.listen(0, ok)); const port = srv.address().port;
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  const ctx = await b.newContext({ ...devices['iPhone 14'] }), errs = [];
+  const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }), errs = [];
   await ctx.addInitScript(() => { try { localStorage.setItem('tlm.tcode', JSON.stringify('testbruker1')); } catch { /* */ } });
   await ctx.route('**/rest/v1/rpc/**', (route) => route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, apikey, content-type' }, contentType: 'application/json', body: JSON.stringify({ ok: true, checks: [], replies: [], me: { sent: 0, fixed: 0, working: 0 }, all: { sent: 0, fixed: 0, testers: 1 } }) }));
   const pg = await ctx.newPage();

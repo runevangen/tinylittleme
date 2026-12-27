@@ -2,7 +2,7 @@
 // Lett: tre enkle mesh-er med MeshBasicMaterial (samme shader som gulvpila), ett DOM-element. Ingenting tegnes når veiledningen ikke trengs.
 import * as THREE from 'three';
 
-const CSS = `#guideEdge{position:fixed;left:0;top:0;z-index:4;display:none;transform:translate(-50%,-50%);pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font:800 11px/1 system-ui;color:#fff;text-align:center;user-select:none}
+const CSS = `#guideEdge{position:fixed;left:0;top:0;z-index:4;display:none;transform:translate(-50%,-50%);pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font:800 13px/1 system-ui;color:#fff;text-align:center;user-select:none}
 #guideEdge .ge-a{width:42px;height:42px;margin:0 auto;filter:drop-shadow(0 1px 3px #000a)}
 #guideEdge .ge-a svg{width:42px;height:42px}
 #guideEdge .ge-t{margin-top:-2px;padding:3px 7px;border-radius:9px;background:#121a2ce6;border:1px solid #ffd23f;color:#ffd23f;white-space:nowrap}
@@ -40,7 +40,7 @@ export function createGuideView({ scene, T, onShow, logEv }) {
     frame.geometry.computeBoundingSphere(); frame.visible = true;
   }
 
-  let edgeOn = false, lastEdgeTxt = '', logged = {};
+  let edgeOn = false, lastEdgeTxt = null, logged = {};
   return {
     edge, ghost, ledge, frame,
     // s: { ghost: {x,y,z}|null, ledge: {x,y,z}|null, mark: {x,y,rot}|null, markText: string, route: flate|null, routeOn: bool }

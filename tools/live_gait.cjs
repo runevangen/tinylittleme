@@ -16,7 +16,7 @@ const CODES = { fasit: 'TLM1.WzIsImxhYjIiLFtbLTc1MCwxMjUwXV0sW1swLDIsMF0sWzIsMSw
   const out = process.argv[2] || '.', mode = process.argv[3] || '2d'; fs.mkdirSync(out, { recursive: true });
   await new Promise((ok) => srv.listen(0, ok)); const port = srv.address().port;
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  const ctx = await b.newContext({ ...devices['iPhone 14'] }), pg = await ctx.newPage(), errs = [];
+  const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }), pg = await ctx.newPage(), errs = [];
   pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   await pg.addInitScript((m) => { try { localStorage.setItem('tlm.buildinworld', m === '3d' ? 'true' : 'false'); localStorage.setItem('tlm.buildcine', 'false'); localStorage.setItem('tlm.boyning', '0'); } catch (e) { /* ok */ } }, mode);
   await pg.goto(`http://localhost:${port}/?level=bygglab`);

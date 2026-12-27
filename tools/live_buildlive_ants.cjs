@@ -11,7 +11,7 @@ const MODES = { bend: { ants: true, n: 1, load: 0.7, stiff: 1.5 }, break: { ants
   for (const c of CASES) {
     for (const [mode, M] of Object.entries(MODES)) {
       if (process.env.ONLY && !`${c.level}_${mode}`.includes(process.env.ONLY)) continue;
-      const ctx = await b.newContext({ ...devices['iPhone 14'] }), pg = await ctx.newPage(); const errs = [];
+      const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }), pg = await ctx.newPage(); const errs = [];
       pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
       await pg.addInitScript(([M]) => { try { if (!/bygglab/.test(location.search)) { localStorage.setItem('tlm.intro', '0'); localStorage.setItem('tlm.labstart', 'false'); } localStorage.setItem('tlm.skole', JSON.stringify({ opened: true, card: 'skipped', done: false })); localStorage.setItem('tlm.buildlive', 'true'); localStorage.setItem('tlm.buildliveants', JSON.stringify(M.ants)); localStorage.setItem('tlm.buildliveantload', JSON.stringify(M.load)); localStorage.setItem('tlm.buildlivestiff', JSON.stringify(M.stiff)); } catch (e) {} }, [M]);
       await pg.goto(`http://localhost:8765/?level=${c.level}`); await pg.waitForFunction(() => window.__game && window.__game.bld, null, { timeout: 90000 });

@@ -97,7 +97,7 @@ console.log('test_topband ok');
   assert.ok(/nextHint: play \? compState\.hint/.test(main) && /compState\.hint = hintTxt/.test(main), 'main sender hintet separat');
   const css = view.match(/const CSS = `([\s\S]*?)`;/)[1];
   assert.ok(/\.tbk\{flex:none;/.test(css) && /white-space:nowrap/.test(css), 'hint-etiketten krymper aldri');
-  assert.ok(/#topband\{[^}]*font:600 12px\/16px/.test(css), 'heltalls linjehøyde (hele piksler, ingen halv-piksel-sentrering)');
+  assert.ok(/#topband\{[^}]*font:600 13px\/16px/.test(css), 'heltalls linjehøyde (hele piksler, ingen halv-piksel-sentrering)');
   const textRules = css.split('\n').filter((l) => /\.tb[tkmv]\b|#topband\{/.test(l)).join('\n');
   assert.ok(!/backdrop-filter|filter:|will-change|opacity|translate|scale\(/.test(textRules.replace(/\.tba svg\{[^}]*\}/, '')), 'ingen blur/opacity/transform på tekstlagene');
   assert.ok(!/backdrop-filter/.test(css), 'ingen backdrop-filter i båndet');

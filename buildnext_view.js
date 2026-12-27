@@ -19,30 +19,30 @@ export const bnCss = () => r2Css() + `
 #bld .bnres.bad{border-color:#ff9a8a}
 #bld .bnres .bnt{font:800 17px/1.2 system-ui}
 #bld .bnres .bnt .bnst{color:#ffd23f;letter-spacing:2px;white-space:nowrap}
-#bld .bnres .bnh{font:700 12.5px/1.25 system-ui;color:#ffd9a0}
+#bld .bnres .bnh{font:700 13px/1.25 system-ui;color:#ffd9a0}
 #bld .bnres button{pointer-events:auto;font-family:system-ui;margin:0}
 #bld .bnres .bnp{min-height:${BN.touch + 6}px;border-radius:16px;border:3px solid #3df0b0;background:#2a7f62;color:#fff;font:800 18px/1.1 system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 8px}
-#bld .bnres .bnp small{font:700 12.5px/1.2 system-ui;color:#d8fff0;max-width:100%}
+#bld .bnres .bnp small{font:700 13px/1.2 system-ui;color:#d8fff0;max-width:100%}
 #bld .bnres.bad .bnp{border-color:#ffa940;background:#7a4a14}
 #bld .bnres .bnq{min-height:${BN.touch}px;border-radius:14px;border:2px solid #ffa940;background:#121a2ce6;color:#ffd9a0;font:800 14px/1.1 system-ui;padding:0 8px}
 #bld .bnnext{flex:0 0 auto;min-width:56px;max-width:96px;height:48px;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0 4px;border-radius:14px;border:2px solid #3df0b0;background:#0f3b2c;color:#e8fff6;line-height:1;pointer-events:auto}
 #bld .bnnext .bna{font:800 20px/1 system-ui}
-#bld .bnnext small{font:800 10px/1.1 system-ui;max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bld .bnnext small{font:800 13px/1.1 system-ui;max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #bld .bnnext.lock{border-color:#ffa940;background:#2b2415;color:#ffd9a0}
 #bld .bnnext.lock .bna{font-size:17px}
 #bld.sim .bnnext{opacity:.6}
 #bld.bux.bxland .bnnext{position:absolute;z-index:3;margin:0;flex:none;max-width:none;padding:0}
 #bld.bux.bxland .bnnext{left:calc(env(safe-area-inset-left) + (var(--pw,80px) - var(--bxb,52px))/2);top:calc(max(8px,env(safe-area-inset-top)) + var(--bxb,52px) + 8px);width:var(--bxb,52px);height:var(--bxb,52px);min-width:var(--bxb,52px)}
-#bld.bux.bxland .bnnext small{max-width:var(--bxb,52px);font-size:9px}
+#bld.bux.bxland .bnnext small{max-width:var(--bxb,52px);font-size:13px}
 /* liggende: kortet står i høyre panel der PRØV står */
 #bld.bux.bxland .bnres{left:auto;right:calc(env(safe-area-inset-right) + 4px);padding:6px 4px;gap:4px;border-radius:14px}
 #bld.bux.bxland .bnres{width:calc(var(--pw,80px) - 8px);bottom:max(8px,env(safe-area-inset-bottom))}
-#bld.bux.bxland .bnres .bnt{font-size:12px}
+#bld.bux.bxland .bnres .bnt{font-size:13px}
 #bld.bux.bxland .bnres .bnh{display:none}
-#bld.bux.bxland .bnres .bnp{font-size:12px;min-height:62px;padding:3px 2px;border-radius:12px;border-width:2px}
-#bld.bux.bxland .bnres .bnp small{font-size:10px}
-#bld.bux.bxland .bnres .bnq{font-size:9.5px;padding:0 1px;border-radius:12px;min-width:0;overflow:hidden}
-#bld.bux.bxland .bnres .bnp{min-width:0;overflow:hidden;font-size:11px}
+#bld.bux.bxland .bnres .bnp{font-size:13px;min-height:62px;padding:3px 2px;border-radius:12px;border-width:2px}
+#bld.bux.bxland .bnres .bnp small{font-size:13px}
+#bld.bux.bxland .bnres .bnq{font-size:13px;padding:0 1px;border-radius:12px;min-width:0;overflow:hidden}
+#bld.bux.bxland .bnres .bnp{min-width:0;overflow:hidden;font-size:13px}
 #bld.bux.bxland .bnres .bnp span{max-width:100%;white-space:normal;text-align:center;overflow-wrap:anywhere}
 `;
 export const bnMarkup = () => '<div class="bnres" role="group"></div>';

@@ -5,7 +5,7 @@ const { chromium, devices } = require('playwright');
 (async () => {
   const out = process.argv[2] || '.', port = process.argv[3] || 8421;
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  const ctx = await b.newContext({ ...devices['iPhone 14'] });
+  const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] });
   const pg = await ctx.newPage(); const errs = [], posts = [];
   pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   await pg.route('**/rest/v1/**', async (r) => { const q = r.request(); if (q.method() === 'POST') { posts.push(q.postData()); return r.fulfill({ status: 201, body: '' }); } return r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }); });

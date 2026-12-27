@@ -5,7 +5,7 @@ const { chromium, devices } = require('playwright');
   const out = process.argv[2] || '.', port = process.argv[3] || 8365, res = {}, errs = [];
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   for (const mode of (process.env.MODES || 'av,shelf,deep').split(',')) {
-    const ctx = await b.newContext({ ...devices['iPhone 14'] }); ctx.setDefaultTimeout(150000); const pg = await ctx.newPage();
+    const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }); ctx.setDefaultTimeout(150000); const pg = await ctx.newPage();
     pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
     await pg.addInitScript((m) => { try { localStorage.setItem('tlm.introsweep', 'false'); localStorage.setItem('tlm.flood', JSON.stringify(m === 'av' ? 'av' : 'vanlig')); } catch {} }, mode);
     await pg.goto(`http://localhost:${port}/?level=bad2&start=0`);

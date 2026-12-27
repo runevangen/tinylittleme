@@ -5,7 +5,7 @@ const require = createRequire('/opt/node-tools/node_modules/');
 let pw; try { pw = require('playwright'); } catch { console.log('test_goal: playwright mangler, hoppet over'); process.exit(0); }
 const { chromium, devices } = pw;
 const port = process.env.PORT || 8310;
-const b = await chromium.launch(); const ctx = await b.newContext({ ...devices['iPhone 14'] }); const p = await ctx.newPage();
+const b = await chromium.launch(); const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }); const p = await ctx.newPage();
 const errs = []; p.on('pageerror', (e) => errs.push(e.message));
 await p.goto(`http://localhost:${port}/?start=0`); await p.waitForFunction(() => window.__game, null, { timeout: 20000 });
 await p.evaluate(() => { const s = document.getElementById('story'); s.querySelectorAll('button').forEach((x) => x.click()); s.click(); }); await p.waitForTimeout(600);

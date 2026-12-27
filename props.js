@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { letterStack, letterTopY, studLayout, STUD_H, carWheel } from './toys.js';
 import { TOY_BUILDERS } from './toys_view.js';          // R18: levende leker (tennisball, vippehest, wind-up, sprettboks)
 import { shrinkCanvas } from './perf_budget.js';
-import { antQ, antSeg } from './perf2_logic.js';   // R94
+import { antQ, antSeg, glassT } from './perf2_logic.js';   // R94
 import { buildFurniture } from './furniture.js';   // R182: møbelmaler (sofa, seng, skrivebord, bord, hylleenhet, lampe, puff, koffert)
 import { drawerParts, drawerSpec, partsBuffers, drawerCue } from './drawers.js';   // R55
 
@@ -440,7 +440,7 @@ const SINGLE = {
   },
   shelf(sx, sy, sz, o) {
     const g = new THREE.Group(), cr = chrome();
-    g.add(mesh(new THREE.BoxGeometry(sx, sy, sz), new THREE.MeshPhysicalMaterial({ color: 0xbfe0dc, roughness: 0.05, transparent: true, opacity: 0.45, transmission: 0.5 }), false));
+    g.add(mesh(new THREE.BoxGeometry(sx, sy, sz), new THREE.MeshPhysicalMaterial({ color: 0xbfe0dc, roughness: 0.05, transparent: true, opacity: 0.45, transmission: glassT(0.5) }), false));
     for (const sgn of [-1, 1]) { const b = mesh(new THREE.BoxGeometry(0.25, 1.2, 0.25), cr); b.position.set(sgn * (sx / 2 - 0.5), -sy / 2 - 0.6, sz / 2 - 0.4); g.add(b); }
     return g;
   },

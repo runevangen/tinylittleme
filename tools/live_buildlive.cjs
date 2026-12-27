@@ -7,7 +7,7 @@ const CASES = [{ level: 'bro', site: 'bro1', pre: [] }, { level: 'bygglab', site
   let bad = 0;
   for (const c of CASES) {
     for (const mode of ['bend', 'break', 'off']) {
-      const ctx = await b.newContext({ ...devices['iPhone 14'] }), pg = await ctx.newPage(); const errs = [];
+      const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }), pg = await ctx.newPage(); const errs = [];
       pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
       await pg.addInitScript(([on, st]) => { try { if (!/bygglab/.test(location.search)) { localStorage.setItem('tlm.intro', '0'); localStorage.setItem('tlm.labstart', 'false'); } localStorage.setItem('tlm.skole', JSON.stringify({ opened: true, card: 'skipped', done: false })); localStorage.setItem('tlm.buildlive', JSON.stringify(on)); localStorage.setItem('tlm.buildlivestiff', JSON.stringify(st)); } catch (e) {} }, [mode !== 'off', mode === 'break' ? 0.3 : 3]);
       await pg.goto(`http://localhost:8765/?level=${c.level}`); await pg.waitForFunction(() => window.__game && window.__game.bld, null, { timeout: 90000 });

@@ -6,7 +6,7 @@ const { chromium, devices } = require('playwright');
 (async () => {
   const out = process.argv[2] || '.', port = process.argv[3] || 8472;
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-  const ctx = await b.newContext({ ...devices['iPhone 14'] }), pg = await ctx.newPage(), errs = [];
+  const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }), pg = await ctx.newPage(), errs = [];
   pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   await pg.addInitScript(() => { try { localStorage.setItem('tlm.buildgriddeck', 'false'); localStorage.setItem('tlm.gridstage', 'false'); } catch (e) { /* ok */ } });   // R73: denne testen bygger dekket selv (uten kjøredekk)
   await pg.goto(`http://localhost:${port}/?level=bygglab`);

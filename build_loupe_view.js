@@ -5,7 +5,7 @@ import { LOUPE, normZoom, glassSize, sourceRect, toGlass, chooseSide, placeGlass
 export const loupeCss = () => `
 #bld .bloupe{position:absolute;left:0;top:0;display:none;pointer-events:none;z-index:6;user-select:none;-webkit-user-select:none}
 #bld .bloupe canvas{display:block;border-radius:50%;border:3px solid #fff;box-sizing:border-box;box-shadow:0 3px 14px #000a,0 0 0 2px #0b1020;background:#0b1020;pointer-events:none}
-#bld .bloupe .blt{position:absolute;top:100%;margin-top:3px;max-width:min(230px,calc(100vw - 16px));width:max-content;box-sizing:border-box;padding:0 8px;height:18px;border-radius:9px;background:rgba(14,20,36,.9);color:#ffe9a8;font:800 11px/18px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#bld .bloupe .blt{position:absolute;top:100%;margin-top:3px;max-width:min(230px,calc(100vw - 16px));width:max-content;box-sizing:border-box;padding:0 8px;height:18px;border-radius:9px;background:rgba(14,20,36,.9);color:#ffe9a8;font:800 13px/18px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 #bld .bloupe.r .blt{right:0}
 #bld .bloupe.l .blt{left:0}
 #bld.sim .bloupe{display:none!important}

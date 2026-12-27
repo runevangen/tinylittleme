@@ -6,7 +6,7 @@ const { chromium, devices } = require('playwright');
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   let bad = 0; const errs = [];
   for (const room of rooms) {
-    const pg = await (await b.newContext({ ...devices['iPhone 14'] })).newPage();
+    const pg = await (await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] })).newPage();
     pg.on('pageerror', (e) => errs.push(room + ': ' + e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(room + ': ' + m.text()));
     await pg.addInitScript(() => { try { localStorage.setItem('tlm.cues', 'true'); localStorage.setItem('tlm.introsweep', 'false'); localStorage.setItem('tlm.fallhoyde', '"light"'); } catch {} });
     await pg.goto(`http://localhost:${port}/?level=${room}&start=0`);

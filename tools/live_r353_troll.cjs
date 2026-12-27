@@ -12,7 +12,7 @@ const site = JSON.parse(fs.readFileSync(path.join(root, `levels/${LV}.level.json
 const nd = sted === 'lab16' ? 7 : 0, CODE = process.env.CODE || enc([sted === 'lab16' ? 3 : 2, sted, sol.nodes.slice(nd).map(([u, v]) => [Math.round(u * 1000), Math.round(v * 1000)]), sol.rods.filter(([a, b]) => !nd || a > nd + 1 || b > nd + 1).map(([a, b, m]) => [a, b, m === 'steel' ? 1 : m === 'rope' ? 2 : 0])]);
 (async () => {
   await new Promise((ok) => srv.listen(0, ok));
-  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), pg = await (await b.newContext({ ...devices['iPhone 14'] })).newPage(), errs = [], bad = [];
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), pg = await (await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] })).newPage(), errs = [], bad = [];
   pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && !/navigator.vibrate|AudioContext/.test(m.text()) && errs.push(m.text()));
   await pg.addInitScript((w) => {
     const fails = {}; for (let i = 1; i <= 16; i++) fails['lab' + i] = 3;

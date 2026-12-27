@@ -41,10 +41,10 @@ body.lab3d #panel{z-index:10}
   #lab3d .main{flex-direction:row}
   #lab3d .ctl{flex:0 0 46%;max-width:46%;overflow:auto;gap:4px}
   #lab3d .lay input{min-width:40px}
-  #lab3d .lay .lt{min-width:60px;font-size:12px}
+  #lab3d .lay .lt{min-width:60px;font-size:13px}
   #lab3d canvas{min-width:0}
   #lab3d button{min-height:40px}
-  #lab3d .msg{min-height:30px;padding:4px 8px;font-size:12px}
+  #lab3d .msg{min-height:30px;padding:4px 8px;font-size:13px}
 }
 `;
 export const lab3dMarkup = () => `<div id="lab3d" role="dialog" aria-modal="true"><div class="top"><button data-l="back" style="flex:0 0 auto;padding:0 12px"></button><div class="ttl"></div><div class="cost"></div></div><div class="msg"></div><div class="main"><canvas></canvas><div class="ctl">

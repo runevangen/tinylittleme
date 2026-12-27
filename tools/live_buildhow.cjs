@@ -12,7 +12,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   let bad = 0; const ok = (k, c, d = '') => { console.log(c ? 'ok  ' : 'FEIL', k, d); if (!c) bad++; }; const errs = [];
   async function session(level, init, fn) {
-    const ctx = await b.newContext({ ...devices['iPhone 14'] }), pg = await ctx.newPage();
+    const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }), pg = await ctx.newPage();
     pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
     await pg.addInitScript(init); await pg.goto(`http://localhost:${port}/?level=${level}`); await pg.waitForFunction(() => window.__game && window.__game.bld, null, { timeout: 90000 }); await pg.evaluate(() => window.__game.tick(30, 1 / 60));
     const cdp = await ctx.newCDPSession(pg), tp = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
@@ -72,7 +72,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   });
   // 4) liggende
   {
-    const ctx = await b.newContext({ ...devices['iPhone 14 landscape'] }), pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message));
+    const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14 landscape'] }), pg = await ctx.newPage(); pg.on('pageerror', (e) => errs.push(e.message));
     await pg.addInitScript(ON('much')); await pg.goto(`http://localhost:${port}/?level=bygglab`); await pg.waitForFunction(() => window.__game && window.__game.bld, null, { timeout: 90000 });
     await pg.evaluate(() => { window.__game.tick(30, 1 / 60); window.__game.bld.open('lab1', { force: true }); window.__game.tick(4, 1 / 60); for (let i = 0; i < 4; i++) window.__game.bld.lab.go(1); window.__game.tick(14, 1 / 60); });
     await pg.waitForTimeout(300); await pg.evaluate(() => window.__game.tick(3, 1 / 60)); await pg.evaluate(() => document.querySelector('#bld [data-cx="tape"]')?.click()); await pg.evaluate(() => window.__game.tick(6, 1 / 60)); await pg.waitForTimeout(200);

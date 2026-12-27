@@ -8,7 +8,7 @@ const CSS = `#frhint{position:fixed;z-index:6;pointer-events:none;display:none}
 #frhint .dot{position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 0 8px #0008;animation:frdrag 1.5s ease-in-out infinite}
 @keyframes frpulse{0%{box-shadow:0 0 0 0 #ffd23f99;transform:scale(.94)}70%{box-shadow:0 0 0 14px #ffd23f00;transform:scale(1.04)}100%{box-shadow:0 0 0 0 #ffd23f00;transform:scale(.94)}}
 @keyframes frdrag{0%,100%{transform:translate(0,0);opacity:.2}20%{opacity:1}60%{transform:translate(0,-34px);opacity:1}80%{opacity:0}}
-#frprog{position:fixed;left:max(10px,env(safe-area-inset-left));top:46px;z-index:4;display:none;align-items:center;gap:5px;font:700 12px system-ui;color:#fff;background:#121a2cb0;border-radius:999px;padding:4px 10px;pointer-events:none}
+#frprog{position:fixed;left:max(10px,env(safe-area-inset-left));top:46px;z-index:4;display:none;align-items:center;gap:5px;font:700 13px system-ui;color:#fff;background:#121a2cb0;border-radius:999px;padding:4px 10px;pointer-events:none}
 #frprog.show{display:flex}
 #frprog i{width:9px;height:9px;border-radius:50%;background:#ffffff40;display:inline-block;transition:background .3s,transform .3s}
 #frprog i.on{background:#ffd23f;transform:scale(1.15)}

@@ -11,7 +11,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   let bad = 0; const ok = (k, c, d = '') => { console.log(c ? 'ok  ' : 'FEIL', k, d); if (!c) bad++; }; const errs = [];
   async function session(land, fn, level = 'bygglab') {
-    const dev = { ...devices[land ? 'iPhone 14 landscape' : 'iPhone 14'] }, ctx = await b.newContext(dev), pg = await ctx.newPage();
+    const dev = { ...devices[land ? 'iPhone 14 landscape' : 'iPhone 14'] }, ctx = await b.newContext({ locale: 'nb-NO', ...dev }), pg = await ctx.newPage();
     pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
     await pg.addInitScript(() => { try { localStorage.setItem('tlm.buildux', 'true'); localStorage.setItem('tlm.trh.off', '1'); localStorage.setItem('tlm.gridlock', 'false'); localStorage.setItem('tlm.gridguide', 'false'); localStorage.setItem('tlm.gridguideon', 'false'); localStorage.setItem('tlm.buxhand', '1'); } catch (e) { /* */ } });
     await pg.goto(`http://localhost:${port}/?level=${level}`); await pg.waitForFunction(() => window.__game && window.__game.bld, null, { timeout: 90000 }); await pg.evaluate(() => window.__game.tick(30, 1 / 60));
