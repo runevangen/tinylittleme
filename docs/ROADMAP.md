@@ -34,7 +34,12 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 ## Åpne punkter
 
+> **Plan i tre etapper (fra Rune, 27.12.2026):** se `docs/PLAN_2712.md`. Etappe 1 (klart for tre nye spillere) kjøres nå i hovedøkta. Punktene får R-nummer her når de er ferdige; runneren starter dem ikke selv.
+
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
+
+### [x] R396 · Tester-koden legges inn og byttes i ⚑ (fra Rune) (v2.485)
+Kodelinje med BYTT KODE nederst i ⚑; ukjente og avslåtte koder lagres ikke.
 
 ### [x] R395 · Fire sikre feil fra kritikerrunden (fra Rune) (v2.484)
 GREP-hint ved klatrevegger, kostnadslinja, stjerner først ved bestått, synlige beskjeder i byggeskjermen.

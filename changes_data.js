@@ -2,6 +2,7 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r396-kode-i-flagget', version: '2.485', date: '2026-12-27', title: 'Tester-koden kan legges inn og byttes rett i ⚑, der du melder feil.', how: 'Trykk ⚑ og så BYTT KODE nederst. Lim inn koden og trykk LAGRE KODE. Linja viser de fire siste tegnene i koden.', level: '', spot: null },
   { id: 'r395-byggesvar', version: '2.484', date: '2026-12-27', title: 'Byggeskjermen svarer deg: kostnadslinja fylles, beskjeder synes, og stjernene lyser først når broen har bestått.', how: 'Åpne Byggeskolen, sted 1. Trykk PRØV uten å bygge: nå får du svar. Legg to planker og se at kostnadslinja fylles og at stjernene er tomme til broen har bestått.', level: 'bygglab', spot: null },
   { id: 'r395-grep-hint', version: '2.484', date: '2026-12-27', title: 'Ved en vegg du kan klatre på, sier hjelpen «Hold GREP», ikke «Trykk HOPP».', how: 'Start nivå 1 på nytt og gå bort til kurven ved knaggene. Hjelpen skal si at du holder GREP.', level: 'bad', spot: null },
   { id: 'r394-klatre-opp', version: '2.483', date: '2026-12-27', title: 'Når Tiny klatrer, er opp på stikka alltid opp, og bildet svinger rolig mot veggen. «Vis meg» virker igjen.', how: 'Åpne nivå 1 Badet, gå bort til badekåpa fra siden, hold GREP og skyv stikka opp. Trykk også på «Vis meg» ved pilen: bildet dreier mot målet og tilbake.', level: 'bad', spot: { x: 7.4, y: 12.05, z: 5.2 } },
@@ -387,7 +388,7 @@ export const CHANGES = [
   { id: 'r135-sene-shadere', version: '2.135', date: '2026-11-22', title: 'Mindre hakking i Nivå 1 · Bad: flere shadere forvarmes før spillet starter.',
     how: 'Start Nivå 1 · Bad og gå rundt i et minutt. Det skal ikke hakke når nye ting kommer til syne.', level: 'bad', spot: null },
   { id: 'r137-lagre-kode', version: '2.134', date: '2026-11-22', title: 'Tester-koden har en egen LAGRE KODE-knapp (i ⚑-boksen og i ⚙ → Test), med bekreftelse «Kode lagret ✓».',
-    how: 'Trykk ⚑ og skriv koden (f.eks. testbruker1) i feltet, trykk LAGRE KODE og se «Kode lagret ✓». Det samme finnes i ⚙ → Test.', level: '', spot: null },
+    how: 'Trykk ⚑ og skriv koden i feltet, trykk LAGRE KODE og se «Kode lagret ✓». Det samme finnes i ⚙ → Test.', level: '', spot: null },
   { id: 'r136-mindre-nederst', version: '2.132', date: '2026-11-22', title: 'Når hovedmenyen er brettet ut, står «mindre ▴» nederst under Avslutt i stedet for rett under START.',
     how: 'Åpne spillet og trykk «mer ▾» under START. Se at «mindre ▴» nå står under Avslutt. Trykk den: menyen foldes sammen og «mer ▾» står under START igjen.', level: '', spot: null },
   { id: 'r135-meny-sentrert', version: '2.131', date: '2026-11-22', title: 'Hovedmenyen står rett: logoen er midtstilt og knappene under «mer» er like brede og midtstilte som START.',

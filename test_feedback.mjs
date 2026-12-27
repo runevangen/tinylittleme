@@ -70,3 +70,12 @@ console.log('feedback inbox: ok');
   assert.ok(!isAutoCode('rune') && !isAutoCode('s-ABC') && isAutoCode('s-abcdefgh23'));
   console.log('test_feedback R336 (åpen ⚑) ok');
 }
+// R396: tester-koden legges inn og byttes i ⚑; en kode som er slått av, lagres ikke
+{
+  const { codeState, codeTail } = await import('./feedback_send.js'), f = (d, ok = true) => ({ fetchFn: async () => ({ ok, status: ok ? 200 : 500, json: async () => d, text: async () => JSON.stringify(d) }) });
+  assert.equal(await codeState('abcd', f({ ok: true, replies: [] })), 'ok'); assert.equal(await codeState('abcd', f({ ok: false })), 'bad'); assert.equal(await codeState('abcd', f({}, false)), 'unknown');
+  assert.equal(await codeState('abcd', { fetchFn: async () => { throw new Error('offline'); } }), 'unknown', 'uten nett: lagres likevel'); assert.equal(codeTail('TLM-abcdef12'), '…ef12'); assert.equal(codeTail(''), '');
+  const { readFileSync } = await import('node:fs'), m = readFileSync(new URL('./main.js', import.meta.url), 'utf8'), pop = m.slice(m.indexOf('const qpopHtml'), m.indexOf('const qpopHtml') + 2600);
+  assert.ok(/data-editcode/.test(pop) && /id="qcode"/.test(pop) && /data-savecode/.test(pop), '⚑ har kodelinje, felt og LAGRE KODE'); assert.ok(!/testbruker[0-9]/.test(readFileSync(new URL('./i18n.js', import.meta.url), 'utf8')), 'ingen ekte koder som eksempel');
+  console.log('test_feedback R396 (kode i ⚑) ok');
+}
