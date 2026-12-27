@@ -79,5 +79,5 @@ const worst = Math.max(...all.map(({ s }) => ghostBuffers(s).tris)); assert.ok(w
 // R143: ingen 1 px-linjer i verdenen (løse, tynne streker ved Vippa): kantlinjer og FRA-TIL-bue er av, og viewene legger dem bare til når flaggene er på
 assert.equal(GHOST.wire, false, 'R143: spøkelsesbroens kantlinjer av'); assert.equal(SPAN.arc, false, 'R143: FRA-TIL-buen av'); assert.equal(SPAN.frame, false, 'R143: stedsrammen av'); assert.ok(/if \(SPAN_FRAME\) g\.add\(box\)/.test(bsrc), 'R143: rammen legges ikke i gruppa som standard');
 assert.ok(/if \(GHOST\.wire\) g\.add\(line\)/.test(vsrc) && !/g\.add\(fill, line\)/.test(vsrc), 'R143: linjemesh legges ikke i gruppa som standard');
-const spanSrc = fs.readFileSync('buildspan_view.js', 'utf8'); assert.ok(/if \(SPAN\.arc\) g\.add\(line\)/.test(spanSrc) && !/g\.add\(line\)(?!;)/.test(spanSrc.replace('if (SPAN.arc) g.add(line)', '')), 'R143: buen legges ikke i gruppa som standard');
+const spanSrc = fs.readFileSync('buildspan_view.js', 'utf8'); assert.ok(!/LineDashedMaterial|THREE\.Line\(/.test(spanSrc), 'R143, R393: ingen bue og ingen løse streker ved byggestedet');
 console.log('buildghostw: ok, verste sted', worst, 'trekanter, 1 tegnekall (R143: uten kantlinjer)');

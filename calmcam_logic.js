@@ -19,6 +19,23 @@ export const CALM = {
   wall: 0.02,              // en vegg mellom deg og rommet er nesten usynlig
   set: { steermode: 'calm', camdist: 9, pitchbase: 0.6 },   // oppsett B i PRØVEBENK
 };
+// R391 (fra Rune): Rolig kamera er standard på mobil, for alle. Den som har spilt før, får det én gang; det du hadde, ligger i oppsett A i PRØVEBENK.
+// Bytter du styringsmåte i ⚙, følger avstand og vinkel med så lenge du ikke har stilt dem selv.
+export const CALMALL = { key: 'tlm.calmall', was: { camdist: 5.5, pitchbase: 0.26 } };
+export function calmAll(store, benchKey = 'tlm.bench') {
+  if (store.get(CALMALL.key, false)) return false; store.set(CALMALL.key, true);
+  const old = { steermode: store.get('tlm.steermode', 'std') || 'std', camdist: store.get('tlm.camdist', CALMALL.was.camdist), pitchbase: store.get('tlm.pitchbase', CALMALL.was.pitchbase) };
+  if (old.steermode === 'calm') return false;
+  const raw = store.get(benchKey, null), ok = raw && typeof raw === 'object' && raw.A && raw.B && raw.v === 3, B = ok && raw.B.steermode === 'calm' ? raw.B : { ...(ok ? raw.B : {}), ...CALM.set };
+  store.set(benchKey, { v: 3, cur: 'B', A: { ...(ok ? raw.A : {}), ...(ok && raw.cur === 'A' ? old : ok ? {} : old) }, B: { ...B } });
+  for (const k of Object.keys(CALM.set)) store.set('tlm.' + k, B[k] ?? CALM.set[k]);
+  return true;
+}
+export function calmFollow(from, to, now) {   // → [[id, verdi], …] som skal settes med når styringsmåten byttes
+  if (from === to || (from !== 'calm' && to !== 'calm')) return [];
+  const a = to === 'calm' ? CALMALL.was : CALM.set, b = to === 'calm' ? CALM.set : CALMALL.was;
+  return Object.keys(CALMALL.was).filter((k) => Math.abs(now[k] - a[k]) < 1e-6).map((k) => [k, b[k]]);
+}
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const quarter = (yaw) => wrap(Math.round(yaw / CALM.Q) * CALM.Q);
 export const calmPitch = (base, tilt = 0, up = 0) => clamp(Math.max(CALM.pitchMin, base) + tilt, CALM.lookMin - up, CALM.lookMax);

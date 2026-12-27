@@ -36,6 +36,15 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R393 · Brostumper i stedet for FRA- og TIL-skilt (fra Rune) (v2.482)
+Start og slutt ved broene tok for mye oppmerksomhet. En påbegynt bro på hver side av gapet viser at det mangler en bro.
+
+### [x] R392 · Rettelser fra kvalitetskontrollen (fra Rune) (v2.482)
+Hjelpekort over BYGG, målskjermen på korte skjermer, «Trykk for lyd» over delmålet, feil sted for motgiften i historien.
+
+### [x] R391 · Rolig kamera til alle på mobil (fra Rune) (v2.482)
+Standard på alle brett. Det gamle oppsettet ligger i A i PRØVEBENK og kan velges i ⚙ → Styring.
+
 ### [x] R390 · Utgang i skrivebordet på nivå 2 og 5 (Fra tester: Rune) (v2.480)
 Under bordet var eneste vei ut bak det. Nå en åpning på 30 × 50 cm mot rommet. Ruta er gått på begge brettene.
 

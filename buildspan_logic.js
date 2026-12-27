@@ -87,3 +87,24 @@ export function tagTop(p, avoid = [], tw = 60, th = 20, pad = 12) {
   for (const l of TAG_LIFTS) if (!hit(p.y - l)) return p.y - l;
   return p.y - TAG_LIFTS[0];
 }
+
+// R393 (fra Rune): ingen lysende FRA- og TIL-skilt. På hver side av gapet står en påbegynt bro: to stolper, noen få planker utover gapet og et tau som henger ned. Bare pynt.
+// Gir kasser { x, y, z, l, h, d, a, r, c } (midtpunkt i verden, mål, helning i broens plan a, vridning i planet r, farge) for begge sidene. Stumpene følger linja fra start til mål.
+export const STUB = { len: 1.7, share: 0.24, halfZ: 1.05, post: 1.35, postT: 0.17, plankW: 0.38, gap: 0.09, h: 0.13, maxA: 0.7, wood: ['#d9a566', '#c98f50', '#e2b478', '#bd8447'], beam: '#a87440', postC: '#b07a45', rope: '#eadbb4' };
+export function stubBoxes(sp, { halfZ = STUB.halfZ } = {}) {
+  const O = STUB, out = [], dx = sp.w.to.x - sp.w.from.x, dy = sp.w.to.y - sp.w.from.y, a0 = Math.max(-O.maxA, Math.min(O.maxA, Math.atan2(dy, Math.max(0.01, dx)))), len = Math.min(O.len, Math.max(0.7, sp.gap / SPAN.unitM * O.share));
+  for (const side of ['from', 'to']) {
+    const w = sp.w[side], d = side === 'from' ? 1 : -1, ca = Math.cos(a0), sa = Math.sin(a0), at = (u, v, z) => ({ x: w.x + d * u * ca - v * sa, y: w.y + d * u * sa + v * ca, z: w.z + z });
+    const box = (u, v, z, l, h, dd, c, o = {}) => out.push({ ...at(u, v, z), l, h, d: dd, a: a0 + (o.a || 0) * d, r: (o.r || 0) * d, c });
+    for (const z of [-1, 1]) {
+      out.push({ x: w.x - d * 0.22, y: w.y + O.post / 2, z: w.z + z * halfZ, l: O.postT, h: O.post, d: O.postT, a: 0, r: 0, c: O.postC });          // stolpen står på kanten, loddrett
+      box(len / 2 - 0.12, -0.06, z * halfZ * 0.62, len + (z > 0 ? 0.24 : 0), 0.12, 0.13, O.beam);                                                    // bjelkene under; den ene er litt lengre (ikke ferdig)
+      if (Math.abs(a0) > 0.25) continue;                                                                                                            // skrå stiger: ingen tau
+      const n = 4, U = len * 0.95; let px = -0.22, py = O.post * 0.86;                                                                              // tauet: fra stolpen, i en bue ned over enden av stumpen
+      for (let i = 1; i <= n; i++) { const t = i / n, qx = -0.22 + (U + 0.22) * t, qy = O.post * 0.86 - 1.05 * t * t, L = Math.hypot(qx - px, qy - py); out.push({ x: w.x + d * (px + qx) / 2 , y: w.y + (py + qy) / 2 + d * (px + qx) / 2 * Math.tan(a0) * (qx > 0 ? 1 : 0), z: w.z + z * halfZ, l: L + 0.03, h: 0.055, d: 0.055, a: Math.atan2((qy - py) * 1, (qx - px) * d) , r: 0, c: O.rope }); px = qx; py = qy; }
+    }
+    const step = O.plankW + O.gap, n = Math.max(2, Math.floor((len + O.gap) / step));
+    for (let i = 0; i < n; i++) { const last = i === n - 1; box(O.plankW / 2 + 0.02 + i * step, O.h / 2, last ? 0.12 : (i % 2 ? -0.04 : 0.03), O.plankW, O.h * 0.8, halfZ * 2 * (last ? 0.82 : 0.96), O.wood[(i + (d < 0 ? 2 : 0)) % O.wood.length], { r: last ? 0.16 : 0, a: last ? -0.05 : 0 }); }
+  }
+  return out;
+}

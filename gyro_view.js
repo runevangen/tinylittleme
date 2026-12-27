@@ -9,10 +9,10 @@ export function createGyroView({ T, onAsk, onClose }) {
   const text = (k) => { if (el) el.querySelector('p').textContent = T(k); };
   return {
     get open() { return !!el; },
-    show() {
+    show(offer = false) {   // offer = R391: spillet tilbyr titting selv (du har ikke valgt den)
       if (el) return; if (!document.getElementById('gycss')) { const s = document.createElement('style'); s.id = 'gycss'; s.textContent = css; document.head.appendChild(s); }
       el = document.createElement('div'); el.id = 'gycard'; el.innerHTML = '<b></b><p role="status"></p><div class="gym"><i></i></div><button type="button" class="gyask"></button><button type="button" class="gyx"></button>';
-      el.querySelector('b').textContent = T('gy.title'); el.querySelector('.gyask').textContent = T('gy.ask'); el.querySelector('.gyx').textContent = T('gy.close'); dot = el.querySelector('i'); x = y = 0; text('gy.intro');
+      el.querySelector('b').textContent = T(offer ? 'gy.offerT' : 'gy.title'); el.querySelector('.gyask').textContent = T('gy.ask'); el.querySelector('.gyx').textContent = T('gy.close'); dot = el.querySelector('i'); x = y = 0; text(offer ? 'gy.offer' : 'gy.intro');
       el.querySelector('.gyask').addEventListener('click', () => onAsk());          // spørsmålet må stilles direkte her (ingen await, ingen timer foran)
       el.querySelector('.gyx').addEventListener('click', () => { this.hide(); onClose(); }); document.body.appendChild(el);
     },

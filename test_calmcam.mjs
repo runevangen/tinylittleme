@@ -57,4 +57,16 @@ const pull = (C, px, py, sec, still = 0, o = {}) => { const n = Math.round(sec *
   { const C = mk(); assert.equal(walk(C, () => [0, -1], 5, undefined, 3.2, 60, { turnBack: false }).yaw, 0, 'halvomgang av'); }
 }
 { const m = readFileSync('main.js', 'utf8'); assert.match(m, /else if \(calmFrame\(dt\)\)/); assert.match(m, /if \(!calm\) \{ cam\.yaw \+= d\.dy/); assert.match(m, /calmT\.stick\(ix, iz, cam\.yaw - gyLook\.yaw/); assert.match(m, /turnBack: calmBack, turnSide: calmSide, walk: p\.onGround/); assert.match(m, /autoCam && steerMode === 'std'/); }
+// R391: Rolig kamera er standard på mobil. Ny spiller, en som har spilt før, og en som alt har det
+{
+  const { calmAll, calmFollow, CALMALL, CALM: K } = await import('./calmcam_logic.js'), mk = (o = {}) => { const m = new Map(Object.entries(o)); return { m, get: (k, d) => (m.has(k) ? m.get(k) : d), set: (k, v) => m.set(k, v) }; };
+  const ny = mk(); assert.ok(calmAll(ny)); assert.equal(ny.get('tlm.steermode'), 'calm'); assert.equal(ny.get('tlm.camdist'), K.set.camdist); assert.equal(ny.get('tlm.bench').cur, 'B'); assert.equal(ny.get('tlm.bench').A.steermode, 'std');
+  const gml = mk({ 'tlm.steermode': 'one', 'tlm.camdist': 7 }); assert.ok(calmAll(gml)); assert.equal(gml.get('tlm.steermode'), 'calm'); assert.deepEqual(gml.get('tlm.bench').A, { steermode: 'one', camdist: 7, pitchbase: 0.26 }, 'det du hadde, ligger i A');
+  gml.set('tlm.steermode', 'std'); assert.ok(!calmAll(gml)); assert.equal(gml.get('tlm.steermode'), 'std', 'bare én gang: velger du en annen styring etterpå, blir den stående');
+  const har = mk({ 'tlm.steermode': 'calm', 'tlm.camdist': 7.5 }); assert.ok(!calmAll(har)); assert.equal(har.get('tlm.camdist'), 7.5, 'har du det alt, røres ingenting');
+  const B = { v: 3, cur: 'A', A: { steermode: 'std', camdist: 6 }, B: { steermode: 'calm', camdist: 8.5, pitchbase: 0.55 } }, ben = mk({ 'tlm.bench': B, 'tlm.steermode': 'std', 'tlm.camdist': 6.2 }); calmAll(ben); assert.equal(ben.get('tlm.camdist'), 8.5, 'ditt eget oppsett B brukes'); assert.equal(ben.get('tlm.bench').A.camdist, 6.2);
+  assert.deepEqual(calmFollow('calm', 'std', { camdist: 9, pitchbase: 0.6 }), [['camdist', 5.5], ['pitchbase', 0.26]]); assert.deepEqual(calmFollow('calm', 'one', { camdist: 7, pitchbase: 0.6 }), [['pitchbase', 0.26]], 'det du har stilt selv, røres ikke'); assert.deepEqual(calmFollow('std', 'one', { camdist: 5.5, pitchbase: 0.26 }), []);
+  const src = (await import('node:fs')).readFileSync(new URL('./main.js', import.meta.url), 'utf8'); assert.ok(/CALMDEF = TOUCH && !CINE\.on/.test(src) && /if \(CALMDEF\) calmAll\(store\)/.test(src)); assert.ok(src.indexOf('calmAll(store)') < src.indexOf("store.get('tlm.camdist'"), 'før verdiene leses');
+  assert.ok(/gyroSelf \? gyroOffer\(\)/.test(src), 'gyroen tilbys rolig'); assert.ok(/tipup/.test(src) && /body\.tipup #btnBuild/.test((await import('node:fs')).readFileSync(new URL('./build.js', import.meta.url), 'utf8')), 'R392: BYGG-knappen står under hjelpekortet');
+}
 console.log('test_calmcam OK');

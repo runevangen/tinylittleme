@@ -33,7 +33,7 @@ assert.equal(fmtLen(0.35), '35 cm'); assert.equal(fmtLen(1.2), '1,2 m'); assert.
 assert.equal(spanParts(bro).dir, 'level'); assert.equal(spanParts(vippe).dir, 'up'); assert.equal(spanParts({ gap: 1, rise: -0.1 }).dir, 'down');
 assert.equal(spanLine(bro, T), 'gap 35 cm, like høyt'); assert.equal(spanLine(vippe, T), 'gap 33 cm, 10 cm høyere');
 assert.equal(spanLine({ gap: 3.5, rise: -1 }, T), 'gap 3,5 m, 1,0 m lavere'); assert.equal(spanLine(vippe, Te), 'gap 33 cm, 10 cm higher');
-assert.equal(T('span.from'), 'FRA'); assert.equal(T('span.to'), 'TIL'); assert.ok(/grønne/.test(T('span.guide')) && /gule/.test(T('span.guide')));
+assert.equal(T('span.from'), 'FRA'); assert.equal(T('span.to'), 'TIL'); assert.ok(/brostump/.test(T('span.guide')) && /stub/.test(Te('span.guide')), 'R393: teksten viser til stumpene, ikke til skiltene som er borte');
 for (const k of ['span.from', 'span.to', 'span.gapUp', 'span.gapDown', 'span.gapLevel', 'span.guide']) assert.ok(DICT_KEYS.nb.includes(k) && DICT_KEYS.en.includes(k), `i18n ${k}`);
 
 // ---- når markørene vises ----
@@ -62,8 +62,19 @@ for (const m of ['buildspan_logic', 'buildspan_view']) assert.ok(idx.includes(`'
 assert.ok(/createSpanView\(/.test(bsrc) && !/drawSpanTags/.test(bsrc) && /fra\/til-markør vist/.test(bsrc), 'build.js: markører, byggeskjermen har ingen FRA/TIL-etiketter lenger (R230), logg');
 assert.ok(/id: 'btnBuild'|btnBuildSpan/.test(bsrc) && /spanLine\(/.test(bsrc), 'BYGG-knappen med sted og spenn');
 assert.ok(/'buildfromto'/.test(msrc) && /tlm\.buildfromto/.test(msrc) && /getSpan:/.test(msrc) && /spanMapDots/.test(msrc) && /spanArrow/.test(msrc), 'main.js: SETTINGS, minikart, pil');
+assert.ok(!/SpriteMaterial|RingGeometry|span\.from/.test(vsrc) && !/span\.from/.test(bsrc), 'R393: ingen skilt eller ringer');
+assert.ok(/isDone: \(q\) => solved\.has\(q\.id\) \|\| gPass\(\)\.has\(q\.id\)/.test(bsrc), 'borte når broen står der');
 assert.ok(!/castShadow\s*=\s*true|receiveShadow\s*=\s*true/.test(vsrc), 'ingen skygge i view');
 assert.ok(/castShadow = false/.test(vsrc), 'nd() slår av skygge');
-// tegnebudsjett per sted: 2 ringer + 2 stolper + 2 skilt + flagg + linje = 8; tester kjører hele bygget (test_build_dom) på det samme
-const perSite = 2 * 3 + 1 + 1; assert.equal(perSite, 8); assert.ok(perSite <= 8, 'høyst 8 tegnekall, og bare ett sted er synlig om gangen');
+// R393: brostumpene. Ett mesh per sted, på hver side av gapet, aldri mer enn en fjerdedel av gapet, og aldri så lange at de ser ut som en ferdig bro
+import { stubBoxes, STUB } from './buildspan_logic.js';
+let nSites = 0;
+for (const f of fs.readdirSync('levels')) for (const s of JSON.parse(fs.readFileSync('levels/' + f, 'utf8')).build?.sites || []) {
+  const sp = spanOf(s), b = stubBoxes(sp), W = sp.w, gap = W.to.x - W.from.x; nSites++;
+  assert.ok(b.length >= 8 && b.length <= 40, `${f} ${s.id}: ${b.length} kasser`); assert.ok(b.every((q) => [q.x, q.y, q.z, q.l, q.h, q.d, q.a, q.r].every(Number.isFinite) && q.l > 0));
+  const mid = b.filter((q) => q.x > W.from.x + gap * 0.42 && q.x < W.to.x - gap * 0.42); assert.equal(mid.length, 0, `${s.id}: midten av gapet er tom`);
+  assert.ok(b.some((q) => q.x > W.from.x && q.x < W.from.x + gap / 2) && b.some((q) => q.x < W.to.x && q.x > W.to.x - gap / 2), `${s.id}: planker ut fra begge sider`);
+  assert.ok(b.every((q) => Math.abs(q.z - s.z) <= STUB.halfZ + 0.2), `${s.id}: innenfor bredden av broen`);
+}
+assert.ok(nSites >= 34, `${nSites} steder`);
 console.log('buildspan: ok');

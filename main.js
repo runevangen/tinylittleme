@@ -142,7 +142,7 @@ import { makeFloorDetail } from './floordetail.js';
 import { makeWallDecor } from './wall_decor.js';
 import { makeRoomLight } from './room_light.js';
 import { makeFallHeight } from './fallheight.js';
-import { CALM, createCalmCam, cutPlane, obliqueNear } from './calmcam_logic.js';   // R382: Rolig kamera
+import { CALM, CALMALL, calmAll, calmFollow, createCalmCam, cutPlane, obliqueNear } from './calmcam_logic.js';   // R382: Rolig kamera
 import { GLIDE, createCamGlide } from './camglide_logic.js';
 import { LOOK, lookNorm, createLookTurn } from './lookturn_logic.js';
 import { createGyroView } from './gyro_view.js';
@@ -240,6 +240,9 @@ const key = (k) => (TOUCH ? '' : ` (${k})`);
 const CINE = parseCinema(location.search), cineRnd = CINE.on ? installRandom(CINE.seed) : null;   // R68: ?cinema=1 (alt under er av ellers)
 const store = cineStore({ get: disk.get, set: disk.set }, CINE.opts, CINE.on);   // kinomodus: leser bare standardene (+ cine_opt) og skriver aldri (ingen fremgang, ingen autolagring)
 
+const CALMDEF = TOUCH && !CINE.on, STEERDEF = CALMDEF ? 'calm' : 'std', CAMDIST0 = CALMDEF ? CALM.set.camdist : CALMALL.was.camdist, PITCH0 = CALMDEF ? CALM.set.pitchbase : CALMALL.was.pitchbase;   // R391 (fra Rune): Rolig kamera er standard på mobil
+if (CALMDEF) calmAll(store);
+
 // Brett: ?level=bad (eller barnerom/kjokken/soverom …). Uten parameter åpnes brettet du sist spilte; første gang nivå 1.
 // De åtte første er nivåene (n = nivånummer, stigende vanskelighetsgrad; 4–6 er de samme rommene ommøblert); resten er ekstra- og prøverom.
 const LEVELS = [
@@ -331,7 +334,7 @@ addEventListener('touchstart', unlockAudio, { passive: true }); addEventListener
 // v0.87: etter «Neste nivå» lastes siden på nytt og lyden er låst til første trykk er løftet. Holder du stikka, kommer lyden sent: vis en liten knapp til lyden går
 {
   const pill = document.createElement('button'); pill.id = 'soundPill'; pill.textContent = '🔈 Trykk for lyd';
-  pill.style.cssText = 'position:fixed;left:50%;top:max(46px,calc(env(safe-area-inset-top) + 40px));transform:translateX(-50%);z-index:6;display:none;padding:7px 12px;border-radius:999px;border:2px solid #ffa94099;background:#121a2cdd;color:#ffd9a0;font:700 13px system-ui;white-space:nowrap';   // R14: rett under HUD-linja i midten, vekk fra figuren og TA/HOPP; skjules mens infokortet er ute
+  pill.style.cssText = 'position:fixed;left:50%;top:max(90px,calc(env(safe-area-inset-top) + 84px));transform:translateX(-50%);z-index:6;display:none;padding:7px 12px;border-radius:999px;border:2px solid #ffa94099;background:#121a2cdd;color:#ffd9a0;font:700 13px system-ui;white-space:nowrap';   // R14, R392: under HUD-linja og delmålet, vekk fra figuren og TA/HOPP; skjules mens infokortet er ute
   document.body.appendChild(pill);
   const t0 = performance.now(); let logged = false;
   const running = () => audio?.ctx?.state === 'running';
@@ -492,7 +495,7 @@ let goalsOn = store.get('tlm.goals', true), goalArrowOn = store.get('tlm.goalarr
 let shortcutHintOn = store.get('tlm.shortcuthint', true);   // verktøy-genveier (R29): varsel når du bruker en genvei
 let rewardsOn = store.get('tlm.rewards', true), rewardsAll = store.get('tlm.rewardsall', false);   // belønninger (R16)
 let bossOn = store.get('tlm.boss', true);   // sjef-maur (R9)
-let camDistSet = store.get('tlm.camdist', 5.5), hudTech = store.get('tlm.hudtech', false), hudOpen = false, fpsOn = store.get('tlm.fps', false);
+let camDistSet = store.get('tlm.camdist', CAMDIST0), hudTech = store.get('tlm.hudtech', false), hudOpen = false, fpsOn = store.get('tlm.fps', false);
 // PC (v0.72): PUBG-styring som standard: WASD går, musa ser deg rundt (klikk i bildet låser pekeren), skulderkamera. Gjøres én gang; kan byttes tilbake i ⚙.
 if (!TOUCH && !store.get('tlm.pcpubg1', false)) { store.set('tlm.pcpubg1', true); store.set('tlm.preset4', 'pubg'); store.set('tlm.view3', 'shoulder'); store.set('tlm.custom4', {}); }
 const DEFAULT_PRESET = TOUCH ? 'mario' : 'pubg', DEFAULT_VIEW = TOUCH ? 'third' : 'shoulder';
@@ -721,9 +724,10 @@ function openInfo(l, pinned) {                       // l = ting (brukslapp), el
   const near = labels.filter((x) => x.d < 13).sort((a, b) => a.d - b.d)[0];
   infoBody.innerHTML = l ? `<button class="ilink" data-i="manual">${T('manual.show')} ›</button><b>${l.title}</b>${l.body ? `<span>${l.body}</span>` : ''}` : `${manualHtml()}${near ? `<button class="ilink" data-i="item">‹ ${T('manual.near')}: ${near.title}</button>` : ''}`;
   infoOpen = true; infoPinned = !!pinned || !l; infoT = pinned || !l ? 14 : 5.5; infoCard.classList.add('show'); if (l) infoSeen.add(l);
-  infoCard.classList.toggle('manual', !l);
+  infoCard.classList.toggle('manual', !l); infoPush();
 }
-function closeInfo() { infoOpen = false; infoPinned = false; infoCard.classList.remove('show'); }
+function infoPush() { const on = infoOpen && !!infoCur; document.body.classList.toggle('tipup', on); if (on) document.body.style.setProperty('--tipb', Math.round(infoCard.offsetTop + infoCard.offsetHeight + 8) + 'px'); }   // R392: hjelpekortet lå over BYGG-knappen; mens kortet er ute, står knappen rett under
+function closeInfo() { infoOpen = false; infoPinned = false; infoCard.classList.remove('show'); infoPush(); }
 // fliken: ting nær deg (hvis du ikke har lest den), ellers bruksanvisningen. «›» og «‹» i kortet bytter mellom de to.
 infoTab.addEventListener('click', () => { if (infoOpen) { closeInfo(); return; } const n = labels.filter((l) => l.d < 13).sort((a, b) => a.d - b.d)[0]; openInfo(n && !infoSeen.has(n) ? n : null, true); logEv('bruksanvisning'); });
 infoBody.addEventListener('click', (e) => {
@@ -1770,7 +1774,7 @@ const held = (...codes) => codes.some((c) => keys.has(c));
 let mouseSens = store.get('tlm.mousesens', 0.45);                              // mus er mye raskere enn en tommel: egen følsomhet (v0.69)
 let camSens = store.get('tlm.camsens', 1), camInvY = store.get('tlm.caminvy', false);   // camInvY: dra opp = se ned (omvendt av standard)
 let blobOn = store.get('tlm.blob', true);
-let helpLevel = store.get('tlm.helplevel', 'normal'), followStrength = store.get('tlm.followstr', 1), fovSet = store.get('tlm.fov', 52), fovManual = store.get('tlm.fovauto', null) === null ? fovChosen(store.get('tlm.fov', null)) : !store.get('tlm.fovauto', true), fovAutoCur = fovForAspect(innerWidth / innerHeight), fovOrient = null, pitchBase = store.get('tlm.pitchbase', 0.26);
+let helpLevel = store.get('tlm.helplevel', 'normal'), followStrength = store.get('tlm.followstr', 1), fovSet = store.get('tlm.fov', 52), fovManual = store.get('tlm.fovauto', null) === null ? fovChosen(store.get('tlm.fov', null)) : !store.get('tlm.fovauto', true), fovAutoCur = fovForAspect(innerWidth / innerHeight), fovOrient = null, pitchBase = store.get('tlm.pitchbase', PITCH0);
 let stickCurve = store.get('tlm.stickcurve', 1.3), inertia = store.get('tlm.inertia', 1), speedScale = store.get('tlm.speedscale', 1), qbtnOn = store.get('tlm.qbtn', true);
 const metrics = { swipes: 0, dragPx: 0, yawUser: 0, yawAuto: 0, stickT: 0, t: 0 };
 let stepAdapt = store.get('tlm.stepadapt', true), reactAnim = store.get('tlm.reactanim', true);
@@ -2080,11 +2084,14 @@ canvas.addEventListener('pointermove', (e) => {
   dragCam(dx, dy);
 });
 // R356 (fra Rune): gyro som finsikte. Små vridninger av telefonen legges oppå tommelens drag; hviler i byggeskjermen, menyer, film og kart, og når et kamerasving går.
-let gyroMode = TOUCH ? gyroNorm(store.get(GYRO.key, GYRO.def)) : 'av', gyroDeg = 0, gyroLast = 0, gyroCard = false;
+const GYRODEF = CALMDEF ? 'normal' : GYRO.def;   // R391: titting med telefonen hører til Rolig kamera; iPhone spør om lov først (kortet i gyro_view.js), og LUKK slår den av
+let gyroMode = TOUCH ? gyroNorm(store.get(GYRO.key, GYRODEF)) : 'av', gyroDeg = 0, gyroLast = 0, gyroCard = false;
+// R391: har du ikke valgt gyro selv, tilbys den én gang: rolig, etter et minutt og mens tiny står stille. Sier telefonen nei, sies ingenting
+const gyroSelf = store.get(GYRO.key, null) === null, gyroOffer = () => gyroSelf && gyroAcc.state === 'venter' && !store.get('tlm.gyrooffer', false) && metrics.t > 60 && !infoOpen && Math.hypot(touch.x, touch.y) < 0.1 && Math.hypot(player.vx, player.vz) < 0.2;
 if (TOUCH) { const f = addFavOnce(store.get(FAV.key, []), 'gyro', store.get(GYRO.favKey, false)); if (f) store.set(FAV.key, f); store.set(GYRO.favKey, true); }   // fra Rune: ligger i ★ Favoritter fra første start
 let gyroAccel = store.get('tlm.gyroaccel2', false);   // R367: styrke etter fart; av fra R368 (Rune: det rykket), kan prøves i Admin
 let gyroQuick = store.get('tlm.gyroquick', true); const gyro = createGyro({ quick: () => gyroQuick, accel: () => gyroAccel });   // R365: raskt svar
-const gyroV = createGyroView({ T, onAsk: () => gyroAcc.ask(true), onClose: () => { if (gyroAcc.state !== 'paa') { setGyro('av'); store.set(GYRO.key, gyroMode); buildPanel(); if (benchOn && benchV.open) benchSave('gyro avslått'); } } });   // LUKK uten gyro: valget går tilbake til Av
+const gyroV = createGyroView({ T, onAsk: () => gyroAcc.ask(true), onClose: () => { if (gyroAcc.state === 'paa') store.set(GYRO.key, gyroMode); else { setGyro('av'); store.set(GYRO.key, gyroMode); buildPanel(); if (benchOn && benchV.open) benchSave('gyro avslått'); } } });   // LUKK uten gyro: valget går tilbake til Av
 const gyroAcc = createGyroAccess({ getEvent: () => window.DeviceOrientationEvent, target: window,
   onData: (e) => gyro.push(e, screen.orientation?.angle ?? ((window.orientation || 0) + 360) % 360, e.timeStamp || performance.now()),
   onState: (s) => { logEv('gyro', s + (['nektet', 'avvist'].includes(s) ? ` (${gyroAcc.error})` : '')); gyroV.state(s); } });
@@ -2109,7 +2116,7 @@ function glideTick(dt, ix, iz) {
   if (camGlide.gliding && !glideWas) logEv('kamera', 'glir bak figuren'); glideWas = camGlide.gliding;
 }
 // R376 (fra Rune): Én tommel: stikka svinger tiny og kameraet sammen (onethumb_logic.js)
-let steerMode = oneNorm(store.get(ONE.key, ONE.def)), oneTurn = store.get(ONE.turnKey, 1), oneWas = false, oneFine = store.get(ONE.fineKey, true), fineNow = false, roomT = 0; const oneT = createOneThumb();
+let steerMode = oneNorm(store.get(ONE.key, STEERDEF)), oneTurn = store.get(ONE.turnKey, 1), oneWas = false, oneFine = store.get(ONE.fineKey, true), fineNow = false, roomT = 0; const oneT = createOneThumb();
 // R382 (fra Rune): Rolig kamera: fast side, dreier aldri av seg selv (calmcam_logic.js). Hviler i 1. person, PUBG-styring og sjefkamp.
 let calmBack = store.get(CALM.backKey, true), calmSide = store.get(CALM.sideKey, true);   // R386 (fra Rune): går tiny mot deg en stund, svinger bildet bak tiny
 let calmLook = 0;   // R384: har du dratt for å se deg rundt mens tiny står, lyser hjelmlykten dit du ser til tiny går igjen
@@ -2153,7 +2160,7 @@ function gyroLookTick(dt) {
   const side = Math.abs(gyLook.yaw) > 0.5; if (side && !lookSide) logEv('kamera', 'gyro: ser til siden'); lookSide = side; return on;
 }
 function gyroTick(dt) {
-  const free = gyroLookTick(dt); if (gyroMode === 'av') return; const now = performance.now(), late = now - gyroLast > 300, g = gyro.take(GYRO.gain[gyroMode], !late && (gyroV.open || gyroOk()) ? (now - gyroLast) / 1000 : 0 /* R368: jevnt; hviler gyroen, tømmes den */); gyroLast = now; if (gyroV.open) gyroV.move(g.yaw, g.pitch); else if (!gyroCard && ['venter', 'nektet', 'stille'].includes(gyroAcc.state) && gyroOk()) { gyroCard = true; gyroV.show(); gyroV.state(gyroAcc.state); } if (free || late /* vridning mens spillet sto stille gir ikke rykk */ || !gyroOk() || (!g.yaw && !g.pitch)) return;
+  const free = gyroLookTick(dt); if (gyroMode === 'av') return; const now = performance.now(), late = now - gyroLast > 300, g = gyro.take(GYRO.gain[gyroMode], !late && (gyroV.open || gyroOk()) ? (now - gyroLast) / 1000 : 0 /* R368: jevnt; hviler gyroen, tømmes den */); gyroLast = now; if (gyroV.open) gyroV.move(g.yaw, g.pitch); else if (!gyroCard && gyroOk() && (gyroSelf ? gyroOffer() : ['venter', 'nektet', 'stille'].includes(gyroAcc.state))) { gyroCard = true; gyroV.show(gyroSelf); if (gyroSelf) { store.set('tlm.gyrooffer', true); logEv('gyro', 'tilbudt'); } else gyroV.state(gyroAcc.state); } if (free || late /* vridning mens spillet sto stille gir ikke rykk */ || !gyroOk() || (!g.yaw && !g.pitch)) return;
   cam.yaw += g.yaw; lookT.user(g.yaw); const lim = viewFirst ? [-1.25, 1.25] : viewMode === 'shoulder' ? [-0.85, 1.2] : [-0.85, 1.35]; cam.pitch = Math.min(lim[1], Math.max(lim[0], cam.pitch - g.pitch));
   gyroDeg += Math.hypot(g.yaw, g.pitch) * 57.3; if (g.fast) lastDrag = performance.now() / 1000;
 }
@@ -2504,9 +2511,9 @@ const SETTINGS = [
   fl('buildtrh', 'hjelp', 'Byggeskjerm: trekanthjelp (TREKANT, DIAGONAL og ?)', true, () => buildTrh, (v) => { buildTrh = v; store.set('tlm.trh.off', v ? 0 : 1); bld.trh?.setHidden(!v); }),
   fl('build25d', 'spill', 'Bred bro (R123, R245): i Rutenett kan du trykke ⋯ → DOBBEL BRO og velge smal, middels eller bred (X-form eller rett). Bare utseende: broen står bred og i 3D i rommet, uten ekstra kostnad og uten sidevind. Av = ingen knapp og alle bygg er som før', true, () => build25d, kp('tlm.build25d', (v) => { build25d = v; logEv('bygg', `dobbel bro (2,5D) ${v ? 'på' : 'av'}`); })),
   fl('showlogo', 'spill', 'Logo (R134): «Liten på stor kloss» på hovedmenyen og på lasteskjermen når spillet starter. Skru av for å sammenligne med bare tekst (gjelder fra neste gang menyen vises og neste oppstart)', true, () => showLogo, kp('tlm.showlogo', (v) => { showLogo = v; logEv('logo', v ? 'logo på' : 'logo av'); })),
-  fl('buildghostworld', 'spill', 'Spøkelsesbro i verden (R132): nær et byggested (der BYGG-knappen kommer) står et stiplet, gjennomsiktig omriss av det som skal bygges mellom FRA og TIL (bro = dekk over gapet, trapp = trinn opp til hylla, vippe = en planke), og et lite OPPDRAG-kort ved BYGG-knappen sier hva som skal bygges, hva som kjører over og gapets mål. Kortet krymper etter første BYGG, og omrisset forsvinner når stedet er bestått. Skjules på Ekspert uten hjelp', true, () => buildGhostW, kp('tlm.buildghostworld', (v) => { buildGhostW = v; logEv('bygg', v ? 'spøkelsesbro på' : 'spøkelsesbro av'); })),
+  fl('buildghostworld', 'spill', 'Omriss av broen som hjelp (R132, R393): har du prøvd flere ganger uten å få det til, vises et gjennomsiktig omriss av det som skal bygges over gapet. Et lite OPPDRAG-kort ved BYGG-knappen sier hva som skal bygges, hva som kjører over og gapets mål. Kortet krymper etter første BYGG, og omrisset forsvinner når stedet er bestått', true, () => buildGhostW, kp('tlm.buildghostworld', (v) => { buildGhostW = v; logEv('bygg', v ? 'spøkelsesbro på' : 'spøkelsesbro av'); })),
   fl('buildcard', 'spill', 'Oppdragskort ved BYGG (R144): en kort linje («Bro over …») under BYGG-knappen i noen sekunder nær et byggested, og aldri igjen på stedet når du har trykket BYGG. Av = ingen kort, bare BYGG-knappen', true, () => buildCard, kp('tlm.buildcard', (v) => { buildCard = v; logEv('bygg', v ? 'oppdragskort på' : 'oppdragskort av'); })),
-  fl('buildfromto', 'spill', 'Vis fra og til ved byggestedet (R118): nær et byggested står grønn FRA og gul TIL i rommet med en stiplet bue mellom, BYGG-knappen sier hvilket sted det gjelder med gap og høydeforskjell, FRA og TIL står også i byggeskjermen, og første gang per sted kommer en kort veiledning (ikke på Ekspert). Skjules på Ekspert uten hjelp. Minikartet viser stedet som et spenn', true, () => buildSpan, kp('tlm.buildfromto', (v) => { buildSpan = v; logEv('bygg', v ? 'fra/til på' : 'fra/til av'); })),
+  fl('buildfromto', 'spill', 'Brostumper ved byggestedet (R393): en påbegynt bro på hver side av gapet viser hvor det mangler en bro, BYGG-knappen sier hvilket sted det gjelder med gap og høydeforskjell, og første gang per sted kommer en kort veiledning (ikke på Ekspert). Stumpene er bare pynt og er borte når broen din står der. Minikartet viser stedet som et spenn', true, () => buildSpan, kp('tlm.buildfromto', (v) => { buildSpan = v; logEv('bygg', v ? 'fra/til på' : 'fra/til av'); })),
   fl('partsfromstart', 'spill', 'Delene er der fra start (R120): i byggebrettene ligger alle delene stedet trenger i delebrettet første gang du åpner det, uten at du må samle dem i rommet. Delene i rommet er en bonus: hver du finner gir +1 på budsjettet i byggeoppdraget (opptil +3) og teller i delmålet «Finn tre rare deler». Av = som før (du må finne delene selv)', true, () => partsStart, kp('tlm.partsfromstart', (v) => { partsStart = v; logEv('bygg', v ? 'deler fra start på' : 'deler fra start av'); })),
   fl('buildhelp', 'spill', 'Hjelp ved bygging (R142, R313): etter 3 mislykkede prøver på et byggested (alle steder på de vanlige brettene, se buildhelpall), kommer et hint og spøkelsesbroen lyser sterkere; etter 5 kommer knappen VIS MEG som legger ut en ferdig løsning (koster ingen stjerner). Av = ingen hjelp.', true, () => buildHelpOn, kp('tlm.buildhelp', (v) => { buildHelpOn = v; logEv('bygg', v ? 'hjelp ved nødvendig bygg på' : 'hjelp ved nødvendig bygg av'); })),
   fl('buildhelpall', 'admin', 'Hjelp på alle byggesteder (R313): hint og VIS MEG gjelder alle byggesteder på de vanlige brettene (rutenett-steder viser fasiten, klassiske steder referansebygget). Av = bare stedet brettet krever (som før). Byggeskolen har sin egen VIS LØSNING og påvirkes ikke.', true, () => buildHelpAll, kp('tlm.buildhelpall', (v) => { buildHelpAll = v; logEv('bygg', v ? 'hjelp på alle byggesteder på' : 'hjelp på alle byggesteder av'); })),
@@ -2695,8 +2702,8 @@ const SETTINGS = [
   fl('hudtech', 'spill', 'Vis alltid tekniske tall (høyde, tid, poeng). Ellers: trykk på teksten øverst', false, () => hudTech, kp('tlm.hudtech', (v) => { hudTech = v; })),
   // Styring
   ...(!TOUCH ? [rg('mousesens', 'styring', 'Mus: følsomhet (lavere = roligere kamera)', 0.45, 0.15, 1.5, 0.05, () => mouseSens, kp('tlm.mousesens', (v) => { mouseSens = v; }), { pct: true })] : []),
-  ...(TOUCH ? [sl('gyro', 'styring', 'Gyro: finsikte (vri telefonen litt for å justere blikket; dra som før for store vendinger). Hviler når du bygger', GYRO.def, [['av', 'Av'], ['svak', 'Svak'], ['normal', 'Normal'], ['sterk', 'Sterk']], () => gyroMode, (v) => { setGyro(v); store.set(GYRO.key, gyroMode); logEv('innstilling', `gyro ${gyroMode}`); })] : []),
-  sl('steermode', 'styring', 'Styringsmåte (Én tommel: stikka til siden svinger figuren og kameraet sammen, rett ned snur helt om. Rolig kamera: står stille, dra for å se deg rundt, raskt sveip = kvart omgang, vri telefonen for å titte når Gyro er på)', ONE.def, ONE.steps, () => steerMode, (v) => { steerMode = oneNorm(v); store.set(ONE.key, steerMode); oneT.reset(); camGlide.reset(); logEv('innstilling', `styringsmåte: ${steerMode}`); }),
+  ...(TOUCH ? [sl('gyro', 'styring', 'Gyro: finsikte (vri telefonen litt for å justere blikket; dra som før for store vendinger). Hviler når du bygger', GYRODEF, [['av', 'Av'], ['svak', 'Svak'], ['normal', 'Normal'], ['sterk', 'Sterk']], () => gyroMode, (v) => { setGyro(v); store.set(GYRO.key, gyroMode); logEv('innstilling', `gyro ${gyroMode}`); })] : []),
+  sl('steermode', 'styring', 'Styringsmåte (Én tommel: stikka til siden svinger figuren og kameraet sammen, rett ned snur helt om. Rolig kamera: står stille, dra for å se deg rundt, raskt sveip = kvart omgang, vri telefonen for å titte når Gyro er på)', STEERDEF, ONE.steps, () => steerMode, (v) => { const was = steerMode; steerMode = oneNorm(v); for (const [k, x] of calmFollow(was, steerMode, { camdist: cam.dist, pitchbase: pitchBase })) SETTINGS.find((q) => q.id === k)?.set(x); store.set(ONE.key, steerMode); oneT.reset(); camGlide.reset(); logEv('innstilling', `styringsmåte: ${steerMode}`); }),
   rg('oneturn', 'styring', 'Én tommel: svingfart', 1, 0.5, 1.8, 0.1, () => oneTurn, kp(ONE.turnKey, (v) => { oneTurn = v; }), { pct: true }),
   fl('calmback', 'styring', 'Rolig kamera: går figuren mot deg i ca. ett sekund, svinger kameraet mykt bak figuren', true, () => calmBack, kp(CALM.backKey, (v) => { calmBack = v; })),
   fl('calmside', 'styring', 'Rolig kamera: går figuren til siden i ca. ett sekund, glir kameraet sakte bak figuren', true, () => calmSide, kp(CALM.sideKey, (v) => { calmSide = v; })),
@@ -2747,7 +2754,7 @@ const SETTINGS = [
   rg('fov', 'kamera', 'Synsfelt (grader; å flytte den velger selv og slår av automatikken)', 52, 38, 80, 1, () => (fovManual ? fovSet : Math.round(fovAutoCur)), (v) => { fovSet = v; store.set('tlm.fov', v); if (!fovManual) { fovManual = true; store.set('tlm.fovauto', false); } logEv('kamera', `synsfelt valgt ${v}`); }, { digits: 0 }),
   fl('maalblikk', 'kamera', 'Målblikk: hold GREP stille i to sekunder, så ser kameraet rolig mot neste mål og tilbake (bare å se; styring og hopp er uendret; av på Ekspert)', true, () => glanceSet, kp('tlm.maalblikk', (v) => { glanceSet = v; logEv('kamera', ggLog(v ? 'valg på' : 'valg av')); })),
   sl('utsikt', 'kamera', 'Utsikt: når du står stille høyt oppe (over ca. 2 enheter), trekker kameraet rolig ut og opp så du ser rommet under (Lett eller Full; økt synsfelt bare med automatisk synsfelt)', 'light', VC_STEPS, () => viewLevel, kp('tlm.utsikt', (v) => { viewLevel = vcNorm(v); logEv('kamera', vcLog(`valg ${viewLevel}`)); })),
-  rg('pitchbase', 'kamera', 'Kameravinkel (høyere = mer ovenfra)', 0.26, 0.05, 0.7, 0.01, () => pitchBase, kp('tlm.pitchbase', (v) => { pitchBase = v; if (viewMode !== 'first') cam.pitch = viewMode === 'shoulder' ? v - 0.08 : v; })),
+  rg('pitchbase', 'kamera', 'Kameravinkel (høyere = mer ovenfra)', PITCH0, 0.05, 0.7, 0.01, () => pitchBase, kp('tlm.pitchbase', (v) => { pitchBase = v; if (viewMode !== 'first') cam.pitch = viewMode === 'shoulder' ? v - 0.08 : v; })),
   fl('lookahead', 'kamera', 'Kameraet ser litt foran deg når du går', true, () => lookAheadOn, kp('tlm.lookahead', (v) => { lookAheadOn = v; })),
   fl('blob', 'kamera', 'Skygge under figuren og landingsmarkør', true, () => blobOn, kp('tlm.blob', (v) => { blobOn = v; })),
   sl('view', 'kamera', 'Kamerasyn / View', DEFAULT_VIEW, [['third', '3. person (bak figuren)'], ['shoulder', 'Over skulderen (som PUBG)'], ['first', '1. person (prøve)']], () => viewMode, setViewMode),
@@ -2758,7 +2765,7 @@ const SETTINGS = [
   fl('camassist', 'kamera', 'Kameraet hjelper (over vegger, i fall og klatring)', true, () => camAssist, kp('tlm.camassist', (v) => { camAssist = v; })),
   fl('fade', 'kamera', 'Tone ut ting som står i veien for kameraet', true, () => fadeOn, kp('tlm.fade', (v) => { fadeOn = v; })),
   rg('fadeop', 'kamera', 'Utoning: synlighet (lavt = gjennomsiktig)', 0.16, 0.04, 0.7, 0.02, () => fadeOp, kp('tlm.fadeop', (v) => { fadeOp = v; }), { pct: true }),
-  rg('camdist', 'kamera', 'Kameraavstand', 5.5, 3, 9, 0.1, () => cam.dist, kp('tlm.camdist', (v) => { cam.dist = v; camDistSet = v; })),
+  rg('camdist', 'kamera', 'Kameraavstand', CAMDIST0, 3, 9, 0.1, () => cam.dist, kp('tlm.camdist', (v) => { cam.dist = v; camDistSet = v; })),
   // Hjelp og tekst
   sl('compassmode', 'hjelp', 'Retningshjelp mot neste hinder', 'both', [['both', 'Kompass og gulvpil'], ['compass', 'Bare kompass'], ['arrow', 'Bare gulvpil'], ['off', 'Av']], () => compassMode, kp('tlm.compassmode', (v) => { compassMode = v; })),
   fl('turnsteps', 'spill', 'Figuren snur med små skritt når du snur raskt på stedet', true, () => turnStepsOn, kp('tlm.turnsteps', (v) => { turnStepsOn = v; })),
