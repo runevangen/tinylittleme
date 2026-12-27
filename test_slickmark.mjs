@@ -35,4 +35,6 @@ for (const l of ['nb', 'en']) assert.ok(DICT_KEYS[l].includes('slick.nograb'), `
   assert.ok(/slickmark:/.test(fs.readFileSync('settings_text.js', 'utf8'))); }
 // tegnekall: markeringen er ett mesh per glatt boks (ingen ekstra per flate)
 { const rv = fs.readFileSync('readable_view.js', 'utf8'); assert.ok(/slicks\.push\(/.test(rv) && !/scene\.add\(side/.test(rv)); }
+assert.ok(/b\.type === 'floor'\) continue;/.test(fs.readFileSync('readable_view.js', 'utf8')), 'R399: ikke merke på selve gulvet');
+{ const m = fs.readFileSync('main.js', 'utf8'); assert.ok(/let benchOn = false;/.test(m) && /fl\('bench', 'admin'/.test(m) && /adminOn \? `<button class="mbtn sec" id="mBench"/.test(m), 'R399: prøvebenken ligger ikke over brettene'); }
 console.log('test_slickmark ok');

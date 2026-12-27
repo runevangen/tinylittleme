@@ -146,7 +146,7 @@ export function createMarkerView({ scene, camera, LEVEL, player, P, $, isPlay, i
     }, 128);
     tex.wrapS = tex.wrapT = tex2.wrapS = tex2.wrapT = THREE.RepeatWrapping;
     for (const b of LEVEL.boxes) {
-      if (!b.slick || b.dyn) continue;
+      if (!b.slick || b.dyn || b.type === 'floor') continue;   // R399 (fra Rune): ikke noe merke på selve gulvet; det så ut som en lilla skygge som fulgte etter. Gulvet er like glatt, og hintet kommer første gang du sklir
       const sx = b.max[0] - b.min[0], sz = b.max[2] - b.min[2], t = tex.clone(), t2 = tex2.clone(); t.needsUpdate = t2.needsUpdate = true; t.repeat.set(Math.max(1, sx / 3), Math.max(1, sz / 3)); t2.repeat.set(Math.max(1, sx / 3), Math.max(1, sz / 3));
       const big = sx * sz > 16;                                                // stort glatt gulv (hele rommet): bare en glans rundt figuren, ikke striper over alt
       const mat = new THREE.MeshBasicMaterial({ map: t2, transparent: true, opacity: 0.0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, fog: false });

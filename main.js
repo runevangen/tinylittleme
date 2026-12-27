@@ -360,7 +360,7 @@ const buzz = (ms) => { if (vibOn && navigator.vibrate) try { navigator.vibrate(m
 // ---------- innstillinger som flagg (selve lista og panelet står lenger ned: SETTINGS) ----------
 let autosaveOn = store.get('tlm.autosave', true), lostReturnOn = store.get('tlm.lostreturn', true), failHintOn = store.get('tlm.failhint', true);
 let confirmNewOn = store.get('tlm.confirmnew', true);   // R86: bekreftelse før «Nytt spill» sletter (admin)
-let benchOn = store.get(BENCH.onKey, false);   // R376
+let benchOn = false; disk.remove(BENCH.onKey);   // R376, R399 (fra Rune): panelet ligger ikke over brettene; det åpnes for hånd (admin) og er lukket igjen på neste brett
 let confirm2On = store.get('tlm.confirm2', true), aimThrowOn = store.get('tlm.aimthrow', true), dblTapOn = store.get('tlm.dbltap', true), camRelayOn = store.get('tlm.camrelay', true), camSlop = store.get('tlm.camslop', CAM_SLOP), camHintShown = store.get('tlm.camhint', false);
 let showMapBtn = store.get('tlm.showmapbtn2', false), showCenter = store.get('tlm.showcenter2', false),   // v1.35: ◎ og kartknappen er av som standard (nye nøkler, så alle starter uten dem)
    stickDead = store.get('tlm.stickdead', 0.22), btnScale = store.get('tlm.btnscale', 1);
@@ -2833,7 +2833,7 @@ const SETTINGS = [
   sl('preset', 'styring', 'Styringsstil', DEFAULT_PRESET, Object.entries(PRESETS).map(([k, v]) => [k, v.label]), () => presetName, (v) => { presetName = v; store.set('tlm.preset4', v); applyPreset(v); store.set('tlm.custom4', {}); if (v === 'pubg') setViewMode('shoulder'); else if (v === 'mario') setViewMode('third'); helpLevel = 'normal'; inertia = 1; speedScale = 1; store.set('tlm.helplevel', 'normal'); store.set('tlm.inertia', 1); store.set('tlm.speedscale', 1); reapplyKnobs(); }),
   sl('platform', 'test', `Enhet (sjekket ved start: ${platform.auto === 'mobil' ? 'mobil' : 'PC'})`, 'auto', [['auto', 'Automatisk'], ['mobil', 'Mobil (berøring)'], ['pc', 'PC (mus og tastatur)']], () => platform.pref, (v) => { store.set('tlm.platform', v); setTimeout(() => location.reload(), 150); }),
   fl('qbtn', 'test', 'Vis vurderingsknappen ⚑ på skjermen', true, () => qbtnOn, kp('tlm.qbtn', (v) => { qbtnOn = v; applyUiFlags(); })),
-  fl('bench', 'test', 'PRØVEBENK: juster styring og kamera på skjermen mens du går, med to oppsett (A og B)', false, () => benchOn, (v) => benchSet(v)),
+  fl('bench', 'admin', 'PRØVEBENK: juster styring og kamera på skjermen mens du går, med to oppsett (A og B)', false, () => benchOn, (v) => benchSet(v)),
   fl('fps', 'test', 'Vis bilder per sekund (FPS)', false, () => fpsOn, kp('tlm.fps', (v) => { fpsOn = v; applyUiFlags(); })),
   // Admin: hoppinnstillinger og fininnstilling av mekanikker (verdiene lagres som egen «custom»)
   ...[...TUNE, ...ADMIN_TUNE].map(([k, label, min, max, st]) => ({ id: 'p_' + k, group: 'admin', type: 'range', label, min, max, step: st, get def() { return defOf(k); }, get: () => P[k], set: PSET(k), digits: 2 })),
@@ -4423,7 +4423,7 @@ const benchV = createBenchView({ T, lang: () => lang, rows: benchRows,
   onSwap: (to) => { if (to === benchSt.cur) return; const o = benchSwap(benchSt, to, benchLive()); benchSt = o.st; for (const [id, v] of o.set) SETTINGS.find((x) => x.id === id)?.set(v); benchSave('byttet'); buzz(12); },
   onReset: () => { for (const { s } of benchRows()) if (!['steermode', 'gyro'].includes(s.id) && s.get() !== s.def) s.set(s.def); benchSave('standard'); toast(T('bench.wasreset', { k: benchSt.cur })); },
   onClose: () => { benchSet(false); toast(T('bench.closed')); } });
-function benchSet(v) { benchOn = !!v; store.set(BENCH.onKey, benchOn); if (!benchOn) { benchV.hide(); logEv('prøvebenk', 'lukket'); return; } benchOpen(); }
+function benchSet(v) { benchOn = !!v; if (!benchOn) { benchV.hide(); logEv('prøvebenk', 'lukket'); return; } benchOpen(); }
 function benchOpen() { const o = benchLoad(store.get(BENCH.key, null), benchLive()); benchSt = o.st; benchV.show(benchSt, benchSub); for (const [id, v] of o.set) SETTINGS.find((x) => x.id === id)?.set(v); benchSave('åpnet'); }
 function benchTick() { if (!benchOn) return; if (!benchV.open) benchOpen(); benchV.vis(benchShown()); }
 const benchShown = () => mode === 'play' && !won && !menuOpen && !introSweep && !ov.active && !bld.active && !lab3dV.active && $('panel').classList.contains('hide');
@@ -4435,14 +4435,14 @@ function openDev() {
   $('start').innerHTML = `<h1>${T('dev.title')}</h1><p class="tag">${T('dev.sub')}</p>
     <button class="mbtn sec" id="mChg">${chg.buttonLabel(uncheckedCount(chgRows()), lang)}</button>
     ${menuVisible(testerCode(), validCode) ? `<button class="mbtn sec" id="mFix">${buttonLabel(uncheckedCount(fixList))}</button>` : ''}
-    <button class="mbtn sec" id="mBench">🎛 ${T('bench.title')}<small>${T('bench.sub')}</small></button>
+    ${adminOn ? `<button class="mbtn sec" id="mBench">🎛 ${T('bench.title')}<small>${T('bench.sub')}</small></button>` : ''}
     ${buildingGroupHtml(T('dev.lab'), items)}
     <button class="mbtn" id="devBack">${T('dh.back')}</button><div class="ver">v${VERSION}</div>`;
   logEv('spillutvikling', 'åpnet');
   if ($('mLab8')) $('mLab8').onclick = () => { unlockAudio(); logEv('byggeskole', `BETA 1 trykket (lab8, endret ${betaOf(QUICK_SITE)?.date || '?'})`); openSchool('hurtiglenke', QUICK_SITE); };   // R258
   if ($('mLab16')) $('mLab16').onclick = () => { unlockAudio(); logEv('byggeskole', `BETA 2 trykket (lab16, endret ${betaOf(QUICK_SITE16)?.date || '?'})`); openSchool('hurtiglenke', QUICK_SITE16); };   // R307
   if ($('mLab3d')) $('mLab3d').onclick = () => { unlockAudio(); openLab3d('spillutvikling'); };
-  $('mBench').onclick = () => { unlockAudio(); benchSet(true); hideStart(); toast(T('bench.tip')); };   // R376
+  if ($('mBench')) $('mBench').onclick = () => { unlockAudio(); benchSet(true); hideStart(); toast(T('bench.tip')); };   // R376
   $('mChg').onclick = () => { logEv('nytt', 'knapp'); openChanges(); };
   if ($('mFix')) $('mFix').onclick = () => openFixes(openDev);
   $('devBack').onclick = () => showStart();
