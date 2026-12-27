@@ -45,7 +45,9 @@ Dette er det sikreste i hele runden.
 Kollapsen når broen ryker under Tiny, planken som bøyer seg, klatring med krefter som tar slutt, Barnerommet, trollmannen med sekkene, Dukkehuset og brostumpene.
 
 ## Rettet med en gang
-Bare to funn er rettet, fordi de kom av at Rolig kamera ble standard samme dag (v2.483): «Vis meg» som ikke dreide bildet (NYB-3), og «opp» som ikke klatret når veggen sto på siden (NYB-2, KLATRE-1).
+To funn ble rettet samme dag, fordi de kom av at Rolig kamera ble standard samme dag (v2.483): «Vis meg» som ikke dreide bildet (NYB-3), og «opp» som ikke klatret når veggen sto på siden (NYB-2, KLATRE-1).
+
+I v2.484 er fire sikre feil rettet etter avtale: hintet «Trykk HOPP» ved klatring (NYB-1, KLATRE-2), kostnadslinja (BYGG-5, NYB-9, ANM-6), stjerner før bestått (BYGG-4, NYB-7) og skjulte beskjeder i byggeskjermen (NYB-4).
 
 ## Spørsmål de vil ha svar på
 Til deg, samlet fra alle seks. Issue-agenten kan starte her.

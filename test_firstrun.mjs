@@ -120,4 +120,12 @@ const idx = fs.readFileSync(new URL('./index.html', import.meta.url), 'utf8'), m
 for (const f of ['firstrun_logic', 'firstrun_view']) assert.ok(idx.includes(`'${f}'`), `${f} mangler i files i index.html`);
 assert.ok(/fl\('firstrun', 'spill'/.test(main) && /rg\('frhelpms', 'admin'/.test(main), 'SETTINGS har valgene');
 assert.ok(/logEv\('forstekjoring'/.test(main), 'hendelser logges som forstekjoring');
+// R395: ved en vegg å klatre på er det GREP, aldri HOPP (HOPP på veggen slipper taket)
+{
+  const { gripWall } = await import('./firstrun_logic.js'), L = JSON.parse(fs.readFileSync(new URL('./levels/bad.level.json', import.meta.url), 'utf8')).boxes;
+  assert.ok(gripWall(L, { x: 1, y: 0, z: 6 }, { x: 1.5, y: 12, z: 6 }), 'ved kurven'); assert.ok(gripWall(L, { x: 7.5, y: 12, z: 5 }, { x: 9.5, y: 27, z: 5 }), 'ved badekåpa');
+  assert.ok(!gripWall(L, { x: -8, y: 0, z: 6 }, { x: 1.5, y: 12, z: 6 }), 'for langt unna'); assert.ok(!gripWall(L, { x: 1, y: 0, z: 6 }, { x: 1, y: 0.5, z: 6 }), 'målet er ikke oppe'); assert.ok(!gripWall([{ min: [0, 0, 0], max: [1, 9, 1] }], { x: 0, y: 0, z: 0 }, { x: 0, y: 9, z: 0 }), 'ikke noe å gripe i');
+  const r = run('medium', (t) => (t < 5 ? { use: 'stick' } : { near: { jump: true, grab: true, climb: true } }), 20); assert.ok(r.shown.length && r.shown.every((s) => s[1] === 'grab'), 'bare GREP');
+  const q = run('medium', (t) => (t < 3 ? { use: 'stick' } : { near: { jump: true, climb: t > 18 } }), 24); assert.ok(q.shown.some((s) => s[1] === 'jump')); assert.ok(!q.shown.some((s) => s[0] > 18.1), 'hopp-hintet kommer ikke mens Tiny klatrer');
+}
 console.log('firstrun: ok');

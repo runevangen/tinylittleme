@@ -47,11 +47,18 @@ export const hintsSave = (s) => ({ used: { ...s.used }, shown: { ...s.shown } })
 // Spilleren brukte stikka/en knapp: hintet for den er ferdig (og vises aldri mer).
 export function noteUse(s, id) { if (!HINTS.includes(id)) return false; const first = !s.used[id]; s.used[id] = 1; return first; }
 // Hvilket hint skal vises nå? ctx: { diff, play, t (spilletid i s), near: { take, grab, jump } }. Retur: { show: id|null, hide: id|null, why }.
+// R395: er det en vegg å klatre på (grip) like ved figuren, og er målet oppe i samme retning? p og t: { x, y, z }
+export const GRIP_NEAR = { d: 2.2, up: 1.5, aim: 6 };
+export function gripWall(boxes, p, t) {
+  if (!t || t.y - p.y < GRIP_NEAR.up) return false; const off = (b, q) => Math.hypot(Math.max(b.min[0] - q.x, 0, q.x - b.max[0]), Math.max(b.min[2] - q.z, 0, q.z - b.max[2]));
+  return (boxes || []).some((b) => b.grip && b.max[1] - p.y > GRIP_NEAR.up && b.min[1] - p.y < 1.5 && off(b, p) < GRIP_NEAR.d && off(b, t) < GRIP_NEAR.aim);
+}
 export function stepHints(s, now, ctx) {
   const max = FR.maxShow[ctx.diff] ?? 0;
   if (!ctx.play || max <= 0) { const h = s.active; if (h) { s.active = null; s.lastEnd = now; } return { show: null, hide: h, why: 'av' }; }
   if (s.active) {
     const id = s.active;
+    if (id === 'jump' && ctx.near?.climb) { s.active = null; s.lastEnd = now - FR.hintGapMs; return { show: null, hide: id, why: 'klatring' }; }   // R395: «Trykk HOPP» på en vegg får figuren til å slippe taket
     if (s.used[id]) { s.active = null; s.lastEnd = now; return { show: null, hide: id, why: 'brukt' }; }
     if (now - s.t0 >= FR.hintMs) { s.active = null; s.lastEnd = now; return { show: null, hide: id, why: 'tid' }; }
     return { show: null, hide: null, why: '' };
@@ -59,7 +66,7 @@ export function stepHints(s, now, ctx) {
   if (now - s.lastEnd < FR.hintGapMs) return { show: null, hide: null, why: '' };
   const want = {
     stick: !s.used.stick && ctx.t >= FR.stickAfter,
-    jump: s.used.stick && !s.used.jump && ctx.t >= FR.jumpAfter && !!ctx.near?.jump,
+    jump: s.used.stick && !s.used.jump && ctx.t >= FR.jumpAfter && !!ctx.near?.jump && !ctx.near?.climb,
     take: !s.used.take && !!ctx.near?.take,
     grab: !s.used.grab && !!ctx.near?.grab,
   };

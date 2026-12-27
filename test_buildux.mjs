@@ -102,4 +102,10 @@ const mk = (n, sid) => { const L = lvl(n); P.ensurePlayGrid(L.build.sites); cons
   on.close('t'); log.length = 0; const lab = createBuildMode({ scene: { add() {}, remove() {} }, LEVEL: JSON.parse(JSON.stringify(lvl('bygglab'))), player, $: () => mkEl(), T: (k) => k, logEv() {}, toast() {}, TOUCH: true, buzz() {}, audio: {}, isPlay: () => true, isMenu: () => false, isBoss: () => false, isWon: () => false, isOv: () => false, getSnap: () => true, setSnap() {}, allParts: () => false, onChange() {}, levelId: 'bygglab', getBuildUx: () => true });
   lab.update(0.016, true); assert.ok(lab.open('lab1', { force: true })); assert.ok(lab.bux.on(), 'Bygglab sted 1 (bro): ny skjerm'); lab.close('t'); assert.ok(lab.open('lab2', { force: true })); assert.ok(lab.bux.on(), 'Bygglab sted 2 (trapp): nyeste skjerm (R226)'); lab.close('t');
 }
+// R395: kostnadslinja fylles, stjernene lyser først når stedet er bestått, og beskjeder synes i byggeskjermen
+{
+  const f = (await import('node:fs')).readFileSync, v = f(new URL('./buildux_view.js', import.meta.url), 'utf8').split('\n').map((l) => l.replace(/\/\/ .*$/, '')).join('\n'), b = f(new URL('./build.js', import.meta.url), 'utf8'), m = f(new URL('./main.js', import.meta.url), 'utf8');
+  assert.ok(/q\('\.bxbar i'\)\.style\.width = /.test(v) && /q\('\.bxbar'\)\.classList\.toggle\('over'/.test(v), 'koden for kostnadslinja står ikke i en kommentar'); assert.ok(!/info\.on \? info\.stars/.test(v), 'ingen stjerner for en bro som ikke er prøvd');
+  assert.ok(/toast\.sink = \(m\) => bld\.say\(m\)/.test(m) && /toast\.sink\?\.\(msg\)/.test(m) && /say: \(m\) => !!active/.test(b)); const { sayMs, SAY } = await import('./buildsay_view.js'); assert.equal(sayMs('kort'), SAY.ms); assert.ok(sayMs('x'.repeat(100)) > 4000 && sayMs('x'.repeat(999)) === SAY.max);
+}
 console.log('buildux-tester grønne');

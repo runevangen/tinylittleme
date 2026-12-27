@@ -151,11 +151,13 @@ export function createBuildUx(ctx) {
 
   // ---- tekster og knapper (bare når noe er endret) ----
   function labelsNow(info) {
-    const sig = [info.sim, info.done, info.speed, info.cost, info.budget, info.rods, info.maxRods, info.stars, info.on, mat(), ctx.getReal?.() ? 'R' : '', ctx.getReal?.() && ctx.getObj?.() ? 'O' : '', info.canUndo, info.name, info.tag, info.betaTag, info.nOf, ctx.lang?.(), shownMats(allowedNow()).join(), land.isLand() ? 'L' : 'P', ctx.hasDouble?.() ? 'D' : '', ctx.getDouble?.() === false ? 'x' : ''].join('|');
+    const sig = [info.sim, info.done, info.speed, info.cost, info.budget, info.rods, info.maxRods, info.best, info.on, mat(), ctx.getReal?.() ? 'R' : '', ctx.getReal?.() && ctx.getObj?.() ? 'O' : '', info.canUndo, info.name, info.tag, info.betaTag, info.nOf, ctx.lang?.(), shownMats(allowedNow()).join(), land.isLand() ? 'L' : 'P', ctx.hasDouble?.() ? 'D' : '', ctx.getDouble?.() === false ? 'x' : ''].join('|');
     if (sig === lastSig) return; lastSig = sig;
     q('.bxback').setAttribute('aria-label', T('build.back')); q('.bxback').textContent = '←'; q('.bxmore').setAttribute('aria-label', T('bux.more'));
-    const nm = q('.bxname b'), stars = q('.bxname i'); nm.textContent = info.tag || (info.nOf ? T('bux.site', { name: info.name, n: info.nOf.n, of: info.nOf.of }) : info.name); nm.parentNode?.classList?.toggle?.('long', String(nm.textContent || '').length > 32); nm.parentNode?.setAttribute?.('aria-label', T('bn.tap')); nm.parentNode?.setAttribute?.('role', 'button'); nm.parentNode?.classList?.toggle?.('beta', !!info.beta); stars.textContent = starText(info.on ? info.stars : info.best || 0); if (info.betaDate && stars.ownerDocument) { const d = stars.ownerDocument.createElement('small'); d.textContent = info.betaDate; stars.appendChild(d); }   // R322: datoen for siste endring av BETA 1/BETA 2
-    const ct = q('.bxct'); ct.textContent = (info.budgetShown ? T('bux.cost', { c: info.cost, budget: info.budget }) : T('bux.costPlain', { c: info.cost })) + (info.maxRods ? ' · ' + T('bux.rods', { n: info.rods, max: info.maxRods }) : ''); ct.setAttribute('aria-label', info.maxRods ? T('bux.rodsAria', { n: info.rods, max: info.maxRods }) : '');   // R237: stavbudsjett som ikon og tall q('.bxcost').classList.toggle('over', !!info.over); q('.bxbar').classList.toggle('over', !!info.over); q('.bxbar i').style.width = Math.round(100 * info.ratio) + '%';
+    const nm = q('.bxname b'), stars = q('.bxname i'); nm.textContent = info.tag || (info.nOf ? T('bux.site', { name: info.name, n: info.nOf.n, of: info.nOf.of }) : info.name); nm.parentNode?.classList?.toggle?.('long', String(nm.textContent || '').length > 32); nm.parentNode?.setAttribute?.('aria-label', T('bn.tap')); nm.parentNode?.setAttribute?.('role', 'button'); nm.parentNode?.classList?.toggle?.('beta', !!info.beta); stars.textContent = starText(info.best || 0);   /* R395: stjernene lyser først når du har bestått */ if (info.betaDate && stars.ownerDocument) { const d = stars.ownerDocument.createElement('small'); d.textContent = info.betaDate; stars.appendChild(d); }   // R322: datoen for siste endring av BETA 1/BETA 2
+    // R237: stavbudsjett som ikon og tall. R395: kommentaren sto midt på linja og slo av kostnadslinja
+    const ct = q('.bxct'); ct.textContent = (info.budgetShown ? T('bux.cost', { c: info.cost, budget: info.budget }) : T('bux.costPlain', { c: info.cost })) + (info.maxRods ? ' · ' + T('bux.rods', { n: info.rods, max: info.maxRods }) : ''); ct.setAttribute('aria-label', info.maxRods ? T('bux.rodsAria', { n: info.rods, max: info.maxRods }) : '');
+    q('.bxcost').classList.toggle('over', !!info.over); q('.bxbar').classList.toggle('over', !!info.over); q('.bxbar i').style.width = Math.round(100 * info.ratio) + '%';
     const okM = allowedNow(), slots = matSlots(okM);
     for (const m of BUX_VIEW_MATS) {
       const b = q(`[data-bx="${m.id}"]`), mi = matInfo(m.id), em = b.parentNode.querySelector('em');
@@ -355,7 +357,7 @@ export function createBuildUx(ctx) {
     if (!mir.avail() && mir.state) mir.cancel('avbrutt (prøve eller av)'); mir.sync();
     const b = B(), info = ctx.info(), bd = budgetOf({ site: site(), cost: info.cost, stageBudget: info.stageBudget });
     const full = { ...info, ...bd, budgetShown: true, canUndo: !!b.history.length, speed: grid.speed };
-    labelsNow(full); land.plate({ ...full, starsText: starText(info.on ? info.stars : info.best || 0) }, bd.over); land.applyLocks(); land.fixMat();
+    labelsNow(full); land.plate({ ...full, starsText: starText(info.best || 0) }, bd.over); land.applyLocks(); land.fixMat();
   }
   function hint() {
     if (!on() || ctx.isSim()) return '';
