@@ -1,4 +1,4 @@
-// R401 (fra Rune): åpningen av spillet som tegneserie: «IKKE ta denne», «Bare én …» og «Å nei.». Alle tre bildene på én skjerm; ett trykk hvor som helst går videre.
+// R401 (fra Rune): åpningen av spillet som tegneserie: «IKKE ta denne», «Bare én …», «KRYMP!» og «Å nei.». Alle bildene på én skjerm; ett trykk hvor som helst går videre.
 // Rene SVG-strenger (test_opening.mjs); tekstene ligger i i18n.js (op.*). Gule drops, ikke piller: barn kan også spille.
 import { heroSVG } from './story.js';
 
@@ -7,13 +7,15 @@ const CSS = `#story.sop{padding:max(8px,env(safe-area-inset-top)) max(10px,env(s
 #story .opw{height:100%;width:100%;max-width:460px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px}
 #story .opr{flex:0 1 auto;min-height:0;width:100%;display:flex;flex-direction:column;gap:8px}
 #story .opr div{flex:0 1 auto;min-height:0;aspect-ratio:340/184;border:4px solid #1d2433;border-radius:3px;overflow:hidden;background:#fff}
+#story .opr section{flex:0 1 auto;min-height:0;aspect-ratio:340/184;display:flex;gap:8px}#story .opr section div{flex:1 1 0;min-width:0;aspect-ratio:auto}
+#story .opr.o4{max-width:calc((100dvh - 200px)*.7)}#story .o4>div,#story .o4>section{aspect-ratio:340/156}
 #story .opr svg.op{display:block;width:100%;height:100%}
-#story .opr div:nth-child(1){transform:rotate(-.5deg)}#story .opr div:nth-child(3){transform:rotate(.5deg)}
-#story .opw p{color:#1d2433;font:700 16px/1.3 system-ui}#story .opw small{color:#5d5138;font-size:13px}#story .opw button{padding:12px 30px}
-@media (orientation:landscape){#story .opw{max-width:none}#story .opr{flex-direction:row;justify-content:center}#story .opr div{flex:1 1 0;max-width:calc((100dvh - 150px)*1.8)}}
-@media (prefers-reduced-motion:no-preference){#story .opr div{animation:opin .32s ease-out both}#story .opr div:nth-child(2){animation-delay:.45s}#story .opr div:nth-child(3){animation-delay:.9s}@keyframes opin{from{opacity:0;translate:0 10px}}}`;
+#story .opr>:first-child{transform:rotate(-.5deg)}#story .opr>:last-child{transform:rotate(.5deg)}
+#story .opw p{text-wrap:balance;color:#1d2433;font:700 16px/1.3 system-ui}#story .opw small{color:#5d5138;font-size:13px}#story .opw button{padding:12px 30px}
+@media (orientation:landscape){#story .opr.o4{max-width:none}#story .opw{max-width:none}#story .opr{flex-direction:row;justify-content:center}#story .opr>div,#story .opr>section{flex:1 1 0;max-width:calc((100dvh - 150px)*1.8)}#story .opr section div{max-width:none}}
+@media (prefers-reduced-motion:no-preference){#story .opr div{animation:opin .32s ease-out both;animation-delay:calc(var(--i,0)*.45s)}@keyframes opin{from{opacity:0;translate:0 10px}}}`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const FACE = { lur: '<path d="M33 42 Q42 46 48 39" stroke="#222" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M28 26 L37 26 M43 22 Q48 17 53 22" stroke="#7a4a22" stroke-width="2.5" stroke-linecap="round"/>', redd: '<ellipse cx="40" cy="43" rx="5" ry="4" fill="#222"/><path d="M28 27 L36 24 M44 24 L52 27" stroke="#7a4a22" stroke-width="2.5" stroke-linecap="round"/>' };
+const FACE = { lur: '<path d="M33 42 Q42 46 48 39" stroke="#222" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M28 26 L37 26 M43 22 Q48 17 53 22" fill="none" stroke="#7a4a22" stroke-width="2.5" stroke-linecap="round"/>', redd: '<ellipse cx="40" cy="43" rx="5" ry="4" fill="#222"/><path d="M28 27 L36 24 M44 24 L52 27" stroke="#7a4a22" stroke-width="2.5" stroke-linecap="round"/>' };
 // spillets egen figur (heroSVG) i en gitt høyde, med nytt ansiktsuttrykk; (x, y) er mellom føttene
 export function figure(x, y, h, pose, face) {
   const mouth = /<path d="M32 41 Q40 49 48 41"[^>]*\/>/;
@@ -30,12 +32,20 @@ function bubble(x, y, text, tx, ty) {
   const w = text.length * 13 + 30, a = 9;
   return `<g stroke="#1d2433" stroke-width="3" stroke-linejoin="round" fill="#fff"><path d="M${x - a} ${y + 14}L${tx} ${ty}L${x + a} ${y + 14}Z"/><rect x="${x - w / 2}" y="${y - 21}" width="${w}" height="40" rx="19"/></g><path d="M${x - a + 2} ${y + 12}h${a * 2 - 4}v7h${-(a * 2 - 4)}Z" fill="#fff"/><text x="${x}" y="${y + 6.5}" text-anchor="middle" font-size="22" font-weight="900" fill="#1d2433">${esc(text)}</text>`;
 }
+// ordet «KRYMP!» med hvit kant, og pilen mellom figurene
+const word = (x, y, size, t) => `<text transform="translate(${x} ${y}) rotate(-8)" font-size="${size}" font-weight="900" text-anchor="middle" fill="#e5484d" stroke="#fff" stroke-width="${size / 5}" paint-order="stroke">${esc(t)}</text>`;
+const arrow = (x, y) => `<path d="M${x} ${y}h16m-7-6l7 6-7 6" stroke="#1d2433" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+const rays = (x, y, bg, c) => `<rect width="340" height="184" fill="${bg}"/>${Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2, q = (b) => `${(x + Math.cos(b) * 400).toFixed(0)} ${(y + Math.sin(b) * 400).toFixed(0)}`; return `<path d="M${x} ${y}L${q(a)}L${q(a + 0.19)}Z" fill="${c}"/>`; }).join('')}`;
+// Bildene er 340 × 156 (lavere enn slutten), så tre rader får plass i høyden på en mobil uten at noe kuttes.
+// R418 (fra Rune: vanskelig å forstå at du er krympet): fire bilder i tre rader. Krympingen har sitt eget bilde, og glasset fra bilde én er kjempestort i det siste
 export function openingPanels(T) {
-  const { w, h } = OPENING, S = (label, s) => `<div><svg class="op" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(label)}" font-family="system-ui,sans-serif">${s}</svg></div>`;
+  const { w, h } = OPENING, H = 166, S = (label, s, vw = w) => `<div><svg class="op" viewBox="0 28 ${vw} ${h - 28}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(label)}" font-family="system-ui,sans-serif">${s}</svg></div>`;
+  const tiny = (x, size) => figure(x, 172, size, 'cheer', 'redd');
   return [
-    S(T('op.a1'), tiles(w, h, '#cfe3e0', '#b9d3d0') + '<rect x="22" y="10" width="296" height="166" rx="8" fill="#f7f3ea" stroke="#8b7d63" stroke-width="5"/><rect x="33" y="21" width="274" height="144" fill="#dcd0b6"/><rect x="33" y="156" width="274" height="9" fill="#a8936a"/><circle cx="160" cy="100" r="74" fill="#ffd23f" opacity=".28"/>' + bottle(44, 156, 32, 74, '#7fb7d9') + bottle(82, 156, 24, 52, '#8ccf9f') + jar(160, 156, 1.42, T) + HAND),
-    S(T('op.a2'), tiles(w, h, '#d9e6f2', '#c3d5e6') + figure(120, 256, 250, 'hi', 'lur') + '<circle cx="196" cy="134" r="22" fill="#ffd23f" opacity=".45"/>' + drop(196, 134, 11) + bubble(250, 40, T('op.one'), 168, 84) + jar(296, 182, 0.95, T)),
-    S(T('op.a3'), tiles(w, 112, '#b8cfd0', '#a3bdbe') + '<rect y="112" width="340" height="72" fill="#d8c3a0"/><path d="M0 112H340" stroke="#a98f66" stroke-width="5"/><path d="M40 112L-30 184M125 112L95 184M215 112L245 184M300 112L370 184" stroke="#b79f78" stroke-width="3"/><path d="M214 172Q204 116 246 106Q332 94 362 152V172Z" fill="#5b7fc7" stroke="#32508c" stroke-width="4"/><path d="M224 158Q234 126 276 126" stroke="#dfe8ff" stroke-width="5" fill="none" stroke-linecap="round"/>' + drop(66, 150, 21) + figure(140, 165, 52, 'cheer', 'redd') + bubble(140, 52, T('op.ohno'), 140, 106)),
+    '<section>' + S(T('op.a1'), tiles(H, h, '#cfe3e0', '#b9d3d0') + `<rect x="-4" y="150" width="${H + 8}" height="40" fill="#f7f3ea" stroke="#8b7d63" stroke-width="4"/><circle cx="58" cy="98" r="66" fill="#ffd23f" opacity=".28"/>` + jar(58, 151, 1.42, T) + `<g transform="translate(-122 14)">${HAND}</g>`, H)
+      + S(T('op.a2'), tiles(H, h, '#d9e6f2', '#c3d5e6') + figure(62, 260, 192, 'hi', 'lur') + '<circle cx="125" cy="166" r="19" fill="#ffd23f" opacity=".45"/>' + drop(125, 166, 10) + bubble(80, 56, T('op.one'), 70, 86), H) + '</section>',
+    S(T('op.a3'), rays(60, 100, '#fff1c9', '#ffe08a') + '<path d="M0 172H340" stroke="#c9a24a" stroke-width="4"/>' + tiny(56, 142) + arrow(108, 134) + tiny(166, 92) + arrow(204, 146) + tiny(248, 54) + arrow(274, 156) + tiny(316, 28) + word(186, 70, 34, T('op.shrink')) + word(262, 104, 21, T('op.shrink').toLowerCase().replace('!', '')) + word(312, 134, 13, T('op.shrink').toLowerCase().replace('!', ''))),
+    S(T('op.a4'), tiles(w, 140, '#b8cfd0', '#a3bdbe') + '<rect y="140" width="340" height="44" fill="#d8c3a0"/><path d="M0 140H340" stroke="#a98f66" stroke-width="5"/>' + jar(256, 174, 1.9, T) + drop(166, 158, 15) + loot('brush', 122, 175, 0.86, 5) + figure(72, 173, 45, 'cheer', 'redd') + bubble(78, 66, T('op.ohno'), 73, 120)),
   ];
 }
 // R414 (fra Rune): slutten: hvem «noen» var, flasken er full, og Tiny blir stor igjen
@@ -54,12 +64,13 @@ export function endingPanels(T) {
     S(T('end.a3'), tiles(w, 132, '#ffe9cf', '#f3d6b4') + floor(132) + '<rect x="24" y="14" width="74" height="86" rx="6" fill="#bfe6ff" stroke="#8b7d63" stroke-width="5"/><path d="M36 74L72 26M54 88L88 44" stroke="#fff" stroke-width="5" opacity=".7"/>' + wc(270, 176, 0.72, draugFace(0, -72, 30, -1)) + figure(136, 260, 252, 'hi') + bubble(246, 48, T('end.back'), 264, 92)),
   ];
 }
-// felles visning: tre bilder, én linje og én knapp; ett trykk hvor som helst går videre
+// felles visning: bildene, én kort tekst og én knapp; ett trykk hvor som helst går videre
 export const showOpening = (el, o) => showComic(el, { panels: openingPanels(o.T), text: o.T('op.goal'), btn: o.T('op.go'), skip: o.T('story.skip'), ...o });
 export const showEndingComic = (el, o) => showComic(el, { panels: endingPanels(o.T), text: o.T('story.end'), btn: o.T('story.endBtn'), skip: o.time ? `${o.T('story.endTotal')}: ${o.time}` : '', ...o });
 export function showComic(el, { panels, text, btn, skip, onDone, doc = document }) {
   if (!doc.getElementById('opcss')) { const st = doc.createElement('style'); st.id = 'opcss'; st.textContent = CSS; doc.head.appendChild(st); }
-  el.innerHTML = `<div class="opw"><div class="opr">${panels.join('')}</div><p>${esc(text)}</p><button class="sgo">${esc(btn)}</button>${skip ? `<small>${esc(skip)}</small>` : ''}</div>`;
+  let i = 0; const pics = panels.join('').replace(/<div>/g, () => `<div style="--i:${i++}">`);   // bildene kommer ett for ett, i leserekkefølge
+  el.innerHTML = `<div class="opw"><div class="opr${/<section>/.test(pics) ? ' o4' : ''}">${pics}</div><p>${esc(text)}</p><button class="sgo">${esc(btn)}</button>${skip ? `<small>${esc(skip)}</small>` : ''}</div>`;
   el.classList.add('sop'); el.classList.remove('hide'); let done = false;
   const end = (e) => { if (e) { e.stopPropagation(); e.preventDefault?.(); } if (done) return; done = true; el.classList.add('hide'); el.classList.remove('sop'); el.onclick = null; onDone?.(); };
   el.onclick = end; el.querySelector('.sgo').onclick = end; return end;

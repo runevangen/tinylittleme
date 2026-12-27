@@ -2,6 +2,7 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r418-krymping', version: '2.496', date: '2026-12-27', title: 'Åpningen viser tydelig at du blir krympet: et eget bilde, og en setning om det.', how: 'Trykk NYTT SPILL i hovedmenyen. Se på de fire bildene før du trykker KLATRE OPP.', level: '', spot: null },
   { id: 'r417-lasteskjerm', version: '2.495', date: '2026-12-27', title: 'Spillet laster raskere, og Tiny går over en bro som viser hvor langt det er igjen.', how: 'Lukk spillet helt og åpne det på nytt. Tar det over et halvt sekund, går Tiny mot flagget mens prosenten teller.', level: '', spot: null },
   { id: 'r412-draaper', version: '2.494', date: '2026-12-27', title: 'Hvert rom gir én dråpe, og flasken på loftet i Dukkehuset fylles.', how: 'Fullfør Nivå 1 og trykk NESTE BRETT. En dråpe faller i flasken på loftet, og det står hvor mange av seks du har.', level: 'bad', spot: null },
   { id: 'r413-ett-dogn', version: '2.494', date: '2026-12-27', title: 'Seks rom gjennom ett døgn, og tre ekstrarom i kjelleren.', how: 'Åpne DUKKEHUSET fra menyen: seks rom, og tre ekstrarom under. Start Nivå 2 og Nivå 3 og se at lyset blir varmere mot kvelden.', level: 'barnerom', spot: null },
