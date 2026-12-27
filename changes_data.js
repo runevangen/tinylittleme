@@ -2,6 +2,7 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r401-aapning', version: '2.489', date: '2026-12-27', title: 'Ny åpning: tre bilder viser hvorfor Tiny er så liten.', how: 'Trykk Velg brett og start Nivå 1 på nytt. Du skal se tre bilder på én skjerm. Ett trykk hvor som helst starter brettet.', level: 'bad', spot: null },
   { id: 'r400-ti-valg', version: '2.488', date: '2026-12-27', title: '⚙ viser ti valg, og resten ligger bak «Flere valg».', how: 'Trykk ⚙. Du skal se ti valg med korte navn. Trykk «Flere valg» nederst: alt du hadde stilt inn, skal være som før.', level: '', spot: null },
   { id: 'r400-poeng', version: '2.488', date: '2026-12-27', title: 'Poeng og merker er borte: målskjermen viser tid og det du har samlet.', how: 'Fullfør et brett og se på målskjermen. Den skal vise tid, smuler og delmål, men ingen poengsum og ingen medaljer.', level: 'bad', spot: null },
   { id: 'r399-stopp', version: '2.487', date: '2026-12-27', title: 'Rolig kamera stopper når du slipper stikka, og opp er alltid opp i bildet.', how: 'Gå mot deg selv til bildet begynner å svinge, og slipp stikka midt i svingen. Bildet skal stoppe nesten med en gang. Skyv så stikka opp: Tiny skal gå rett innover i bildet.', level: 'bad', spot: null },

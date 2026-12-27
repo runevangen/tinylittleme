@@ -125,6 +125,7 @@ import { createTopBand } from './topband_view.js';   // R53: dynamisk toppbånd
 import { PRIO } from './topband_logic.js';
 import { slickGrabNear, createSlickWarn } from './slickmark_logic.js';   // R229: «Glatt – kan ikke gripes»
 import { createSlickTracker, nextLevelOf, isLastLevel } from './workshop_logic.js';   // R63: verkstedet: glatte flater og nivårekkefølge
+import { OPENING, showOpening } from './opening_view.js';   // R401: åpningen som tegneserie
 import { introKey, shouldShowIntro, finishData, winHTML, noPoints, showCard, heroSVG, totals, endHTML } from './story.js';
 import { firstTarget, reachedFirst, createSweep, sweepPose } from './intro.js';
 import { createIntroView } from './intro_view.js';
@@ -4064,7 +4065,8 @@ addEventListener('resize', resize); resize();
 function showIntro() {
   const n = levelInfo?.n; if (!shouldShowIntro({ n, enabled: storyOn, resumed, seen: store.get(`tlm.storySeen.${levelId}`, false) })) { if (!resumed) introBegin(); return; }
   menuOpen = true; keys.clear(); touch.x = touch.y = 0; touch.jump = touch.grab = touch.carry = false; logEv('fortelling', `nivå ${n}`);
-  showCard($('story'), { art: heroArt('hi'), title: T(`story.title.${n}`), text: T(`story.${n}`), btn: T('story.go'), skip: T('story.skip'), onDone: () => { menuOpen = false; store.set(`tlm.storySeen.${levelId}`, true); introBegin(); } });
+  const done = () => { menuOpen = false; store.set(`tlm.storySeen.${levelId}`, true); introBegin(); };
+  n === OPENING.level ? showOpening($('story'), { T, onDone: done }) : showCard($('story'), { art: heroArt('hi'), title: T(`story.title.${n}`), text: T(`story.${n}`), btn: T('story.go'), skip: T('story.skip'), onDone: done });
 }
 function showEnding() {
   logEv('avslutning');
