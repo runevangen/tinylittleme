@@ -1,7 +1,8 @@
 // R369 (fra Rune): Dodraugen «Titteren». Når tiny står høyt oppe på badet, kikker to store øyne over dokanten og følger ham. Går han nærmere, blunker den og dukker med et plask.
+// R414 (fra Rune): Dodraugen er «noen» som har flyttet på alt. I hvert av de seks rommene dukker den opp med én ting den har tatt (doen, lekebøtta, kjøkkenvasken); svaret kommer i slutten.
 // Bare pynt: ingen fysikk, ingen fare, ingen poeng. Ren logikk (node-testet i test_draug.mjs); modellen ligger i draug_view.js.
 export const DRAUG = {
-  key: 'tlm.draug', seenKey: 'tlm.draugseen', def: 'sjelden', chance: 0.4,   // første gang noensinne kommer den alltid; siden i 4 av 10 runder
+  key: 'tlm.draug', seenKey: 'tlm.draugrooms', def: 'sjelden', chance: 0.4,   // første gang i hvert rom kommer den alltid; siden i 4 av 10 runder
   high: 11,                    // så høyt over gulvet må tiny stå (enheter à 5 cm: kurven er 12)
   settle: 0.9,                 // s: så lenge må han ha sikt til doen der oppe (til sammen)
   near: 13, far: 75,           // nærmere enn near: den dukker; lenger unna enn far: den kommer ikke
@@ -11,16 +12,19 @@ export const DRAUG = {
 };
 export const draugMode = (v) => (['av', 'sjelden', 'alltid'].includes(v) ? v : DRAUG.def);
 export const draugRoll = (mode, seenBefore, rnd = Math.random) => mode === 'alltid' || (mode === 'sjelden' && (!seenBefore || rnd() < DRAUG.chance));
-// hvor den sitter: midt i hullet i do-skåla. Brett uten do får ingen
+// det den har tatt i hvert rom (tegnes i draug_view.js, tekst: draug.saw.<ting>)
+export const DRAUG_THINGS = { bad: 'borste', barnerom: 'sokk', kjokken: 'skje', bad2: 'and', barnerom2: 'bamse', kjokken2: 'drops' };
+// hvor den sitter: i do-skåla, lekebøtta eller kjøkkenvasken. Andre brett får ingen
+const HOMES = [['do', (q) => q.kind === 'toilet_bowl', (q) => q.group === 'do'], ['leke', (q) => /^lekebotte_/.test(q.id || '')], ['vask', (q) => q.id === 'vaskeskap_k']];
 export function draugSpot(level) {
-  const b = (level.boxes || []).filter((q) => q.kind === 'toilet_bowl'); if (!b.length) return null;
+  const home = HOMES.find(([, f]) => (level.boxes || []).some(f)); if (!home) return null; const b = level.boxes.filter(home[1]), own = level.boxes.filter(home[2] || home[1]);
   const mn = [0, 1, 2].map((i) => Math.min(...b.map((q) => q.min[i]))), mx = [0, 1, 2].map((i) => Math.max(...b.map((q) => q.max[i])));
-  return { x: (mn[0] + mx[0]) / 2, y: mx[1], z: (mn[2] + mx[2]) / 2, rx: (mx[0] - mn[0]) / 2, rz: (mx[2] - mn[2]) / 2 };
+  return { x: (mn[0] + mx[0]) / 2, y: mx[1], z: (mn[2] + mx[2]) / 2, rx: (mx[0] - mn[0]) / 2, rz: (mx[2] - mn[2]) / 2, home: home[0], own };
 }
-// fri sikt fra a til b ([x, y, z])? Do-delene og byggede ting teller ikke
-export function clearSight(boxes, a, b) {
+// fri sikt fra a til b ([x, y, z])? Do-delene (eller `own`: bøtta den sitter i) og byggede ting teller ikke
+export function clearSight(boxes, a, b, own = null) {
   for (const q of boxes) {
-    if (q.group === 'do' || q.gone) continue; let t0 = 0, t1 = 1;
+    if (q.group === 'do' || q.gone || own?.includes(q)) continue; let t0 = 0, t1 = 1;
     for (let i = 0; i < 3 && t0 <= t1; i++) { const d = b[i] - a[i]; if (Math.abs(d) < 1e-9) { if (a[i] < q.min[i] || a[i] > q.max[i]) t1 = -1; continue; } const u = (q.min[i] - a[i]) / d, v = (q.max[i] - a[i]) / d; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); }
     if (t0 < t1 && t0 > 0.001) return false;
   }

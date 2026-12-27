@@ -140,7 +140,7 @@ const pl = (id) => L.gates.plates.find((q) => q.id === id), box = (id) => L.boxe
   assert.equal(nextLevelOf(ids, 7).id, 'stue'); assert.equal(nextLevelOf(ids, 8).id, 'verksted', 'neste nivå etter Stuen er Verkstedet'); assert.equal(nextLevelOf(ids, 9), null); assert.equal(nextLevelOf(ids, 0).n, 1); assert.equal(nextLevelOf(ids, undefined), null);
   assert.equal(nextLevelOf(ids.filter((q) => q.n !== 8), 7).id, 'verksted', 'nextLevelOf hopper over hull');
   assert.ok(isLastLevel(ids, 9) && !isLastLevel(ids, 7) && !isLastLevel(ids, undefined) && lastLevelN(ids) === 9);
-  assert.ok(main.includes('nextLevelOf(LEVELS, levelInfo.n)'), 'main.js bruker nextLevelOf');
+  assert.ok(/nextLevelOf\(LEVELS\.filter\(\(l\) => !!l\.extra === !!levelInfo\.extra\), levelInfo\.n\)/.test(main), 'main.js bruker nextLevelOf');
   const d = finishData({ n: 9, nextExists: false, clock: 120, stats: { squashed: 1 }, crumbs: 10, crumbTotal: 10, points: 100, prevBest: 0, flew: false }); assert.ok(d.last, 'siste nivå gir avslutningen');
   assert.ok(/win\.ending/.test(main) && main.includes('showEnding') && main.includes("T('win.all')"), 'målskjermen viser «alle nivåene klart» og knappen til avslutningen');
 }

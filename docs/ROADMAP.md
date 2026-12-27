@@ -38,6 +38,14 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R415 · Fra Rune: et brobrett åpnes når et rom er klart (v2.494)
+Rekkefølgen står i `BRIDGE_OF` (`dag_logic.js`). Vises på målskjermen, i Dukkehuset og under BROBRETT i Velg brett.
+### [x] R414 · Fra Rune: Dodraugen er «noen» (v2.494)
+Én ting per rom (`DRAUG_THINGS`), alltid første gang i hvert rom. Svaret kommer i slutten, som er tre tegneseriebilder.
+### [x] R413 · Fra Rune: seks rom på ett døgn, tre ekstrarom (v2.494)
+Ekstrarommene har `extra: true` i `LEVELS` og åpnes når flasken er full. Lyset følger `DAY` i `dag_logic.js`.
+### [x] R412 · Fra Rune: én dråpe per rom i flasken (v2.494)
+Bare hovedrommene teller. Mangler et rom etter Nivå 6, går veien tilbake til det, og slutten venter.
 ### [x] R411 · BYGG-6: godkjent trapp lå sammenrast i rommet (v2.493)
 Rommet regnet bygget på nytt uten stive ledd. Nå brukes samme byggefysikk som i PRØV.
 ### [x] R407 · Fra Rune: gjør alle 16 stedene ulike (v2.493)

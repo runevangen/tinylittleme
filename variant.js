@@ -1,7 +1,7 @@
 // Nivå 4–6 som egne rom (R12): stemning (kveld/natt), fargepalett, rekvisitter og én vri per rom.
 // Ren logikk uten three (testes i node, test_variant.mjs). Tegningen ligger i variant_view.js.
 // Dataene kommer fra `variant` i scenen/brettet (laget av tools/make_variants.mjs):
-//   { mood: 'evening'|'night'|'dusk', twist: { type: 'water'|'lights'|'train', ... }, props: [{ type, x, z, ... }] }
+//   { mood: 'afternoon'|'late'|'evening'|'night'|'dawn', twist: { type: 'water'|'lights'|'train', ... }, props: [{ type, x, z, ... }] }
 const rgb = (h) => [(h >> 16) & 255, (h >> 8) & 255, h & 255].map((v) => v / 255);
 const hex = (c) => (Math.round(c[0] * 255) << 16) | (Math.round(c[1] * 255) << 8) | Math.round(c[2] * 255);
 const mix = (a, b, t) => a + (b - a) * t;
@@ -11,7 +11,10 @@ const mixC = (a, b, t) => { const A = rgb(a), B = rgb(b); return hex(A.map((v, i
 export const MOODS = {
   day:     { bg: 0xcbbfae, sunColor: null, sunMul: 1, hemiMul: 1, envMul: 1, expMul: 1, lamp: 0, rays: 1, win: 0xc4cfe0, fill: 1, hemiSky: null, hemiGround: null },
   evening: { bg: 0xe9a070, sunColor: 0xff9a4a, sunMul: 0.8, hemiMul: 0.75, envMul: 0.7, expMul: 1.0, lamp: 0, rays: 1.4, win: 0xff9c5e, fill: 0.8, hemiSky: 0xff9ab0, hemiGround: 0x8a4a5a },
-  dusk:    { bg: 0x9a7fb0, sunColor: 0xffb070, sunMul: 0.55, hemiMul: 0.7, envMul: 0.6, expMul: 1.0, lamp: 0, rays: 0.6, win: 0x8a78c8, fill: 0.8, hemiSky: 0xa090e0, hemiGround: 0x6a4a5a },
+  // R413 (fra Rune): ett døgn: dag (1), ettermiddag (2), sen ettermiddag (3), kveld (4), natt (5), morgengry (6)
+  afternoon: { bg: 0xe6c99a, sunColor: 0xffd08a, sunMul: 1, hemiMul: 0.95, envMul: 0.95, expMul: 1, lamp: 0, rays: 1.2, win: 0xffe0a0, fill: 1, hemiSky: 0xfff0d0, hemiGround: 0xb08a60 },
+  late:    { bg: 0xe8b27a, sunColor: 0xffb45c, sunMul: 0.95, hemiMul: 0.85, envMul: 0.85, expMul: 1, lamp: 0, rays: 1.4, win: 0xffc078, fill: 0.9, hemiSky: 0xffd8b0, hemiGround: 0x9a6a4a },
+  dawn:    { bg: 0xe0b0b8, sunColor: 0xffc0a0, sunMul: 0.65, hemiMul: 0.8, envMul: 0.7, expMul: 1.0, lamp: 0, rays: 1, win: 0xffb8b0, fill: 0.85, hemiSky: 0xb0b8f0, hemiGround: 0x7a5a60 },
   night:   { bg: 0x141c38, sunColor: 0x7f9cff, sunMul: 0.16, hemiMul: 0.3, envMul: 0.22, expMul: 0.95, lamp: 1, rays: 0, win: 0x1b2a5c, fill: 0.2, hemiSky: 0x3a4c9a, hemiGround: 0x2a2440 },
   dark:    { bg: 0x0e1226, sunColor: 0x6a86e8, sunMul: 0.1, hemiMul: 0.2, envMul: 0.14, expMul: 0.95, lamp: 1, rays: 0, win: 0x121a3a, fill: 0.12, hemiSky: 0x2a3a80, hemiGround: 0x1e1a30 },
 };

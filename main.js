@@ -115,7 +115,7 @@ import { createFirstRunView } from './firstrun_view.js';
 import { lockMessage, lockLogText } from './goal_lock_logic.js';   // R89: beskjed ved låst mål også uten hint
 import { initGoals, resetGoals, restoreGoals, stepGoals, goalDoneIds, goalFlagList, goalTotal, goalDone, goalById, activeGoal, goalTarget, goalLabel, goalLine, goalsOpen, lockingGoals, setGoalFlag } from './goals.js';   // R23: delmål
 import { createGoalView } from './goals_view.js';
-import { DIFFS, DEFAULT_DIFF, normDiff, diffProfile, offElements, markerBudget as diffBudget, progressKey as diffProgKey, awardBadge, badgeTotals, bestBadge, isCustomHelp, dt as dft, badgeRow } from './difficulty.js';   // R69: vanskelighetsnivå (difficulty.js, difficulty_view.js)
+import { DIFFS, DEFAULT_DIFF, normDiff, diffProfile, offElements, markerBudget as diffBudget, progressKey as diffProgKey, awardBadge, badgeTotals, bestBadge, getBadges, isCustomHelp, dt as dft, badgeRow } from './difficulty.js';   // R69: vanskelighetsnivå (difficulty.js, difficulty_view.js)
 import { createDifficultyView } from './difficulty_view.js';
 import { createStore, migrateAll, normProgress, normCleared, normRuns, PROGRESS_VERSION, isNewGameKey, wipePlan, wipe, fmtClock, resumeLine, exportProgress, parseProgress, applyImport, sv, savedSummary } from './storage_logic.js';   // R86: trygg lagring, migrering, eksport/import (storage_logic.js, storage_view.js)
 import { createStorageView } from './storage_view.js';
@@ -128,8 +128,8 @@ import { createSlickTracker, nextLevelOf, isLastLevel } from './workshop_logic.j
 import { BANG, setBang } from './build_bang_view.js';   // R406
 import { startLang, motionDefaults } from './startup_logic.js';
 import { calmFor, createCalm, stepCalm, calmLine } from './calmhelp_logic.js';   // R402: én linje og én pil
-import { OPENING, showOpening } from './opening_view.js';   // R401: åpningen som tegneserie
-import { introKey, shouldShowIntro, finishData, winHTML, noPoints, showCard, heroSVG, totals, endHTML } from './story.js';
+import { OPENING, showOpening, showEndingComic } from './opening_view.js';   // R401: åpningen som tegneserie
+import { introKey, shouldShowIntro, finishData, winHTML, noPoints, showCard, heroSVG, totals, fmtTime } from './story.js';
 import { firstTarget, reachedFirst, createSweep, sweepPose } from './intro.js';
 import { createIntroView } from './intro_view.js';
 import { initBoss, resetBoss, stepBoss } from './boss.js';   // R9: sjef-maur i siste rom (egen logikk, modell og helsebar)
@@ -150,8 +150,9 @@ import { CALM, CALMALL, calmAll, calmFollow, createCalmCam, cutPlane, obliqueNea
 import { GLIDE, createCamGlide } from './camglide_logic.js';
 import { LOOK, lookNorm, createLookTurn } from './lookturn_logic.js';
 import { createGyroView } from './gyro_view.js';
-import { DRAUG, draugMode, draugRoll, draugSpot, clearSight, behindTiny, createDraug } from './draug_logic.js';   // R369: Dodraugen på badet
+import { DRAUG, DRAUG_THINGS, draugMode, draugRoll, draugSpot, clearSight, behindTiny, createDraug } from './draug_logic.js';   // R369: Dodraugen på badet
 import { createDraugView } from './draug_view.js';
+import { dayVariant, afterRoom, mainOf, isMain, BRIDGE_OF, openBridges, shortName } from './dag_logic.js';   // R412–R415: seks rom på ett døgn, dråper, ekstrarom og brobrett
 import { GYRO, gyroNorm, createGyro, createGyroAccess, addFavOnce } from './gyro_logic.js';
 import { FPSRUN, normSec as frunNormSec, planRun, createRunner, createStartProbe, tableText as frunTable, logLine as frunLog, saveRun as frunSaveRun, reportText as frunReport, pickLightsOff, kindOfLight, ROOM_FPS, addRoomFps, roomFps } from './fpsrun_logic.js';
 import { makeFpsRunView } from './fpsrun_view.js';   // R217: Fps-runde (⚙ → Admin): 15 s per oppløsning, A/B skygge og lys, og startprøve for 349 ms-hakket
@@ -261,9 +262,9 @@ const LEVELS = [
   { id: 'bad2', n: 4, label: 'Nivå 4: Badet, ommøblert', short: 'Nivå 4 · Bad' },
   { id: 'barnerom2', n: 5, label: 'Nivå 5: Barnerommet, ommøblert', short: 'Nivå 5 · Barnerom' },
   { id: 'kjokken2', n: 6, label: 'Nivå 6: Kjøkkenet, ryddet om', short: 'Nivå 6 · Kjøkken' },
-  { id: 'leke', n: 7, label: 'Nivå 7: Lekerommet', short: 'Nivå 7 · Lekerom' },
-  { id: 'stue', n: 8, label: 'Nivå 8: Stuen', short: 'Nivå 8 · Stue' },
-  { id: 'verksted', n: 9, label: 'Nivå 9: Verkstedet', short: 'Nivå 9 · Verksted' },   // R63 (nivå 8 er reservert til Stuen, R62: «neste nivå» hopper over hull)
+  { id: 'leke', n: 7, extra: true, label: 'Ekstrarom 1: Lekerommet', short: 'Ekstrarom 1 · Lekerom' },
+  { id: 'stue', n: 8, extra: true, label: 'Ekstrarom 2: Stuen', short: 'Ekstrarom 2 · Stue' },
+  { id: 'verksted', n: 9, extra: true, label: 'Ekstrarom 3: Verkstedet', short: 'Ekstrarom 3 · Verksted' },   // R63 (nivå 8 er reservert til Stuen, R62: «neste nivå» hopper over hull)
   { id: 'bro', label: 'Bygg 1: Hyllebroen (bygg en bro, eller ta den harde veien)', short: 'Bygg · Bro' },
   { id: 'trapp', label: 'Bygg 2: Stigen til hylla (bygg en skrå stige, eller ta den harde veien)', short: 'Bygg · Stige' },
   { id: 'vippe', label: 'Bygg 3: Den skrå broen (barnerom: bygg en skrå bro, eller ta den harde veien)', short: 'Bygg · Skrå bro' },
@@ -293,6 +294,7 @@ else if (levelId && levelId !== 'soverom') {
   } catch { LEVEL = null; }
 }
 if (!LEVEL) { LEVEL = (await import('./level.js')).LEVEL; levelId = 'soverom'; }
+if (!isRoomId(levelId)) { const v = dayVariant(levelId, LEVEL.variant); if (v) LEVEL.variant = v; }   // R413: lyset følger tida på døgnet også i rom uten egen variant
 document.body.classList.toggle('myroom', isRoomId(levelId)); document.body.classList.toggle('ledback', isRoomId(levelId) && !!loadRoomScene(store, levelId));   // R187: REDIGER og MINE BRETT direkte i eget brett   // R174: eget brett (fra bilder eller delt): stor FLY-knapp
 const buildRequiredPref = store.get('tlm.buildrequired', true);   // R138: påkrevd bygg (⚙ → Admin). Av = brettet som før, bygging er bare en snarvei
 let buildRequiredOn = reqEffective(LEVEL, buildRequiredPref, normDiff(store.get('tlm.difficulty', DEFAULT_DIFF)));   // R141: Nivå 7–9 er det dagens brett (den harde veien) på Ekspert
@@ -310,7 +312,7 @@ if (challenge) { try { const u = new URL(location.href); u.searchParams.delete(C
 if (!schoolVisit) store.set('tlm.level', levelId);
 if (schoolVisit) { try { const u = new URL(location.href); u.searchParams.delete('skole'); u.searchParams.delete('sted'); u.searchParams.delete('lab3d'); u.searchParams.delete('m'); history.replaceState(null, '', u.pathname + u.search); } catch { /* ingen historikk */ } }
 const levelInfo = LEVELS.find((l) => l.id === levelId), levelLabel = levelInfo?.nb?.short || levelId, levelShown = () => levelInfo?.short || levelId;   // levelLabel (norsk) går i rapporter; levelShown() følger språket
-const nextLevel = levelInfo?.n ? nextLevelOf(LEVELS, levelInfo.n) : null;   // R63: lavest n over dette nivået (et hull i nummereringen stopper ikke spillet)
+let nextLevel = levelInfo?.n ? nextLevelOf(LEVELS.filter((l) => !!l.extra === !!levelInfo.extra), levelInfo.n) : null, roomEnd = false;   // R63: lavest n over dette nivået (et hull i nummereringen stopper ikke spillet)
 const goLevel = (id) => { store.set('tlm.level', id); location.search = `?level=${id}`; };
 const SUN = LEVEL.sun || [28, 60, -24];
 
@@ -2484,7 +2486,7 @@ const SETTINGS = [
   fl('tband', 'hjelp', 'Dynamisk toppbånd: ett bånd øverst samler versjon, delmål, NESTE, hint, ℹ og ⚑ (trykk på det for mer). Av gir tilbake de løse boblene', true, () => tbandOn, kp('tlm.tband', (v) => { tbandOn = v; tb.setOn(v); logEv('bånd', v ? 'på' : 'av'); })),
   sl('tbsize', 'hjelp', 'Toppbånd: størrelse', 'compact', [['compact', 'Kompakt'], ['normal', 'Normal']], () => tbSize, kp('tlm.tbsize', (v) => { tbSize = v; tb.setSize(v); })),
   fl('introhint', 'hjelp', 'Nivåstart: hint-boble som nevner riktig knapp', true, () => introHintOn, kp('tlm.introhint', (v) => { introHintOn = v; if (!v) introV.hideHint(); })),
-  sl('draug', 'spill', 'Dodraugen på badet (R369, fra Rune): to store øyne kikker over dokanten når tiny står høyt oppe. Bare pynt, helt ufarlig', DRAUG.def, [['av', 'Av'], ['sjelden', 'Sjelden'], ['alltid', 'Hver runde']], () => draugSet, kp(DRAUG.key, (v) => { draugSet = draugMode(v); draugRestart(); logEv('dodraug', `valg ${draugSet}`); })),
+  sl('draug', 'spill', 'Dodraugen (R369, R414, fra Rune): to store øyne kikker fram når tiny står høyt oppe, med noe den har tatt. Bare pynt, helt ufarlig', DRAUG.def, [['av', 'Av'], ['sjelden', 'Sjelden'], ['alltid', 'Hver runde']], () => draugSet, kp(DRAUG.key, (v) => { draugSet = draugMode(v); draugRestart(); logEv('dodraug', `valg ${draugSet}`); })),
   fl('dukkehus', 'spill', 'Dukkehuset (R364, fra Rune): etter hvert nivå vises et hus i snitt der rommet du klarte tennes og tiny går til neste. Finnes alltid i hovedmenyen', true, () => houseOn, kp('tlm.dukkehus', (v) => { houseOn = v; })),
   fl('story', 'spill', 'Fortelling i starten av hvert nivå', true, () => storyOn, kp('tlm.story', (v) => { storyOn = v; })),
   fl('buildsnap', 'spill', 'Byggeskjerm: delene snapper til rutenett og festepunkter', true, () => buildSnap, kp('tlm.buildsnap', (v) => { buildSnap = v; })),
@@ -2688,7 +2690,7 @@ const SETTINGS = [
   sl('gfx', 'spill', 'Grafikk (laster siden på nytt)', 'high', [['high', 'Detaljert'], ['low', 'Enkel (for eldre telefoner)']], () => (gfxLow ? 'low' : 'high'), (v) => { if ((v === 'low') === gfxLow) return; store.set('tlm.gfx', v); setTimeout(() => location.reload(), 150); }),
   sl('grade', 'spill', 'Fargegradering (Toy Story-lys, laster siden på nytt)', 'film', [['film', 'Varm film'], ['off', 'Av (opprinnelig lys)']], () => gradeMode, (v) => { if (v === gradeMode) return; logEv('grade', v); store.set('tlm.grade', v); setTimeout(() => location.reload(), 150); }),
   fl('gradefilter', 'spill', 'Fargefilter på skjermen (Varm film; slå av om det går tregt)', true, () => store.get('tlm.gradefilter', true) !== false, (v) => { store.set('tlm.gradefilter', v); logEv('gradefilter', v ? 'på' : 'av'); grade.setFilter(v); }),
-  fl('varmood', 'spill', 'Nivå 4–6: egen stemning (kveld, natt, hjelmlykt)', true, () => variantMoodOn, kp('tlm.varmood', (v) => { variantMoodOn = v; logEv('stemning', v ? 'på' : 'av'); })),
+  fl('varmood', 'spill', 'Lys etter tid på døgnet i rommene (ettermiddag, kveld, natt med hjelmlykt, morgengry)', true, () => variantMoodOn, kp('tlm.varmood', (v) => { variantMoodOn = v; logEv('stemning', v ? 'på' : 'av'); })),
   fl('vartwist', 'spill', 'Nivå 4–6: egen vri (vann som stiger, lys som slukkes, tog)', true, () => variantTwistOn, kp('tlm.vartwist', (v) => { variantTwistOn = v; logEv('vri', v ? 'på' : 'av'); })),
   sl('flood', 'spill', 'Nivå 4: stigende vann (vannet stiger sakte, du må klatre høyere enn det; druknet = tilbake til lagringspunktet)', 'av', [['av', 'Av (vanlig vann)'], ['rolig', 'Rolig'], ['vanlig', 'Vanlig'], ['rask', 'Rask']], () => floodMode, (v) => { floodMode = v; store.set('tlm.flood', v); logEv('flood', `valg: ${v}`); }),
   rg('floodrate', 'admin', 'Stigende vann: fartsfaktor (1 = standard)', 1, 0.5, 2.5, 0.1, () => floodMult, kp('tlm.floodrate', (v) => { floodMult = v; }), { digits: 1 }),
@@ -3351,31 +3353,35 @@ function missingWinHTML(d) {   // R149: hva som manglet for full score (bare det
   logEv('mangler', `${levelId}: ${lines.map((l) => l.key.slice(3) + ' ' + Object.values(l.vars).filter((v) => typeof v === 'number').join('/')).join(', ')}`);
   return `<div id="winmiss" class="wpts" style="font-size:13px;line-height:1.35;margin-top:8px;text-align:center;color:#ffe9a8">${lines.map((l) => `<div>${missLine(l, T).replace(/[<>&]/g, '')}</div>`).join('')}</div>`;
 }
-// R364: Dukkehuset: ni rom som tennes etter hvert som nivåene er klare. done = nivået som nettopp ble klart (fra målskjermen), null fra hovedmenyen.
+// R364: Dukkehuset: seks rom og tre ekstrarom (R413) som tennes etter hvert som nivåene er klare. done = nivået som nettopp ble klart (fra målskjermen), null fra hovedmenyen.
 let houseOn = store.get('tlm.dukkehus', true);
 // R369 (fra Rune): Dodraugen «Titteren» kikker over dokanten når tiny står høyt oppe på badet. Bare pynt (draug_logic.js, draug_view.js).
 let draugSet = draugMode(store.get(DRAUG.key, DRAUG.def));
-const draugAt = isRoomId(levelId) ? null : draugSpot(LEVEL), draug = draugAt && createDraug(draugAt), draugV = draugAt && createDraugView(scene, draugAt), draugP = new THREE.Vector3(), draugQ = new THREE.Vector3();
-const draugRestart = () => { if (draug) draug.reset(draugRoll(draugSet, store.get(DRAUG.seenKey, false))); }; draugRestart();
+const draugAt = isRoomId(levelId) ? null : draugSpot(LEVEL), draug = draugAt && createDraug(draugAt), draugV = draugAt && createDraugView(scene, draugAt, { thing: DRAUG_THINGS[levelId], glow: LEVEL.variant?.mood === 'night' }), draugSeen = () => !!store.get(DRAUG.seenKey, {})?.[levelId], draugP = new THREE.Vector3(), draugQ = new THREE.Vector3();
+const draugRestart = () => { if (draug) draug.reset(draugRoll(draugSet, draugSeen())); }; draugRestart();
 function draugTick(dt) {
   if (!draug) return; let look = false; const ok = mode === 'play' && !won && !menuOpen && !introSweep && !camAnim && !ov.active && !bld.active && !lab3dV.active && !bossFighting();
   const at = [draugAt.x, draugAt.y + 2.4, draugAt.z], high = !draug.done && player.onGround && player.y >= DRAUG.high;
-  if (draug.active) { draugP.set(...at).project(camera); look = draugP.z < 1 && Math.abs(draugP.x) < 0.9 && Math.abs(draugP.y) < 0.85 && !behindTiny(draugP, draugQ.set(player.x, player.y + 0.5, player.z).project(camera), camera.aspect) && clearSight(LEVEL.boxes, camera.position.toArray(), at); }
-  for (const e of draug.step(dt, { p: player, ok, look, view: high && (clearSight(LEVEL.boxes, camera.position.toArray(), at) || clearSight(LEVEL.boxes, [player.x, player.y + 0.9, player.z], at)), wet: !!floodVar?.floodCfg && floodVar.floorY + floodVar.water > draugAt.y })) {
-    if (e === 'opp') { draugV.start(player); audio?.draug('opp'); cue(T('draug.cue'), 0); } else if (e === 'plask') { draugV.plask(); audio?.draug('plask'); } else if (e === 'sett') store.set(DRAUG.seenKey, true);
+  if (draug.active) { draugP.set(...at).project(camera); look = draugP.z < 1 && Math.abs(draugP.x) < 0.9 && Math.abs(draugP.y) < 0.85 && !behindTiny(draugP, draugQ.set(player.x, player.y + 0.5, player.z).project(camera), camera.aspect) && clearSight(LEVEL.boxes, camera.position.toArray(), at, draugAt.own); }
+  for (const e of draug.step(dt, { p: player, ok, look, view: high && (clearSight(LEVEL.boxes, camera.position.toArray(), at, draugAt.own) || clearSight(LEVEL.boxes, [player.x, player.y + 0.9, player.z], at, draugAt.own)), wet: !!floodVar?.floodCfg && floodVar.floorY + floodVar.water > draugAt.y })) {
+    if (e === 'opp') { draugV.start(player); audio?.draug('opp'); cue(T(draugAt.home === 'do' ? 'draug.cue' : 'draug.cue.' + draugAt.home), 0); } else if (e === 'plask') { draugV.plask(); audio?.draug('plask'); } else if (e === 'sett') { store.set(DRAUG.seenKey, { ...store.get(DRAUG.seenKey, {}), [levelId]: 1 }); if (DRAUG_THINGS[levelId]) toast(T('draug.saw.' + DRAUG_THINGS[levelId])); }   // R414: den har tatt noe
     logEv('dodraug', e);
   }
   draugV.update(dt, draug.up, draug.state, player);
 }
-const mainLevels = () => splitLevels(LEVELS, false).main.filter((l) => Number.isFinite(l.n));
+const mainLevels = () => mainOf(LEVELS);
 // R410 (fra Rune): etter NYTT SPILL starter huset mørkt: bare rom klart i dette spillet (tlm.runs, tømt av NYTT SPILL) lyser. tlm.cleared beholdes, så brettene er åpne i Velg brett
 const clearedNow = () => (store.get('tlm.newgame', false) === true ? {} : normCleared(store.get('tlm.cleared', {})));
 const houseOf = (o = {}) => houseModel({ levels: mainLevels(), runs: normRuns(store.get('tlm.runs', {})), cleared: clearedNow(), ...o });
+const roomName = (l) => shortName(l?.label), bridgeName = (id) => shortName(LEVELS.find((l) => l.id === id)?.label);
+let roomDrop = false;   // rommet ble nettopp klart for første gang i dette spillet: dråpen faller, og brobrettet vises
 function openHouse({ done = null, back = null, ending = null } = {}) {
-  const model = houseOf({ done, next: done ? nextLevel?.id : null, last: !!done && !nextLevel }), names = Object.fromEntries(mainLevels().map((l) => [l.id, l.label.replace(/^[^:]*: /, '')]));
-  logEv('dukkehus', `${done ? 'etter ' + done : 'fra menyen'}: ${model.lit}/${model.total} rom lyser, neste ${model.next?.id || 'ingen'}`); if (done) audio?.checkpoint?.();
-  showHouse($('dukkehus'), { T, names, model, done: done ? levelInfo?.n : null, onEnding: ending,
-    onGo: (id, how) => { unlockAudio(); logEv('dukkehus', `${how === 'next' ? 'neste' : 'spill igjen'}: ${id}`); if (how === 'replay') playFresh(id, difficulty); else if (!done && id === levelId && menuOpen) hideStart(); else goLevel(id); },
+  const all = LEVELS.filter((l) => Number.isFinite(l.n)), model = houseOf({ levels: all, done, next: done ? nextLevel?.id : null, last: !!done && roomEnd }), names = Object.fromEntries(all.map((l) => [l.id, roomName(l)]));
+  const br = done && roomDrop ? BRIDGE_OF[done] : null, end = ending || (!done && model.all && storyOn ? () => showEnding({ again: true }) : null);
+  logEv('dukkehus', `${done ? 'etter ' + done : 'fra menyen'}: ${model.lit}/${model.total} dråper, neste ${model.next?.id || 'ingen'}${br ? ', brobrett ' + br : ''}`); if (done) audio?.checkpoint?.();
+  showHouse($('dukkehus'), { T, names, model, done: done ? levelInfo?.n : null, doneExtra: !!done && !!levelInfo?.extra, newDrop: roomDrop, onEnding: end,
+    bridge: br && !roomEnd ? bridgeName(br) : null, onBridge: () => { unlockAudio(); logEv('dukkehus', `brobrett: ${br}`); playFresh(br, difficulty); },   // R415
+    onGo: (id, how) => { unlockAudio(); logEv('dukkehus', `${how === 'next' ? 'neste' : 'spill'}: ${id}`); if (how === 'replay') playFresh(id, difficulty); else if (!done && id === levelId && menuOpen && !won) hideStart(); else goLevel(id); },
     onToys: done ? null : () => openToys(() => { showStart(); openHouse({ back }); }), toysLabel: `🧸 ${rwT(lang, 'rw.closet')}`,   // R366: Lekerommet åpnes herfra
     onClose: back, closeLabel: done ? ft(lang, 'fr.backMenu') : T('dh.back') });
 }
@@ -3386,20 +3392,20 @@ function winNowShow(d, n) {
   const nb = $('nextLevel'), ag = $('again'), wm = $('winMenu');
   if (!whatNowOn) {
     whatNow.reset();
-    nb.style.display = nextLevel || (n && storyOn) ? '' : 'none';
+    nb.style.display = nextLevel || (roomEnd && storyOn) ? '' : 'none';
     if (nextLevel) { nb.textContent = `${T('win.next')} →`; nb.onclick = nextAct(d); }
-    else if (n && storyOn) { nb.textContent = `${T('win.ending')} →`; nb.onclick = endAct(d); }
+    else if (roomEnd && storyOn) { nb.textContent = `${T('win.ending')} →`; nb.onclick = endAct(d); }
     ag.style.display = ''; ag.textContent = T('win.again'); ag.onclick = playAgain; wm.style.display = ''; wm.textContent = ft(lang, 'fr.backMenu'); wm.onclick = () => quitToMenu('målskjerm');
     return;
   }
   const lines = d.flew ? [] : missingLinesOf(d), target = !d.flew && buildBudget ? whatNowBuildTarget(LEVEL.buildSites, getBuildStars(store, levelId)) : null;
-  const prog = whatNowProgress({ levels: splitLevels(LEVELS, false).main.filter((l) => Number.isFinite(l.n)), runs: normRuns(store.get('tlm.runs', {})), cleared: clearedNow() });
+  const prog = whatNowProgress({ levels: mainLevels(), runs: normRuns(store.get('tlm.runs', {})), cleared: clearedNow() });
   const act = {
     next: nextAct(d), ending: endAct(d), retry: () => playAgain(),
     build: () => { winParked = true; $('win').classList.add('hide'); if (!bld.open(target.id, { force: true })) { winParked = false; $('win').classList.remove('hide'); } },
     school: () => openSchool('mål'), fixes: () => { quitToMenu('målskjerm'); openFixes(); }, menu: () => quitToMenu('målskjerm'),
   };
-  whatNow.show({ hasNext: !!nextLevel, ending: !nextLevel && !!n && storyOn, retry: lines.some((l) => l.key !== 'ms.sites'), build: !!target, flew: d.flew, school: levelId !== SCHOOL.levelId && !schoolProg().done, fixes: repliesOn && devShow() && uncheckedCount(fixList) > 0, prog, act });
+  whatNow.show({ hasNext: !!nextLevel, ending: roomEnd && storyOn, retry: lines.some((l) => l.key !== 'ms.sites'), build: !!target, flew: d.flew, school: levelId !== SCHOOL.levelId && !schoolProg().done, fixes: repliesOn && devShow() && uncheckedCount(fixList) > 0, prog, act });
 }
 function goalsWinHTML() {
   if (!goalTotal(LEVEL) || !goalsOn) return '';
@@ -3605,12 +3611,14 @@ function update(dt) {
   } else if (!won && Math.hypot(player.x - g[0], player.z - g[2]) < 2 && Math.abs(player.y - g[1]) < 2.5) {
     won = true; logEv('MÅL NÅDD', `${clock.toFixed(1)} s`); if (levelInfo?.n === FR.level) frEv(`mål nådd ${frStat.t.toFixed(1)} s spilletid, ${frStat.hintN} hint, ${frStat.helpN} hjelp, ${frStat.idle8} stillstand`); frV.hideHint(); frV.progress({ show: false }, false); if (!stats.flew) statsLevelEnd('complete', { sek: clock - seg.t0, poeng: points(), merke: DIFFS[runDiffMin] }); audio?.win(); music?.duck(0.3, 1.6); setMood('happy', 6); say('goal', true);
     let d, rw = null, bdg = null;
-    { const cl = store.get('tlm.cleared', {}), prevBest = cl[levelId] || 0, n = levelInfo?.n; if (!stats.flew) { cl[levelId] = Math.max(prevBest, points()); store.set('tlm.cleared', cl); store.set('tlm.done', false); const runs = store.get('tlm.runs', {}); runs[levelId] = { t: clock, ants: stats.squashed || 0, crumbs: crumbCount(LEVEL), total: crumbTotal(LEVEL) }; store.set('tlm.runs', runs);
+    { const cl = store.get('tlm.cleared', {}), prevBest = cl[levelId] || 0, n = levelInfo?.n; { const was = normRuns(store.get('tlm.runs', {})), cn = clearedNow(), lit = (id) => !!was[id] || cn[id] != null, af = afterRoom({ levels: LEVELS, id: levelId, lit, endSeen: store.get('tlm.endseen', false) }); if (n) nextLevel = af.next; roomEnd = af.ending && !stats.flew; roomDrop = !!n && !stats.flew && !lit(levelId); }   // R412–R415
+      if (!stats.flew) { cl[levelId] = Math.max(prevBest, points()); store.set('tlm.cleared', cl); store.set('tlm.done', false); const runs = store.get('tlm.runs', {}); runs[levelId] = { t: clock, ants: stats.squashed || 0, crumbs: crumbCount(LEVEL), total: crumbTotal(LEVEL) }; store.set('tlm.runs', runs);
         rw = recordRun(store, { levelId, n, crumbs: crumbCount(LEVEL), total: crumbTotal(LEVEL), t: clock, flew: stats.flew }); logEv('belønning', `beste ${crumbCount(LEVEL)}/${crumbTotal(LEVEL)}${rw.unlocked ? ', låste opp ' + rw.unlocked.id : ''}${rw.newBestTime ? ', ny beste tid' : ''}`); if (rw.unlocked) refreshAccessories(); }       // husk hvilke nivåer som er klart (beste poeng)
       bdg = awardBadge(store, levelId, DIFFS[runDiffMin]); logEv('vanskelighet', `merke ${DIFFS[runDiffMin]}${bdg.isNew ? ' (nytt)' : ''} på ${levelId}`);   // R69: merke per brett og nivå (det letteste nivået brukt i løpet)
       d = finishData({ n, nextExists: !!nextLevel, clock, stats, crumbs: crumbCount(LEVEL), crumbTotal: crumbTotal(LEVEL), points: points(), prevBest, flew: stats.flew });
-      $('winTitle').textContent = n ? (nextLevel ? T('win.level', { n }) : T('win.all')) : T('win.top');
-      $('winStats').innerHTML = winHTML(d, T, scoreOn) + goalsWinHTML() + (scoreOn ? buildStarsWinHTML() + missingWinHTML(d) : '') + (rw?.unlocked && rewardsOn ? `<div class="wpts" style="font-size:17px;line-height:1.3">🎁 ${rwT(lang, 'rw.new', { name: rwT(lang, 'acc.' + rw.unlocked.id) })}</div>` : '') + (rw?.newBestTime ? `<div class="wpts" style="font-size:15px"><small>${rwT(lang, 'rw.newbest')}</small></div>` : '') + (bdg && scoreOn ? dv.winBadgeHtml({ levelId, diff: DIFFS[runDiffMin], isNew: bdg.isNew, st: store }) : ''); logEv('målskjerm', `${d.time}, maur ${d.squashed}, smuler ${d.crumbs}/${d.total}`);
+      $('winTitle').textContent = !n ? T('win.top') : levelInfo.extra ? T('win.extra') : roomEnd ? T('win.all') : T('win.level', { n });
+      const dropN = roomDrop && isMain(levelInfo) ? houseOf().lit : 0;
+      $('winStats').innerHTML = (dropN ? `<p class="wdrop">💧 ${T('win.drop.' + Math.min(6, dropN))}</p>` : '') + winHTML(d, T, scoreOn) + (roomDrop && BRIDGE_OF[levelId] ? `<div class="wpts" style="font-size:15px">${T('win.bridge', { name: bridgeName(BRIDGE_OF[levelId]) })}</div>` : '') + goalsWinHTML() + (scoreOn ? buildStarsWinHTML() + missingWinHTML(d) : '') + (rw?.unlocked && rewardsOn ? `<div class="wpts" style="font-size:17px;line-height:1.3">🎁 ${rwT(lang, 'rw.new', { name: rwT(lang, 'acc.' + rw.unlocked.id) })}</div>` : '') + (rw?.newBestTime ? `<div class="wpts" style="font-size:15px"><small>${rwT(lang, 'rw.newbest')}</small></div>` : '') + (bdg && scoreOn ? dv.winBadgeHtml({ levelId, diff: DIFFS[runDiffMin], isNew: bdg.isNew, st: store }) : ''); logEv('målskjerm', `${d.time}, maur ${d.squashed}, smuler ${d.crumbs}/${d.total}`);
       winNowShow(d, n);
       }
     $('win').classList.remove('hide'); $('winHero').innerHTML = heroArt(d.stars >= 2 ? 'cheer' : 'hi'); $('winConfetti').innerHTML = Array.from({ length: 22 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${(i % 7) * 0.12}s;background:${['#ffd9a0', '#e85d4a', '#9fe0c8', '#8fb4ff'][i % 4]}"></i>`).join(''); clearProgress();
@@ -4097,10 +4105,12 @@ function showIntro() {
   const done = () => { menuOpen = false; store.set(`tlm.storySeen.${levelId}`, true); introBegin(); };
   n === OPENING.level ? showOpening($('story'), { T, onDone: done }) : showCard($('story'), { art: heroArt('hi'), title: T(`story.title.${n}`), text: T(`story.${n}`), btn: T('story.go'), skip: T('story.skip'), onDone: done });
 }
-function showEnding() {
-  logEv('avslutning');
-  const tt = totals(store.get('tlm.runs', {}));
-  showCard($('story'), { art: `<div class="sconf">${Array.from({ length: 22 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${(i % 7) * 0.12}s;background:${['#ffd9a0', '#e85d4a', '#9fe0c8', '#8fb4ff'][i % 4]}"></i>`).join('')}</div>` + heroArt('cheer'), title: T('story.endTitle'), text: T('story.end'), extra: `<b class="stot">${T('story.endTotal')}</b>${endHTML(tt, T)}`, btn: T('story.endBtn'), onDone: () => { gameDone = true; const runs = store.get('tlm.runs', {}); clearAllProgress(); store.set('tlm.runs', runs); store.set('tlm.done', true);   /* R397: huset står opplyst til du selv velger Nytt spill */ store.set('tlm.level', 'bad'); $('win').classList.add('hide'); showStart(); } });
+// R414: slutten er en tegneserie som åpningen; etterpå står Dukkehuset åpent med ekstrarommene. again: sett om igjen fra menyen (sletter ingenting)
+function showEnding({ again = false } = {}) {
+  logEv('avslutning', again ? 'om igjen' : ''); const main = mainLevels().map((l) => l.id), runs = store.get('tlm.runs', {}), tt = totals(Object.fromEntries(Object.entries(runs).filter(([id]) => main.includes(id))));
+  showEndingComic($('story'), { T, time: tt.time ? fmtTime(tt.time) : '', onDone: () => {
+    if (!again) { gameDone = true; clearAllProgress(); store.set('tlm.runs', runs); store.set('tlm.done', true); store.set('tlm.level', 'bad'); $('win').classList.add('hide'); }   /* R397: huset står opplyst til du selv velger Nytt spill */
+    store.set('tlm.endseen', true); showStart(); openHouse({ back: () => {} }); } });
 }
 
 // ---------- startskjerm (v0.73): Nytt spill · Fortsett · Innstillinger · Avslutt ----------
@@ -4152,7 +4162,7 @@ function quitToMenu(from = 'meny') {
   showStart({ saved: true });
 }
 function newGame(diff = difficulty) {
-  clearAllProgress(); store.set('tlm.newgame', true); if (gameDone) store.set('tlm.cleared', {}); logEv('nytt spill', diff);
+  clearAllProgress(); store.set('tlm.newgame', true);   /* R410: brett og brobrett du har åpnet, er fortsatt åpne, også etter slutten */ logEv('nytt spill', diff);
   gameDone = false; store.set('tlm.done', false);
   applyDifficulty(diff, { why: 'nytt spill' });
   if (levelId === 'bad') { restartAll(); hideStart(); toast(T('toast.newGame')); resumed = false; showIntro(); }
@@ -4446,7 +4456,8 @@ function roomsPick(b) {
   const led = ledShow(), rm = roomsShow(); if (!led && !rm) return b;
   return { html: (b ? b.html : '') + (rm ? roomsBtnHtml(lang) : '') + (led ? ledBtnHtml(lang, lastRoom(store), !!store.get('tlm.led.done', null)) : ''), on: { ...(b ? b.on : {}), ...(rm ? { mRooms: () => { unlockAudio(); openRooms(); } } : {}), ...(led ? { mLed: () => { unlockAudio(); openLeditor(); }, mLedLast: () => { const l = lastRoom(store); unlockAudio(); if (l) openLeditorResume(l.id); else openLeditor(); } } : {}) } };
 }
-function openPicker() { dv.pickLevel({ levels: levelsShown(), st: store, cleared: store.get('tlm.cleared', {}), current: difficulty, onPlay: (id, d) => { unlockAudio(); playFresh(id, d); }, onBack: showStart, building: roomsPick(buildingPick()) }); }
+function openPicker() { dv.pickLevel({ levels: levelsShown(), st: store, cleared: store.get('tlm.cleared', {}), current: difficulty, onPlay: (id, d) => { unlockAudio(); playFresh(id, d); }, onBack: showStart, building: roomsPick(buildingPick()), bridges: bridgePick() }); }
+function bridgePick() { const b = openBridges(store.get('tlm.cleared', {}), getBadges(store)); return { total: b.total, open: b.open.map((id) => ({ id, name: bridgeName(id) })) }; }   // R415
 // R366 (fra Rune): SPILLUTVIKLING samler NYTT, RETTELSER og TESTLAB (BETA 1, BETA 2 og 3D-LAB) bak én knapp på hovedmenyen. Tallet på knappen er det som ikke er sjekket.
 const devLabel = () => { const n = devCount(uncheckedCount(chgRows()), menuVisible(testerCode(), validCode) ? uncheckedCount(fixList) : 0); return `🛠 ${T('dev.menu')}${n ? ' · ' + n : ''}`; };
 function devFetch() {   // tallene hentes stille; ingen nett eller treg start gir nytt forsøk, ikke feil
@@ -4712,6 +4723,6 @@ window.__fadeCount = () => fadeEntries.filter((e) => e.t > 0.5).length;
 window.__fadeIds = () => fadeEntries.filter((e) => e.t > 0.01).map((e) => e.boxes.map((b) => b.id).join('+') + ':' + e.t.toFixed(2));
 const cine = createCinema({ state: CINE, rng: cineRnd || { reseed() {} }, camera, canvas: renderer.domElement, cam, player, update, render, bld, settings: () => SETTINGS, logEv, onFollow: (h) => { cineH = h; }, snapCam: () => { camFocusY = null; }, isPlay: () => mode === 'play' && !won && !menuOpen && !ov.active, levelId: () => levelId, version: VERSION, THREE, scene, hero, onHeroScale: (k) => { cineHS = k; } });   // R68: kinomodus (cinema_view.js)
 if (CINE.on) bld.showMarks(false);   // de gule rammene rundt byggesteder skjules (gripMarks skjules i render())
-window.__game = { climbIk, h3Slope: h3Slope.out, draug: { sight: () => !!draugAt && clearSight(LEVEL.boxes, camera.position.toArray(), [draugAt.x, draugAt.y + 2.4, draugAt.z]), d: draug, v: draugV, at: draugAt, why: () => ({ mode, won, menuOpen, introSweep: !!introSweep, camAnim: !!camAnim, ov: ov.active, bld: bld.active, draugSet, seen: store.get(DRAUG.seenKey, false) }) }, frun: { runner: frun, start: frunStart, stop: frunStop, view: frunView, probe: startProbe }, gg: () => ({ st: ggSt, on: ggOn(glanceSet, DIF.goalGlance) }), fhd, render: (n, d) => render(n, d), vc: () => ({ st: vcSt, x: vcX, level: viewLevel }), rlight, rshape, wthings, lab3d: lab3dV, fr: { log: frLog, stat: frStat, hints: frHints, blind: frBlind, view: frV, active: frAct }, cine, diff: { get: () => difficulty, set: (v) => applyDifficulty(v, { carry: true, why: 'test' }), profile: () => DIF, count: helpVisibleCount, quit: quitToMenu, start: showStart, key: () => progKey, tb }, markPlan: () => markPlan, mv, markers: { goalInfo: () => goalInfo, goalDir: () => goalDir }, way: { v: wayV, s: wayS, quest: () => questNow(nextTarget()), tap: (src = 'linje') => { questTapUntil = performance.now() + WAY.tapMs; logEv('maalvei', src === 'ikon' ? 'trykk på mål-ikonet' : 'trykk på oppdragslinjen'); } }, guide: { v: guideV, showMe, stall, aimOf: guideAimOf, nextTarget, tick: (dt) => { showMeFrame(dt); stepCamAnim(dt); } }, shw, fadeAll: (on) => { for (const e of fadeEntries) { setFadeMats(e, on); if (on) for (const c of e.clone.values()) for (const mt of [].concat(c)) mt.opacity = fadeOp; } return fadeEntries.length; }, programCount: () => programCount(renderer), setGoalFlag: (f) => setGoalFlag(LEVEL, f), mv, ov, bld, doSave, variant, renderer, scene, perfStats: () => ({ ...sceneStats(renderer, scene), low: lowOn, merged: perfMerge, shadow: shadowStats(), warm: warmInfo, warmProg }), shCull, shPacer, sun, setLow: (v) => { lowMode = v; lowP.decide(null, 9, 1, v); if ((v === 'on') !== lowOn) applyLowProfile(v === 'on'); }, react, footSm, h3Lift: () => h3Lift.stats, antMeshes, camera, goalArrow, goalArrowG, say, setMood, touch, get audio() { return audio; }, get music() { return music; }, get evLog() { return evLog; }, unlockAudio, player, LEVEL, P, save, stats, setMode, cam, planCam, restartAll, update, poseHero, animateHero, hero, tick: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); } };   // tick: kjør spillogikk raskt (testing)
+window.__game = { climbIk, h3Slope: h3Slope.out, draug: { sight: () => !!draugAt && clearSight(LEVEL.boxes, camera.position.toArray(), [draugAt.x, draugAt.y + 2.4, draugAt.z]), d: draug, v: draugV, at: draugAt, why: () => ({ mode, won, menuOpen, introSweep: !!introSweep, camAnim: !!camAnim, ov: ov.active, bld: bld.active, draugSet, seen: draugSeen() }) }, frun: { runner: frun, start: frunStart, stop: frunStop, view: frunView, probe: startProbe }, gg: () => ({ st: ggSt, on: ggOn(glanceSet, DIF.goalGlance) }), fhd, render: (n, d) => render(n, d), vc: () => ({ st: vcSt, x: vcX, level: viewLevel }), rlight, rshape, wthings, lab3d: lab3dV, fr: { log: frLog, stat: frStat, hints: frHints, blind: frBlind, view: frV, active: frAct }, cine, diff: { get: () => difficulty, set: (v) => applyDifficulty(v, { carry: true, why: 'test' }), profile: () => DIF, count: helpVisibleCount, quit: quitToMenu, start: showStart, key: () => progKey, tb }, markPlan: () => markPlan, mv, markers: { goalInfo: () => goalInfo, goalDir: () => goalDir }, way: { v: wayV, s: wayS, quest: () => questNow(nextTarget()), tap: (src = 'linje') => { questTapUntil = performance.now() + WAY.tapMs; logEv('maalvei', src === 'ikon' ? 'trykk på mål-ikonet' : 'trykk på oppdragslinjen'); } }, guide: { v: guideV, showMe, stall, aimOf: guideAimOf, nextTarget, tick: (dt) => { showMeFrame(dt); stepCamAnim(dt); } }, shw, fadeAll: (on) => { for (const e of fadeEntries) { setFadeMats(e, on); if (on) for (const c of e.clone.values()) for (const mt of [].concat(c)) mt.opacity = fadeOp; } return fadeEntries.length; }, programCount: () => programCount(renderer), setGoalFlag: (f) => setGoalFlag(LEVEL, f), mv, ov, bld, doSave, variant, renderer, scene, perfStats: () => ({ ...sceneStats(renderer, scene), low: lowOn, merged: perfMerge, shadow: shadowStats(), warm: warmInfo, warmProg }), shCull, shPacer, sun, setLow: (v) => { lowMode = v; lowP.decide(null, 9, 1, v); if ((v === 'on') !== lowOn) applyLowProfile(v === 'on'); }, react, footSm, h3Lift: () => h3Lift.stats, antMeshes, camera, goalArrow, goalArrowG, say, setMood, touch, get audio() { return audio; }, get music() { return music; }, get evLog() { return evLog; }, unlockAudio, player, LEVEL, P, save, stats, setMode, cam, planCam, restartAll, update, poseHero, animateHero, hero, tick: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); } };   // tick: kjør spillogikk raskt (testing)
 window.__game.verView = verView;   // R77: test-hekte
 window.__game.setOpt = (id, v) => { const d = SETTINGS.find((q) => q.id === id); if (!d) return null; d.set(v); return d.get ? d.get() : v; };   // R339: test-hekte (et valg som fra ⚙)

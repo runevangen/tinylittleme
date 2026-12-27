@@ -72,7 +72,7 @@ assert.ok(!unlockedLevels(LV, { bad: 1, barnerom: 1, kjokken: 1 }).some((l) => l
 
 // ---- tekster: nb og en har samme nøkler, og plassholdere går opp ----
 assert.deepEqual([...TEXT_KEYS.nb].sort(), [...TEXT_KEYS.en].sort());
-for (const l of ['nb', 'en']) for (const k of TEXT_KEYS[l]) assert.ok(!/\{\w+\}/.test(dt(l, k, { n: 1, glyph: 'g', name: 'n' })), `${l}:${k}`);
+for (const l of ['nb', 'en']) for (const k of TEXT_KEYS[l]) assert.ok(!/\{\w+\}/.test(dt(l, k, { n: 1, total: 9, glyph: 'g', name: 'n' })), `${l}:${k}`);
 assert.ok(dt('nb', 'df.menu').includes('meny')); assert.ok(!/taste|tast /i.test(Object.values(Object.fromEntries(TEXT_KEYS.nb.map((k) => [k, dt('nb', k)]))).join(' ')), 'tekstene nevner ikke taster');
 
 // ---- main.js leser hver tabellrad (så en rad ikke bare står i tabellen) ----

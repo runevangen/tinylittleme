@@ -34,7 +34,7 @@ const L0 = lv('leke'), L = lv('leke'); applyRequired(L, false);   // R141: L = d
   let lang = 'nb'; const { T } = makeT(() => lang);
   for (const l of ['nb', 'en']) { lang = l; for (const k of ['story.title.7', 'story.7', 'intro.hint.7', 'leke.soldier']) { const s = T(k, { jump: 'HOPP', grab: 'GREP', take: 'TA' }); assert.notEqual(s, k, `${l}:${k}`); assert.ok(!/\{\w+\}/.test(s), `${l}:${k} plassholdere`); assert.ok(!/\b(mellomrom|space|tast|shift)\b/i.test(s), `${l}:${k} nevner taster`); } }
   assert.deepEqual(DICT_KEYS.nb.filter((k) => /leke\./.test(k)).sort(), DICT_KEYS.en.filter((k) => /leke\./.test(k)).sort());
-  assert.ok(/'win\.all': 'Alle nivåene/.test(fs.readFileSync('i18n.js', 'utf8')));
+  assert.ok(/'win\.all': 'Alle seks rom/.test(fs.readFileSync('i18n.js', 'utf8')));
   assert.equal(themeFor(L).id, 'leke'); assert.ok(THEMES.leke.bpm > THEMES.kjokken.bpm, 'egen musikk, raskere marsj');
   assert.ok(gradeTint('leke', 'wall:plaster'), 'egen palett');
 }

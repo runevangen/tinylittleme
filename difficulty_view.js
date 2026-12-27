@@ -5,7 +5,7 @@ const CSS = `#start.dfl{justify-content:flex-start;overflow-y:auto;-webkit-overf
 #start .mbtn.df{text-align:left}#start .mbtn.df b{display:block;font:800 19px system-ui}#start .mbtn.df small{opacity:.85}
 #start .mbtn.cur{outline:3px solid #ffd23f}
 #start .dfnote{max-width:min(420px,88vw);font:500 13px/1.4 system-ui;color:#c4cee3;margin:2px 0 6px;text-align:center}
-#start .lvrow{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}#start .lvrow span:last-child{flex:none;font-size:20px;letter-spacing:2px}
+#start .lvrow{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}#start .lvrow span+span{flex:none;font-size:20px;letter-spacing:2px}
 #start .lvrow small{display:block}
 #winbadge{margin:6px 0;font:700 17px/1.3 system-ui;color:#ffd9a0}
 #quitmenu{margin-top:4px}`;
@@ -28,18 +28,19 @@ export function createDifficultyView({ score = () => true, $, lang, logEv }) {
   }
 
   // «Velg brett»: opplåste brett med ✓ og merker. Trykk på et brett: velg vanskelighet (samme eller vanskeligere), så onPlay(levelId, diff).
-  function pickLevel({ levels, st, cleared, current, onPlay, onBack, building = null }) {
-    const el = root(), open = unlockedLevels(levels, cleared, getBadges(st));
+  function pickLevel({ levels, st, cleared, current, onPlay, onBack, building = null, bridges = null }) {
+    const el = root(), row = (l, name) => `<button class="mbtn sec lvrow" data-l="${l.id}"><span>${esc(name)}${cleared && cleared[l.id] ? ' ✓' : ''}<small>${esc(dt(L(), 'df.fresh'))}</small></span>${score() ? `<span>${badgeRow(st, l.id)}</span>` : ''}</button>`, open = unlockedLevels(levels, cleared, getBadges(st));
     el.classList.add('dfl');
     el.innerHTML = `<h1>${esc(dt(L(), 'df.pick'))}</h1><p class="tag">${esc(dt(L(), open.length ? 'df.pickSub' : 'df.pickNone'))}</p>`
-      + open.map((l) => `<button class="mbtn sec lvrow" data-l="${l.id}"><span>${esc(l.label)}${cleared && cleared[l.id] ? ' ✓' : ''}<small>${esc(dt(L(), 'df.fresh'))}</small></span>${score() ? `<span>${badgeRow(st, l.id)}</span>` : ''}</button>`).join('')
+      + open.map((l) => row(l, l.label)).join('')
+      + (bridges ? `<div class="bgrp" id="dfBridges"><h2>${esc(dt(L(), 'df.bridges'))}</h2><p class="tag">${esc(dt(L(), 'df.bridgesSub', { n: bridges.open.length, total: bridges.total }))}</p>${bridges.open.map((l) => row(l, l.name)).join('')}</div>` : '')   // R415: brobrettene åpnes ett for ett når et rom er klart
       + (building ? building.html : '')   // R133: gruppen BYGGING nederst (BYGGESKOLE og 3D-LAB), tegnet av bygging_view.js
       + `<button class="mbtn sec" id="dfBack">${esc(dt(L(), 'df.back'))}</button>`;
     if (building) for (const [id, fn] of Object.entries(building.on || {})) { const b = $(id); if (b) b.onclick = fn; }
     el.querySelectorAll('button[data-l]').forEach((b) => {
       b.onclick = () => {
-        const id = b.dataset.l, lv = levels.find((x) => x.id === id);
-        pickDifficulty({ title: lv?.short || id, sub: dt(L(), 'df.pickSub'), allowed: allowedDiffs(st, id), current, onPick: (d) => onPlay(id, d), onBack: () => pickLevel({ levels, st, cleared, current, onPlay, onBack, building }) });
+        const id = b.dataset.l, lv = levels.find((x) => x.id === id), br = bridges?.open.find((x) => x.id === id);
+        pickDifficulty({ title: br?.name || lv?.short || id, sub: dt(L(), 'df.pickSub'), allowed: allowedDiffs(st, id), current, onPick: (d) => onPlay(id, d), onBack: () => pickLevel({ levels, st, cleared, current, onPlay, onBack, building, bridges }) });
       };
     });
     $('dfBack').onclick = () => onBack?.();

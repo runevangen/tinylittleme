@@ -77,10 +77,11 @@ export function badgeTotals(st, levelIds) {
 }
 
 // ---------- opplåsing og valg av brett ----------
-// Nummererte brett i rekkefølge; brett n er åpent når det er første, når forrige er klart, eller når det selv er klart/har merke.
+// Nummererte brett i rekkefølge; brett n er åpent når det er første, når forrige er klart, eller når det selv er klart/har merke. Ekstrarommene (R413) åpnes sammen når siste hovedrom er klart.
 export function unlockedLevels(levels, cleared, badges = {}) {
   const lv = levels.filter((l) => l.n).sort((a, b) => a.n - b.n), out = [];
-  lv.forEach((l, i) => { const done = (id) => !!(cleared && cleared[id]) || !!(badges && badges[id] && Object.keys(badges[id]).length); if (i === 0 || done(lv[i - 1].id) || done(l.id)) out.push(l); });
+  const lastMain = lv.filter((l) => !l.extra).pop();
+  lv.forEach((l, i) => { const done = (id) => !!(cleared && cleared[id]) || !!(badges && badges[id] && Object.keys(badges[id]).length); if (i === 0 || done(l.extra && lastMain ? lastMain.id : lv[i - 1].id) || done(l.id)) out.push(l); });
   return out;
 }
 // Vanskeligheter du kan velge når du spiller et brett på nytt: samme eller vanskeligere enn det du har klart høyest (ellers alle fra Nybegynner).

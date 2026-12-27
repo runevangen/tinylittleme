@@ -7,8 +7,8 @@ import { gradeTint } from './grade.js';
 // stemninger: natt er mørkere enn kveld, og bare natt/mørkt bruker hjelmlykt
 assert.ok(MOODS.night.sunMul < MOODS.evening.sunMul && MOODS.night.hemiMul < MOODS.evening.hemiMul);
 assert.equal(MOODS.night.lamp, 1); assert.equal(MOODS.evening.lamp, 0); assert.equal(moodParams('finnesikke').lamp, 0);
-const half = blendMood('dark', 'dusk', 0.5); assert.ok(half.sunMul > MOODS.dark.sunMul && half.sunMul < MOODS.dusk.sunMul && half.lamp === 0.5);
-assert.equal(blendMood('dark', 'dusk', 1).bg, MOODS.dusk.bg); assert.equal(blendMood('dark', 'dusk', 0).bg, MOODS.dark.bg);
+const half = blendMood('dark', 'dawn', 0.5); assert.ok(half.sunMul > MOODS.dark.sunMul && half.sunMul < MOODS.dawn.sunMul && half.lamp === 0.5);
+assert.equal(blendMood('dark', 'dawn', 1).bg, MOODS.dawn.bg); assert.equal(blendMood('dark', 'dawn', 0).bg, MOODS.dark.bg);
 // vann: tørt først, stiger til maks, holder, synker; periodisk
 const wc = { max: 2.6 };
 assert.equal(waterLevel(0, wc), 0); assert.equal(waterLevel(WATER.dry + WATER.rise + 1, wc), 2.6);
@@ -25,8 +25,8 @@ assert.ok([14.1, 14.4, 14.6].some((t) => lightLevel(t, lc) < 1), 'blinker før d
 assert.equal(lightsPhase(1, lc), 'lys'); assert.equal(lightsPhase(17, lc), 'mørkt');
 // stemning akkurat nå: av = vanlig dag; lysvri blander mot mørkt
 assert.equal(moodAt({ mood: 'night', twist: { type: 'train' } }, 0, { moods: false }).w, 0);
-assert.equal(moodAt({ mood: 'dusk', twist: { type: 'lights', on: 15, off: 8, blink: 1 } }, 18).lamp, 1);
-assert.equal(moodAt({ mood: 'dusk', twist: { type: 'lights', on: 15, off: 8, blink: 1 } }, 18, { twists: false }).lamp, 0);
+assert.equal(moodAt({ mood: 'dawn', twist: { type: 'lights', on: 15, off: 8, blink: 1 } }, 18).lamp, 1);
+assert.equal(moodAt({ mood: 'dawn', twist: { type: 'lights', on: 15, off: 8, blink: 1 } }, 18, { twists: false }).lamp, 0);
 // brettene: hver variant har egen stemning og vri, ulike fra hverandre og fra grunnrommene
 const seen = new Set();
 for (const id of ['bad2', 'barnerom2', 'kjokken2']) {

@@ -104,9 +104,9 @@ export function migrateAll(st, disk) {
 
 // ---------- hva som hører til hva ----------
 const FREMGANG_PREFIX = ['tlm.progress.', 'tlm.storySeen.', 'tlm.cardseen.'];
-const FREMGANG_KEYS = ['tlm.cleared', 'tlm.runs', 'tlm.newgame', 'tlm.badges', 'tlm.best', 'tlm.level', 'tlm.difficulty', 'tlm.done', 'tlm.gstage', 'tlm.bstars', 'tlm.bbonus', 'tlm.unlocks', 'tlm.equip', 'tlm.mybridges'];   // R370: lagrede broer
+const FREMGANG_KEYS = ['tlm.cleared', 'tlm.runs', 'tlm.newgame', 'tlm.draugrooms', 'tlm.endseen', 'tlm.badges', 'tlm.best', 'tlm.level', 'tlm.difficulty', 'tlm.done', 'tlm.gstage', 'tlm.bstars', 'tlm.bbonus', 'tlm.unlocks', 'tlm.equip', 'tlm.mybridges'];   // R370: lagrede broer
 const NEWGAME_PREFIX = ['tlm.progress.', 'tlm.storySeen.', 'tlm.cardseen.'];
-const NEWGAME_KEYS = ['tlm.runs'];   // som før R86: «Nytt spill» beholder klarte brett (tlm.cleared), merker og tilbehør
+const NEWGAME_KEYS = ['tlm.runs', 'tlm.draugrooms', 'tlm.endseen'];   // som før R86: «Nytt spill» beholder klarte brett (tlm.cleared), merker og tilbehør
 const TESTER_KEYS = ['tlm.tcode', 'tlm.changechecks', 'tlm.replies'];
 const hasPre = (k, list) => list.some((p) => k.startsWith(p));
 export const isProgressKey = (k) => typeof k === 'string' && (hasPre(k, FREMGANG_PREFIX) || FREMGANG_KEYS.includes(k));

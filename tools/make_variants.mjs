@@ -158,9 +158,9 @@ const addShortcut = (s, k, { id, bottle, bottleAt, steps, stand, face, join, lab
   { const m = s.ants.find((x) => x.id === 'maur_matte'); if (m) m.to = [m.from[0] + 55, m.from[1]]; }      // kassa står på matta nå: kortere patrulje (maurene må ha fri bane)
   // R7: gåten flyttes. Broen ruller ut mellom overskapet og den lille hylla (første hopp); platen ligger nærmere kanten enn i nivå 3. Nøkkelen arves.
   s.puzzles = [{ id: 'bro', key: 'noekkel', label: 'låsen', en: 'the lock', plate: { on: 'overskap', at: [205, 25], r: 10 }, bridge: { box: [142, 165, 195, 198, 3, 27], axis: 'x', anchor: 'max' } }];
-  // R12: kveld i kjøkkenet, og lyset slås av med jevne mellomrom: da lyser bare hjelmlykta (kjegle foran deg). Kakeboks på gulvet og løpere i fargerike striper.
+  // R12/R413: morgengry i kjøkkenet, og lyset slås av med jevne mellomrom: da lyser bare hjelmlykta (kjegle foran deg). Kakeboks på gulvet og løpere i fargerike striper.
   k.add('kakeboks_gulv', 'cup', 'metal', '#c8423c', [318, 342, 0, 14, 138, 162], {});
-  s.variant = { mood: 'dusk', twist: { type: 'lights', on: 15, off: 8, blink: 1 },
+  s.variant = { mood: 'dawn', twist: { type: 'lights', on: 15, off: 8, blink: 1 },
     props: [{ type: 'rug', x: 180, z: 150, w: 130, d: 30, color: '#e08a2e', stripe: '#fff0c8' }, { type: 'rug', x: 110, z: 240, w: 50, d: 50, shape: 'round', color: '#2f9a8a', stripe: '#ffe9b0' }] };
   { const m = s.ants.find((x) => x.id === 'maur_gulv'); if (m) m.from = [135, m.from[1]]; }               // R9: bærer-mauren går ikke gjennom sjefens område (venstre del av rommet)
   s.boss = { id: 'sjef', on: 'gulv', from: [25, 110], to: [85, 110] };                                        // R9: sjef-maur på den åpne gulvflata til venstre (veggen og kjøleskapet står som vegger for støtet)
