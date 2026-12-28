@@ -1,7 +1,7 @@
 // R146: NYTT-menyen på to språk. id (fra changes_data.js) → [kortere norsk tittel eller null (da brukes title i changes_data.js), engelsk tittel, engelsk «slik tester du»].
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
-  'r432-kamerafart': [null, 'You can set how fast the camera follows when you walk sideways or towards you.', 'Tap ⚙ and search for “how fast”. Drag “Calm camera: how fast the camera follows” to 2 and close ⚙. Walk sideways and see the camera come faster.'],
+  'r432-kamerafart': [null, 'You can set how fast the camera follows when you walk sideways or towards you.', 'Tap ⚙ and search for “camera speed”. Drag “Camera speed” to 2 and close ⚙. Walk sideways and see the camera come faster.'],
   'r431-los-ende': [null, 'Road that is not held at its far end is drawn dashed and sloping while you build.', 'Main menu → BUILD SCHOOL. Tap ⋯ at the top, then NEW GAPS: SITES 17–21, and go to site 20 with ▶. Lay road all the way across with no support at the far end, and see the label “Loose end”.'],
   'r430-bytt-side': [null, 'Swap sides: the stick on the right, and TAKE, JUMP and GRAB on the left.', 'Tap ⚙ and search for “swap sides”. Turn it on, close ⚙ and walk with the stick on the right. Jump with JUMP on the left.'],
   'r429-tau-arm': [null, 'The rope hangs from an arm out over the bridge, no longer from thin air.', 'Main menu → BUILD SCHOOL. Tap ⋯ at the top, then NEW GAPS: SITES 17–21, and go to site 20 with ▶. Build the bridge with ROPE from the high anchor and tap TRY.'],

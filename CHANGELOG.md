@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.510** – R432 (fra Rune): glidebryteren for hvor fort kameraet følger etter heter nå «Kamerafart» og ligger rett etter «Styringsmåte» i ⚙ → Styring (`main.js`, `settings_text.js`, `settings_util.js`).
 - **2.509** – R432 (fra Rune): ny glidebryter i ⚙ → Styring for hvor fort Rolig kamera følger etter når du går til siden eller mot deg, fra halv til dobbel fart. Midten (1) er som før (`calmcam_logic.js`, `main.js`, `test_calmcam.mjs`).
 - **2.508** – R431 (melding fra Rune, sted 20): vei som bare henger i én knute, tegnes stiplet og på skrå ned mens du bygger, på alle brosteder. Når veien ser ferdig ut, står det «Løs ende: ingenting holder her», og faller figuren, sier meldingen at enden var løs (`loose_end_logic.js`, `grid_view.js`, `build.js`, `test_loose_end.mjs`).
 - **2.507** – R430 (fra Rune): nytt valg «Bytt side» i ⚙ → Styring: stikka til høyre, og TA, HOPP, GREP og de små knappene til venstre når du går, stående og liggende. Av som standard; byggeskjermen er uendret (`lefty_logic.js`, `index.html`, `main.js`, `test_lefty.mjs`, `tools/live_lefty.cjs`).

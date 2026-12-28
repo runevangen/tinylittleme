@@ -2753,7 +2753,7 @@ const SETTINGS = [
   rg('oneturn', 'styring', 'Én tommel: svingfart', 1, 0.5, 1.8, 0.1, () => oneTurn, kp(ONE.turnKey, (v) => { oneTurn = v; }), { pct: true }),
   fl('calmback', 'styring', 'Rolig kamera: går figuren mot deg i ca. ett sekund, svinger kameraet mykt bak figuren', true, () => calmBack, kp(CALM.backKey, (v) => { calmBack = v; })),
   fl('calmside', 'styring', 'Rolig kamera: går figuren til siden i ca. ett sekund, glir kameraet sakte bak figuren', true, () => calmSide, kp(CALM.sideKey, (v) => { calmSide = v; })),
-  rg('calmspeed', 'styring', 'Rolig kamera: hvor fort kameraet følger etter når du går til siden eller mot deg (høyere = raskere)', CALM.speed, CALM.speedMin, CALM.speedMax, 0.1, () => calmSpeed, kp(CALM.speedKey, (v) => { calmSpeed = v; })),   // R432
+  rg('calmspeed', 'styring', 'Kamerafart: hvor fort kameraet følger etter når du går til siden eller mot deg (høyere = raskere; gjelder Rolig kamera)', CALM.speed, CALM.speedMin, CALM.speedMax, 0.1, () => calmSpeed, kp(CALM.speedKey, (v) => { calmSpeed = v; })),   // R432
   ...(TOUCH ? [fl('onelook', 'styring', 'Én tommel: gyroen ser seg bare rundt (figuren går videre rett fram). Av: gyroen svinger figuren også', true, () => oneLook, kp(LOOKG.key, (v) => { oneLook = v; }))] : []),
   fl('onefine', 'styring', 'Én tommel: finstyring på små flater og nær kanter (figuren går rett dit stikka peker, kameraet står og glir bak når du slipper)', true, () => oneFine, kp(ONE.fineKey, (v) => { oneFine = v; })),
   rg('camsens', 'styring', 'Kamerafølsomhet (dra)', 1, 0.4, 2, 0.1, () => camSens, kp('tlm.camsens', (v) => { camSens = v; })),
