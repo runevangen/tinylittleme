@@ -22,7 +22,7 @@ const srv = http.createServer((q, r) => {
 async function measure() {
   const T = await import('/lib/three.module.min.js'), g = window.__game, r = g.renderer;
   window.__paused = true; await new Promise((x) => setTimeout(x, 400));
-  const st = g.perfStats();
+  r.render(g.scene, g.camera); const st = g.perfStats();   // R426: tegn hele bildet selv før tellingen (ellers kunne tallet komme fra et halvferdig bilde)
   g.shCull.setOn(false); const shOff = g.perfStats().shadow; g.shCull.setOn(true); g.shCull.update({ x: g.player.x, y: g.player.y, z: g.player.z }); const shOn = g.perfStats().shadow;   // R94: skyggepasset uten og med utvalg
   const med = (a) => a.sort((x, y) => x - y)[a.length >> 1];
   const rt = []; for (let i = 0; i < 5; i++) { const t0 = performance.now(); r.render(g.scene, g.camera); r.getContext().finish(); rt.push(performance.now() - t0); }
@@ -64,6 +64,11 @@ async function measure() {
     await pg.context().close();
   }
   await b.close(); srv.close();
+  if (process.argv.includes('--check')) {   // R426: spillet selv måles mot takene i perf_budget.js; over taket = feil (kjøres av npm run boot)
+    const { ROOM_CAPS } = await import(require('url').pathToFileURL(path.join(root, 'perf_budget.js')).href); let bad = 0;
+    for (const lv of levels) { const m = res[lv], c = ROOM_CAPS[lv]; if (!m || m.error || (m.errors || []).length) { console.log('FEIL', lv, 'ikke målt', JSON.stringify(m && (m.error || m.errors))); bad++; continue; } if (c) for (const k of ['calls', 'tris', 'texMB']) if (m[k] > c[k]) { console.log(`FEIL ${lv}: ${k} ${m[k]} > tak ${c[k]}`); bad++; } }
+    console.log(bad ? `romtak: ${bad} over` : 'romtak: ok'); if (bad) process.exitCode = 1;
+  }
   if (outJson) fs.writeFileSync(outJson, JSON.stringify(res, null, 1) + '\n');
   if (outMd) fs.writeFileSync(outMd, toMd(res));
 })().catch((e) => { console.error(e); process.exit(1); });

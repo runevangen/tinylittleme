@@ -4,7 +4,7 @@ import * as THREE from './lib/three.module.min.js';
 import fs from 'node:fs';
 import { register } from 'node:module';
 import { capSide, texMB, antQ, antSeg, ANT_Q, SHADOW, sphereOf, wantsShadow, createShadowCull, createShadowPacer, movedBy, planWarm, chunkByKey, runSteps, transmissiveItems } from './perf2_logic.js';
-import { memStats, ROOM_CAPS } from './perf_budget.js';
+import { memStats, ROOM_CAPS, BUDGET } from './perf_budget.js';
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('FEIL', m); } };
 
 // ---- teksturer ----
@@ -126,7 +126,7 @@ ok(antSeg(20, 6, 1) === 20 && antSeg(20, 6, 0.6) === 12 && antSeg(8, 5, 0.3) ===
   const ant = (m) => (m.byPart['maur/skapninger'] || { tris: 0 }).tris;
   ok(ant(after.bad2) <= ant(before.bad2) * 0.5 && ant(before.bad2) > 10000, `maurene i Nivå 4: ≥ 50 % færre trekanter (${ant(before.bad2)} til ${ant(after.bad2)})`);
   ok(after.bad2.tris < before.bad2.tris * 0.8, `Nivå 4 Bad: hele bildet ≥ 20 % færre trekanter (${before.bad2.tris} til ${after.bad2.tris})`);
-  for (const id of Object.keys(ROOM_CAPS)) { const m = after[id]; ok(!!m, `${id}: målt`); if (!m) continue; ok(m.calls <= ROOM_CAPS[id].calls && m.tris <= ROOM_CAPS[id].tris && m.texMB <= ROOM_CAPS[id].texMB, `${id}: innenfor taket`); ok(m.shadowOn.calls <= m.shadowOff.calls, `${id}: skyggekall med utvalg ≤ uten`); ok(ROOM_CAPS[id].texMB >= m.texMB * 1.0 && ROOM_CAPS[id].texMB <= m.texMB * 1.08 + 1, `${id}: taket er målingen + ca. 8 %`); }
+  const now = JSON.parse(fs.readFileSync(new URL('./docs/ytelse_r426.json', import.meta.url), 'utf8')); for (const id of Object.keys(ROOM_CAPS)) { const m = now[id]; ok(m && m.calls <= BUDGET.calls && ROOM_CAPS[id].calls <= BUDGET.calls, `${id}: aldri over ${BUDGET.calls} tegnekall`); ok(!!m, `${id}: målt`); if (!m) continue; ok(m.calls <= ROOM_CAPS[id].calls && m.tris <= ROOM_CAPS[id].tris && m.texMB <= ROOM_CAPS[id].texMB, `${id}: innenfor taket`); ok(m.shadowOn.calls <= m.shadowOff.calls, `${id}: skyggekall med utvalg ≤ uten`); ok(ROOM_CAPS[id].texMB >= m.texMB * 1.0 && ROOM_CAPS[id].texMB <= m.texMB * 1.08 + 1, `${id}: taket er målingen + ca. 8 %`); }
   const md = fs.readFileSync(new URL('./docs/YTELSE.md', import.meta.url), 'utf8');
   ok(/R94/.test(md) && /skyggekall/i.test(md) && /testes på iPhone/.test(md) && /delte kilder/i.test(md), 'docs/YTELSE.md: R94-seksjon med skyggetelling, kilder og «testes på iPhone»');
 }

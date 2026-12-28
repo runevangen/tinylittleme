@@ -38,6 +38,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R426 · Fra Rune: lettere tunge rom (v2.503)
+Alle rom under 220 tegnekall. Bevegelige deler med samme materiale tegnes i ett kall med ledd (`mergeSkinned`), som også ga maur og edderkopper beina tilbake. `npm run boot` måler rommene mot `ROOM_CAPS`. Trekantene er flere enn ved R94 fordi rommene har fått mer innhold; figuren (72 kall) er nå den største enkeltposten.
+
 ### [x] R425 · Fra Rune: rolig resultatkort (v2.502)
 Kortet viser bare stjernene. Merker, beste bygg, mangler og utfordring ligger bak KLARER DU BEDRE? (`buildnext_view.js`).
 

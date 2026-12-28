@@ -51,13 +51,14 @@ let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('FEIL', m); } }
 // ---- rombudsjett: tak per rom satt etter målingen (docs/ytelse_etter.json), dokumentert i docs/YTELSE.md ----
 {
   const after = JSON.parse(fs.readFileSync(new URL('./docs/ytelse_etter.json', import.meta.url), 'utf8')), before = JSON.parse(fs.readFileSync(new URL('./docs/ytelse_for.json', import.meta.url), 'utf8'));
+  const now = JSON.parse(fs.readFileSync(new URL('./docs/ytelse_r426.json', import.meta.url), 'utf8'));   // R426: takene følger dagens måling; etter/før er historien fra R85 og R94
   const N19 = ['bad', 'barnerom', 'kjokken', 'bad2', 'barnerom2', 'kjokken2', 'leke', 'stue', 'verksted'];
   for (const id of N19) {
-    const m = after[id], cap = ROOM_CAPS[id]; ok(!!m && !!cap, `${id}: målt og med tak`); if (!m || !cap) continue;
+    const m = now[id], cap = ROOM_CAPS[id]; ok(!!m && !!cap, `${id}: målt og med tak`); if (!m || !cap) continue;
     ok(m.calls <= cap.calls, `${id}: ${m.calls} tegnekall > tak ${cap.calls}`); ok(m.tris <= cap.tris, `${id}: ${m.tris} trekanter > tak ${cap.tris}`);
     ok(m.texMB <= cap.texMB, `${id}: ${m.texMB} MB teksturer > tak ${cap.texMB}`); ok(m.lights <= BUDGET.lights, `${id}: ${m.lights} lys`);
     ok(overBudget({ calls: m.calls, tris: m.tris, lights: m.lights }, { ...BUDGET, ...roomCaps(id) }).length === 0, `${id}: overBudget(roomCaps) tom`);
-    const b = before[id]; ok(b && m.calls <= b.calls && m.tris <= b.tris, `${id}: aldri dyrere enn før (${m.calls}/${m.tris} mot ${b && b.calls}/${b && b.tris})`);
+    const b = before[id]; const h = after[id]; ok(b && h.calls <= b.calls && h.tris <= b.tris, `${id}: aldri dyrere enn før (${h.calls}/${h.tris} mot ${b && b.calls}/${b && b.tris})`);
   }
   const v = after.verksted, v0 = before.verksted;
   ok(v.tris <= v0.tris * 0.7 || v.calls <= v0.calls * 0.7, `Verksted: minst 30 % færre trekanter eller tegnekall (${v0.tris} til ${v.tris} trekanter, ${v0.calls} til ${v.calls} kall)`);

@@ -210,7 +210,7 @@ import { followYaw, impactSpeed, landingClass, bossFrame, bossCamStep, angleDiff
 import { createShadowCull, createShadowPacer, movedBy, planWarm, chunkByKey, runSteps, transmissiveItems, glassT, SHADOW, TEX_MAX, ANT_Q, antQ, HERO_SHADOW, heroShadowNorm, heroShadowLod, HERO_LOD, heroLodNorm, heroLodPick } from './perf2_logic.js';   // R94: teksturtak, skyggeutvalg og -tempo, maurdetalj, oppstart i små steg
 import { programCount, programKeys, warmRender, warmFades, setSunShadowLow, createShaderWatch } from './shaderwarm.js';
 import { FLYT, lerpDt } from './flyt_logic.js';   // R324: flyt (forvarming før første bilde, jevn kamerafølging)   // R35: forvarming av alle shadervarianter, Lav profil uten ny kompilering
-import { shrinkSceneTextures, mergeStatic, mergeRigid, refsIn, movingNodes, sceneStats, overBudget, statsLine, createLowProfile, memLine, memOver, roomCaps, BUDGET, MEM_BUDGET } from './perf_budget.js';   // R15: tegnekall-budsjett, sammenslåing av statiske meshes, Lav profil
+import { shrinkSceneTextures, mergeStatic, mergeRigid, refsIn, mergeSkinned, mergeCreature, sceneStats, overBudget, statsLine, createLowProfile, memLine, memOver, roomCaps, BUDGET, MEM_BUDGET } from './perf_budget.js';   // R15: tegnekall-budsjett, sammenslåing av statiske meshes, Lav profil
 import { GRIDOPT } from './grid_logic.js';
 import { ROADHINT } from './roadhint_logic.js';   // R325
 import { ROLE_GAP } from './build_roles.js';   // R157
@@ -3758,12 +3758,16 @@ const perfMerge = { before: 0, after: 0 };
   for (const am of antMeshes) {                                                                                           // maur: finn hva som beveger seg ved å kjøre animasjonen i noen stillinger
     try {
       const T = [{}, { carry: false, crouchK: 0.8, mode: 'leap' }, { crouchK: 0.3, mode: 'crouch' }, { crouchK: 1, mode: 'roll', y: 3 }, { mode: 'plunge', y: 2, shake: 1 }];   // R19: også rulle- og stup-stilling
-      const keep = movingNodes(am.a.root, [[0, 0, 0, false, 0], [1.7, 2, 0, true, 1], [3.9, 1, 0.5, false, 2], [5.2, 0.5, 0, true, 1], [2.2, 7, 0, true, 3], [4.1, 0, 0, true, 4]].map(([ph, sp, sq, al, ti]) => () => { am.a.update(ph, sp, sq, al, T[ti]); if (am.t.type === 'roller' || am.t.type === 'dangler') am.a.root.updateMatrixWorld(true); }));   // R19: skapningene må ha oppdatert matrise for at bevegelige deler skal oppdages (ellers slås kula/ringen sammen i hvilestilling)
-      am.a.update(0, 0, 0, false, T[0]);
-      const m = mergeRigid(THREE, am.a.root, keep); perfMerge.before += m.before; perfMerge.after += m.after;
+      const poses = [[0, 0, 0, false, 0], [1.7, 2, 0, true, 1], [3.9, 1, 0.5, false, 2], [5.2, 0.5, 0, true, 1], [2.2, 7, 0, true, 3], [4.1, 0, 0, true, 4]].map(([ph, sp, sq, al, ti]) => () => am.a.update(ph, sp, sq, al, T[ti]));
+      const m = mergeCreature(THREE, am.a.root, poses); perfMerge.before += m.before; perfMerge.after += m.after;   // R426: beina beveger seg igjen, og like materialer er ett tegnekall
     } catch (e) { console.warn('maur ikke slått sammen', e); }
   }
-  for (const r of [csHolder, atmos?.groups.ao, atmos?.groups.clutter, fdet?.group, soft?.group]) if (r) { const m = mergeStatic(THREE, r, { cell: r === soft?.group || r === fdet?.group ? 80 : 40 }); perfMerge.before += m.before; perfMerge.after += m.after; }
+  if (bossMesh) try {   // R426: sjefen
+    const B0 = { mode: 'patrol', wind: 0.5, mt: 0.1, stunK: 0.8, anim: 1, speedNow: 2, alerted: false, gone: false }, ps = [{}, { anim: 1.4 }, { mode: 'windup' }, { mode: 'stunned', anim: 2.2 }, { mode: 'dead', mt: 1.5 }, { mode: 'charge', anim: 3 }].map((o) => () => bossMesh.update({ ...B0, ...o }, 0));
+    const m = mergeCreature(THREE, bossMesh.root, ps); perfMerge.before += m.before; perfMerge.after += m.after;
+  } catch (e) { console.warn('sjefen ikke slått sammen', e); }
+  for (const { b, mesh } of bodyMeshes) if (mesh.isGroup) { const u = mesh.userData.toy; if (u?.head) u.head.visible = false; const m = u ? mergeSkinned(THREE, mesh, { all: true, vcolor: true, skip: new Set(u.head ? [u.head] : []) }) : mergeStatic(THREE, mesh, { vcolor: true }); perfMerge.before += m.before; perfMerge.after += m.after; }   // R426: leker som kan flyttes
+  for (const r of [csHolder, atmos?.groups.ao, atmos?.groups.clutter, fdet?.group, soft?.group]) if (r) { const m = mergeStatic(THREE, r, { vcolor: r === fdet?.group || r === atmos?.groups.clutter }); perfMerge.before += m.before; perfMerge.after += m.after; }   // R426: småting og myke skygger er så få trekanter at hvert materiale går i ett kall (før: delt i ruter); fargen på småtingene bakes inn
 }
 // ---------- R94: skyggekastere og skyggetempo (perf2_logic.js) ----------
 const shCull = createShadowCull({ radius: shRadius }), shPacer = createShadowPacer({ every: shEvery });

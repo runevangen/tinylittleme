@@ -28,7 +28,8 @@ ok(heroShadowNorm('lett') === 'lett' && heroShadowNorm('full') === 'full' && her
 }
 { // budsjett: Stue før og etter
   const j = JSON.parse(fs.readFileSync(new URL('./docs/ytelse_r210.json', import.meta.url), 'utf8')), a = j.stue_etter, b = j.stue_for, cap = ROOM_CAPS.stue, sc = SHADOW_CAPS.stue;
-  ok(a.calls <= cap.calls && a.tris <= cap.tris && a.texMB <= cap.texMB, `Stue hovedpass innenfor taket (${a.calls}/${cap.calls} kall, ${a.tris}/${cap.tris} trekanter)`);
+  const n = JSON.parse(fs.readFileSync(new URL('./docs/ytelse_r426.json', import.meta.url), 'utf8')).stue;   // R426: taket følger dagens måling (senket fra 193 til 179 kall)
+  ok(n.calls <= cap.calls && n.tris <= cap.tris && n.texMB <= cap.texMB && n.calls <= a.calls, `Stue hovedpass innenfor taket (${n.calls}/${cap.calls} kall, ${a.tris}/${cap.tris} trekanter)`);
   ok(a.shadowOn.calls <= sc.calls && a.shadowOn.tris <= sc.tris, `Stue skyggepass innenfor taket (${a.shadowOn.calls}/${sc.calls} kall, ${a.shadowOn.tris}/${sc.tris} trekanter)`);
   ok(a.calls + a.shadowOn.calls <= sc.total, `Stue samlet (hovedpass + skyggepass) ${a.calls + a.shadowOn.calls} ≤ ${sc.total} kall`);
   ok(a.calls + a.shadowOn.calls < b.calls + b.shadowOn.calls, `samlet færre kall enn før (${b.calls + b.shadowOn.calls} til ${a.calls + a.shadowOn.calls})`);

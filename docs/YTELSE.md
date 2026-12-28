@@ -263,3 +263,13 @@ Gange, byggeskjerm, Bygg i verden og PRØV med filmkamera og sakte film: 0 nye s
 
 ## R355 · «Snitt per rom» viste 25 fps uansett (rettet i v2.438)
 Antall bilder (tak 20 000) og samlet tid (tak 800 000 ms) hadde hvert sitt tak. Et rom som ble spilt mye endte derfor på nøyaktig 25 fps. Snitt per rom fra rapporter før v2.438 (blant annet tallene bak R217) kan ikke brukes. Fps for selve økta («… fps snitt, verste bilde …») og FPS-RUNDE var riktige.
+
+## R426: lettere tunge rom (28.12.2026)
+
+Tegnekall ved start (`tools/perf_rank.cjs`, tall i `docs/ytelse_r426.json`): Barnerom 271 → 188, Barnerom 2 347 → 210, Kjøkken 2 233 → 170, Bad 2 245 → 214.
+
+- `mergeCreature`/`mergeSkinned`: deler som beveger seg, men har samme materiale, ligger i én `SkinnedMesh` der hvert punkt følger ett ledd. Maur 34 → 4 kall, trådedderkopp 53 → 8, sjefen 52 → 13. Leker som kan flyttes bruker det samme.
+- Feil funnet underveis: `movingNodes` leste matriser som ikke var oppdatert, så beina på maur og edderkopper ble slått sammen i hvilestilling og sto stille. `test_skapninger.mjs` sammenligner nå hvert punkt med en modell uten sammenslåing.
+- Takene (`ROOM_CAPS`) følger denne målingen med 8 % luft, aldri over 220 kall. Trekant-takene er hevet: rommene har fått leker og skapninger siden R94.
+- `npm run boot` kjører `tools/perf_rank.cjs --check`: går et rom over taket, stopper utleggingen.
+- Ikke målt på ekte iPhone; tallene er tegnekall og trekanter, ikke bilder per sekund.
