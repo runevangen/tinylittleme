@@ -27,7 +27,7 @@ const set = (s, id, box, extra = {}) => { const o = s.objects.find((x) => x.id =
     { id: 'bygg', type: 'flag', flag: C.site, label: 'Bygg en bro over det store gapet (BYGG-knappen)', en: 'Build a bridge over the big gap (BUILD button)' },
     { id: 'flagg', type: 'reach', on: 's2', also: ['balkong'], label: 'Nå flagget, eller den lave hylla', en: 'Reach the flag, or the low shelf', gate: true },
     { id: 'smuler', type: 'crumbs', n: 3, label: 'Samle 3 smuler', en: 'Collect 3 crumbs' }];
-  s.build.sites = [{ id: C.site, label: 'Det store gapet mellom hyllene (runde 2)', at: [290, 80], y: 40, w: 120, h: 80, d: 20, anchors: [[-30, 0], [30, 0]], deck: [[-57.5, -30], [30, 57.5]], start: [-50, 0], goal: [50, 0],
+  s.build.sites = [{ id: C.site, label: 'Det store gapet (runde 2)', at: [290, 80], y: 40, w: 120, h: 80, d: 20, anchors: [[-30, 0], [30, 0]], deck: [[-57.5, -30], [30, 57.5]], start: [-50, 0], goal: [50, 0],
     grid: { step: 2, stars: C.stars, stage: C.stage, solution: solutionCm(C.solution) }, ref: { placed: [], links: [], surfaces: [], grid: C.ref, best: C.best, route: ['gulv', 'a1', 'a2', 'a3', 'hylleA', '@bro', 'hylleB', 's1', 's2'] } }];
   s.build.parts = [{ id: 'd1', type: 'plank_s', on: 'a1', at: [70, 80] }, { id: 'd2', type: 'plank_l', on: 'gulv', at: [300, 170] }, { id: 'd3', type: 'block', on: 'gulv', at: [120, 180] }, { id: 'd4', type: 'weight', on: 'gulv', at: [200, 180] },
     { id: 'd5', type: 'plank_l', on: 'hylleA', at: [220, 80] }, { id: 'd6', type: 'pencil', on: 'gulv', at: [260, 215] }, { id: 'd7', type: 'lego', on: 'gulv', at: [150, 215] }, { id: 'd8', type: 'lego', on: 'gulv', at: [175, 215] }, { id: 'd9', type: 'book', on: 'gulv', at: [60, 215] }, { id: 'd10', type: 'sponge', on: 'gulv', at: [330, 215] }];

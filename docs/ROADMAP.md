@@ -39,7 +39,7 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
 ### [x] R432 · Fra Rune: juster hvor fort kameraet følger etter (v2.509, navn i v2.510)
-**Gjort:** glidebryteren «Kamerafart» i ⚙ → Styring, rett etter «Styringsmåte», 0,5–2. Gjelder både sving til siden og når Tiny går mot deg. Standard er uendret.
+**Gjort:** glidebryteren «Kamerafart» i ⚙ → Styring, rett etter «Styringsmåte», 0,5–2. Gjelder både sving til siden og når Tiny går mot deg. Standard er 1,5 fra v2.511 (valgt av Rune).
 **Test:** `test_calmcam.mjs`.
 
 ### [x] R431 · Fra tester: Rune: løs ende vises i byggeskjermen (v2.508)

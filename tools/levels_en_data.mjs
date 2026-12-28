@@ -112,7 +112,7 @@ export const SITE_EN = {
   'Badekaret under dusjstangen': 'The bathtub under the shower rail', 'Boka i gapet': 'The book in the gap', 'Fra platta opp til tårnet': 'From the plate up to the tower', 'Gapet med skjeve fester': 'The gap with uneven anchors', 'Gapet fra hylla til kjøleskapet': 'The gap from the shelf to the fridge',   // R428
   'Badekaret mellom karkanten og dusjkanten': 'The bathtub between the tub edge and the shower edge',
   'Det store gapet mellom benken og kjøleskapet (runde 2)': 'The big gap between the counter and the fridge (round 2)',
-  'Det store gapet mellom hyllene (runde 2)': 'The big gap between the shelves (round 2)',
+  'Det store gapet (runde 2)': 'The big gap (round 2)',
   'Foran den høye hylla (høy stige)': 'In front of the high shelf (tall ramp)',
   'Foran hylla (trapp)': 'In front of the shelf (stairs)', 'Foran krydderhylla (trapp)': 'In front of the spice shelf (stairs)',
   'Gapet foran den høye hylla (skrå bro)': 'The gap in front of the high shelf (sloped bridge)', 'Gapet foran den høyeste hylla (bratt bro)': 'The gap in front of the highest shelf (steep bridge)',

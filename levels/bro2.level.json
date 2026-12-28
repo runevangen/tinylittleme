@@ -386,7 +386,7 @@
   "sites": [
    {
     "id": "hylle2",
-    "label": "Det store gapet mellom hyllene (runde 2)",
+    "label": "Det store gapet (runde 2)",
     "x": 6,
     "y": 8,
     "z": -4,
@@ -793,7 +793,7 @@
       "s2"
      ]
     },
-    "en": "The big gap between the shelves (round 2)"
+    "en": "The big gap (round 2)"
    }
   ],
   "parts": [

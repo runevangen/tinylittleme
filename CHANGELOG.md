@@ -1,5 +1,6 @@
 # Endringslogg
 
+- **2.511** – R432 (fra Rune): «Kamerafart» er 1,5 som standard (var 1), så Rolig kamera følger raskere etter når du går til siden eller mot deg. Har du stilt den selv, beholdes valget. Broen på Hyllebroen 2 heter nå «Det store gapet (runde 2)», så navnet får plass på smale skjermer og GitHub-sjekken ikke feiler på det (`calmcam_logic.js`, `main.js`).
 - **2.510** – R432 (fra Rune): glidebryteren for hvor fort kameraet følger etter heter nå «Kamerafart» og ligger rett etter «Styringsmåte» i ⚙ → Styring (`main.js`, `settings_text.js`, `settings_util.js`).
 - **2.509** – R432 (fra Rune): ny glidebryter i ⚙ → Styring for hvor fort Rolig kamera følger etter når du går til siden eller mot deg, fra halv til dobbel fart. Midten (1) er som før (`calmcam_logic.js`, `main.js`, `test_calmcam.mjs`).
 - **2.508** – R431 (melding fra Rune, sted 20): vei som bare henger i én knute, tegnes stiplet og på skrå ned mens du bygger, på alle brosteder. Når veien ser ferdig ut, står det «Løs ende: ingenting holder her», og faller figuren, sier meldingen at enden var løs (`loose_end_logic.js`, `grid_view.js`, `build.js`, `test_loose_end.mjs`).

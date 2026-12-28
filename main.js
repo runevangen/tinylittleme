@@ -2159,7 +2159,7 @@ function glideTick(dt, ix, iz) {
 // R376 (fra Rune): Én tommel: stikka svinger tiny og kameraet sammen (onethumb_logic.js)
 let steerMode = oneNorm(store.get(ONE.key, STEERDEF)), oneTurn = store.get(ONE.turnKey, 1), oneWas = false, oneFine = store.get(ONE.fineKey, true), fineNow = false, roomT = 0; const oneT = createOneThumb();
 // R382 (fra Rune): Rolig kamera: fast side, dreier aldri av seg selv (calmcam_logic.js). Hviler i 1. person, PUBG-styring og sjefkamp.
-let calmBack = store.get(CALM.backKey, true), calmSide = store.get(CALM.sideKey, true), calmSpeed = store.get(CALM.speedKey, CALM.speed);   // R386 (fra Rune): går tiny mot deg en stund, svinger bildet bak tiny
+let calmBack = store.get(CALM.backKey, true), calmSide = store.get(CALM.sideKey, true), calmSpeed = store.get(CALM.speedKey, CALM.speedDef);   // R386 (fra Rune): går tiny mot deg en stund, svinger bildet bak tiny
 let calmLook = 0;   // R384: har du dratt for å se deg rundt mens tiny står, lyser hjelmlykten dit du ser til tiny går igjen
 const calmT = createCalmCam(), calmWant = () => steerMode === 'calm' && !viewFirst && !P.faceCam && mode === 'play' && !bossFighting();
 const calmInto = () => { const p = player, c = p.state === 'climb' ? p.climb : p.state === 'hang' ? p.hang : null; return c ? [-c.nx, -c.nz] : null; };
@@ -2753,7 +2753,7 @@ const SETTINGS = [
   rg('oneturn', 'styring', 'Én tommel: svingfart', 1, 0.5, 1.8, 0.1, () => oneTurn, kp(ONE.turnKey, (v) => { oneTurn = v; }), { pct: true }),
   fl('calmback', 'styring', 'Rolig kamera: går figuren mot deg i ca. ett sekund, svinger kameraet mykt bak figuren', true, () => calmBack, kp(CALM.backKey, (v) => { calmBack = v; })),
   fl('calmside', 'styring', 'Rolig kamera: går figuren til siden i ca. ett sekund, glir kameraet sakte bak figuren', true, () => calmSide, kp(CALM.sideKey, (v) => { calmSide = v; })),
-  rg('calmspeed', 'styring', 'Kamerafart: hvor fort kameraet følger etter når du går til siden eller mot deg (høyere = raskere; gjelder Rolig kamera)', CALM.speed, CALM.speedMin, CALM.speedMax, 0.1, () => calmSpeed, kp(CALM.speedKey, (v) => { calmSpeed = v; })),   // R432
+  rg('calmspeed', 'styring', 'Kamerafart: hvor fort kameraet følger etter når du går til siden eller mot deg (høyere = raskere; gjelder Rolig kamera)', CALM.speedDef, CALM.speedMin, CALM.speedMax, 0.1, () => calmSpeed, kp(CALM.speedKey, (v) => { calmSpeed = v; })),   // R432
   ...(TOUCH ? [fl('onelook', 'styring', 'Én tommel: gyroen ser seg bare rundt (figuren går videre rett fram). Av: gyroen svinger figuren også', true, () => oneLook, kp(LOOKG.key, (v) => { oneLook = v; }))] : []),
   fl('onefine', 'styring', 'Én tommel: finstyring på små flater og nær kanter (figuren går rett dit stikka peker, kameraet står og glir bak når du slipper)', true, () => oneFine, kp(ONE.fineKey, (v) => { oneFine = v; })),
   rg('camsens', 'styring', 'Kamerafølsomhet (dra)', 1, 0.4, 2, 0.1, () => camSens, kp('tlm.camsens', (v) => { camSens = v; })),

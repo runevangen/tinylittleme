@@ -59,6 +59,7 @@ const pull = (C, px, py, sec, still = 0, o = {}) => { const n = Math.round(sec *
   { const C = mk(), P = walk(C, () => [0.9, -0.44], 6); near(P.yaw, -Q, 0.01, 'på skrå mot deg: kvart omgang'); assert.ok(P.dw < 0.03); }
   { const C = mk(), P = walk(C, () => [1, 0], 2); const y = P.yaw; C.drag(1, 0, -0.001, 0); near(go(C, 30, { x: P.x, z: P.z }).yaw, y, 0.02, 'drar du mens bildet svinger, stopper svingen'); C.end(); }
   { const C = mk(); assert.equal(walk(C, () => [0, -1], 5, undefined, 3.2, 60, { turnBack: false }).yaw, 0, 'halvomgang av'); }
+  assert.equal(CALM.speedDef, 1.5, 'standard i ⚙ (valgt av Rune)'); assert.ok(/store\.get\(CALM\.speedKey, CALM\.speedDef\)/.test(readFileSync('main.js', 'utf8')));
   // R432 (fra Rune): farten kan stilles: dobbel fart = halv tid, halv fart = dobbel tid; samme mål, samme kurs, og utenfor 0,5–2 klippes den
   { const time = (s, speed, goalYaw) => { const C = mk(); let P, t = 0; while (t < 14) { P = walk(C, () => s, 1 / 60, P, 3.2, 60, { speed }); t += 1 / 60; if (Math.abs(P.yaw) > goalYaw - 0.05) break; } return [t, P]; };
     for (const [s, g] of [[[1, 0], Q], [[0, -1], Math.PI]]) { const [t1] = time(s, 1, g), [t2, P2] = time(s, 2, g), [th] = time(s, 0.5, g); assert.ok(t2 > 0.42 * t1 && t2 < 0.62 * t1, `dobbel fart (${t1} → ${t2})`); assert.ok(th > 1.7 * t1 && th < 2.2 * t1, `halv fart (${t1} → ${th})`); assert.ok(P2.dw < 0.15, `ingen brå kurs (${P2.dw})`); assert.equal(time(s, 9, g)[0], t2, 'klippes til 2'); }
