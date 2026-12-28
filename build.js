@@ -124,6 +124,7 @@ import { broTintAlpha } from './build_bridge.js';   // R255: kraftigere stressfa
 import { famOpts, famModeFor, famOn, createFamRun, famSummary, famResultKey, famLogLine, famInfoLines, famPose, warnSound, warnMat, netLevelKey, netModeFor, famLike, FAM, isLabSite } from './build_family.js';   // R247: familiemodus (lette staver, nådetid, gulv styrket av støtte)
 import { famCss, createFamBadge } from './build_family_view.js';
 import { SOLID, solidPose, warnCss } from './build_solid.js';   // R250: solide staver (liten synlig bøy, varselfarge)
+import { looseEnd } from './loose_end_logic.js';   // R431
 import { loseKeyFor, flatRopes } from './ropeflat_logic.js';   // R246: tau i veien er ikke vei: tapsmelding
 import { guideSpec, snapRadius, previewOf, anchorsNear, guideLine } from './buildguide_logic.js';   // R200: guidet plassering (festepunkter som lyser, store treffsoner, forhåndsvisning)
 import { createHow, howCss } from './buildhow_view.js';   // R202: «vis meg hvordan» (eksempel og steg-for-steg)
@@ -1632,7 +1633,7 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
     if (st.state === 'won' && winOver && winRes) return T('gstage.over', { cost: winRes.cost, budget: stageNow()?.budget ?? 0 });
     if (st.state === 'won') return loadMore ? T(loadAuto ? 'build.wonMoreAuto' : 'build.wonMore', { name: nm, next: loadThe(loadMore) }) : (getBudget() && winRes ? wonText() : L ? T('build.wonL', { name: nm }) : T('build.won')) + (storyNow() ? ' ' + T(storyKeys(active.lab.story).win) : '');
     if (st.state === 'lost' && st.reason === 'wind') return T('d25.lostWind');   // R123: sidevind veltet bygget
-    return simWhy ? T(simWhy.key) : simMarks.length ? T('build.lostBreak') : st.reason === 'fell' ? (L ? T('build.lostFellL', { name: nm }) : T('build.lostFell')) : (L ? T('build.lostStuckL', { name: nm }) : T('build.lostStuck'));
+    return simWhy ? T(simWhy.key) : simMarks.length ? T('build.lostBreak') : st.reason === 'fell' && looseEnd(getB(active))?.whole ? T('build.lostLoose') : st.reason === 'fell' ? (L ? T('build.lostFellL', { name: nm }) : T('build.lostFell')) : (L ? T('build.lostStuckL', { name: nm }) : T('build.lostStuck'));
   }
   // R112: ALL prøvetilstand nullstilles her (sim, opptak, spøkelse, merker, forklaring, resultat, konfetti, toppbelastning, resultatkort); alle veier bruker den
   function resetRunState(why) {

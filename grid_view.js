@@ -1,6 +1,7 @@
 // R72: rutenett-bygging, visning og berøring (DOM + canvas 2D). Logikken ligger i grid_logic.js; byggeskjermen (build.js) kobler inn med createGridUI().
 // Alt går med trykk: trykk et punkt = knute, trykk en knute og så et punkt (eller en annen knute) = stav i valgt materiale, dra en knute = flytt, FJERN = slett valgt knute/stav.
 // Målene er skjermbaserte (minst ca. 44 px: nærmeste rutenettpunkt innen en halv rute treffes), så en finger treffer også når brettet er zoomet ut (R70).
+import { looseEnd, tiltPx, LOOSE } from './loose_end_logic.js';   // R431
 import { GRID_MATS, GRID_MAT, ropeDrop, rodPrice } from './build_materials.js';
 import { REAL, matName } from './bygg_real_logic.js';   // R251
 import { isObjMat } from './bygg_obj_logic.js';   // R253
@@ -220,7 +221,11 @@ export function createGridUI(ctx) {
     }
     const dblOn = !!(Gd.dbl && (ctx.getDouble ? ctx.getDouble() : true)); let backV = null;
     if (dblOn && t25) backV = bridgeBack25(g2, { rods: Gd.rods, nodes: Gd.nodes, p2, sx, matCol: (m) => GRID_MAT[m]?.color, z: backDepth25(sc) });   // R244: bakflaten FØR forsiden: én bred 3D-bro
+    const ld = ctx.isSim() ? null : looseEnd(B(), p2), lpv = ld && sx(p2.get(ld.pivot).u, p2.get(ld.pivot).v), lend = ld && sx(p2.get(ld.end).u, p2.get(ld.end).v);   // R431: løs ende tegnes stiplet og på skrå ned fra hengslet
+    const lp = (id) => { const n = p2.get(id), q = sx(n.u, n.v); return ld.nodes.has(id) ? { x: q.x, y: q.y + tiltPx(q.x - lpv.x, lend.x - lpv.x) } : q; };
     for (const r of Gd.rods) {
+      if (ld && ld.rods.has(r.id) && onRoad(r) && p2.get(r.a) && p2.get(r.b)) { const pa = lp(r.a), pb = lp(r.b), w = Math.max(10, GRID_MAT[r.mat].h * sc); g2.lineCap = 'butt';
+        for (const [c, lw, d] of [['rgba(26,18,8,.75)', w + 4, []], [selRod === r.id ? '#ffffff' : LOOSE.color, w, LOOSE.dash]]) { g2.setLineDash(d); g2.strokeStyle = c; g2.lineWidth = lw; g2.beginPath(); g2.moveTo(pa.x, pa.y); g2.lineTo(pb.x, pb.y); g2.stroke(); } g2.setLineDash([]); g2.lineCap = 'round'; continue; }
       const a = p2.get(r.a), b = p2.get(r.b); if (!a || !b) continue; const m = GRID_MAT[r.mat], pa = sx(a.u, a.v), pb = sx(b.u, b.v), beam = !!roles && roles.get(r.id) === 'bjelke', w = Math.max(r.mat === 'rope' ? 3 : beam ? 4 : 5, m.h * sc * (beam ? BEAM_NARROW : 1)), isSel = selRod === r.id, mcol = beam ? darken(m.color, 0.28) : m.color;
       g2.lineCap = 'round';
       if (onRoad(r) && ctx.getObj?.() && isObjMat(r.mat) && r.mat !== 'rope') {   // R256: veistaven tegnes som gjenstanden (jernlist) også i redigeringen, med en tynn stiplet midtlinje så det fortsatt leses som vei
@@ -267,6 +272,7 @@ export function createGridUI(ctx) {
       if (t25) nodeBall25(g2, q.x, q.y, rr, nf);   // R137: kule
       else { g2.beginPath(); g2.arc(q.x, q.y, rr, 0, 7); g2.fillStyle = nf; g2.fill(); g2.strokeStyle = '#0b1020'; g2.lineWidth = 2; g2.stroke(); }
     }
+    if (ld && ld.whole) tag(g2, T('grid.looseEnd'), Math.min(Math.max((lpv.x + lend.x) / 2, 110), (g2.canvas?.clientWidth || 390) - 110), Math.max(lpv.y, lend.y) + 38);   // R431: veien når over og ser ferdig ut, men ingenting holder ytterst
     // mål for flytting: det punktet knuten lander på
     if (gd && gd.moved) { const n = nodeOf(Gd, gd.id), w = ctx.toWorld(gd.x, gd.y), p = n && canMoveTo(B(), gd.id, w.u, w.v); if (p) { const q = sx(p.u, p.v); g2.beginPath(); g2.arc(q.x, q.y, 11, 0, 7); g2.strokeStyle = '#3df0b0'; g2.lineWidth = 3; g2.stroke(); } }
     // opplysning om valgt stav

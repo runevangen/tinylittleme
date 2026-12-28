@@ -59,6 +59,10 @@ const pull = (C, px, py, sec, still = 0, o = {}) => { const n = Math.round(sec *
   { const C = mk(), P = walk(C, () => [0.9, -0.44], 6); near(P.yaw, -Q, 0.01, 'på skrå mot deg: kvart omgang'); assert.ok(P.dw < 0.03); }
   { const C = mk(), P = walk(C, () => [1, 0], 2); const y = P.yaw; C.drag(1, 0, -0.001, 0); near(go(C, 30, { x: P.x, z: P.z }).yaw, y, 0.02, 'drar du mens bildet svinger, stopper svingen'); C.end(); }
   { const C = mk(); assert.equal(walk(C, () => [0, -1], 5, undefined, 3.2, 60, { turnBack: false }).yaw, 0, 'halvomgang av'); }
+  // R432 (fra Rune): farten kan stilles: dobbel fart = halv tid, halv fart = dobbel tid; samme mål, samme kurs, og utenfor 0,5–2 klippes den
+  { const time = (s, speed, goalYaw) => { const C = mk(); let P, t = 0; while (t < 14) { P = walk(C, () => s, 1 / 60, P, 3.2, 60, { speed }); t += 1 / 60; if (Math.abs(P.yaw) > goalYaw - 0.05) break; } return [t, P]; };
+    for (const [s, g] of [[[1, 0], Q], [[0, -1], Math.PI]]) { const [t1] = time(s, 1, g), [t2, P2] = time(s, 2, g), [th] = time(s, 0.5, g); assert.ok(t2 > 0.42 * t1 && t2 < 0.62 * t1, `dobbel fart (${t1} → ${t2})`); assert.ok(th > 1.7 * t1 && th < 2.2 * t1, `halv fart (${t1} → ${th})`); assert.ok(P2.dw < 0.15, `ingen brå kurs (${P2.dw})`); assert.equal(time(s, 9, g)[0], t2, 'klippes til 2'); }
+    for (const speed of [undefined, null, 'x']) assert.ok(time([1, 0], speed, Q)[0] > 2, 'ugyldig verdi = standard'); }
 }
 { const m = readFileSync('main.js', 'utf8'); assert.match(m, /else if \(calmFrame\(dt\)\)/); assert.match(m, /if \(!calm\) \{ cam\.yaw \+= d\.dy/); assert.match(m, /calmT\.stick\(ix, iz, cam\.yaw - gyLook\.yaw/); assert.match(m, /turnBack: calmBack, turnSide: calmSide, walk: p\.onGround/); assert.match(m, /autoCam && steerMode === 'std'/); }
 // R391: Rolig kamera er standard på mobil. Ny spiller, en som har spilt før, og en som alt har det

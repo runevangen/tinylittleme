@@ -38,6 +38,15 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R432 · Fra Rune: juster hvor fort kameraet følger etter (v2.509)
+**Gjort:** glidebryter i ⚙ → Styring, 0,5–2. Gjelder både sving til siden og når Tiny går mot deg. Standard er uendret.
+**Test:** `test_calmcam.mjs`.
+
+### [x] R431 · Fra tester: Rune: løs ende vises i byggeskjermen (v2.508)
+**Bakgrunn:** broen på sted 20 så hel ut, men den ytterste delen vippet ned i PRØV fordi det ikke er noe feste på den andre siden.
+**Gjort:** løs vei tegnes stiplet og på skrå. Lappen kommer først når veien når helt over, så den ikke er i veien mens du bygger. Ny tapsmelding.
+**Test:** `test_loose_end.mjs` (ingen fasit har løs ende).
+
 ### [x] R430 · Fra Rune: «Bytt side» for venstrehendte (v2.507)
 **Gjort:** ⚙ → Styring → «Bytt side» speiler stikka og knappene når du går, i alle rom, stående og liggende. Av som standard. Byggeskjermen speiles ikke (valgt av Rune).
 **Test:** `test_lefty.mjs` og `tools/live_lefty.cjs` (iPhone 14).

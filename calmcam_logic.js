@@ -14,6 +14,7 @@ export const CALM = {
   axis: 0.18,              // ca. 10° til hver side av rett fram/til siden regnes som helt rett: lett å gå langs planker og kanter
   regrip: 0.6,             // dreier du rommet mens tiny går, holder tiny kursen til stikka flyttes så mye (ca. 35°)
   backAfter: 0.9, backCos: 0.77, backV: 1, backT: 0.32, backGrip: 1.3, backKey: 'tlm.calmback',   // R386: går tiny mot deg (innenfor ca. 40°) så lenge (s), svinger bildet en halv omgang på ca. 1,6 s og blir stående bak tiny
+  speedKey: 'tlm.calmspeed', speed: 1, speedMin: 0.5, speedMax: 2,   // R432 (fra Rune): hvor fort kameraet følger etter: ventetiden og svingen deles på farten, både til siden og mot deg
   sideAfter: 1, sideCos: 0.64, sideT: 0.52, sideKey: 'tlm.calmside', sideOff: 0.87, sideUndo: 0.5, stopT: 0.08, freeAt: 0.3, freeT: 0.5,   // R387: til siden (50–140° fra rett inn) så lenge: en rolig kvart omgang på ca. 3 s. Styrer du et annet sted i første halvdel, går bildet tilbake. R399: slipper du stikka midt i en sving, bremser bildet ned og står (stopT, s), og flytter du tommelen etter en sving (freeAt, rad), går Tiny snart (freeT, s) dit den peker i bildet
   gripSide: 0.7, gripWait: 0.35, gripKeep: 0.35,   // R394: griper tiny en vegg på siden av bildet (mer enn ca. 45° fra rett inn), er opp på stikka likevel opp, og bildet svinger rolig så du ser rett på veggen
   cut: 1, cutHero: 0.6, cutMin: 0.25,   // står kameraet utenfor rommet, skjæres det åpent så langt innenfor veggen (dør, pynt og lister er borte), men aldri inn på tiny
@@ -89,7 +90,8 @@ export function createCalmCam() {
       if (Math.abs(wrap(quarter(goal) - goal)) < CALM.magnet) goal += wrap(quarter(goal) - goal); return 0;
     },
     // svarer { yaw, pitch, up, dist, x, y, z }: punktet kameraet ser på, og hvordan (up = så mye blikket løftes over punktet)
-    step(dt, { x, y, z, settled, dist, pitch, fov = 60, look = null, walk = null, grip = null, turnBack = true, turnSide = true }) {
+    step(dt, { x, y, z, settled, dist, pitch, fov = 60, look = null, walk = null, grip = null, turnBack = true, turnSide = true, speed = CALM.speed }) {
+      const sp = clamp(+speed || CALM.speed, CALM.speedMin, CALM.speedMax);
       if (Math.hypot(x - gx, z - gz) > CALM.snapDist || Math.abs(y - gy) > 14) { gx = x; gy = y; gz = z; fx.x = x; fy.x = y; fz.x = z; fx.v = fy.v = fz.v = 0; }
       const ox = x - gx, oz = z - gz, o = Math.hypot(ox, oz); if (o > CALM.dead) { const k = (o - CALM.dead) / o; gx += ox * k; gz += oz * k; }
       gy = settled ? y : clamp(gy, y - CALM.air, y + CALM.air);
@@ -101,8 +103,8 @@ export function createCalmCam() {
       // R386: walk = [vx, vz] når tiny går dit nesen peker. Mot kameraet lenge nok: halv omgang; tiny holder kursen til du slipper stikka eller styrer til siden
       const v = walk && !drg && m0 > 0.3 && Math.abs(yaw.x - goal) < 0.05 ? Math.hypot(...walk) : 0, cs = v > CALM.backV ? (walk[0] * Math.sin(goal) + walk[1] * Math.cos(goal)) / v : -1, sd = v > CALM.backV ? (walk[0] * Math.cos(goal) - walk[1] * Math.sin(goal)) / v : 0, tow = turnBack && cs > CALM.backCos && !hold?.side, sid = turnSide && !hold && cs > -CALM.sideCos && cs <= CALM.backCos && Math.sign(sd) === Math.sign(Math.sin(raw0));
       toward = tow ? toward + dt : Math.max(0, toward - 2 * dt); aside = sid && aside * sd >= 0 ? aside + dt * Math.sign(sd) : 0;
-      if (toward > CALM.backAfter) { toward = 0; back = 2; slow = tw = CALM.backT; hold = { y: hold ? hold.y ?? hold : goal, r: raw0, back: true }; goal = flat(goal + (sd > 0 ? -1 : 1) * Math.PI); }
-      else if (Math.abs(aside) > CALM.sideAfter) { const s = Math.sign(aside); aside = 0; back = 1; slow = tw = CALM.sideT; const g = flat(goal - s * CALM.Q); hold = { y: goal, r: raw0, side: s, u: 0, w: 0, D: Math.abs(g - goal), g }; goal = g; }
+      if (toward > CALM.backAfter / sp) { toward = 0; back = 2; slow = tw = CALM.backT / sp; hold = { y: hold ? hold.y ?? hold : goal, r: raw0, back: true }; goal = flat(goal + (sd > 0 ? -1 : 1) * Math.PI); }
+      else if (Math.abs(aside) > CALM.sideAfter / sp) { const s = Math.sign(aside); aside = 0; back = 1; slow = tw = CALM.sideT / sp; const g = flat(goal - s * CALM.Q); hold = { y: goal, r: raw0, side: s, u: 0, w: 0, D: Math.abs(g - goal), g }; goal = g; }
       if (!grip) { gripT = 0; gripDone = false; }
       else if (!gripDone && turnSide && !drg && (gripT += dt) > CALM.gripWait) { gripDone = true; if (Math.abs(grip[0] * Math.sin(goal) + grip[1] * Math.cos(goal)) < CALM.gripSide) { back = 3; slow = tw = CALM.sideT; goal = near(Math.atan2(-grip[0], -grip[1])); } }   // én gang per tak: drar du etterpå, blir bildet der du vil
       if (slow && hold?.side) hold.u = Math.max(hold.u, 1 - Math.abs(yaw.x - goal) / hold.D); else if (hold?.free) hold.w = Math.min(1, hold.w + dt / CALM.freeT);
