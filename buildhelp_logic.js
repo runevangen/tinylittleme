@@ -18,6 +18,13 @@ export function helpFor({ on = true, site = null, required = null, all = true, l
   return site.id === required || !!all;
 }
 
+// R434 (fra tester: Rune): hjelpelinjen skal aldri ligge over et feste (på kjøkkenet dekket den festet ved krydderhylla, så broen ikke kunne bygges). Stående: under toppknappene ('top')
+// eller rett over kostnadslinjen ('low'), der den dekker færrest punkter; oppe ved likt. pts: punkter på skjermen (fester teller mest), w/h: linjens bredde og høyde, m: plass til fingeren.
+export function helpSpot(pts, { x0 = 0, x1 = 0, topY = 0, lowY = 0, h = 0, m = 22 } = {}) {
+  const hits = (y0) => pts.reduce((n, p) => n + (p.x > x0 - m && p.x < x1 + m && p.y > y0 - m && p.y < y0 + h + m ? (p.w || 1) : 0), 0);
+  return hits(lowY - h) < hits(topY) ? 'low' : 'top';
+}
+
 // 0 = ingen hjelp ennå, 1 = hint, 2 = hint og VIS MEG
 export const helpLevel = (fails, on = true) => (!on ? 0 : fails >= HELP.showAt ? 2 : fails >= HELP.hintAt ? 1 : 0);
 

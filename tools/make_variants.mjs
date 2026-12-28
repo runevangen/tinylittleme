@@ -135,7 +135,8 @@ const addShortcut = (s, k, { id, bottle, bottleAt, steps, stand, face, join, lab
 
 // ---------- Nivå 6: Kjøkkenet, ryddet om. Skuffene er lukket: opp via kassa og håndkleet på komfyren. Overskapet er kortere og kjøleskapet flyttet: to hopp i høyden. ----------
 {
-  const s = applyEasyPatch(load('kjokken'), load('kjokken').required?.easyPatch), k = kit(s);   // R139: Nivå 3 har påkrevd bygg; Nivå 6 lages av den lette scenen (uendret)
+  const s = applyEasyPatch(load('kjokken'), load('kjokken').required?.easyPatch); s.objects = s.objects.filter((q) => q.id !== 'krydderavsats');   // R434: avsatsen hører til stigen på nivå 3
+  const k = kit(s);   // R139: Nivå 3 har påkrevd bygg; Nivå 6 lages av den lette scenen (uendret)
   delete s.build;
   s.name = 'Nivå 6: Kjøkkenet, ryddet om'; s.rev = 2;   // R140: rev 2 (påkrevd bygg)
   s.source.interpreted_by += '. Ryddet om for nivå 6.';

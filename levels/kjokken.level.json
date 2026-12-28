@@ -526,6 +526,25 @@
    "soft": false
   },
   {
+   "type": "wood",
+   "min": [
+    24.25,
+    29.6,
+    -27
+   ],
+   "max": [
+    28.4,
+    30.4,
+    -23
+   ],
+   "id": "krydderavsats",
+   "kind": "box",
+   "color": 13081182,
+   "material": "wood",
+   "cp": false,
+   "soft": false
+  },
+  {
    "type": "fabric",
    "min": [
     26.4,
@@ -2390,8 +2409,8 @@
   },
   "solvable_by_graph": true,
   "helpers": [],
-  "nodes": 26,
-  "reachable": 22,
+  "nodes": 27,
+  "reachable": 23,
   "hard_solvable_by_graph": false
  },
  "nameEn": "Level 3: The kitchen"

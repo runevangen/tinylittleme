@@ -612,6 +612,22 @@
       "photos": []
     },
     {
+      "id": "krydderavsats",
+      "kind": "box",
+      "material": "wood",
+      "color": "#c79a5e",
+      "box": [
+        301.25,
+        322,
+        148,
+        152,
+        15,
+        35
+      ],
+      "confidence": 1,
+      "photos": []
+    },
+    {
       "id": "kjokkenhandkle",
       "kind": "towel_hang",
       "material": "fabric",

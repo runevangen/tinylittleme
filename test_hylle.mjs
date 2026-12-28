@@ -20,9 +20,10 @@ for (const f of fs.readdirSync('levels').filter((x) => x.endsWith('.level.json')
     for (const p of [BP.siteStart(s), BP.siteGoal(s)]) { const dk = s.deck.find((d) => p.u >= d.u0 && p.u <= d.u1), [x, y, z] = H.heroPos(s, { u: p.u, v: dk?.top || 0, r: 0 });
       assert.ok(L.boxes.some((b) => Math.abs(b.max[1] - y) < 0.2 && x >= b.min[0] && x <= b.max[0] && z >= b.min[2] && z <= b.max[2]), `${f} ${s.id}: gulv under tiny ved u ${p.u}`); }
     if (!a.length) assert.deepEqual(H.shoreAt(s, BP.siteGoal(s).u), { dz: 0, k: 0 }); } }
-assert.ok(n >= 25, `alle stedene er sjekket (${n})`); assert.equal(moved, 1, 'bare krydderhylla trenger det i dag');
+assert.ok(n >= 25, `alle stedene er sjekket (${n})`); assert.equal(moved, 0, 'ingen steder trenger det lenger: krydderhylla fikk en avsats der stigen slutter (R434)');
 // 2) krydderhylla: rolig sving på den siste biten av broen, kroppen vender dit han går
-const L = read('kjokken.level.json'), site = (L.build.sites || L.build).find((s) => s.id === 'kjokk1'); H.setAshore(site, L.boxes);
+const L = read('kjokken.level.json'); assert.ok(L.boxes.some((q) => q.id === 'krydderavsats')); L.boxes = L.boxes.filter((q) => q.id !== 'krydderavsats');   // svingen prøves på hylla slik den var før R434
+const site = (L.build.sites || L.build).find((s) => s.id === 'kjokk1'); H.setAshore(site, L.boxes);
 assert.equal(H.shoreAt(site, 0).dz, 0, 'midt på broen'); let last = 0; for (let u = 1; u < 7; u += 0.05) { const { dz } = H.shoreAt(site, u); assert.ok(dz <= last + 1e-9 && last - dz < 0.08, 'uten hopp'); last = dz; }
 assert.ok(H.shoreYaw(site, 3.3, 1) > 0.6 && H.shoreYaw(site, 3.3, 1) < 1, 'vender inn mot hylla'); assert.equal(H.shoreYaw(site, 6.4, 1), 0);
 // 3) høyden, med ekte fysikk og fasiten: på hylla fra kanten og ut, ingen stup og ingen klatring i lufta

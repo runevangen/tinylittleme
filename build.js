@@ -124,6 +124,7 @@ import { broTintAlpha } from './build_bridge.js';   // R255: kraftigere stressfa
 import { famOpts, famModeFor, famOn, createFamRun, famSummary, famResultKey, famLogLine, famInfoLines, famPose, warnSound, warnMat, netLevelKey, netModeFor, famLike, FAM, isLabSite } from './build_family.js';   // R247: familiemodus (lette staver, nådetid, gulv styrket av støtte)
 import { famCss, createFamBadge } from './build_family_view.js';
 import { SOLID, solidPose, warnCss } from './build_solid.js';   // R250: solide staver (liten synlig bøy, varselfarge)
+import { createSlowPre } from './slowpre_logic.js';   // R433: sakte film rett før et brudd
 import { looseEnd } from './loose_end_logic.js';   // R431
 import { loseKeyFor, flatRopes } from './ropeflat_logic.js';   // R246: tau i veien er ikke vei: tapsmelding
 import { guideSpec, snapRadius, previewOf, anchorsNear, guideLine } from './buildguide_logic.js';   // R200: guidet plassering (festepunkter som lyser, store treffsoner, forhåndsvisning)
@@ -134,7 +135,7 @@ import { createMyBridges, mybCss } from './mybridges_view.js';   // R370: skuffe
 import { maxLenOf as gMaxLen } from './grid_logic.js';
 import { dayKey } from './dagens_logic.js';
 import { drawGlow, drawPreview } from './buildguide_view.js';   // R142: hint og VIS MEG etter feilforsøk på et påkrevd bygg
-import { HELP, helpLevel, helpFor, refPartsReady, createFailBook, hintKey, showSpecOf, applyShowGrid, logLines as helpLog } from './buildhelp_logic.js';
+import { helpSpot, HELP, helpLevel, helpFor, refPartsReady, createFailBook, hintKey, showSpecOf, applyShowGrid, logLines as helpLog } from './buildhelp_logic.js';
 import { createGhostWorldView } from './buildghostw_view.js';   // R132: spøkelsesbro i verden
 import { ghostWorldVisible, ghostCard, cardCompact, cardMark, cardShow, cardOpacity, GHOST } from './buildghostw_logic.js';
 import { squareTipShould } from './badebro_logic.js';   // R119: firkant uten diagonal
@@ -708,6 +709,17 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
     if (k && land) k = k === 'top' ? 'top-l' : 'low-l';
     if (k !== lhSpotNow) { lhSpotNow = k; root.classList.toggle('lhlow', k === 'low'); root.classList.toggle('lhhigh', k === 'top-l'); if (k) logEv('bygg', `vis løsning: knappene ${k.startsWith('low') ? 'nede' : 'oppe'}${land ? ' (liggende)' : ''} (${active?.id})`); }
   }
+  // R434: hjelpelinjen (hint og VIS MEG) flyttes ned når den ellers ville dekket et feste, en knute eller løsningen
+  let bhSpotNow = 'top';
+  function bhPlace(sx) {
+    let k = 'top'; if (active && !sim && helpView.shown && innerHeight > innerWidth && grid.on()) {
+      const r = helpView.el.getBoundingClientRect?.(); if (!r || !r.height) return; const c = cv.getBoundingClientRect?.() || { left: 0, top: 0 }, B = getB(active), sp = showSpecOf(active, true)?.spec, pts = [];
+      (B.rg?.nodes || []).forEach((n) => pts.push({ ...sx(n.u, n.v), w: n.anchor ? 20 : 4 })); (active.grid?.anchors || []).forEach((n) => pts.push({ ...sx(n.u, n.v), w: 20 })); (sp?.nodes || []).forEach(([u, v]) => pts.push(sx(u, v)));
+      if (bhSpotNow === 'top') bhTopY = r.top - c.top; k = helpSpot(pts, { x0: r.left - c.left, x1: r.right - c.left, topY: bhTopY, lowY: H - BOTPX() - 8, h: r.height });
+    }
+    if (k !== bhSpotNow) { bhSpotNow = k; root.classList.toggle('bhlow', k === 'low'); if (k === 'low') logEv('bygg', `hjelpelinjen nede (dekket et feste) ${active.id}`); }
+  }
+  let bhTopY = 200;
   const lhBtnRects = () => [lhView.el, lhPcView.el].filter((e) => e?.classList?.contains('on')).map((e) => { const r = e.getBoundingClientRect(), c = cv.getBoundingClientRect?.() || { left: 0, top: 0 }; return { x0: r.left - c.left, y0: r.top - c.top, x1: r.right - c.left, y1: r.bottom - c.top }; });
   const lhStepsOf = () => (lhOpen && lhAvail() && grid.on() && active ? solutionSteps(active) : []);
   const lhStepsText = () => { if (lhPcOn()) return lhPcTexts().join(' '); const ss = lhStepsOf(); return ss.length ? stepsLine(ss, T) : ''; };
@@ -909,7 +921,7 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
     // festepunkter
     for (const an of (isGrid(B) ? gridAnchors(S) : siteAnchors(S))) { const p = sx(an.u, an.v); g2.beginPath(); g2.arc(p.x, p.y, 7, 0, 7); g2.fillStyle = '#3df0b0'; g2.fill(); g2.strokeStyle = '#0b1020'; g2.lineWidth = 2; g2.stroke(); }
     // R230: FRA/TIL-merkene i byggeskjermen er fjernet (spennet vises i verden og på BYGG-knappen)
-    setLiteOn(getLite()); lite.frame(); clr.sync(); lhStepsSync(); lhPlace(sx);   // R236: «Lite tekst»
+    setLiteOn(getLite()); lite.frame(); clr.sync(); lhStepsSync(); lhPlace(sx); bhPlace(sx);   // R236: «Lite tekst»
     bot.sync();   // R281
     famBadge.sync(active ? famModeFor(active) : null, active?.id, !!sim && simDone, !!famText());   // R247
     { const pl = peakLine(), fi = pl || famSum ? famInfo() : '', tx = [pl, fi].filter(Boolean).join('\n'); pki.sync({ done: !!sim && simDone && !replaying, enabled: getGridPeak(), text: tx ? (isLite() && pl ? tx + '\n' + T('lite.legend') : tx) : '' }); }   // R230 (R236: med lite tekst ligger ikonforklaringen i samme (i))
@@ -1001,6 +1013,7 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
   let simRamp = false;   // R218: den pågående prøven har en bratt planke som er BJELKE (figuren går gjennom): hint-linjen sier det og nevner GULV
   let simPass = new Set();   // delene lasten går forbi i prøven som kjører
   const juice = createJuice(), sway = createSway(); let juiceT = 0, juiceLogged = false, frameDt = 0, swayLogged = false;   // R257
+  const slowPre = createSlowPre();   // R433
   const strain = createStrain(); let strainNow = [];   // R340: stavene nær grensen akkurat nå (byggeskjermen og 3D-filmen)
   const strainPrev = new Set();   // R345: stavene som vises nå holder seg (ingen blinking mellom staver)
   const strainIds = new Set(); let strainTop = 0;   // R345: til logEv etter prøven (hvor mange staver viste merker, høyst hvor mange samtidig)
@@ -1544,7 +1557,7 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
     resetRunState('ny prøve'); let gdef = null; if (isGrid(B)) { const a = gridSimDefAuto(B); gdef = a.def; if (a.passed && !startSim.logged) { startSim.logged = true; logEv('bygg', 'lasten kjører bare på veien: støttestaver stopper den ikke'); } }
     const lay = isGrid(B) && getDouble() ? layersOf(B) : null, wind = isGrid(B) && getDouble() ? windFor(B, stageNow()) : 0; if (lay) gdef = { ...gdef, layers: lay };   // R123: to-lags bygg og sidekraft (build_phys.js createSim2)
     Object.assign(brkSt, { breaks: 0, pauses: 0, lifts2d: 0, logged: true, lifted: false, under2d: null });   // R337
-    simPass = new Set(passAny(B)); const sOpts = { strength: getStrength(), load: curLoad(), walk: true,   /* R292/R294: tiny går (Byggeskolen og alle brobrettene) */ axial: getAxial(), ...(getWheels() ? { wheels: true } : {}), ...(getPunch() ? {} : { punch: false }), ...(wind ? { wind } : {}), ...(stageNow() ? { massK: stageNow().massK } : {}), ...famOpts(active) }; sim = createSim(isGrid(B) ? gdef : cdef(B), sOpts); simArgs = [isGrid(B) ? gdef : cdef(B), sOpts]; /* R277: samme bygg og valg brukes om igjen i sekk-rundene */ simMassK = simArgs[1].massK ?? 1; sack = { lv: 0, done: null, save: null, grid: isGrid(B) };
+    simPass = new Set(passAny(B)); const sOpts = { strength: getStrength(), load: curLoad(), walk: true,   /* R292/R294: tiny går (Byggeskolen og alle brobrettene) */ axial: getAxial(), ...(getWheels() ? { wheels: true } : {}), ...(getPunch() ? {} : { punch: false }), ...(wind ? { wind } : {}), ...(stageNow() ? { massK: stageNow().massK } : {}), ...famOpts(active) }; sim = createSim(isGrid(B) ? gdef : cdef(B), sOpts); simArgs = [isGrid(B) ? gdef : cdef(B), sOpts]; /* R277: samme bygg og valg brukes om igjen i sekk-rundene */ simMassK = simArgs[1].massK ?? 1; { const [d0, o0] = simArgs; slowPre.start(() => createSim(d0, o0)); }   /* R433 */ sack = { lv: 0, done: null, save: null, grid: isGrid(B) };
     famMode = famModeFor(active); famRun = createFamRun(); famSum = null; famWarnLogged = 0;   // R247
     if (lay || wind) logEv('bygg', `dobbel bro prøve (buildwind) ${active.id}: ${lay ? `to plan (${B.rg.dbl.w}, ${B.rg.dbl.brace}), ${lay.braces.length} tverrstag` : 'ett plan'}, vind ${wind || 0}`);
     simLoad = curLoad(); effCache = null; winOver = false; loadMore = null; replaying = false; winSolved = false; winR2 = null; { const gc = getGhost() ? ghostChoice(recs.get(active.id), sim.pose()) : { rec: null, why: 'av' }; ghostRec = gc.rec; if (gc.why === 'endret') logEv('bygg', 'spøkelse skjult: delene er endret siden forrige prøve'); } recorder = createRecorder(sim, { load: simLoad }); simAcc = 0; simSkip = R346.on ? 1 : 0; simMarks = []; simBreaks = []; simWhy = null; simHelp = null; breakAt = -9; simDone = false; simT0 = tNow; confetti = []; sel = null; selLink = null; drag = null; gest = null; ptrs.clear();
@@ -1601,7 +1614,7 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
   }
   function sackStart(lv) {
     camStart(true);   // R300: ny runde, nye bilder (R338: ikke hvis spilleren har tatt over)
-    sack.lv = lv; simMassK = (simArgs[1].massK ?? 1) * sackK(lv); sim = createSim(simArgs[0], { ...simArgs[1], massK: simMassK }); simAcc = 0; simT0 = tNow; effCache = null;
+    sack.lv = lv; simMassK = (simArgs[1].massK ?? 1) * sackK(lv); sim = createSim(simArgs[0], { ...simArgs[1], massK: simMassK }); { const d0 = simArgs[0], o0 = { ...simArgs[1], massK: simMassK }; slowPre.start(() => createSim(d0, o0), false); }   /* R433 */ simAcc = 0; simT0 = tNow; effCache = null;
     if (sackCapHere()) { sackCapV.show('next', sackCapText(T, 'next', { lv, name: sackName(lv), of: SACK.max })); logEv('bygg', sackCapLine(active.id, 'next', lv, SACK.max)); } else toast(T('sack.next', { name: sackName(lv) }));   // R351: tydelig overgang, også i 3D-filmen
     audio?.bstart?.(); buzz?.(10); logEv('bygg', `sekk-stige ${active.id}: runde ${lv} av ${SACK.max} (${sackName(lv)}, vekt x${sackK(lv)}, i alt x${+simMassK.toFixed(2)})`); return true;
   }
@@ -1639,6 +1652,7 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
   function resetRunState(why) {
     camStop();   // R300
     sackCapV.hide();   // R351
+    slowPre.stop();   // R433
     wzReset();   // R353
     sack = { lv: 0, done: null, save: null, grid: false }; simMassK = 1;   // R277
     spSnd.reset(); spLogged.clear();   // R196
@@ -1755,7 +1769,8 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
     if (!sim || simDone) return;
     if (wz) { simAcc = 0; simIp.n = 0; simIp.a = 1; ipStep(c3Ip, 1, sim.figure.x, sim.figure.y, sim.figure.x, sim.figure.y, 1); return; }   // R353: fysikken venter mens trollmannen sender tiny tilbake
     if (simSkip > 0) { simSkip--; return; }   // R346: i bildet der PRØV trykkes (prøven lages, filmen starter) tas ingen fysikksteg; første steg kommer i neste bilde
-    simAcc += dt * (getSlow() ? 0.35 : 1) * (walkOn() ? holdK(holdZ) : 1) * (gSpeed === 'slow' ? getGridSlow() : 1) * (gSpeed === 'pause' ? 0 : 1) * slowTempo((KOLLAPS.on ? softTempo : breakTempo)(tNow - breakAt, getBreakFx()), Math.min(cam && !replaying && !c3v.calm ? cam.tempo : 1, c3v.on && !replaying ? c3v.tempo : 1));   /* R337: sakte filmene ganges ikke sammen (laveste gjelder) */   /* R327: 3D-filmkameraets sakte film (ikke dobbelt) */   // R318: filmkameraets sakte film; R73: SLOW og PAUSE (rutenett)
+    const preK = !replaying && getBreakFx() && !getSlow() && gSpeed === 'play' ? slowPre.step(sim.t, dt, simBreaks.length ? tNow - breakAt : NaN) : 1; if (slowPre.used && !slowPre.said) { slowPre.said = true; logEv('bygg', `R433 sakte film før brudd ${active.id}: ${slowPre.brk?.id || ''} ryker ved ${slowPre.brk?.t?.toFixed(1)} s`); } else if (!slowPre.used) slowPre.said = false;   // R433: også farten rett før et brudd
+    simAcc += dt * (getSlow() ? 0.35 : 1) * (walkOn() ? holdK(holdZ) : 1) * (gSpeed === 'slow' ? getGridSlow() : 1) * (gSpeed === 'pause' ? 0 : 1) * slowTempo((KOLLAPS.on ? softTempo : breakTempo)(tNow - breakAt, getBreakFx()), Math.min(preK, cam && !replaying && !c3v.calm ? cam.tempo : 1, c3v.on && !replaying ? c3v.tempo : 1));   /* R337: sakte filmene ganges ikke sammen (laveste gjelder) */   /* R327: 3D-filmkameraets sakte film (ikke dobbelt) */   // R318: filmkameraets sakte film; R73: SLOW og PAUSE (rutenett)
     const ipF = sim.figure, ip0x = ipF ? ipF.x : 0, ip0y = ipF ? ipF.y : 0; let ipN = 0, tAx = null; const tCreaks = [];   // R341: belastningen fra siste steg til spenningslyden   // R331: hvor figuren var før stegene i dette bildet (3D-tiny tegnes mellom fysikkstegene)
     for (let n = 0; simAcc >= DT && n < 6 && !simDone; n++) {
       simAcc -= DT; sim.step(); ipN++;

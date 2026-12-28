@@ -38,6 +38,12 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R434 · Fra tester: Rune: kjøkkenet på nivå 3 (v2.512)
+Stigen endte 4 cm foran krydderhylla (ingen gulv på toppen), og hjelpelinjen med VIS MEG dekket festet ved hylla. Avsats på hylla, og hjelpelinjen velger plassen der den dekker færrest fester (`helpSpot`). `test_broende.mjs` krever gulv i begge ender av alle broer, og `layout_check` har fått kjøkkenet.
+
+### [x] R433 · Fra Rune: sakte film rett før bruddet (v2.512)
+Valgt: mykt inn, én gang. Varselet i fysikken kommer bare 0,02–0,1 s før de fleste brudd, så en usynlig kopi av prøven går 0,7 s foran (`slowpre_logic.js`). Holder broen, skjer ingenting. Følger valget «pause og sakte film ved brudd».
+
 ### [x] R432 · Fra Rune: juster hvor fort kameraet følger etter (v2.509, navn i v2.510)
 **Gjort:** glidebryteren «Kamerafart» i ⚙ → Styring, rett etter «Styringsmåte», 0,5–2. Gjelder både sving til siden og når Tiny går mot deg. Standard er 1,5 fra v2.511 (valgt av Rune).
 **Test:** `test_calmcam.mjs`.

@@ -14,6 +14,7 @@ export const bhCss = () => `
    og nede mellom zoom-knappene og PRØV (liggende), så den ikke dekker knapper, stedsnavnet eller hjelpelinja. Sjekkes av tools/layout_check.cjs (Hyllebroen, runde 2 og Vippe). */
 #bld.bux .bhelp{top:calc(max(8px,env(safe-area-inset-top)) + 200px);bottom:auto;flex-direction:row;align-items:center;justify-content:center;gap:10px;padding:5px 8px;font-size:13px;text-align:left}
 #bld.bux .bhelp button{min-height:44px;padding:0 12px;font-size:15px;white-space:nowrap;flex:0 0 auto}
+@media (orientation:portrait){#bld.bux.bhlow .bhelp{top:auto;bottom:calc(var(--lhb,120px) + 8px)}}   /* R434: nede når den ellers ville dekket et feste */
 @media (orientation:landscape){#bld.bux .bhelp{top:auto;bottom:max(8px,env(safe-area-inset-bottom));left:calc(env(safe-area-inset-left) + 250px);right:calc(env(safe-area-inset-right) + 90px)}#bld.bux .bhelp button{min-height:40px;font-size:14px}
   }   /* klassisk liggende: delebrettet ligger nede, så hjelpen står til høyre for byggefeltet */
 `;
