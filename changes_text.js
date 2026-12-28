@@ -1,6 +1,11 @@
 // R146: NYTT-menyen på to språk. id (fra changes_data.js) → [kortere norsk tittel eller null (da brukes title i changes_data.js), engelsk tittel, engelsk «slik tester du»].
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
+  'r428-gap-stue': [null, 'Living room: a thick book stands in the middle of the gap, and the bridge can rest on it.', 'Open the Living room, climb onto the sofa and tap BUILD at the edge. Build triangles on both sides of the book and tap TRY. A bridge you had there must be built again.'],
+  'r428-gap-badebro': [null, 'Bath bridge: hang the bridge in rope from the shower rail.', 'Open Build · Bath bridge and tap BUILD at the edge of the tub. Lay the road in WOOD, hang it in ROPE from the rail and tap TRY.'],
+  'r428-gap-leke': [null, 'Playroom: the tower is higher than your edge, so the bridge goes steeply up.', 'Open the Playroom, go up on the platform and tap BUILD. Build up to the tower, prop it against the tower wall and tap TRY.'],
+  'r428-gap-kjokken': [null, 'Kitchen on level 6: the anchors are only on your side of the gap.', 'Open Level 6 and go to the shelf above the sink. Tap BUILD, support the bridge from your own side and tap TRY.'],
+  'r428-gap-verksted': [null, 'Workshop: one anchor sits low and one sits high.', 'Open the Workshop and go to the shelf above the gate. Tap BUILD, prop from below on one side, hang in ROPE on the other and tap TRY.'],
   'r427-lettere-tiny': [null, 'Every room is lighter for the phone: Tiny is drawn smarter and looks the same.', 'Open a room you know, walk, JUMP and climb with GRAB. Tiny should look as before, and the picture should be at least as smooth.'],
   'r426-lettere-rom': [null, 'Lighter rooms, and ants and spiders move their legs when they walk.', 'Open Kids room 2 and walk up to an ant or a spider. The legs should move, and the room should feel smooth when you look around.'],
   'r425-rolig-kort': [null, 'A calmer result card when you pass a bridge: just the stars.', 'Build a bridge that holds in Build School and tap TRY. Tap CAN YOU DO BETTER? to see CHEAPEST, LIGHTEST and your best build, or to challenge a friend.'],

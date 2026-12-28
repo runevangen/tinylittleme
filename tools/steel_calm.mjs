@@ -30,8 +30,8 @@ export function cases() {
   return [
     { id: 'lab8', site: l8, spec: l8.grid.solution },
     { id: 'lab16 stål', site: s16, spec: steelTruss() },
-    { id: 'stue1', site: site('stue', 'stue1'), spec: R2M.R2.bro2.solution },
-    { id: 'verksted1', site: site('verksted', 'verksted1'), spec: R2M.R2.kjokkenbro2.solution },
+    { id: 'hylle2', site: site('bro2', 'hylle2'), spec: R2M.R2.bro2.solution },   // R428: Stuen og Verkstedet er bygd uten stål nå; de samme stålbroene måles på Hyllebroen og Kjøkkenbroen runde 2
+    { id: 'kjk2', site: site('kjokkenbro2', 'kjk2'), spec: R2M.R2.kjokkenbro2.solution },
     { id: 'barn2', site: site('barnerom2', 'barn2'), spec: R2M.SOL40 },
   ];
 }

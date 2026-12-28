@@ -32,10 +32,12 @@ export function createFailBook(store) {
   };
 }
 
+export const GAP_IDEAS = ['oy', 'stang', 'taarn', 'enside', 'skjev'];
 // hva slags hint stedet får (tekstnøkkel `bh.hint.<kind>`). R313: gridOn = om byggeskjermen står i rutenett nå (null = ukjent: rutenett-steder fra fila regnes som rutenett,
 // steder som bare får rutenett i minnet (Hyllebroen, kjøkkenbroen: `grid.play`) som klassiske)
 export function hintKind(site, gridOn = null) {
   if (!site) return 'any';
+  if (GAP_IDEAS.includes(site.grid?.idea) && !site.lab) return site.grid.idea;   // R428: «Nye gap» i rommene: hvert gap har sitt eget råd
   if (site.need === 'truss') return 'truss';
   if (site.need === 'material') return 'mat';
   const t = ((site.ref && site.ref.placed) || []).map((p) => p.type || '').join(' ');

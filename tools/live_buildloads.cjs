@@ -8,7 +8,7 @@ const { chromium, devices } = require('playwright');
   let bad = 0; const ok = (k, c, d = '') => { console.log(c ? 'ok  ' : 'FEIL', k, d); if (!c) bad++; };
   const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }), pg = await ctx.newPage(), errs = [];
   pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
-  await pg.addInitScript(() => { try { localStorage.setItem('tlm.buildall', 'true'); localStorage.setItem('tlm.story', 'false'); localStorage.setItem('tlm.introsweep', 'false'); } catch {} });
+  await pg.addInitScript(() => { try { localStorage.setItem('tlm.buildall', 'true'); localStorage.setItem('tlm.buildrequired', 'false'); /* R428: den lette varianten har ball og bil */ localStorage.setItem('tlm.story', 'false'); localStorage.setItem('tlm.introsweep', 'false'); } catch {} });
   await pg.goto(`http://localhost:${port}/?level=leke&start=0`);
   await pg.waitForFunction(() => window.__game && window.__game.LEVEL.buildSites, null, { timeout: 30000 });
   const run = (n) => pg.evaluate((n) => window.__game.tick(n, 1 / 60), n);

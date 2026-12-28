@@ -1,4 +1,4 @@
-// R315: stiv Familie-fysikk på alle brobrett, iPhone 14 (Playwright). På Hyllebroen runde 2 (bro2/hylle2) og Verkstedet (verksted/verksted1, største spenn):
+// R315: stiv Familie-fysikk på alle brobrett, iPhone 14 (Playwright). På Hyllebroen runde 2 (bro2/hylle2) og Kjøkkenbroen runde 2 (kjokkenbro2/kjk2, største spenn):
 // fysikkmerket viser Familie, VIS MEG legger ut fasiten (R310/R313), PRØV logger «byggefysikk familie … stiv fysikk på», og broen består med lite nedbøyning. Bilde midt i PRØV og etter.
 // Bilder i <utmappe>. node tools/live_stiffall.cjs <utmappe> [port]  (playwright via NODE_PATH). Ingen FPS-krav (ingen GPU: ekte FPS testes på iPhone).
 const { chromium, devices } = require('playwright');
@@ -11,7 +11,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   let bad = 0; const ok = (k, c, d = '') => { console.log(c ? 'ok  ' : 'FEIL', k, d); if (!c) bad++; }; const errs = [];
   const ON = () => { try { localStorage.setItem('tlm.buildux', 'true'); localStorage.setItem('tlm.buildall', 'true'); localStorage.setItem('tlm.gridlock', 'false'); localStorage.setItem('tlm.gridguide', 'false'); localStorage.setItem('tlm.skole', JSON.stringify({ opened: true, card: 'skipped', done: false })); localStorage.setItem('tlm.intro', '0'); localStorage.setItem('tlm.story', 'false'); localStorage.setItem('tlm.introsweep', 'false'); } catch (e) { /* ok */ } };
-  for (const [level, site, nm] of [['bro2', 'hylle2', 'Hyllebroen runde 2'], ['verksted', 'verksted1', 'Verkstedet']]) {
+  for (const [level, site, nm] of [['bro2', 'hylle2', 'Hyllebroen runde 2'], ['kjokkenbro2', 'kjk2', 'Kjøkkenbroen runde 2']]) {
     const ctx = await b.newContext({ locale: 'nb-NO', ...devices['iPhone 14'] }), pg = await ctx.newPage();
     pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && !/navigator.vibrate/.test(m.text()) && errs.push(m.text()));
     await pg.addInitScript(ON); await pg.addInitScript(([lv, id]) => { try { localStorage.setItem('tlm.reqfails', JSON.stringify({ [lv]: { [id]: 5 } })); } catch (e) { /* ok */ } }, [level, site]);

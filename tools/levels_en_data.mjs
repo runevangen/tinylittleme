@@ -2,6 +2,12 @@
 // `node tools/add_levels_en.mjs` legger dem inn som `en`-felt i levels/*.level.json (kjøres også av scene2level), og test_i18n_levels.mjs sjekker dekningen.
 // Knappenavn følger de engelske knappene i spillet (TAKE, JUMP, GRAB, DROP, BUILD, TRY ...).
 export const HINT_EN = {
+  'Badekaret er en innsjø\nBygg broen: trykk BYGG ved kanten. Festet sitter høyt oppe på dusjstangen, så heng veien i TAU derfra. Eller ta den harde veien rundt.': 'The bathtub is a lake\nBuild the bridge: press BUILD at the edge. The anchor sits high up on the shower rail, so hang the road in ROPE from there. Or take the hard way round.',   // R428
+  'Sofaen\nKlatre på bøkene og opp i sofaen. Midt i gapet til sofabordet står en tykk bok. Trykk BYGG, la broen hvile på boka, bygg trekanter på begge sider og trykk PRØV.': 'The sofa\nClimb the books and up onto the sofa. A thick book stands in the middle of the gap to the coffee table. Press BUILD, rest the bridge on the book, build triangles on both sides and press TRY.',   // R428
+  'Den tykke boka\nFor langt å hoppe hit, men broen kan hvile her. Trykk BYGG.': 'The thick book\nToo far to jump here, but the bridge can rest on it. Press BUILD.',   // R428
+  'Gapet\nTårnet er høyere enn platta. Trykk BYGG ved kanten, bygg en bratt vei opp, sett en støttestav inn mot tårnveggen og trykk PRØV.': 'The gap\nThe tower is higher than the plate. Press BUILD at the edge, build a steep road up, set a prop in against the tower wall and press TRY.',   // R428
+  'Verktøyvegg\nHullbrett med knagger: hold GREP mot veggen og klatre opp på hylla. Festene mot neste hylle sitter skjevt: ett lavt her og ett høyt der borte. Trykk BYGG, støtt nedenfra her, heng i TAU der borte og trykk PRØV.': 'Tool wall\nPegboard with hooks: hold GRAB towards the wall and climb up onto the shelf. The anchors towards the next shelf are uneven: one low here and one high over there. Press BUILD, prop from below here, hang in ROPE over there and press TRY.',   // R428
+  'Bygg en bro\nKjøleskapet har ingen fester. Trykk BYGG på den lille hylla, bygg broen ut som en kran fra din side og trykk PRØV.': 'Build a bridge\nThe fridge has no anchors. Press BUILD on the small shelf, build the bridge out like a crane from your side and press TRY.',   // R428
   'Badekaret er en innsjø\nBygg broen: trykk BYGG ved kanten. En rett stav eller en firkant gir etter, bare trekanter er stive. Eller ta den harde veien rundt.': 'The bathtub is a lake\nBuild the bridge: press BUILD at the edge. A single rod or a square gives way, only triangles are stiff. Or take the hard way around.',
   'Badekåpa\nKlatre fra kurven og opp til knaggrekka. Det er et langt tak: start med fulle krefter.': 'Bathrobe\nClimb from the basket up to the hook rail. It is a long climb: start with full strength.',
   'Badekåpa\nKlatre opp til knaggrekka (hold GREP). Det er et langt tak: start med fulle krefter.': 'Bathrobe\nClimb up to the hook rail (hold GRAB). It is a long climb: start with full strength.',
@@ -103,6 +109,7 @@ export const NAME_EN = {
 };
 
 export const SITE_EN = {
+  'Badekaret under dusjstangen': 'The bathtub under the shower rail', 'Boka i gapet': 'The book in the gap', 'Fra platta opp til tårnet': 'From the plate up to the tower', 'Gapet med skjeve fester': 'The gap with uneven anchors', 'Gapet fra hylla til kjøleskapet': 'The gap from the shelf to the fridge',   // R428
   'Badekaret mellom karkanten og dusjkanten': 'The bathtub between the tub edge and the shower edge',
   'Det store gapet mellom benken og kjøleskapet (runde 2)': 'The big gap between the counter and the fridge (round 2)',
   'Det store gapet mellom hyllene (runde 2)': 'The big gap between the shelves (round 2)',

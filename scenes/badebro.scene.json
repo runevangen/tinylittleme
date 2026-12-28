@@ -108,7 +108,7 @@
    ],
    "confidence": 1,
    "cp": true,
-   "help": "Badekaret er en innsjø\nBygg broen: trykk BYGG ved kanten. En rett stav eller en firkant gir etter, bare trekanter er stive. Eller ta den harde veien rundt."
+   "help": "Badekaret er en innsjø\nBygg broen: trykk BYGG ved kanten. Festet sitter høyt oppe på dusjstangen, så heng veien i TAU derfra. Eller ta den harde veien rundt."
   },
   {
    "id": "karbunn",
@@ -215,6 +215,57 @@
     100
    ],
    "confidence": 1
+  },
+  {
+   "id": "gap_stang",
+   "kind": "box",
+   "material": "metal",
+   "color": "#aab4bd",
+   "box": [
+    235,
+    325,
+    69,
+    71,
+    64,
+    67
+   ],
+   "confidence": 1,
+   "photos": [],
+   "decor": true
+  },
+  {
+   "id": "gap_stang_v",
+   "kind": "box",
+   "material": "metal",
+   "color": "#aab4bd",
+   "box": [
+    235,
+    237,
+    40,
+    69,
+    64,
+    67
+   ],
+   "confidence": 1,
+   "photos": [],
+   "decor": true
+  },
+  {
+   "id": "gap_stang_h",
+   "kind": "box",
+   "material": "metal",
+   "color": "#aab4bd",
+   "box": [
+    323,
+    325,
+    40,
+    69,
+    64,
+    67
+   ],
+   "confidence": 1,
+   "photos": [],
+   "decor": true
   }
  ],
  "hazards": [
@@ -287,7 +338,7 @@
   {
    "id": "bygg",
    "type": "flag",
-   "flag": "bad1",
+   "flag": "badebro_stang",
    "label": "Bygg broen over badekaret (BYGG-knappen)",
    "en": "Build the bridge over the bathtub (BUILD button)"
   },
@@ -310,15 +361,15 @@
  "build": {
   "sites": [
    {
-    "id": "bad1",
-    "label": "Badekaret mellom karkanten og dusjkanten",
+    "id": "badebro_stang",
+    "label": "Badekaret under dusjstangen",
     "at": [
      280,
      80
     ],
     "y": 40,
     "w": 100,
-    "h": 70,
+    "h": 60,
     "d": 20,
     "anchors": [
      [
@@ -350,28 +401,36 @@
     ],
     "grid": {
      "step": 10,
+     "extra": [
+      [
+       0,
+       30
+      ]
+     ],
      "stars": {
       "three": {
-       "cost": 19,
-       "parts": 8
+       "cost": 13,
+       "parts": 7
       },
       "two": {
-       "cost": 26,
-       "parts": 13
+       "cost": 16,
+       "parts": 9
       }
      },
      "stage": {
       "loads": [
-       "ball",
-       "figure",
-       "robot",
        "car"
       ],
-      "massK": 28,
-      "budget": 30
+      "massK": 4,
+      "famMassK": 6,
+      "budget": 18
      },
+     "mats": [
+      "wood",
+      "rope"
+     ],
      "solution": {
-      "name": "fagverk: stål i veien, tre i toppen, tau i stolpene",
+      "name": "veien hengt i en vifte av tau",
       "nodes": [
        [
         -10,
@@ -386,86 +445,50 @@
         0
        ],
        [
-        -10,
-        10
-       ],
-       [
         0,
-        10
-       ],
-       [
-        10,
-        10
+        30
        ]
       ],
       "rods": [
        [
         0,
         2,
-        "steel"
-       ],
-       [
-        2,
-        3,
-        "steel"
-       ],
-       [
-        3,
-        4,
-        "steel"
-       ],
-       [
-        4,
-        1,
-        "steel"
-       ],
-       [
-        5,
-        6,
-        "wood"
-       ],
-       [
-        6,
-        7,
-        "wood"
-       ],
-       [
-        0,
-        5,
-        "wood"
-       ],
-       [
-        1,
-        7,
         "wood"
        ],
        [
         2,
-        5,
-        "rope"
+        3,
+        "wood"
        ],
        [
         3,
-        6,
-        "rope"
+        4,
+        "wood"
        ],
        [
         4,
-        7,
+        1,
+        "wood"
+       ],
+       [
+        5,
+        2,
         "rope"
        ],
        [
         5,
         3,
-        "wood"
+        "rope"
        ],
        [
-        7,
-        3,
-        "wood"
+        5,
+        4,
+        "rope"
        ]
       ]
-     }
+     },
+     "loseKey": "lab.lose.stang",
+     "idea": "stang"
     },
     "ref": {
      "placed": [],
@@ -486,148 +509,45 @@
         0
        ],
        [
-        -2,
-        2
-       ],
-       [
         0,
-        2
-       ],
-       [
-        2,
-        2
+        6
        ]
       ],
       "rods": [
        [
         0,
         2,
-        "steel"
-       ],
-       [
-        2,
-        3,
-        "steel"
-       ],
-       [
-        3,
-        4,
-        "steel"
-       ],
-       [
-        4,
-        1,
-        "steel"
-       ],
-       [
-        5,
-        6,
-        "wood"
-       ],
-       [
-        6,
-        7,
-        "wood"
-       ],
-       [
-        0,
-        5,
-        "wood"
-       ],
-       [
-        1,
-        7,
         "wood"
        ],
        [
         2,
-        5,
-        "rope"
+        3,
+        "wood"
        ],
        [
         3,
-        6,
-        "rope"
+        4,
+        "wood"
        ],
        [
         4,
-        7,
+        1,
+        "wood"
+       ],
+       [
+        5,
+        2,
         "rope"
        ],
        [
         5,
         3,
-        "wood"
-       ],
-       [
-        7,
-        3,
-        "wood"
-       ]
-      ]
-     },
-     "best": {
-      "nodes": [
-       [
-        -2,
-        0
-       ],
-       [
-        0,
-        0
-       ],
-       [
-        2,
-        0
-       ],
-       [
-        -2,
-        2
-       ],
-       [
-        0,
-        2
-       ],
-       [
-        2,
-        2
-       ]
-      ],
-      "rods": [
-       [
-        0,
-        2,
-        "steel"
-       ],
-       [
-        2,
-        3,
-        "steel"
-       ],
-       [
-        3,
-        4,
-        "steel"
-       ],
-       [
-        4,
-        1,
-        "steel"
-       ],
-       [
-        1,
-        7,
-        "wood"
-       ],
-       [
-        4,
-        7,
         "rope"
        ],
        [
-        7,
-        3,
-        "wood"
+        5,
+        4,
+        "rope"
        ]
       ]
      },
@@ -683,5 +603,6 @@
     ]
    }
   ]
- }
+ },
+ "note": "Byggebrett (R119, bad): badekaret er en innsjø på 40 cm mellom karkanten og dusjkanten (flisgulv). R428: et feste høyt over midten (dusjstangen); en rett vei ryker, men hengt i tau bærer den. Den harde veien er langt rundt og opp den smale kasse-trappa til høyre."
 }

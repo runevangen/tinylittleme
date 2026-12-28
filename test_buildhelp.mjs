@@ -37,7 +37,7 @@ const T = makeT(() => 'nb').T, TE = makeT(() => 'en').T;
 const kinds = {};
 for (const id of LEVELS) {
   const L = lv(id), r = requiredOf(L), site = L.build.sites.find((s) => s.id === r.site);
-  const k = H.hintKind(site); kinds[id] = k; assert.ok(['plank', 'block', 'seesaw', 'truss', 'mat', 'any', 'slope', 'prop'].includes(k), `${id}: hint-type ${k}`);
+  const k = H.hintKind(site); kinds[id] = k; assert.ok(['plank', 'block', 'seesaw', 'truss', 'mat', 'any', 'slope', 'prop', ...H.GAP_IDEAS].includes(k), `${id}: hint-type ${k}`);
   assert.ok(T(H.hintKey(site)).length > 20 && !T(H.hintKey(site)).startsWith('bh.'), `${id}: hinttekst nb`); assert.ok(TE(H.hintKey(site)).length > 20 && !TE(H.hintKey(site)).startsWith('bh.'), `${id}: hinttekst en`);
   assert.ok(!/\b(trykk|taster?|mellomrom|space)\b.*\b(tast|key)\b/i.test(T(H.hintKey(site))), 'ingen taster');
   const sp = H.showSpecOf(site); assert.ok(sp, `${id}: finnes en ferdig løsning`);
@@ -53,7 +53,7 @@ for (const id of LEVELS) {
     assert.ok(H.applyShowGrid({ site }, site).ok === false, 'klassisk legges ikke som rutenett');
   }
 }
-assert.deepEqual([kinds.barnerom, kinds.kjokken, kinds.bad2, kinds.barnerom2, kinds.kjokken2], ['any', 'prop', 'slope', 'truss', 'mat']); assert.ok(H.hintKind(null) === 'any');
+assert.deepEqual([kinds.barnerom, kinds.kjokken, kinds.bad2, kinds.barnerom2, kinds.kjokken2, kinds.leke, kinds.stue, kinds.verksted], ['any', 'prop', 'slope', 'truss', 'enside', 'taarn', 'oy', 'skjev']); assert.ok(H.hintKind(null) === 'any');
 assert.ok(/trekant/i.test(T('bh.hint.truss')), 'Prøv en trekant her');
 
 // 4) sekvensen
@@ -81,7 +81,7 @@ assert.ok(/trekant/i.test(T('bh.hint.truss')), 'Prøv en trekant her');
 }
 
 // 5) ekstra stjerne (runde 2) også i Nivå 5–9; Nivå 2–4 har de tre vanlige
-for (const [id, lvl] of [['barn2', 'barnerom2'], ['kjk6', 'kjokken2'], ['leke1', 'leke'], ['stue1', 'stue'], ['verksted1', 'verksted']]) {
+for (const [id, lvl] of [['barn2', 'barnerom2'], ['kjk6_enside', 'kjokken2'], ['stue_oy', 'stue'], ['verksted_skjev', 'verksted'] /* R428: leke_taarn har ingen veilinje, se STARS2_SKIP */]) {
   const d = STARS2_DATA[id]; assert.ok(d && d.level === lvl && d.cheap > 0 && d.light > 0, `${id}: runde 2 (billigst og lettest)`);
   const site = lv(lvl).build.sites.find((s) => s.id === id), st = GS.stageOf(site); assert.ok(d.cheap <= st.budget, `${id}: billigst innenfor budsjettet`);
 }

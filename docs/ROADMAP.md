@@ -38,6 +38,11 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R428 · Fra Rune: nye gap inn i rommene (v2.505)
+**Bakgrunn:** de fem nye gapene ble bygd i Byggeskolen først (R423). Rune valgte å flytte dem inn i rommene.
+**Gjort:** Stuen har boka midt i gapet, Badebroen henges fra dusjstangen, Lekerommet går bratt opp til tårnet, Kjøkkenet på nivå 6 har fester bare på Tinys side, og Verkstedet har skjeve fester. Oppgavene hentes fra Byggeskolens scene, så skolen og rommene er like. Broer på de gamle gapene må bygges på nytt; resten av framgangen er uendret. Rettet samtidig, også i Byggeskolen: en støtte fra et feste i veggen ble merket som «ikke festet i en trekant» selv om broen holdt.
+**Test:** `test_gaps.mjs`, `tools/live_gaps.cjs`. Ikke prøvd på ekte iPhone.
+
 ### [x] R427 · Fra Rune: lettere Tiny (v2.504)
 Figuren gikk fra 72 til 27 tegnekall i alle rom (Barnerom 188 → 144, Barnerom 2 210 → 166, Bad 2 214 → 170, Verksted 131 → 87). Samme skjelett-grep som R426 (`mergeHero`).
 

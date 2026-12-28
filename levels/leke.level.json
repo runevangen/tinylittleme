@@ -168,7 +168,7 @@
    ],
    "max": [
     13,
-    8,
+    12,
     -10
    ],
    "id": "tarn",
@@ -187,7 +187,7 @@
    ],
    "max": [
     19,
-    10.4,
+    12.8,
     -10
    ],
    "id": "t1",
@@ -206,7 +206,7 @@
    ],
    "max": [
     25,
-    12.8,
+    13.6,
     -10
    ],
    "id": "t2",
@@ -336,13 +336,13 @@
  "hints": [
   {
    "id": "platta",
-   "text": "Gapet\nGapet er for langt å hoppe, og én planke holder ikke. Trykk BYGG ved kanten, lag en stiv bro av trekanter og trykk PRØV.",
+   "text": "Gapet\nTårnet er høyere enn platta. Trykk BYGG ved kanten, bygg en bratt vei opp, sett en støttestav inn mot tårnveggen og trykk PRØV.",
    "pos": [
     -16.5,
     8.9,
     -16
    ],
-   "en": "The gap\nThe gap is too wide to jump, and one plank is not enough. Press BUILD at the edge, make a stiff bridge of triangles and press TRY."
+   "en": "The gap\nThe tower is higher than the plate. Press BUILD at the edge, build a steep road up, set a prop in against the tower wall and press TRY."
   }
  ],
  "hazards": [],
@@ -441,38 +441,38 @@
   {
    "id": "smule_1",
    "x": 0.5,
-   "y": 8.8,
-   "z": -13.5
+   "y": 12.8,
+   "z": -11.5
   },
   {
    "id": "smule_2",
+   "x": -27.5,
+   "y": 6.8,
+   "z": -20.5
+  },
+  {
+   "id": "smule_3",
    "x": 26.5,
    "y": 16.8,
    "z": -28.5
   },
   {
-   "id": "smule_3",
-   "x": -28.5,
-   "y": 6.8,
-   "z": -20.5
-  },
-  {
    "id": "smule_4",
    "x": 20.5,
-   "y": 13.6,
+   "y": 14.4,
    "z": -11.5
   },
   {
    "id": "smule_5",
-   "x": -15.5,
-   "y": 8.8,
-   "z": -11.5
-  },
-  {
-   "id": "smule_6",
    "x": 42.5,
    "y": 18.4,
    "z": -28.5
+  },
+  {
+   "id": "smule_6",
+   "x": -14.5,
+   "y": 8.8,
+   "z": -11.5
   },
   {
    "id": "smule_7",
@@ -488,13 +488,13 @@
   },
   {
    "id": "smule_9",
-   "x": 9.5,
+   "x": 12.5,
    "y": 0.8,
    "z": 28.5
   },
   {
    "id": "smule_10",
-   "x": -31.5,
+   "x": -29.5,
    "y": 0.8,
    "z": 28.5
   }
@@ -502,13 +502,13 @@
  "build": {
   "sites": [
    {
-    "id": "leke1",
-    "label": "Gapet mellom platta og tårnet (trekanter)",
+    "id": "leke_taarn",
+    "label": "Fra platta opp til tårnet",
     "x": -5,
     "y": 8,
     "z": -16,
     "w": 20,
-    "h": 14,
+    "h": 12,
     "anchors": [
      {
       "u": -4,
@@ -526,135 +526,97 @@
      },
      {
       "u0": 4,
-      "u1": 9.5
+      "u1": 9.5,
+      "top": 4
      }
     ],
     "start": {
-     "u": -6,
+     "u": -8,
      "v": 0
     },
     "goal": {
-     "u": 6,
-     "v": 0
+     "u": 8,
+     "v": 4
     },
     "d": 4,
-    "need": "truss",
+    "drop": 8,
     "grid": {
      "step": 2,
+     "anchors": [
+      {
+       "u": -4,
+       "v": 0
+      },
+      {
+       "u": 4,
+       "v": 4
+      }
+     ],
+     "extra": [
+      {
+       "u": 4,
+       "v": 0
+      },
+      {
+       "u": 4,
+       "v": -2
+      }
+     ],
      "stars": {
       "three": {
-       "cost": 19,
-       "parts": 8
+       "cost": 9,
+       "parts": 3
       },
       "two": {
-       "cost": 26,
-       "parts": 13
+       "cost": 13,
+       "parts": 5
       }
      },
      "stage": {
       "loads": [
-       "ball",
+       "figure",
        "car"
       ],
-      "massK": 32,
-      "budget": 30
+      "massK": 1,
+      "famMassK": 2.5,
+      "budget": 14
      },
+     "mats": [
+      "wood",
+      "rope"
+     ],
      "solution": {
-      "name": "fagverk: stål i veien, tre i toppen, tau i stolpene",
+      "name": "bratt vei med støtte mot tårnveggen",
       "nodes": [
        [
-        -2,
-        0
-       ],
-       [
-        0,
-        0
-       ],
-       [
-        2,
-        0
-       ],
-       [
-        -2,
-        2
-       ],
-       [
         0,
         2
        ],
        [
-        2,
-        2
+        4,
+        0
        ]
       ],
       "rods": [
        [
         0,
         2,
-        "steel"
-       ],
-       [
-        2,
-        3,
-        "steel"
-       ],
-       [
-        3,
-        4,
-        "steel"
-       ],
-       [
-        4,
-        1,
-        "steel"
-       ],
-       [
-        5,
-        6,
-        "wood"
-       ],
-       [
-        6,
-        7,
-        "wood"
-       ],
-       [
-        0,
-        5,
-        "wood"
-       ],
-       [
-        1,
-        7,
         "wood"
        ],
        [
         2,
-        5,
-        "rope"
-       ],
-       [
-        3,
-        6,
-        "rope"
-       ],
-       [
-        4,
-        7,
-        "rope"
-       ],
-       [
-        5,
-        3,
+        1,
         "wood"
        ],
        [
-        7,
         3,
+        2,
         "wood"
        ]
       ]
-     }
+     },
+     "loseKey": "lab.lose.taarn",
+     "idea": "taarn"
     },
     "ref": {
      "placed": [],
@@ -663,159 +625,28 @@
      "grid": {
       "nodes": [
        [
-        -2,
-        0
-       ],
-       [
-        0,
-        0
-       ],
-       [
-        2,
-        0
-       ],
-       [
-        -2,
-        2
-       ],
-       [
         0,
         2
        ],
        [
-        2,
-        2
+        4,
+        0
        ]
       ],
       "rods": [
        [
         0,
         2,
-        "steel"
+        "wood"
        ],
        [
         2,
-        3,
-        "steel"
-       ],
-       [
-        3,
-        4,
-        "steel"
-       ],
-       [
-        4,
         1,
-        "steel"
-       ],
-       [
-        5,
-        6,
         "wood"
        ],
        [
-        6,
-        7,
-        "wood"
-       ],
-       [
-        0,
-        5,
-        "wood"
-       ],
-       [
-        1,
-        7,
-        "wood"
-       ],
-       [
+        3,
         2,
-        5,
-        "rope"
-       ],
-       [
-        3,
-        6,
-        "rope"
-       ],
-       [
-        4,
-        7,
-        "rope"
-       ],
-       [
-        5,
-        3,
-        "wood"
-       ],
-       [
-        7,
-        3,
-        "wood"
-       ]
-      ]
-     },
-     "best": {
-      "nodes": [
-       [
-        -2,
-        0
-       ],
-       [
-        0,
-        0
-       ],
-       [
-        2,
-        0
-       ],
-       [
-        -2,
-        2
-       ],
-       [
-        0,
-        2
-       ],
-       [
-        2,
-        2
-       ]
-      ],
-      "rods": [
-       [
-        0,
-        2,
-        "steel"
-       ],
-       [
-        2,
-        3,
-        "steel"
-       ],
-       [
-        3,
-        4,
-        "steel"
-       ],
-       [
-        4,
-        1,
-        "steel"
-       ],
-       [
-        1,
-        7,
-        "wood"
-       ],
-       [
-        4,
-        7,
-        "rope"
-       ],
-       [
-        7,
-        3,
         "wood"
        ]
       ]
@@ -836,7 +667,7 @@
       "maal"
      ]
     },
-    "en": "The gap between the plate and the tower (triangles)"
+    "en": "From the plate up to the tower"
    }
   ],
   "parts": [
@@ -913,7 +744,7 @@
   ]
  },
  "required": {
-  "site": "leke1",
+  "site": "leke_taarn",
   "expertEasy": true,
   "easy": {
    "boxes": {
@@ -936,6 +767,63 @@
       "material": "plastic",
       "cp": true,
       "soft": false
+     },
+     {
+      "type": "plastic",
+      "min": [
+       -1,
+       0,
+       -22
+      ],
+      "max": [
+       13,
+       12,
+       -10
+      ],
+      "id": "tarn",
+      "kind": "legoblock",
+      "color": 15526108,
+      "material": "plastic",
+      "cp": false,
+      "soft": false
+     },
+     {
+      "type": "plastic",
+      "min": [
+       13,
+       0,
+       -22
+      ],
+      "max": [
+       19,
+       12.8,
+       -10
+      ],
+      "id": "t1",
+      "kind": "legoblock",
+      "color": 16172331,
+      "material": "plastic",
+      "cp": false,
+      "soft": false
+     },
+     {
+      "type": "plastic",
+      "min": [
+       19,
+       0,
+       -22
+      ],
+      "max": [
+       25,
+       13.6,
+       -10
+      ],
+      "id": "t2",
+      "kind": "legoblock",
+      "color": 15222076,
+      "material": "plastic",
+      "cp": true,
+      "soft": false
      }
     ],
     "add": [
@@ -954,6 +842,63 @@
       "id": "platta",
       "kind": "legoblock",
       "color": 3832024,
+      "material": "plastic",
+      "cp": true,
+      "soft": false
+     },
+     {
+      "type": "plastic",
+      "min": [
+       -1,
+       0,
+       -22
+      ],
+      "max": [
+       13,
+       8,
+       -10
+      ],
+      "id": "tarn",
+      "kind": "legoblock",
+      "color": 15526108,
+      "material": "plastic",
+      "cp": false,
+      "soft": false
+     },
+     {
+      "type": "plastic",
+      "min": [
+       13,
+       0,
+       -22
+      ],
+      "max": [
+       19,
+       10.4,
+       -10
+      ],
+      "id": "t1",
+      "kind": "legoblock",
+      "color": 16172331,
+      "material": "plastic",
+      "cp": false,
+      "soft": false
+     },
+     {
+      "type": "plastic",
+      "min": [
+       19,
+       0,
+       -22
+      ],
+      "max": [
+       25,
+       12.8,
+       -10
+      ],
+      "id": "t2",
+      "kind": "legoblock",
+      "color": 15222076,
       "material": "plastic",
       "cp": true,
       "soft": false
@@ -1105,13 +1050,13 @@
     "del": [
      {
       "id": "platta",
-      "text": "Gapet\nGapet er for langt å hoppe, og én planke holder ikke. Trykk BYGG ved kanten, lag en stiv bro av trekanter og trykk PRØV.",
+      "text": "Gapet\nTårnet er høyere enn platta. Trykk BYGG ved kanten, bygg en bratt vei opp, sett en støttestav inn mot tårnveggen og trykk PRØV.",
       "pos": [
        -16.5,
        8.9,
        -16
       ],
-      "en": "The gap\nThe gap is too wide to jump, and one plank is not enough. Press BUILD at the edge, make a stiff bridge of triangles and press TRY."
+      "en": "The gap\nThe tower is higher than the plate. Press BUILD at the edge, build a steep road up, set a prop in against the tower wall and press TRY."
      }
     ],
     "add": [
@@ -1152,38 +1097,38 @@
      {
       "id": "smule_1",
       "x": 0.5,
-      "y": 8.8,
-      "z": -13.5
+      "y": 12.8,
+      "z": -11.5
      },
      {
       "id": "smule_2",
+      "x": -27.5,
+      "y": 6.8,
+      "z": -20.5
+     },
+     {
+      "id": "smule_3",
       "x": 26.5,
       "y": 16.8,
       "z": -28.5
      },
      {
-      "id": "smule_3",
-      "x": -28.5,
-      "y": 6.8,
-      "z": -20.5
-     },
-     {
       "id": "smule_4",
       "x": 20.5,
-      "y": 13.6,
+      "y": 14.4,
       "z": -11.5
      },
      {
       "id": "smule_5",
-      "x": -15.5,
-      "y": 8.8,
-      "z": -11.5
-     },
-     {
-      "id": "smule_6",
       "x": 42.5,
       "y": 18.4,
       "z": -28.5
+     },
+     {
+      "id": "smule_6",
+      "x": -14.5,
+      "y": 8.8,
+      "z": -11.5
      },
      {
       "id": "smule_7",
@@ -1199,13 +1144,13 @@
      },
      {
       "id": "smule_9",
-      "x": 9.5,
+      "x": 12.5,
       "y": 0.8,
       "z": 28.5
      },
      {
       "id": "smule_10",
-      "x": -31.5,
+      "x": -29.5,
       "y": 0.8,
       "z": 28.5
      }
@@ -1573,7 +1518,7 @@
     }
    ]
   },
-  "note": "R141: gapet mellom platta og tårnet er 40 cm og bare en bro av trekanter bærer ball og bil. `easyPatch` = dagens Nivå 7 (gapet 35 cm, trappa langs østveggen og hårgelé-trappa) når valget buildrequired er av og på Ekspert."
+  "note": "R141: gapet mellom platta og tårnet er 40 cm og tårnet 20 cm høyere (R428, tårnet fra Byggeskolen). `easyPatch` = dagens Nivå 7 (gapet 35 cm, trappa langs østveggen og hårgelé-trappa) når valget buildrequired er av og på Ekspert."
  },
  "goals": [
   {
@@ -1593,9 +1538,9 @@
   {
    "id": "bygg",
    "type": "flag",
-   "label": "Bygg en bro av trekanter over gapet (BYGG-knappen)",
-   "en": "Build a bridge of triangles over the gap (BUILD button)",
-   "flag": "leke1"
+   "label": "Bygg en bratt vei opp til tårnet (BYGG-knappen)",
+   "en": "Build a steep road up to the tower (BUILD button)",
+   "flag": "leke_taarn"
   },
   {
    "id": "tarn",
@@ -1659,7 +1604,7 @@
    "x1": 13,
    "z0": -22,
    "z1": -10,
-   "top": 8
+   "top": 12
   },
   {
    "id": "t1",
@@ -1667,7 +1612,7 @@
    "x1": 19,
    "z0": -22,
    "z1": -10,
-   "top": 10.4
+   "top": 12.8
   },
   {
    "id": "t2",
@@ -1675,7 +1620,7 @@
    "x1": 25,
    "z0": -22,
    "z1": -10,
-   "top": 12.8
+   "top": 13.6
   },
   {
    "id": "m1",

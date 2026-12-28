@@ -1,6 +1,6 @@
-// node test_buildreq4.mjs: R141, påkrevd bygg i Nivå 7 · Lekerommet (`leke1`, trekanter, ball og bil), Nivå 8 · Stuen (`stue1`, stål, 60 cm) og Nivå 9 · Verkstedet (`verksted1`, stål, 80 cm). Bygger på buildreq_logic.js (R138–R140).
+// node test_buildreq4.mjs: R141, påkrevd bygg i Nivå 7 · Lekerommet, Nivå 8 · Stuen og Nivå 9 · Verkstedet. R428: gapene er de nye fra Byggeskolen (`leke_taarn`, `stue_oy`, `verksted_skjev`; oppgaven selv er prøvd i test_gaps.mjs). Bygger på buildreq_logic.js (R138–R140).
 // Bevis: brettene er laget av scenene (make_leke/make_stue/make_verksted → scene2level); dagens hovedvei er stengt (rutegrafen, walk_route og dagens rute gått på det nye brettet) og gapet er for langt å hoppe;
-// med det ferdige referansebygget går ruta til målet; bare riktig bygg holder (rett rad, tre og firkant gir etter); valget av og Ekspert gir dagens brett (den harde veien); lagret figur settes trygt; kort, tekster og dokumentasjon.
+// med det ferdige referansebygget går ruta til målet; bare riktig bygg holder (en rett rad gir etter); valget av og Ekspert gir dagens brett (den harde veien); lagret figur settes trygt; kort, tekster og dokumentasjon.
 // Ekte FPS/følelse på telefon er ikke målt her (miljøet har ingen GPU): testes på iPhone.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -10,9 +10,8 @@ import { execFileSync } from 'node:child_process';
 import { walkRoute, walkRouteAny, builtBase } from './tools/walk_route.mjs';
 import * as BL from './build_logic.js';
 import * as G from './grid_logic.js';
-import * as GP from './grid_play.js';
 import * as BP from './build_phys.js';
-import { rowSpecOf, allIn } from './round2_logic.js';
+import * as LM from './tools/lab_measure.mjs';
 import { REQ, requiredOf, needsBuild, applyRequired, reqEffective, safeResume, reqCardShould, cardKeyOf, cardKindOf } from './buildreq_logic.js';
 import { applyEasyPatch } from './tools/scene_patch.mjs';
 import { checkGoals, GOAL } from './goals.js';
@@ -26,9 +25,9 @@ const toLevel = (scene) => { const i = path.join(tmpdir, 's.scene.json'), o = pa
 const SETS = ['boxes', 'hints', 'decor', 'holds', 'movables', 'collectibles', 'hazards', 'ants'];
 const norm = (L) => { const x = clone(L); delete x.rev; delete x.required; if (x.report) delete x.report.hard_solvable_by_graph; for (const k of SETS) if (Array.isArray(x[k])) x[k].sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1)); return x; };
 const CASES = [
-  { id: 'leke', site: 'leke1', gapCm: 40, loads: ['ball', 'car'], massK: 32, need: 'truss', gone: ['r1', 'r2', 'r3'], card: 'req.truss', swaps: { platta: 260 } },
-  { id: 'stue', site: 'stue1', gapCm: 60, loads: ['car', 'robot', 'figure'], massK: 18, need: 'material', gone: ['hylle_1', 'hylle_2', 'hylle_3'], card: 'req.mat' },
-  { id: 'verksted', site: 'verksted1', gapCm: 80, loads: ['robot', 'car', 'figure'], massK: 11, need: 'material', gone: [], goneScene: ['vegg_o'], card: 'req.mat' },
+  { id: 'leke', site: 'leke_taarn', easy: 'leke1', gapCm: 40, rise: 4, loads: ['figure', 'car'], idea: 'taarn', gone: ['r1', 'r2', 'r3'], card: 'req', swaps: { platta: 260 } },
+  { id: 'stue', site: 'stue_oy', easy: 'stue1', gapCm: 60, rise: 0, loads: ['car'], idea: 'oy', gone: ['hylle_1', 'hylle_2', 'hylle_3'], card: 'req' },
+  { id: 'verksted', site: 'verksted_skjev', easy: 'verksted1', gapCm: 40, rise: 0, loads: ['car'], idea: 'skjev', gone: [], goneScene: ['vegg_o'], card: 'req' },
 ];
 const GEN = { leke: 'make_leke', stue: 'make_stue', verksted: 'make_verksted' };
 
@@ -42,7 +41,7 @@ for (const C of CASES) {
   const E = toLevel(applyEasyPatch(scene, scene.required.easyPatch)), B = clone(L);
   assert.equal(applyRequired(B, false), 'easy'); assert.equal(applyRequired(B, false), 'easy', 'idempotent'); assert.ok(!needsBuild(B, true));
   assert.deepEqual(norm(B), norm(E), `${C.id}: valget av gir det lette brettet (dagens brett)`);
-  assert.ok(B.build.sites[0].ref.placed.length >= 1 && !B.build.sites[0].grid, `${C.id}: det lette brettet har det klassiske byggestedet (planke) som før`);
+  assert.equal(B.build.sites[0].id, C.easy, `${C.id}: den lette veien har sitt gamle sted`); assert.ok(B.build.sites[0].ref.placed.length >= 1 && !B.build.sites[0].grid, `${C.id}: det lette brettet har det klassiske byggestedet (planke) som før`);
   assert.equal(applyRequired(clone(L), true), 'hard'); const A = clone(L); applyRequired(A, true); assert.deepEqual(A, L, 'på: uendret');
   // 2) dagens hovedvei er stengt: rutegrafen, walk_route uten bygg og dagens rute gått på det nye brettet
   assert.equal(L.report.solvable_by_graph, true); assert.equal(L.report.hard_solvable_by_graph, false, `${C.id}: rutegrafen finner ingen vei uten bygg`);
@@ -57,22 +56,17 @@ for (const C of CASES) {
   const built = walkRouteAny(null, { level: L }); assert.ok(built.ok && built.built && built.grid, `${C.id}: ruta via det ferdige bygget går: ${built.why}`); assert.ok(built.secs < 120, `rimelig tid (${built.secs} s)`);
   const hs = walkRouteAny(null, { level: L, helpers: false, only: ['autoJump', 'holdGrab'], wallJump: false }); assert.ok(hs.ok, `${C.id}: også i streng modus: ${hs.why}`);
   assert.ok(!walkRoute(null, { level: L, route: bb.route, extraBoxes: [] }).ok, `${C.id}: et tomt bygg lager ingen annen vei`);
-  // gapet er for langt å hoppe (flatene like høye)
+  // gapet er for langt å hoppe (like høye, bortsett fra tårnet i Lekerommet)
   const node = (id) => L.route.find((r) => r.id === id) || (L.boxes.find((b) => b.id === id) && (() => { const b = L.boxes.find((q) => q.id === id); return { x0: b.min[0], x1: b.max[0], top: b.max[1] }; })());
   const ends = site.ref.route.filter((q) => q !== 'gulv' && q !== '@bro'), iB = site.ref.route.indexOf('@bro'), a = node(site.ref.route[iB - 1]), b = node(site.ref.route[iB + 1]);
-  assert.ok(Math.abs((b.x0 - a.x1) - C.gapCm / 5) < 0.01, `${C.id}: gapet er ${C.gapCm} cm (${(b.x0 - a.x1) * 5})`); assert.ok(ends.length >= 8);
-  // 4) fysikken med den ekte lasten (rutenett, oppdragets laster): referansen og det billige holder, med margin; en rett rad, tre alene og ingen bygg gir etter
-  const half = C.gapCm / 10, st = site.grid.stage;
-  assert.deepEqual(st.loads, C.loads); assert.equal(st.massK, C.massK); assert.equal(site.need, C.need); assert.equal(site.ref.placed.length, 0); assert.ok(site.grid.stars.three.cost < site.grid.stars.two.cost);
-  const mk = () => { const x = BL.createBuild(clone(site), {}, []); x.gridDeck = false; G.setMode(x, 'grid'); return x; };
-  const run = (spec, load, k) => { const x = mk(), r = GP.applySpec(x, spec); assert.ok(r.ok, `bygget kan legges: ${r.why}`); return BP.runSim(G.simDefAuto(x).def, { load, massK: k }).result; };
-  const passAll = (spec, k = st.massK) => st.loads.every((l) => run(spec, l, k) === 'won');
-  assert.ok(passAll(site.ref.grid) && passAll(site.ref.best), `${C.id}: referansen og det billige bygget holder`); assert.ok(passAll(site.ref.grid, st.massK * 1.1), `${C.id}: med margin`);
-  for (const mat of ['wood', 'rope']) assert.ok(!passAll(rowSpecOf(half, mat)), `${C.id}: en rett rad i ${mat} gir etter`);
-  assert.ok(!passAll(rowSpecOf(half, 'steel')) || C.id === 'xx', `${C.id}: en rett rad i stål gir etter`);
-  if (C.need === 'material') assert.ok(!passAll(allIn(site.ref.grid, 'wood')), `${C.id}: samme fagverk i bare tre gir etter`);
+  assert.ok(Math.abs((b.x0 - a.x1) - C.gapCm / 5) < 0.01, `${C.id}: gapet er ${C.gapCm} cm (${(b.x0 - a.x1) * 5})`); assert.ok(ends.length >= 8); assert.equal(+(b.top - a.top).toFixed(3), C.rise, `${C.id}: høydeforskjellen`);
+  // 4) fysikken med den ekte lasten: fasiten holder i alle byggefysikkene, en rett vei uten støtte gir etter, og uten bygg faller lasten
+  const st = site.grid.stage; assert.deepEqual(st.loads, C.loads); assert.equal(site.grid.idea, C.idea); assert.equal(site.ref.placed.length, 0); assert.ok(site.grid.stars.three.cost < site.grid.stars.two.cost);
+  const mk = () => { const x = BL.createBuild(clone(site), {}, []); x.gridDeck = false; G.setMode(x, 'grid'); return x; }, tr = (spec) => LM.tryBuild(site, LM.buildSpec(clone(site), spec), { walks: [true, false] });
+  { const r = tr(site.grid.solution); assert.deepEqual(r.won, { bro: true, familie: true, ingenior: true }, `${C.id}: fasiten holder`); assert.ok(!r.over); }
+  const flat = C.idea === 'taarn' ? { nodes: [[0, 2]], rods: [[0, 2, 'wood'], [2, 1, 'wood']] } : C.idea === 'oy' ? { nodes: site.grid.solution.nodes, rods: site.grid.solution.rods.filter(([a, b, m]) => m === 'wood' && [a, b].every((n) => { const main = G.mainAnchors(site); return (n < main.length ? main[n].v : site.grid.solution.nodes[n - main.length][1]) === 0; })) } : { nodes: [[-2, 0], [0, 0], [2, 0]], rods: [[0, 2, 'wood'], [2, 3, 'wood'], [3, 4, 'wood'], [4, 1, 'wood']] };
+  { const r = tr(flat); assert.deepEqual([r.won.bro, r.won.familie], [false, false], `${C.id}: en rett vei i tre uten støtte gir etter`); }
   assert.ok(st.loads.every((l) => BP.runSim(G.simDefAuto(mk()).def, { load: l, massK: st.massK }).result === 'lost'), `${C.id}: uten bygg faller lasten`);
-  { const r = G.simDefAuto((() => { const x = mk(); GP.applySpec(x, site.ref.best); return x; })()); assert.ok(r.def.placed.length >= 1); }
   assert.ok(L.build.parts.length >= 4 && L.build.parts.every((q) => Number.isFinite(q.x) && Number.isFinite(q.z) && Number.isFinite(q.y)), 'delene ligger klare');
   // 5) delmål og hint
   assert.deepEqual(checkGoals(L, { levelId: C.id }), []); assert.ok(L.goals.length >= GOAL.minPerLevel && L.goals.length <= GOAL.maxPerLevel);
@@ -101,10 +95,10 @@ for (const C of CASES) {
   assert.equal(reqEffective(null, true, 'expert'), true); assert.equal(reqEffective({}, false, 'medium'), false);
   for (const id of ['bad', 'bro', 'bygglab']) assert.equal(requiredOf(lv(id)), null, `${id}: ingen påkrevd bygg`);
 }
-// 9) kombinasjon: ulike byggepoeng i de tre brettene (trekanter + ball og bil; stål 60 cm; stål 80 cm), og dagens Nivå 2–6 er uendret
+// 9) kombinasjon: ulike byggepoeng i de tre brettene (tårnet, øya og de skjeve festene), og dagens Nivå 2–6 er uendret
 {
   const sites = CASES.map((C) => lv(C.id).build.sites[0]);
-  assert.deepEqual(sites.map((s) => s.need), ['truss', 'material', 'material']); assert.deepEqual(sites.map((s) => s.grid.stage.loads.length), [2, 3, 3]); assert.deepEqual(sites.map((s) => s.anchors[1].u * 10), [40, 60, 80].map((v) => v / 1));
+  assert.equal(new Set(sites.map((s) => s.grid.idea)).size, 3, 'tre ulike oppgaver');
   const names = ['barnerom', 'kjokken', 'bad2', 'barnerom2', 'kjokken2']; for (const n of names) assert.deepEqual(toLevel(sc(n)), lv(n), `${n}: brettet er uendret og laget av scenen`);
 }
 // 10) tekster (engelsk og norsk), logg, valg og dokumentasjon

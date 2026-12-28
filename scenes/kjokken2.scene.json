@@ -63,7 +63,7 @@
       "color": "#eef0f1",
       "box": [
         0,
-        58,
+        78,
         0,
         198,
         0,
@@ -71,7 +71,7 @@
       ],
       "confidence": 1,
       "photos": [],
-      "help": "Bygg en bro\nFra den lille hylla er det for langt til kjøleskapet, og tre gir etter. Trykk BYGG ved kanten, bytt til stål med STÅL, lag trekanter og trykk PRØV."
+      "help": "Bygg en bro\nKjøleskapet har ingen fester. Trykk BYGG på den lille hylla, bygg broen ut som en kran fra din side og trykk PRØV."
     },
     {
       "id": "kjoleskap_handtak",
@@ -79,8 +79,8 @@
       "material": "metal",
       "color": "#c9ccd0",
       "box": [
-        49,
-        52,
+        69,
+        72,
         70,
         150,
         65,
@@ -97,7 +97,7 @@
       "color": "#b9bdc0",
       "box": [
         0,
-        58,
+        78,
         118,
         119,
         65,
@@ -1221,6 +1221,40 @@
       "photos": []
     },
     {
+      "id": "gap_stolpe",
+      "kind": "box",
+      "material": "wood",
+      "color": "#6b5338",
+      "box": [
+        118,
+        121,
+        198,
+        219,
+        -1,
+        2
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "gap_knekt",
+      "kind": "box",
+      "material": "wood",
+      "color": "#6b5338",
+      "box": [
+        118,
+        121,
+        186,
+        194,
+        -1,
+        2
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
       "id": "hargele_kjokken",
       "kind": "gel_bottle",
       "material": "plastic",
@@ -1545,9 +1579,9 @@
     {
       "id": "bygg",
       "type": "flag",
-      "flag": "kjk6",
-      "label": "Bygg en bro i stål (BYGG-knappen)",
-      "en": "Build a steel bridge (BUILD button)"
+      "flag": "kjk6_enside",
+      "label": "Bygg en kran ut til kjøleskapet (BYGG-knappen)",
+      "en": "Build a crane out to the fridge (BUILD button)"
     },
     {
       "id": "sjef",
@@ -1616,87 +1650,118 @@
   "build": {
     "sites": [
       {
-        "id": "kjk6",
-        "label": "Gapet fra hylla til kjøleskapet (stål)",
+        "id": "kjk6_enside",
+        "label": "Gapet fra hylla til kjøleskapet",
         "at": [
-          88,
+          98,
           15
         ],
         "y": 198,
-        "w": 120,
-        "h": 80,
+        "w": 100,
+        "h": 60,
         "d": 20,
         "anchors": [
           [
-            -30,
+            -20,
             0
           ],
           [
-            30,
+            20,
             0
           ]
         ],
         "deck": [
           [
-            -57.5,
-            -30
+            -47.5,
+            -20
           ],
           [
-            30,
-            57.5
+            20,
+            47.5
           ]
         ],
         "start": [
-          -50,
+          -40,
           0
         ],
         "goal": [
-          50,
+          40,
           0
         ],
         "walkDir": -1,
         "grid": {
-          "step": 2,
+          "step": 10,
+          "anchors": [
+            [
+              20,
+              0
+            ],
+            [
+              20,
+              20
+            ]
+          ],
+          "extra": [
+            [
+              20,
+              -10
+            ]
+          ],
+          "roadTo": [
+            -20,
+            0
+          ],
           "stars": {
             "three": {
-              "cost": 40,
+              "cost": 18,
               "parts": 12
             },
             "two": {
-              "cost": 76,
-              "parts": 21
+              "cost": 21,
+              "parts": 15
             }
           },
           "stage": {
             "loads": [
-              "car",
-              "robot",
-              "figure"
+              "car"
             ],
-            "massK": 18,
-            "budget": 80
+            "massK": 1,
+            "famMassK": 5,
+            "budget": 24
           },
+          "mats": [
+            "wood",
+            "rope"
+          ],
           "solution": {
-            "name": "trekantbro av stål",
+            "name": "kran bygget ut fra benken",
             "nodes": [
-              [
-                -10,
-                0
-              ],
               [
                 10,
                 0
               ],
               [
+                0,
+                0
+              ],
+              [
+                -10,
+                0
+              ],
+              [
                 -20,
-                10
+                0
+              ],
+              [
+                20,
+                -10
               ],
               [
                 0,
                 10
               ],
               [
-                20,
+                -10,
                 10
               ]
             ],
@@ -1704,62 +1769,68 @@
               [
                 0,
                 2,
-                "steel"
+                "wood"
               ],
               [
                 2,
                 3,
-                "steel"
+                "wood"
               ],
               [
                 3,
+                4,
+                "wood"
+              ],
+              [
+                4,
+                5,
+                "wood"
+              ],
+              [
+                6,
+                2,
+                "wood"
+              ],
+              [
                 1,
-                "steel"
+                7,
+                "wood"
               ],
               [
-                4,
-                5,
-                "steel"
-              ],
-              [
-                5,
-                6,
-                "steel"
-              ],
-              [
-                0,
-                4,
-                "steel"
-              ],
-              [
-                4,
-                2,
-                "steel"
-              ],
-              [
-                2,
-                5,
-                "steel"
-              ],
-              [
-                5,
+                7,
                 3,
-                "steel"
+                "wood"
               ],
               [
-                3,
-                6,
-                "steel"
+                7,
+                2,
+                "wood"
               ],
               [
-                6,
-                1,
-                "steel"
+                7,
+                8,
+                "wood"
+              ],
+              [
+                8,
+                4,
+                "wood"
+              ],
+              [
+                7,
+                4,
+                "wood"
+              ],
+              [
+                8,
+                5,
+                "wood"
               ]
             ]
-          }
+          },
+          "loseKey": "lab.lose.enside",
+          "idea": "enside"
         },
-        "need": "material",
         "ref": {
           "placed": [],
           "links": [],
@@ -1767,11 +1838,7 @@
           "grid": {
             "nodes": [
               [
-                -4,
-                0
-              ],
-              [
-                -2,
+                2,
                 0
               ],
               [
@@ -1779,31 +1846,23 @@
                 0
               ],
               [
-                2,
-                0
-              ],
-              [
-                4,
+                -2,
                 0
               ],
               [
                 -4,
-                2
+                0
               ],
               [
-                -2,
-                2
+                4,
+                -2
               ],
               [
                 0,
                 2
               ],
               [
-                2,
-                2
-              ],
-              [
-                4,
+                -2,
                 2
               ]
             ],
@@ -1811,208 +1870,62 @@
               [
                 0,
                 2,
-                "steel"
-              ],
-              [
-                2,
-                3,
-                "steel"
-              ],
-              [
-                3,
-                4,
-                "steel"
-              ],
-              [
-                4,
-                5,
-                "steel"
-              ],
-              [
-                5,
-                6,
-                "steel"
-              ],
-              [
-                6,
-                1,
-                "steel"
-              ],
-              [
-                7,
-                8,
-                "steel"
-              ],
-              [
-                8,
-                9,
-                "steel"
-              ],
-              [
-                9,
-                10,
-                "steel"
-              ],
-              [
-                10,
-                11,
-                "steel"
-              ],
-              [
-                0,
-                7,
-                "steel"
-              ],
-              [
-                1,
-                11,
-                "steel"
-              ],
-              [
-                2,
-                7,
-                "steel"
-              ],
-              [
-                3,
-                8,
-                "steel"
-              ],
-              [
-                4,
-                9,
-                "steel"
-              ],
-              [
-                5,
-                10,
-                "steel"
-              ],
-              [
-                6,
-                11,
-                "steel"
-              ],
-              [
-                2,
-                8,
-                "steel"
-              ],
-              [
-                3,
-                9,
-                "steel"
-              ],
-              [
-                9,
-                5,
-                "steel"
-              ],
-              [
-                10,
-                6,
-                "steel"
-              ]
-            ]
-          },
-          "best": {
-            "nodes": [
-              [
-                -4,
-                0
-              ],
-              [
-                -2,
-                0
-              ],
-              [
-                0,
-                0
-              ],
-              [
-                2,
-                0
-              ],
-              [
-                4,
-                0
-              ],
-              [
-                -4,
-                2
-              ],
-              [
-                -2,
-                2
-              ],
-              [
-                0,
-                2
-              ],
-              [
-                2,
-                2
-              ],
-              [
-                4,
-                2
-              ]
-            ],
-            "rods": [
-              [
-                0,
-                2,
-                "steel"
-              ],
-              [
-                2,
-                3,
-                "steel"
-              ],
-              [
-                3,
-                4,
-                "steel"
-              ],
-              [
-                4,
-                5,
-                "steel"
-              ],
-              [
-                5,
-                6,
-                "steel"
-              ],
-              [
-                6,
-                1,
-                "steel"
-              ],
-              [
-                10,
-                11,
-                "steel"
-              ],
-              [
-                1,
-                11,
-                "steel"
-              ],
-              [
-                5,
-                10,
-                "steel"
-              ],
-              [
-                6,
-                11,
                 "wood"
               ],
               [
-                10,
+                2,
+                3,
+                "wood"
+              ],
+              [
+                3,
+                4,
+                "wood"
+              ],
+              [
+                4,
+                5,
+                "wood"
+              ],
+              [
                 6,
-                "steel"
+                2,
+                "wood"
+              ],
+              [
+                1,
+                7,
+                "wood"
+              ],
+              [
+                7,
+                3,
+                "wood"
+              ],
+              [
+                7,
+                2,
+                "wood"
+              ],
+              [
+                7,
+                8,
+                "wood"
+              ],
+              [
+                8,
+                4,
+                "wood"
+              ],
+              [
+                7,
+                4,
+                "wood"
+              ],
+              [
+                8,
+                5,
+                "wood"
               ]
             ]
           },
@@ -2075,7 +1988,7 @@
     ]
   },
   "required": {
-    "site": "kjk6",
+    "site": "kjk6_enside",
     "ease": {
       "kjoleskap": [
         30,
@@ -2115,7 +2028,7 @@
       190,
       44
     ],
-    "note": "R140: gapet fra hylla til kjøleskapet er 60 cm og bare et fagverk i stål bærer bil, robot og figur. `ease` og `easeGoal` = kjøleskapet slik det sto før (to hopp, 23 cm), brukt når valget buildrequired er av.",
+    "note": "R140: gapet fra hylla til kjøleskapet er 40 cm, og alle festene sitter på hylla (R428, bare din side fra Byggeskolen). `ease` og `easeGoal` = kjøleskapet slik det sto før (to hopp, 23 cm), brukt når valget buildrequired er av.",
     "easeHints": {
       "kjoleskap": "Kjøleskapet er flyttet\nOverskapet er kortere nå. Fra enden hopper du til den lille hylla, og derfra til kjøleskapet."
     }

@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import { autoCrumbs } from './place_crumbs.mjs';
 import { scenePatch } from './scene_patch.mjs';
-import { gridSite } from './req_sites.mjs';
+import { gapSite, gapDecor } from './req_sites.mjs';
 
 const o = (id, kind, material, color, box, extra = {}) => ({ id, kind, material, color, box, confidence: 1, photos: [], ...extra });
 const OIL = '#23252b', RED = '#c9382f', GREY = '#8a929c', STEEL = '#aeb6bf', WOOD = '#b98a55', YEL = '#f0b429';
@@ -68,21 +68,21 @@ const s = {
 };
 s.collectibles = autoCrumbs(s);
 // ---------- R141: Nivå 9 får nødvendig bygg. Scenen over er dagens (lette) brett; her gjøres den om til det vanskelige. `required.easyPatch` gir dagens brett tilbake (valget buildrequired av, og Ekspert). ----------
-// Den østre hylla er flyttet 35 cm bort: gapet over porten er 80 cm og bare en bro av trekanter i STÅL bærer robot, bil og figur (samme oppdrag som Kjøkkenbroen). Verktøyveggen øst for porten er borte,
+// Gapet er 40 cm med ett lavt feste til venstre og ett høyt til høyre (R428, skjeve vegger fra Byggeskolen): støtte nedenfra og tau ovenfra. Verktøyveggen øst for porten er borte,
 // så vektgåten (porten) åpner bare benken østover og er ikke lenger veien til målet.
 {
   const easy = JSON.parse(JSON.stringify(s)), get = (id) => s.objects.find((x) => x.id === id), del = (...ids) => { for (const id of ids) { const i = s.objects.findIndex((x) => x.id === id); if (i < 0) throw new Error(id); s.objects.splice(i, 1); } };
   s.name = 'Nivå 9: Verkstedet'; s.rev = 2;
-  get('hylle_o').box = [537.5, 580, 96, 106, 0, 60]; get('maal').box = [545, 580, 106, 122, 10, 50]; s.goal = { ...s.goal, x: 562 };
-  get('vegg_v').help = 'Verktøyvegg\nHullbrett med knagger: hold GREP mot veggen og klatre opp på hylla. Gapet til neste hylle er 80 cm: trykk BYGG, bytt til STÅL, lag trekanter og trykk PRØV.';
-  del('vegg_o');
-  s.source.note += ' R141: gapet over porten er 80 cm og bare en stålbro av trekanter bærer; verktøyveggen øst for porten er borte når bygging er påkrevd (required.easyPatch gir den tilbake).';
+  get('hylle_o').box = [497.5, 580, 96, 106, 0, 60]; get('maal').box = [545, 580, 106, 122, 10, 50]; s.goal = { ...s.goal, x: 562 };
+  get('vegg_v').help = 'Verktøyvegg\nHullbrett med knagger: hold GREP mot veggen og klatre opp på hylla. Festene mot neste hylle sitter skjevt: ett lavt her og ett høyt der borte. Trykk BYGG, støtt nedenfra her, heng i TAU der borte og trykk PRØV.';
+  del('vegg_o'); s.objects.push(...gapDecor('skjev', [477.5, 30], 106));
+  s.source.note += ' R141: gapet over porten er 40 cm med skjeve fester (R428); verktøyveggen øst for porten er borte når bygging er påkrevd (required.easyPatch gir den tilbake).';
   s.goals = [{ id: 'smuler', type: 'crumbs', n: 6, label: 'Samle 6 smuler', en: 'Collect 6 crumbs' },
     { id: 'port', type: 'gate', door: 'port', label: 'Åpne porten (begge platene samtidig)', en: 'Open the gate (both plates at once)' },
-    { id: 'bygg', type: 'flag', flag: 'verksted1', label: 'Bygg en bro i stål over gapet (BYGG-knappen)', en: 'Build a steel bridge over the gap (BUILD button)' },
+    { id: 'bygg', type: 'flag', flag: 'verksted_skjev', label: 'Bygg en bro med støtte og tau over gapet (BYGG-knappen)', en: 'Build a bridge with a prop and ropes over the gap (BUILD button)' },
     { id: 'vegg', type: 'reach', on: 'hylle_o', gate: true, label: 'Klatre verktøyveggen og kom over', en: 'Climb the tool wall and get across' }];
-  s.build.sites = [gridSite({ id: 'verksted1', label: 'Gapet over porten (stål)', at: [497.5, 30], y: 106, gapCm: 80, loads: ['robot', 'car', 'figure'], need: 'material', route: easy.build.sites[0].ref.route })];
-  s.required = { site: 'verksted1', expertEasy: true, note: 'R141: gapet over porten er 80 cm og bare en bro av trekanter i stål bærer robot, bil og figur. `easyPatch` = dagens Nivå 9 (gapet 45 cm, verktøyveggen øst for porten, vektgåten som vei) når valget buildrequired er av og på Ekspert.',
+  s.build.sites = [gapSite({ id: 'verksted_skjev', idea: 'skjev', label: 'Gapet med skjeve fester', at: [477.5, 30], y: 106, route: easy.build.sites[0].ref.route })];
+  s.required = { site: 'verksted_skjev', expertEasy: true, note: 'R141: gapet over porten er 40 cm med ett lavt feste til venstre og ett høyt til høyre (R428, skjeve vegger fra Byggeskolen). `easyPatch` = dagens Nivå 9 (gapet 45 cm, verktøyveggen øst for porten, vektgåten som vei) når valget buildrequired er av og på Ekspert.',
     routeDrop: ['benk_o', 'vegg_o', 'hylle_o2', 'hylle_o', 'maal'], routeAdd: ['hylle_v', 'hylle_o', 'maal'], easyPatch: scenePatch(s, easy) };
   s.collectibles = autoCrumbs(s); s.required.easyPatch = scenePatch(s, easy);   // smulene regnes i det vanskelige brettet (ruta over bygget); det lette har sine egne
 }

@@ -1,6 +1,6 @@
-// node test_buildreq3.mjs: R140, påkrevd bygg i Nivå 5 (fagverk: trekanter) og Nivå 6 (materialer: stål). Bygger på R138 (buildreq_logic.js, test_buildreq.mjs).
-// Bevis: brettene er laget av grunnscenene (make_variants → scene2level); gapene er for lange å hoppe (40 og 60 cm); uten bygg stopper ruta ved gapet, med referansebygget (rutenett) går den til målet;
-// bare trekanter holder i Nivå 5 (en rett rad, en firkant og en enkelt planke gir etter), bare stål holder i Nivå 6 (tre gir etter, en rett rad gir etter); ingen annen vei (rutegrafen og hårgelé-trappa);
+// node test_buildreq3.mjs: R140, påkrevd bygg i Nivå 5 (fagverk: trekanter) og Nivå 6 (R428: gapet «Bare din side» fra Byggeskolen, speilvendt, 40 cm). Bygger på R138 (buildreq_logic.js, test_buildreq.mjs).
+// Bevis: brettene er laget av grunnscenene (make_variants → scene2level); gapene er for lange å hoppe (40 cm); uten bygg stopper ruta ved gapet, med referansebygget (rutenett) går den til målet;
+// bare trekanter holder i Nivå 5 (en rett rad, en firkant og en enkelt planke gir etter), fasiten fra Byggeskolen holder i Nivå 6 og en rett rad gir etter; ingen annen vei (rutegrafen og hårgelé-trappa);
 // valget buildrequired av gir dagens brett (smal hylle, lite kjøleskap, genveien tilbake); lagret figur bortenfor gapet settes trygt; kort, tekster, trekanthjelp og dokumentasjon.
 // Ekte FPS/følelse på telefon er ikke målt her (miljøet har ingen GPU): testes på iPhone.
 import assert from 'node:assert/strict';
@@ -11,6 +11,7 @@ import * as BL from './build_logic.js';
 import * as G from './grid_logic.js';
 import * as GP from './grid_play.js';
 import * as BP from './build_phys.js';
+import * as LM from './tools/lab_measure.mjs';
 import { rowSpecOf, allIn, trussSpec } from './round2_logic.js';
 import { REQ, REQ_CARDS, requiredOf, needsBuild, applyRequired, safeResume, reqCardShould, cardKeyOf, cardKindOf } from './buildreq_logic.js';
 import { trussOn, trussShow } from './grid_truss_help.js';
@@ -30,16 +31,16 @@ const L5 = lv('barnerom2'), L6 = lv('kjokken2'), S5 = L5.build.sites[0], S6 = L6
     assert.deepEqual(JSON.parse(rd(tmp)), L, `levels/${id}.level.json er utdatert: kjør node tools/scene2level.mjs scenes/${id}.scene.json levels/${id}.level.json`);
     assert.ok(L.rev >= 2, `${id}: rev økt`); assert.equal(L.report.helpers.length, 0, `${id}: ingen hjelpebro fra verktøyet`); assert.equal(requiredOf(L).site, L.build.sites[0].id);
   }
-  assert.equal(S5.id, 'barn2'); assert.equal(S6.id, 'kjk6'); assert.equal(S5.need, 'truss'); assert.equal(S6.need, 'material');
+  assert.equal(S5.id, 'barn2'); assert.equal(S6.id, 'kjk6_enside'); assert.equal(S5.need, 'truss'); assert.equal(S6.grid.idea, 'enside');
 }
-// 2) gapene: 40 cm (8 enheter, Nivå 5) og 60 cm (12 enheter, Nivå 6), flate (like høye) og for lange å hoppe
+// 2) gapene: 40 cm (8 enheter, Nivå 5) og 40 cm (Nivå 6), flate (like høye) og for lange å hoppe
 {
   const node = (L, id) => L.route.find((r) => r.id === id);
   const a = node(L5, 'nattbok'), b = node(L5, 'hylle_a'); assert.ok(Math.abs((b.x0 - a.x1) - 8) < 0.01, `nivå 5: gapet er 40 cm (${b.x0 - a.x1})`); assert.equal(a.top, b.top, 'nivå 5: flatt gap');
-  const c = node(L6, 'hylle_over_vask'), d = node(L6, 'kjoleskap'); assert.ok(Math.abs((c.x0 - d.x1) - 12) < 0.01, `nivå 6: gapet er 60 cm (${c.x0 - d.x1})`); assert.equal(c.top, d.top, 'nivå 6: flatt gap');
+  const c = node(L6, 'hylle_over_vask'), d = node(L6, 'kjoleskap'); assert.ok(Math.abs((c.x0 - d.x1) - 8) < 0.01, `nivå 6: gapet er 40 cm (${c.x0 - d.x1})`); assert.equal(c.top, d.top, 'nivå 6: flatt gap');
   assert.ok(Math.abs(c.top - 39.6) < 1e-9, 'kjøleskapet er 198 cm');
   // stedene ligger mellom flatene og er like brede som gapene (ankre i hver ende)
-  assert.deepEqual(S5.anchors.map((q) => q.u), [-4, 4]); assert.deepEqual(S6.anchors.map((q) => q.u), [-6, 6]);
+  assert.deepEqual(S5.anchors.map((q) => q.u), [-4, 4]); assert.deepEqual(S6.anchors.map((q) => q.u), [-4, 4]);
   assert.equal(S6.walkDir, -1, 'nivå 6: figuren går mot venstre i rommet'); assert.ok(!S5.walkDir); assert.ok(S5.start.u < S5.goal.u && S6.start.u < S6.goal.u, 'prøven går fra venstre mot høyre (fysikken regner bare den veien)');
   // verdens lasteflate: nivå 5 har hele nattbok-flata som landing, og første hopp i nivå 6 (overskap til hylla) er som før
   assert.ok(node(L5, 'nattbok') && node(L5, 'hylle_a').x1 > node(L5, 'hylle_a').x0 + 5, 'nivå 5: bred landing');
@@ -69,15 +70,15 @@ for (const [id, L, S] of [['barnerom2', L5, S5], ['kjokken2', L6, S6]]) {
   assert.equal(BP.runSim(G.simDefAuto(mk(S5)).def, { load: 'figure', massK: st5.massK }).result, 'lost', 'nivå 5: uten bygg faller figuren');
   { const quad = { nodes: S5.ref.grid.nodes, rods: S5.ref.grid.rods.filter((r, i) => i < 11) };   // firkant uten diagonal (to diagonaler tatt bort)
     assert.ok(!passAll(S5, quad, st5.massK), 'nivå 5: en firkant uten diagonal gir etter'); }
-  // Nivå 6: materialer. Fagverk i stål holder (referansen og det billige), tre gir etter, en rett rad gir etter
-  assert.deepEqual(st6.loads, ['car', 'robot', 'figure']); assert.equal(st6.massK, 18);
-  assert.ok(passAll(S6, S6.ref.grid, st6.massK) && passAll(S6, S6.ref.best, st6.massK), 'nivå 6: fagverk i stål holder');
-  assert.ok(!passAll(S6, allIn(S6.ref.grid, 'wood'), st6.massK), 'nivå 6: samme fagverk i tre gir etter');
-  assert.ok(!passAll(S6, trussSpec(6, { b: 'wood', t: 'steel', v: 'steel', d: 'steel' }), st6.massK), 'nivå 6: tre i veien gir etter');
-  for (const mat of ['wood', 'steel', 'rope']) assert.ok(!passAll(S6, rowSpecOf(6, mat), st6.massK), `nivå 6: en rett rad i ${mat} gir etter`);
+  // Nivå 6 (R428): oppgaven «Bare din side» fra Byggeskolen, speilvendt. Fasiten holder i alle byggefysikkene, en rett rad i tre gir etter, uten bygg faller figuren
+  assert.deepEqual(st6.loads, ['car']); assert.deepEqual(st6.mats || S6.grid.mats, ['wood', 'rope'], 'nivå 6: uten stål');
+  const ROW = { nodes: [[2, 0], [0, 0], [-2, 0], [-4, 0]], rods: [[0, 2, 'wood'], [2, 3, 'wood'], [3, 4, 'wood'], [4, 5, 'wood']] };   // festene er bare på Tinys side (til høyre), så raden ender i en fri knute på kjøleskapet
+  const t6 = (spec) => LM.tryBuild(S6, LM.buildSpec(clone(S6), spec), { walks: [true, false] });
+  { const r = t6(S6.grid.solution); assert.deepEqual(r.won, { bro: true, familie: true, ingenior: true }, 'nivå 6: fasiten holder'); assert.equal(r.stars, 3); assert.ok(!r.over); }
+  { const r = t6(ROW); assert.deepEqual([r.won.bro, r.won.familie], [false, false], 'nivå 6: en rett rad i tre gir etter'); }
   assert.equal(BP.runSim(G.simDefAuto(mk(S6)).def, { load: 'figure', massK: st6.massK }).result, 'lost', 'nivå 6: uten bygg faller figuren');
   // stjerner: referansen 2, det billige 3 (terskler fra stedet)
-  for (const S of [S5, S6]) { const B1 = mk(S); GP.applySpec(B1, S.ref.best); const r = G.simDefAuto(B1); assert.ok(r.def.placed.length >= 1, 'billig bygg legges'); assert.ok(S.grid.stars.three.cost < S.grid.stars.two.cost); }
+  for (const S of [S5, S6]) { const B1 = mk(S); GP.applySpec(B1, S.ref.best || S.grid.solution); const r = G.simDefAuto(B1); assert.ok(r.def.placed.length >= 1, 'billig bygg legges'); assert.ok(S.grid.stars.three.cost < S.grid.stars.two.cost); }
 }
 // 5) ingen annen vei: rutegrafen (hoppbudsjett som Spenning) når ikke målet uten bygg, og med den lette plasseringen finnes veien (kontroll); hårgelé-trappa i Nivå 5 er tatt ut
 {
@@ -131,7 +132,7 @@ for (const [id, L, S] of [['barnerom2', L5, S5], ['kjokken2', L6, S6]]) {
 // 9) kort per brett (egen tekst og egen «sett»-nøkkel), tekster på norsk og engelsk med knappene (ikke taster)
 {
   assert.deepEqual(REQ.cardLevels, ['barnerom', 'kjokken', 'bad2', 'barnerom2', 'kjokken2', 'leke', 'stue', 'verksted']);   // R141: + Nivå 7–9 assert.equal(cardKeyOf('barnerom'), REQ.cardKey, 'nivå 2 beholder sin nøkkel');
-  assert.equal(new Set(REQ.cardLevels.map(cardKeyOf)).size, 8, 'åtte ulike nøkler'); assert.deepEqual(REQ.cardLevels.map(cardKindOf), ['req', 'req', 'req', 'req.truss', 'req.mat', 'req.truss', 'req.mat', 'req.mat']);
+  assert.equal(new Set(REQ.cardLevels.map(cardKeyOf)).size, 8, 'åtte ulike nøkler'); assert.deepEqual(REQ.cardLevels.map(cardKindOf), ['req', 'req', 'req', 'req.truss', 'req', 'req', 'req', 'req'] /* R428: Nivå 6–9 har egen tekst per rom */);
   for (const id of ['barnerom2', 'kjokken2']) { const L = id === 'barnerom2' ? L5 : L6; assert.ok(reqCardShould({ L, level: id, on: true })); assert.ok(!reqCardShould({ L, level: id, on: true, seen: true }) && !reqCardShould({ L, level: id, on: false }) && !reqCardShould({ L, level: id, cinema: true })); }
   assert.ok(!reqCardShould({ L: lv('bad'), level: 'bad', on: true }), 'brett uten påkrevd bygg: ingen kort');
   let lang = 'nb'; const { T } = makeT(() => lang);
@@ -140,7 +141,7 @@ for (const [id, L, S] of [['barnerom2', L5, S5], ['kjokken2', L6, S6]]) {
   assert.ok(/BYGG/.test(T('req.card.text.mat')) && /STÅL/.test(T('req.card.text.mat')) && /PRØV/.test(T('req.card.text.mat')), 'nivå 6-kortet nevner BYGG, STÅL og PRØV');
   assert.deepEqual(DICT_KEYS.nb.filter((k) => /^req\./.test(k)).sort(), DICT_KEYS.en.filter((k) => /^req\./.test(k)).sort());
   for (const L of [L5, L6]) for (const h of L.hints.filter((q) => /^Bygg en bro/.test(q.text))) assert.ok(/BYGG/.test(h.text) && /PRØV/.test(h.text) && !/\b(tast|mellomrom|space)\b/i.test(h.text), 'lappen nevner knappene');
-  assert.ok(/TREKANT/.test(L5.hints.find((h) => h.id === 'nattbord').text) && /STÅL/.test(L6.hints.find((h) => h.id === 'kjoleskap').text));
+  assert.ok(/TREKANT/.test(L5.hints.find((h) => h.id === 'nattbord').text) && /BYGG/.test(L6.hints.find((h) => h.id === 'kjoleskap').text) && !/STÅL/.test(L6.hints.find((h) => h.id === 'kjoleskap').text));
   const view = rd('byggeskole_view.js'); assert.ok(/kind === 'req.truss'/.test(view) && /kind === 'req.mat'/.test(view) && /showReq: \(\{ onHow, onOk, kind/.test(view));
 }
 // 10) trekanthjelpen (R122) er synlig første gang i Nivå 5 (også på Ekspert, når spilleren ikke har skrudd den av), og «Av» respekteres

@@ -36,7 +36,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   const ON = () => { try { localStorage.setItem('tlm.buildux', 'true'); localStorage.setItem('tlm.buildall', 'true'); localStorage.setItem('tlm.gridlock', 'false'); localStorage.setItem('tlm.gridguide', 'false'); localStorage.setItem('tlm.skole', JSON.stringify({ opened: true, card: 'skipped', done: false })); } catch (e) { /* ok */ } };
   const { STARS2_DATA } = await import(path.join(root, 'stars2_data.js'));
   async function buildSpec(t, pg, spec) {
-    const info = await pg.evaluate(() => window.__game.bld.grid.info()), an = info.nodes.filter((n) => n.fixed).sort((p, q) => p.u - q.u), pts = [an[0], an[1], ...spec.nodes.map(([u, v]) => ({ u, v }))];
+    const info = await pg.evaluate(() => window.__game.bld.grid.info()), an = info.nodes.filter((n) => n.fixed).sort((p, q) => p.u - q.u), pts = [an[0], an[an.length - 1], ...spec.nodes.map(([u, v]) => ({ u, v }))];
     const seen = new Set([0, 1]);   // en dra må starte i en knute som finnes: snu retningen når bare enden finnes
     for (const [a0, c0, m] of spec.rods) { const sw = !seen.has(a0) && seen.has(c0), a = sw ? c0 : a0, c = sw ? a0 : c0; seen.add(a); seen.add(c); await pg.evaluate((m) => window.__game.bld.grid.setMat(m), m); const p = await t.sp(pts[a].u, pts[a].v), q = await t.sp(pts[c].u, pts[c].v); await t.drag(p.x, p.y, q.x, q.y); }
     const fin = await pg.evaluate(() => window.__game.bld.grid.info()); if (process.env.R2DEBUG) console.log('rods', JSON.stringify(fin.rods.map((r) => [r.a, r.b, r.mat])), JSON.stringify(fin.nodes.map((n) => [n.id, n.u, n.v])), JSON.stringify(spec));
@@ -44,7 +44,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   }
   // R312: også et nytt Byggeskole-sted (lab11) og et vanlig rutenett-brett som fikk runde 2 nå (Hyllebroen runde 2, hylle2), stående. R2ONLY=lab11,hylle2 kjører bare de stedene.
   const only = (process.env.R2ONLY || '').split(',').filter(Boolean);
-  for (const [level, site, nm, lands] of [['bygglab', 'lab4', 'Byggeskole · Fagverk', [false, true]], ['badebro', 'bad1', 'Badebroen', [false, true]], ['bygglab', 'lab11', 'Byggeskole · sted 11', [false]], ['bro2', 'hylle2', 'Hyllebroen runde 2', [false]]]) {
+  for (const [level, site, nm, lands] of [['bygglab', 'lab4', 'Byggeskole · Fagverk', [false, true]], ['badebro', 'badebro_stang', 'Badebroen', [false, true]], ['bygglab', 'lab11', 'Byggeskole · sted 11', [false]], ['bro2', 'hylle2', 'Hyllebroen runde 2', [false]]]) {
     if (only.length && !only.includes(site)) continue;
     for (const land of lands) {
       const tag = `${nm} ${land ? 'liggende' : 'stående'}`, L = `${site}_${land ? 'l' : 'p'}`, W = land ? 844 : 390, H = land ? 390 : 844, D = STARS2_DATA[site];

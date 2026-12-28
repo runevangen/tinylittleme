@@ -1,4 +1,5 @@
 // 26_bro a-c: broen mellom sofaen og sofabordet (stue1), samme trekantbro i tre og i stål. a: byggeskjermen der stavene kommer én for én. b: trebroen ryker (PRØV). c: stålbroen holder. Broen, fysikken og bruddet er spillets egne; bare kameraet er vårt.
+// R428: dette opptaket ble laget med v2.504 eller eldre (Stuen hadde da 60 cm uten øy, sted stue1). Vil du ta det opp på nytt, må STED og broen byttes til stue_oy.
 // «Bygg i verden» er av i kinomodus; cine_opt tlm.buildinworld:true slår den på. Da driver cine.render(dt) byggetiden, så klippet tegner selv (tegner: true).
 const V = require('./_staaende.cjs'), path = require('path');
 const X = 8, Y = 8, Z = -14, STED = 'stue1', KN = [[-2000, 0], [2000, 0], [-4000, 2000], [0, 2000], [4000, 2000]];

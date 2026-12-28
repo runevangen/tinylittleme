@@ -76,6 +76,7 @@ export function gridRefRoute(site, solids, w = 0.5, tol = 0.2) {
   for (let u = an[0].u - 0.2, k = 1; u < an[1].u + 0.2 - 1e-6; u += w, k++) {
     const u1 = Math.min(u + w + 0.1, an[1].u + 0.2), x0 = site.x + u, x1 = site.x + u1;
     const tops = solids.filter((q) => q.max[0] > x0 && q.min[0] < x1).map((q) => q.max[1] - site.y);
+    if (!tops.length) { const d = (site.deck || []).find((q) => q.u0 < u1 && q.u1 > u); if (d) tops.push(d.top || 0); }   // R428: ingen stav her, men en øy å stå på
     if (!tops.length) return null; const top = Math.max(...tops);
     const id = '@rutenett' + k; surfaces.push({ id, u0: u, u1, top, tol }); ids.push(id);
   }

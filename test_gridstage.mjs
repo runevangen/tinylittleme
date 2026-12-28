@@ -168,7 +168,7 @@ const CASES = {
   assert.deepEqual(GS.stagePassMsg({ lab: true, sites, id: l[0].id }), { key: 'gstage.unlocked', params: { n: l[1].lab.n } });
   assert.deepEqual(GS.stagePassMsg({ lab: true, sites, id: l[l.length - 1].id }), { key: 'gstage.allDone', params: {} });
   // alle de vanlige rutenett-brettene (ett sted hver): aldri «alle rutenett-stedene», bare «Bestått!»
-  const board = { bro2: 'hylle2', kjokkenbro2: 'kjk2', kjokken2: 'kjk6', stue: 'stue1', verksted: 'verksted1', badebro: 'bad1', barnerom2: 'barn2', leke: 'leke1' };
+  const board = { bro2: 'hylle2', kjokkenbro2: 'kjk2', kjokken2: 'kjk6_enside', stue: 'stue_oy', verksted: 'verksted_skjev', badebro: 'badebro_stang', barnerom2: 'barn2', leke: 'leke_taarn' };
   for (const [f, id] of Object.entries(board)) {
     const L = JSON.parse(fs.readFileSync(new URL(`./levels/${f}.level.json`, import.meta.url), 'utf8')), ss = L.build.sites;
     assert.ok(ss.some((s) => s.id === id), `${f}: stedet ${id} finnes`);

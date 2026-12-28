@@ -15,9 +15,9 @@ assert.ok(Math.abs(BM.steelCalmSub(h4) ** 240 - 0.1) < 1e-9, 'keep er farten som
 assert.ok(Math.abs(BM.steelCalmSub(h4) ** 4 - BM.steelCalmSub(h2) ** 2) < 1e-12, 'samme demping per bilde med 4 og 2 delsteg');
 assert.equal(BM.steelCalmSub(h4, { on: false, keep: 0.1 }), 1, 'av: ingen demping'); assert.equal(BM.steelCalmSub(h4, { on: true, keep: 1 }), 1, 'keep 1: ingen demping');
 
-// 2) svingningene etter at lasten er i mål og den frie svingningen mens lasten er på broen minst halvert, og broen raskt i ro (sted 8, sted 16 med stål-fagverk, Verkstedet), uten å endre utfallet
+// 2) svingningene etter at lasten er i mål og den frie svingningen mens lasten er på broen minst halvert, og broen raskt i ro (sted 8, sted 16 med stål-fagverk, Kjøkkenbroen runde 2), uten å endre utfallet
 const cs = T.cases(), pick = (id) => cs.find((c) => c.id === id), log = [];
-for (const [id, sack] of [['lab8', 2], ['lab16 stål', 1], ['lab16 stål', 2], ['verksted1', 2]]) {
+for (const [id, sack] of [['lab8', 2], ['lab16 stål', 1], ['lab16 stål', 2], ['kjk2', 2]]) {
   const c = pick(id), st = GS.stageIn(GS.stageOf(c.site), true), mk = st.massK * sack;
   BM.setSteelCalmCfg({ on: false }); const a = T.measure(c.site, c.spec, 'car', mk); BM.resetSteelCalmCfg(); const b = T.measure(c.site, c.spec, 'car', mk);
   log.push(`${id} sekk×${sack}: etter mål ${a.amp.toFixed(4)} -> ${b.amp.toFixed(4)}, ro etter ${a.calm} -> ${b.calm} s, nedbøyning ${a.sag.toFixed(2)} -> ${b.sag.toFixed(2)}`);
@@ -36,7 +36,7 @@ for (const [id, sack] of [['lab8', 2], ['lab16 stål', 1], ['lab16 stål', 2], [
 console.log('  ' + log.join('\n  '));
 
 // 3) fasitene: samme utfall med og uten stålro, med stedets laster og sekk-trinn 1 (STOR), og trinn 0 i Byggeskolen (vanlige brett: trinn 0 i test_boardfasit.mjs). R329-målingen: på trinn 2 (KJEMPE, ×5) bar hylle2/kjk6/stue1 (samme fasit) med ett brudd før og ryker nå; den bar heller ikke ×4,5 eller ×5,5 før, så grensen er den samme (tilfeldig på kanten), se node tools/steel_calm.mjs
-const files = ['bygglab', 'stue', 'verksted', 'badebro', 'barnerom2', 'bro2', 'kjokkenbro2'], changed = []; let n = 0;
+const files = ['bygglab', 'barnerom2', 'bro2', 'kjokkenbro2'] /* R428: de fire stedene i spillet som har stål; Stuen, Verkstedet og Badebroen bygges i tre og tau nå */, changed = []; let n = 0;
 for (const f of files) for (const site of JSON.parse(read(`levels/${f}.level.json`)).build.sites) {
   const sol = site.grid && LH.gridSolutionOf(site); if (!sol || !sol.rods.some((r) => r[2] === 'steel')) continue;
   const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); if (B.rg) delete B.rg.maxRods; if (!GP.applySpec(B, sol).ok) continue;
@@ -48,7 +48,7 @@ for (const f of files) for (const site of JSON.parse(read(`levels/${f}.level.jso
   const e = { load: st.loads[0], massK: GS.stageOf(site).massK }; BM.setSteelCalmCfg({ on: false }); const a = BP.runSim(def, e); BM.resetSteelCalmCfg(); const b = BP.runSim(def, e);
   assert.deepEqual([b.result, b.t, b.figure], [a.result, a.t, a.figure], `${site.id}: Ingeniør er nøyaktig som før`);
 }
-assert.ok(n >= 20, 'nok prøver: ' + n); assert.deepEqual(changed, [], 'ingen fasit endrer utfall');
+assert.ok(n >= 12, 'nok prøver: ' + n); assert.deepEqual(changed, [], 'ingen fasit endrer utfall');
 
 // 4) bare stive løsere (Familie/Bro i rutenett) og bare hele staver; ⚙ og logg
 const phys = read('build_phys.js'), main = read('main.js');

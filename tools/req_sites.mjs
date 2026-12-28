@@ -1,19 +1,24 @@
-// R141: byggesteder med rutenett for Nivå 7–9 (Lekerommet, Stuen, Verkstedet): nødvendig bygg i kombinasjon (plan: docs/PLAN_BYGG_TIDLIG.md).
-// Oppdragene er de samme målte som i Nivå 2–6 og Runde 2 (Badebroen: trekanter, ball og bil; Hyllebroen: stål, 60 cm; Kjøkkenbroen: stål, 80 cm), så bevisene i test_badebro.mjs og test_round2.mjs gjelder.
+// Byggesteder med rutenett for rommene: påkrevd bygg i Nivå 5–9 (R140, R141) og «Nye gap» fra Byggeskolen (R428). Bevis: test_boardfasit.mjs, test_buildreq4.mjs, test_badebro.mjs, test_gaps.mjs.
 import fs from 'node:fs';
-import { R2, solutionCm } from '../round2_logic.js';
 const clone = (o) => JSON.parse(JSON.stringify(o));
-const badebro = () => JSON.parse(fs.readFileSync(new URL('../scenes/badebro.scene.json', import.meta.url), 'utf8')).build.sites[0];
+// 40 cm med stål, tre og tau: oppdraget som bare et fagverk bærer (målt på den gamle Badebroen, R119). Brukes nå av Nivå 5 (Barnerommet, `barn2`).
+export const TRUSS40 = {"grid": {"step": 10, "stars": {"three": {"cost": 19, "parts": 8}, "two": {"cost": 26, "parts": 13}}, "stage": {"loads": ["ball", "figure", "robot", "car"], "massK": 28, "budget": 30}, "solution": {"name": "fagverk: stål i veien, tre i toppen, tau i stolpene", "nodes": [[-10, 0], [0, 0], [10, 0], [-10, 10], [0, 10], [10, 10]], "rods": [[0, 2, "steel"], [2, 3, "steel"], [3, 4, "steel"], [4, 1, "steel"], [5, 6, "wood"], [6, 7, "wood"], [0, 5, "wood"], [1, 7, "wood"], [2, 5, "rope"], [3, 6, "rope"], [4, 7, "rope"], [5, 3, "wood"], [7, 3, "wood"]]}}, "ref": {"nodes": [[-2, 0], [0, 0], [2, 0], [-2, 2], [0, 2], [2, 2]], "rods": [[0, 2, "steel"], [2, 3, "steel"], [3, 4, "steel"], [4, 1, "steel"], [5, 6, "wood"], [6, 7, "wood"], [0, 5, "wood"], [1, 7, "wood"], [2, 5, "rope"], [3, 6, "rope"], [4, 7, "rope"], [5, 3, "wood"], [7, 3, "wood"]]}, "best": {"nodes": [[-2, 0], [0, 0], [2, 0], [-2, 2], [0, 2], [2, 2]], "rods": [[0, 2, "steel"], [2, 3, "steel"], [3, 4, "steel"], [4, 1, "steel"], [1, 7, "wood"], [4, 7, "rope"], [7, 3, "wood"]]}};
 
-// R310: rutenett-stedet får også fasiten (`grid.solution`, VIS LØSNING-data) fra round2_logic.js (R2.*.solution) eller Badebroens scene.
-// gapCm: 40 (trekanter), 60 (stål, Hyllebroen) eller 80 (stål, Kjøkkenbroen). at/y = midten av gapet og toppen av flatene (cm). Gir et rutenett-sted for scenen.
-export function gridSite({ id, label, at, y, gapCm, loads, need, route, massK }) {
-  const half = gapCm / 2, k = { 40: 'badebro', 60: 'bro2', 80: 'kjokkenbro2' }[gapCm]; if (!k) throw new Error(`gap ${gapCm}`);
-  let grid, ref, best;
-  if (k === 'badebro') { const b = badebro(); grid = clone(b.grid); ref = clone(b.ref.grid); best = clone(b.ref.best); }
-  else { const c = R2[k]; grid = { step: 2, stars: clone(c.stars), stage: clone(c.stage), solution: solutionCm(c.solution) }; ref = clone(c.ref); best = clone(c.best); }
-  if (loads) grid.stage.loads = [...loads];
-  if (massK) grid.stage.massK = massK;   // R285: egen vekt (Lekerommet: tyngre enn Badebroen, så en rett rad i stål ikke klatrer over)
-  return { id, label, at, y, w: gapCm + 60, h: gapCm > 40 ? 80 : 70, d: 20, anchors: [[-half, 0], [half, 0]], deck: [[-(half + 27.5), -half], [half, half + 27.5]], start: [-(half + 10), 0], goal: [half + 10, 0],
-    grid, need, ref: { placed: [], links: [], surfaces: [], grid: ref, best, route } };
+// R428 (fra Rune): «Nye gap» fra Byggeskolen (sted 17–21) inn i rommene. Byggeskolens scene er eneste kilde: gap, fester, last, stjerner, budsjett og fasit hentes derfra (make_bygglab.mjs kjøres først), så rommet og skolen er alltid samme oppgave.
+// idea = stedets nøkkel (oy, stang, taarn, enside, skjev). mirror: Tiny kommer fra høyre i rommet (walkDir -1), så «din side» er til høyre. Stedene har egne id-er: gamle broer og stjerner (stue1, leke1 …) hører til de gamle gapene og leses ikke.
+export function gapSite({ id, idea, label, at, y, route, mirror = false }) {
+  const all = JSON.parse(fs.readFileSync(new URL('../scenes/bygglab.scene.json', import.meta.url), 'utf8')).build.sites, src = all.find((s) => s.lab.key === idea); if (!src) throw new Error(`gapet ${idea} finnes ikke i Byggeskolen`);
+  const s = clone(src), g = s.grid, f = ([u, v]) => [mirror ? -u || 0 : u, v], U = 5;
+  if (mirror) { for (const k of ['anchors', 'extra']) if (g[k]) g[k] = g[k].map(f); if (g.roadTo) g.roadTo = f(g.roadTo); g.solution.nodes = g.solution.nodes.map(f); }
+  g.idea = idea;
+  return { id, label, at, y, w: s.w, h: s.h, d: s.d, anchors: s.anchors, deck: s.deck, start: s.start, goal: s.goal, ...(s.drop ? { drop: y } : {}), ...(mirror ? { walkDir: -1 } : {}), grid: g,
+    ref: { placed: [], links: [], surfaces: [], grid: { nodes: g.solution.nodes.map((n) => n.map((q) => q / U)), rods: clone(g.solution.rods) }, route } };
+}
+// pynt bak byggeplanet som viser hvor de høye festene sitter (samme som i Byggeskolen). at = gapets midte (cm), y = toppen av flatene
+export function gapDecor(idea, [xc, zc], y, side = 1) {
+  const o = (id, x0, x1, y0, y1, color, material) => ({ id, kind: 'box', material, color, box: [xc + Math.min(x0 * side, x1 * side), xc + Math.max(x0 * side, x1 * side), y0, y1, zc - 16, zc - 13], confidence: 1, photos: [], decor: true });
+  if (idea === 'stang') return [o('gap_stang', -45, 45, y + 29, y + 31, '#aab4bd', 'metal'), o('gap_stang_v', -45, -43, y, y + 29, '#aab4bd', 'metal'), o('gap_stang_h', 43, 45, y, y + 29, '#aab4bd', 'metal')];
+  if (idea === 'enside') return [o('gap_stolpe', -23, -20, y, y + 21, '#6b5338', 'wood'), o('gap_knekt', -23, -20, y - 12, y - 4, '#6b5338', 'wood')];
+  if (idea === 'skjev') return [o('gap_stolpe', 20, 23, y, y + 21, '#8a5620', 'wood')];
+  return [];
 }

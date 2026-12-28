@@ -96,7 +96,7 @@ import { createWhatNow } from './whatnow_view.js';
 import { houseModel } from './dukkehus_logic.js';   // R364: Dukkehuset
 import { showHouse } from './dukkehus_view.js';
 import { levelMissing, lineText as missLine } from './missing_logic.js';   // R149: «Mangler for full score» på målskjermen og resultatkortet
-import { fagverkCardShould } from './badebro_logic.js';   // R119
+import { fagverkCardShould, BADEBRO } from './badebro_logic.js';   // R119
 import { visibleLevels, splitLevels, isRound2 } from './round2_logic.js';   // R125: runde 2 av Klossetrappa og Vippa
 import { passRead } from './grid_stage.js';
 import { isLab, labAutoOpen } from './bygglab_logic.js';   // R67: Bygglab: byggeskjermen åpnes av seg selv ved start (build.js har resten)
@@ -270,7 +270,7 @@ const LEVELS = [
   { id: 'trapp', label: 'Bygg 2: Stigen til hylla (bygg en skrå stige, eller ta den harde veien)', short: 'Bygg · Stige' },
   { id: 'vippe', label: 'Bygg 3: Den skrå broen (barnerom: bygg en skrå bro, eller ta den harde veien)', short: 'Bygg · Skrå bro' },
   { id: 'kjokkenbro', label: 'Bygg 4: Bro til kjøleskapet (kjøkken: bygg en bro, eller ta den harde veien)', short: 'Bygg · Kjøkkenbro' },
-  { id: 'badebro', label: 'Bygg 5: Broen over badekaret (bad: bygg en bro av trekanter, eller ta den harde veien)', short: 'Bygg · Badebro' },   // R119
+  { id: 'badebro', label: 'Bygg 5: Broen over badekaret (bad: heng broen i tau, eller ta den harde veien)', short: 'Bygg · Badebro' },   // R119
   { id: 'trapp2', label: 'Runde 2 · Bygg 2: Stigen til den høye hylla (bygg en lang stige med støtter, eller ta den harde veien)', short: 'Bygg · Stige, runde 2' },   // R125
   { id: 'vippe2', label: 'Runde 2 · Bygg 3: Den bratte broen (barnerom: bygg en bratt bro, eller ta den harde veien)', short: 'Bygg · Skrå bro, runde 2' },   // R125
   { id: 'bro2', round2: true, label: 'Runde 2: Hyllebroen, stort gap (bygg et fagverk i stål, eller ta den harde veien)', short: 'Runde 2 · Hyllebro' },   // R124
@@ -402,7 +402,7 @@ let menuLab16On = store.get('tlm.menulab16', true) !== false;   // R307
 let menuBetaDateOn = store.get('tlm.menubetadate', true) !== false;   // R322: datoen for siste endring under BETA 1/BETA 2
 let round2On = store.get('tlm.buildround2', true);   // R125: runde 2-brettene vises i brettvalget
 const levelsShown = () => visibleLevels(LEVELS, round2On);
-let squareTipOn = store.get('tlm.squaretip', true), fagverkCardOn = store.get('tlm.fagverkcard', true);   // R119: firkant-hint i byggeren, og «Prøv Byggeskolen · Fagverk først» på Badebro
+let squareTipOn = store.get('tlm.squaretip', true), fagverkCardOn = store.get('tlm.fagverkcard', true);   // R119: firkant-hint i byggeren, og «Prøv Byggeskolen først» på Badebro
 let labStart = store.get('tlm.labstart', true), labFree = store.get('tlm.labfree', true), labAuto = { done: false };   // R67: Bygglab: åpne byggeskjermen ved start, ubegrenset mengde av alle deler
 GRIDOPT.pass = store.get('tlm.buildgridpass', true) !== false; ROADHINT.thin = store.get('tlm.buildroadthin', true) !== false;   // R325
  GRIDOPT.ramp = store.get('tlm.buildrampwarn', true) !== false; { const g = +store.get('tlm.buildrolegap', ROLE_GAP); GRIDOPT.gap = Number.isFinite(g) && g >= 0.5 && g <= 6 ? g : ROLE_GAP; }   // R157: samme bryter styrer rollene (gulv / bjelke / tau) i begge byggere
@@ -2540,7 +2540,7 @@ const SETTINGS = [
   rg('build3dwind', 'admin', '3D-oppdrag (R131): styrke på sidevinden i oppdraget «Bred bro i sidevind» (1 = vanlig; mer = hardere vind)', 1, 0.5, 1.5, 0.05, () => build3dWind, kp('tlm.build3dwind', (v) => { build3dWind = v; }), { digits: 2 }),
   rg('build3dslow', 'admin', '3D-lab (R130): tempo i SLOW under prøven (1 = vanlig fart)', 0.3, 0.1, 0.8, 0.05, () => build3dSlow, kp('tlm.build3dslow', (v) => { build3dSlow = v; }), { digits: 2 }),
   rg('build3dpick', 'admin', '3D-lab (R130): trykkradius for knuter (piksler; større = lettere å treffe med tykk finger)', 26, 14, 48, 2, () => build3dPick, kp('tlm.build3dpick', (v) => { build3dPick = v; })),
-  fl('buildrequired', 'admin', 'Påkrevd bygg (R138–R141, laster siden på nytt): Nivå 2 · Barnerommet (bro, 35 cm), Nivå 3 (skrå stige), Nivå 4 (skrå bro), Nivå 5 (trekanter over lekebøtta, 40 cm) og Nivå 6 (stål mellom overskapet og kjøleskapet, 60 cm) har et gap som er for langt å hoppe, så du må bygge med BYGG. Nivå 7 · Lekerommet (trekanter, 40 cm), Nivå 8 · Stuen (stål, 60 cm) og Nivå 9 · Verkstedet (stål, 80 cm) krever bygging på Nybegynner og Medium; på Ekspert beholdes den harde veien (dagens brett). Av = som før (bygging er bare en snarvei)', true, () => buildRequiredPref, (v) => { if (v === buildRequiredPref) return; store.set('tlm.buildrequired', v); logEv('bygg', `påkrevd bygg ${v ? 'på' : 'av'} (valg)`); setTimeout(() => location.reload(), 150); }),
+  fl('buildrequired', 'admin', 'Påkrevd bygg (R138–R141, laster siden på nytt): Nivå 2 · Barnerommet (bro, 35 cm), Nivå 3 (skrå stige), Nivå 4 (skrå bro), Nivå 5 (trekanter over lekebøtta, 40 cm) og Nivå 6 (støtter bare på din side mot kjøleskapet, 40 cm) har et gap som er for langt å hoppe, så du må bygge med BYGG. Nivå 7 · Lekerommet (bratt opp til tårnet, 40 cm), Nivå 8 · Stuen (en bok midt i, 60 cm) og Nivå 9 · Verkstedet (skjeve fester, 40 cm) krever bygging på Nybegynner og Medium; på Ekspert beholdes den harde veien (dagens brett). Av = som før (bygging er bare en snarvei)', true, () => buildRequiredPref, (v) => { if (v === buildRequiredPref) return; store.set('tlm.buildrequired', v); logEv('bygg', `påkrevd bygg ${v ? 'på' : 'av'} (valg)`); setTimeout(() => location.reload(), 150); }),
   fl('buildcorners', 'spill', 'Hjørneknapper i byggeskjermen (R221): zoom + − og tilpass nede til venstre; RUTENETT, ANGRE og PRØV nede til høyre, så alt nås med én tommel (Brobygger og Byggeskolen likt, forenklet byggeskjerm). Av = knappene står der de gjorde før. Gjelder når du åpner byggeskjermen på nytt', true, () => buildCorners, kp('tlm.buildcorners', (v) => { buildCorners = v; logEv('byggux', v ? 'hjørneknapper på (valg)' : 'hjørneknapper av (valg)'); })),
   sl('buildstyle', 'spill', 'Byggestil (R219): i byggeskjermen (Brobygger og Byggeskolen likt) tegnes hver stav som ekte materiale (stål med gitter, tre med årer, tau flettet) med en tynn gul skjelettlinje og gule noder over. Valgt stav og node lyser sterkere, og nodene kan treffes som før. Under PRØV vises bare den ekte broen som bøyer seg. Bare bro = som før R219. Bare skjelett = bare de gule linjene og nodene', 'both', STYLE_OPTIONS, () => buildStyle, kp('tlm.buildstyle', (v) => { buildStyle = normStyle(v); logEv('bygg', `byggestil: ${buildStyle}`); })),
   fl('buildview25', 'spill', '2,5D-visning i byggeskjermen (R137): byggeflaten vises med et lett skråkamera og dybde (staver med tykkelse, kuler i knutene, tykk veiplate, skygge). Du tegner og trykker nøyaktig som før; bare utseendet endres. Av = dagens flate tegning', true, () => buildView25, kp('tlm.buildview25', (v) => { buildView25 = v; logEv('bygg', `visning 2,5D ${v ? 'på' : 'av'} (valg)`); })),
@@ -2586,7 +2586,7 @@ const SETTINGS = [
   rg('buildgridslow', 'admin', 'Byggeskjerm (rutenett, R73): tempo i SLOW under prøven (1 = vanlig fart)', 0.3, 0.1, 0.8, 0.05, () => buildGridSlow, kp('tlm.buildgridslow', (v) => { buildGridSlow = v; }), { digits: 2 }),
   fl('buildround2', 'spill', 'Runde 2 av byggebrettene (R124, R125): «Runde 2»-brettene vises i Brett-velgeren (Hyllebroen og Kjøkkenbroen med store gap, fagverk i stål og to mål; stigen til den høye hylla og den bratte broen). Dagens brett er uendret', true, () => round2On, kp('tlm.buildround2', (v) => { round2On = v; logEv('bygg', v ? 'runde 2 på' : 'runde 2 av'); })),
   fl('squaretip', 'hjelp', 'Byggeskjerm (R119): hint når bygget har en firkant uten diagonal: «En firkant gir etter. Legg inn en diagonal, så blir den stiv.» Gjelder rutenett-bygging i alle steder (broene og Byggeskolen)', true, () => squareTipOn, kp('tlm.squaretip', (v) => { squareTipOn = v; logEv('bygg', v ? 'firkant-hint på' : 'firkant-hint av'); })),
-  fl('fagverkcard', 'hjelp', 'Badebro (R119): første gang du bygger på «Bygg 5: Broen over badekaret» uten at Byggeskolen · Fagverk er bestått, vises «Prøv Byggeskolen · Fagverk først» (TIL BYGGESKOLEN / HOPP OVER). Én gang, aldri på Ekspert', true, () => fagverkCardOn, kp('tlm.fagverkcard', (v) => { fagverkCardOn = v; logEv('byggeskole', v ? 'fagverk-kort på' : 'fagverk-kort av'); })),
+  fl('fagverkcard', 'hjelp', 'Badebro (R119): første gang du bygger på «Bygg 5: Broen over badekaret» uten at Byggeskolen sted 18 (Heng fra stangen) er bestått, vises «Prøv Byggeskolen først» (TIL BYGGESKOLEN / HOPP OVER). Én gang, aldri på Ekspert', true, () => fagverkCardOn, kp('tlm.fagverkcard', (v) => { fagverkCardOn = v; logEv('byggeskole', v ? 'fagverk-kort på' : 'fagverk-kort av'); })),
   fl('buildmoved', 'hjelp', 'Flyttet-varsel (R133, R366): første gang hovedmenyen vises etter at NYTT, RETTELSER og TESTLAB ble flyttet til SPILLUTVIKLING, vises et lite kort som kan lukkes med OK. Vises bare én gang, aldri for helt nye spillere. Av = ingen varsel', true, () => movedNoticeOn, kp('tlm.buildmoved', (v) => { movedNoticeOn = v; logEv('byggeskole', `flyttet-varsel ${v ? 'på' : 'av'}`); })),
   fl('menudaily', 'spill', 'Hovedmeny: knappen DAGENS BRO (ett sted i Byggeskolen hver dag, med ett krav og en rekke)', true, () => menuDailyOn, kp('tlm.menudaily', (v) => { menuDailyOn = v; logEv('dagens', `knappen DAGENS BRO ${v ? 'på' : 'av'}`); })),
   fl('menulab8', 'spill', 'Hovedmeny: hurtigknappen BETA 1, som åpner Byggeskolen rett på sted 8 (Materialer)', true, () => menuLab8On, kp('tlm.menulab8', (v) => { menuLab8On = v; logEv('byggeskole', `hurtigknapp BETA 1 (lab8) ${v ? 'på' : 'av'}`); })),
@@ -3317,7 +3317,7 @@ function gateEvent(ev) {
 }
 function stueTick() {                                     // R62: hint i Stuen, ett om gangen og bare en gang hver
   if (!stueHintOn || !isStue(LEVEL) || $('toast').classList.contains('show')) return;
-  const k = stueHint(LEVEL, player, stueSeen, !!LEVEL.goalFlags?.has('stue1')); if (!k) return;
+  const k = stueHint(LEVEL, player, stueSeen, !!LEVEL.goalFlags?.has(LEVEL.build?.sites?.[0]?.id)); if (!k) return;
   stueSeen.add(k); logEv('stue', `hint ${k}`); toast(T(k, { take: TOUCH ? T('btn.take') : 'F' }));
 }
 function gateIntro() {
@@ -4409,11 +4409,11 @@ function schoolOnBuildOpen(id) {
     return;
   }
   if (levelId === SCHOOL.levelId) { if (!schoolRead(store).opened) { schoolMark(store, { opened: true }); logEv('byggeskole', 'byggeskjermen åpnet i skolen'); } return; }
-  if (levelId === 'badebro') {   // R119: Badebro har sitt eget kort («Prøv Byggeskolen · Fagverk først»); det vanlige første-møte-kortet gjelder ikke her
+  if (levelId === 'badebro') {   // R119: Badebro har sitt eget kort («Prøv Byggeskolen først»); det vanlige første-møte-kortet gjelder ikke her
     const shown = store.get('tlm.fagverkcard.seen', '');
     if (!fagverkCardShould({ level: levelId, difficulty, on: fagverkCardOn, cinema: CINE.on, passed: [...passRead(store, SCHOOL.levelId)], shown })) return;
     store.set('tlm.fagverkcard.seen', 'skipped'); logEv('byggeskole', 'fagverk-kort vist (badebro)');
-    schoolV.showFagverk({ onTry: () => { store.set('tlm.fagverkcard.seen', 'tried'); logEv('byggeskole', 'fagverk-kort: til Byggeskolen'); openSchool('fagverk'); }, onSkip: () => logEv('byggeskole', 'fagverk-kort: hoppet over') });
+    schoolV.showFagverk({ onTry: () => { store.set('tlm.fagverkcard.seen', 'tried'); logEv('byggeskole', `skolekort: til Byggeskolen ${BADEBRO.schoolSite}`); openSchool('badebro', BADEBRO.schoolSite); }, onSkip: () => logEv('byggeskole', 'fagverk-kort: hoppet over') });
     return;
   }
   if (needsBuild(LEVEL, buildRequiredOn)) return;   // R141: Nivå 7–9 med påkrevd bygg har allerede sitt eget kort over (ikke «Ny til bygging?» to ganger)

@@ -37,14 +37,14 @@ for (const { id, L, s } of plain) {
 for (const { s } of labs) { assert.equal(H.helpFor({ on: true, site: s, all: true }), false, `${s.id}: Byggeskolen har sin egen VIS LØSNING`); assert.equal(H.helpFor({ on: true, site: s, required: s.id, all: true, lab: true }), false); }
 assert.equal(H.helpFor({ on: true, site: null }), false); assert.equal(H.helpFor(), false);
 // de stedene Rune nevnte (fikk ingen hjelp før R313): Hyllebroen runde 2, kjøkkenbroen runde 2, badebroen, Hyllebroen, kjøkkenbroen, trapp og vippe
-const named = [['bro2', 'hylle2'], ['kjokkenbro2', 'kjk2'], ['badebro', 'bad1'], ['bro', 'bro1'], ['kjokkenbro', 'kjokken1'], ['trapp', 'trapp1'], ['trapp2', 'trapp2a'], ['vippe', 'vippe1'], ['vippe2', 'vippe2a'], ['kontroll', 'bro1'], ['kontroll', 'trapp1']];
+const named = [['bro2', 'hylle2'], ['kjokkenbro2', 'kjk2'], ['badebro', 'badebro_stang'], ['bro', 'bro1'], ['kjokkenbro', 'kjokken1'], ['trapp', 'trapp1'], ['trapp2', 'trapp2a'], ['vippe', 'vippe1'], ['vippe2', 'vippe2a'], ['kontroll', 'bro1'], ['kontroll', 'trapp1']];
 for (const [lv, sid] of named) { const q = plain.find((x) => x.id === lv && x.s.id === sid); assert.ok(q, `${lv}/${sid} finnes`); assert.notEqual(requiredOf(q.L)?.site, sid, `${lv}/${sid}: ikke påkrevd (fikk ingen hjelp før)`); assert.ok(H.helpFor({ on: true, site: q.s, required: requiredOf(q.L)?.site || null })); }
 
 // 2) hvert vanlige sted har en ferdig løsning som VIS MEG kan legge, og den holder
 const kinds = {}; let nGrid = 0, nClassic = 0;
 for (const { id, L, s } of plain) {
   const tag = `${id}/${s.id}`, sp = H.showSpecOf(s); assert.ok(sp, `${tag}: VIS MEG har en løsning`);
-  const k = H.hintKind(s); kinds[tag] = k; assert.ok(['plank', 'block', 'seesaw', 'truss', 'mat', 'any', 'slope', 'prop'].includes(k), `${tag}: hint-type ${k}`);
+  const k = H.hintKind(s); kinds[tag] = k; assert.ok(['plank', 'block', 'seesaw', 'truss', 'mat', 'any', 'slope', 'prop', ...H.GAP_IDEAS].includes(k), `${tag}: hint-type ${k}`);
   for (const t of [T(H.hintKey(s)), TE(H.hintKey(s))]) { assert.ok(t.length > 20 && !t.startsWith('bh.'), `${tag}: hinttekst`); assert.ok(!/\b(tast|taster|mellomrom|space|key|enter)\b/i.test(t), `${tag}: hint nevner ikke taster`); }
   if (s.grid) {
     assert.equal(sp.kind, 'grid', `${tag}: rutenett-sted viser rutenett`); assert.equal(sp.spec, s.grid.solution, `${tag}: VIS MEG bruker fasiten fra R310 (grid.solution)`);

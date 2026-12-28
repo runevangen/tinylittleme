@@ -5,9 +5,9 @@
 //  - kortet «Prøv Byggeskolen · Fagverk først» første gang brettet åpnes uten at Byggeskole-stedet Fagverk er bestått
 export const BADEBRO = {
   levelId: 'badebro',
-  siteId: 'bad1',
-  schoolSite: 'lab4',        // Byggeskolen, sted 4: Fagverk (lab.key = fagverk)
-  schoolKey: 'fagverk',
+  siteId: 'badebro_stang',
+  schoolSite: 'lab18',       // Byggeskolen, sted 18: Heng fra stangen (lab.key = stang, R428)
+  schoolKey: 'stang',
 };
 
 // ---------- firkant uten diagonal ----------

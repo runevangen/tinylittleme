@@ -11,8 +11,10 @@ const F = await import('./build_family.js'), BL = await import('./build_logic.js
 const RO = await import('./build_roles.js'), LH = await import('./labhint_logic.js'), R2M = await import('./round2_logic.js'), { walkOf } = await import('./build_loads.js');
 
 // de vanlige rutenett-brettene (brett-fil, sted) og fasiten de skal ha (data i round2_logic.js, scenene lages av tools/make_round2b.mjs, req_sites.mjs og make_variants.mjs)
-const BOARDS = [['bro2', 'hylle2', R2M.R2.bro2.solution], ['kjokkenbro2', 'kjk2', R2M.R2.kjokkenbro2.solution], ['kjokken2', 'kjk6', R2M.R2.bro2.solution], ['stue', 'stue1', R2M.R2.bro2.solution],
-  ['verksted', 'verksted1', R2M.R2.kjokkenbro2.solution], ['badebro', 'bad1', R2M.SOL40], ['barnerom2', 'barn2', R2M.SOL40], ['leke', 'leke1', R2M.SOL40]];
+// R428: fem av stedene har de nye gapene fra Byggeskolen; fasiten der er skolens (kjøkkenet speilvendt)
+const school = (key, m = 1) => { const s = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8')).build.sites.find((q) => q.lab?.key === key).grid.solution; return { nodes: s.nodes.map(([u, v]) => [m * u || 0, v]), rods: s.rods }; };
+const BOARDS = [['bro2', 'hylle2', R2M.R2.bro2.solution], ['kjokkenbro2', 'kjk2', R2M.R2.kjokkenbro2.solution], ['kjokken2', 'kjk6_enside', school('enside', -1)], ['stue', 'stue_oy', school('oy')],
+  ['verksted', 'verksted_skjev', school('skjev')], ['badebro', 'badebro_stang', school('stang')], ['barnerom2', 'barn2', R2M.SOL40], ['leke', 'leke_taarn', school('taarn')]];
 const siteOf = (f, id) => JSON.parse(fs.readFileSync(new URL(`./levels/${f}.level.json`, import.meta.url), 'utf8')).build.sites.find((s) => s.id === id);
 const mkB = (site) => { const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); return B; };
 // trekanter i fasiten (tre noder som alle er bundet sammen)
@@ -28,6 +30,8 @@ function trial(def, opts, half) {
 
 assert.equal(F.FAM.scope, 'all', 'R315: Familie gjelder alle brett som standard');
 assert.equal(BOARDS.length, 8);
+// R428: i Ingeniør (valg i ⚙) holder skolens fasit på øya og stangen selv om en støtte ryker; rommet skal oppføre seg likt som skolen, verken bedre eller dårligere
+const labBroke = {}; for (const [id, key] of [['stue_oy', 'oy'], ['badebro_stang', 'stang']]) { const s = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8')).build.sites.find((q) => q.lab?.key === key), B = mkB(s), st = GS.stageIn(GS.stageOf(s), false); assert.ok(GP.applySpec(B, s.grid.solution).ok); labBroke[id] = trial(G.simDefAuto(B).def, { load: st.loads[0], massK: st.massK, walk: true }, 6).broke; assert.ok(labBroke[id] <= 2, `${id}: ${labBroke[id]}`); }
 const bad = [], log = [];
 for (const [file, id, want] of BOARDS) {
   const site = siteOf(file, id); assert.ok(site, `${file}: fant ${id}`);
@@ -48,7 +52,7 @@ for (const [file, id, want] of BOARDS) {
   const def = G.simDefAuto(B).def, half = Math.max(...site.anchors.map((a) => Math.abs(a.u)));
   // Ingeniør (dagens fysikk), slik spillet kjører prøven (tiny går)
   const stE = GS.stageIn(st, false), sE = [];
-  for (const l of stE.loads) { const r = trial(def, { load: l, massK: stE.massK, walk: true }, half); sE.push(`${l} ${r.sag.toFixed(2)}`); if (r.res !== 'won' || r.broke) bad.push(`${id} ingeniør ${l} (${r.res} ${r.reason}, ${r.broke} brudd)`); }
+  for (const l of stE.loads) { const r = trial(def, { load: l, massK: stE.massK, walk: true }, half); sE.push(`${l} ${r.sag.toFixed(2)}`); if (r.res !== 'won' || r.broke !== (labBroke[id] || 0)) bad.push(`${id} ingeniør ${l} (${r.res} ${r.reason}, ${r.broke} brudd)`); }
   // stiv Familie (standard fra R315): stedet selv gir stiv løser, uten å late som det er et Bygglab-sted
   {
     const fo = F.famOpts(site), defL = def; assert.ok(fo.fam, `${id}: Familie som standard`); assert.ok(BP.STIFF.on && BP.solverOf(defL, fo).xb > 0, `${id}: stiv løser på det vanlige brettet (R315)`);
@@ -73,6 +77,6 @@ assert.equal(F.FAM.scope, 'all');
 // fasit-hjelperen: Warren-bro over 12 enheter med felt på 4 = 3 felt, 2 noder i veien og 3 i toppen, 11 staver, alle i stål; i cm for scenene
 { const w = R2M.warrenSpec(6); assert.equal(w.nodes.length, 5); assert.equal(w.rods.length, 3 + 2 + 6); assert.equal(triangles(w), 5); assert.ok(w.rods.every((r) => r[2] === 'steel')); assert.equal(w.name, 'trekantbro av stål');
   assert.equal(R2M.warrenSpec(8).rods.length, 4 + 3 + 8); assert.deepEqual(R2M.solutionCm(w).nodes[0], [-10, 0]); assert.deepEqual(R2M.solutionCm(w).rods, w.rods); assert.equal(R2M.warrenSpec(6, { diag: 'wood' }).name, 'trekantbro');
-  // 40 cm: Badebroens målte referanse (ref.grid)
-  const bb = siteOf('badebro', 'bad1'); assert.deepEqual({ nodes: bb.ref.grid.nodes, rods: bb.ref.grid.rods }, { nodes: R2M.SOL40.nodes, rods: R2M.SOL40.rods }); }
+  // 40 cm: Nivå 5s målte referanse (ref.grid)
+  const bb = siteOf('barnerom2', 'barn2'); assert.deepEqual({ nodes: bb.ref.grid.nodes, rods: bb.ref.grid.rods }, { nodes: R2M.SOL40.nodes, rods: R2M.SOL40.rods }); }
 console.log('test_boardfasit ok (8 vanlige rutenett-brett: fasit består i Ingeniør og stiv Familie, som er standard fra R315)');

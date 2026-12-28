@@ -51,7 +51,7 @@ const NO_DECK = { trapp: 'Trapp: ankrene står i ulik høyde (opp til en kant), 
   vippe: 'Vippe: ankrene står i ulik høyde (skrå vei opp), så det finnes ingen veilinje; to staver opp til kanten er allerede minste bygg',
   taarn: 'Opp til tårnet: målet ligger høyere (skrå vei opp), så det finnes ingen veilinje å måle billigst/lettest eller legge smulen på',
   skraa: 'Skrått: ankrene står i ulik høyde (skrå vei opp), så det finnes ingen veilinje; oppdraget er selv en sparerunde (maks tre staver)' };
-const noDeckWhy = (site) => NO_DECK[site.lab?.key] || 'ingen veilinje (ankrene står i ulik høyde), så billigst/lettest og smulen kan ikke måles';
+const noDeckWhy = (site) => NO_DECK[site.lab?.key || site.grid?.idea] || 'ingen veilinje (ankrene står i ulik høyde), så billigst/lettest og smulen kan ikke måles';
 const skipIt = (file, site, why) => { skip[site.id] = { level: file.match(/levels\/(.+)\.level\.json/)[1], why }; console.log(site.id, 'unntak:', why); };
 for (const [file] of sources) {
   if (only.length && !only.includes(file.match(/levels\/(.+)\.level\.json/)[1])) continue;
@@ -77,6 +77,7 @@ for (const [file] of sources) {
     console.log(site.id, 'billigst', mc.cost, 'lettest', ml.weight.toFixed(2), 'bonus', bonus ? JSON.stringify(bonus) : '-', withBonus ? 'bevist' : 'ikke bevist');
   }
 }
+if (merge.length || only.length) { const live = new Set(sources.flatMap(([f]) => rd(f).build.sites.map((s) => s.id))); for (const o of [out, skip]) for (const k of Object.keys(o)) if (!live.has(k)) delete o[k]; }   // R428: steder som ikke finnes lenger ryddes bort
 const sortK = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true })));
 if (process.env.STARS2_PART) { const w = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => onlySites.includes(k))); fs.writeFileSync(process.env.STARS2_PART, JSON.stringify({ out: w(out), skip: w(skip) })); process.exit(0); }
 if (merge.length) for (const o of [out, skip]) { const q = sortK(o); for (const k of Object.keys(o)) delete o[k]; Object.assign(o, q); }

@@ -293,17 +293,69 @@
   }
  ],
  "movables": [],
- "decor": [],
+ "decor": [
+  {
+   "shape": "box",
+   "id": "gap_stang",
+   "kind": "box",
+   "pos": [
+    4,
+    14,
+    -6.9
+   ],
+   "size": [
+    18,
+    0.4,
+    0.6
+   ],
+   "color": 11187389,
+   "material": "metal"
+  },
+  {
+   "shape": "box",
+   "id": "gap_stang_v",
+   "kind": "box",
+   "pos": [
+    -4.8,
+    10.9,
+    -6.9
+   ],
+   "size": [
+    0.4,
+    5.8,
+    0.6
+   ],
+   "color": 11187389,
+   "material": "metal"
+  },
+  {
+   "shape": "box",
+   "id": "gap_stang_h",
+   "kind": "box",
+   "pos": [
+    12.8,
+    10.9,
+    -6.9
+   ],
+   "size": [
+    0.4,
+    5.8,
+    0.6
+   ],
+   "color": 11187389,
+   "material": "metal"
+  }
+ ],
  "hints": [
   {
    "id": "karkant",
-   "text": "Badekaret er en innsjø\nBygg broen: trykk BYGG ved kanten. En rett stav eller en firkant gir etter, bare trekanter er stive. Eller ta den harde veien rundt.",
+   "text": "Badekaret er en innsjø\nBygg broen: trykk BYGG ved kanten. Festet sitter høyt oppe på dusjstangen, så heng veien i TAU derfra. Eller ta den harde veien rundt.",
    "pos": [
     -8,
     8.9,
     -4
    ],
-   "en": "The bathtub is a lake\nBuild the bridge: press BUILD at the edge. A single rod or a square gives way, only triangles are stiff. Or take the hard way around."
+   "en": "The bathtub is a lake\nBuild the bridge: press BUILD at the edge. The anchor sits high up on the shower rail, so hang the road in ROPE from there. Or take the hard way round."
   }
  ],
  "hazards": [
@@ -392,13 +444,13 @@
  "build": {
   "sites": [
    {
-    "id": "bad1",
-    "label": "Badekaret mellom karkanten og dusjkanten",
+    "id": "badebro_stang",
+    "label": "Badekaret under dusjstangen",
     "x": 4,
     "y": 8,
     "z": -4,
     "w": 20,
-    "h": 14,
+    "h": 12,
     "anchors": [
      {
       "u": -4,
@@ -430,28 +482,36 @@
     "d": 4,
     "grid": {
      "step": 2,
+     "extra": [
+      {
+       "u": 0,
+       "v": 6
+      }
+     ],
      "stars": {
       "three": {
-       "cost": 19,
-       "parts": 8
+       "cost": 13,
+       "parts": 7
       },
       "two": {
-       "cost": 26,
-       "parts": 13
+       "cost": 16,
+       "parts": 9
       }
      },
      "stage": {
       "loads": [
-       "ball",
-       "figure",
-       "robot",
        "car"
       ],
-      "massK": 28,
-      "budget": 30
+      "massK": 4,
+      "famMassK": 6,
+      "budget": 18
      },
+     "mats": [
+      "wood",
+      "rope"
+     ],
      "solution": {
-      "name": "fagverk: stål i veien, tre i toppen, tau i stolpene",
+      "name": "veien hengt i en vifte av tau",
       "nodes": [
        [
         -2,
@@ -466,86 +526,50 @@
         0
        ],
        [
-        -2,
-        2
-       ],
-       [
         0,
-        2
-       ],
-       [
-        2,
-        2
+        6
        ]
       ],
       "rods": [
        [
         0,
         2,
-        "steel"
-       ],
-       [
-        2,
-        3,
-        "steel"
-       ],
-       [
-        3,
-        4,
-        "steel"
-       ],
-       [
-        4,
-        1,
-        "steel"
-       ],
-       [
-        5,
-        6,
-        "wood"
-       ],
-       [
-        6,
-        7,
-        "wood"
-       ],
-       [
-        0,
-        5,
-        "wood"
-       ],
-       [
-        1,
-        7,
         "wood"
        ],
        [
         2,
-        5,
-        "rope"
+        3,
+        "wood"
        ],
        [
         3,
-        6,
-        "rope"
+        4,
+        "wood"
        ],
        [
         4,
-        7,
+        1,
+        "wood"
+       ],
+       [
+        5,
+        2,
         "rope"
        ],
        [
         5,
         3,
-        "wood"
+        "rope"
        ],
        [
-        7,
-        3,
-        "wood"
+        5,
+        4,
+        "rope"
        ]
       ]
-     }
+     },
+     "loseKey": "lab.lose.stang",
+     "idea": "stang"
     },
     "ref": {
      "placed": [],
@@ -566,148 +590,45 @@
         0
        ],
        [
-        -2,
-        2
-       ],
-       [
         0,
-        2
-       ],
-       [
-        2,
-        2
+        6
        ]
       ],
       "rods": [
        [
         0,
         2,
-        "steel"
-       ],
-       [
-        2,
-        3,
-        "steel"
-       ],
-       [
-        3,
-        4,
-        "steel"
-       ],
-       [
-        4,
-        1,
-        "steel"
-       ],
-       [
-        5,
-        6,
-        "wood"
-       ],
-       [
-        6,
-        7,
-        "wood"
-       ],
-       [
-        0,
-        5,
-        "wood"
-       ],
-       [
-        1,
-        7,
         "wood"
        ],
        [
         2,
-        5,
-        "rope"
+        3,
+        "wood"
        ],
        [
         3,
-        6,
-        "rope"
+        4,
+        "wood"
        ],
        [
         4,
-        7,
+        1,
+        "wood"
+       ],
+       [
+        5,
+        2,
         "rope"
        ],
        [
         5,
         3,
-        "wood"
-       ],
-       [
-        7,
-        3,
-        "wood"
-       ]
-      ]
-     },
-     "best": {
-      "nodes": [
-       [
-        -2,
-        0
-       ],
-       [
-        0,
-        0
-       ],
-       [
-        2,
-        0
-       ],
-       [
-        -2,
-        2
-       ],
-       [
-        0,
-        2
-       ],
-       [
-        2,
-        2
-       ]
-      ],
-      "rods": [
-       [
-        0,
-        2,
-        "steel"
-       ],
-       [
-        2,
-        3,
-        "steel"
-       ],
-       [
-        3,
-        4,
-        "steel"
-       ],
-       [
-        4,
-        1,
-        "steel"
-       ],
-       [
-        1,
-        7,
-        "wood"
-       ],
-       [
-        4,
-        7,
         "rope"
        ],
        [
-        7,
-        3,
-        "wood"
+        5,
+        4,
+        "rope"
        ]
       ]
      },
@@ -723,7 +644,7 @@
       "dusjtopp2"
      ]
     },
-    "en": "The bathtub between the tub edge and the shower edge"
+    "en": "The bathtub under the shower rail"
    }
   ],
   "parts": [
@@ -763,7 +684,7 @@
    "type": "flag",
    "label": "Bygg broen over badekaret (BYGG-knappen)",
    "en": "Build the bridge over the bathtub (BUILD button)",
-   "flag": "bad1"
+   "flag": "badebro_stang"
   },
   {
    "id": "flagg",

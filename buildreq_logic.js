@@ -7,7 +7,7 @@
 export const REQ = { site: 'barn1', cardKey: 'tlm.reqcard', cardLevels: ['barnerom', 'kjokken', 'bad2', 'barnerom2', 'kjokken2', 'leke', 'stue', 'verksted'] };
 export const cardKeyOf = (level) => (level === 'barnerom' ? REQ.cardKey : `${REQ.cardKey}.${level}`);   // «Ny til bygging?» vises én gang per brett (hvert brett har en ny type bygg)
 // R140: Nivå 5 (trekanter, fagverk) og Nivå 6 (materialer, stål) har hvert sitt kort (egen tekst, `kind`)
-export const REQ_CARDS = { barnerom: { kind: 'req' }, barnerom2: { kind: 'req.truss' }, kjokken2: { kind: 'req.mat' }, leke: { kind: 'req.truss' }, stue: { kind: 'req.mat' }, verksted: { kind: 'req.mat' } };   // R141: Nivå 7–9 (trekanter, stål, stål)
+export const REQ_CARDS = { barnerom: { kind: 'req' }, barnerom2: { kind: 'req.truss' }, kjokken2: { kind: 'req' }, leke: { kind: 'req' }, stue: { kind: 'req' }, verksted: { kind: 'req' } };   // R428: Nivå 6–9 har «Nye gap» med egen setning (`req.card.text.<brett>`)
 export const cardKindOf = (level) => (REQ_CARDS[level] || REQ_CARDS.barnerom).kind;
 export const EASY_SETS = ['boxes', 'hints', 'decor', 'holds', 'movables', 'collectibles', 'hazards', 'ants'];
 

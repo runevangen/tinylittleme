@@ -19,7 +19,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   };
   const CASES = [
     { level: 'barnerom2', site: 'barn2', gap: 8, a: 'nattbok', bnode: 'hylle_a', card: /Her holder ikke én planke/, dx: -9, yaw: Math.PI / 2, truss: true },
-    { level: 'kjokken2', site: 'kjk6', gap: 12, a: 'kjoleskap', bnode: 'hylle_over_vask', card: /Tung last/, dx: 9, yaw: -Math.PI / 2, truss: false },
+    { level: 'kjokken2', site: 'kjk6_enside', gap: 8, a: 'kjoleskap', bnode: 'hylle_over_vask', card: /bare på din side|din side/, dx: 9, yaw: -Math.PI / 2, truss: false },
   ];
   for (const C of CASES) for (const [fmt, opts] of [['st', devices['iPhone 14']], ['li', devices['iPhone 14 landscape']]]) {
     const { ctx, pg, errs } = await open(C.level, opts);

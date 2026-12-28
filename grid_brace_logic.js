@@ -27,7 +27,9 @@ export function bracedRods(G) { const loop = loopRodIds(G); return new Set((G?.r
 // stavene over eller under veien som ikke er med i noen trekant og ikke er tau: de gir ingen gevinst (løse støtter). Tom på steder uten veilinje.
 export function looseRods(B, road) {   // road = roadRodIds(B) (grid_logic.js; null uten veilinje)
   const G = B?.rg; if (!G || !road) return [];
-  const loop = loopRodIds(G); return G.rods.filter((r) => !r.deck && stiff(r) && !road.has(r.id) && !loop.has(r.id));
+  // R428: en støtte fra et feste i veggen til en knute som sitter fast i noe mer, er ikke løs: veggen lukker trekanten (fasiten på flere steder er bygd slik)
+  const at = new Map((G.nodes || []).map((n) => [n.id, n])), deg = (id) => G.rods.filter((q) => q.a === id || q.b === id).length, wall = (a, b) => !!at.get(a)?.fixed && (!!at.get(b)?.fixed || deg(b) > 1);
+  const loop = loopRodIds(G); return G.rods.filter((r) => !r.deck && stiff(r) && !road.has(r.id) && !loop.has(r.id) && !wall(r.a, r.b) && !wall(r.b, r.a));
 }
 // enden av en løs stav som ikke er festet i noe mer (til tegningen): knuten med bare denne staven, ellers midten
 export function looseSpot(G, r) {

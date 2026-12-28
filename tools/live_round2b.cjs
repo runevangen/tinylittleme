@@ -1,7 +1,7 @@
 // R124: «Runde 2»-brettene (bro2, kjokkenbro2) på iPhone 14 (stående og liggende) med EKTE berøring (CDP Input.dispatchTouchEvent).
 // Sjekker: brettet starter uten feil; kortet «Prøv Byggeskolen · Fagverk først» (TIL BYGGESKOLEN / HOPP OVER) vises én gang; firkant uten diagonal gir hintet «Legg inn en diagonal»;
 // en rett rad gir etter; trekantbroen (referansen) bygges med trykk på knutene og består PRØV; bygget står i verden; den harde veien finnes; Byggeskolen (Bygglab) har samme hint. Bilder i <utmappe>.
-// node tools/live_badebro.cjs <utmappe> [port]   (playwright via NODE_PATH). Exit 1 ved feil. Ingen GPU (swiftshader ~1 fps): ingen FPS-krav, ekte følelse «testes på iPhone».
+// node tools/live_round2b.cjs <utmappe> [port]   (playwright via NODE_PATH). Exit 1 ved feil. Ingen GPU (swiftshader ~1 fps): ingen FPS-krav, ekte følelse «testes på iPhone».
 const { chromium, devices } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.resolve(__dirname, '..');

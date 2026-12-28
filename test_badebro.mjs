@@ -8,7 +8,9 @@ const BL = await import('./build_logic.js'), G = await import('./grid_logic.js')
 const BW = await import('./build_world.js'), GP = await import('./grid_play.js'), BD = await import('./badebro_logic.js'), I18 = await import('./i18n.js');
 const { walkRoute } = await import('./tools/walk_route.mjs');
 const rd = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
-const L = JSON.parse(rd('./levels/badebro.level.json')), site = L.build.sites[0], st = GS.stageOf(site);
+const L = JSON.parse(rd('./levels/badebro.level.json')), site = L.build.sites[0];
+// R428: Badebroen har fått gapet «Heng fra stangen» fra Byggeskolen (fysikken prøves i test_gaps.mjs). Trekant-oppgaven (R119) lever videre på Nivå 5 (samme 40 cm og samme krav), så bevisene om trekanter kjøres der.
+const siteT = JSON.parse(rd('./levels/barnerom2.level.json')).build.sites[0], st = GS.stageOf(siteT), stB = GS.stageOf(site);
 const W = 'wood', S = 'steel', R = 'rope';
 
 // ---------- 1) brettet som data ----------
@@ -16,8 +18,8 @@ const W = 'wood', S = 'steel', R = 'rope';
   assert.equal(L.build.sites.length, 1); assert.equal(site.id, BD.BADEBRO.siteId); assert.equal(site.anchors.length, 2); assert.equal(site.anchors[0].v, site.anchors[1].v, 'to ankre på samme høyde');
   const gap = site.anchors[1].u - site.anchors[0].u; assert.ok(gap >= 7 && gap <= 9, `gapet er 7–9 byggeenheter (${gap})`);
   assert.ok(G.siteHasGrid(site) && site.deck.length === 2 && G.roadLevel(site) !== null, 'rutenett er aktivt og stedet har vei');
-  assert.ok(st && st.massK >= 10 && st.budget >= 20 && st.loads.includes('car') && st.loads.length >= 3, 'oppdrag: tung last og budsjett: ' + JSON.stringify(st));
-  assert.ok(site.grid.stars.three.cost < site.grid.stars.two.cost && site.grid.stars.two.cost <= st.budget, 'stjerner innenfor budsjettet');
+  assert.ok(stB && stB.loads.includes('car') && stB.budget <= 20 && site.grid.idea === 'stang' && G.extraAnchors(site).some((a) => a.u === 0 && a.v >= 4), 'R428: oppdraget «Heng fra stangen»: last, budsjett og et feste høyt over midten: ' + JSON.stringify(stB));
+  assert.ok(site.grid.stars.three.cost < site.grid.stars.two.cost && site.grid.stars.two.cost <= stB.budget, 'stjerner innenfor budsjettet');
   assert.ok(L.route.length >= 3, 'den harde veien (ruta) finnes'); assert.ok((L.collectibles || []).length >= 2 && (L.ants || []).length >= 1, 'smuler og maur på veien');
   const gl = L.goals.find((g) => g.type === 'flag'); assert.ok(gl && gl.flag === site.id && !gl.gate && !gl.req, 'delmålet «Bygg broen» er valgfritt og koblet til stedet');
   assert.ok(L.goals.some((g) => g.type === 'reach' && g.gate), 'delmålet «Nå flagget»');
@@ -31,7 +33,7 @@ const W = 'wood', S = 'steel', R = 'rope';
 }
 
 // ---------- 2) bygg og kjør ----------
-const mk = () => { const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); return B; };
+const mk = () => { const B = BL.createBuild(JSON.parse(JSON.stringify(siteT)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); return B; };
 const build = (spec) => { const B = mk(), r = GP.applySpec(B, spec); assert.ok(r.ok, 'bygget kan legges: ' + r.why + ' ' + JSON.stringify(spec)); return B; };
 const run = (B, load, k = st.massK) => BP.runSim(G.simDefAuto(B).def, { load, massK: k });
 const results = (B, k = st.massK) => st.loads.map((l) => run(B, l, k).result);
@@ -43,7 +45,7 @@ const row = (m) => ({ nodes: [[-2, 0], [0, 0], [2, 0]], rods: [[0, 2, m[0]], [2,
 const NODES = [[-2, 0], [0, 0], [2, 0], [-2, 2], [0, 2], [2, 2]];
 const spec = (rods) => ({ nodes: NODES, rods });
 const square = (mb, mt, mv) => spec([[0, 2, mb], [2, 3, mb], [3, 4, mb], [4, 1, mb], [5, 6, mt], [6, 7, mt], [0, 5, mv], [1, 7, mv], [2, 5, mv], [3, 6, mv], [4, 7, mv]]);
-const ref = site.ref.grid, best = site.ref.best;
+const ref = siteT.ref.grid, best = siteT.ref.best;
 void ids;
 
 {
@@ -74,8 +76,8 @@ void ids;
 
 // ---------- 4) bygget i verden og ruta ----------
 {
-  applyWorld: for (const [name, spc] of [['ref', ref], ['best', best]]) {
-    const B = build(spc), def = G.simDef(B), solids = BW.buildSolids(B.site, BP.settledPlaced(def), { skip: new Set(G.loadPass(B)) }); assert.ok(solids.length > 0, 'bygget gir faste flater');
+  applyWorld: for (const [name, spc] of [['ref', site.grid.solution]]) {
+    const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); assert.ok(GP.applySpec(B, spc).ok); const def = G.simDef(B), solids = BW.buildSolids(B.site, BP.settledPlaced(def), { skip: new Set(G.loadPass(B)) }); assert.ok(solids.length > 0, 'bygget gir faste flater');
     const gr = GP.gridRefRoute(B.site, solids), route = gr && BW.refRoute(L, { ...B.site, ref: { ...site.ref, ...gr } }); assert.ok(route, `${name}: ruta via bygget finnes`);
     route.forEach((n, i) => { if (n.id.startsWith('@rutenett') && n.top > route[i - 1].top + 0.01) n.hop = true; });
     const built = walkRoute(null, { level: L, route, extraBoxes: solids }); assert.ok(built.ok, `${name}: ruta via bygget går i ekte fysikk: ${built.why}`);
@@ -100,9 +102,9 @@ void ids;
   assert.equal(BD.squareTipShould({ on: true, grid: true, G: build(square(W, W, W)).rg }), true); assert.equal(BD.squareTipShould({ on: false, grid: true, G: build(square(W, W, W)).rg }), false);
   assert.equal(BD.squareTipShould({ on: true, grid: false, G: build(square(W, W, W)).rg }), false, 'bare i rutenett'); assert.equal(BD.squareTipShould({ on: true, grid: true, G: build(ref).rg }), false);
   assert.equal(BD.squareTipShould({ on: true, grid: true, sim: true, G: build(square(W, W, W)).rg }), false, 'ikke under prøven');
-  // kortet «Prøv Byggeskolen · Fagverk først»
-  const base = { level: 'badebro', difficulty: 'normal', on: true, passed: [], shown: '' };
-  assert.equal(BD.fagverkCardShould(base), true); assert.equal(BD.fagverkCardShould({ ...base, passed: ['lab4'] }), false, 'Fagverk bestått: ingen kort'); assert.equal(BD.fagverkCardShould({ ...base, passed: ['lab1', 'lab2'] }), true);
+  // kortet «Prøv Byggeskolen først»
+  const base = { level: 'badebro', difficulty: 'normal', on: true, passed: [], shown: '' }, lab18 = JSON.parse(rd('./levels/bygglab.level.json')).build.sites.find((s) => s.id === BD.BADEBRO.schoolSite); assert.equal(lab18.lab.key, 'stang', 'kortet åpner «Heng fra stangen» i skolen');
+  assert.equal(BD.fagverkCardShould(base), true); assert.equal(BD.fagverkCardShould({ ...base, passed: ['lab18'] }), false, 'Heng fra stangen bestått: ingen kort'); assert.equal(BD.fagverkCardShould({ ...base, passed: ['lab1', 'lab2'] }), true);
   assert.equal(BD.fagverkCardShould({ ...base, shown: 'skipped' }), false, 'bare én gang'); assert.equal(BD.fagverkCardShould({ ...base, level: 'bro' }), false); assert.equal(BD.fagverkCardShould({ ...base, difficulty: 'expert' }), false); assert.equal(BD.fagverkCardShould({ ...base, on: false }), false); assert.equal(BD.fagverkCardShould({ ...base, cinema: true }), false);
 }
 
@@ -112,7 +114,7 @@ void ids;
     const { T } = I18.makeT(() => lang);
     for (const k of ['badebro.fagverk.title', 'badebro.fagverk.text', 'badebro.fagverk.go', 'badebro.fagverk.skip', 'gstage.squareTip', 'bux.hint.square']) { const t = T(k); assert.ok(t && t !== k && !/\{\w+\}/.test(t), `${lang}:${k}`); if (lang === 'nb') assert.ok(!/\b(tast|Enter|Esc|klikk|mus)\b/i.test(t), `${k}: ingen taster`); }
   }
-  const nb = I18.makeT(() => 'nb').T; assert.ok(/TIL BYGGESKOLEN/.test(nb('badebro.fagverk.go')) && /Fagverk/.test(nb('badebro.fagverk.title') + nb('badebro.fagverk.text')) && /[Tt]rekanter er stive/.test(nb('badebro.fagverk.text')));
+  const nb = I18.makeT(() => 'nb').T; assert.ok(/TIL BYGGESKOLEN/.test(nb('badebro.fagverk.go')) && /Heng fra stangen/.test(nb('badebro.fagverk.text')) && /TAU/.test(nb('badebro.fagverk.text')));
   assert.equal(nb('gstage.squareTip'), 'En firkant gir etter. Legg inn en diagonal, så blir den stiv.');
   const main = rd('./main.js'); assert.ok(/'squaretip', 'hjelp'|'squaretip', 'spill'/.test(main), 'innstilling squaretip'); assert.ok(/'fagverkcard', '(hjelp|spill)'/.test(main), 'innstilling fagverkcard');
   const doc = rd('./docs/INNSTILLINGER.md'); assert.ok(doc.includes('squaretip') && doc.includes('fagverkcard'), 'dokumentert'); assert.ok(/Bygg 5: Broen over badekaret/.test(rd('./docs/NIVAER.md')), 'NIVAER.md har seksjonen');

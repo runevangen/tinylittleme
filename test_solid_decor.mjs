@@ -48,7 +48,7 @@ for (const n of ['kjokken', 'kjokken2']) {
   const res = auditAll(); let solid = 0;
   assert.equal(res.length, 23, 'alle brett er med');   // R119: + badebro, R125: + trapp2, vippe2, R124: + bro2, kjokkenbro2
   for (const r of res) { assert.deepEqual(r.missing.map((d) => d.id), [], `${r.level}: store ting uten kollisjon`); solid += r.nBoxes; }
-  assert.ok(solid === 15 /* R423: + fire stolper bak «Nye gap» i Bygglab */, `solide dekorbokser totalt (${solid})`);
+  assert.ok(solid === 18 /* R423: + fire stolper bak «Nye gap» i Bygglab; R428: + to stolper i Badebroen og én i Verkstedet */, `solide dekorbokser totalt (${solid})`);
   // bevisst flate/høye/små står uendret: dører, speil, tepper, plater, plakater, håndtak høyt oppe
   const k = decorReport(load('kjokken')); assert.ok(k.flat.some((d) => d.id === 'dor') && k.high.some((d) => d.id === 'dorhandtak'), 'dør er flat, dørhåndtak ligger høyt');
   assert.equal(classifyDecor({ kind: 'cup', pos: [0, 5, 0], size: [1, 2, 1] }, [{ type: 'wood', min: [-3, 3, -3], max: [3, 4, 3] }]), 'solid');

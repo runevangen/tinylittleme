@@ -14,7 +14,7 @@
       "mutter 8 cm"
     ],
     "uncertainty": "Ingen: rommet er tegnet for spillet.",
-    "note": "Nivå 9 (R63). Glatt olje på gulvet og på verktøykassa; fille og verktøyvegg å klatre i; vektgåte med to plater og en port; tape-bro som snarvei. R141: gapet over porten er 80 cm og bare en stålbro av trekanter bærer; verktøyveggen øst for porten er borte når bygging er påkrevd (required.easyPatch gir den tilbake)."
+    "note": "Nivå 9 (R63). Glatt olje på gulvet og på verktøykassa; fille og verktøyvegg å klatre i; vektgåte med to plater og en port; tape-bro som snarvei. R141: gapet over porten er 40 cm med skjeve fester (R428); verktøyveggen øst for porten er borte når bygging er påkrevd (required.easyPatch gir den tilbake)."
   },
   "room": {
     "width": 700,
@@ -319,7 +319,7 @@
       "grip": true,
       "onto": "hylle_v",
       "grip_drain": -0.2,
-      "help": "Verktøyvegg\nHullbrett med knagger: hold GREP mot veggen og klatre opp på hylla. Gapet til neste hylle er 80 cm: trykk BYGG, bytt til STÅL, lag trekanter og trykk PRØV."
+      "help": "Verktøyvegg\nHullbrett med knagger: hold GREP mot veggen og klatre opp på hylla. Festene mot neste hylle sitter skjevt: ett lavt her og ett høyt der borte. Trykk BYGG, støtt nedenfra her, heng i TAU der borte og trykk PRØV."
     },
     {
       "id": "hylle_o",
@@ -327,7 +327,7 @@
       "material": "metal",
       "color": "#aeb6bf",
       "box": [
-        537.5,
+        497.5,
         580,
         96,
         106,
@@ -369,6 +369,23 @@
       "confidence": 1,
       "photos": [],
       "cp": true
+    },
+    {
+      "id": "gap_stolpe",
+      "kind": "box",
+      "material": "wood",
+      "color": "#8a5620",
+      "box": [
+        497.5,
+        500.5,
+        106,
+        127,
+        14,
+        17
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
     }
   ],
   "look": {
@@ -495,9 +512,9 @@
     {
       "id": "bygg",
       "type": "flag",
-      "flag": "verksted1",
-      "label": "Bygg en bro i stål over gapet (BYGG-knappen)",
-      "en": "Build a steel bridge over the gap (BUILD button)"
+      "flag": "verksted_skjev",
+      "label": "Bygg en bro med støtte og tau over gapet (BYGG-knappen)",
+      "en": "Build a bridge with a prop and ropes over the gap (BUILD button)"
     },
     {
       "id": "vegg",
@@ -511,70 +528,83 @@
   "build": {
     "sites": [
       {
-        "id": "verksted1",
-        "label": "Gapet over porten (stål)",
+        "id": "verksted_skjev",
+        "label": "Gapet med skjeve fester",
         "at": [
-          497.5,
+          477.5,
           30
         ],
         "y": 106,
-        "w": 140,
-        "h": 80,
+        "w": 100,
+        "h": 60,
         "d": 20,
         "anchors": [
           [
-            -40,
+            -20,
             0
           ],
           [
-            40,
+            20,
             0
           ]
         ],
         "deck": [
           [
-            -67.5,
-            -40
+            -47.5,
+            -20
           ],
           [
-            40,
-            67.5
+            20,
+            47.5
           ]
         ],
         "start": [
-          -50,
+          -40,
           0
         ],
         "goal": [
-          50,
+          40,
           0
         ],
         "grid": {
-          "step": 2,
+          "step": 10,
+          "extra": [
+            [
+              -20,
+              -10
+            ],
+            [
+              20,
+              20
+            ]
+          ],
           "stars": {
             "three": {
-              "cost": 50,
-              "parts": 17
+              "cost": 11,
+              "parts": 7
             },
             "two": {
-              "cost": 104,
-              "parts": 29
+              "cost": 14,
+              "parts": 9
             }
           },
           "stage": {
             "loads": [
-              "robot",
-              "car",
-              "figure"
+              "car"
             ],
-            "massK": 11,
-            "budget": 110
+            "massK": 3,
+            "famMassK": 6,
+            "budget": 16
           },
+          "mats": [
+            "wood",
+            "rope"
+          ],
           "solution": {
-            "name": "trekantbro av stål",
+            "name": "støtte nedenfra til venstre, tau ovenfra til høyre",
             "nodes": [
               [
-                -20,
+                -10,
                 0
               ],
               [
@@ -582,106 +612,59 @@
                 0
               ],
               [
-                20,
+                10,
                 0
               ],
               [
-                -30,
-                10
+                -20,
+                -10
               ],
               [
-                -10,
-                10
-              ],
-              [
-                10,
-                10
-              ],
-              [
-                30,
-                10
+                20,
+                20
               ]
             ],
             "rods": [
               [
                 0,
                 2,
-                "steel"
+                "wood"
               ],
               [
                 2,
                 3,
-                "steel"
+                "wood"
               ],
               [
                 3,
                 4,
-                "steel"
+                "wood"
               ],
               [
                 4,
                 1,
-                "steel"
-              ],
-              [
-                5,
-                6,
-                "steel"
-              ],
-              [
-                6,
-                7,
-                "steel"
-              ],
-              [
-                7,
-                8,
-                "steel"
-              ],
-              [
-                0,
-                5,
-                "steel"
+                "wood"
               ],
               [
                 5,
                 2,
-                "steel"
-              ],
-              [
-                2,
-                6,
-                "steel"
+                "wood"
               ],
               [
                 6,
                 3,
-                "steel"
+                "rope"
               ],
               [
-                3,
-                7,
-                "steel"
-              ],
-              [
-                7,
+                6,
                 4,
-                "steel"
-              ],
-              [
-                4,
-                8,
-                "steel"
-              ],
-              [
-                8,
-                1,
-                "steel"
+                "rope"
               ]
             ]
-          }
+          },
+          "loseKey": "lab.lose.skjev",
+          "idea": "skjev"
         },
-        "need": "material",
         "ref": {
           "placed": [],
           "links": [],
@@ -689,14 +672,6 @@
           "grid": {
             "nodes": [
               [
-                -6,
-                0
-              ],
-              [
-                -4,
-                0
-              ],
-              [
                 -2,
                 0
               ],
@@ -709,329 +684,49 @@
                 0
               ],
               [
-                4,
-                0
-              ],
-              [
-                6,
-                0
-              ],
-              [
-                -6,
-                2
-              ],
-              [
                 -4,
-                2
-              ],
-              [
-                -2,
-                2
-              ],
-              [
-                0,
-                2
-              ],
-              [
-                2,
-                2
+                -2
               ],
               [
                 4,
-                2
-              ],
-              [
-                6,
-                2
+                4
               ]
             ],
             "rods": [
               [
                 0,
                 2,
-                "steel"
-              ],
-              [
-                2,
-                3,
-                "steel"
-              ],
-              [
-                3,
-                4,
-                "steel"
-              ],
-              [
-                4,
-                5,
-                "steel"
-              ],
-              [
-                5,
-                6,
-                "steel"
-              ],
-              [
-                6,
-                7,
-                "steel"
-              ],
-              [
-                7,
-                8,
-                "steel"
-              ],
-              [
-                8,
-                1,
-                "steel"
-              ],
-              [
-                9,
-                10,
-                "steel"
-              ],
-              [
-                10,
-                11,
-                "steel"
-              ],
-              [
-                11,
-                12,
-                "steel"
-              ],
-              [
-                12,
-                13,
-                "steel"
-              ],
-              [
-                13,
-                14,
-                "steel"
-              ],
-              [
-                14,
-                15,
-                "steel"
-              ],
-              [
-                0,
-                9,
-                "steel"
-              ],
-              [
-                1,
-                15,
-                "steel"
-              ],
-              [
-                2,
-                9,
-                "steel"
-              ],
-              [
-                3,
-                10,
-                "steel"
-              ],
-              [
-                4,
-                11,
-                "steel"
-              ],
-              [
-                5,
-                12,
-                "steel"
-              ],
-              [
-                6,
-                13,
-                "steel"
-              ],
-              [
-                7,
-                14,
-                "steel"
-              ],
-              [
-                8,
-                15,
-                "steel"
-              ],
-              [
-                2,
-                10,
-                "steel"
-              ],
-              [
-                3,
-                11,
-                "steel"
-              ],
-              [
-                4,
-                12,
-                "steel"
-              ],
-              [
-                12,
-                6,
-                "steel"
-              ],
-              [
-                13,
-                7,
-                "steel"
-              ],
-              [
-                14,
-                8,
-                "steel"
-              ]
-            ]
-          },
-          "best": {
-            "nodes": [
-              [
-                -6,
-                0
-              ],
-              [
-                -4,
-                0
-              ],
-              [
-                -2,
-                0
-              ],
-              [
-                0,
-                0
-              ],
-              [
-                2,
-                0
-              ],
-              [
-                4,
-                0
-              ],
-              [
-                6,
-                0
-              ],
-              [
-                -6,
-                2
-              ],
-              [
-                -4,
-                2
-              ],
-              [
-                -2,
-                2
-              ],
-              [
-                0,
-                2
-              ],
-              [
-                2,
-                2
-              ],
-              [
-                4,
-                2
-              ],
-              [
-                6,
-                2
-              ]
-            ],
-            "rods": [
-              [
-                0,
-                2,
-                "steel"
-              ],
-              [
-                2,
-                3,
-                "steel"
-              ],
-              [
-                3,
-                4,
-                "steel"
-              ],
-              [
-                4,
-                5,
-                "steel"
-              ],
-              [
-                5,
-                6,
-                "steel"
-              ],
-              [
-                6,
-                7,
-                "steel"
-              ],
-              [
-                7,
-                8,
-                "steel"
-              ],
-              [
-                8,
-                1,
-                "steel"
-              ],
-              [
-                13,
-                14,
-                "steel"
-              ],
-              [
-                14,
-                15,
-                "steel"
-              ],
-              [
-                1,
-                15,
-                "steel"
-              ],
-              [
-                6,
-                13,
                 "wood"
               ],
               [
-                7,
-                14,
+                2,
+                3,
                 "wood"
               ],
               [
-                8,
-                15,
+                3,
+                4,
                 "wood"
               ],
               [
-                13,
-                7,
-                "steel"
+                4,
+                1,
+                "wood"
               ],
               [
-                14,
-                8,
+                5,
+                2,
                 "wood"
+              ],
+              [
+                6,
+                3,
+                "rope"
+              ],
+              [
+                6,
+                4,
+                "rope"
               ]
             ]
           },
@@ -1208,9 +903,9 @@
     }
   ],
   "required": {
-    "site": "verksted1",
+    "site": "verksted_skjev",
     "expertEasy": true,
-    "note": "R141: gapet over porten er 80 cm og bare en bro av trekanter i stål bærer robot, bil og figur. `easyPatch` = dagens Nivå 9 (gapet 45 cm, verktøyveggen øst for porten, vektgåten som vei) når valget buildrequired er av og på Ekspert.",
+    "note": "R141: gapet over porten er 40 cm med ett lavt feste til venstre og ett høyt til høyre (R428, skjeve vegger fra Byggeskolen). `easyPatch` = dagens Nivå 9 (gapet 45 cm, verktøyveggen øst for porten, vektgåten som vei) når valget buildrequired er av og på Ekspert.",
     "routeDrop": [
       "benk_o",
       "vegg_o",
@@ -1250,6 +945,9 @@
             ]
           }
         },
+        "del": [
+          "gap_stolpe"
+        ],
         "add": [
           {
             "id": "vegg_o",

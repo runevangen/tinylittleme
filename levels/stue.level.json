@@ -519,6 +519,25 @@
    "material": "wood",
    "cp": true,
    "soft": false
+  },
+  {
+   "type": "book",
+   "min": [
+    8.8,
+    0,
+    -16
+   ],
+   "max": [
+    10,
+    8,
+    -12
+   ],
+   "id": "gap_bok",
+   "kind": "chest",
+   "color": 4160906,
+   "material": "book",
+   "cp": false,
+   "soft": false
   }
  ],
  "movables": [
@@ -727,13 +746,23 @@
   },
   {
    "id": "sofa",
-   "text": "Sofaen\nKlatre på bøkene og opp i sofaen. Gapet til sofabordet er for langt å hoppe, og tre gir etter: trykk BYGG, bytt til STÅL, lag trekanter og trykk PRØV.",
+   "text": "Sofaen\nKlatre på bøkene og opp i sofaen. Midt i gapet til sofabordet står en tykk bok. Trykk BYGG, la broen hvile på boka, bygg trekanter på begge sider og trykk PRØV.",
    "pos": [
     -6.3,
     8.9,
     -16
    ],
-   "en": "The sofa\nClimb the books and up onto the sofa. The gap to the coffee table is too wide to jump, and wood gives way: press BUILD, switch to STEEL, make triangles and press TRY."
+   "en": "The sofa\nClimb the books and up onto the sofa. A thick book stands in the middle of the gap to the coffee table. Press BUILD, rest the bridge on the book, build triangles on both sides and press TRY."
+  },
+  {
+   "id": "gap_bok",
+   "text": "Den tykke boka\nFor langt å hoppe hit, men broen kan hvile her. Trykk BYGG.",
+   "pos": [
+    9.4,
+    8.9,
+    -14
+   ],
+   "en": "The thick book\nToo far to jump here, but the bridge can rest on it. Press BUILD."
   }
  ],
  "hazards": [
@@ -906,13 +935,13 @@
  "build": {
   "sites": [
    {
-    "id": "stue1",
-    "label": "Gapet mellom sofaen og sofabordet (stål)",
+    "id": "stue_oy",
+    "label": "Boka i gapet",
     "x": 8,
     "y": 8,
     "z": -14,
-    "w": 24,
-    "h": 16,
+    "w": 20,
+    "h": 12,
     "anchors": [
      {
       "u": -6,
@@ -925,12 +954,16 @@
     ],
     "deck": [
      {
-      "u0": -11.5,
+      "u0": -9.5,
       "u1": -6
      },
      {
       "u0": 6,
-      "u1": 11.5
+      "u1": 9.5
+     },
+     {
+      "u0": 0,
+      "u1": 2
      }
     ],
     "start": {
@@ -942,33 +975,53 @@
      "v": 0
     },
     "d": 4,
-    "need": "material",
     "grid": {
-     "step": 0.4,
+     "step": 2,
+     "extra": [
+      {
+       "u": 0,
+       "v": 0
+      },
+      {
+       "u": 2,
+       "v": 0
+      }
+     ],
      "stars": {
       "three": {
-       "cost": 40,
-       "parts": 12
+       "cost": 20,
+       "parts": 15
       },
       "two": {
-       "cost": 76,
-       "parts": 21
+       "cost": 23,
+       "parts": 18
       }
      },
      "stage": {
       "loads": [
-       "car",
-       "robot",
-       "figure"
+       "car"
       ],
-      "massK": 18,
-      "budget": 80
+      "massK": 3,
+      "famMassK": 6,
+      "budget": 26
      },
+     "mats": [
+      "wood",
+      "rope"
+     ],
      "solution": {
-      "name": "trekantbro av stål",
+      "name": "trekanter på begge sider av øya",
       "nodes": [
        [
+        -4,
+        0
+       ],
+       [
         -2,
+        0
+       ],
+       [
+        0,
         0
        ],
        [
@@ -976,11 +1029,15 @@
         0
        ],
        [
+        4,
+        0
+       ],
+       [
         -4,
         2
        ],
        [
-        0,
+        -2,
         2
        ],
        [
@@ -992,60 +1049,77 @@
        [
         0,
         2,
-        "steel"
+        "wood"
        ],
        [
         2,
         3,
-        "steel"
+        "wood"
        ],
        [
         3,
-        1,
-        "steel"
-       ],
-       [
         4,
-        5,
-        "steel"
+        "wood"
        ],
        [
         5,
         6,
-        "steel"
+        "wood"
+       ],
+       [
+        6,
+        1,
+        "wood"
        ],
        [
         0,
+        7,
+        "wood"
+       ],
+       [
+        7,
+        8,
+        "wood"
+       ],
+       [
+        8,
         4,
-        "steel"
+        "wood"
        ],
        [
-        4,
+        7,
         2,
-        "steel"
+        "wood"
        ],
        [
-        2,
-        5,
-        "steel"
-       ],
-       [
-        5,
+        8,
         3,
-        "steel"
+        "wood"
        ],
        [
+        7,
         3,
-        6,
-        "steel"
+        "wood"
        ],
        [
-        6,
+        5,
+        9,
+        "wood"
+       ],
+       [
+        9,
         1,
-        "steel"
+        "wood"
+       ],
+       [
+        9,
+        6,
+        "wood"
        ]
       ]
-     }
+     },
+     "loseKey": "lab.lose.oy",
+     "idea": "oy"
     },
     "ref": {
      "placed": [],
@@ -1082,14 +1156,6 @@
         2
        ],
        [
-        0,
-        2
-       ],
-       [
-        2,
-        2
-       ],
-       [
         4,
         2
        ]
@@ -1098,208 +1164,72 @@
        [
         0,
         2,
-        "steel"
-       ],
-       [
-        2,
-        3,
-        "steel"
-       ],
-       [
-        3,
-        4,
-        "steel"
-       ],
-       [
-        4,
-        5,
-        "steel"
-       ],
-       [
-        5,
-        6,
-        "steel"
-       ],
-       [
-        6,
-        1,
-        "steel"
-       ],
-       [
-        7,
-        8,
-        "steel"
-       ],
-       [
-        8,
-        9,
-        "steel"
-       ],
-       [
-        9,
-        10,
-        "steel"
-       ],
-       [
-        10,
-        11,
-        "steel"
-       ],
-       [
-        0,
-        7,
-        "steel"
-       ],
-       [
-        1,
-        11,
-        "steel"
-       ],
-       [
-        2,
-        7,
-        "steel"
-       ],
-       [
-        3,
-        8,
-        "steel"
-       ],
-       [
-        4,
-        9,
-        "steel"
-       ],
-       [
-        5,
-        10,
-        "steel"
-       ],
-       [
-        6,
-        11,
-        "steel"
-       ],
-       [
-        2,
-        8,
-        "steel"
-       ],
-       [
-        3,
-        9,
-        "steel"
-       ],
-       [
-        9,
-        5,
-        "steel"
-       ],
-       [
-        10,
-        6,
-        "steel"
-       ]
-      ]
-     },
-     "best": {
-      "nodes": [
-       [
-        -4,
-        0
-       ],
-       [
-        -2,
-        0
-       ],
-       [
-        0,
-        0
-       ],
-       [
-        2,
-        0
-       ],
-       [
-        4,
-        0
-       ],
-       [
-        -4,
-        2
-       ],
-       [
-        -2,
-        2
-       ],
-       [
-        0,
-        2
-       ],
-       [
-        2,
-        2
-       ],
-       [
-        4,
-        2
-       ]
-      ],
-      "rods": [
-       [
-        0,
-        2,
-        "steel"
-       ],
-       [
-        2,
-        3,
-        "steel"
-       ],
-       [
-        3,
-        4,
-        "steel"
-       ],
-       [
-        4,
-        5,
-        "steel"
-       ],
-       [
-        5,
-        6,
-        "steel"
-       ],
-       [
-        6,
-        1,
-        "steel"
-       ],
-       [
-        10,
-        11,
-        "steel"
-       ],
-       [
-        1,
-        11,
-        "steel"
-       ],
-       [
-        5,
-        10,
-        "steel"
-       ],
-       [
-        6,
-        11,
         "wood"
        ],
        [
-        10,
+        2,
+        3,
+        "wood"
+       ],
+       [
+        3,
+        4,
+        "wood"
+       ],
+       [
+        5,
         6,
-        "steel"
+        "wood"
+       ],
+       [
+        6,
+        1,
+        "wood"
+       ],
+       [
+        0,
+        7,
+        "wood"
+       ],
+       [
+        7,
+        8,
+        "wood"
+       ],
+       [
+        8,
+        4,
+        "wood"
+       ],
+       [
+        7,
+        2,
+        "wood"
+       ],
+       [
+        8,
+        3,
+        "wood"
+       ],
+       [
+        7,
+        3,
+        "wood"
+       ],
+       [
+        5,
+        9,
+        "wood"
+       ],
+       [
+        9,
+        1,
+        "wood"
+       ],
+       [
+        9,
+        6,
+        "wood"
        ]
       ]
      },
@@ -1318,7 +1248,7 @@
       "maal"
      ]
     },
-    "en": "The gap between the sofa and the coffee table (steel)"
+    "en": "The book in the gap"
    }
   ],
   "parts": [
@@ -1395,7 +1325,7 @@
   ]
  },
  "required": {
-  "site": "stue1",
+  "site": "stue_oy",
   "expertEasy": true,
   "easy": {
    "boxes": {
@@ -1435,6 +1365,25 @@
       "kind": "sofa",
       "color": 9319460,
       "material": "fabric",
+      "cp": false,
+      "soft": false
+     },
+     {
+      "type": "book",
+      "min": [
+       8.8,
+       0,
+       -16
+      ],
+      "max": [
+       10,
+       8,
+       -12
+      ],
+      "id": "gap_bok",
+      "kind": "chest",
+      "color": 4160906,
+      "material": "book",
       "cp": false,
       "soft": false
      }
@@ -1541,13 +1490,23 @@
     "del": [
      {
       "id": "sofa",
-      "text": "Sofaen\nKlatre på bøkene og opp i sofaen. Gapet til sofabordet er for langt å hoppe, og tre gir etter: trykk BYGG, bytt til STÅL, lag trekanter og trykk PRØV.",
+      "text": "Sofaen\nKlatre på bøkene og opp i sofaen. Midt i gapet til sofabordet står en tykk bok. Trykk BYGG, la broen hvile på boka, bygg trekanter på begge sider og trykk PRØV.",
       "pos": [
        -6.3,
        8.9,
        -16
       ],
-      "en": "The sofa\nClimb the books and up onto the sofa. The gap to the coffee table is too wide to jump, and wood gives way: press BUILD, switch to STEEL, make triangles and press TRY."
+      "en": "The sofa\nClimb the books and up onto the sofa. A thick book stands in the middle of the gap to the coffee table. Press BUILD, rest the bridge on the book, build triangles on both sides and press TRY."
+     },
+     {
+      "id": "gap_bok",
+      "text": "Den tykke boka\nFor langt å hoppe hit, men broen kan hvile her. Trykk BYGG.",
+      "pos": [
+       9.4,
+       8.9,
+       -14
+      ],
+      "en": "The thick book\nToo far to jump here, but the bridge can rest on it. Press BUILD."
      }
     ],
     "add": [
@@ -1963,7 +1922,7 @@
     }
    ]
   },
-  "note": "R141: gapet mellom sofaen og sofabordet er 60 cm og bare en bro av trekanter i stål bærer bil, robot og figur. `easyPatch` = dagens Nivå 8 (gapet 35 cm og bokhylletrinnene) når valget buildrequired er av og på Ekspert."
+  "note": "R141: gapet mellom sofaen og sofabordet er 60 cm og en tykk bok står midt i (R428, øya fra Byggeskolen): trekanter på begge sider bærer bilen. `easyPatch` = dagens Nivå 8 (gapet 35 cm og bokhylletrinnene) når valget buildrequired er av og på Ekspert."
  },
  "gates": {
   "plates": [
@@ -2022,9 +1981,9 @@
   {
    "id": "bygg",
    "type": "flag",
-   "label": "Bygg en bro i stål mellom sofaen og bordet (BYGG-knappen)",
-   "en": "Build a steel bridge from the sofa to the table (BUILD button)",
-   "flag": "stue1"
+   "label": "Bygg en bro over boka til sofabordet (BYGG-knappen)",
+   "en": "Build a bridge over the book to the coffee table (BUILD button)",
+   "flag": "stue_oy"
   },
   {
    "id": "hylla",
