@@ -346,7 +346,7 @@ export function createBuildUx(ctx) {
     for (const ev of ['pointerdown', 'pointermove', 'touchstart', 'touchmove', 'wheel']) sh.addEventListener(ev, (e) => e.stopPropagation());
     sh.addEventListener('click', (e) => {
       if (e.target === sh) { sheet(false); return; }
-      const b = e.target.closest?.('button'); if (b && (b.dataset.s === 'copy' || b.dataset.s === 'paste' || b.dataset.s === 'best' || b.dataset.s === 'replay' || b.dataset.lb === 'site' || b.dataset.lb === 'all')) setTimeout(() => sheet(false), 0);
+      const b = e.target.closest?.('button'); if (b && (b.dataset.s === 'copy' || b.dataset.s === 'paste' || b.dataset.s === 'best' || b.dataset.s === 'replay' || b.dataset.lb === 'site' || b.dataset.lb === 'gap' || b.dataset.lb === 'all')) setTimeout(() => sheet(false), 0);
     });
   }
   for (const el of root.querySelectorAll('.bux button, .bxrail, .bxbanner')) el.addEventListener('pointerdown', (e) => e.stopPropagation());   // knappene skal ikke starte panorering/berøring på brettet

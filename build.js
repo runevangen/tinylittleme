@@ -153,7 +153,7 @@ import { createDeck, deckStep, deckHop, deckPose, deckNews, deckLog, deckSum } f
 import { createWalker, onHop, feetV, leanOf, legT, stepTick, stepGain, stepSurf, partUnder, surfTop, boxTop, holdZone, holdK, maxStress } from './build_walk_logic.js';   // R292: tiny går over broen (Byggeskolen)   // R276: fast valglinje for det valgte
 import { setText, setStyle } from './dom_write.js';
 import { bounceOn, createBounceWatch, bounceFeed, bounceTarget, hopPlan, hopStep as bHopStep, bounceLine } from './build_bounce_logic.js';   // R339: tiny hopper tilbake når broen ryker i verdenen   // R334: DOM bare når noe er endret (færre rykk i PRØV)
-import { keepOldBridge, roadRodIds, gridAnchors, mainAnchors, gridStep, isGrid, simDef as gridSimDef, simDefAuto as gridSimDefAuto, loadPass as gridLoadPass, gUndo, gReset, wipe as gridWipe, exportAny, importAny, gApplyImport, gridSave, gridLoad, gridStats } from './grid_logic.js';
+import { keepOldBridge, roadRodIds, gridAnchors, mainAnchors, roadAnchors, gridStep, isGrid, simDef as gridSimDef, simDefAuto as gridSimDefAuto, loadPass as gridLoadPass, gUndo, gReset, wipe as gridWipe, exportAny, importAny, gApplyImport, gridSave, gridLoad, gridStats } from './grid_logic.js';
 import { dec } from './rest_text.js';
 
 const css = `
@@ -317,7 +317,7 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
   function sagSite(site) {
     const B = getB(site), wp = worldPlaced.get(site.id) || []; if (!isGrid(B) || wp.some((p) => partType(p.type).pivot)) return null;
     const segs = wp.map((p) => { const h = partType(p.type).w / 2, c = Math.cos(p.rot || 0) * h, s = Math.sin(p.rot || 0) * h; return { a: { u: p.u - c, v: p.v - s }, b: { u: p.u + c, v: p.v + s } }; });
-    const sup = supportsOf(gridAnchors(site), segs); if (sup.length < 2) return null;
+    const sup = supportsOf([...gridAnchors(site), ...(site.grid?.roadTo ? [site.grid.roadTo] : [])], segs)   /* R423: broen hviler på kanten uten feste */; if (sup.length < 2) return null;
     const ms = [], down = new THREE.Vector3(), v = new THREE.Vector3(), q = new THREE.Quaternion();
     worldMeshes.get(site.id)?.children.forEach((m) => {
       const g0 = m.geometry, w = g0?.parameters?.width ?? (g0?.boundingBox || (g0?.computeBoundingBox?.(), g0?.boundingBox))?.max.x * 2; if (!g0?.index || !(w > 0)) return;
@@ -836,7 +836,7 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
   const fitNow0 = () => {   // R72: i rutenett-modus vises punktene minst 44 px fra hverandre (om stedet er bredt nok), midtstilt rundt dekket
     const sd = bux.on() ? bux.insets() : { l: 0, r: 0 };   // R93: sidepanelene i liggende format tar plass til siden (R96: også i klassisk skall)
     const v = fitView(active, W - sd.l - sd.r, H, 24, TOPPX(), BOTPX()); if (!grid.on()) return v;
-    const an = mainAnchors(active), span = an.length === 2 ? Math.abs(an[1].u - an[0].u) + 2 : 0, fitSpan = span ? (W - sd.l - sd.r - 32) / span : Infinity;   // R296: et langt spenn (sted 16) skal ha begge ankrene på skjermen, selv om punktene da kommer litt tettere enn GRID_PX
+    const an = active.grid?.roadTo ? roadAnchors(active) : mainAnchors(active), span = an.length === 2 ? Math.abs(an[1].u - an[0].u) + 2 : 0, fitSpan = span ? (W - sd.l - sd.r - 32) / span : Infinity;   // R296: et langt spenn (sted 16) skal ha begge ankrene på skjermen, selv om punktene da kommer litt tettere enn GRID_PX
     const sc = clampScale(Math.max(v.scale, Math.min(GRID_PX / gridStep(active), fitSpan))), free = (H - TOPPX() - BOTPX()) / sc;
     const fv = { ...v, scale: sc, cu: -(sd.l - sd.r) / (2 * sc), cv: Math.min(active.h / 2, Math.max(0.5, free / 2 - 1.2)), oy: (TOPPX() - BOTPX()) / 2 };
     const gl = siteGoal(active), lo = Math.min(siteStart(active).v, ...an.map((a) => a.v));   // R306: målet (flagg og robot) under ⚙/i-raden, uten at starten forsvinner nederst
@@ -1410,7 +1410,9 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
     logEv('bygglab', `nullstilt ${s.id} (${why})`); onChange?.(); return had;
   }
   function labResetAll() { if (!lab) return false; for (const s of labSites) labReset(s, 'alle'); logEv('bygglab', 'alle steder nullstilt'); toast(T('lab.allReset')); return true; }
-  const labAct = { prev: () => labGo(-1), next: () => labGo(1), site: () => { if (active && labReset(active, 'knapp') !== undefined) toast(T('lab.siteReset', { n: labInfo().n })); }, all: () => labResetAll() };
+  // R423: hopp til første «Nye gap»-sted som ikke er bestått (de er åpne med en gang), eller tilbake til første åpne sted i hovedrekka som ikke er bestått
+  function labGap() { if (!lab || !active) return false; const want = !active.lab.free, row = labSites.filter((s) => !!s.lab.free === want), next = row.find((s) => !gPass().has(s.id)) || row[0]; return next ? siteGoTo(next) : false; }
+  const labAct = { gap: () => labGap(), prev: () => labGo(-1), next: () => labGo(1), site: () => { if (active && labReset(active, 'knapp') !== undefined) toast(T('lab.siteReset', { n: labInfo().n })); }, all: () => labResetAll() };
 
   // ---- knapper ----
   const act = {
@@ -2011,7 +2013,7 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
     runInfo: () => ({ dirty: dirtyKeys({ sim, simAcc, simMarks, simDone, simBreaks, simWhy, simHelp, confetti, breakAt, loadMore, winSolved, winOver, replaying, recorder, ghostRec, gPeaks, gSum, gSpeed }), ghost: ghostVisible({ ghostRec, replaying, simDone, sim, on: getGhost() }), sim: !!sim, done: simDone, replaying, simSigned: root.classList.contains('sim') }),   // R112: til tester
     myb,   // R370: til tester
     say: (m) => !!active && (sim ? (sayV.hide(), true) : sayV.show(m)),   /* mens broen prøves og resultatet vises, står det samme i hint-linja og på kortet */   /* R395 */ startReplay: () => !!active && startReplay(), get replaying() { return replaying; }, record: (id) => recs.get(id) || null, importText: (t) => !!active && doImport(t), shareCopy: () => !!active && (shareAct.copy(), true), sharePaste: () => !!active && (shareAct.paste(), true),   /* R270: KODE og LIM INN ligger i ⚙ */ clearBuild: () => act.clearAll(), hasBuilt: () => !!active && hasBuilt(getB(active)), setLoad: (id) => { if (!active || sim || !loadList().includes(id)) return false; loadSel.set(active.id, id); labels(); trayRender(); return true; },   /* R261 */ exportText: () => (active ? exportAny(getB(active), exportCode) : null),   // R50: til tester (node og Playwright)
-    lab: lab ? { go: labGo, resetSite: (id) => { const s = labSites.find((q) => q.id === id); return s ? labReset(s, 'kode') : false; }, resetAll: labResetAll, get reached() { return [...lab.reached]; }, sites: labSites.map((q) => q.id), line: () => (active ? labLine() : ''), info: () => (active ? labInfo() : null), get home() { return lab.moved; } } : null,   // R67: til tester
+    lab: lab ? { go: labGo, gap: labGap, resetSite: (id) => { const s = labSites.find((q) => q.id === id); return s ? labReset(s, 'kode') : false; }, resetAll: labResetAll, get reached() { return [...lab.reached]; }, sites: labSites.map((q) => q.id), line: () => (active ? labLine() : ''), info: () => (active ? labInfo() : null), get home() { return lab.moved; } } : null,   // R67: til tester
     state: () => ({ active: active?.id || null, view: view ? { scale: view.scale, cu: view.cu, cv: view.cv, oy: view.oy || 0, W, H } : null, builds: [...builds].map(([k, b]) => ({ id: k, have: b.have.length, placed: b.placed.length, links: b.links.length, parts: b.placed.map((p) => ({ id: p.id, u: p.u, v: p.v, rot: p.rot })) })) }),
   };
 }

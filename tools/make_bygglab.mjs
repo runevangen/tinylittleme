@@ -1,6 +1,6 @@
 // Bygglab (R67): et prøverom som starter i byggemodus og samler alle byggestedene (R24-R50) i én lang, ryddig bane.
 // Skriver scenes/bygglab.scene.json. Bruk: node tools/make_bygglab.mjs && node tools/scene2level.mjs scenes/bygglab.scene.json levels/bygglab.level.json && node tools/walk_route.mjs levels/bygglab.level.json
-// Rommet (cm, x øst, z sør): én lang hylle (to sokler per sted, 17,5 cm over gulvet) med et gap midt på hvert sted. Seksten steder (sted 11–15 = «Vanskelig»-serien, R237; sted 16 = Langt spenn, R296), 150 cm fra hverandre:
+// Rommet (cm, x øst, z sør): én lang hylle (to sokler per sted, 17,5 cm over gulvet) med et gap midt på hvert sted. 21 steder (sted 11–15 = «Vanskelig»-serien, R237; sted 16 = Langt spenn, R296; sted 17–21 = «Nye gap», R423), 150 cm fra hverandre:
 //   1 bro (planker, tape) · 2 trapp (klosser) · 3 vippe · 4 fagverk (trekanter) · 5 tau og gummistrikk · 6 lasttest (ball, bil, robot) · 7 «Tåler X» · 8 materialer.
 // Den vanskelige veien uten bygging: gå på gulvet langs rommet (sokkelen står midt i rommet, gulvet er fritt på begge sider) og hopp opp på sokkelen etter gapet.
 // Hvert sted har et målflagg etter gapet og minst to kjente løsninger (`lab.solutions`, den første er også `ref` som test og bot bruker).
@@ -27,6 +27,10 @@ const DRAW = 1.3, drawbridge = (wt = 'pencil') => ({ placed: [{ ...P('br', 'plan
   links: [{ id: 'h1', kind: 'hinge', a: 'br', la: { x: -4, y: 0 }, b: null, lb: null, g: { u: -4, v: 0.25 } }, { id: 'p1', kind: 'pulley', a: 'br', la: { x: 4, y: 0 }, b: 'W', lb: { x: 0, y: 0 }, g: { u: 6, v: 16 } }] });
 const springBridge = { placed: [P('p1', 'plank_l', 0, 0.25)], links: [{ id: 's1', kind: 'spring', a: 'p1', la: { x: 0, y: 0 }, b: null, lb: null, g: { u: 0, v: -3 } }] };   // R51: fjær under broen (hviler i bunnen av kløfta)
 
+const LINJAL = () => [
+  { name: 'linjal', placed: [P('p1', 'ruler', 0, 0.2)], links: [], surfaces: [BRO('@bro', -5, 5, 0.4)] },
+  { name: 'linjal med en blyant oppå', placed: [P('p1', 'ruler', 0, 0.2), P('p2', 'pencil', 0, 0.6)], links: [], surfaces: [BRO('@bro', -5, 5, 0.8)] },
+];
 // gap (enheter), stigning på neste sokkel (enheter), byggestedets høyde, løsninger. Første løsning = ref.
 const SITES = [
   { key: 'bro', gap: 7, h: 12, solutions: [
@@ -102,6 +106,18 @@ const SITES = [
     { name: 'to linjaler teipet med overlapp', placed: [P('p1', 'ruler', -2.5, 0.2), P('p2', 'ruler', 2.5, 0.6)], links: [tape('t1', 'p1', 2.5, 0.2, 'p2', -2.5, -0.2), tape('t2', 'p1', 4.5, 0.2, 'p2', -0.5, -0.2)], surfaces: [BRO('@bro', -7.5, 7.5, 0.8)] },
     { name: 'to linjaler ende mot ende, hengt i to tau', placed: [P('p1', 'ruler', -3, 0.2), P('p2', 'ruler', 3, 0.2)], links: [tape('t1', 'p1', 4, 0, 'p2', -4, 0), gnd('r1', 'rope', 'p1', 0, 8), gnd('r2', 'rope', 'p2', 0, 8)], surfaces: [BRO('@bro', -8, 8, 0.4)] },   // (en rad uten tau ryker: R296)
   ] },
+  // R423 (fra Rune): sted 17–21, «Nye gap»: gapene har ulik form (øy midt i, feste høyt over, bratt opp, feste bare på én side, skjeve vegger)
+  { key: 'oy', gap: 12, h: 12, free: true, island: [0, 2], solutions: [
+    { name: 'to lange planker, én på hver side av øya', placed: [P('p1', 'plank_l', -3.2, 0.25), P('p2', 'plank_l', 5, 0.25)], links: [], surfaces: [BRO('@bro', -7.2, 0.8, 0.5), BRO('@bro2', 1, 9, 0.5)] },
+    { name: 'linjal og lang planke', placed: [P('p1', 'ruler', -4, 0.2), P('p2', 'plank_l', 5.1, 0.25)], links: [], surfaces: [BRO('@bro', -9, 1, 0.4), BRO('@bro2', 1.1, 9.1, 0.5)] },
+  ] },
+  { key: 'stang', gap: 8, h: 12, free: true, solutions: LINJAL() },
+  { key: 'taarn', gap: 8, rise: 4, h: 12, drop: TOP / U, free: true, solutions: [
+    { name: 'skrå linjal', placed: [P('p1', 'ruler', 0, 2.25, 0.4636)], links: [], surfaces: [] },
+    { name: 'skrå linjal med en blyant oppå', placed: [P('p1', 'ruler', 0, 2.25, 0.4636), P('p2', 'pencil', -0.18, 2.61, 0.4636)], links: [], surfaces: [] },
+  ] },
+  { key: 'enside', gap: 8, h: 12, free: true, solutions: LINJAL() },
+  { key: 'skjev', gap: 8, h: 12, free: true, solutions: LINJAL() },
 ];
 const W = STEP * SITES.length + 100;
 // R407 (fra Rune): sted 4–15 har hver sin idé, og to rette staver holder ikke. En flat stålbjelke holder nesten uansett last (målt opp til ×40), så stål finnes bare på sted 8 (der er stål ideen) og de tre første stedene; ellers bare tre og tau.
@@ -133,6 +149,12 @@ const GRID_STAGES = {
     solution: { name: 'trekantbro (Warren) av tre', nodes: [[-5.25 * U, 0], [-3.5 * U, 0], [-1.75 * U, 0], [0, 0], [1.75 * U, 0], [3.5 * U, 0], [5.25 * U, 0], [-5.25 * U, 3.5 * U], [-1.75 * U, 3.5 * U], [1.75 * U, 3.5 * U], [5.25 * U, 3.5 * U]],
       rods: [[0, 2, 'wood'], [2, 3, 'wood'], [3, 4, 'wood'], [4, 5, 'wood'], [5, 6, 'wood'], [6, 7, 'wood'], [7, 8, 'wood'], [8, 1, 'wood'], [9, 10, 'wood'], [10, 11, 'wood'], [11, 12, 'wood'], [0, 9, 'wood'], [3, 9, 'wood'], [3, 10, 'wood'], [5, 10, 'wood'], [5, 11, 'wood'], [7, 11, 'wood'], [7, 12, 'wood'], [1, 12, 'wood']] } },
   slutt: { mats: WR, extra: [[-4.5 * U, -2.25 * U], [4.5 * U, -2.25 * U]], stars: { three: { cost: 29, parts: 13 }, two: { cost: 32, parts: 16 } }, stage: { loads: ['car', 'robot'], massK: 2, famMassK: 10, budget: 36 }, loseKey: 'lab.lose.slutt', solution: sol('fagverk med støtter fra veggene', flat(4.5), [...row(D9), ...warren(4.5, 2.25, 2.25), rod(-4.5, -2.25, -2.25, 0), rod(4.5, -2.25, 2.25, 0)]) },   // idé: alt sammen: trekanter over og støtter under
+  // R423: «Nye gap». Lasten er målt så en rett rad av tre ryker og fasiten holder i alle byggefysikker (test_ideer.mjs)
+  oy: { step: 2 * U, mats: WR, extra: [[0, 0], [2 * U, 0]], stars: { three: { cost: 20, parts: 15 }, two: { cost: 23, parts: 18 } }, stage: { loads: ['car'], massK: 3, famMassK: 6, budget: 26 }, loseKey: 'lab.lose.oy', solution: sol('trekanter på begge sider av øya', flat(6), [...row([-6, -4, -2, 0]), ...row([2, 4, 6]), rod(-6, 0, -4, 2), rod(-4, 2, -2, 2), rod(-2, 2, 0, 0), rod(-4, 2, -4, 0), rod(-2, 2, -2, 0), rod(-4, 2, -2, 0), rod(2, 0, 4, 2), rod(4, 2, 6, 0), rod(4, 2, 4, 0)]) },
+  stang: { step: 2 * U, mats: WR, extra: [[0, 6 * U]], stars: { three: { cost: 13, parts: 7 }, two: { cost: 16, parts: 9 } }, stage: { loads: ['car'], massK: 4, famMassK: 6, budget: 18 }, loseKey: 'lab.lose.stang', solution: sol('veien hengt i en vifte av tau', flat(4), [...row([-4, -2, 0, 2, 4]), rod(0, 6, -2, 0, 'rope'), rod(0, 6, 0, 0, 'rope'), rod(0, 6, 2, 0, 'rope')]) },
+  taarn: { step: 2 * U, mats: WR, anchors: [[-4 * U, 0], [4 * U, 4 * U]], extra: [[4 * U, 0], [4 * U, -2 * U]], stars: { three: { cost: 9, parts: 3 }, two: { cost: 13, parts: 5 } }, stage: { loads: ['figure', 'car'], massK: 1, famMassK: 2.5, budget: 14 }, loseKey: 'lab.lose.taarn', solution: sol('bratt vei med støtte mot tårnveggen', [[-4, 0], [4, 4]], [rod(-4, 0, 0, 2), rod(0, 2, 4, 4), rod(4, 0, 0, 2)]) },
+  enside: { step: 2 * U, mats: WR, anchors: [[-4 * U, 0], [-4 * U, 4 * U]], extra: [[-4 * U, -2 * U]], roadTo: [4 * U, 0], stars: { three: { cost: 18, parts: 12 }, two: { cost: 21, parts: 15 } }, stage: { loads: ['car'], massK: 1, famMassK: 5, budget: 24 }, loseKey: 'lab.lose.enside', solution: sol('kran bygget ut fra benken', [[-4, 0], [-4, 4]], [...row([-4, -2, 0, 2, 4]), rod(-4, -2, -2, 0), rod(-4, 4, 0, 2), rod(0, 2, 0, 0), rod(0, 2, -2, 0), rod(0, 2, 2, 2), rod(2, 2, 2, 0), rod(0, 2, 2, 0), rod(2, 2, 4, 0)]) },
+  skjev: { step: 2 * U, mats: WR, extra: [[-4 * U, -2 * U], [4 * U, 4 * U]], stars: { three: { cost: 11, parts: 7 }, two: { cost: 14, parts: 9 } }, stage: { loads: ['car'], massK: 3, famMassK: 6, budget: 16 }, loseKey: 'lab.lose.skjev', solution: sol('støtte nedenfra til venstre, tau ovenfra til høyre', flat(4), [...row([-4, -2, 0, 2, 4]), rod(-4, -2, -2, 0), rod(4, 4, 0, 0, 'rope'), rod(4, 4, 2, 0, 'rope')]) },
 };
 const N = SITES.length;
 const nameOf = (s) => `sted${SITES.indexOf(s) + 1}`;
@@ -144,6 +166,12 @@ SITES.forEach((s, i) => {
   const aEnd = xc + (s.split !== undefined ? split : -half), bStart = xc + (s.split !== undefined ? split : half);
   objects.push(o(`ped_a${k}`, 'box', 'wood', COLA[i % 2], [xc - 75, aEnd, 0, TOP, ZA, ZB], { help: `Sted ${k}/${N}\nTrykk BYGG for å bygge her.` }));
   objects.push(o(`ped_b${k}`, 'box', 'wood', COLB[i % 2], k === N ? [bStart, W - 25, 0, TOP + rise, 0, 200] : [bStart, xc + 75, 0, TOP + rise, ZA, ZB]));   // den siste sokkelen går over hele dybden (gulvet kan nås rett opp på den)
+  // R423: øya står på gulvet midt i gapet; stang og stolper er pynt bak byggeplanet som viser hvor de høye festene sitter
+  if (s.island) objects.push(o(`oy_${k}`, 'box', 'fabric', '#3f7d8a', [xc + s.island[0] * U, xc + s.island[1] * U, 0, TOP, ZC - 20, ZC + 20], { help: 'Øya\nEn tykk bok midt i gapet. Broen kan hvile her.' }));
+  const pynt = (id, x0, x1, y0, y1, col, mat = 'wood') => objects.push(o(`${id}_${k}`, 'box', mat, col, [x0, x1, y0, y1, ZC - 16, ZC - 13], { decor: true }));
+  if (s.key === 'stang') { pynt('stang', xc - 45, xc + 45, TOP + 29, TOP + 31, '#aab4bd', 'metal'); pynt('stangv', xc - 45, xc - 43, TOP, TOP + 29, '#aab4bd', 'metal'); pynt('stangh', xc + 43, xc + 45, TOP, TOP + 29, '#aab4bd', 'metal'); }
+  if (s.key === 'enside') pynt('stolpe', xc - 23, xc - 20, TOP, TOP + 21, '#6b5338');
+  if (s.key === 'skjev') pynt('stolpe', xc + 20, xc + 23, TOP, TOP + 21, '#8a5620');
   const top = TOP + rise, fx = xc + 62;
   objects.push(o(`flagg_stang_${k}`, 'box', 'plastic', '#f5f1e8', [fx - 0.8, fx + 0.8, top, top + 30, ZC - 0.8, ZC + 0.8], { decor: true }));
   objects.push(o(`flagg_duk_${k}`, 'box', 'fabric', '#e0453a', [fx + 0.8, fx + 12, top + 20, top + 30, ZC - 0.5, ZC + 0.5], { decor: true }));
@@ -151,13 +179,13 @@ SITES.forEach((s, i) => {
   const [ref, ...rest] = s.solutions;
   const route = ['gulv', `ped_a${k}`, ...(ref.steps || ref.surfaces.map((q) => q.id)), `ped_b${k}`];
   const site = { id: `lab${k}`, label: `Sted ${k}/${N}`, at: [xc, ZC], y: TOP, w: 100, h: s.h * U, d: 20,
-    anchors: s.gap ? [[-half, 0], [half, 0]] : [], deck: s.split !== undefined ? [[-47.5, split], [split, 47.5, rise]] : [[-47.5, -half], [half, 47.5, ...(rise ? [rise] : [])]],
+    anchors: s.gap ? [[-half, 0], [half, 0]] : [], deck: s.split !== undefined ? [[-47.5, split], [split, 47.5, rise]] : [[-47.5, -half], [half, 47.5, ...(rise ? [rise] : [])], ...(s.island ? [[s.island[0] * U, s.island[1] * U]] : [])],
     start: [-40, 0], goal: [40, rise], ...(s.drop ? { drop: s.drop * U } : {}), ...(s.loads ? { loads: s.loads } : {}),
     ref: { placed: ref.placed, links: ref.links, surfaces: ref.surfaces },   // (uten route: ruta over hvert sted går fra gulvet og står i lab.solutions; boten går hovedruta)
-    lab: { key: s.key, n: k, of: N, flag: [fx, top, ZC], ...(s.cap ? { cap: s.cap } : {}), story: s.story || { key: s.key, fig: 'robot' },   /* R290: alle steder har oppdrag med figur (egne tekster story.<key>.* i i18n.js) */ solutions: [ref, ...rest].map((q) => ({ name: q.name, placed: q.placed, links: q.links, surfaces: q.surfaces, route: ['gulv', `ped_a${k}`, ...((q.steps ?? q.surfaces.map((z) => z.id))), `ped_b${k}`] })) } };
+    lab: { key: s.key, n: k, of: N, flag: [fx, top, ZC], ...(s.cap ? { cap: s.cap } : {}), ...(s.free ? { free: true } : {}), story: s.story || { key: s.key, fig: 'robot' },   /* R290: alle steder har oppdrag med figur (egne tekster story.<key>.* i i18n.js) */ solutions: [ref, ...rest].map((q) => ({ name: q.name, placed: q.placed, links: q.links, surfaces: q.surfaces, route: ['gulv', `ped_a${k}`, ...((q.steps ?? q.surfaces.map((z) => z.id))), `ped_b${k}`] })) } };
   // R72/R74: rutenett-modus på alle åtte steder. Trinnet er gapet delt i fire (begge ankrene på rutenettet). `stage` = oppdraget i rutenett-modus (grid_stage.js): laster som må over, hvor mye tyngre lasten er (massK) og budsjett;
   // `stars` = terskler { three, two } = { kostnad, staver } (grid_stage/build_budget). Vanskelighet stiger fra sted 1 til 8 (lett ball, så figur og robot, så bil, tyngre og tyngre, tightere budsjett). Kjente løsninger står i test_gridstage.mjs.
-  const GS = GRID_STAGES[s.key]; site.grid = { step: GS.step ?? s.gap * U / 4, ...(GS.anchors ? { anchors: GS.anchors } : {}), ...(GS.extra ? { extra: GS.extra } : {}), ...(GS.rock ? { rock: true } : {}), stars: GS.stars, stage: GS.stage, ...(GS.cable ? { cable: true } : {}), ...(GS.mats ? { mats: GS.mats } : {}), ...(GS.solution ? { solution: GS.solution } : {}), ...(GS.loseKey ? { loseKey: GS.loseKey } : {}) };
+  const GS = GRID_STAGES[s.key]; site.grid = { step: GS.step ?? s.gap * U / 4, ...(GS.anchors ? { anchors: GS.anchors } : {}), ...(GS.extra ? { extra: GS.extra } : {}), ...(GS.rock ? { rock: true } : {}), ...(GS.roadTo ? { roadTo: GS.roadTo } : {}), stars: GS.stars, stage: GS.stage, ...(GS.cable ? { cable: true } : {}), ...(GS.mats ? { mats: GS.mats } : {}), ...(GS.solution ? { solution: GS.solution } : {}), ...(GS.loseKey ? { loseKey: GS.loseKey } : {}) };
   if (s.key === 'vippe' || s.key === 'skraa') site.anchors = [[0, 2 * U]];   // vippas dreiepunkt
   if (s.key === 'trapp') site.start = [-40, 0];
   sites.push(site);

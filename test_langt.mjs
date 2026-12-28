@@ -13,7 +13,7 @@ const site = lab.build.sites.find((s) => s.lab?.key === 'langt'), s8 = lab.build
 const W = 'wood';
 
 // ---------- 1) stedet som data ----------
-assert.ok(site, 'sted 16 finnes'); assert.equal(site.id, 'lab16'); assert.equal(site.lab.n, 16); assert.equal(site.lab.of, 16);
+assert.ok(site, 'sted 16 finnes'); assert.equal(site.id, 'lab16'); assert.equal(site.lab.n, 16); assert.equal(site.lab.of, 21);
 const a = G.mainAnchors(site), a8 = G.mainAnchors(s8), span = a[1].u - a[0].u;
 assert.equal(span, 14, 'spennet er 14 enheter'); assert.equal(span, 2 * (a8[1].u - a8[0].u), 'dobbelt så langt som sted 8'); assert.equal(G.gridStep(site), 1.75, '8 ruter à 1,75');
 assert.ok(span > G.MAX_LEN * 2, 'ingen to staver rekker over alene');

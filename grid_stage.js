@@ -68,7 +68,7 @@ export function stageMissN({ lab = false, sites, prevId, labCount = 0 } = {}) {
 }
 // låst = det finnes et forrige oppdrag som ikke er bestått. lockOn = false: alt åpent.
 export function stageLocked(sites, passed, id, lockOn = true) {
-  if (!lockOn) return false; const p = stagePrev(sites, id); return !!p && !(passed && passed.has(p.id));
+  if (!lockOn || (sites || []).find((s) => s.id === id)?.lab?.free) return false; /* R423: `lab.free` = åpent med en gang */ const p = stagePrev(sites, id); return !!p && !(passed && passed.has(p.id));
 }
 
 // ---------- lagring ----------

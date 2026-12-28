@@ -38,6 +38,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R423 · Fra Rune: ulike gap i brobyggingen (v2.500)
+Fem nye steder i Byggeskolen (`lab17`–`lab21`): øy midt i, feste høyt over, bratt opp, fester på bare én side, skjeve vegger. Se «Nye gap» i `docs/NIVAER.md`. Neste, bare hvis Rune sier ja: flytt dem til Stua, Badebroen, Lekerommet, Kjøkkenet og Verkstedet (broer bygget der må bygges på nytt).
+
 ### [x] R422 · Fra Rune: lyd når broen bøyer seg (v2.499)
 Knirk i rommet følger bøyningen der Tiny står (`createBendSound` i `audio_events_logic.js`, `blive` «creak» i `audio.js`): dypere og kraftigere ved mer bøyning, svakt når den slipper, stille i ro. Gjelder alle brobrett og Byggeskolen.
 

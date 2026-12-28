@@ -15,7 +15,8 @@ for (const name of ['bro', 'kjokkenbro', 'badebro', 'bro2', 'kjokkenbro2', 'barn
     if (!G.siteHasGrid(site)) continue;
     const rv = G.roadLevel(site), an = G.mainAnchors(site);   // R266: ekstra fester (site.grid.extra: i bakken, bak på kanten) er ikke vei-ankre; regelen gjelder hovedankrene som før
     const vmin = Math.min(...an.map((a) => a.v)), low = an.filter((a) => Math.abs(a.v - vmin) < 1e-6);   // R127: tårnene i Hengebro (ankre høyt oppe) teller ikke: veien går mellom de to laveste ankrene
-    if (low.length === 2) { assert.notEqual(rv, null, `${name}/${site.id}: bro-lignende sted skal ha en vei`); n++; }
+    if (low.length === 2 || site.grid?.roadTo) {   // R423: «Bare din side» har ett lavt feste, og veien ender på kanten uten feste
+      assert.notEqual(rv, null, `${name}/${site.id}: bro-lignende sted skal ha en vei`); n++; }
     else assert.equal(rv, null, `${name}/${site.id}: bare steder med to like lave ankre har vei`);
     if (name === 'bygglab' && site.lab) { const why = X.BUX.labExceptions[site.lab.key]; if (why) assert.ok(typeof why === 'string' && why.length >= 20, `Byggeskole ${site.lab.key}: unntak fra nyeste skjerm krever en begrunnelse`); else assert.ok(X.buxSite({ levelId: 'bygglab', site }), `Byggeskole ${site.lab.key} skal ha nyeste byggeskjerm (R226)`); }   // R226: alle ti steder, eller dokumentert unntak
     if (name !== 'bygglab' && X.BUX.levels[name]?.includes(site.id)) assert.ok(X.buxSite({ levelId: name, site }), `${name}/${site.id} skal ha nyeste byggeskjerm`);

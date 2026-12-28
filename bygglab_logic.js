@@ -46,7 +46,7 @@ export function labTrayItems(B) {
 export const labIndex = (sites, id) => Math.max(0, sites.findIndex((s) => s.id === id));
 // neste/forrige sted, rundt (◀ på første går til siste)
 export function labStepSite(sites, id, dir) { if (!sites.length) return null; const i = labIndex(sites, id); return sites[(i + (dir < 0 ? -1 : 1) + sites.length) % sites.length]; }
-export const labInfoOf = (site, sites) => ({ n: (site.lab?.n) || labIndex(sites, site.id) + 1, of: site.lab?.of || sites.length, key: site.lab?.key || site.id, cap: site.lab?.cap || 0, loads: site.loads || [] });
+export const labInfoOf = (site, sites) => ({ n: (site.lab?.n) || labIndex(sites, site.id) + 1, of: site.lab?.of || sites.length, key: site.lab?.key || site.id, cap: site.lab?.cap || 0, loads: site.loads || [], free: !!site.lab?.free });
 export const labNameKey = (site) => `lab.name.${site.lab?.key || site.id}`;
 export const labTaskKey = (site) => `lab.task.${site.lab?.key || site.id}`;
 

@@ -24,7 +24,7 @@ const all = [];   // [brett, sted]
 for (const id of files) { const L = JSON.parse(rd(`levels/${id}.level.json`)); for (const s of (L.build && L.build.sites) || []) { assert.ok(s.grid, `${id}/${s.id}: rutenett (R362)`); all.push({ id, L, s }); } }
 for (const id of KLASSISK) { const L = JSON.parse(klassiskText(id)); for (const s of L.build.sites) all.push({ id: id + ' (klassisk)', L, s }); }   // R362: den klassiske hjelpen sjekkes på de gamle brettene
 const plain = all.filter((q) => q.id !== 'bygglab'), labs = all.filter((q) => q.id === 'bygglab');
-assert.ok(plain.length >= 19 && labs.length === 16, `vanlige steder ${plain.length}, Byggeskole-steder ${labs.length}`);
+assert.ok(plain.length >= 19 && labs.length === 21, `vanlige steder ${plain.length}, Byggeskole-steder ${labs.length}`);
 
 // 1) hvem får hjelpen
 for (const { id, L, s } of plain) {

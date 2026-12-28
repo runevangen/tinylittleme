@@ -54,7 +54,8 @@ export const isDeckRod = (r) => !!r && !!r.deck;
 // R101: høyden (v) veien går på når stedet har to ankre på samme høyde (ellers null). Brukes av tegningen (vei vs konstruksjon) for ALLE rutenett-steder: broene og Byggeskolen deler samme kode
 // R127: har stedet flere ankre (tårnene i Hengebro), er det de to laveste (samme høyde) som bærer veien
 // R266: ekstra fester (`site.grid.extra`) er aldri veien
-export const roadAnchors = (site) => { const all = mainAnchors(site), vmin = Math.min(...all.map((a) => a.v)); return all.length > 2 ? all.filter((a) => same(a.v, vmin)) : all; };
+// R423: `site.grid.roadTo` = der veien ender når den andre siden ikke har noe feste (glasskanten): den ligger bare an der
+export const roadAnchors = (site) => { const all = mainAnchors(site), to = site?.grid?.roadTo; if (to && all.length) return [all.reduce((p, q) => (q.v < p.v ? q : p)), to]; const vmin = Math.min(...all.map((a) => a.v)); return all.length > 2 ? all.filter((a) => same(a.v, vmin)) : all; };
 export function roadLevel(site) { if (!siteHasGrid(site)) return null; const an = roadAnchors(site).slice().sort((a, b) => a.u - b.u); return an.length === 2 && Math.abs(an[0].v - an[1].v) < 1e-6 ? an[0].v : null; }
 export function deckPoints(site) {
   if (!siteHasGrid(site)) return null; const an = roadAnchors(site).slice().sort((a, b) => a.u - b.u);
@@ -64,7 +65,7 @@ export function deckPoints(site) {
 }
 function addDeck(G, site) {
   const d = deckPoints(site); if (!d) return G;
-  const idOf = (a) => G.nodes.find((n) => n.fixed && same(n.u, a.u) && same(n.v, a.v)).id;
+  const idOf = (a) => { const n = G.nodes.find((q) => q.fixed && same(q.u, a.u) && same(q.v, a.v)); if (n) return n.id; G.nodes.push({ id: 'dr', u: a.u, v: a.v, deck: true }); return 'dr'; };
   let prev = idOf(d.left), k = 1;
   const link = (to) => { G.rods.push({ id: 'dk' + k++, a: prev, b: to, mat: 'wood', deck: true }); prev = to; };
   d.mid.forEach((p, i) => { const n = { id: 'd' + (i + 1), u: p.u, v: p.v, deck: true }; G.nodes.push(n); link(n.id); });

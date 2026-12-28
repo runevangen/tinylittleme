@@ -6,10 +6,10 @@ import assert from 'node:assert/strict';
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify(new URL('./lib/three.module.min.js', import.meta.url).href)},shortCircuit:true}; return n(s,c); }`));
 const BM = await import('./build_materials.js'), BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), BB = await import('./build_budget.js'), GS = await import('./grid_stress.js'), EX = await import('./grid_example.js'), I18 = await import('./i18n.js');
 const lab = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8'));
-const gridSites = lab.build.sites.filter((s) => s.grid && !s.grid.anchors && !s.grid.stage?.maxRods && !['henge', 'langt'].includes(s.lab.key)),   // R296: Langt spenn (bare tre og tau, 8 felt) prøves for seg under   // R237: steder med stavbudsjett har ikke eksempelbro;   // R74: de to med egne ankre (trapp, vippe) har ikke kjøredekk
+const gridSites = lab.build.sites.filter((s) => s.grid && !s.grid.anchors && !s.grid.stage?.maxRods && !['henge', 'langt', 'oy', 'stang', 'enside', 'skjev'].includes(s.lab.key) /* R423: Nye gap (egen form, egen fasit) prøves i test_ideer.mjs */),   // R296: Langt spenn (bare tre og tau, 8 felt) prøves for seg under   // R237: steder med stavbudsjett har ikke eksempelbro;   // R74: de to med egne ankre (trapp, vippe) har ikke kjøredekk
   allGrid = lab.build.sites.filter((s) => s.grid), site = (k) => lab.build.sites.find((s) => s.lab.key === k);
 const mk = (s, deck = true) => { const B = BL.createBuild(s, {}, []); B.gridDeck = deck; G.setMode(B, 'grid'); return B; };
-assert.equal(allGrid.length, 16, 'R74 (R237, R296): seksten rutenettsteder i Bygglab'); assert.deepEqual(gridSites.map((s) => s.lab.key), ['bro', 'fagverk', 'tau', 'last', 'taaler', 'materialer', 'bred', 'tung', 'hull', 'slutt'], 'ti steder med dekk på lik høyde, med vanlig dekk (R407)');
+assert.equal(allGrid.length, 21, 'R74 (R237, R296, R423): 21 rutenettsteder i Bygglab'); assert.deepEqual(gridSites.map((s) => s.lab.key), ['bro', 'fagverk', 'tau', 'last', 'taaler', 'materialer', 'bred', 'tung', 'hull', 'slutt'], 'ti steder med dekk på lik høyde, med vanlig dekk (R407)');
 { const L16 = site('langt'), B16 = mk(L16), r16 = EX.applyExample(B16); assert.ok(r16.ok && B16.rg.rods.every((q) => G.allowedMats(L16).includes(q.mat)), 'R296: eksempelbroen på Langt spenn bruker bare tillatte materialer (tre)'); }
 
 // ---------- 1) farge-skala ----------

@@ -22,7 +22,7 @@ assert.equal(GL.roadLevel(s), 0, 'veien ligger der den lå'); { const dp = GL.de
 const ground = ex.find((e) => e.v < 0), back = ex.filter((e) => e.v === 0);
 assert.ok(ground && ground.u === 0 && ground.v === -2 * st, 'ett feste i bakken midt under broen'); assert.equal(back.length, 2); assert.deepEqual(back.map((b) => b.u).sort((a, b) => a - b), [main[0].u - st, main[1].u + st], 'ett feste bak på hver kant');
 for (const e of ex) assert.ok(GL.latticePoints(s).some((p) => p.u === e.u && p.v === e.v), 'festene kan trykkes på i rutenettet');
-assert.deepEqual(sites.filter((q) => GL.extraAnchors(q).length).map((q) => q.id), ['lab5', 'lab6', 'lab8', 'lab9', 'lab13', 'lab14', 'lab15'], 'ekstra fester på sted 6, 8 og 9 (R273), og på 5, 13, 14 og 15 (R407)'); for (const q of sites) if (['lab6', 'lab8', 'lab9'].includes(q.id)) assert.deepEqual(GL.extraAnchors(q), ex, `${q.id}: samme tre fester som sted 9`);
+assert.deepEqual(sites.filter((q) => GL.extraAnchors(q).length).map((q) => q.id), ['lab5', 'lab6', 'lab8', 'lab9', 'lab13', 'lab14', 'lab15', 'lab17', 'lab18', 'lab19', 'lab20', 'lab21'], 'ekstra fester på sted 6, 8 og 9 (R273), på 5, 13, 14 og 15 (R407), og på 17–21 (R423)'); for (const q of sites) if (['lab6', 'lab8', 'lab9'].includes(q.id)) assert.deepEqual(GL.extraAnchors(q), ex, `${q.id}: samme tre fester som sted 9`);
 
 // 2) festene er faste noder og kan ikke flyttes eller fjernes
 { const B = BL.createBuild(JSON.parse(JSON.stringify(s)), {}, []); GL.setMode(B, 'grid'); const fx = B.rg.nodes.filter((n) => n.fixed); assert.equal(fx.length, 5, 'fem faste punkter'); assert.equal(GL.gRemoveNode(B, fx[2].id), false, 'bakkefestet kan ikke fjernes'); }

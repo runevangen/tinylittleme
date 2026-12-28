@@ -15,7 +15,7 @@ export const KEY_SEEN = 'tlm.byggfromto';
 
 export function spanOf(site) {
   const hw = (site.w || 20) / 2, dk = Array.isArray(site.deck) && site.deck.length ? site.deck : [{ u0: -hw - 6, u1: -hw }, { u0: hw, u1: hw + 6 }];
-  const a = dk[0], b = dk[dk.length - 1];
+  const a = dk.reduce((p, q) => (q.u0 < p.u0 ? q : p)), b = dk.reduce((p, q) => (q.u1 > p.u1 ? q : p));   // R423: en øy midt i gapet er ikke en av kantene
   let from = { u: a.u1, v: a.top || 0 }, to = { u: b.u0, v: b.top || 0 }, src = 'deck';
   if (to.u - from.u < SPAN.minGap) {
     const g = site.grid?.anchors, an = g && g.length >= 2 ? g : null;

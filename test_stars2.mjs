@@ -17,7 +17,7 @@ const ids = Object.keys(D.STARS2_DATA), lab = ids.filter((i) => D.STARS2_DATA[i]
 assert.ok(bad.includes('bad1'), 'Badebroen har runde 2'); assert.ok(lab.length >= 4, `minst fire Byggeskole-steder har runde 2 (${lab.length})`);
 assert.deepEqual(R2.sitesWith(LEVELS.bygglab.build.sites, 'bygglab').map((s) => s.id).sort(), lab.sort(), 'sitesWith finner stedene');
 assert.equal(R2.hasRound2({ id: 'lab2' }, 'bygglab'), false, 'steder uten veilinje har ikke runde 2'); assert.equal(R2.hasRound2({ id: 'lab1' }, 'badebro'), false, 'nivå må stemme');
-// R312: full dekning: alle 16 Byggeskole-steder og alle 8 vanlige rutenett-brett har runde 2 eller et dokumentert unntak (grunn i STARS2_SKIP og i docs/NIVAER.md)
+// R312: full dekning: alle 21 Byggeskole-steder og alle 8 vanlige rutenett-brett har runde 2 eller et dokumentert unntak (grunn i STARS2_SKIP og i docs/NIVAER.md)
 {
   const SK = D.STARS2_SKIP || {}, niv = rd('./docs/NIVAER.md'), BOARDS = ['hylle2', 'kjk2', 'kjk6', 'stue1', 'verksted1', 'bad1', 'barn2', 'leke1'];
   let nLab = 0, nBoard = 0;
@@ -28,10 +28,10 @@ assert.equal(R2.hasRound2({ id: 'lab2' }, 'bygglab'), false, 'steder uten veilin
     if (sk) { assert.ok(typeof sk.why === 'string' && sk.why.length >= 20, `${site.id}: unntaket har en grunn`); assert.ok(!G.deckPoints(site) || GS.stageOf(site).wind, `${site.id}: unntak bare der det ikke finnes veilinje (eller vind): ellers skal stedet ha runde 2`); assert.match(niv, new RegExp(`\\b${site.id}\\b[^\\n]*runde 2|runde 2[^\\n]*\\b${site.id}\\b`, 'i'), `${site.id}: unntaket står i docs/NIVAER.md`); }
     if (lv === 'bygglab') nLab++; else if (BOARDS.includes(site.id)) nBoard++;
   }
-  assert.equal(nLab, 16, 'alle 16 Byggeskole-steder er sjekket'); assert.equal(nBoard, 8, 'alle 8 vanlige rutenett-brett er sjekket');
+  assert.equal(nLab, 21, 'alle 21 Byggeskole-steder er sjekket'); assert.equal(nBoard, 8, 'alle 8 vanlige rutenett-brett er sjekket');
   for (const id of BOARDS) assert.ok(D.STARS2_DATA[id], `${id}: vanlig rutenett-brett har runde 2`);
   for (const id of Object.keys(SK)) assert.ok(!D.STARS2_DATA[id], `${id}: unntak og data samtidig`);
-  assert.deepEqual(Object.keys(SK).sort(), ['lab14', 'lab2', 'lab3'], 'bare Trapp, Vippe og Skrått er unntatt (ingen veilinje)');
+  assert.deepEqual(Object.keys(SK).sort(), ['lab14', 'lab19', 'lab2', 'lab3'], 'bare Trapp, Vippe, Skrått og Opp til tårnet er unntatt (ingen veilinje)');
   assert.ok(R2.hasRound2({ id: 'hylle2' }, 'bro2') && R2.hasRound2({ id: 'kjk2' }, 'kjokkenbro2'), 'Runde 2-brettene får ekstra stjerner i spillet');
 }
 
@@ -57,7 +57,7 @@ assert.ok(proofs >= 5);
 { const site = LEVELS.badebro.build.sites[0], B = build(site, D.STARS2_DATA.bad1.refCheap), a = R2.measure(B.placed, B.links), b = R2.measure(B.placed, B.links, { cost: 5, parts: 3 }); assert.equal(b.cost, a.cost + 5); assert.ok(b.weight > a.weight); assert.equal(b.parts, a.parts + 3); }
 
 // ---------- 3) smulepunktet er midt på spennet ----------
-for (const id of ids.filter((i) => D.STARS2_DATA[i].bonus)) { const d = D.STARS2_DATA[id], site = LEVELS[d.level].build.sites.find((s) => s.id === id), an = G.mainAnchors(site).slice().sort((a, b) => a.u - b.u), mid = (an[0].u + an[an.length - 1].u) / 2, roadV = Math.min(...an.map((x) => x.v));   // R312: Hengebro (lab10) har fire ankre (to tårntopper)
+for (const id of ids.filter((i) => D.STARS2_DATA[i].bonus)) { const d = D.STARS2_DATA[id], site = LEVELS[d.level].build.sites.find((s) => s.id === id), an = G.roadAnchors(site).slice().sort((a, b) => a.u - b.u), mid = (an[0].u + an[an.length - 1].u) / 2, roadV = Math.min(...an.map((x) => x.v));   // R312: Hengebro (lab10) har fire ankre (to tårntopper)
   assert.ok(Math.abs(d.bonus.u - mid) <= G.gridStep(site) / 2 + 1e-6, `${id}: smulen ligger midt på spennet`); assert.ok(d.bonus.v > roadV, `${id}: og over veien`); assert.deepEqual(d.bonus, R2.bonusPoint(site)); }
 assert.equal(R2.bonusPoint({ id: 'x', anchors: [], grid: { step: 1 } }), null, 'uten veilinje ingen smule'); assert.equal(R2.bonusHit(null, [], []), false);
 

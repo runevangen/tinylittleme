@@ -3,7 +3,7 @@
 // merkelappen på menyknappen (ANBEFALT til ett sted er bestått, så ✓ n/8), når det lille «Ny til bygging?»-kortet skal vises (én gang per enhet, aldri på Ekspert), og lagringen (`tlm.skole`).
 export const SCHOOL = {
   levelId: 'bygglab',                      // teknisk id er uendret
-  total: 16,                                // antall steder (R237: sted 11–15 er Vanskelig-serien; R296: sted 16 Langt spenn) (test_byggeskole.mjs sjekker mot brettet)
+  total: 21,                                // antall steder (R237: sted 11–15 er Vanskelig-serien; R296: sted 16 Langt spenn; R423: sted 17–21 Nye gap) (test_byggeskole.mjs sjekker mot brettet)
   key: 'tlm.skole',                        // { opened, card: ''|'tried'|'skipped', done }
   from: 'tlm.skole.from',                  // brettet spilleren kom fra (så skolen ikke blir «sist spilte brett»)
   cardLevels: ['bro', 'trapp', 'vippe', 'kjokkenbro', 'leke', 'stue'],   // vanlige byggebrett der kortet kan vises

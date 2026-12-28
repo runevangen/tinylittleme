@@ -154,3 +154,11 @@ Se spørsmålene i samtalen. De viktigste: hva «lansering» betyr, om bygging e
 - **Fokus nå: fysikken** (bygging er samme spill). «Rom fra bilde» (F20) **blir i C** (etter lansering), selv om arbeidet fortsetter ved siden av.
 - **Statistikk (F14):** står av som i dag; tas opp igjen når det nærmer seg en dato.
 - **Brukertest (tre nye spillere):** venter til det er satt en dato.
+
+## 11. Ukesstatus 28. des 2026 (v2.500)
+- **Gjort siden 21. des (v2.427 → v2.500):** 73 versjoner og ca. 80 punkter. Styring: Rolig kamera er standard på mobil, med titting (R356–R360, R365–R368, R376–R391). Bygging: BETA-funksjonene på alle brett (R361), 9 gamle byggesteder bygd om (R362), alle 16 steder gjort ulike (R407), broen gir etter og knirker i rommet (R421–R422), fem nye gap (R423). Første inntrykk: åpning som viser krympingen, én linje og én pil, rolige tekstbokser, lasteskjerm (R401–R402, R417–R419). Lasting: koden pakkes (R416).
+- **Neste i rekkefølge:** A: F3 ytelse målt på ekte iPhone (ti-minutterstesten i `docs/kritikk_2482/ytelse.md`), F1 første fem minutter med nye spillere, R27 spilletest, F16 Android. B: F11 venstrehendt oppsett og hopp med én finger, F10 belønning. Eneste åpne punkter i veikartet er R27 (venter på Rune) og R169 (langt fram).
+- **Lanseringskrav:** (1) 30 fps på iPhone 12+: ikke målt i alle rom på ekte telefon. Kritikerrunden (v2.483) fant Barnerom, Barnerom 2 og Kjøkken 2 over tegnebudsjettet, mens testen er grønn fordi den leser en gammel måling (YT-2). Glasset som tegnet rommet to ganger, er rettet (R403). (2) Tre nye spillere: ikke gjort, venter på dato. (3) Android: ikke gjort.
+- **Beslutninger Rune må ta:** (a) sette en ny lanseringsdato, eller et mål for fysikken som utløser den? (b) ta ytelsen i de tre tunge rommene nå (YT-2), eller fortsette med bygging? (c) hvem låner bort en Android?
+- **Opprydding:** sju av Runes egne rapporter (3.–15. des) står fortsatt som «under arbeid».
+- **Risiko:** ingen av de tre kravene har flyttet seg på tre uker, fordi alle trenger en ekte telefon eller en ekte spiller.

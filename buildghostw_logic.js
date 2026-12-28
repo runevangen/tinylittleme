@@ -22,7 +22,7 @@ export const GHOST_KINDS = ['bridge', 'stairs', 'seesaw'];
 // Hva slags bygg stedet ber om. Trapp: underlaget henger sammen (ingen åpen kant), men står høyere på andre siden. Vippe: ett støttepunkt (anker) midt i gapet.
 export function ghostKind(site) {
   const dk = Array.isArray(site?.deck) && site.deck.length ? site.deck : null;
-  const a = dk && dk[0], b = dk && dk[dk.length - 1];
+  const a = dk && dk.reduce((p, q) => (q.u0 < p.u0 ? q : p)), b = dk && dk.reduce((p, q) => (q.u1 > p.u1 ? q : p));
   const contiguous = !!dk && dk.length > 1 && b.u0 - a.u1 < SPAN.minGap;
   if (contiguous) return 'stairs';
   if (Array.isArray(site?.anchors) && site.anchors.length === 1) return 'seesaw';

@@ -49,6 +49,7 @@ for (const f of merge) { const p = JSON.parse(fs.readFileSync(f, 'utf8')); for (
 // R312: steder med oppdrag som ikke får runde 2 skal ha en grunn (står i stars2_data.js som STARS2_SKIP og i docs/NIVAER.md); test_stars2.mjs krever data eller grunn for hvert sted
 const NO_DECK = { trapp: 'Trapp: ankrene står i ulik høyde (opp til en kant), så det finnes ingen veilinje å måle billigst/lettest eller legge smulen på; to staver er allerede minste bygg',
   vippe: 'Vippe: ankrene står i ulik høyde (skrå vei opp), så det finnes ingen veilinje; to staver opp til kanten er allerede minste bygg',
+  taarn: 'Opp til tårnet: målet ligger høyere (skrå vei opp), så det finnes ingen veilinje å måle billigst/lettest eller legge smulen på',
   skraa: 'Skrått: ankrene står i ulik høyde (skrå vei opp), så det finnes ingen veilinje; oppdraget er selv en sparerunde (maks tre staver)' };
 const noDeckWhy = (site) => NO_DECK[site.lab?.key] || 'ingen veilinje (ankrene står i ulik høyde), så billigst/lettest og smulen kan ikke måles';
 const skipIt = (file, site, why) => { skip[site.id] = { level: file.match(/levels\/(.+)\.level\.json/)[1], why }; console.log(site.id, 'unntak:', why); };

@@ -90,7 +90,8 @@ export const HINT_EN = {
   'Ørepinne (stav)\nTa den (TA), løp og trykk HOPP: stavhopp. Jo mer fart, jo høyere.': 'Cotton swab (pole)\nTake it (TAKE), run and press JUMP: pole vault. The more speed, the higher.',
   'Øvre håndkle\nGå inn under, hopp mot det og trykk GREP i hoppet.': 'Upper towel\nWalk in under it, jump towards it and press GRAB in mid-jump.',
 };
-for (let i = 1; i <= 16; i++) HINT_EN[`Sted ${i}/16\nTrykk BYGG for å bygge her.`] = `Spot ${i}/16\nPress BUILD to build here.`;   // R296: 16 steder
+for (let i = 1; i <= 21; i++) HINT_EN[`Sted ${i}/21\nTrykk BYGG for å bygge her.`] = `Spot ${i}/21\nPress BUILD to build here.`;   // R423: 21 steder
+HINT_EN['Øya\nEn tykk bok midt i gapet. Broen kan hvile her.'] = 'The island\nA thick book in the middle of the gap. The bridge can rest here.';
 
 export const NAME_EN = {
   'Bad (tolket fra 4 bilder)': 'Bathroom (read from 4 photos)', 'Bro til kjøleskapet': 'Bridge to the fridge', 'Bro til kjøleskapet · Runde 2': 'Bridge to the fridge · Round 2',
@@ -113,10 +114,11 @@ export const SITE_EN = {
   'Gapet over lekebøtta': 'The gap over the toy bin', 'Gapet over lekebøtta (fagverk)': 'The gap over the toy bin (truss)', 'Gapet over porten': 'The gap over the gate',
   'Gapet til dusjhylla (skrå bro)': 'The gap to the shower shelf (sloped bridge)', 'Hullet mellom plattform 2 og 3': 'The hole between platform 2 and 3', 'Opp på hylla (trapp)': 'Up onto the shelf (stairs)',
 };
-for (let i = 1; i <= 16; i++) SITE_EN[`Sted ${i}/16`] = `Spot ${i}/16`;
+for (let i = 1; i <= 21; i++) SITE_EN[`Sted ${i}/21`] = `Spot ${i}/21`;
 
 export const SOL_EN = {
   'høykant-planke': 'plank on edge', 'lang planke': 'long plank', 'lang planke i to tau': 'long plank in two ropes', 'vindebro: bro på ledd, tau over trinse og lett motvekt': 'drawbridge: hinged bridge, rope over a pulley and a light counterweight', 'lang planke med fjær under': 'long plank with a spring under it', 'lang planke med en kort oppå': 'long plank with a short one on top',
+  'to lange planker, én på hver side av øya': 'two long planks, one on each side of the island', 'linjal og lang planke': 'ruler and long plank', 'skrå linjal': 'sloped ruler', 'skrå linjal med en blyant oppå': 'sloped ruler with a pencil on top',
   'linjal': 'ruler', 'linjal med en blyant oppå': 'ruler with a pencil on top', 'skrå lang planke': 'sloped long plank', 'to korte planker, ledd og gummistrikk': 'two short planks, a joint and a rubber band',
   'to korte planker, tape og tau': 'two short planks, tape and rope', 'to lange planker med tape': 'two long planks with tape', 'to linjaler teipet oppå hverandre': 'two rulers taped on top of each other', 'to linjaler teipet med overlapp': 'two overlapping rulers taped together', 'to linjaler ende mot ende, hengt i to tau': 'two rulers end to end, hung in two ropes',
   'trapp av seks klosser': 'stairs of six blocks', 'trekant (fagverk)': 'triangle (truss)', 'trekant, høy (sperrer 4 lange, 2 ut)': 'triangle, tall (4 long rafters, 2 out)', 'trekant, lav (sperrer 4 lange, 3 ut)': 'triangle, low (4 long rafters, 3 out)',
