@@ -2,6 +2,7 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r430-bytt-side', version: '2.507', date: '2026-12-28', title: 'Bytt side: stikken til høyre, og TA, HOPP og GREP til venstre.', how: 'Trykk ⚙ og søk etter «bytt side». Slå det på, lukk ⚙ og gå med stikken til høyre. Hopp med HOPP til venstre.', level: 'barnerom', spot: null },
   { id: 'r429-tau-arm', version: '2.506', date: '2026-12-28', title: 'Tauet henger i en arm ut over broen, ikke lenger i løse lufta.', how: 'Hovedmenyen → BYGGESKOLE. Trykk ⋯ øverst og så NYE GAP: STED 17–21, og gå til sted 20 med ▶. Bygg broen med TAU fra det høye festet og trykk PRØV.', level: 'bygglab', spot: null },
   { id: 'r428-gap-stue', version: '2.505', date: '2026-12-28', title: 'Stuen: en tykk bok står midt i gapet, og broen kan hvile på den.', how: 'Åpne Stuen, klatre opp i sofaen og trykk BYGG ved kanten. Bygg trekanter på begge sider av boka og trykk PRØV. En bro du hadde der, må bygges på nytt.', level: 'stue', spot: null },
   { id: 'r428-gap-badebro', version: '2.505', date: '2026-12-28', title: 'Badebroen: heng broen i tau fra dusjstangen.', how: 'Åpne Bygg · Badebro og trykk BYGG ved karkanten. Legg veien i TRE, heng den i TAU fra stangen og trykk PRØV.', level: 'badebro', spot: null },

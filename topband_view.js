@@ -31,7 +31,7 @@ body.tb.ovview #topband{visibility:hidden}
 #topband .tbp .pr{margin-top:6px;background:#ffffff18;border-radius:8px;padding:5px 8px}#topband .tbp .pr.rep{background:#2f6b45;border:1px solid #5ad17a}
 #topband .tbp .qs1{color:#cfe8d6;font:600 13px system-ui}
 #topband .tbp button{margin-top:7px;border:0;border-radius:9px;padding:9px 12px;background:#ffffff26;color:#ffd9a0;font:700 13px system-ui}
-@media (orientation:landscape) and (max-height:520px){#topband{right:max(122px,calc(env(safe-area-inset-right) + 114px))}#topband .tbp{max-height:calc(100vh - 70px)}}   /* liggende: knappekolonnen (TA, HOPP, GREP) ligger helt til høyre og starter høyt, så båndet stopper foran den */
+@media (orientation:landscape) and (max-height:520px){#topband{right:max(122px,calc(env(safe-area-inset-right) + 114px))}#topband .tbp{max-height:calc(100vh - 70px)}body.lefty #topband{left:max(122px,calc(env(safe-area-inset-left) + 114px));right:max(8px,env(safe-area-inset-right))}}   /* liggende: knappekolonnen (TA, HOPP, GREP) ligger helt til høyre og starter høyt, så båndet stopper foran den */
 body.tb #hud,body.tb #goals,body.tb #compass,body.tb #introhint,body.tb #qbtn,body.tb #help{display:none!important}
 body.tb #infotab{display:none}
 body.tb #infocard:not(.show){visibility:hidden}

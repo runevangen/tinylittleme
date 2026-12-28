@@ -172,6 +172,7 @@ import { applyGrade } from './grade_apply.js';
 import { gradeTint } from './grade.js';
 import { buildHero, RIG_S } from './hero.js';
 import { createSlopeView } from './slope_ik.js';   // R375
+import { LEFTY, stickHalf, flagSide, leftyKeys } from './lefty_logic.js';   // R430: Bytt side
 import { ONE, ROOM, oneNorm, createOneThumb, roomAround, roomSmall } from './onethumb_logic.js';   // R376: Én tommel
 import { BENCH, benchStep, benchSnap, benchLoad, benchSwap, benchLine } from './bench_logic.js';   // R376: PRØVEBENK
 import { createBenchView } from './bench_view.js';
@@ -378,7 +379,7 @@ let scoreOn = store.get('tlm.showscore', false) === true;   // R400 (fra Rune): 
 let benchOn = false; disk.remove(BENCH.onKey);   // R376, R399 (fra Rune): panelet ligger ikke over brettene; det åpnes for hånd (admin) og er lukket igjen på neste brett
 let confirm2On = store.get('tlm.confirm2', true), aimThrowOn = store.get('tlm.aimthrow', true), dblTapOn = store.get('tlm.dbltap', true), camRelayOn = store.get('tlm.camrelay', true), camSlop = store.get('tlm.camslop', CAM_SLOP), camHintShown = store.get('tlm.camhint', false);
 let showMapBtn = store.get('tlm.showmapbtn2', false), showCenter = store.get('tlm.showcenter2', false),   // v1.35: ◎ og kartknappen er av som standard (nye nøkler, så alle starter uten dem)
-   stickDead = store.get('tlm.stickdead', 0.22), btnScale = store.get('tlm.btnscale', 1);
+   stickDead = store.get('tlm.stickdead', 0.22), btnScale = store.get('tlm.btnscale', 1), lefty = TOUCH && store.get(LEFTY.key, LEFTY.def) === true;   // lefty: R430
 let keyHelpOn = store.get('tlm.keyhelp', false);   // tastehjelp-kortet (PC) er skjult som standard: det forvirret ved start (fra tester: Rune)
 let stueHintOn = store.get('tlm.stuehint', true); const stueSeen = new Set();   // R62: Stuen: hint om fjernkontrollen, plata og broen
 let slickMarkOn = store.get('tlm.slickmark', true);   // R229: lilla markering av glatte flater + «Glatt – kan ikke gripes»
@@ -523,7 +524,7 @@ let edgeGuardOn = store.get('tlm.edgeguard', true), autoJumpOn = store.get('tlm.
 let airSteadyOn = store.get('tlm.airsteady', true), magnetOn = store.get('tlm.magnet', true), holdGrabOn = store.get('tlm.holdgrab', true);   // v0.65: stabilisering i lufta
 let difficulty = normDiff(store.get('tlm.difficulty', DEFAULT_DIFF)), DIF = diffProfile(difficulty);   // R69: hjelpen etter vanskelighet (tabellen i difficulty.js)
 let compassMode = store.get('tlm.compassmode', store.get('tlm.compass', true) === false ? 'off' : 'both');   // both | compass | arrow | off
-const applyUiFlags = () => { document.body.classList.toggle('nocenter', !showCenter); document.body.classList.toggle('nomapbtn', !showMapBtn || !DIF.minimap); document.body.classList.toggle('nohints', !DIF.hintBubbles); document.documentElement.style.setProperty('--bs', btnScale); $('fps').style.display = fpsOn ? 'block' : 'none'; $('qbtn').style.display = qbtnOn ? 'flex' : 'none'; };
+const applyUiFlags = () => { document.body.classList.toggle(LEFTY.cls, lefty); document.body.classList.toggle('nocenter', !showCenter); document.body.classList.toggle('nomapbtn', !showMapBtn || !DIF.minimap); document.body.classList.toggle('nohints', !DIF.hintBubbles); document.documentElement.style.setProperty('--bs', btnScale); $('fps').style.display = fpsOn ? 'block' : 'none'; $('qbtn').style.display = qbtnOn ? 'flex' : 'none'; };
 
 // ---------- hendelseslogg og FPS: brukes i testrapporten ----------
 const evLog = store.get('tlm.evlog', []);
@@ -734,7 +735,7 @@ const infoBody = infoCard.querySelector('#infobody'), infoTab = infoCard.querySe
 const infoSeen = new Set(); let infoCur = null, infoOpen = false, infoPinned = false, infoT = 0, infoLast = null;
 function manualHtml() {
   const v = { jump: TOUCH ? T('btn.jump') : 'Mellomrom', grab: TOUCH ? T('btn.grab') : 'E / Shift', take: TOUCH ? T('btn.take') : 'F', center: TOUCH ? '◎' : 'Z' };
-  return `<b>${T('manual.title')}</b>` + ['manual.goal', TOUCH ? 'manual.move.touch' : 'manual.move.pc', 'manual.jump', 'manual.grab', 'manual.take', 'manual.cam', 'manual.menu'].map((k) => `<span>${T(k, v)}</span>`).join('');
+  return `<b>${T('manual.title')}</b>` + ['manual.goal', TOUCH ? leftyKeys(lefty).move : 'manual.move.pc', 'manual.jump', 'manual.grab', 'manual.take', 'manual.cam', 'manual.menu'].map((k) => `<span>${T(k, v)}</span>`).join('');
 }
 function openInfo(l, pinned, full = false) {                       // l = ting (brukslapp), eller null = den generelle bruksanvisningen
   infoCur = l; if (l) infoLast = l;
@@ -1567,7 +1568,7 @@ function placeFlag() {          // flagget settes ved siden av figuren (ikke und
   const dirs = [[-0.7, 0.7], [-1, 0.2], [0, 1], [-1, -0.4], [-0.4, 1], [-0.9, 0.9], [0.5, 1], [1, 0.6]];   // [høyre, frem] i skjermrom
   let best = [x, y, z], found = false;
   for (const r of [1.1, 1.4, 0.95]) {
-    for (const [sx, sf] of dirs) {
+    for (const [sx0, sf] of dirs) { const sx = flagSide(sx0, lefty);
       const l = Math.hypot(sx, sf), dx = (rx * sx + fx * sf) / l, dz = (rz * sx + fz * sf) / l, px = x + dx * r, pz = z + dz * r;
       const base = surfaceBelow(LEVEL, px, y + 0.1, pz, 0.4);
       if (base && Math.abs(base.top - y) < 0.06 && ok(px, pz) && freeAt(LEVEL, px, y + 0.5, pz)) { best = [px, y, pz]; found = true; break; }
@@ -2107,7 +2108,7 @@ canvas.addEventListener('pointerdown', (e) => {
   canvas.setPointerCapture(e.pointerId);
   if (document.pointerLockElement === canvas) return;
   if (!TOUCH && mouseLook && P.faceCam && mode === 'play' && e.pointerType === 'mouse' && canvas.requestPointerLock) { try { canvas.requestPointerLock(); } catch { /* ikke tillatt */ } }      // PC: klikk for å styre blikket med musa (Esc slipper); dra med musa virker også uten lås
-  if (TOUCH && stickFloat && mode !== 'fly' && stickId === null && e.clientX < innerWidth * 0.5 && e.clientY > innerHeight * 0.2) {      // venstre halvdel: stikken dukker opp der tommelen treffer
+  if (TOUCH && stickFloat && mode !== 'fly' && stickId === null && stickHalf(e.clientX, innerWidth, lefty) && e.clientY > innerHeight * 0.2) {      // venstre halvdel (høyre med Bytt side): stikken dukker opp der tommelen treffer
     stickId = e.pointerId; setStickCenter(e.clientX, e.clientY); stick.classList.add('float'); stickMove(e); return;
   }
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), tm: performance.now() }); metrics.swipes++;
@@ -2757,6 +2758,7 @@ const SETTINGS = [
   rg('camsens', 'styring', 'Kamerafølsomhet (dra)', 1, 0.4, 2, 0.1, () => camSens, kp('tlm.camsens', (v) => { camSens = v; })),
   sl('caminvy', 'styring', TOUCH ? 'Kamera: når du drar tommelen opp' : 'Kamera: når du drar musa opp', 'up', [['up', 'Se opp (standard)'], ['down', 'Se ned (omvendt)']], () => (camInvY ? 'down' : 'up'), (v) => { camInvY = v === 'down'; store.set('tlm.caminvy', camInvY); }),
   rg('stickdead', 'styring', 'Stikke: dødsone (mot skjelving)', 0.22, 0, 0.4, 0.02, () => stickDead, kp('tlm.stickdead', (v) => { stickDead = v; })),
+  ...(TOUCH ? [fl('lefty', 'styring', 'Bytt side: stikken til høyre, og TA, HOPP og GREP til venstre (når du går i rommet)', LEFTY.def, () => lefty, kp(LEFTY.key, (v) => { lefty = v; stick.style.cssText = ''; applyUiFlags(); logEv('styring', v ? 'bytt side på' : 'bytt side av'); }))] : []),
   rg('btnscale', 'styring', 'Knappestørrelse', 1, 0.8, 1.3, 0.05, () => btnScale, kp('tlm.btnscale', (v) => { btnScale = v; applyUiFlags(); })),
   sl('difficulty', 'hjelp', 'Vanskelighet (Nybegynner: all hjelp · Medium: mindre · Ekspert: ingen piler, kompass eller hint). Endrer du hjelpevalg under, står det Egendefinert', DEFAULT_DIFF, [['beginner', dft('nb', 'df.beginner')], ['medium', dft('nb', 'df.medium')], ['expert', dft('nb', 'df.expert')], ['custom', dft('nb', 'df.custom')]], () => (isCustomHelp(store) ? 'custom' : difficulty), (v) => { if (v !== 'custom') applyDifficulty(v, { carry: true, why: '⚙' }); }),
   sl('help', 'styring', 'Hjelp-nivå (tilgivende hopp, kantgrep, hinder)', 'normal', [['none', 'Ingen'], ['normal', 'Normal'], ['much', 'Mye hjelp']], () => helpLevel, kp('tlm.helplevel', (v) => { helpLevel = v; reapplyKnobs(); })),
@@ -2766,7 +2768,7 @@ const SETTINGS = [
   fl('stickfloat', 'styring', 'Flytende stikke (følger tommelen) i stedet for en fast stikke', false, () => stickFloat, kp('tlm.stickfloat', (v) => { stickFloat = v; })),
   ...(!TOUCH ? [fl('mouselook', 'styring', 'Musestyring (klikk i bildet: mus ser deg rundt, venstre = TA, høyre = GREP)', true, () => mouseLook, kp('tlm.mouselook', (v) => { mouseLook = v; if (!v && document.pointerLockElement) document.exitPointerLock(); }))] : []),
   fl('aimthrow', 'styring', 'Kast med dra og slipp (hold TA, dra ned)', true, () => aimThrowOn, kp('tlm.aimthrow', (v) => { aimThrowOn = v; })),
-  fl('camrelay', 'kamera', 'Dra fra knapper, kantfeltet rundt dem og toppbåndet dreier kameraet (høyre tommel)', true, () => camRelayOn, kp('tlm.camrelay', (v) => { camRelayOn = v; relay.clear(); logEv('kamera', v ? 'dra fra knapper på' : 'dra fra knapper av'); })),
+  fl('camrelay', 'kamera', 'Dra fra knapper, kantfeltet rundt dem og toppbåndet dreier kameraet', true, () => camRelayOn, kp('tlm.camrelay', (v) => { camRelayOn = v; relay.clear(); logEv('kamera', v ? 'dra fra knapper på' : 'dra fra knapper av'); })),
   fl('gyroaccel', 'admin', 'Gyro: styrke etter fart (R367): sakte vridning gir fint sikte, rask vridning gir stor sving. Av (standard fra R368) = samme styrke i alle farter', false, () => gyroAccel, kp('tlm.gyroaccel2', (v) => { gyroAccel = v; gyro.clear(); logEv('gyro', v ? 'styrke etter fart på' : 'styrke etter fart av'); })),
   fl('gyroquick', 'admin', 'Gyro: raskt svar (R365): rask vridning glattes ikke, og langsom vridning virker helt ned. Av = som før v2.456 (til sammenligning)', true, () => gyroQuick, kp('tlm.gyroquick', (v) => { gyroQuick = v; gyro.clear(); logEv('gyro', v ? 'raskt svar på' : 'raskt svar av'); })),
   rg('camslop', 'admin', 'Kamera: piksler fingeren må flytte seg fra en knapp før det regnes som dra', CAM_SLOP, 3, 24, 1, () => camSlop, kp('tlm.camslop', (v) => { camSlop = v; })),
@@ -3513,7 +3515,7 @@ function update(dt) {
 
   if (!won) clock += dt;
   stepLost(dt);
-  if (shouldHintDrag({ touch: TOUCH, play: mode === 'play' && !won && !introSweep, shown: camHintShown, swipes: metrics.swipes, t: metrics.t })) { camHintShown = true; store.set('tlm.camhint', true); tip('Dra med høyre tommel på bildet for å se deg rundt.'); logEv('kamera', 'hint: dra for å se deg rundt'); }
+  if (shouldHintDrag({ touch: TOUCH, play: mode === 'play' && !won && !introSweep, shown: camHintShown, swipes: metrics.swipes, t: metrics.t })) { camHintShown = true; store.set('tlm.camhint', true); tip(leftyKeys(lefty).drag); logEv('kamera', 'hint: dra for å se deg rundt'); }
   autoT += dt; if (mode === 'play' && !won) { metrics.t += dt; if (Math.hypot(touch.x, touch.y) > 0.2 || held('KeyW', 'KeyA', 'KeyS', 'KeyD')) metrics.stickT += dt; }
   if (autoT > 5 && mode === 'play' && !won) {                         // trygg autolagring: en rolig stund på fast grunn
     autoT = 0;

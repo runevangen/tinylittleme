@@ -38,6 +38,10 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R430 · Fra Rune: «Bytt side» for venstrehendte (v2.507)
+**Gjort:** ⚙ → Styring → «Bytt side» speiler stikka og knappene når du går, i alle rom, stående og liggende. Av som standard. Byggeskjermen speiles ikke (valgt av Rune).
+**Test:** `test_lefty.mjs` og `tools/live_lefty.cjs` (iPhone 14).
+
 ### [x] R429 · Fra Rune: tauet henger ikke lenger i lufta (v2.506)
 **Bakgrunn:** stolpen og stangen sto bak broen, så tauet sluttet i lufta foran dem (sted 20).
 **Gjort:** en arm går fra stolpen eller stangen og ut over hele broen, der festet sitter. Byggingen og fysikken er som før.
