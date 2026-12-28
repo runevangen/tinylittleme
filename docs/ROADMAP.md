@@ -38,6 +38,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R435 · Fra Rune: rom fra bilder med Opus 5.6 (v2.513)
+Tvunget verktøykall ga avslag fra modellene fra 5.5, og reservemodellen var tatt ut av bruk, så tolkningen feilet (sist 11.12.2026). Rettet, og Opus 5.6 og Sonnet 5.6 kan velges. Samtykketeksten er rettet (inntil 30 dager hos Anthropic). Gjenstår: Rune sammenligner modellene på de samme bildene.
+
 ### [x] R434 · Fra tester: Rune: kjøkkenet på nivå 3 (v2.512)
 Stigen endte 4 cm foran krydderhylla (ingen gulv på toppen), og hjelpelinjen med VIS MEG dekket festet ved hylla. Avsats på hylla, og hjelpelinjen velger plassen der den dekker færrest fester (`helpSpot`). `test_broende.mjs` krever gulv i begge ender av alle broer, og `layout_check` har fått kjøkkenet.
 

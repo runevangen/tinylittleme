@@ -1,6 +1,7 @@
 // R146: NYTT-menyen på to språk. id (fra changes_data.js) → [kortere norsk tittel eller null (da brukes title i changes_data.js), engelsk tittel, engelsk «slik tester du»].
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
+  'r435-bilder-opus': [null, 'Making a level from photos is fixed, and you can choose Opus 5.6 or Sonnet.', 'Tap ⚙, then More options, then Admin, then “Photo interpretation: model (test)”, and choose Opus 5.6. Open the level list and tap MAKE A LEVEL FROM PHOTOS, and take 2–4 photos of a room.'],
   'r434-kjokken-stige': [null, 'The kitchen: Tiny gets all the way up onto the spice shelf, and SHOW ME no longer covers the anchor.', 'Open Level 3 · Kitchen, go up on the microwave and tap BUILD. Build the ramp, tap TRY and then BACK TO THE GAME. Tiny walks up and stands on the shelf.'],
   'r433-sakte-film': [null, 'Time slows down gently just before the first rod breaks, so you see where the bridge fails.', 'Main menu → BUILD SCHOOL. Build a bridge that is too weak, for example only road with no support at site 2, and tap TRY.'],
   'r432-fart-standard': [null, 'The camera follows faster when you walk sideways or towards you.', 'Walk sideways with the stick and see the camera glide behind Tiny a little faster than before. If you want it calmer, tap ⚙ and search for “camera speed”.'],

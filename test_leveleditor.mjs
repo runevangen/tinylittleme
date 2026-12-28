@@ -37,10 +37,10 @@ assert.deepEqual(normAnswers({ goal: 'x', difficulty: 'hard', theme: '<b>hei</b>
 // Claude-kallet: bilder + strukturert utdata, ingen $schema i input_schema
 const cb = buildClaudeRequest({ system: P, images: validateRequest(req()).images, answers: req().answers, schema });
 assert.equal(cb.messages[0].content.filter((c) => c.type === 'image').length, 2);
-assert.deepEqual(cb.tool_choice, { type: 'tool', name: 'lever_scene' }); assert.equal(cb.tools[0].input_schema.$schema, undefined); assert.equal(cb.tools[0].input_schema.type, 'object');
+assert.equal(cb.tool_choice.type, 'auto', 'R435: modellene fra 5.5 avviser tvunget verktøyvalg'); assert.match(cb.messages[0].content.at(-1).text, /lever_scene/); assert.equal(cb.tools[0].input_schema.$schema, undefined); assert.equal(cb.tools[0].input_schema.type, 'object');
 assert.match(userText({ foes: false }, 2), /Ingen fiender/);
 assert.equal(parseClaudeResponse({ content: [{ type: 'text', text: 'hei' }] }).reason, 'tolkning');
-assert.equal(costOf({ in: 5000, out: 3000 }), 0.06);
+assert.equal(costOf({ in: 5000, out: 3000 }), 0.04);
 // personvern: personer og dyr fjernes
 { const s = JSON.parse(JSON.stringify(bad)); s.objects.push({ ...s.objects[0], id: 'person_1', kind: 'person' }, { ...s.objects[0], id: 'katt', kind: 'cat' });
   const r = scrubScene(s); assert.equal(r.removed, 2); assert.ok(!r.scene.objects.some((o) => /person|katt/.test(o.id))); }
@@ -48,7 +48,7 @@ assert.equal(costOf({ in: 5000, out: 3000 }), 0.06);
 { const d = mkDeps(), body = req(), out = await handleTolk(body, d);
   assert.equal(out.status, 200); assert.equal(out.body.ok, true); assert.deepEqual(validateScene(out.body.scene).errors, []);
   assert.equal(d.log.reserve[0][0], 'rune'); assert.equal(d.log.reserve[0][1], 2); assert.equal(d.log.claude, 1);
-  assert.equal(d.log.finish[0].ok, true); assert.equal(d.log.finish[0].cost, 0.06); assert.equal(d.log.finish[0].bot, 'ikke_kjort');
+  assert.equal(d.log.finish[0].ok, true); assert.equal(d.log.finish[0].cost, costOf({ in: 5000, out: 3000 }, priceOf(LE.model))); assert.equal(d.log.finish[0].bot, 'ikke_kjort');
   assert.ok(!JSON.stringify(d.log.finish).includes('AAAA'), 'logg skal ikke ha bilder'); assert.equal(body.images, null, 'bildene slippes etter kallet');
   assert.ok(!JSON.stringify(out.body).includes('AAAA')); }
 // kvote, tak, av, ugyldig kode: Claude kalles ikke
@@ -150,13 +150,13 @@ assert.ok(!/create policy/i.test(sql) && !/bytea|image|data text/i.test(sql), 'i
   const o9 = await handleTolk(req(), d9); assert.equal(o9.body.ok, false); assert.deepEqual(o9.body.diag.keys, ['rom', 'ting']); assert.equal(o9.body.diag.objects, -1); }
 // R179–R181: modellvalg per kall, analyse først, kritikkrunde
 { assert.deepEqual(normOpts({ model: 'claude-opus-5-5', mode: 'tenk' }), { model: 'claude-opus-5-5', mode: 'tenk' }); assert.deepEqual(normOpts({ model: 'gpt-5', mode: 'x' }), { model: '', mode: '' }, 'ukjente verdier ignoreres'); assert.deepEqual(normOpts(null), { model: '', mode: '' });
-  assert.equal(priceOf('claude-sonnet-5-5').outPerM, 15); assert.ok(priceOf('claude-opus-5-5').outPerM >= 15 && priceOf('ukjent').outPerM === LE.price.outPerM, 'pris per modell, ukjent gir standard'); for (const m of LE.models) assert.ok(PRICES[m], `${m} har pris`);
+  assert.equal(priceOf('claude-sonnet-5-5').outPerM, 10); assert.equal(priceOf('claude-opus-5-6').outPerM, 20); assert.ok(LE.models.includes('claude-opus-5-6') && !JSON.stringify([LE.models, LE.model, LE.fallbackModel]).includes('sonnet-4-5')); assert.ok( priceOf('ukjent').outPerM === LE.price.outPerM, 'pris per modell, ukjent gir standard'); for (const m of LE.models) assert.ok(PRICES[m], `${m} har pris`);
   const seenReq = []; const analysisText = 'Analyse: rommet er ca. 400 x 350 cm. '.repeat(20);
   const mk = (over = {}) => mkDeps({ callClaude: async (b) => { seenReq.push(b); if (!b.tools) return { content: [{ type: 'text', text: analysisText }], stop_reason: 'end_turn', usage: { input_tokens: 5000, output_tokens: 1200 } }; return { ...(await stubClaude()(b)), stop_reason: 'tool_use' }; }, ...over });
   // direkte: ett kall
   seenReq.length = 0; const od = await handleTolk(req(), mk()); assert.equal(od.body.ok, true); assert.equal(seenReq.length, 1); assert.deepEqual(od.body.usage.stages, ['scene']); assert.equal(od.body.usage.mode, 'direkte');
   // tenk: analyse først, så scene med analysen i spørsmålet
-  seenReq.length = 0; const ot = await handleTolk(req({ opts: { mode: 'tenk' } }), mk()); assert.equal(ot.body.ok, true); assert.equal(seenReq.length, 2); assert.ok(!seenReq[0].tools, 'analysen har ingen verktøy'); assert.ok(seenReq[1].tools && seenReq[1].tool_choice, 'scenen er et tvunget verktøykall');
+  seenReq.length = 0; const ot = await handleTolk(req({ opts: { mode: 'tenk' } }), mk()); assert.equal(ot.body.ok, true); assert.equal(seenReq.length, 2); assert.ok(!seenReq[0].tools, 'analysen har ingen verktøy'); assert.ok(seenReq[1].tools && seenReq[1].tool_choice, 'scenen er et verktøykall');
   assert.ok(/<analyse>/.test(seenReq[1].messages[0].content.find((c) => c.type === 'text').text), 'scenen får analysen'); assert.deepEqual(ot.body.usage.stages, ['analyse', 'scene']);
   assert.ok(seenReq[0].messages[0].content.filter((c) => c.type === 'image').length === 2, 'analysen får bildene');
   // modus fra databasen (deps.mode), testerens valg vinner
@@ -179,4 +179,10 @@ assert.ok(!/create policy/i.test(sql) && !/bytea|image|data text/i.test(sql), 'i
   seenReq.length = 0; const om = await handleTolk(req({ opts: { model: 'claude-opus-5-5' } }), mk()); assert.equal(seenReq[0].model, 'claude-opus-5-5'); assert.equal(om.body.usage.model, 'claude-opus-5-5');
   const sonn = (await handleTolk(req(), mk())).body.usage.cost_usd; assert.ok(om.body.usage.cost_usd > sonn, 'Opus koster mer enn Sonnet for samme tokens');
   assert.ok(buildAnalysisRequest({ system: 's', images: [img()], answers: {}, model: 'm' }).max_tokens === LE.analysisTokens && textOf({ content: [{ type: 'text', text: ' hei ' }, { type: 'tool_use' }] }) === 'hei'); }
+// R435: tekst i stedet for verktøy gir ett nytt kall; tidsavbrudd gir egen beskjed; en avvist modell vises med feilkode, ikke som dårlig nett
+{ let n = 0, last = null; const da = mkDeps({ callClaude: async (b) => { n++; last = b; return n === 1 ? { content: [{ type: 'text', text: 'Her er rommet.' }], stop_reason: 'end_turn', usage: { input_tokens: 10, output_tokens: 10 } } : { ...(await stubClaude()(b)), stop_reason: 'tool_use' }; } }); const oa = await handleTolk(req(), da);
+  assert.equal(oa.body.ok, true); assert.equal(n, 2); assert.deepEqual(last.messages.map((q) => q.role), ['user', 'assistant', 'user']);
+  let lim = null; const dt = mkDeps({ callClaude: async (b, l) => { lim = l; throw new Error('Signal timed out.'); } }), ot = await handleTolk(req(), dt); assert.equal(ot.body.reason, 'tid'); assert.ok(lim.timeoutMs > 0 && lim.timeoutMs <= LE.wallMs && LE.wallMs < 150000);
+  const dn = mkDeps({ callClaude: async () => { throw new Error('claude 400 tool_choice'); } }), on = await handleTolk(req(), dn); assert.equal(on.body.reason, 'feil'); assert.equal(on.body.diag.err, '400');
+  const df = mkDeps({ callClaude: async (b) => { if (b.model !== LE.fallbackModel) throw new Error('claude 404 x'); return stubClaude()(b); } }), of = await handleTolk(req(), df); assert.equal(of.body.usage.wanted, LE.model); assert.equal(of.body.usage.err, '404'); }
 console.log('leveleditor-tjenesten ok');

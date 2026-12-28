@@ -9,14 +9,15 @@ export const LE = {
   maxBodyBytes: 5_000_000,
   mediaTypes: ['image/jpeg', 'image/png', 'image/webp'],
   model: 'claude-sonnet-5-5',          // R168: nyere modell enn før (claude-sonnet-4-5). Kan overstyres i tlm_le_settings (nøkkel «model») uten ny utlegging.
-  fallbackModel: 'claude-sonnet-4-5', // brukes hvis den nye modellen avvises (ukjent navn eller utilgjengelig)
-  maxTokens: 16000,
+  fallbackModel: 'claude-sonnet-5',   // (R435: claude-sonnet-4-5 er tatt ut av bruk) brukes hvis den nye modellen avvises (ukjent navn eller utilgjengelig)
+  maxTokens: 32000,                     // R435: de nye modellene tenker alltid, og tenkingen teller med her
   mode: 'direkte',                      // R179–R181: 'direkte' (1 kall), 'tenk' (analyse først, 2 kall), 'tenk_kritikk' (+ kritikkrunde, 3 kall). tlm_le_settings.mode bestemmer standard i tjenesten, og testeren kan velge per kall.
+  wallMs: 140000,                       // R435: Supabase stopper bakgrunnsjobben etter 150 s (gratis): kallet avbrytes før det, så spilleren får beskjed
   budgetMs: 540000,                     // tjenesten stopper nye trinn når så mye tid er brukt (bakgrunnsjobber har en tidsgrense hos Supabase)
-  analysisTokens: 3500,
-  models: ['claude-sonnet-4-5', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-2'],   // modeller en tester kan velge (alt annet ignoreres)
+  analysisTokens: 12000,
+  models: ['claude-sonnet-5-5', 'claude-sonnet-5-6', 'claude-opus-5-5', 'claude-opus-5-6', 'claude-fable-5-2'],   // modeller en tester kan velge (alt annet ignoreres)
   modes: ['direkte', 'tenk', 'tenk_kritikk'],
-  price: { inPerM: 3, outPerM: 15 },   // USD per million tokens (for kostnadslogg; settes om modellen byttes)
+  price: { inPerM: 2, outPerM: 10 },   // USD per million tokens (for kostnadslogg; settes om modellen byttes)
 };
 export const ANSWER_OPTS = {
   goal: ['top', 'out', 'treasure'],          // nå toppen / ut av rommet / hente skatten
@@ -36,6 +37,7 @@ export const REASONS = {
   tolkning: { status: 502, text: 'Tolkningen ga ikke et brett. Prøv igjen, gjerne med et bilde til.' },
   nett: { status: 502, text: 'Ingen kontakt med tolkningstjenesten. Prøv igjen når du har nett.' },
   finnes_ikke: { status: 404, text: 'Fant ikke tolkningen igjen (den kan være for gammel). Prøv igjen.' },
+  tid: { status: 504, text: 'Tolkningen tok for lang tid. Prøv igjen med færre bilder.' },
   metode: { status: 405, text: 'Ugyldig kall.' },
   feil: { status: 500, text: 'Noe gikk galt hos tjenesten. Prøv igjen senere.' },
 };
@@ -117,13 +119,14 @@ export function userText(answers, n, compact = false, analysis = '') {
   ].filter(Boolean).join('\n');
 }
 
-// Claude-kallet med bilder og strukturert utdata (tvunget verktøykall med scene-skjemaet).
+// Claude-kallet med bilder og strukturert utdata (verktøykall med scene-skjemaet).
+// R435: modellene fra 5.5 avviser tvunget verktøyvalg (400), så valget er «auto» og instruksen ber om verktøyet. effort: hvor mye modellen tenker.
 export function buildClaudeRequest({ system, images, answers, schema, model = LE.model, compact = false, analysis = '' }) {
   const { $schema, $id, ...inputSchema } = schema || {};
   return {
     model, max_tokens: LE.maxTokens, system,
     tools: [{ name: 'lever_scene', description: 'Leverer scenen (JSON etter scene-skjemaet) tolket fra bildene.', input_schema: inputSchema }],
-    tool_choice: { type: 'tool', name: 'lever_scene' },
+    tool_choice: { type: 'auto', disable_parallel_tool_use: true }, output_config: { effort: analysis ? 'low' : 'medium' },
     messages: [{ role: 'user', content: [
       ...images.map((im) => ({ type: 'image', source: { type: 'base64', media_type: im.media_type, data: im.data } })),
       { type: 'text', text: userText(answers, images.length, compact, analysis) },
@@ -143,7 +146,7 @@ export function buildAnalysisRequest({ system, images, answers, model = LE.model
     a.measures ? `Spilleren har målt rommet: ${[a.measures.w ? `bredde ${a.measures.w} cm` : '', a.measures.d ? `dybde ${a.measures.d} cm` : '', a.measures.h ? `takhøyde ${a.measures.h} cm` : ''].filter(Boolean).join(', ')}. Bruk dem som fasit.` : '',
     'Ikke ta med personer, ansikter eller dyr, og ikke gjengi hva som er avbildet på bilder eller plakater.',
   ].filter(Boolean).join('\n');
-  return { model, max_tokens: LE.analysisTokens, system, messages: [{ role: 'user', content: [...images.map((im) => ({ type: 'image', source: { type: 'base64', media_type: im.media_type, data: im.data } })), { type: 'text', text }] }] };
+  return { model, max_tokens: LE.analysisTokens, output_config: { effort: 'low' }, system, messages: [{ role: 'user', content: [...images.map((im) => ({ type: 'image', source: { type: 'base64', media_type: im.media_type, data: im.data } })), { type: 'text', text }] }] };
 }
 // Trinn 3 («kritikkrunde»): modellen får bildene og sin egen scene og skal sammenligne og levere en rettet scene.
 export function buildCritiqueRequest({ system, images, answers, schema, model = LE.model, scene }) {
@@ -163,11 +166,11 @@ export function parseClaudeResponse(resp) {
   const block = (resp && Array.isArray(resp.content) ? resp.content : []).find((b) => b && b.type === 'tool_use' && b.name === 'lever_scene');
   const usage = resp && resp.usage ? { in: resp.usage.input_tokens || 0, out: resp.usage.output_tokens || 0 } : { in: 0, out: 0 };
   const stop = resp && typeof resp.stop_reason === 'string' ? resp.stop_reason : '';
-  if (!block || !block.input || typeof block.input !== 'object') return { ok: false, reason: 'tolkning', usage, stop };
+  if (!block || !block.input || typeof block.input !== 'object' || stop === 'refusal') return { ok: false, reason: 'tolkning', usage, stop };
   return { ok: true, scene: block.input, usage, stop };
 }
-// Anslåtte priser (USD per million tokens) per modell, til kostnadsloggen. Sonnet er kjent; de andre er anslag og kan avvike.
-export const PRICES = { 'claude-sonnet-4-5': { inPerM: 3, outPerM: 15 }, 'claude-sonnet-5-5': { inPerM: 3, outPerM: 15 }, 'claude-opus-5-5': { inPerM: 5, outPerM: 25 }, 'claude-fable-5-2': { inPerM: 10, outPerM: 50 } };
+// Listepriser (USD per million tokens) per modell, til kostnadsloggen (R435: hentet 28.12.2026).
+export const PRICES = { 'claude-sonnet-5': { inPerM: 2, outPerM: 10 }, 'claude-sonnet-5-5': { inPerM: 2, outPerM: 10 }, 'claude-sonnet-5-6': { inPerM: 2, outPerM: 10 }, 'claude-opus-5-5': { inPerM: 4, outPerM: 20 }, 'claude-opus-5-6': { inPerM: 4, outPerM: 20 }, 'claude-fable-5-2': { inPerM: 8, outPerM: 40 } };
 export const priceOf = (model) => PRICES[model] || LE.price;
 export const costOf = (u, p = LE.price) => +(((u.in || 0) * p.inPerM + (u.out || 0) * p.outPerM) / 1e6).toFixed(4);
 
@@ -226,12 +229,14 @@ export async function handleTolk(body, deps) {
   // valg: testerens valg per kall vinner, så tjenestens innstilling (databasen), så standard
   const mode = v.opts.mode || (LE.modes.includes(deps.mode) ? deps.mode : LE.mode);
   let model = v.opts.model || deps.model || LE.model, usedModel = model, repaired = 0, truncated = 0; const stages = [];
-  let usage = { in: 0, out: 0 }, cost = 0;
+  let usage = { in: 0, out: 0 }, cost = 0, lastErr = '';
   const addUsage = (u) => { usage = sumUsage(usage, u); cost = +(cost + costOf(u, priceOf(usedModel))).toFixed(4); };
   const call = async (r) => {
-    try { return await deps.callClaude({ ...r, model: usedModel }); }
+    const lim = () => ({ timeoutMs: Math.max(1000, LE.wallMs - el()) });
+    try { return await deps.callClaude({ ...r, model: usedModel }, lim()); }
     catch (e) {
-      if (usedModel !== LE.fallbackModel && /\b(400|404)\b/.test(String(e && e.message || ''))) { usedModel = LE.fallbackModel; return await deps.callClaude({ ...r, model: LE.fallbackModel }); }   // modellen finnes ikke / avvist
+      lastErr = String(e && e.message || '');
+      if (usedModel !== LE.fallbackModel && /\b(400|404)\b/.test(String(e && e.message || ''))) { usedModel = LE.fallbackModel; return await deps.callClaude({ ...r, model: LE.fallbackModel }, lim()); }   // modellen finnes ikke / avvist
       throw e;
     }
   };
@@ -243,16 +248,22 @@ export async function handleTolk(body, deps) {
       const txt = textOf(ra); if (txt.length > 200) { analysis = txt.slice(0, 9000); stages.push('analyse'); }
     } catch { /* hopper over analysen */ }
   }
-  // trinn 2: scenen (tvunget verktøykall)
-  const req = buildClaudeRequest({ system: deps.system, images: v.images, answers: v.answers, schema: deps.schema, model: usedModel, analysis });
+  // trinn 2: scenen (verktøykall)
+  let req = buildClaudeRequest({ system: deps.system, images: v.images, answers: v.answers, schema: deps.schema, model: usedModel, analysis });
   let resp;
   try { resp = await call(req); }
-  catch { await done(false, { cost, reason: 'nett' }); return { status: REASONS.nett.status, body: { ok: false, reason: 'nett', message: REASONS.nett.text } }; }
+  catch (e) {   // R435: avbrutt av tidsgrensen gir egen beskjed; feilkoden fra tjenesten (bare tallet) følger med i diagnosen, så en avvist modell ikke ser ut som dårlig nett
+    const m = String(e && e.message || ''), code = (/claude (\d{3})/.exec(m) || [])[1] || '', r = code ? 'feil' : /timeout|timed out|abort/i.test(m) ? 'tid' : 'nett';
+    await done(false, { cost, reason: r }); return { status: REASONS[r].status, body: { ok: false, reason: r, message: REASONS[r].text, diag: { err: code, model: usedModel, mode, stages } } };
+  }
   let p = parseClaudeResponse(resp); addUsage(p.usage); stages.push('scene');
+  if (!p.ok && p.stop === 'end_turn') {   // R435: svarte med tekst i stedet for verktøyet: be om det én gang til
+    try { const again = { ...req, messages: [...req.messages, { role: 'assistant', content: resp.content }, { role: 'user', content: [{ type: 'text', text: 'Lever hele scenen nå ved å kalle verktøyet «lever_scene».' }] }] }; const ra = await call(again), pa = parseClaudeResponse(ra); addUsage(pa.usage); req = again; resp = ra; p = pa; } catch { /* beholder det første svaret (ugyldig) */ }
+  }
   const incomplete = (pp) => !pp.ok || pp.stop === 'max_tokens' || !pp.scene || typeof pp.scene !== 'object' || !pp.scene.room || pp.scene.units === undefined;
   if (incomplete(p) && p.stop === 'max_tokens') {   // kuttet svar: ett nytt, KORT kall (selvretting hjelper ikke på en ufullstendig scene)
     truncated = 1;
-    try { const rc = await call(buildClaudeRequest({ system: deps.system, images: v.images, answers: v.answers, schema: deps.schema, model: usedModel, compact: true, analysis })); const pc = parseClaudeResponse(rc); addUsage(pc.usage); resp = rc; p = pc; } catch { /* beholder det første svaret (ugyldig) */ }
+    try { const short = buildClaudeRequest({ system: deps.system, images: v.images, answers: v.answers, schema: deps.schema, model: usedModel, compact: true, analysis }), rc = await call(short); const pc = parseClaudeResponse(rc); addUsage(pc.usage); req = short; resp = rc; p = pc; } catch { /* beholder det første svaret (ugyldig) */ }
   }
   const prep = (pp) => { const sc = normalizeScene(scrubScene(pp.scene).scene); const fit = v.answers.measures ? fitToMeasures(sc, v.answers.measures) : sc; return { scene: fit, val: deps.validate(fit) }; };
   let out = p.ok ? prep(p) : null;
@@ -278,7 +289,7 @@ export async function handleTolk(body, deps) {
   try { check = (await deps.check(scene)) || check; } catch { check = { ran: false, why: 'feil' }; }
   const ms = el(), bot = check.ran ? (check.solvable ? 'vei' : 'ingen_vei') : 'ikke_kjort';
   await done(true, { cost, ms, warnings: val.warns.length, bot });
-  return { status: 200, body: { ok: true, scene, warnings: val.warns, check, usage: { cost_usd: cost, ms, model: usedModel, repaired, truncated, tokens_out: usage.out || 0, mode, stages }, left: { month: rsv.left_month, code: rsv.left_code } } };
+  return { status: 200, body: { ok: true, scene, warnings: val.warns, check, usage: { cost_usd: cost, ms, model: usedModel, ...(usedModel !== model ? { wanted: model, err: (/claude (\d{3})/.exec(lastErr) || [])[1] || '' } : {}), repaired, truncated, tokens_out: usage.out || 0, mode, stages }, left: { month: rsv.left_month, code: rsv.left_code } } };
 }
 
 // ---------- R164: svar raskt, hent resultatet etterpå ----------

@@ -7,7 +7,7 @@ description: Forbedre og sammenligne kvaliteten på brett laget fra bilder (tolk
 Lærdom
 - Badet var håndkuratert og gjentatt; et enkeltkall med tvunget verktøy gir ingen tenkepause, ingen selvkritikk og bare enkle bokser. Kvalitet er viktigere enn ventetid (Rune: ingen tidsgrense).
 - Moduser (⚙ → Admin → «Bildetolkning: modell/modus (test)»; standard i `tlm_le_settings`): `direkte` 1 kall, `tenk` analyse så scene, `tenk_kritikk` + kritikkrunde mot bildene (ca. 3 kall).
-- Modeller: `claude-sonnet-4-5`, `claude-sonnet-5-5`, `claude-opus-5-5`, `claude-fable-5-2`. Opus/Fable-priser i `PRICES` er anslag.
+- Modeller (v2.513): `claude-sonnet-5-5`, `claude-sonnet-5-6`, `claude-opus-5-5`, `claude-opus-5-6`, `claude-fable-5-2`. De avviser tvunget `tool_choice` (400): bruk `auto`. De tenker alltid, så tenking teller i `max_tokens`. Opus 5.6 krever 30 dagers lagring hos Anthropic.
 - Målinger (bredde/dybde/høyde) gjør størst forskjell: `fitToMeasures` skalerer alt. `normalizeScene` fyller inn manglende `units`/`room`/start/mål.
 - Møbelmaler med ekte former (R182: sofa, seng, skrivebord, bord, hylle, lampe, puff, koffert) som `shaped` kinds gir mer gjenkjennelige rom enn bokser.
 

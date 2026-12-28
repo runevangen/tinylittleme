@@ -187,7 +187,7 @@ const flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (v && typeof v
 assert.deepEqual(flat(LEDITOR_TEXT.en).sort(), flat(LEDITOR_TEXT.nb).sort(), 'nb og en har samme nøkler');
 for (const r of [...Object.keys(REASONS), 'kode_mangler', 'bilder_mangler', 'avbrutt', 'maal', 'scene', 'form', 'stor', 'fullt']) for (const l of ['nb', 'en']) assert.ok(lerr(l, r) && lerr(l, r) !== lerr(l, 'zzz_ukjent') || r === 'feil', `${l} ${r}`);
 for (const l of ['nb', 'en']) { const all = JSON.stringify(LEDITOR_TEXT[l]); assert.doesNotMatch(all, /\b(trykk|press) (på )?(mellomrom|space|enter|[wasd])\b/i); assert.ok(lverdict(l, 'hjelp', 2) && lverdict(l, 'novei')); }
-assert.match(ltx('nb', 'consent'), /slettes/); assert.match(ltx('nb', 'consent'), /Ingen bilder lagres/); assert.equal(ltx('nb', 'working').length, 3);
+assert.match(ltx('nb', 'consent'), /slettes/); assert.match(ltx('nb', 'consent'), /Vi lagrer ingen bilder/); for (const l of ['nb', 'en']) assert.match(ltx(l, 'consent'), /30 da/, 'R435: teksten sier hvor lenge Anthropic kan ha bildene'); assert.equal(ltx('nb', 'working').length, 3);
 
 // innhekting: moduler i files, valg i SETTINGS (test), hekter i main.js, logEv
 const idx = fs.readFileSync('index.html', 'utf8'), mainJs = fs.readFileSync('main.js', 'utf8');

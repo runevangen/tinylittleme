@@ -8,8 +8,8 @@ import { handleJobRequest, LE, JOB, REASONS } from '../_shared/leveleditor_logic
 import { validateScene } from '../_shared/validate_scene.js';
 import { PROMPT, SCHEMA } from '../_shared/generated.js';
 
-// R183: ingen stram tidsgrense: tjenesten gir seg ikke selv; jobber regnes som døde først etter 12 min
-LE.budgetMs = 540000; JOB.staleMs = 12 * 60 * 1000;
+// R435: Supabase (gratis) stopper bakgrunnsjobben etter 150 s. Kallene avbrytes ved LE.wallMs (140 s), kritikkrunden starter bare før 75 s, og en jobb uten svar regnes som død etter 3 min
+LE.budgetMs = 75000; JOB.staleMs = 3 * 60 * 1000;
 
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
@@ -79,8 +79,8 @@ Deno.serve(async (req: Request) => {
         system: sp.prompt, schema: sp.schema, model, mode,
         reserve: (code: string, photos: number) => db.rpc('tlm_le_reserve', { p_code: code, p_photos: photos }),
         finish: (f: Record<string, unknown>) => db.rpc('tlm_le_finish', { p_id: f.id, p_ok: f.ok, p_cost: f.cost, p_ms: f.ms, p_warnings: f.warnings, p_bot: f.bot, p_reason: f.reason }),
-        callClaude: async (reqBody: unknown) => {
-          const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, body: JSON.stringify(reqBody) });
+        callClaude: async (reqBody: unknown, lim?: { timeoutMs?: number }) => {
+          const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, body: JSON.stringify(reqBody), signal: AbortSignal.timeout(lim?.timeoutMs || LE.wallMs) });
           if (!r.ok) { const t = await r.text(); console.error('claude', r.status, t.slice(0, 300)); throw new Error('claude ' + r.status + ' ' + t.slice(0, 200)); }
           return await r.json();
         },

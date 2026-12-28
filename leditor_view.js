@@ -208,7 +208,7 @@ export function createLeditorView(ctx) {
     if (res.ok) { setK(FAIL_KEY, null); setK(DONE_KEY, { scene: res.scene, usage: res.usage || { cost_usd: 0, ms: 0 }, at: Date.now() }); setK(BG_KEY, null); logEv?.('leveleditor', `bakgrunnsjobb ferdig etter ${Math.round((Date.now() - t0) / 1000)} s`); ctx.toast?.(T('bgDone')); ctx.onDone?.(); }
     else { setK(BG_KEY, res.job ? { job: res.job, at: Date.now(), answers: run.answers } : null); logEv?.('leveleditor', `bakgrunnsjobb feilet: ${res.reason}`); ctx.toast?.(T('bgFail', lerr(L(), res.reason))); setK(FAIL_KEY, { reason: res.reason, at: Date.now() }); ctx.onDone?.(); }
   }
-  const KEEP_PHOTOS = ['nett', 'feil', 'tolkning', 'avbrutt'];
+  const KEEP_PHOTOS = ['nett', 'tid', 'feil', 'tolkning', 'avbrutt'];
   async function make() {
     if (busy) return; busy = true; setK(FAIL_KEY, null); const run = S; const t0 = Date.now(); abort = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const el = root(); let step = 0;
@@ -236,7 +236,7 @@ export function createLeditorView(ctx) {
   function accept(res, t0) {
     setK(BG_KEY, null); setK(FAIL_KEY, null);
     S.photos.length = 0;
-    S.scene = res.scene; S.usage = res.usage || { cost_usd: 0, ms: 0 }; logEv?.('leveleditor', `tolket: ${S.usage.model || '?'} · ${S.usage.mode || '?'} · trinn ${(S.usage.stages || []).join('+') || '?'} · ${S.usage.cost_usd ?? '?'} USD · ${Math.round((S.usage.ms || 0) / 1000)} s`); S.name = defaultName(res.scene);
+    S.scene = res.scene; S.usage = res.usage || { cost_usd: 0, ms: 0 }; logEv?.('leveleditor', `tolket: ${S.usage.model || '?'}${S.usage.wanted ? ` (i stedet for ${S.usage.wanted}, feil ${S.usage.err || '?'})` : ''} · ${S.usage.mode || '?'} · trinn ${(S.usage.stages || []).join('+') || '?'} · ${S.usage.cost_usd ?? '?'} USD · ${Math.round((S.usage.ms || 0) / 1000)} s`); S.name = defaultName(res.scene);
     const room = sceneToRoom(res.scene); S.room = room; if (room.scene) S.scene = room.scene;
     if (!room.ok) { logEv?.('leveleditor', `scene ble ikke brett: ${room.reason}${room.detail ? ' (' + room.detail + ')' : ''} · ${summarizeScene(S.scene)}`); failed(room.reason); return; }
     if (room.autoGoal) logEv?.('leveleditor', `auto-mål på ${room.autoGoal}`);
