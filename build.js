@@ -9,7 +9,7 @@ import {
 import { ZOOM_STEP, gridForScale, anchorRadius, zoomAbout, zoomStep, freeCenter, isDoubleTap, dblTapView, zoomLabel } from './build_zoom.js';   // R44
 import { capacityGen, capacity } from './build_capacity.js';
 import { bendOf, captureRest, bendPose, weakest, showWeak, weakCss, BEND_DEF } from './build_bend_logic.js';   // R220: synlig bøyning og «Svakest her»
-import { createSpringSound, createLiveSound, sndLog } from './audio_events_logic.js';   // R196: lyd på fjær, trinse, live-vekt
+import { createSpringSound, createLiveSound, createBendSound, bendLine, sndLog } from './audio_events_logic.js';   // R196: lyd på fjær, trinse, live-vekt
 import { liveState, liveStep, liveLimit, liveLoad, antStanding, maxLoad, FIG_LOAD, CARRY_LOAD, DEFL_RATE, DEFL_MAX, stiffOf } from './build_live_logic.js';   // R49b: live-vekt i verdenen   // R49a1: «Tåler X»-måler
 import { trussHelp, helpKey } from './build_truss.js';   // R49a2: ledd som kan svinge og slanke deler
 import { sagBoxes } from './build_step3d_logic.js';
@@ -310,7 +310,7 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
   function hideWorld(id) { const g = worldMeshes.get(id); if (g) { scene.remove(g); g.traverse?.((o) => { o.geometry?.dispose?.(); if (!worldTex_shared(o.material)) o.material?.dispose?.(); }); worldMeshes.delete(id); } }
   // R49b: live-vekt i verdenen (build_live_logic.js). Av som standard: da gjør ingenting her noe.
   const bendK = () => bendOf(getBend?.() ?? BEND_DEF);   // R220: forsterkning av nedbøyning (1 = som før)
-  const spSnd = createSpringSound(), liveSnd = createLiveSound(), spLogged = new Set();   // R196: lyd på fjær, trinse og live-vekt
+  const spSnd = createSpringSound(), liveSnd = createLiveSound(), bendSnd = createBendSound(), bendLog = [], spLogged = new Set();   // R196: lyd på fjær, trinse og live-vekt
   const liveSt = new Map();                  // stedets id -> { st, cap, key, parts: Map(del-id -> { boxes, mesh, applied }), still }
   const livePid = (site, id) => (worldDbl.has(site.id) ? id.replace(/_[fbd]$/, '') : id);   // R421: dobbel bro har to plan og et dekk per del
   // R421: bygget som én bøyelinje: festene, og maskene med hjørnene delt langs broen. null = gammel måte (vippe, bygg uten to fester)
@@ -422,7 +422,10 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
       }
       if (figBroke && !bnc && bounceHere()) bounceStart(site, r.broke);   // R339: tiny hopper tilbake til kanten, broen settes opp igjen når han har landet
       figBroke = false;
-      { const bs = liveSnd.bend(site.id, r.maxDefl / bendK()); if (bs) { audio?.blive?.(bs.kind, bs.k); logEv('bygg', sndLog('blive', 'bend', bs.k)); } }
+      if (e.sag && getTension() !== false && e.still > 0) {   // R422: knirk etter bøyningen der tiny står
+        const G = e.sag, bs = bendSnd.step(site.id, sagAt(G.sup, G.st.u0 ?? 0, G.st.u0 ?? 0, G.st.amp) / bendK(), tNow, matOfType(wp.find((p) => p.id === e.part)?.type)); if (bs) { audio?.blive?.(bs.kind, bs.k, bs.pitch, bs.mat); if (bendLog.push(bs) > 20) bendLog.shift(); }
+      } else if (e.sag && getTension() !== false) { const s = bendSnd.end(site.id); if (s) logEv('bygg', bendLine(site.id, s)); }
+      else { const bs = liveSnd.bend(site.id, r.maxDefl / bendK()); if (bs) { audio?.blive?.(bs.kind, bs.k); logEv('bygg', sndLog('blive', 'bend', bs.k)); } }
       if (r.maxDefl > 0.05 && !e.lastOn) { e.lastOn = true; logEv('bygg', `live-vekt: nedbøyning ${site.id}, største ${r.maxDefl.toFixed(2)} enheter`); } else if (r.maxDefl < 0.01) e.lastOn = false;
     }
   }
@@ -1965,7 +1968,7 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
     siteInfo: () => (active ? { id: active.id, w: active.w, h: active.h, anchors: siteAnchors(active) } : null), ghostNodes: () => (active && lhOpen && lhAvail() && grid.on() ? (gridGhostOf(active)?.pts || []).map((p) => ({ u: p.u, v: p.v })) : []),   /* R289: VIS LØSNING-skissen (layout-testen) */ gridNodes: () => (active && getB(active).rg ? getB(active).rg.nodes.map((n) => ({ id: n.id, u: n.u, v: n.v, fixed: !!n.fixed })) : []),   // R200: til tester på mobil (Playwright)
     screenPos: (u, v) => (active && view ? toScreen(view, W, H, u, v) : null),   // til tester på mobil (Playwright)
     starsMap, bonusOpen, get lastResult() { return winRes; }, get round2() { return winR2; }, get cap() { return capRes; },
-    live: { state: (id) => { const e = liveSt.get(id); return e ? { sag: e.sag ? { sup: e.sag.sup, amp: e.sag.st.amp, u0: e.sag.st.u0 } : null, cap: e.cap, defl: [...e.st.defl], broken: [...e.st.broken], max: e.st.max, part: e.part || null } : null; } },   // R49b: til tester
+    live: { bendSnd: bendLog, state: (id) => { const e = liveSt.get(id); return e ? { sag: e.sag ? { sup: e.sag.sup, amp: e.sag.st.amp, u0: e.sag.st.u0 } : null, cap: e.cap, defl: [...e.st.defl], broken: [...e.st.broken], max: e.st.max, part: e.part || null } : null; } },   // R49b: til tester
     hopTick,   // R339: main.js lar hoppet tilbake til kanten styre figuren
     bounce: () => (bnc ? { site: bnc.site.id, ids: bnc.ids.slice(), t: bnc.hop.t, dur: bnc.hop.dur, to: { ...bnc.hop.to } } : null), bounceWatch: () => ({ safe: bw.safe ? { ...bw.safe } : null, onBuilt: bw.onBuilt, on: bounceHere() }),   // R339: til tester
     world: { get on() { return inWorld(); }, get view() { return view ? { ...view } : null; }, get site() { return active; }, cam: () => worldCamNow(), cine3d: () => c3v.cam(), c3obs: () => (c3v.on ? c3v.obs : null), c3hits: (p) => c3v.hits(p),   /* R331: 3D-tiny står på dekket og aldri inne i en del */ get trans() { return wtrNow(); }, fig: () => (inWorld() && sim && heroFig && heroFig.sim === sim ? heroFig : null), wizLook: () => wzLook(),   /* R304: 3D-tiny */ redraw: redrawWorld, texStats: () => (btex ? btex.stats() : null), commit: (id) => { const s = sites.find((q) => q.id === id); return s ? commitWorld(s, 'kode') : 0; }, uncommit: (id) => { const s = sites.find((q) => q.id === id); if (s) uncommitWorld(s, 'kode'); }, info: (id) => { const g = worldMeshes.get(id), bx = (LEVEL.boxes || []).filter((q) => q.built === id).map((q) => ({ id: q.id, min: q.min, max: q.max })), ms = []; g?.updateMatrixWorld?.(true); g?.children.forEach((m) => { const bb = new THREE.Box3().setFromObject(m); ms.push({ min: bb.min.toArray(), max: bb.max.toArray() }); }); return { boxes: bx, meshes: ms, placed: worldPlaced.get(id) || [] }; } },   // R116: til tester

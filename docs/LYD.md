@@ -110,6 +110,7 @@ Revisjon av hendelser som kom etter R99 (v2.76). Alle nye lyder er syntetiserte,
 | Fjær strekkes / slipper (R51) | stille | `bspring` (strekk: stigende «sproing», slipp: fallende svinger); kommer når strekket endrer seg raskt, ikke i ro |
 | Trinse, tauet renner (R51) | stille | `bpulley` (tørt «rrrt», høyst ca. 6 per sekund, bare mens tauet beveger seg) |
 | Live-vekt: bygget bøyer seg (R49b) | stille (brudd hadde `bbreak`) | `blive` «bend» (tregt knirk, én gang per bøyning); bruddet er som før `bbreak` |
+| Broen bøyer seg under Tiny i rommet (R422) | ett fast knirk per tur | `blive` «creak»: nytt knirk når bøyningen har økt med 18 % av fullt, svakt når den slipper; tonehøyde 1,0 → 0,55 og styrke etter bøyningen; tre, stål og tau har hver sin klang |
 | Live-vekt: maur på bygget (R49c) | stille | `blive` «ants» (tre små tikk) første gang maur kommer på bygget |
 | Hint etter 3 feil, VIS MEG (R142) | stille | `bhelp`: hint (to toner), VIS MEG (tre toner) |
 | Sekvensen over bygget (R142) | stille | `bseq`: start (svisj) og slutt (dunk + tone) |

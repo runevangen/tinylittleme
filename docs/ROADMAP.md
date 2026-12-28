@@ -38,6 +38,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R422 · Fra Rune: lyd når broen bøyer seg (v2.499)
+Knirk i rommet følger bøyningen der Tiny står (`createBendSound` i `audio_events_logic.js`, `blive` «creak» i `audio.js`): dypere og kraftigere ved mer bøyning, svakt når den slipper, stille i ro. Gjelder alle brobrett og Byggeskolen.
+
 ### [x] R421 · Fra Rune: broen gir etter i rommet (v2.498)
 Én bøyelinje for hele broen mellom festene (`build_sag_logic.js`); masker og kollisjonsbokser følger samme linje. Gjelder alle brobrett og Byggeskolen, også dobbel bro. Bæreevnen regnes i små biter, så første steg ikke hakker. Vippe og bygg uten to fester bruker den gamle måten.
 

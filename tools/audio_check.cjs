@@ -7,7 +7,8 @@ const base = process.argv[2] || 'http://localhost:8766';
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const pg = await b.newPage();
   const errs = []; pg.on('pageerror', (e) => errs.push(String(e)));
-  await pg.goto(base + '/index.html');
+  // R422: en tom side (404) på samme adresse. Med index.html startet hele spillet samtidig, og målingen ble aldri ferdig uten GPU
+  await pg.goto(base + '/tom-side');
   const res = await pg.evaluate(async () => {
     const { createAudio } = await import('./audio.js');
     const SR = 44100;
@@ -82,7 +83,7 @@ const base = process.argv[2] || 'http://localhost:8766';
     out.b_stars3 = stats(await render(1.8, (a) => a.bstars(3)), 0, SR * 1.5);
     out.b_creak_low = stats(await render(0.8, (a) => a.bcreak(0.2)), 0, SR * 0.5);
     // R196: lyd på nye hendelser (fjær, trinse, live-vekt, hint, sekvens, nødvendig bygg, skannet rom)
-    const EV = { e_spring_stretch: [0.6, (a) => a.bspring('stretch', 0.8)], e_spring_release: [0.6, (a) => a.bspring('release', 0.8)], e_pulley: [0.4, (a) => a.bpulley(0.8), 0.12], e_live_bend: [0.8, (a) => a.blive('bend', 0.8)], e_live_ants: [0.5, (a) => a.blive('ants'), 0.25], e_help_hint: [0.7, (a) => a.bhelp('hint')], e_help_show: [0.8, (a) => a.bhelp('show')], e_seq_start: [0.6, (a) => a.bseq('start')], e_seq_done: [0.6, (a) => a.bseq('done')], e_req_open: [0.5, (a) => a.breq('open')], e_req_close: [0.5, (a) => a.breq('close')], e_req_card: [0.7, (a) => a.breq('card')], e_scan_fit: [0.8, (a) => a.bscan('fit')], e_scan_stairs: [0.6, (a) => a.bscan('stairs')] };
+    const EV = { e_spring_stretch: [0.6, (a) => a.bspring('stretch', 0.8)], e_spring_release: [0.6, (a) => a.bspring('release', 0.8)], e_pulley: [0.4, (a) => a.bpulley(0.8), 0.12], e_live_bend: [0.8, (a) => a.blive('bend', 0.8)], e_live_creak_lite: [0.9, (a) => a.blive('creak', 0.6, 0.95, 'wood')], e_live_creak_mye: [0.9, (a) => a.blive('creak', 0.6, 0.55, 'wood')], e_live_creak_steel: [0.9, (a) => a.blive('creak', 0.9, 0.7, 'steel')], e_live_creak_rope: [0.9, (a) => a.blive('creak', 0.9, 0.7, 'rope')], e_live_ants: [0.5, (a) => a.blive('ants'), 0.25], e_help_hint: [0.7, (a) => a.bhelp('hint')], e_help_show: [0.8, (a) => a.bhelp('show')], e_seq_start: [0.6, (a) => a.bseq('start')], e_seq_done: [0.6, (a) => a.bseq('done')], e_req_open: [0.5, (a) => a.breq('open')], e_req_close: [0.5, (a) => a.breq('close')], e_req_card: [0.7, (a) => a.breq('card')], e_scan_fit: [0.8, (a) => a.bscan('fit')], e_scan_stairs: [0.6, (a) => a.bscan('stairs')] };
     for (const [k, [secs, fn, win]] of Object.entries(EV)) out[k] = stats(await render(secs, fn), 0, Math.floor(SR * (win || secs)) - 1);   // vindu = lengden på selve lyden, så stillhet etter den ikke drar RMS ned
     out.b_creak_high = stats(await render(0.8, (a) => a.bcreak(1.3)), 0, SR * 0.5);
     out.b_break = stats(await render(0.8, (a) => a.bbreak()), 0, SR * 0.5);
@@ -172,6 +173,7 @@ const base = process.argv[2] || 'http://localhost:8766';
     ok(identical === 0, `${name}: to påfølgende er identiske`);
   }
   // R196: nye hendelser: hørbare, ikke klipp, svakere enn skritt og landing; variasjon aldri lik på rad; minst 3 varianter per underlag
+  ok(res.e_live_creak_mye.centroid < res.e_live_creak_lite.centroid * 0.85, 'R422: mer bøyning skal låte dypere');
   for (const k of Object.keys(res).filter((x) => x.startsWith('e_'))) { ok(!res[k].nan, `${k} har NaN`); ok(res[k].rms > 0.002, `${k} er stille eller for svak (${res[k].rms})`); ok(res[k].peak < 0.95, `${k} klipper (${res[k].peak})`); ok(res[k].peak <= res.step_wood.peak, `${k} er sterkere enn skritt (${res[k].peak} mot ${res.step_wood.peak})`); }
   for (const [k, v] of Object.entries(var_ev || {})) {
     let same = 0, ident = 0; for (let i = 1; i < v.vars.length; i++) { if (v.vars[i].idx === v.vars[i - 1].idx) same++; if (v.segs[i].rms === v.segs[i - 1].rms && v.segs[i].centroid === v.segs[i - 1].centroid) ident++; }

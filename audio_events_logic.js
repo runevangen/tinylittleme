@@ -7,7 +7,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const EVENT_SOUNDS = {
   bspring: ['stretch', 'release'],          // R51: fjær som strekkes og slipper
   bpulley: ['run'],                          // R51: tauet renner over trinsen
-  blive: ['bend', 'ants'],                   // R49b/R49c: bygget bøyer seg, maur på bygget
+  blive: ['bend', 'ants', 'creak'],          // R49b/R49c: bygget bøyer seg, maur på bygget. R422: knirk som følger bøyningen
   bhelp: ['hint', 'show'],                   // R142: hint og VIS MEG
   bseq: ['start', 'done'],                   // R142: figuren går over bygget
   breq: ['open', 'close', 'card'],           // R141: nødvendig bygg: byggeskjermen åpner/lukker, kortet
@@ -47,6 +47,28 @@ export function createSpringSound(cfg = SP) {
     reset() { st.clear(); },
   };
 }
+
+// R422 (fra Rune): lyden av broen i rommet følger hvor mye den bøyer seg under tiny, så man hører hvor sterk den er.
+// Ett knirk hver gang bøyningen har økt med `up`, et svakt når den slipper med `down`; stille når tiny står i ro. Mer bøyning = dypere og kraftigere.
+export const BEND = { full: 0.3, min: 0.08, up: 0.18, down: 0.35, gap: 0.3, low: 0.55 };   // full: bøyning (enheter, uten forsterkning) som gir dypest knirk; gap: s mellom knirk; low: tonehøyden ved full bøyning
+export const bendPitch = (r, o = BEND) => 1 - (1 - o.low) * clamp(r, 0, 1);
+export function createBendSound(o = BEND) {
+  const st = new Map();
+  return {
+    // d = bøyningen under tiny (enheter), t = tid (s). Retur: { snd, kind, k, pitch, mat } eller null
+    step(site, d, t, mat = 'wood') {
+      let s = st.get(site); if (!s) st.set(site, s = { ref: 0, last: -1e9, n: 0, max: 0 });
+      const r = clamp(d / o.full, 0, 1); s.max = Math.max(s.max, r);
+      if (r < o.min) { s.ref = 0; return null; }
+      const up = r - s.ref >= o.up, down = s.ref - r >= o.down; if ((!up && !down) || t - s.last < o.gap) return null;
+      s.ref = r; s.last = t; s.n++;
+      return { snd: 'blive', kind: 'creak', k: down ? 0.25 : 0.3 + 0.7 * r, pitch: bendPitch(r, o), mat };
+    },
+    // figuren er av broen: retur { n, max } hvis den laget lyd (til loggen), ellers null
+    end(site) { const s = st.get(site); st.delete(site); return s && s.n ? { n: s.n, max: s.max } : null; },
+  };
+}
+export const bendLine = (id, s) => `R422 lyd av bøyning ${id}: ${s.n} knirk, største bøyning ${Math.round(s.max * 100)} % av fullt`;
 
 // live-vekt: bøyer seg (første gang over terskel per sted) og maur kommer på bygget. Gir kind eller null.
 export function createLiveSound(defl = 0.05) {

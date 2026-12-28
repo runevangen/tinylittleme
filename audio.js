@@ -347,7 +347,14 @@ export function createAudio(ctx, opts = {}) {
   });
   // R341: kort stillhet (dur sekunder): alt dempes raskt og kommer tilbake akkurat når bruddlyden spilles
   const bhush = (dur = 0.3) => { const t = now(), g = duck.gain, d = clamp(dur, 0.05, 1); g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0.03, t + 0.04); g.setValueAtTime(0.03, t + d - 0.01); g.linearRampToValueAtTime(1, t + d); };
-  const blive = (kind = 'bend', k = 0.5) => use('blive', () => {
+  const blive = (kind = 'bend', k = 0.5, pitch = 1, mat = 'wood') => use('blive', () => {
+    if (kind === 'creak') {   // R422: broen gir etter under tiny. Lav pitch = mye bøyning. Overtonene (sagtann + smalt sus) bærer på små høyttalere, der bassen ikke høres
+      const a0 = clamp(k, 0.15, 1), a = 2.6 * a0, p = clamp(pitch, 0.5, 1.1), len = 0.2 + 0.3 * (1 - p) + 0.1 * a0;
+      if (mat === 'steel') { tone({ freq: 150 * p, freq2: 118 * p, type: 'sawtooth', gain: 0.045 * a, attack: 0.04, decay: len + 0.1 }); tone({ freq: 980 * p, freq2: 860 * p, type: 'sine', gain: 0.02 * a, attack: 0.03, decay: len + 0.15 }); }
+      else if (mat === 'rope' || mat === 'cable') { tone({ freq: 430 * p, freq2: 350 * p, type: 'triangle', gain: 0.05 * a, attack: 0.03, decay: len }); burst({ type: 'bandpass', freq: 2600 * p, q: 3, gain: 0.03 * a, attack: 0.02, decay: len * 0.6 }); }
+      else { const f = 235 * p, deep = clamp((1 - p) / 0.45, 0, 1); tone({ freq: f, freq2: f * 0.78, type: 'sawtooth', gain: 0.05 * a * (1 - 0.6 * deep), attack: 0.03, decay: len }); tone({ freq: f * 2, freq2: f * 1.56, type: 'triangle', gain: 0.09 * a * deep, attack: 0.04, decay: len + 0.08 }); for (let i = 0; i < 3; i++) burst({ type: 'bandpass', freq: 1150 * p * p, q: 4, gain: 0.06 * a, attack: 0.004, decay: 0.05, delay: 0.02 + i * len * 0.3 }); }   // tre: tre små rykk i fibrene over en synkende tone
+      return;
+    }
     if (kind === 'ants') [0, 0.07, 0.15].forEach((d, i) => tone({ freq: 1750 + i * 230, type: 'triangle', gain: 0.03, attack: 0.001, decay: 0.03, delay: d }));   // små maurføtter
     else { const a = clamp(k, 0.2, 1); tone({ freq: 118, freq2: 150 + 40 * a, type: 'sawtooth', gain: 0.04 * (0.5 + a / 2), attack: 0.05, decay: 0.32 }); burst({ type: 'bandpass', freq: 800, q: 2, gain: 0.03 * a, attack: 0.04, decay: 0.2 }); }   // tregt knirk
   });
@@ -454,7 +461,7 @@ export function createAudio(ctx, opts = {}) {
       case 'btension': btension('wood', 0.4, 1); btension('steel', 0.8, 1.3); btension('rope', 1, 1.5); break;
       case 'bwizard': bwizard('cast'); bwizard('fly'); break;
       case 'bcomic': bcomic('fall'); bcomic('goal', 1); break;
-      case 'blive': blive('bend', 0.7); blive('ants'); break;
+      case 'blive': blive('creak', 0.5, 0.95); blive('ants'); break;
       case 'bhelp': bhelp('hint'); bhelp('show'); break;
       case 'bseq': bseq('start'); bseq('done'); break;
       case 'breq': breq('open'); breq('close'); break;
