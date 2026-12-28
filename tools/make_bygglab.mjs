@@ -168,10 +168,11 @@ SITES.forEach((s, i) => {
   objects.push(o(`ped_b${k}`, 'box', 'wood', COLB[i % 2], k === N ? [bStart, W - 25, 0, TOP + rise, 0, 200] : [bStart, xc + 75, 0, TOP + rise, ZA, ZB]));   // den siste sokkelen går over hele dybden (gulvet kan nås rett opp på den)
   // R423: øya står på gulvet midt i gapet; stang og stolper er pynt bak byggeplanet som viser hvor de høye festene sitter
   if (s.island) objects.push(o(`oy_${k}`, 'box', 'fabric', '#3f7d8a', [xc + s.island[0] * U, xc + s.island[1] * U, 0, TOP, ZC - 20, ZC + 20], { help: 'Øya\nEn tykk bok midt i gapet. Broen kan hvile her.' }));
-  const pynt = (id, x0, x1, y0, y1, col, mat = 'wood') => objects.push(o(`${id}_${k}`, 'box', mat, col, [x0, x1, y0, y1, ZC - 16, ZC - 13], { decor: true }));
-  if (s.key === 'stang') { pynt('stang', xc - 45, xc + 45, TOP + 29, TOP + 31, '#aab4bd', 'metal'); pynt('stangv', xc - 45, xc - 43, TOP, TOP + 29, '#aab4bd', 'metal'); pynt('stangh', xc + 43, xc + 45, TOP, TOP + 29, '#aab4bd', 'metal'); }
-  if (s.key === 'enside') pynt('stolpe', xc - 23, xc - 20, TOP, TOP + 21, '#6b5338');
-  if (s.key === 'skjev') pynt('stolpe', xc + 20, xc + 23, TOP, TOP + 21, '#8a5620');
+  const pynt = (id, x0, x1, y0, y1, col, mat = 'wood', zf = -13) => objects.push(o(`${id}_${k}`, 'box', mat, col, [x0, x1, y0, y1, ZC - 16, ZC + zf], { decor: true }));
+  const arm = (x, v, col, mat) => pynt('arm', x - 1.5, x + 1.5, TOP + v - 1, TOP + v + 1, col, mat, 11);   // R429 (fra Rune): arm fra stolpen eller stangen ut over broen, så tauet henger i noe
+  if (s.key === 'stang') { pynt('stang', xc - 45, xc + 45, TOP + 29, TOP + 31, '#aab4bd', 'metal'); pynt('stangv', xc - 45, xc - 43, TOP, TOP + 29, '#aab4bd', 'metal'); pynt('stangh', xc + 43, xc + 45, TOP, TOP + 29, '#aab4bd', 'metal'); arm(xc, 30, '#aab4bd', 'metal'); }
+  if (s.key === 'enside') { pynt('stolpe', xc - 23, xc - 20, TOP, TOP + 21, '#6b5338'); arm(xc - 20.5, 20, '#6b5338'); }
+  if (s.key === 'skjev') { pynt('stolpe', xc + 20, xc + 23, TOP, TOP + 21, '#8a5620'); arm(xc + 20.5, 20, '#8a5620'); }
   const top = TOP + rise, fx = xc + 62;
   objects.push(o(`flagg_stang_${k}`, 'box', 'plastic', '#f5f1e8', [fx - 0.8, fx + 0.8, top, top + 30, ZC - 0.8, ZC + 0.8], { decor: true }));
   objects.push(o(`flagg_duk_${k}`, 'box', 'fabric', '#e0453a', [fx + 0.8, fx + 12, top + 20, top + 30, ZC - 0.5, ZC + 0.5], { decor: true }));

@@ -38,6 +38,11 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R429 · Fra Rune: tauet henger ikke lenger i lufta (v2.506)
+**Bakgrunn:** stolpen og stangen sto bak broen, så tauet sluttet i lufta foran dem (sted 20).
+**Gjort:** en arm går fra stolpen eller stangen og ut over hele broen, der festet sitter. Byggingen og fysikken er som før.
+**Test:** `test_gaps.mjs` krever at hvert høyt feste sitter i en arm som henger sammen med stolpen.
+
 ### [x] R428 · Fra Rune: nye gap inn i rommene (v2.505)
 **Bakgrunn:** de fem nye gapene ble bygd i Byggeskolen først (R423). Rune valgte å flytte dem inn i rommene.
 **Gjort:** Stuen har boka midt i gapet, Badebroen henges fra dusjstangen, Lekerommet går bratt opp til tårnet, Kjøkkenet på nivå 6 har fester bare på Tinys side, og Verkstedet har skjeve fester. Oppgavene hentes fra Byggeskolens scene, så skolen og rommene er like. Broer på de gamle gapene må bygges på nytt; resten av framgangen er uendret. Rettet samtidig, også i Byggeskolen: en støtte fra et feste i veggen ble merket som «ikke festet i en trekant» selv om broen holdt.

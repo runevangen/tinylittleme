@@ -1,6 +1,7 @@
 // R146: NYTT-menyen på to språk. id (fra changes_data.js) → [kortere norsk tittel eller null (da brukes title i changes_data.js), engelsk tittel, engelsk «slik tester du»].
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
+  'r429-tau-arm': [null, 'The rope hangs from an arm out over the bridge, no longer from thin air.', 'Main menu → BUILD SCHOOL. Tap ⋯ at the top, then NEW GAPS: PLACES 17–21, and go to place 20 with ▶. Build the bridge with ROPE from the high anchor and tap TRY.'],
   'r428-gap-stue': [null, 'Living room: a thick book stands in the middle of the gap, and the bridge can rest on it.', 'Open the Living room, climb onto the sofa and tap BUILD at the edge. Build triangles on both sides of the book and tap TRY. A bridge you had there must be built again.'],
   'r428-gap-badebro': [null, 'Bath bridge: hang the bridge in rope from the shower rail.', 'Open Build · Bath bridge and tap BUILD at the edge of the tub. Lay the road in WOOD, hang it in ROPE from the rail and tap TRY.'],
   'r428-gap-leke': [null, 'Playroom: the tower is higher than your edge, so the bridge goes steeply up.', 'Open the Playroom, go up on the platform and tap BUILD. Build up to the tower, prop it against the tower wall and tap TRY.'],

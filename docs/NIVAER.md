@@ -111,6 +111,7 @@ Hvert sted har én oppgave som lærer ett poeng (oppgavetekst `lab.task.<nøkkel
 - **Kjøkkenet på nivå 6 (`kjk6_enside`, bare din side):** 40 cm mot kjøleskapet, speilvendt (`mirror`), fordi Tiny kommer fra høyre. Nivå 3 · Kjøkkenet har en stige opp og ikke et gap, så det er uendret.
 - **Verkstedet (`verksted_skjev`, skjeve fester):** 40 cm over porten, med et lavt feste på den ene veggen og et høyt på den andre.
 - Nye id-er på stedene gjør at en gammel bro, gamle stjerner og beste-lister for de gamle gapene ikke leses; resten av framgangen i rommet er uendret. Det lette brettet (Ekspert og valget `buildrequired` av) har fortsatt sine gamle steder (`leke1`, `stue1`, `verksted1`).
+- **Armer (R429):** de høye festene sitter i en arm ut over broen (`gap_arm`, i skolen `arm_<sted>`), festet i stolpen eller stangen bak. Det er pynt; fysikken bruker bare festepunktet.
 - Test: `test_gaps.mjs` (lik skolen, fasit i alle fysikker, en rett rad ryker, ruta, boka kan ikke hoppes til) og `node tools/live_gaps.cjs <utmappe>` (iPhone 14: gammel lagring, fasit, PRØV, gå over broen i rommet).
 - `oy` (17): Øya midt i (tenkt til Stua). Gap 12 med en tykk bok fra u 0 til 2 (tredje `deck`-boks, fester på begge kanter). Lang og kort side; trekanter på begge. `massK` 3, `famMassK` 6.
 - `stang` (18): Heng fra stangen (Badebroen). Gap 8 og ett feste 6 over midten; veien henger i en vifte av tau. `massK` 4, `famMassK` 6.

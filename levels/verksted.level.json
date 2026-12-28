@@ -448,6 +448,40 @@
    ],
    "color": 9066016,
    "material": "wood"
+  },
+  {
+   "shape": "box",
+   "id": "gap_arm",
+   "kind": "box",
+   "pos": [
+    29.6,
+    25.2,
+    -20.5
+   ],
+   "size": [
+    0.6,
+    0.4,
+    5.4
+   ],
+   "color": 9066016,
+   "material": "wood"
+  },
+  {
+   "shape": "box",
+   "id": "gap_knekt",
+   "kind": "box",
+   "pos": [
+    21.2,
+    19.8,
+    -20.5
+   ],
+   "size": [
+    0.6,
+    2,
+    5.4
+   ],
+   "color": 9066016,
+   "material": "wood"
   }
  ],
  "hints": [
@@ -1061,6 +1095,40 @@
        0.6,
        4.2,
        0.6
+      ],
+      "color": 9066016,
+      "material": "wood"
+     },
+     {
+      "shape": "box",
+      "id": "gap_arm",
+      "kind": "box",
+      "pos": [
+       29.6,
+       25.2,
+       -20.5
+      ],
+      "size": [
+       0.6,
+       0.4,
+       5.4
+      ],
+      "color": 9066016,
+      "material": "wood"
+     },
+     {
+      "shape": "box",
+      "id": "gap_knekt",
+      "kind": "box",
+      "pos": [
+       21.2,
+       19.8,
+       -20.5
+      ],
+      "size": [
+       0.6,
+       2,
+       5.4
       ],
       "color": 9066016,
       "material": "wood"

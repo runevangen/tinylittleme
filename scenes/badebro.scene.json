@@ -266,6 +266,23 @@
    "confidence": 1,
    "photos": [],
    "decor": true
+  },
+  {
+   "id": "gap_arm",
+   "kind": "box",
+   "material": "metal",
+   "color": "#aab4bd",
+   "box": [
+    278.5,
+    281.5,
+    69,
+    71,
+    64,
+    91
+   ],
+   "confidence": 1,
+   "photos": [],
+   "decor": true
   }
  ],
  "hazards": [

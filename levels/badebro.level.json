@@ -344,6 +344,23 @@
    ],
    "color": 11187389,
    "material": "metal"
+  },
+  {
+   "shape": "box",
+   "id": "gap_arm",
+   "kind": "box",
+   "pos": [
+    4,
+    14,
+    -4.5
+   ],
+   "size": [
+    0.6,
+    0.4,
+    5.4
+   ],
+   "color": 11187389,
+   "material": "metal"
   }
  ],
  "hints": [

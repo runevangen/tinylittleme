@@ -386,6 +386,40 @@
       "confidence": 1,
       "photos": [],
       "decor": true
+    },
+    {
+      "id": "gap_arm",
+      "kind": "box",
+      "material": "wood",
+      "color": "#8a5620",
+      "box": [
+        496.5,
+        499.5,
+        125,
+        127,
+        14,
+        41
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "gap_knekt",
+      "kind": "box",
+      "material": "wood",
+      "color": "#8a5620",
+      "box": [
+        454.5,
+        457.5,
+        94,
+        104,
+        14,
+        41
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
     }
   ],
   "look": {
@@ -946,7 +980,9 @@
           }
         },
         "del": [
-          "gap_stolpe"
+          "gap_stolpe",
+          "gap_arm",
+          "gap_knekt"
         ],
         "add": [
           {

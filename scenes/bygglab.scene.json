@@ -1304,6 +1304,23 @@
       "decor": true
     },
     {
+      "id": "arm_18",
+      "kind": "box",
+      "material": "metal",
+      "color": "#aab4bd",
+      "box": [
+        2698.5,
+        2701.5,
+        44,
+        46,
+        84,
+        111
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
       "id": "flagg_stang_18",
       "kind": "box",
       "material": "plastic",
@@ -1455,6 +1472,23 @@
       "decor": true
     },
     {
+      "id": "arm_20",
+      "kind": "box",
+      "material": "wood",
+      "color": "#6b5338",
+      "box": [
+        2978,
+        2981,
+        34,
+        36,
+        84,
+        111
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
       "id": "flagg_stang_20",
       "kind": "box",
       "material": "plastic",
@@ -1533,6 +1567,23 @@
         36,
         84,
         87
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "arm_21",
+      "kind": "box",
+      "material": "wood",
+      "color": "#8a5620",
+      "box": [
+        3169,
+        3172,
+        34,
+        36,
+        84,
+        111
       ],
       "confidence": 1,
       "photos": [],

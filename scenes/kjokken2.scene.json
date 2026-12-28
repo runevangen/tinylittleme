@@ -1246,9 +1246,26 @@
         118,
         121,
         186,
-        194,
+        196,
         -1,
-        2
+        26
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "gap_arm",
+      "kind": "box",
+      "material": "wood",
+      "color": "#6b5338",
+      "box": [
+        117,
+        120,
+        217,
+        219,
+        -1,
+        26
       ],
       "confidence": 1,
       "photos": [],

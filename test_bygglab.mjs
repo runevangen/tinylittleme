@@ -185,7 +185,7 @@ for (const s of sites) {
 {
   for (const f of ['bygglab_logic.js', 'bygglab_view.js']) assert.ok(!/from 'three'|import\('three'\)|THREE\./.test(fs.readFileSync(f, 'utf8')), `${f} bruker ikke three (ingen nye tegnekall eller shadere)`);
   const mats = new Set(['wood', 'plaster', 'plastic', 'fabric', 'metal', 'tile', 'glass']), used = new Set(L.boxes.map((b) => b.material).filter(Boolean)); for (const m of used) assert.ok(mats.has(m), `kjent materiale ${m}`);
-  assert.ok(L.boxes.length + L.decor.length <= 100, `få objekter (R237, R296, R423: 21 steder, ca. 4 per sted; ${L.boxes.length} bokser, ${L.decor.length} dekor)`); assert.equal(L.ants.length + (L.movables || []).length + (L.collectibles || []).length, 0, 'ingen fiender, løse ting eller smuler å tegne');
+  assert.ok(L.boxes.length + L.decor.length <= 103 /* R429: + tre armer som tauet henger i */, `få objekter (R237, R296, R423, R429: 21 steder, ca. 4 per sted; ${L.boxes.length} bokser, ${L.decor.length} dekor)`); assert.equal(L.ants.length + (L.movables || []).length + (L.collectibles || []).length, 0, 'ingen fiender, løse ting eller smuler å tegne');
   const bld = fs.readFileSync('build.js', 'utf8'); assert.ok(!/new THREE\.(Mesh|Line|Group)[^;]*lab/i.test(bld.split('R67: Bygglab: velg sted')[1]?.slice(0, 3000) || ''), 'Bygglab-delen av build.js lager ingen nye three-objekter');
 }
 console.log('bygglab-tester grønne');

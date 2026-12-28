@@ -16,9 +16,10 @@ export function gapSite({ id, idea, label, at, y, route, mirror = false }) {
 }
 // pynt bak byggeplanet som viser hvor de høye festene sitter (samme som i Byggeskolen). at = gapets midte (cm), y = toppen av flatene
 export function gapDecor(idea, [xc, zc], y, side = 1) {
-  const o = (id, x0, x1, y0, y1, color, material) => ({ id, kind: 'box', material, color, box: [xc + Math.min(x0 * side, x1 * side), xc + Math.max(x0 * side, x1 * side), y0, y1, zc - 16, zc - 13], confidence: 1, photos: [], decor: true });
-  if (idea === 'stang') return [o('gap_stang', -45, 45, y + 29, y + 31, '#aab4bd', 'metal'), o('gap_stang_v', -45, -43, y, y + 29, '#aab4bd', 'metal'), o('gap_stang_h', 43, 45, y, y + 29, '#aab4bd', 'metal')];
-  if (idea === 'enside') return [o('gap_stolpe', -23, -20, y, y + 21, '#6b5338', 'wood'), o('gap_knekt', -23, -20, y - 12, y - 4, '#6b5338', 'wood')];
-  if (idea === 'skjev') return [o('gap_stolpe', 20, 23, y, y + 21, '#8a5620', 'wood')];
+  const o = (id, x0, x1, y0, y1, color, material, zf = -13) => ({ id, kind: 'box', material, color, box: [xc + Math.min(x0 * side, x1 * side), xc + Math.max(x0 * side, x1 * side), y0, y1, zc - 16, zc + zf], confidence: 1, photos: [], decor: true });
+  const arm = (id, x, v, color, material) => o(id, x - 1.5, x + 1.5, y + v - 1, y + v + 1, color, material, 11);   // R429: arm fra stolpen eller stangen ut over hele broen, så tauet henger i noe
+  if (idea === 'stang') return [o('gap_stang', -45, 45, y + 29, y + 31, '#aab4bd', 'metal'), o('gap_stang_v', -45, -43, y, y + 29, '#aab4bd', 'metal'), o('gap_stang_h', 43, 45, y, y + 29, '#aab4bd', 'metal'), arm('gap_arm', 0, 30, '#aab4bd', 'metal')];
+  if (idea === 'enside') return [o('gap_stolpe', -23, -20, y, y + 21, '#6b5338', 'wood'), o('gap_knekt', -23, -20, y - 12, y - 2, '#6b5338', 'wood', 11), arm('gap_arm', -20.5, 20, '#6b5338', 'wood')];
+  if (idea === 'skjev') return [o('gap_stolpe', 20, 23, y, y + 21, '#8a5620', 'wood'), arm('gap_arm', 20.5, 20, '#8a5620', 'wood'), o('gap_knekt', -23, -20, y - 12, y - 2, '#8a5620', 'wood', 11)];
   return [];
 }
