@@ -24,11 +24,11 @@ ok(heroShadowNorm('lett') === 'lett' && heroShadowNorm('full') === 'full' && her
   const m = fs.readFileSync(new URL('./main.js', import.meta.url), 'utf8');
   ok(/sl\('heroshadow', 'admin'/.test(m) && /store\.get\('tlm\.heroshadow', HERO_SHADOW\.def\)/.test(m), 'SETTINGS: heroshadow (admin), standard lett');
   ok(/logEv\('grafikk', `figurskygge:/.test(m), "logEv('grafikk', 'figurskygge: …') ved oppstart");
-  ok(/heroShadowLod\(hero\.root, heroShadow\)/.test(m) && m.indexOf('heroShadowLod(hero.root') < m.indexOf('mergeRigid(THREE, hero.root'), 'figurskygge settes før sammenslåingen');
+  ok(/heroShadowLod\(hero\.root, heroShadow\)/.test(m) && m.indexOf('heroShadowLod(hero.root') < m.indexOf('mergeHero(THREE, hero'), 'figurskygge settes før sammenslåingen');
 }
 { // budsjett: Stue før og etter
   const j = JSON.parse(fs.readFileSync(new URL('./docs/ytelse_r210.json', import.meta.url), 'utf8')), a = j.stue_etter, b = j.stue_for, cap = ROOM_CAPS.stue, sc = SHADOW_CAPS.stue;
-  const n = JSON.parse(fs.readFileSync(new URL('./docs/ytelse_r426.json', import.meta.url), 'utf8')).stue;   // R426: taket følger dagens måling (senket fra 193 til 179 kall)
+  const n = JSON.parse(fs.readFileSync(new URL('./docs/ytelse_r427.json', import.meta.url), 'utf8')).stue;   // R426: taket følger dagens måling (senket fra 193 til 179 kall)
   ok(n.calls <= cap.calls && n.tris <= cap.tris && n.texMB <= cap.texMB && n.calls <= a.calls, `Stue hovedpass innenfor taket (${n.calls}/${cap.calls} kall, ${a.tris}/${cap.tris} trekanter)`);
   ok(a.shadowOn.calls <= sc.calls && a.shadowOn.tris <= sc.tris, `Stue skyggepass innenfor taket (${a.shadowOn.calls}/${sc.calls} kall, ${a.shadowOn.tris}/${sc.tris} trekanter)`);
   ok(a.calls + a.shadowOn.calls <= sc.total, `Stue samlet (hovedpass + skyggepass) ${a.calls + a.shadowOn.calls} ≤ ${sc.total} kall`);

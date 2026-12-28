@@ -1,0 +1,2232 @@
+{
+ "bad": {
+  "calls": 130,
+  "tris": 30842,
+  "meshes": 309,
+  "lights": 6,
+  "shadowLights": 1,
+  "textures": 115,
+  "texMB": 10.4,
+  "geoMB": 5,
+  "materials": 295,
+  "sources": 47,
+  "shadowOff": {
+   "casters": 137,
+   "calls": 85,
+   "tris": 19672
+  },
+  "shadowOn": {
+   "casters": 46,
+   "calls": 41,
+   "tris": 10244
+  },
+  "warm": {
+   "total": 2369,
+   "worst": 636,
+   "worstKind": "draw",
+   "steps": 18,
+   "ms": 16530,
+   "shaders": 64,
+   "hold": 5199
+  },
+  "renderMs": 1.6,
+  "tickMs": 0.16,
+  "visibleItems": 120,
+  "byPart": {
+   "rekvisitt/brettdel": {
+    "calls": 60,
+    "tris": 19756
+   },
+   "figuren": {
+    "calls": 28,
+    "tris": 7288
+   },
+   "maur/skapninger": {
+    "calls": 5,
+    "tris": 2556
+   },
+   "gjennomsiktig": {
+    "calls": 27,
+    "tris": 1191
+   }
+  },
+  "top": [
+   {
+    "tris": 3204,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 89,
+    "mat": "MeshStandard",
+    "color": "d2a05a"
+   },
+   {
+    "tris": 1932,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 2,
+    "mat": "MeshPhysical",
+    "color": "f7f3e8"
+   },
+   {
+    "tris": 1932,
+    "part": "figuren",
+    "shadow": false,
+    "merged": 20,
+    "mat": "MeshStandard",
+    "color": "5a3d28"
+   },
+   {
+    "tris": 1580,
+    "part": "rekvisitt/brettdel",
+    "shadow": true,
+    "merged": 2,
+    "mat": "MeshPhysical",
+    "color": "f0ede4"
+   },
+   {
+    "tris": 1400,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 2,
+    "mat": "MeshPhysical",
+    "color": "f1eee6"
+   },
+   {
+    "tris": 1400,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 2,
+    "mat": "MeshStandard",
+    "color": "a9794a"
+   },
+   {
+    "tris": 1400,
+    "part": "rekvisitt/brettdel",
+    "shadow": true,
+    "merged": 2,
+    "mat": "MeshStandard",
+    "color": "a9794a"
+   },
+   {
+    "tris": 1172,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 10,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 980,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 7,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 960,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 5,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   }
+  ]
+ },
+ "barnerom": {
+  "calls": 144,
+  "tris": 38600,
+  "meshes": 292,
+  "lights": 6,
+  "shadowLights": 1,
+  "textures": 85,
+  "texMB": 11.5,
+  "geoMB": 4.9,
+  "materials": 280,
+  "sources": 45,
+  "shadowOff": {
+   "casters": 111,
+   "calls": 47,
+   "tris": 14300
+  },
+  "shadowOn": {
+   "casters": 47,
+   "calls": 29,
+   "tris": 10376
+  },
+  "warm": {
+   "total": 2682,
+   "worst": 548,
+   "worstKind": "draw",
+   "steps": 19,
+   "ms": 20012,
+   "shaders": 65,
+   "hold": 6266
+  },
+  "renderMs": 1.8,
+  "tickMs": 0.1,
+  "visibleItems": 134,
+  "byPart": {
+   "rekvisitt/brettdel": {
+    "calls": 72,
+    "tris": 23988
+   },
+   "figuren": {
+    "calls": 28,
+    "tris": 7288
+   },
+   "maur/skapninger": {
+    "calls": 10,
+    "tris": 6304
+   },
+   "gjennomsiktig": {
+    "calls": 24,
+    "tris": 969
+   }
+  },
+  "top": [
+   {
+    "tris": 3960,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 110,
+    "mat": "MeshStandard",
+    "color": "d2a05a"
+   },
+   {
+    "tris": 1960,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 14,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 1932,
+    "part": "figuren",
+    "shadow": false,
+    "merged": 20,
+    "mat": "MeshStandard",
+    "color": "5a3d28"
+   },
+   {
+    "tris": 1532,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 9,
+    "mat": "MeshStandard",
+    "color": "b9824a"
+   },
+   {
+    "tris": 1400,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 2,
+    "mat": "MeshStandard",
+    "color": "f4f1ea"
+   },
+   {
+    "tris": 1344,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 7,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 1280,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 2,
+    "mat": "MeshStandard",
+    "color": "f9e9e8"
+   },
+   {
+    "tris": 1152,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 2,
+    "mat": "MeshStandard",
+    "color": "f6f4ea"
+   },
+   {
+    "tris": 1064,
+    "part": "rekvisitt/brettdel",
+    "shadow": true,
+    "merged": 0,
+    "mat": "MeshStandard",
+    "color": "e0483e"
+   },
+   {
+    "tris": 1064,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 0,
+    "mat": "MeshStandard",
+    "color": "d4e157"
+   }
+  ]
+ },
+ "kjokken": {
+  "calls": 104,
+  "tris": 21302,
+  "meshes": 331,
+  "lights": 6,
+  "shadowLights": 1,
+  "textures": 92,
+  "texMB": 8,
+  "geoMB": 4.7,
+  "materials": 313,
+  "sources": 43,
+  "shadowOff": {
+   "casters": 138,
+   "calls": 29,
+   "tris": 10100
+  },
+  "shadowOn": {
+   "casters": 47,
+   "calls": 22,
+   "tris": 7812
+  },
+  "warm": {
+   "total": 2642,
+   "worst": 488,
+   "worstKind": "draw",
+   "steps": 20,
+   "ms": 21656,
+   "shaders": 66,
+   "hold": 5580
+  },
+  "renderMs": 2.2,
+  "tickMs": 0.31,
+  "visibleItems": 94,
+  "byPart": {
+   "rekvisitt/brettdel": {
+    "calls": 41,
+    "tris": 12654
+   },
+   "figuren": {
+    "calls": 28,
+    "tris": 7288
+   },
+   "gjennomsiktig": {
+    "calls": 25,
+    "tris": 1309
+   }
+  },
+  "top": [
+   {
+    "tris": 2592,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 72,
+    "mat": "MeshStandard",
+    "color": "d2a05a"
+   },
+   {
+    "tris": 1932,
+    "part": "figuren",
+    "shadow": false,
+    "merged": 20,
+    "mat": "MeshStandard",
+    "color": "5a3d28"
+   },
+   {
+    "tris": 1120,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 8,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 924,
+    "part": "rekvisitt/brettdel",
+    "shadow": true,
+    "merged": 5,
+    "mat": "MeshStandard",
+    "color": "e0483e"
+   },
+   {
+    "tris": 924,
+    "part": "rekvisitt/brettdel",
+    "shadow": true,
+    "merged": 5,
+    "mat": "MeshStandard",
+    "color": "f2c230"
+   },
+   {
+    "tris": 768,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 4,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 740,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 8,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 700,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 0,
+    "mat": "MeshStandard",
+    "color": "7a8f6a"
+   },
+   {
+    "tris": 700,
+    "part": "rekvisitt/brettdel",
+    "shadow": true,
+    "merged": 0,
+    "mat": "MeshStandard",
+    "color": "d9534f"
+   },
+   {
+    "tris": 700,
+    "part": "rekvisitt/brettdel",
+    "shadow": true,
+    "merged": 0,
+    "mat": "MeshStandard",
+    "color": "cde5f9"
+   }
+  ]
+ },
+ "bad2": {
+  "calls": 170,
+  "tris": 44770,
+  "meshes": 368,
+  "lights": 6,
+  "shadowLights": 1,
+  "textures": 127,
+  "texMB": 10.9,
+  "geoMB": 6.1,
+  "materials": 350,
+  "sources": 51,
+  "shadowOff": {
+   "casters": 168,
+   "calls": 98,
+   "tris": 20376
+  },
+  "shadowOn": {
+   "casters": 74,
+   "calls": 54,
+   "tris": 12128
+  },
+  "warm": {
+   "total": 2847,
+   "worst": 759,
+   "worstKind": "draw",
+   "steps": 20,
+   "ms": 24227,
+   "shaders": 69,
+   "hold": 5632
+  },
+  "renderMs": 4.9,
+  "tickMs": 0.18,
+  "visibleItems": 162,
+  "byPart": {
+   "rekvisitt/brettdel": {
+    "calls": 90,
+    "tris": 25684
+   },
+   "figuren": {
+    "calls": 28,
+    "tris": 7288
+   },
+   "maur/skapninger": {
+    "calls": 18,
+    "tris": 10316
+   },
+   "gjennomsiktig": {
+    "calls": 26,
+    "tris": 1471
+   }
+  },
+  "top": [
+   {
+    "tris": 4680,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 130,
+    "mat": "MeshStandard",
+    "color": "d2a05a"
+   },
+   {
+    "tris": 1932,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 2,
+    "mat": "MeshPhysical",
+    "color": "f7f3e8"
+   },
+   {
+    "tris": 1932,
+    "part": "figuren",
+    "shadow": false,
+    "merged": 20,
+    "mat": "MeshStandard",
+    "color": "5a3d28"
+   },
+   {
+    "tris": 1664,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 8,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 1580,
+    "part": "rekvisitt/brettdel",
+    "shadow": true,
+    "merged": 2,
+    "mat": "MeshPhysical",
+    "color": "f0ede4"
+   },
+   {
+    "tris": 1400,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 2,
+    "mat": "MeshPhysical",
+    "color": "f1eee6"
+   },
+   {
+    "tris": 1400,
+    "part": "rekvisitt/brettdel",
+    "shadow": true,
+    "merged": 2,
+    "mat": "MeshStandard",
+    "color": "a9794a"
+   },
+   {
+    "tris": 1400,
+    "part": "rekvisitt/brettdel",
+    "shadow": true,
+    "merged": 2,
+    "mat": "MeshStandard",
+    "color": "b88a4a"
+   },
+   {
+    "tris": 1040,
+    "part": "maur/skapninger",
+    "shadow": true,
+    "merged": 8,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 1040,
+    "part": "maur/skapninger",
+    "shadow": true,
+    "merged": 8,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   }
+  ]
+ },
+ "barnerom2": {
+  "calls": 166,
+  "tris": 49948,
+  "meshes": 334,
+  "lights": 7,
+  "shadowLights": 1,
+  "textures": 92,
+  "texMB": 11.5,
+  "geoMB": 5.8,
+  "materials": 318,
+  "sources": 46,
+  "shadowOff": {
+   "casters": 132,
+   "calls": 51,
+   "tris": 14368
+  },
+  "shadowOn": {
+   "casters": 66,
+   "calls": 31,
+   "tris": 10400
+  },
+  "warm": {
+   "total": 2975,
+   "worst": 799,
+   "worstKind": "draw",
+   "steps": 19,
+   "ms": 23547,
+   "shaders": 67,
+   "hold": 6288
+  },
+  "renderMs": 4.4,
+  "tickMs": 0.14,
+  "visibleItems": 160,
+  "byPart": {
+   "rekvisitt/brettdel": {
+    "calls": 82,
+    "tris": 25200
+   },
+   "figuren": {
+    "calls": 28,
+    "tris": 7288
+   },
+   "maur/skapninger": {
+    "calls": 30,
+    "tris": 16016
+   },
+   "gjennomsiktig": {
+    "calls": 20,
+    "tris": 1010
+   }
+  },
+  "top": [
+   {
+    "tris": 4032,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 112,
+    "mat": "MeshStandard",
+    "color": "d2a05a"
+   },
+   {
+    "tris": 1932,
+    "part": "figuren",
+    "shadow": false,
+    "merged": 20,
+    "mat": "MeshStandard",
+    "color": "5a3d28"
+   },
+   {
+    "tris": 1872,
+    "part": "maur/skapninger",
+    "shadow": true,
+    "merged": 4,
+    "mat": "MeshPhysical",
+    "color": "3f5a78"
+   },
+   {
+    "tris": 1728,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 9,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 1532,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 9,
+    "mat": "MeshStandard",
+    "color": "b9824a"
+   },
+   {
+    "tris": 1404,
+    "part": "maur/skapninger",
+    "shadow": true,
+    "merged": 3,
+    "mat": "MeshPhysical",
+    "color": "52708f"
+   },
+   {
+    "tris": 1400,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 2,
+    "mat": "MeshStandard",
+    "color": "f4f1ea"
+   },
+   {
+    "tris": 1280,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 2,
+    "mat": "MeshStandard",
+    "color": "f9e9e8"
+   },
+   {
+    "tris": 1260,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 9,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 1152,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 2,
+    "mat": "MeshStandard",
+    "color": "f6f4ea"
+   }
+  ]
+ },
+ "kjokken2": {
+  "calls": 126,
+  "tris": 30218,
+  "meshes": 377,
+  "lights": 7,
+  "shadowLights": 1,
+  "textures": 106,
+  "texMB": 8.1,
+  "geoMB": 5.8,
+  "materials": 357,
+  "sources": 46,
+  "shadowOff": {
+   "casters": 165,
+   "calls": 36,
+   "tris": 14116
+  },
+  "shadowOn": {
+   "casters": 67,
+   "calls": 29,
+   "tris": 11828
+  },
+  "warm": {
+   "total": 2836,
+   "worst": 642,
+   "worstKind": "draw",
+   "steps": 21,
+   "ms": 24669,
+   "shaders": 68,
+   "hold": 5286
+  },
+  "renderMs": 2.2,
+  "tickMs": 0.16,
+  "visibleItems": 118,
+  "byPart": {
+   "rekvisitt/brettdel": {
+    "calls": 58,
+    "tris": 17538
+   },
+   "figuren": {
+    "calls": 28,
+    "tris": 7288
+   },
+   "maur/skapninger": {
+    "calls": 5,
+    "tris": 3712
+   },
+   "gjennomsiktig": {
+    "calls": 27,
+    "tris": 1629
+   }
+  },
+  "top": [
+   {
+    "tris": 3816,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 106,
+    "mat": "MeshStandard",
+    "color": "d2a05a"
+   },
+   {
+    "tris": 1932,
+    "part": "figuren",
+    "shadow": false,
+    "merged": 20,
+    "mat": "MeshStandard",
+    "color": "5a3d28"
+   },
+   {
+    "tris": 1040,
+    "part": "maur/skapninger",
+    "shadow": true,
+    "merged": 8,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 992,
+    "part": "maur/skapninger",
+    "shadow": true,
+    "merged": 32,
+    "mat": "MeshStandard",
+    "color": "48265c"
+   },
+   {
+    "tris": 980,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 7,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 924,
+    "part": "rekvisitt/brettdel",
+    "shadow": true,
+    "merged": 5,
+    "mat": "MeshStandard",
+    "color": "e0483e"
+   },
+   {
+    "tris": 924,
+    "part": "rekvisitt/brettdel",
+    "shadow": true,
+    "merged": 5,
+    "mat": "MeshStandard",
+    "color": "f2c230"
+   },
+   {
+    "tris": 840,
+    "part": "rekvisitt/brettdel",
+    "shadow": true,
+    "merged": 5,
+    "mat": "MeshPhysical",
+    "color": "7c1f14"
+   },
+   {
+    "tris": 752,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 7,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 700,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 0,
+    "mat": "MeshStandard",
+    "color": "7a8f6a"
+   }
+  ]
+ },
+ "leke": {
+  "calls": 83,
+  "tris": 35260,
+  "meshes": 197,
+  "lights": 6,
+  "shadowLights": 1,
+  "textures": 41,
+  "texMB": 3.7,
+  "geoMB": 5.1,
+  "materials": 191,
+  "sources": 27,
+  "shadowOff": {
+   "casters": 63,
+   "calls": 19,
+   "tris": 13072
+  },
+  "shadowOn": {
+   "casters": 30,
+   "calls": 18,
+   "tris": 10132
+  },
+  "warm": {
+   "total": 2568,
+   "worst": 611,
+   "worstKind": "draw",
+   "steps": 15,
+   "ms": 10832,
+   "shaders": 53,
+   "hold": 5553
+  },
+  "renderMs": 1.1,
+  "tickMs": 0.12,
+  "visibleItems": 75,
+  "byPart": {
+   "rekvisitt/brettdel": {
+    "calls": 28,
+    "tris": 14058
+   },
+   "figuren": {
+    "calls": 28,
+    "tris": 7288
+   },
+   "gjennomsiktig": {
+    "calls": 19,
+    "tris": 475
+   }
+  },
+  "top": [
+   {
+    "tris": 3276,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 91,
+    "mat": "MeshStandard",
+    "color": "d2a05a"
+   },
+   {
+    "tris": 3080,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 22,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 2940,
+    "part": "rekvisitt/brettdel",
+    "shadow": true,
+    "merged": 41,
+    "mat": "MeshStandard",
+    "color": "e8453c"
+   },
+   {
+    "tris": 1932,
+    "part": "figuren",
+    "shadow": false,
+    "merged": 20,
+    "mat": "MeshStandard",
+    "color": "5a3d28"
+   },
+   {
+    "tris": 1248,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 6,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 744,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 31,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 588,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 12,
+    "mat": "MeshStandard",
+    "color": "d9692a"
+   },
+   {
+    "tris": 586,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 14,
+    "mat": "MeshStandard",
+    "color": "4a3322"
+   },
+   {
+    "tris": 504,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 16,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 482,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 9,
+    "mat": "MeshStandard",
+    "color": "e8b796"
+   }
+  ]
+ },
+ "stue": {
+  "calls": 120,
+  "tris": 28244,
+  "meshes": 266,
+  "lights": 6,
+  "shadowLights": 1,
+  "textures": 70,
+  "texMB": 11,
+  "geoMB": 3.6,
+  "materials": 245,
+  "sources": 38,
+  "shadowOff": {
+   "casters": 105,
+   "calls": 43,
+   "tris": 8568
+  },
+  "shadowOn": {
+   "casters": 49,
+   "calls": 37,
+   "tris": 7468
+  },
+  "warm": {
+   "total": 2787,
+   "worst": 436,
+   "worstKind": "draw",
+   "steps": 18,
+   "ms": 20917,
+   "shaders": 56,
+   "hold": 5700
+  },
+  "renderMs": 1.5,
+  "tickMs": 0.17,
+  "visibleItems": 106,
+  "byPart": {
+   "rekvisitt/brettdel": {
+    "calls": 41,
+    "tris": 18078
+   },
+   "figuren": {
+    "calls": 28,
+    "tris": 7288
+   },
+   "maur/skapninger": {
+    "calls": 7,
+    "tris": 1908
+   },
+   "gjennomsiktig": {
+    "calls": 30,
+    "tris": 761
+   }
+  },
+  "top": [
+   {
+    "tris": 4500,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 125,
+    "mat": "MeshStandard",
+    "color": "d2a05a"
+   },
+   {
+    "tris": 4200,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 30,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 1932,
+    "part": "figuren",
+    "shadow": false,
+    "merged": 20,
+    "mat": "MeshStandard",
+    "color": "5a3d28"
+   },
+   {
+    "tris": 1920,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 10,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 1040,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 5,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 700,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 0,
+    "mat": "MeshStandard",
+    "color": "e8453c"
+   },
+   {
+    "tris": 700,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 0,
+    "mat": "MeshStandard",
+    "color": "f9dca3"
+   },
+   {
+    "tris": 700,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 0,
+    "mat": "MeshStandard",
+    "color": "a6cfad"
+   },
+   {
+    "tris": 680,
+    "part": "maur/skapninger",
+    "shadow": true,
+    "merged": 12,
+    "mat": "MeshPhysical",
+    "color": "1b1b1f"
+   },
+   {
+    "tris": 588,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 12,
+    "mat": "MeshStandard",
+    "color": "d9692a"
+   }
+  ]
+ },
+ "verksted": {
+  "calls": 87,
+  "tris": 21012,
+  "meshes": 220,
+  "lights": 6,
+  "shadowLights": 1,
+  "textures": 54,
+  "texMB": 7.1,
+  "geoMB": 3.3,
+  "materials": 220,
+  "sources": 38,
+  "shadowOff": {
+   "casters": 73,
+   "calls": 16,
+   "tris": 4780
+  },
+  "shadowOn": {
+   "casters": 28,
+   "calls": 16,
+   "tris": 4780
+  },
+  "warm": {
+   "total": 2323,
+   "worst": 551,
+   "worstKind": "draw",
+   "steps": 18,
+   "ms": 15186,
+   "shaders": 57,
+   "hold": 5341
+  },
+  "renderMs": 2.4,
+  "tickMs": 0.44,
+  "visibleItems": 80,
+  "byPart": {
+   "rekvisitt/brettdel": {
+    "calls": 31,
+    "tris": 13158
+   },
+   "figuren": {
+    "calls": 28,
+    "tris": 7288
+   },
+   "gjennomsiktig": {
+    "calls": 21,
+    "tris": 555
+   }
+  },
+  "top": [
+   {
+    "tris": 3960,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 110,
+    "mat": "MeshStandard",
+    "color": "d2a05a"
+   },
+   {
+    "tris": 3360,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 24,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 1932,
+    "part": "figuren",
+    "shadow": false,
+    "merged": 20,
+    "mat": "MeshStandard",
+    "color": "5a3d28"
+   },
+   {
+    "tris": 1920,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 10,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 696,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 29,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 588,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 12,
+    "mat": "MeshStandard",
+    "color": "d9692a"
+   },
+   {
+    "tris": 586,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 14,
+    "mat": "MeshStandard",
+    "color": "4a3322"
+   },
+   {
+    "tris": 536,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 6,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 482,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 9,
+    "mat": "MeshStandard",
+    "color": "e8b796"
+   },
+   {
+    "tris": 470,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 11,
+    "mat": "MeshStandard",
+    "color": "35475a"
+   }
+  ]
+ },
+ "bro": {
+  "calls": 82,
+  "tris": 17214,
+  "meshes": 147,
+  "lights": 6,
+  "shadowLights": 1,
+  "textures": 63,
+  "texMB": 10.3,
+  "geoMB": 2.3,
+  "materials": 149,
+  "sources": 31,
+  "shadowOff": {
+   "casters": 32,
+   "calls": 18,
+   "tris": 4264
+  },
+  "shadowOn": {
+   "casters": 20,
+   "calls": 16,
+   "tris": 4232
+  },
+  "warm": {
+   "total": 2371,
+   "worst": 579,
+   "worstKind": "draw",
+   "steps": 16,
+   "ms": 12369,
+   "shaders": 52,
+   "hold": 6045
+  },
+  "renderMs": 1.2,
+  "tickMs": 0.05,
+  "visibleItems": 75,
+  "byPart": {
+   "rekvisitt/brettdel": {
+    "calls": 27,
+    "tris": 9346
+   },
+   "figuren": {
+    "calls": 28,
+    "tris": 7288
+   },
+   "gjennomsiktig": {
+    "calls": 20,
+    "tris": 569
+   }
+  },
+  "top": [
+   {
+    "tris": 3528,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 98,
+    "mat": "MeshStandard",
+    "color": "d2a05a"
+   },
+   {
+    "tris": 2100,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 15,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 1932,
+    "part": "figuren",
+    "shadow": false,
+    "merged": 20,
+    "mat": "MeshStandard",
+    "color": "5a3d28"
+   },
+   {
+    "tris": 880,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 9,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 768,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 4,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 588,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 12,
+    "mat": "MeshStandard",
+    "color": "d9692a"
+   },
+   {
+    "tris": 586,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 14,
+    "mat": "MeshStandard",
+    "color": "4a3322"
+   },
+   {
+    "tris": 482,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 9,
+    "mat": "MeshStandard",
+    "color": "e8b796"
+   },
+   {
+    "tris": 470,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 11,
+    "mat": "MeshStandard",
+    "color": "35475a"
+   },
+   {
+    "tris": 420,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 13,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   }
+  ]
+ },
+ "trapp": {
+  "calls": 80,
+  "tris": 17632,
+  "meshes": 138,
+  "lights": 6,
+  "shadowLights": 1,
+  "textures": 48,
+  "texMB": 10.3,
+  "geoMB": 2.2,
+  "materials": 137,
+  "sources": 32,
+  "shadowOff": {
+   "casters": 24,
+   "calls": 15,
+   "tris": 4228
+  },
+  "shadowOn": {
+   "casters": 18,
+   "calls": 14,
+   "tris": 4208
+  },
+  "warm": {
+   "total": 2359,
+   "worst": 477,
+   "worstKind": "draw",
+   "steps": 16,
+   "ms": 12774,
+   "shaders": 52,
+   "hold": 6483
+  },
+  "renderMs": 2.7,
+  "tickMs": 0.06,
+  "visibleItems": 73,
+  "byPart": {
+   "rekvisitt/brettdel": {
+    "calls": 26,
+    "tris": 10098
+   },
+   "figuren": {
+    "calls": 28,
+    "tris": 7288
+   },
+   "gjennomsiktig": {
+    "calls": 19,
+    "tris": 235
+   }
+  },
+  "top": [
+   {
+    "tris": 2664,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 74,
+    "mat": "MeshStandard",
+    "color": "d2a05a"
+   },
+   {
+    "tris": 2240,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 16,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 1932,
+    "part": "figuren",
+    "shadow": false,
+    "merged": 20,
+    "mat": "MeshStandard",
+    "color": "5a3d28"
+   },
+   {
+    "tris": 1456,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 7,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 1344,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 7,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 588,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 12,
+    "mat": "MeshStandard",
+    "color": "d9692a"
+   },
+   {
+    "tris": 586,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 14,
+    "mat": "MeshStandard",
+    "color": "4a3322"
+   },
+   {
+    "tris": 524,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 7,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 482,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 9,
+    "mat": "MeshStandard",
+    "color": "e8b796"
+   },
+   {
+    "tris": 470,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 11,
+    "mat": "MeshStandard",
+    "color": "35475a"
+   }
+  ]
+ },
+ "vippe": {
+  "calls": 84,
+  "tris": 18210,
+  "meshes": 143,
+  "lights": 6,
+  "shadowLights": 1,
+  "textures": 63,
+  "texMB": 10.3,
+  "geoMB": 2.3,
+  "materials": 144,
+  "sources": 31,
+  "shadowOff": {
+   "casters": 32,
+   "calls": 18,
+   "tris": 4264
+  },
+  "shadowOn": {
+   "casters": 20,
+   "calls": 16,
+   "tris": 4232
+  },
+  "warm": {
+   "total": 2280,
+   "worst": 467,
+   "worstKind": "draw",
+   "steps": 16,
+   "ms": 13204,
+   "shaders": 52,
+   "hold": 5802
+  },
+  "renderMs": 1.3,
+  "tickMs": 0.05,
+  "visibleItems": 77,
+  "byPart": {
+   "rekvisitt/brettdel": {
+    "calls": 29,
+    "tris": 10358
+   },
+   "figuren": {
+    "calls": 28,
+    "tris": 7288
+   },
+   "gjennomsiktig": {
+    "calls": 20,
+    "tris": 553
+   }
+  },
+  "top": [
+   {
+    "tris": 2940,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 21,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 2520,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 70,
+    "mat": "MeshStandard",
+    "color": "d2a05a"
+   },
+   {
+    "tris": 1932,
+    "part": "figuren",
+    "shadow": false,
+    "merged": 20,
+    "mat": "MeshStandard",
+    "color": "5a3d28"
+   },
+   {
+    "tris": 1536,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 8,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 676,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 7,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 588,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 12,
+    "mat": "MeshStandard",
+    "color": "d9692a"
+   },
+   {
+    "tris": 586,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 14,
+    "mat": "MeshStandard",
+    "color": "4a3322"
+   },
+   {
+    "tris": 482,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 9,
+    "mat": "MeshStandard",
+    "color": "e8b796"
+   },
+   {
+    "tris": 470,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 11,
+    "mat": "MeshStandard",
+    "color": "35475a"
+   },
+   {
+    "tris": 456,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 19,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   }
+  ]
+ },
+ "kjokkenbro": {
+  "calls": 84,
+  "tris": 16180,
+  "meshes": 148,
+  "lights": 6,
+  "shadowLights": 1,
+  "textures": 62,
+  "texMB": 6.9,
+  "geoMB": 2.2,
+  "materials": 150,
+  "sources": 30,
+  "shadowOff": {
+   "casters": 32,
+   "calls": 18,
+   "tris": 4264
+  },
+  "shadowOn": {
+   "casters": 20,
+   "calls": 16,
+   "tris": 4232
+  },
+  "warm": {
+   "total": 2372,
+   "worst": 576,
+   "worstKind": "draw",
+   "steps": 16,
+   "ms": 12142,
+   "shaders": 52,
+   "hold": 6090
+  },
+  "renderMs": 1,
+  "tickMs": 0.03,
+  "visibleItems": 77,
+  "byPart": {
+   "rekvisitt/brettdel": {
+    "calls": 28,
+    "tris": 8262
+   },
+   "figuren": {
+    "calls": 28,
+    "tris": 7288
+   },
+   "gjennomsiktig": {
+    "calls": 21,
+    "tris": 619
+   }
+  },
+  "top": [
+   {
+    "tris": 3384,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 94,
+    "mat": "MeshStandard",
+    "color": "d2a05a"
+   },
+   {
+    "tris": 1932,
+    "part": "figuren",
+    "shadow": false,
+    "merged": 20,
+    "mat": "MeshStandard",
+    "color": "5a3d28"
+   },
+   {
+    "tris": 980,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 7,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 676,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 7,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 624,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 3,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 588,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 12,
+    "mat": "MeshStandard",
+    "color": "d9692a"
+   },
+   {
+    "tris": 586,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 14,
+    "mat": "MeshStandard",
+    "color": "4a3322"
+   },
+   {
+    "tris": 576,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 18,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 576,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 3,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 482,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 9,
+    "mat": "MeshStandard",
+    "color": "e8b796"
+   }
+  ]
+ },
+ "bygglab": {
+  "calls": 53,
+  "tris": 9618,
+  "meshes": 269,
+  "lights": 6,
+  "shadowLights": 1,
+  "textures": 167,
+  "texMB": 11.9,
+  "geoMB": 2.6,
+  "materials": 251,
+  "sources": 59,
+  "shadowOff": {
+   "casters": 102,
+   "calls": 3,
+   "tris": 44
+  },
+  "shadowOn": {
+   "casters": 2,
+   "calls": 2,
+   "tris": 24
+  },
+  "warm": {
+   "total": 2312,
+   "worst": 460,
+   "worstKind": "draw",
+   "steps": 18,
+   "ms": 11127,
+   "shaders": 52,
+   "hold": 5388
+  },
+  "renderMs": 0.9,
+  "tickMs": 0.07,
+  "visibleItems": 41,
+  "byPart": {
+   "rekvisitt/brettdel": {
+    "calls": 17,
+    "tris": 7610
+   },
+   "gjennomsiktig": {
+    "calls": 24,
+    "tris": 1999
+   }
+  },
+  "top": [
+   {
+    "tris": 1960,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 14,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 1908,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 53,
+    "mat": "MeshStandard",
+    "color": "d2a05a"
+   },
+   {
+    "tris": 1536,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 8,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 846,
+    "part": "gjennomsiktig",
+    "shadow": false,
+    "merged": 47,
+    "mat": "MeshBasic+gjennomsiktig",
+    "color": "1a120a"
+   },
+   {
+    "tris": 846,
+    "part": "gjennomsiktig",
+    "shadow": false,
+    "merged": 47,
+    "mat": "MeshBasic+gjennomsiktig",
+    "color": "1a120a"
+   },
+   {
+    "tris": 504,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 21,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 432,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 18,
+    "mat": "MeshStandard",
+    "color": "222222"
+   },
+   {
+    "tris": 360,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 5,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 252,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 21,
+    "mat": "MeshStandard",
+    "color": "e3c08b"
+   },
+   {
+    "tris": 252,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 21,
+    "mat": "MeshStandard",
+    "color": "2a2a2e"
+   }
+  ]
+ },
+ "badebro": {
+  "calls": 80,
+  "tris": 17678,
+  "meshes": 150,
+  "lights": 6,
+  "shadowLights": 1,
+  "textures": 61,
+  "texMB": 9,
+  "geoMB": 2.4,
+  "materials": 150,
+  "sources": 31,
+  "shadowOff": {
+   "casters": 39,
+   "calls": 18,
+   "tris": 4264
+  },
+  "shadowOn": {
+   "casters": 20,
+   "calls": 16,
+   "tris": 4232
+  },
+  "warm": {
+   "total": 2481,
+   "worst": 491,
+   "worstKind": "draw",
+   "steps": 16,
+   "ms": 14367,
+   "shaders": 55,
+   "hold": 6169
+  },
+  "renderMs": 2.6,
+  "tickMs": 0.03,
+  "visibleItems": 73,
+  "byPart": {
+   "rekvisitt/brettdel": {
+    "calls": 25,
+    "tris": 9742
+   },
+   "figuren": {
+    "calls": 28,
+    "tris": 7288
+   },
+   "gjennomsiktig": {
+    "calls": 20,
+    "tris": 637
+   }
+  },
+  "top": [
+   {
+    "tris": 4644,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 129,
+    "mat": "MeshStandard",
+    "color": "d2a05a"
+   },
+   {
+    "tris": 1932,
+    "part": "figuren",
+    "shadow": false,
+    "merged": 20,
+    "mat": "MeshStandard",
+    "color": "5a3d28"
+   },
+   {
+    "tris": 1728,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 9,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 1120,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 8,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 612,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 6,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 588,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 12,
+    "mat": "MeshStandard",
+    "color": "d9692a"
+   },
+   {
+    "tris": 586,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 14,
+    "mat": "MeshStandard",
+    "color": "4a3322"
+   },
+   {
+    "tris": 482,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 9,
+    "mat": "MeshStandard",
+    "color": "e8b796"
+   },
+   {
+    "tris": 470,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 11,
+    "mat": "MeshStandard",
+    "color": "35475a"
+   },
+   {
+    "tris": 420,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 13,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   }
+  ]
+ },
+ "bro2": {
+  "calls": 83,
+  "tris": 16274,
+  "meshes": 158,
+  "lights": 6,
+  "shadowLights": 1,
+  "textures": 68,
+  "texMB": 10.4,
+  "geoMB": 2.2,
+  "materials": 159,
+  "sources": 34,
+  "shadowOff": {
+   "casters": 39,
+   "calls": 18,
+   "tris": 4264
+  },
+  "shadowOn": {
+   "casters": 20,
+   "calls": 16,
+   "tris": 4232
+  },
+  "warm": {
+   "total": 2210,
+   "worst": 441,
+   "worstKind": "draw",
+   "steps": 16,
+   "ms": 13058,
+   "shaders": 54,
+   "hold": 5369
+  },
+  "renderMs": 3.9,
+  "tickMs": 0.15,
+  "visibleItems": 76,
+  "byPart": {
+   "rekvisitt/brettdel": {
+    "calls": 27,
+    "tris": 8366
+   },
+   "figuren": {
+    "calls": 28,
+    "tris": 7288
+   },
+   "gjennomsiktig": {
+    "calls": 21,
+    "tris": 609
+   }
+  },
+  "top": [
+   {
+    "tris": 2800,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 20,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 2340,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 65,
+    "mat": "MeshStandard",
+    "color": "d2a05a"
+   },
+   {
+    "tris": 1932,
+    "part": "figuren",
+    "shadow": false,
+    "merged": 20,
+    "mat": "MeshStandard",
+    "color": "5a3d28"
+   },
+   {
+    "tris": 612,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 21,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 588,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 12,
+    "mat": "MeshStandard",
+    "color": "d9692a"
+   },
+   {
+    "tris": 586,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 14,
+    "mat": "MeshStandard",
+    "color": "4a3322"
+   },
+   {
+    "tris": 548,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 5,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 482,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 9,
+    "mat": "MeshStandard",
+    "color": "e8b796"
+   },
+   {
+    "tris": 470,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 11,
+    "mat": "MeshStandard",
+    "color": "35475a"
+   },
+   {
+    "tris": 456,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 19,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   }
+  ]
+ },
+ "kjokkenbro2": {
+  "calls": 85,
+  "tris": 17378,
+  "meshes": 158,
+  "lights": 6,
+  "shadowLights": 1,
+  "textures": 67,
+  "texMB": 7.1,
+  "geoMB": 2.4,
+  "materials": 159,
+  "sources": 33,
+  "shadowOff": {
+   "casters": 39,
+   "calls": 19,
+   "tris": 4276
+  },
+  "shadowOn": {
+   "casters": 21,
+   "calls": 17,
+   "tris": 4244
+  },
+  "warm": {
+   "total": 2538,
+   "worst": 505,
+   "worstKind": "draw",
+   "steps": 16,
+   "ms": 14170,
+   "shaders": 54,
+   "hold": 5806
+  },
+  "renderMs": 1.7,
+  "tickMs": 0.03,
+  "visibleItems": 78,
+  "byPart": {
+   "rekvisitt/brettdel": {
+    "calls": 28,
+    "tris": 9410
+   },
+   "figuren": {
+    "calls": 28,
+    "tris": 7288
+   },
+   "gjennomsiktig": {
+    "calls": 22,
+    "tris": 669
+   }
+  },
+  "top": [
+   {
+    "tris": 4788,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 133,
+    "mat": "MeshStandard",
+    "color": "d2a05a"
+   },
+   {
+    "tris": 1932,
+    "part": "figuren",
+    "shadow": false,
+    "merged": 20,
+    "mat": "MeshStandard",
+    "color": "5a3d28"
+   },
+   {
+    "tris": 1020,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 10,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 980,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 7,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 768,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 4,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   },
+   {
+    "tris": 588,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 12,
+    "mat": "MeshStandard",
+    "color": "d9692a"
+   },
+   {
+    "tris": 586,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 14,
+    "mat": "MeshStandard",
+    "color": "4a3322"
+   },
+   {
+    "tris": 482,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 9,
+    "mat": "MeshStandard",
+    "color": "e8b796"
+   },
+   {
+    "tris": 470,
+    "part": "figuren",
+    "shadow": true,
+    "merged": 11,
+    "mat": "MeshStandard",
+    "color": "35475a"
+   },
+   {
+    "tris": 444,
+    "part": "rekvisitt/brettdel",
+    "shadow": false,
+    "merged": 15,
+    "mat": "MeshStandard",
+    "color": "ffffff"
+   }
+  ]
+ }
+}

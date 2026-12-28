@@ -210,7 +210,7 @@ import { followYaw, impactSpeed, landingClass, bossFrame, bossCamStep, angleDiff
 import { createShadowCull, createShadowPacer, movedBy, planWarm, chunkByKey, runSteps, transmissiveItems, glassT, SHADOW, TEX_MAX, ANT_Q, antQ, HERO_SHADOW, heroShadowNorm, heroShadowLod, HERO_LOD, heroLodNorm, heroLodPick } from './perf2_logic.js';   // R94: teksturtak, skyggeutvalg og -tempo, maurdetalj, oppstart i små steg
 import { programCount, programKeys, warmRender, warmFades, setSunShadowLow, createShaderWatch } from './shaderwarm.js';
 import { FLYT, lerpDt } from './flyt_logic.js';   // R324: flyt (forvarming før første bilde, jevn kamerafølging)   // R35: forvarming av alle shadervarianter, Lav profil uten ny kompilering
-import { shrinkSceneTextures, mergeStatic, mergeRigid, refsIn, mergeSkinned, mergeCreature, sceneStats, overBudget, statsLine, createLowProfile, memLine, memOver, roomCaps, BUDGET, MEM_BUDGET } from './perf_budget.js';   // R15: tegnekall-budsjett, sammenslåing av statiske meshes, Lav profil
+import { shrinkSceneTextures, mergeStatic, mergeRigid, refsIn, mergeSkinned, mergeCreature, mergeHero, sceneStats, overBudget, statsLine, createLowProfile, memLine, memOver, roomCaps, BUDGET, MEM_BUDGET } from './perf_budget.js';   // R15: tegnekall-budsjett, sammenslåing av statiske meshes, Lav profil
 import { GRIDOPT } from './grid_logic.js';
 import { ROADHINT } from './roadhint_logic.js';   // R325
 import { ROLE_GAP } from './build_roles.js';   // R157
@@ -3754,7 +3754,7 @@ const perfMerge = { before: 0, after: 0 };
 {
   const roots = new Set(); for (const e of fadeEntries) for (const o of e.obj) if (!o.isMesh) roots.add(o);   // ting med flere deler: hver for seg (utoning virker fortsatt per ting)
   for (const r of roots) { const m = mergeStatic(THREE, r, { vcolor: true }); perfMerge.before += m.before; perfMerge.after += m.after; }
-  { const m = mergeRigid(THREE, hero.root, refsIn(hero), { vcolor: true, foldTris: heroShadow === 'lett' ? HERO_LOD.foldTris : 0, protect: new Set([hero.M.scarf, hero.M.pack]) }); perfMerge.before += m.before; perfMerge.after += m.after; }      // figuren: deler som følger samme ledd slås sammen (ledd og ansiktsdeler som koden styrer røres ikke)
+  { const m = mergeHero(THREE, hero, { foldTris: heroShadow === 'lett' ? HERO_LOD.foldTris : 0 }); perfMerge.before += m.before; perfMerge.after += m.after; }      // figuren: deler som følger samme ledd slås sammen (ledd og ansiktsdeler som koden styrer røres ikke)
   for (const am of antMeshes) {                                                                                           // maur: finn hva som beveger seg ved å kjøre animasjonen i noen stillinger
     try {
       const T = [{}, { carry: false, crouchK: 0.8, mode: 'leap' }, { crouchK: 0.3, mode: 'crouch' }, { crouchK: 1, mode: 'roll', y: 3 }, { mode: 'plunge', y: 2, shake: 1 }];   // R19: også rulle- og stup-stilling

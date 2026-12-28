@@ -51,7 +51,7 @@ let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('FEIL', m); } }
 // ---- rombudsjett: tak per rom satt etter målingen (docs/ytelse_etter.json), dokumentert i docs/YTELSE.md ----
 {
   const after = JSON.parse(fs.readFileSync(new URL('./docs/ytelse_etter.json', import.meta.url), 'utf8')), before = JSON.parse(fs.readFileSync(new URL('./docs/ytelse_for.json', import.meta.url), 'utf8'));
-  const now = JSON.parse(fs.readFileSync(new URL('./docs/ytelse_r426.json', import.meta.url), 'utf8'));   // R426: takene følger dagens måling; etter/før er historien fra R85 og R94
+  const now = JSON.parse(fs.readFileSync(new URL('./docs/ytelse_r427.json', import.meta.url), 'utf8'));   // R426: takene følger dagens måling; etter/før er historien fra R85 og R94
   const N19 = ['bad', 'barnerom', 'kjokken', 'bad2', 'barnerom2', 'kjokken2', 'leke', 'stue', 'verksted'];
   for (const id of N19) {
     const m = now[id], cap = ROOM_CAPS[id]; ok(!!m && !!cap, `${id}: målt og med tak`); if (!m || !cap) continue;
@@ -77,7 +77,7 @@ let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('FEIL', m); } }
   ok(/sl\('herodetail', 'admin'/.test(m) && /sl\('qfps', 'admin'/.test(m), 'SETTINGS: herodetail og qfps (admin)');
   ok(/logEv\('ytelse', `\$\{levelId\}: oppløsning/.test(m) && /logEv\('ytelse', `figurdetalj/.test(m), "logEv('ytelse', …) ved kvalitetsendring og endret figurdetalj");
   ok(/createAutoQ\(\{ limit: qFps \}\)/.test(m) && /fpsWatch\(qFps, 2000\)/.test(m), 'Auto-oppløsningen bruker mål-FPS (27) og 2 s vinduer');
-  ok(/vcolor: true/.test(m) && /protect: new Set\(\[hero\.M\.scarf, hero\.M\.pack\]\)/.test(m), 'main.js: fargebakt sammenslåing med skjerf og sekk beskyttet');
+  const pb = fs.readFileSync(new URL('./perf_budget.js', import.meta.url), 'utf8'); ok(/mergeHero\(THREE, hero, /.test(m) && /vcolor: true, hidden: true, foldTris, protect: new Set\(\[hero\.M\.scarf, hero\.M\.pack\]\)/.test(pb), 'main.js: fargebakt sammenslåing med skjerf og sekk beskyttet');
   ok(/snitt per rom/.test(m), 'testrapporten viser snitt-fps per rom');
 }
 if (bad) { console.log(bad, 'feil'); process.exit(1); } console.log('test_ytelse: ok');

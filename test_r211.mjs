@@ -44,8 +44,9 @@ ok(!!lo.M.scarf && !!lo.M.pack && lo.face && lo.armL && lo.legR, 'ledd og materi
   ok(after.calls < before.calls, `lav LOD + fold: færre kall enn R210 (${before.calls} til ${after.calls})`);
   ok(after.tris <= before.tris * 0.75, `lav LOD + fold: minst 25 % færre trekanter i hovedpasset (${before.tris} til ${after.tris})`);
   ok(after.shTris <= before.shTris, `skyggepasset får ikke flere trekanter enn R210 (${before.shTris} til ${after.shTris})`);
-  ok(after.calls <= HERO_CAPS.calls && after.tris <= HERO_CAPS.trisLow, `figurens kall (${after.calls}/${HERO_CAPS.calls}) og trekanter (${after.tris}/${HERO_CAPS.trisLow}) innenfor HERO_CAPS`);
-  ok(after.shCalls <= HERO_CAPS.shadowCalls, `figurens skyggekall ${after.shCalls} ≤ ${HERO_CAPS.shadowCalls}`);
+  // R427: spillet bruker nå mergeHero (ett skjelett); kall- og skyggetaket for den sjekkes i test_skapninger.mjs. Her: R211-sammenslåingen er fortsatt innenfor sitt eget tak (75 kall, 30 i skyggen)
+  ok(after.calls <= 75 && after.tris <= HERO_CAPS.trisLow, `figurens kall (${after.calls}/75) og trekanter (${after.tris}/${HERO_CAPS.trisLow}) innenfor HERO_CAPS`);
+  ok(after.shCalls <= 30, `figurens skyggekall ${after.shCalls} ≤ 30`);
   ok(mk(true, HERO_LOD.foldTris).calls === after.calls, 'deterministisk');
 }
 // fold-regelen på en liten scene: bare ikke-kastere under grensen slås inn, kastere beholder skyggen

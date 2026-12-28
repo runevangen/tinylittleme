@@ -6,31 +6,31 @@
 export const BUDGET = { calls: 220, tris: 60000, lights: 7 };   // 7 lys: hjelmlykta i nivå 4–6 står alltid i scenen (styrke 0) så antall lys aldri endres (ellers kompileres alle materialer på nytt). Anbefalt tak per bilde (inkl. skyggepass); over det logges en advarsel
 
 // R85 → R94: tak per rom (nivå 1–9 og byggebrettene), satt 8 % over målingen i docs/ytelse_etter.json (tools/perf_rank.cjs, hovedpasset ved startposisjonen, full kvalitet, standardinnstillinger). Over taket logges en advarsel (logEv 'budsjett') og test_ytelse.mjs/test_perf2.mjs feiler. texMB teller hvert bilde én gang (delte kilder, se memStats): det er det som ligger på GPU-en. R94 satte teksturtaket for gulvet til 512 (se TEX_MAX i perf2_logic.js); R85-tallene (74 MB osv.) telte klonede teksturer flere ganger. Se docs/YTELSE.md.
-// R426: satt på nytt etter docs/ytelse_r426.json (8 % luft, aldri over 220 kall). Rommene har fått leker og skapninger siden R94, så trekantene er flere; tegnekallene, som koster mest på mobil, er færre. `npm run boot` måler spillet selv mot takene.
+// R426: satt på nytt etter docs/ytelse_r426.json (8 % luft, aldri over 220 kall). Rommene har fått leker og skapninger siden R94, så trekantene er flere; tegnekallene, som koster mest på mobil, er færre. R427: kalltakene senket igjen da figuren gikk fra 72 til under 30 kall (docs/ytelse_r427.json). `npm run boot` måler spillet selv mot takene.
 export const ROOM_CAPS = {
-  bad: { calls: 188, tris: 33300, texMB: 11 },
-  barnerom: { calls: 204, tris: 41700, texMB: 12 },
-  kjokken: { calls: 160, tris: 23000, texMB: 8 },
-  bad2: { calls: 220, tris: 48400, texMB: 11 },
-  barnerom2: { calls: 220, tris: 54000, texMB: 12 },
-  kjokken2: { calls: 184, tris: 32700, texMB: 9 },
-  leke: { calls: 138, tris: 38100, texMB: 4 },
-  stue: { calls: 179, tris: 30500, texMB: 11 },
-  verksted: { calls: 142, tris: 22700, texMB: 8 },
-  bro: { calls: 137, tris: 18600, texMB: 11 },
-  trapp: { calls: 134, tris: 19100, texMB: 11 },
-  vippe: { calls: 139, tris: 19700, texMB: 11 },
-  kjokkenbro: { calls: 139, tris: 17500, texMB: 7 },
-  badebro: { calls: 134, tris: 19100, texMB: 9 },   // R119: målt 133 kall, 16240 trekanter, 7,7 MB (samme bad-teksturer; tak med luft for nytt bygg)
-  bro2: { calls: 138, tris: 17600, texMB: 11 },   // R124: runde 2 (Hyllebroen): målt 132 kall, 14308 trekanter, 9,0 MB (som bro + en lav hylle)
-  kjokkenbro2: { calls: 140, tris: 18800, texMB: 8 },   // R124: målt 139 kall, 16124 trekanter, 5,8 MB (som kjokkenbro + en lav hylle)
+  bad: { calls: 141, tris: 33300, texMB: 11 },
+  barnerom: { calls: 156, tris: 41700, texMB: 12 },
+  kjokken: { calls: 113, tris: 23000, texMB: 8 },
+  bad2: { calls: 184, tris: 48400, texMB: 11 },
+  barnerom2: { calls: 180, tris: 54000, texMB: 12 },
+  kjokken2: { calls: 137, tris: 32700, texMB: 9 },
+  leke: { calls: 90, tris: 38100, texMB: 4 },
+  stue: { calls: 130, tris: 30500, texMB: 11 },
+  verksted: { calls: 94, tris: 22700, texMB: 8 },
+  bro: { calls: 89, tris: 18600, texMB: 11 },
+  trapp: { calls: 87, tris: 19100, texMB: 11 },
+  vippe: { calls: 91, tris: 19700, texMB: 11 },
+  kjokkenbro: { calls: 91, tris: 17500, texMB: 7 },
+  badebro: { calls: 87, tris: 19100, texMB: 9 },   // R119: målt 133 kall, 16240 trekanter, 7,7 MB (samme bad-teksturer; tak med luft for nytt bygg)
+  bro2: { calls: 90, tris: 17600, texMB: 11 },   // R124: runde 2 (Hyllebroen): målt 132 kall, 14308 trekanter, 9,0 MB (som bro + en lav hylle)
+  kjokkenbro2: { calls: 92, tris: 18800, texMB: 8 },   // R124: målt 139 kall, 16124 trekanter, 5,8 MB (som kjokkenbro + en lav hylle)
   bygglab: { calls: 90, tris: 14700, texMB: 12 },
 };
 // R206: romform (room_shape.js) er ett tegnekall og under 200 trekanter per rom: tak for kall +2 i Barnerommet, Stuen og Verkstedet (målt 192 og 153 mot 191 og 153 før)
 // R210: tak for skyggepasset i Stue (målt med figurens smådeler uten skygge: 51 kall, 7916 trekanter; før 80 kall, 13266 trekanter). Kall i hovedpasset + skyggepasset samlet: målt 239 (før 251).
 export const SHADOW_CAPS = { stue: { calls: 55, tris: 8600, total: 245 } };
 // R211: figurens kostnad (hero.js, heroQ 0,6, sammenslått som i main.js; test_r211.mjs). Målt: 71 kall og 7298 trekanter i lavt LOD-trinn (telefon), 10934 trekanter i høyt; R210 hadde 88 kall. Tak ca. 5 % over.
-export const HERO_CAPS = { calls: 75, trisHigh: 11500, trisLow: 7700, shadowCalls: 30 };
+export const HERO_CAPS = { calls: 34, trisHigh: 11500, trisLow: 7700, shadowCalls: 18 };   // R427: ett skjelett (mergeHero, test_skapninger.mjs): 71 til rundt 30 kall
 export const roomCaps = (id) => ROOM_CAPS[id] || {};
 
 // R21: minnebudsjett (MB) for teksturer og geometrier; iPhone 8-klassen; målt i full kvalitet: 41 MB (bad) og 66 MB (kjokken2), med små teksturer 7 og 10 MB. Over det logges en advarsel.
@@ -253,20 +253,22 @@ export function createLowProfile({ limit = 22, runs = 3 } = {}) {
 // R426: ledd som beveger seg OG har samme materiale tegnes i ett kall. Delene (meshene) blir værende i treet som ledd koden kan flytte på, men tegnes ikke selv;
 // hjørnepunktene ligger i én SkinnedMesh per materiale der hvert punkt følger ett ledd. keep = nodene som beveger seg (movingNodes/refsIn), all = hver mesh er sitt eget ledd,
 // skip = noder som slås av og på (de blir stående som før), vcolor = bak fargen inn (bare når koden ikke endrer materialet senere).
-export function mergeSkinned(THREE, root, { keep = new Set(), skip = new Set(), poses = [], vcolor = false, all = false } = {}) {
+export function mergeSkinned(THREE, root, { keep = new Set(), skip = new Set(), poses = [], vcolor = false, all = false, hidden = false, protect = null, foldTris = 0 } = {}) {
   root.updateMatrixWorld(true);
   const buckets = new Map(), order = new Map(), rootInv = new THREE.Matrix4().copy(root.matrixWorld).invert(); let before = 0;
   const boneOf = (o) => { if (all) return o; for (let q = o; q && q !== root; q = q.parent) if (keep.has(q)) return q; return root; };
   const visit = (o) => { for (const c of o.children) {
-    if (!c.visible || skip.has(c)) { c.traverse((x) => { if (x.isMesh) before++; }); continue; }
+    if ((!c.visible && !hidden) || skip.has(c)) { c.traverse((x) => { if (x.isMesh) before++; }); continue; }
     if (c.isMesh) { before++; if (!c.isSkinnedMesh && mergeable(c) && !c.material.transparent) {
-      const vc = vcolor && colorBakeable(c.material), key = `${matSig(c.material, vc)}#${+c.castShadow}${+c.receiveShadow}#${c.renderOrder}`; if (!buckets.has(key)) buckets.set(key, { vc, list: [] }); buckets.get(key).list.push(c); } }
+      const prot = !!protect && protect.has(c.material), vc = vcolor && !prot && colorBakeable(c.material), base = `${prot ? 'P' + c.material.uuid : matSig(c.material, vc)}#${+c.receiveShadow}#${c.renderOrder}`, key = `${base}#${+c.castShadow}`; if (!buckets.has(key)) buckets.set(key, { vc, base, cast: c.castShadow, list: [] }); buckets.get(key).list.push(c); } }
     if (c.children.length) visit(c);
   } };
   visit(root);
+  if (foldTris) for (const [k, b] of [...buckets]) { const to = !b.cast && buckets.get(b.base + '#1'); if (to && b.list.reduce((t, o) => t + (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3, 0) <= foldTris) { to.list.push(...b.list); buckets.delete(k); } }   // som i mergeStatic (R211)
   const use = [...buckets.values()].filter((b) => b.list.length > 1); if (!use.length) return { before, after: before };
   for (const b of use) for (const o of b.list) { const j = boneOf(o); if (!order.has(j)) order.set(j, order.size); }
   const bones = [...order.keys()], skel = new THREE.Skeleton(bones, bones.map(() => new THREE.Matrix4())), made = []; let after = before;
+  if (hidden) { const up = skel.update.bind(skel); skel.update = () => { up(); bones.forEach((b, i) => { for (let q = b; q && q !== root; q = q.parent) if (!q.visible) { skel.boneMatrices.fill(0, i * 16, i * 16 + 16); break; } }); }; }   // R427: et skjult ledd samler punktene sine i ett punkt og synes ikke
   const v = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3(), rel = new THREE.Matrix4(), I = new THREE.Matrix4();
   for (const { vc, list } of use) {
     const pos = [], nor = [], uv = [], si = [], sw = [], col = [], idx = [], bake = vc && new Set(list.map((o) => o.material.color.getHex())).size > 1;
@@ -302,4 +304,10 @@ export function mergeCreature(THREE, root, poses) {
   const keep = movingNodes(root, poses), skip = toggledNodes(root, poses); poses[0](); const r = mergeSkinned(THREE, root, { keep, skip, poses }); poses[0]();
   for (const g of skip) if (!g.isMesh) { const m = mergeStatic(THREE, g); r.after -= m.before - m.after; }
   return r;
+}
+// R427: figuren. Alle ledd og ansiktsdeler koden holder i (refsIn) er ledd i samme skjelett. Skjerf og sekk har egne materialer (fargen kan byttes), og løst tilbehør blir stående for seg.
+export function mergeHero(THREE, hero, { foldTris = 0 } = {}) {
+  const acc = [hero.accHat, hero.accScarf, hero.accPack].filter(Boolean);
+  const r = mergeSkinned(THREE, hero.root, { keep: refsIn(hero), skip: new Set(acc), vcolor: true, hidden: true, foldTris, protect: new Set([hero.M.scarf, hero.M.pack]) });
+  for (const g of acc) if (!g.isMesh) { const m = mergeStatic(THREE, g, { vcolor: true }); r.after -= m.before - m.after; } return r;
 }

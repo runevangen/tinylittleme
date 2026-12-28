@@ -273,3 +273,7 @@ Tegnekall ved start (`tools/perf_rank.cjs`, tall i `docs/ytelse_r426.json`): Bar
 - Takene (`ROOM_CAPS`) følger denne målingen med 8 % luft, aldri over 220 kall. Trekant-takene er hevet: rommene har fått leker og skapninger siden R94.
 - `npm run boot` kjører `tools/perf_rank.cjs --check`: går et rom over taket, stopper utleggingen.
 - Ikke målt på ekte iPhone; tallene er tegnekall og trekanter, ikke bilder per sekund.
+
+## R427: lettere Tiny (28.12.2026)
+
+Figuren: 72 → 27 tegnekall, 14 i skyggepasset. Barnerom 188 → 144, Barnerom 2 210 → 166, Bad 2 214 → 170, Verksted 131 → 87. Et skjult ledd får en nullmatrise, så delene forsvinner selv om de ligger i samme mesh. Skjerf og sekk har egne materialer fordi fargen kan byttes. Ikke målt på ekte iPhone.

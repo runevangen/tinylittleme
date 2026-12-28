@@ -2,6 +2,7 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r427-lettere-tiny', version: '2.504', date: '2026-12-28', title: 'Alle rom er lettere for telefonen: Tiny tegnes smartere, med samme utseende.', how: 'Åpne et rom du kjenner, gå, HOPP og klatre med GREP. Tiny skal se ut som før, og bildet skal være minst like jevnt.', level: 'barnerom2', spot: null },
   { id: 'r426-lettere-rom', version: '2.503', date: '2026-12-28', title: 'Lettere rom, og maur og edderkopper beveger beina når de går.', how: 'Åpne Barnerom 2 og gå bort til en maur eller edderkopp. Beina skal gå, og rommet skal kjennes jevnt når du ser deg rundt.', level: 'barnerom2', spot: null },
   { id: 'r425-rolig-kort', version: '2.502', date: '2026-12-28', title: 'Roligere resultatkort når du har klart en bro: bare stjernene.', how: 'Bygg en bro som holder i Byggeskolen og trykk PRØV. Trykk KLARER DU BEDRE? for å se BILLIGST, LETTEST og det beste bygget ditt, eller for å utfordre en venn.', level: 'bygglab', spot: null },
   { id: 'r424-konfetti', version: '2.501', date: '2026-12-28', title: 'Konfettien blir ikke lenger hengende i lufta når du har klart en bro.', how: 'Bygg en bro som holder på sted 1 eller 2 i Byggeskolen og trykk PRØV. Konfettien faller ned og blir borte før du velger NESTE STED.', level: 'bygglab', spot: null },

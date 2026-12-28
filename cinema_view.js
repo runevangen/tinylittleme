@@ -39,7 +39,7 @@ export function createCinema({ state, rng, camera, canvas, cam, player, update, 
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
   const build = (s) => {
     if (s.shape === 'light') { const l = new THREE.PointLight(s.color, s.intensity, s.dist, 1); l.userData.cineProp = true; return { obj: l, kind: 'light' }; }
-    if (s.shape === 'hero') { const paths = eyePaths(), g = new THREE.Group(), c = hero.root.clone(true); c.position.set(0, 0, 0); c.scale.set(1, 1, 1); g.add(c); const eyes = paths.map((pa) => pa.reduce((o, i) => o && o.children[i], c)).filter(Boolean); return { obj: g, kind: 'hero', inner: c, eyes, eyeY: eyes.map((e) => e.scale.y) }; }
+    if (s.shape === 'hero') { const paths = eyePaths(), g = new THREE.Group(), c = hero.root.clone(true); c.position.set(0, 0, 0); c.scale.set(1, 1, 1); g.add(c); const eyes = paths.map((pa) => pa.reduce((o, i) => o && o.children[i], c)).filter(Boolean); for (const o of c.children.filter((x) => x.isSkinnedMesh)) c.remove(o);   /* R427: kopien tegner sine egne deler; skjelettet hører til den ekte figuren */ return { obj: g, kind: 'hero', inner: c, eyes, eyeY: eyes.map((e) => e.scale.y) }; }
     const geo = s.shape === 'cyl' ? new THREE.CylinderGeometry(0.5, 0.5, 1, 20) : s.shape === 'sphere' ? new THREE.SphereGeometry(0.5, 20, 14) : s.shape === 'plane' ? new THREE.PlaneGeometry(1, 1) : new THREE.BoxGeometry(1, 1, 1);
     const mat = new THREE.MeshStandardMaterial({ color: s.color, roughness: 0.6, metalness: 0.05 }); const m = new THREE.Mesh(geo, mat); m.castShadow = s.shape !== 'plane'; m.receiveShadow = true; return { obj: m, kind: 'mesh' };
   };
