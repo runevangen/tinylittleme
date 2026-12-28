@@ -1,6 +1,7 @@
 // R236: «Lite tekst» (visning): (i)-knappen med alle hjelpeord, ikonene (materiale, mynt, flagg) og CSS som skjuler banner og hjelpelinje når første stav er lagt.
 // Logikk i buildlite_logic.js. Delt kode: Brobygger og Byggeskolen bruker samme byggeskjerm (R101). Ordene er bare skjult, aldri fjernet: (i) viser dem.
 import { LITE, isLite, liteWords, liteInit, liteNext, helpText, liteLog } from './buildlite_logic.js';
+import { CTX, isCalmText, createAsk, askTap, askBlink, askStall } from './calmtext_logic.js';   // R419
 
 const SAFE_T = 'max(8px,env(safe-area-inset-top))';
 export const liteCss = () => `
@@ -8,6 +9,8 @@ export const liteCss = () => `
 #bld .litei,#bld .litebub{display:none;position:absolute;z-index:8}
 #bld.lite .litei{display:flex;align-items:center;justify-content:center;left:max(10px,env(safe-area-inset-left));top:calc(${SAFE_T} + 100px);width:${LITE.iBtn}px;height:${LITE.iBtn}px;border-radius:50%;border:3px solid #ffd23f;background:#141b2e;color:#ffe9a8;font:800 22px/1 Georgia,serif;font-style:italic;padding:0;box-shadow:0 3px 10px #0008;pointer-events:auto;touch-action:manipulation}
 #bld.lite .litei.open{background:#2b3552}
+#bld.lite .litei.ask{background:#ffd23f;color:#141b2e;border-color:#fff;animation:litask .8s ease-in-out infinite}
+@keyframes litask{0%,100%{transform:scale(1);box-shadow:0 0 0 0 #ffd23fcc}50%{transform:scale(1.22);box-shadow:0 0 0 14px #ffd23f55}}
 #bld.lite.sim .litei{display:none}
 #bld.lite.litehide .litei{display:none}
 #bld .litebub.on{display:block;left:max(10px,env(safe-area-inset-left));top:calc(${SAFE_T} + 100px + ${LITE.iBtn + 8}px);max-width:min(300px,calc(100vw - 24px));padding:10px 12px;border-radius:12px;border:2px solid #ffd23f;background:rgba(14,20,36,.96);color:#ffe9a8;font:700 14px/1.3 system-ui;white-space:pre-line;pointer-events:none}
@@ -53,16 +56,17 @@ export function drawChip(g2, { mat, len, cost, x, y, alpha = 1 }) {
 }
 
 // (i)-knappen: åpner en boble med steglinja, hjelpelinja og ikonforklaringen. ctx: { root, T, logEv, buzz, count(), isSim(), texts(): { step, hint } }
-export function createLite({ root, T, logEv, buzz, count, texts, onToggle }) {
-  let s = liteInit(), shownOnce = false, lastOn = null, lastWords = null;
+export function createLite({ root, T, logEv, buzz, count, texts, onToggle, progress, askOn }) {
+  let s = liteInit(), shownOnce = false, lastOn = null, lastWords = null, asking = false; const ask = createAsk();
   const btn = root.querySelector('.litei'), bub = root.querySelector('.litebub');
   const peak = () => root.querySelector('.pkinfo.on');
-  const legend = () => T('lite.legend');
+  const legend = () => (isCalmText() && !count() ? '' : T('lite.legend'));   // R419: ikonene forklares først når noe er bygget
   const paint = () => {
     if (!btn) return; btn.classList.toggle('open', s.open); btn.setAttribute('aria-label', T('lite.aria')); btn.setAttribute('aria-expanded', s.open ? 'true' : 'false');
     if (bub) { bub.classList.toggle('on', s.open && isLite()); if (s.open) bub.textContent = helpText({ ...texts(), legend: legend() }); }
   };
-  const set = (n, why) => { if (n === s) return; const was = s.open; s = n; if (s.open !== was) logEv('bygg', liteLog(s.open ? '(i) åpnet' : '(i) lukket', why || '')); paint(); };
+  const set = (n, why) => { if (n === s) return; const was = s.open; s = n; if (s.open !== was) logEv('bygg', liteLog(s.open ? '(i) åpnet' : '(i) lukket', why || '')); if (s.open !== was) { askTap(ask, performance.now()); blink(false); } paint(); };
+  function blink(v) { if (v === asking) return; asking = v; btn?.classList.toggle('ask', v); if (v) logEv('bygg', `(i) blinker: ${CTX.blinkMs / 1000} s uten framgang`); }   // R419
   btn?.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); set(liteNext(s, { type: 'toggle' })); buzz?.(5); onToggle?.(s.open); });
   document.addEventListener?.('pointerdown', (e) => { if (s.open && e.target !== btn) set(liteNext(s, { type: 'outside' })); }, true);
   // kalles hver tegning: oppdaterer klassene på byggeskjermen
@@ -70,8 +74,9 @@ export function createLite({ root, T, logEv, buzz, count, texts, onToggle }) {
     const on = isLite(); if (on !== lastOn) { lastOn = on; root.classList.toggle('lite', on); logEv('bygg', liteLog(on ? 'på' : 'av')); if (!on) set(liteNext(s, { type: 'close' })); }
     if (!on) { if (lastWords !== true) { lastWords = true; root.classList.add('litewords'); } return; }
     const n = count(); const prev = s.laid; s = liteNext(s, { type: 'rods', n }); if (s.laid && !prev) logEv('bygg', liteLog('ordene skjult etter første stav'));
-    const w = liteWords({ lite: on, laid: s.laid }); if (w !== lastWords) { lastWords = w; root.classList.toggle('litewords', w); if (!w && !shownOnce) shownOnce = true; }
+    const w = liteWords({ lite: on, laid: s.laid, calm: isCalmText() }); if (w !== lastWords) { lastWords = w; root.classList.toggle('litewords', w); if (!w && !shownOnce) shownOnce = true; }
+    if (progress) { const t = performance.now(), stallMs = askStall(ask, t, { sig: progress(), busy: s.open || root.classList.contains('sim') }); blink(askBlink(ask, t, { on: askOn ? askOn() : true, stallMs })); }
     root.classList.toggle('litehide', !!peak()); if (s.open) paint();
   }
-  return { frame, get open() { return s.open; }, get laid() { return s.laid; }, get words() { return lastWords !== false; }, press: () => set(liteNext(s, { type: 'toggle' })), el: btn, bubble: bub, reset: () => { s = liteInit(); lastWords = null; paint(); } };
+  return { frame, get open() { return s.open; }, get asking() { return asking; }, get laid() { return s.laid; }, get words() { return lastWords !== false; }, press: () => set(liteNext(s, { type: 'toggle' })), el: btn, bubble: bub, reset: () => { s = liteInit(); lastWords = null; blink(false); paint(); } };
 }

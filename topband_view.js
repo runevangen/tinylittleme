@@ -19,6 +19,9 @@ body.tb.ovview #topband{visibility:hidden}
 #topband .tbb{flex:none;position:relative;width:32px;height:var(--tbh);min-height:30px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;color:#ffd9a0;font:700 16px system-ui;display:flex;align-items:center;justify-content:center}
 #topband #tbi{font:800 17px/1 Georgia,serif;font-style:italic}
 #topband .tbb.off{display:none}
+#topband.mini:not(.open) .tbm{width:fit-content;margin-left:auto}#topband.mini .tbt{flex:none;font-size:18px;line-height:20px}   /* R419: oppdraget er krympet til et ikon */
+#topband #tbi.ask{background:#ffd23f;color:#141b2e;animation:tbask .8s ease-in-out infinite}
+@keyframes tbask{0%,100%{transform:scale(1);box-shadow:0 0 0 0 #ffd23fcc}50%{transform:scale(1.3);box-shadow:0 0 0 12px #ffd23f55}}
 #topband #tbq.hasreply{color:#7dff9f;animation:qpulse 1.6s ease-in-out infinite}
 #topband .tbn{position:absolute;top:1px;right:0;min-width:15px;height:15px;padding:0 3px;box-sizing:border-box;border-radius:8px;background:#e8504a;color:#fff;font:700 10px system-ui;display:none;align-items:center;justify-content:center}
 #topband .tbp{display:none;margin-top:5px;background:#121a2cf4;border:2px solid #ffa940;border-radius:14px;padding:9px 12px;max-height:min(56vh,360px);overflow:auto;-webkit-overflow-scrolling:touch;font:500 13px/1.4 system-ui}
@@ -67,6 +70,7 @@ export function createTopBand({ T, onInfo, onFlag, onNext, onOpen, logEv }) {
       if (r.k === 'head') h += `<div class="ph">${esc(r.text)}</div>`;
       else if (r.k === 'goals') h += `<ul>${r.items.map((g) => `<li class="${g.done ? 'done' : g.active ? 'act' : ''}"><i>${g.done ? '✓' : g.active ? '▶' : '○'}</i><span>${esc(g.text)}</span></li>`).join('')}</ul>`;
       else if (r.k === 'next') h += `<div class="pr" style="white-space:pre-line">${esc(r.text)}</div><button data-act="next">${esc(T('tb.camgoal'))}</button>`;
+      else if (r.k === 'do') h += `<div class="pr">${esc(r.text)}</div>`;
       else if (r.k === 'send') h += `<div class="pr">${esc(r.text)}</div>`;
       else if (r.k === 'reply') h += `<div class="pr rep">✉ ${esc(r.text)}</div>`;
       else if (r.k === 'counts') h += r.items.map((l) => `<div class="qs1">${esc(l)}</div>`).join('');
@@ -89,18 +93,18 @@ export function createTopBand({ T, onInfo, onFlag, onNext, onOpen, logEv }) {
       if (!on) return;
       ctxNow = ctx;
       const c = compose(q, ctx, now);
-      const k = bandKey(c);
+      const k = bandKey(c) + (c.mini ? '|m' : '');
       if (k !== key) {
         if (c.prio >= 3 || c.kind !== last?.kind) logEv?.('bånd', `${c.kind}: ${c.text}`.slice(0, 80));
         key = k; txt.textContent = c.text; hnt.textContent = c.hint || ''; hnt.classList.toggle('on', !!c.hint);
-        el.className = `${el.className.includes('open') ? 'open ' : ''}${el.className.includes('normal') ? 'normal ' : ''}${c.kind} ${c.dim ? 'dim ' : ''}${c.prio >= 3 ? 'big' : ''}`.trim();
+        el.className = `${el.className.includes('open') ? 'open ' : ''}${el.className.includes('normal') ? 'normal ' : ''}${c.kind} ${c.dim ? 'dim ' : ''}${c.prio >= 3 ? 'big' : ''}${c.mini ? ' mini' : ''}`.trim();
       }
       last = c;
       tba.style.display = ctx.noArrow ? 'none' : '';   // R69: Medium: NESTE-linja uten pil
       if (c.arrow !== null) arr.style.transform = `rotate(${c.arrow}rad)`;
       const sp = statusParts(ctx), sk = `${sp.ver}|${sp.star}|${sp.water || ''}`;
       if (sk !== stKey) { stKey = sk; ver.textContent = sp.ver; st.textContent = sp.star; st.classList.toggle('on', !!sp.star); wat.textContent = sp.water || ''; wat.classList.toggle('on', !!sp.water); }
-      bi.classList.toggle('off', !ctx.infoOn); bq.classList.toggle('off', !ctx.flagOn);
+      bi.classList.toggle('off', !ctx.infoOn); bi.classList.toggle('ask', !!ctx.ask); bq.classList.toggle('off', !ctx.flagOn);
       bq.classList.toggle('hasreply', !!ctx.unread); const bd = ctx.badge | 0; bn.textContent = bd; bn.style.display = bd ? 'flex' : 'none';
       if (open) { if (shouldClose(lastTouch, now, AUTO_CLOSE_MS)) setOpen(false, now); else renderPanel(ctx); }
     },

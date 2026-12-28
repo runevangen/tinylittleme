@@ -36,8 +36,9 @@ export function active(q, now) {
 export function compose(q, ctx, now) {
   const m = active(q, now);
   if (m) return { kind: m.kind, prio: m.prio, text: m.text, arrow: null, dim: false, hint: '', id: m.id };
-  if (ctx.nextText) return { kind: 'next', prio: PRIO.next, text: ctx.nextText, hint: ctx.nextHint || '', arrow: Number.isFinite(ctx.nextAng) ? ctx.nextAng : null, dim: false, id: 'next' };
-  if (ctx.goalHead) return { kind: 'goal', prio: PRIO.next, text: ctx.goalHead, hint: '', arrow: null, dim: false, id: 'goal' };
+  if (ctx.brief) return { kind: 'next', prio: PRIO.next, text: ctx.brief.text, hint: '', arrow: Number.isFinite(ctx.nextAng) ? ctx.nextAng : null, dim: false, id: 'brief', mini: !ctx.brief.full };   // R419: oppdraget kort, så bare ikonet
+  if (!ctx.calm && ctx.nextText) return { kind: 'next', prio: PRIO.next, text: ctx.nextText, hint: ctx.nextHint || '', arrow: Number.isFinite(ctx.nextAng) ? ctx.nextAng : null, dim: false, id: 'next' };
+  if (!ctx.calm && ctx.goalHead) return { kind: 'goal', prio: PRIO.next, text: ctx.goalHead, hint: '', arrow: null, dim: false, id: 'goal' };
   return { kind: 'rest', prio: PRIO.rest, text: ctx.levelLabel || '', hint: '', arrow: null, dim: true, id: 'rest' };
 }
 
@@ -55,6 +56,7 @@ export function panelModel(ctx) {
   const lines = [];
   lines.push({ k: 'head', text: `${ctx.version ? `v${ctx.version} · ` : ''}${ctx.levelLabel || ''}` });
   if (ctx.goals && ctx.goals.length) lines.push({ k: 'goals', items: ctx.goals });
+  if (ctx.calm) { if (ctx.nextAction || (!ctx.goals?.length && ctx.nextText)) lines.push({ k: 'do', text: ctx.nextAction || ctx.nextText }); return lines; }   // R420: bare brettet, delmålene og én linje om hva du gjør nå; svar og tellinger ligger bak ⚑
   if (ctx.nextText) lines.push({ k: 'next', text: ctx.nextAction ? `${ctx.nextText}\n${ctx.nextAction}` : ctx.nextHint ? `${ctx.nextText} · ${ctx.nextHint}` : ctx.nextText });   // R64: hele handlingssetningen når den finnes
   if (ctx.send) lines.push({ k: 'send', text: ctx.send });
   if (ctx.reply) lines.push({ k: 'reply', text: ctx.reply });

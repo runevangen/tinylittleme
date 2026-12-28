@@ -19,7 +19,9 @@ const CSS = `#frhint{position:fixed;z-index:6;pointer-events:none;display:none}
 #start .mmore{background:none!important;border:0!important;color:#ffffffa0!important;font:600 13px system-ui!important;padding:8px!important;box-shadow:none!important;text-decoration:underline}
 #start .mfold{display:none;flex-direction:column;align-items:center;gap:8px;width:100%;opacity:.8}
 #start .mfold.open{display:flex}
-body.nohints #frhint{display:none!important}`;
+body.nohints #frhint{display:none!important}
+body.calmtxt #frhint .lbl{display:none}
+body:has(#infocard.show) #frhint{display:none!important}`;
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const TARGET = { stick: 'stick', jump: 'btnJump', take: 'btnCarry', grab: 'btnGrab' };

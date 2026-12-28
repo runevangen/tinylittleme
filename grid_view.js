@@ -13,6 +13,7 @@ import { darken, BEAM_NARROW } from './build_roles_view.js';
 import { isLite, chipShown, chipAlpha, chipText, chipFlag, ROW } from './buildlite_logic.js';   // R236: Lite tekst
 import { drawChip } from './buildlite_view.js';   // R157: bjelker tegnes mørkere og smalere
 import { GRIDOPT, rodRoles } from './grid_logic.js';
+import { isCalmText } from './calmtext_logic.js';   // R419
 import { ROADHINT, ROADHINT_STYLE, roadHintSpans, floorSpans, showRoadTag, userRodCount } from './roadhint_logic.js';   // R325
 import { styleParts, skelNodeRadius, nodeFill } from './buildstyle_logic.js';   // R219: Byggestil
 import { drawRealRod, drawSkelLine } from './buildstyle_view.js';
@@ -202,7 +203,7 @@ export function createGridUI(ctx) {
       for (const [ua, ub] of roadHintSpans(an2[0].u, an2[1].u, floorSpans(Gd.rods, onRoad, (id) => p2.get(id)))) { const qa = sx(ua, roadV), qb = sx(ub, roadV); g2.moveTo(qa.x, qa.y); g2.lineTo(qb.x, qb.y); }
       g2.stroke(); g2.setLineDash([]); g2.lineCap = 'round';
       const pa = sx(an2[0].u, roadV), pb = sx(an2[1].u, roadV), n = userRodCount(Gd.rods, isDeckRod), key = S.id || S.name || '?';
-      if (showRoadTag({ fixedDeck: !!Gd.deck, userRods: n })) { const tx = T('grid.roadGhost'); tag(g2, tx, (pa.x + pb.x) / 2, pa.y + 26); const w = g2.measureText(tx).width + 12; roadTag = { x0: (pa.x + pb.x) / 2 - w / 2, y0: pa.y + 13, x1: (pa.x + pb.x) / 2 + w / 2, y1: pa.y + 33 }; tagGone.delete(key); }   // R289: VIS LØSNING-lappene unngår denne
+      if (showRoadTag({ fixedDeck: !!Gd.deck, userRods: n, calm: isCalmText() })) { const tx = T('grid.roadGhost'); tag(g2, tx, (pa.x + pb.x) / 2, pa.y + 26); const w = g2.measureText(tx).width + 12; roadTag = { x0: (pa.x + pb.x) / 2 - w / 2, y0: pa.y + 13, x1: (pa.x + pb.x) / 2 + w / 2, y1: pa.y + 33 }; tagGone.delete(key); }   // R289: VIS LØSNING-lappene unngår denne
       else if (!tagGone.has(key)) { tagGone.add(key); logEv('bygg', 'R325: vei-lappen skjult etter første del'); }
     } else if (roadV != null && !ctx.isSim()) {   // fast veibane (grid.deckFixed) eller ⚙ av: som før (R100)
       const pa = sx(an2[0].u, roadV), pb = sx(an2[1].u, roadV), dw = 16;

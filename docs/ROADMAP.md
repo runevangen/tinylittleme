@@ -38,6 +38,12 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R420 · Fra Rune: rydd panelet bak oppdraget (v2.497)
+Bort: «Vis meg», svar fra Claude, «Du har meldt …» og gjentatt NESTE. Igjen: brett, delmål og én linje. ⚑ lyser grønt ved nytt svar og åpner da på RETTELSER.
+
+### [x] R419 · Fra Rune: tekstbokser med instrukser er i veien (v2.497)
+Instrukser bare bak ⓘ, som blinker etter 20 s uten framgang. Oppdraget vises 6 s og krymper til et ikon. Gjelder rommet og alle byggesteder. Innstilling `tlm.calmtext`.
+
 ### [x] R418 · Fra Rune: vanskelig å forstå at du er krympet i åpningen (v2.496)
 Forslag A valgt: eget bilde av krympingen, glasset fra bilde én som målestokk, og en setning under bildene.
 ### [x] R417 · Fra Rune: lasteskjerm som viser hvor langt det er igjen (v2.495)

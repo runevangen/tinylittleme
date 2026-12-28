@@ -2,6 +2,7 @@
 // Liggende: byggeområdet i midten over hele høyden; venstre panel (← tilbake, ⋯ meny, ↶ angre); høyre panel (TRE, STÅL, TAU som ikoner med pris og styrke, store ▶ PRØV nederst,
 // SLOW/PAUSE rett over bare under prøven); budsjettplate øverst i midten; stedsnavn som liten etikett under. Stående: R92-oppsettet som før, pluss et avvisbart banner «Snu telefonen».
 // Alle de gamle knappene i R92-markupen gjenbrukes (CSS flytter dem), så bygging, lås og ark virker likt i begge formater. Logikken ligger i buildux_land_logic.js.
+import { isCalmText } from './calmtext_logic.js';
 import { setText, setAttr, setClass, setStyle } from './dom_write.js';   // R334: DOM bare når noe er endret
 import { createZones } from './buildzone_view.js';   // R242: faste soner liggende
 import { LAND, orientOf, orientName, landMetrics, portMetrics, centerShift, matLocks, lockText, pickMat, shouldShowLabels, shouldSuggest, shouldShowBanner, guideLines, nextTriangle, createOrientStats, statsAct, statsTurn, statsTry, statsWin, winText } from './buildux_land_logic.js';
@@ -119,7 +120,7 @@ export function createLand(ctx) {
     }
     zones.sync(land, { w: innerWidth, h: innerHeight, insetL: insets.l, insetR: insets.r, insetT: insets.t, insetB: insets.b });   // R242: faste soner (CSS fra buildzone_logic.js)
     // banner (stående): én gang per økt, kan avvises
-    const wantB = shouldShowBanner({ orient: o, on: want, shown: bannerShown && !bannerOn, dismissed: bannerDismissed });
+    const wantB = shouldShowBanner({ orient: o, on: want, shown: bannerShown && !bannerOn, dismissed: bannerDismissed }) && !isCalmText();   // R419: tipset ligger bak (i)
     if (wantB && !bannerOn) { bannerOn = true; bannerShown = true; bannerAt = wall(); const bn = q('.bxbanner'); if (bn) { bn.querySelector('span').textContent = T('buxl.banner'); bn.querySelector('button')?.setAttribute?.('aria-label', T('buxl.bannerClose')); } logEv('byggux', 'banner «Snu telefonen» vist'); }
     if (bannerOn && (o === 'land' || bannerDismissed || (!hold && wall() - bannerAt > LAND.bannerSecs))) { bannerOn = false; if (o === 'land') bannerDismissed = true; }
     q('.bxbanner')?.classList?.toggle('show', bannerOn && o === 'port');

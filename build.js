@@ -91,6 +91,7 @@ import { applySpec, ensurePlayGrid, isPlaySite, playLocked, firstPassed, playSto
 import { createGridGuide, guideMarkup } from './grid_guide_view.js';   // R75: «Så slik»-guide for rutenett
 import { liteCss, liteMarkup, createLite } from './buildlite_view.js';   // R236: «Lite tekst»: bare ikoner, hjelpeordene bak (i)
 import { setLiteOn, isLite, LITE } from './buildlite_logic.js';
+import { isCalmText } from './calmtext_logic.js';   // R419: instrukser bare når spilleren ber om dem
 import { clearCss, clearMarkup, createClear } from './buildclear_view.js';   // R239: «Slett alt»
 import { hasBuilt, clearLog } from './buildclear_logic.js';
 import { peakInfoCss, createPeakInfo } from './peakinfo_view.js';   // R230: (i)-knapp for «største belastning»
@@ -564,7 +565,9 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
   const famText = () => { const k = sim && simDone && !replaying ? famResultKey(famSum, sim.state.state === 'won') : ''; return k ? T(k) : ''; };
   const famInfo = () => (sim && simDone && !replaying ? famInfoLines(famMode, famSum).map((l) => T(l.key, l.vars)).join('\n') : '');
   const liteCount = () => { const B = active ? getB(active) : null; return !B ? 0 : isGrid(B) ? (B.rg ? B.rg.rods.filter((r) => !r.deck).length : 0) : B.placed.length; };
-  const lite = createLite({ root, T, logEv, buzz, count: liteCount, texts: () => ({ step: root.querySelector('.bhstep')?.textContent || '', hint: [hintEl.textContent || '', lhStepsText()].filter(Boolean).join(' '), peak: '' }) });   // R236: (i)-knappen for all hjelp
+  const lite = createLite({ root, T, logEv, buzz, count: liteCount, texts: () => ({ task: isCalmText() && lab && active ? labLine().replace(/([.!?] )(\p{Ll})/gu, (m, a, b) => a + b.toUpperCase()) : '', step: root.querySelector('.bhstep')?.textContent || '', hint: [hintEl.textContent || '', lhStepsText(), calmExtra()].filter(Boolean).join(' '), peak: '' }),
+    progress: () => { const B = active ? getB(active) : null; return `${active?.id}|${liteCount()}|${B?.history?.length || 0}`; }, askOn: () => getGridHint(), onToggle: (open) => { if (open && isCalmText()) bux.replayHand(); } });
+  const calmExtra = () => (!isCalmText() ? '' : [!liteCount() && grid.on() ? T('grid.roadGhost') + '.' : '', liteCount() && walkOn() ? T('walk.hold') : '', innerHeight > innerWidth ? T('buxl.banner') + '.' : ''].filter(Boolean).join('\n'));   // R419: det som før sto på skjermen   // R236: (i)-knappen for all hjelp
   const clr = createClear({ root, T, logEv, buzz, getOn: () => !!getClear() && !!active && bux.on(), hasBuilt: () => !!active && hasBuilt(getB(active)), isSim: () => !!sim, onClear: () => act.clearAll() });   // R239: SLETT ALT (søppelbøtte i hjørnet)
   const vpg = createViewportGuard({ root, getAdj: () => getTapAdj(), logEv, isActive: () => !!active });   // R231
   bot = createBot({ root, buxOn: () => bux.on() });
@@ -772,7 +775,7 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
       c.addEventListener('pointerdown', (e) => { if (!used) startDrag(e, id, true); else { toast(T('build.usedHint')); } });
       tray.appendChild(c);
     }
-    if (items.length && !sim && getGridHint() && !st0.get(TAP.hintKey, 0)) { st0.set(TAP.hintKey, 1); toast(T('tray.tap')); logEv('bygg', 'hjelp: trykk eller dra en del i delebrettet'); }   // R110: én gang, bort på Ekspert
+    if (items.length && !sim && !isCalmText() && getGridHint() && !st0.get(TAP.hintKey, 0)) { st0.set(TAP.hintKey, 1); toast(T('tray.tap')); logEv('bygg', 'hjelp: trykk eller dra en del i delebrettet'); }   // R110: én gang, bort på Ekspert
   }
 
   // ---- R44: zoom ----
@@ -1575,7 +1578,7 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
   const sackLine = () => { const d = sack.done; if (!d) return ''; return (d.full ? T('sack.full', { pips: sackPips(d.best), best: sackName(d.best) }) : !d.broke ? T('sack.held', { best: sackName(d.best), pips: sackPips(d.best) }) : d.best ? T('sack.broke', { best: sackName(d.best), name: sackName(d.tried), pips: sackPips(d.best) }) : T('sack.broke0', { name: sackName(d.tried) })) + sackWhy(d); };
   const sackFell = () => { const d = sack.done, b = d?.brk; return sackFellText(T, d, { name: sackName, what: b ? (b.part === 'rod' ? realMatName(T, b.mat, realNow()) : T('sack.joint')) : '', where: b ? T('sack.at.' + b.where) : '' }); };   // R373
   const sackShort = () => { const d = sack.done; return !d ? '' : d.full ? T('sack.shortFull', { pips: sackPips(d.best), best: sackName(d.best) }) : !d.broke ? T('sack.held', { best: sackName(d.best), pips: sackPips(d.best) }) : (d.best ? T('sack.short', { best: sackName(d.best), pips: sackPips(d.best) }) : T('sack.short0')) + (d.brk ? ' ' + T('sack.whyShort', { name: sackName(d.tried), what: d.brk.part === 'rod' ? realMatName(T, d.brk.mat, realNow()) : T('sack.joint'), where: T('sack.at.' + d.brk.where) }) + (d.brk.truss ? ' ' + T('sack.inTruss') : '') + (d.brk.how ? ' ' + T('sack.how.' + d.brk.how) : '') : ''); };   // R287: hvor den røk står igjen i linja; R335: stav i fagverket, og hvorfor
-  function simText() { const hw = walkOn() && !simDone ? ' ' + T('walk.hold') : ''; if (sack.lv && sim && !simDone) return T('sack.run', { name: sackName(sack.lv), n: sack.lv, of: SACK.max }) + hw; if (hw) return simText0() + hw; if (simDone && sack.done?.broke) return sackFell(); const t = simText0(), l = simDone ? sackShort() : ''; return l ? t + ' ' + l : t; }
+  function simText() { if (isCalmText() && sim && !simDone && !replaying && !sack.lv) return ''; const hw = walkOn() && !simDone && !isCalmText() ? ' ' + T('walk.hold') : ''; if (sack.lv && sim && !simDone) return T('sack.run', { name: sackName(sack.lv), n: sack.lv, of: SACK.max }) + hw; if (hw) return simText0() + hw; if (simDone && sack.done?.broke) return sackFell(); const t = simText0(), l = simDone ? sackShort() : ''; return l ? t + ' ' + l : t; }
   function simText0() {   // R48: teksten nevner lasten som prøves (testfiguren har egne, eldre tekster)
     const L = simLoad !== DEFAULT_LOAD, st = sim.state, nm = loadThe(simLoad);
     if (replaying && !simDone) return T('build.hintReplay');

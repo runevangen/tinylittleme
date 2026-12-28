@@ -11,7 +11,8 @@ export const chipFlag = { on: false };   // chipen vises nå (satt av grid_view.
 export const COMMA = (x) => dec(+Number(x).toFixed(2));
 
 // ordene (toppbanneren og hjelpelinja) vises når «Lite tekst» er av, og i begynnelsen: til første stav er lagt (i denne økten). Bak (i) ligger de alltid.
-export const liteWords = ({ lite, laid }) => !lite || !laid;
+// R419: med rolige tekstbokser (calm) vises ordene aldri av seg selv.
+export const liteWords = ({ lite, laid, calm = false }) => !lite || (!laid && !calm);
 // tilstand: { open, laid }. «rods» = antall staver/deler lagt; første stav fjerner ordene fra skjermen; (i) åpner/lukker; trykk utenfor lukker.
 export const liteInit = () => ({ open: false, laid: false });
 export function liteNext(s, ev) {
@@ -30,7 +31,7 @@ export const plusText = (cost, n = '') => `+${cost}${n ? ' ' + n : ''}`;
 // målmarkøren: bare tallet (flagget tegnes som ikon), ellers «MÅL 8»
 export const markLabel = (lite, label, dist) => (lite ? String(dist) : `${label} ${dist}`);
 // hva (i) viser: steglinja og hjelpelinja som står på skjermen nå (kan være tomme), pluss forklaring av ikonene
-export const helpText = ({ step = '', hint = '', legend = '', peak = '' }) => [step, hint, legend, peak].map((x) => String(x || '').trim()).filter(Boolean).join('\n');
+export const helpText = ({ task = '', step = '', hint = '', legend = '', peak = '' }) => [task, step, hint, legend, peak].map((x) => String(x || '').trim()).filter(Boolean).join('\n');
 export const liteLog = (what, extra = '') => `lite tekst: ${what}${extra ? ' ' + extra : ''}`;
 
 // R236: knappene ved en valgt stav står på én rad over staven (ingen overlapp): bytt til stål · ✕ · kopier. Én felles utregning for alle tre, så de aldri havner oppå hverandre.

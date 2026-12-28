@@ -23,5 +23,6 @@ export function floorSpans(rods, isFloor, pos) {
 }
 
 // lappen vises bare før første del er lagt (staver som ikke er faste veibaner), og aldri der veibanen ligger fast
-export const showRoadTag = ({ fixedDeck, userRods }) => !fixedDeck && !(userRods > 0);
+// R419: med rolige tekstbokser ligger lappen bak (i)
+export const showRoadTag = ({ fixedDeck, userRods, calm = false }) => !calm && !fixedDeck && !(userRods > 0);
 export const userRodCount = (rods, isDeck) => rods.reduce((n, r) => n + (isDeck(r) ? 0 : 1), 0);

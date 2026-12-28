@@ -127,6 +127,7 @@ import { slickGrabNear, createSlickWarn } from './slickmark_logic.js';   // R229
 import { createSlickTracker, nextLevelOf, isLastLevel } from './workshop_logic.js';   // R63: verkstedet: glatte flater og nivårekkefølge
 import { BANG, setBang } from './build_bang_view.js';   // R406
 import { startLang, motionDefaults } from './startup_logic.js';
+import { setCalmText, isCalmText, createAsk, askTap, askBlink, createBrief, stepBrief, briefLine } from './calmtext_logic.js';   // R419: rolige tekstbokser
 import { calmFor, createCalm, stepCalm, calmLine } from './calmhelp_logic.js';   // R402: én linje og én pil
 import { OPENING, showOpening, showEndingComic } from './opening_view.js';   // R401: åpningen som tegneserie
 import { introKey, shouldShowIntro, finishData, winHTML, noPoints, showCard, heroSVG, totals, fmtTime } from './story.js';
@@ -408,6 +409,7 @@ GRIDOPT.pass = store.get('tlm.buildgridpass', true) !== false; ROADHINT.thin = s
 let buildPause3d = store.get('tlm.buildpause3d', true), pause3dLogged = false;   // R109: 3D-verdenen tegnes ikke mens byggeskjermen dekker hele skjermen
 let buildLoupe = store.get('tlm.buildloupe', true), buildLoupeZoom = normZoom(store.get('tlm.buildloupezoom', 3.75)), buildLoupeSize = normSizePct(store.get('tlm.buildloupesize', 100));   // R106: hjørneglass i byggeskjermen
 let buildClear = store.get('tlm.buildclear', true);   // R239: «Slett alt»-ikonet i byggeskjermen
+setCalmText(store.get('tlm.calmtext', true)); document.body.classList.toggle('calmtxt', isCalmText());   // R419
 let buildLite = store.get('tlm.buildlite', true);   // R236: «Lite tekst» i byggeskjermen: bare ikoner, hjelpeordene bak (i)
 let buildBrace = store.get('tlm.buildbrace', true);   // R238: symbol ved løs støtte i Rutenett
 let buildSwapSteel = store.get('tlm.buildswapsteel', true);   // R128: BYTT TIL STÅL + pulserende svakeste stav etter en feilet prøve (Rutenett)
@@ -734,20 +736,21 @@ function manualHtml() {
   const v = { jump: TOUCH ? T('btn.jump') : 'Mellomrom', grab: TOUCH ? T('btn.grab') : 'E / Shift', take: TOUCH ? T('btn.take') : 'F', center: TOUCH ? '◎' : 'Z' };
   return `<b>${T('manual.title')}</b>` + ['manual.goal', TOUCH ? 'manual.move.touch' : 'manual.move.pc', 'manual.jump', 'manual.grab', 'manual.take', 'manual.cam', 'manual.menu'].map((k) => `<span>${T(k, v)}</span>`).join('');
 }
-function openInfo(l, pinned) {                       // l = ting (brukslapp), eller null = den generelle bruksanvisningen
+function openInfo(l, pinned, full = false) {                       // l = ting (brukslapp), eller null = den generelle bruksanvisningen
   infoCur = l; if (l) infoLast = l;
   const near = labels.filter((x) => x.d < 13).sort((a, b) => a.d - b.d)[0];
-  infoBody.innerHTML = l ? `<button class="ilink" data-i="manual">${T('manual.show')} ›</button><b>${l.title}</b>${l.body ? `<span>${l.body}</span>` : ''}` : `${manualHtml()}${near ? `<button class="ilink" data-i="item">‹ ${T('manual.near')}: ${near.title}</button>` : ''}`;
+  const nowT = isCalmText() && !full ? helpNow() : '', short = !!nowT && !l;   // R419: det du skal gjøre nå, øverst; hele bruksanvisningen ligger bak lenken
+  infoBody.innerHTML = nowT + (l ? `<button class="ilink" data-i="manual">${T('manual.show')} ›</button><b>${l.title}</b>${l.body ? `<span>${l.body}</span>` : ''}` : `${short ? `<button class="ilink" data-i="manual">${T('manual.show')} ›</button>` : manualHtml()}${near ? `<button class="ilink" data-i="item">‹ ${T('manual.near')}: ${near.title}</button>` : ''}`);
   infoOpen = true; infoPinned = !!pinned || !l; infoT = pinned || !l ? 14 : 5.5; infoCard.classList.add('show'); if (l) infoSeen.add(l);
-  infoCard.classList.toggle('manual', !l); infoPush();
+  infoCard.classList.toggle('manual', !l && !short); infoPush();
 }
 function infoPush() { const on = infoOpen && !!infoCur; document.body.classList.toggle('tipup', on); if (on) document.body.style.setProperty('--tipb', Math.round(infoCard.offsetTop + infoCard.offsetHeight + 8) + 'px'); }   // R392: hjelpekortet lå over BYGG-knappen; mens kortet er ute, står knappen rett under
 function closeInfo() { infoOpen = false; infoPinned = false; infoCard.classList.remove('show'); infoPush(); }
 // fliken: ting nær deg (hvis du ikke har lest den), ellers bruksanvisningen. «›» og «‹» i kortet bytter mellom de to.
-infoTab.addEventListener('click', () => { if (infoOpen) { closeInfo(); return; } const n = labels.filter((l) => l.d < 13).sort((a, b) => a.d - b.d)[0]; openInfo(n && !infoSeen.has(n) ? n : null, true); logEv('bruksanvisning'); });
+infoTab.addEventListener('click', () => { if (infoOpen) { closeInfo(); return; } const n = labels.filter((l) => l.d < 13).sort((a, b) => a.d - b.d)[0]; openInfo(n && !infoSeen.has(n) ? n : null, true); logEv('bruksanvisning'); askTap(askS, performance.now()); if (isCalmText() && DIF.contextHints) frGlowUntil = performance.now() + 9000; });
 infoBody.addEventListener('click', (e) => {
   const lk = e.target.closest?.('.ilink');
-  if (lk) { e.stopPropagation(); if (lk.dataset.i === 'manual') openInfo(null, true); else openInfo(labels.filter((l) => l.d < 13).sort((a, b) => a.d - b.d)[0] || null, true); return; }
+  if (lk) { e.stopPropagation(); if (lk.dataset.i === 'manual') openInfo(null, true, true); else openInfo(labels.filter((l) => l.d < 13).sort((a, b) => a.d - b.d)[0] || null, true); return; }
   closeInfo();
 });
 setLevelLang(LEVEL, lang);   // R147: hint-lapper, byggesteder og løsningsnavn på valgt språk (en-felt i brettet)
@@ -771,7 +774,7 @@ function updateLabels() {
   infoTab.classList.toggle('dim', false);
   if (!labelsOn || mode !== 'play' || labels.length === 0) { if (infoOpen) { infoT -= dt; if (infoT <= 0) closeInfo(); } return; }
   const nIdx = near ? labels.indexOf(near) : -1, firstTime = DIF.helpCards !== 'first' || !cardSeen().includes(nIdx);   // R69: Medium: kortet skyves bare inn første gang (husket per brett)
-  if (!infoOpen && near && near.d < 5.5 && !infoSeen.has(near) && firstTime) { openInfo(near, false); if (DIF.helpCards === 'first') cardSeen(nIdx); }              // første gang du kommer nær: skyv inn
+  if (!isCalmText() && !infoOpen && near && near.d < 5.5 && !infoSeen.has(near) && firstTime) { openInfo(near, false); if (DIF.helpCards === 'first') cardSeen(nIdx); }              // første gang du kommer nær: skyv inn
   if (infoOpen) {
     infoT -= dt;
     if (infoPinned && infoCur ? infoCur.d > 9 : infoT <= 0) closeInfo();                          // lest ferdig eller gått bort
@@ -1877,7 +1880,7 @@ const introV = createIntroView({ scene, $, T, low: gfxLow });
 let introSweep = null, introTgt = null, introHintT = 0;   // R22: sveip, første delmål og hint-tid
 function introEnd(skipped) {
   introSweep = null; introV.hideSweep(); menuOpen = false; logEv('intro', skipped ? 'sveip hoppet over' : 'sveip ferdig');
-  if (introHintOn && DIF.introHint && introKey(levelInfo?.n)) { const nm = introTgt ? ((lang === 'en' && introTgt.en) || introTgt.label || nameOfId(introTgt.id).replace(/_/g, ' ')) : ''; introV.showHint(introTgt && introMarkOn && DIF.introMark ? T('intro.first', { name: nm.toUpperCase() }) : '', T(introKey(levelInfo.n), { jump: TOUCH ? T('btn.jump') : 'mellomrom', take: TA, grab: GREP })); introHintT = 10; }
+  if (!isCalmText() && introHintOn && DIF.introHint && introKey(levelInfo?.n)) { const nm = introTgt ? ((lang === 'en' && introTgt.en) || introTgt.label || nameOfId(introTgt.id).replace(/_/g, ' ')) : ''; introV.showHint(introTgt && introMarkOn && DIF.introMark ? T('intro.first', { name: nm.toUpperCase() }) : '', T(introKey(levelInfo.n), { jump: TOUCH ? T('btn.jump') : 'mellomrom', take: TA, grab: GREP })); introHintT = 10; }
 }
 function introBegin() {            // kalles ved friskt nivåstart (etter fortellerkortet), ikke ved Fortsett
   const n = levelInfo?.n; if (!n || !introKey(n)) return;
@@ -1902,10 +1905,12 @@ function bandCtx() {
   const act = activeGoal(LEVEL), total = goalTotal(LEVEL), st = { crumbs: crumbCount(LEVEL), stomps: stats.squashed || 0 };
   const play = mode === 'play' && !won;
   const fwn = play ? floodNow() : null;
-  const c = { water: fwn ? levelBadge(fwn.level, fwn.cfg) : '', version: VERSION, noArrow: DIF.nextLine !== 'full', levelLabel: DIF.subgoalText ? levelShown() : '', nextText: play ? compState.text : null, nextHint: play ? compState.hint : '', nextAction: play ? compState.action : '', nextAng: compState.ang, goalHead: !DIF.subgoalText ? '' : play && act ? goalLine(LEVEL, act, lang, st) : (total > 0 && goalDone(LEVEL) === total ? T('goal.all') : ''),
+  const br = play && briefNow ? { full: briefNow.full, text: briefLine(briefNow) } : null;
+  const c = { brief: br, calm: isCalmText(), ask: play && askOn, water: fwn ? levelBadge(fwn.level, fwn.cfg) : '', version: VERSION, noArrow: DIF.nextLine !== 'full', levelLabel: DIF.subgoalText ? levelShown() : '', nextText: play ? compState.text : null, nextHint: play ? compState.hint : '', nextAction: play ? compState.action : '', nextAng: compState.ang, goalHead: !DIF.subgoalText ? '' : play && act ? goalLine(LEVEL, act, lang, st) : (total > 0 && goalDone(LEVEL) === total ? T('goal.all') : ''),
     goalDone: goalDone(LEVEL), goalTotal: total, crumbs: crumbsOn && crumbTotal(LEVEL) ? { n: crumbCount(LEVEL), total: crumbTotal(LEVEL) } : null,
     infoOn: infoCard.style.display !== 'none', flagOn: qbtnOn, unread: $('qbtn').classList.contains('hasreply'), badge: markCount() + unsent('BACKLOGG') };
   if (tb.isOpen()) {
+    if (isCalmText()) c.nextAction = doNow();   // R420
     c.goals = !DIF.subgoalText ? [] : (LEVEL.goalList || []).map((g) => ({ text: goalLine(LEVEL, g, lang, st), done: !!g.done, active: g === act }));
     c.send = sendState; const r = inbox?.replies?.[0]; c.reply = r ? `${r.version ? 'v' + r.version + ': ' : ''}${r.message}` : '';
     c.counts = inbox ? statsLines(inbox) : [];
@@ -1937,13 +1942,18 @@ const guideV = createGuideView({ scene, T, logEv, onShow: () => startShowMeNow()
 let questMode = normQuestMode(store.get('tlm.questline', 'auto')), wayPeekOn = store.get('tlm.waypeek', true), questTapUntil = 0; WAY.idleMs = (+store.get('tlm.waypeekms', 8) || 8) * 1000;
 const wayS = createWay();
 const wayV = createGoalWayView({ scene, T, logEv, onTap: (src) => { questTapUntil = performance.now() + WAY.tapMs; logEv('maalvei', src === 'ikon' ? 'trykk på mål-ikonet' : 'trykk på oppdragslinjen'); if (src === 'linje' && DIF.showMe) startShowMeNow(); } });
+const askS = createAsk(), briefS = createBrief(); let briefNow = null, askOn = false;   // R419
+function helpNow() { if (mode !== 'play' || won) return ''; const t = nextTarget(), q = questNow(t), ac = DIF.contextHints; return q ? `<b class="inow">${q.icon} ${T('ct.now')}: ${q.text}</b>${ac ? `<span>${doNow()}</span>` : ''}` : ''; }
+function doNow() { if (!DIF.contextHints || mode !== 'play' || won) return ''; const t = nextTarget(), ac = guideAction(t, guideAimOf(t)); return T(ac.key, { ...guideP(), ...ac.params }); }   // hva spilleren gjør nå, én linje
 const questNow = (t) => questModel({ L: LEVEL, goal: goalsOn ? activeGoal(LEVEL) : null, t, T, lang, ctx: { crumbs: crumbCount(LEVEL), stomps: stats.squashed || 0, stars: buildBudget && bld.enabled ? bld.starsMap() : null } });
 function wayFrame(now, t, ga) {
   calmH = stepCalm(calmS, now, { on: calmFor(calmHelpOn, difficulty), stallMs: mode === 'play' && !won && !menuOpen && markStall.t0 !== null ? now - markStall.t0 : 0, asked: now < questTapUntil || now < frGlowUntil, key: goalInfo.key || '' });
   if (calmH.ev) logEv('veiledning', calmH.ev === 'på' ? `står fast: mer hjelp mot ${t.label}` : 'rolig igjen: én linje og én pil');
   const play = mode === 'play' && !won && !menuOpen && !introSweep && !bossFighting();
   const q = play ? questNow(t) : null, vis = play && questVisible({ mode: questMode, diffOn: DIF.questLine && !calmH.calm, tapUntil: questTapUntil, now }) && !infoCard.classList.contains('show');
-  wayV.setQuest(q, vis, now < questTapUntil);
+  const asked = now < questTapUntil, br = play && isCalmText() && (DIF.questLine || questMode === 'on' || asked) ? stepBrief(briefS, now, q, asked) : null; briefNow = tbandOn ? br : null;   // R419: oppdraget kort, så et ikon (i båndet, eller i linja når båndet er av)
+  { const a = play && askBlink(askS, now, { on: DIF.contextHints, stallMs: infoOpen || bld.active || markStall.t0 === null ? 0 : now - markStall.t0 }); if (a !== askOn) { askOn = a; infoTab.classList.toggle('ask', a); if (a) logEv('veiledning', `ⓘ blinker: 20 s uten framgang mot ${t.label}`); } }
+  wayV.setQuest(q, isCalmText() ? !tbandOn && !!br?.full && !infoCard.classList.contains('show') : vis, asked);
   const peekOn = play && wayPeekOn && !DIF.worldArrow && !DIF.compass;           // peilingen kommer i stedet for piler (Ekspert)
   const w = innerWidth, h = innerHeight, sc = peekOn ? mv?.toScreen(t.x, t.y, t.z) ?? null : null, inFrame = !!sc && !edgeMark({ s: sc, a: ga, w, h }), seen = !!sc && sc.x >= 0 && sc.x <= w && sc.y >= 0 && sc.y <= h;
   const r = stepWay(wayS, now, { key: (t.final ? '!' : '') + t.label, dist: ga.hdist + Math.abs(ga.dy), moving: Math.hypot(player.vx, player.vz) > WAY.moveSpeed, inFrame, seen, active: peekOn });
@@ -2022,7 +2032,7 @@ function guideFrame(now, t, a, show) {
       if (key !== guideKey) logEv('veiledning', `skjult mål: ${t.label} · ${a.vert}${a.vertDom ? ' loddrett' : ''}${a.behind ? ' bak' : ''}${mark ? ' kantmerke' : ''}`);
       guideKey = key; guideMsgAt = now;
       const act = guideAction(t, a), txt = T(act.key, { ...guideP(), ...act.params });
-      if (!tb.push('guide', PRIO.hint, txt, 7, 'hint', now)) toast(txt, true);
+      if (!isCalmText() && !tb.push('guide', PRIO.hint, txt, 7, 'hint', now)) toast(txt, true);
     }
   } else guideKey = '';
 }
@@ -2467,6 +2477,7 @@ const SETTINGS = [
   fl('keyhelp', 'hjelp', 'PC: vis tastehjelp-kortet de første 15 sekundene ved start (H henter det fram når som helst)', false, () => keyHelpOn, kp('tlm.keyhelp', (v) => { keyHelpOn = v; logEv('hjelp', v ? 'tastehjelp ved start på' : 'tastehjelp ved start av'); })),
   fl('stuehint', 'hjelp', 'Stuen: hint om fjernkontrollen, den gule plata og broen mellom sofaen og bordet (nivå 8)', true, () => stueHintOn, kp('tlm.stuehint', (v) => { stueHintOn = v; logEv('stue', v ? 'hint på' : 'hint av'); })),
   fl('shortcuthint', 'hjelp', 'Verktøy-genveier: varsel når du klatrer en trapp med hårgelé (nivå 4–6)', true, () => shortcutHintOn, kp('tlm.shortcuthint', (v) => { shortcutHintOn = v; logEv('genvei', v ? 'varsel på' : 'varsel av'); })),
+  fl('calmtext', 'hjelp', 'Rolige tekstbokser: instrukser kommer bare når du trykker ⓘ, som blinker etter 20 sekunder uten framgang. Oppdraget vises kort og krymper til et ikon', true, () => isCalmText(), kp('tlm.calmtext', (v) => { setCalmText(v); document.body.classList.toggle('calmtxt', v); briefNow = null; if (v) introV.hideHint(); logEv('veiledning', v ? 'rolige tekstbokser på' : 'rolige tekstbokser av'); })),
   fl('calmhelp', 'hjelp', 'Rolig hjelp (Medium): én linje og én pil. Minikart, avstand, grep-merker og lysende flate kommer først når du står fast eller trykker på linja', true, () => calmHelpOn, kp('tlm.calmhelp', (v) => { calmHelpOn = v; logEv('veiledning', v ? 'rolig hjelp på' : 'rolig hjelp av'); })),
   sl('questline', 'spill', 'Oppdragslinje: «ikon + neste mål» under toppbåndet (Etter vanskelighet: på for Nybegynner og Medium, av for Ekspert; trykk ⋯ eller mål-ikonet for å hente den fram)', 'auto', [['auto', 'Etter vanskelighet'], ['on', 'På'], ['off', 'Av']], () => questMode, kp('tlm.questline', (v) => { questMode = normQuestMode(v); logEv('maalvei', `oppdragslinje: ${questMode}`); })),
   fl('waypeek', 'spill', 'Peiling uten piler (Ekspert): et mål-ikon glir kort inn ved kanten i riktig retning når du har stått stille eller gått feil vei en stund, og målet gløder når det kommer i syne', true, () => wayPeekOn, kp('tlm.waypeek', (v) => { wayPeekOn = v; logEv('maalvei', v ? 'peiling på' : 'peiling av'); })),
@@ -2936,7 +2947,7 @@ const marks = []; let qtabRefresh = () => {}, openFlagTab = () => {}, qPrefill =
     if (b.dataset.r) { const tx = qtext(); logEv('vurdering', `${b.dataset.r} · ${tag}${tx ? ' · ' + tx : ''}`); pop.classList.add('hide'); toast(T('fq.thanks', { r: b.textContent, tag: T('fq.tag.' + tag) })); }
   });
   pop.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'qtext') { e.preventDefault(); pop.querySelector('[data-mark]').click(); } });
-  $('qbtn').addEventListener('click', (e) => { e.stopPropagation(); pop.classList.toggle('hide'); logEv('flagg', `${pop.classList.contains('hide') ? 'lukket' : 'åpnet'} på ${currentScreen().id}`); if (!pop.classList.contains('hide')) { qtab = startTab(''); applyTab(false); flagPrefillSet(); } draw(); if (!pop.classList.contains('hide')) refreshInbox(true); if (!pop.classList.contains('hide')) setTimeout(() => $('qtext').focus(), 30); });
+  $('qbtn').addEventListener('click', (e) => { e.stopPropagation(); pop.classList.toggle('hide'); logEv('flagg', `${pop.classList.contains('hide') ? 'lukket' : 'åpnet'} på ${currentScreen().id}`); if (!pop.classList.contains('hide')) { qtab = startTab(isCalmText() && $('qbtn').classList.contains('hasreply') ? 'fix' : ''); applyTab(false); flagPrefillSet(); } draw(); if (!pop.classList.contains('hide')) refreshInbox(true); if (!pop.classList.contains('hide')) if (qtab === 'meld') setTimeout(() => $('qtext').focus(), 30); });
   document.addEventListener('pointerdown', (e) => { if (!pop.classList.contains('hide') && !pop.contains(e.target) && !e.target.closest?.('#qbtn, #pFlag, #topband')) pop.classList.add('hide'); }, true);   // R71: capture, så det også virker over byggeskjermen
 }
 // R71: hvilken skjerm er oppe (flag_logic.js): styrer den flytende ⚑ og står i rapporten
@@ -2991,7 +3002,7 @@ async function refreshInbox(opened) {
   got.replies.forEach((r) => { r.fresh = !r.read && !seen.has(r.id); });
   got.replies = applyUndone(got.replies, store.get(UNDO_KEY, [])); inbox = got; fixList = got.replies; renderInbox(); fixesBtnRefresh();
   const fresh = inbox.replies.filter((r) => r.fresh);
-  if (fresh.length && !inboxToast && !opened) { inboxToast = true; bandSay('reply', PRIO.reply, `✉ ${T('fb.reply', { msg: fresh[0].message })}`, 9, 'reply'); logEv('svar', `${fresh.length} nytt`); }
+  if (fresh.length && !inboxToast && !opened) { inboxToast = true; if (!isCalmText()) bandSay('reply', PRIO.reply, `✉ ${T('fb.reply', { msg: fresh[0].message })}`, 9, 'reply'); logEv('svar', `${fresh.length} nytt`); }
   if (fresh.length && opened) { markRead(code, fresh.map((r) => r.id)); fresh.forEach((r) => { r.read = true; }); $('qbtn').classList.remove('hasreply'); }
 }
 setTimeout(() => { if (givenCode(store.get('tlm.tcode', ''))) refreshInbox(false); }, 4000);   // R398: uten kode fra Rune ser spillet bare etter svar når ⚑ eller RETTELSER åpnes
@@ -3436,7 +3447,7 @@ function frUse(id, label) {
 function frHelp(why) {
   const t = nextTarget(), now = performance.now(); frStat.helpN++;
   frGlowUntil = now + 9000; compassForce = now + 15000; startShowMeNow();
-  tip(ft(lang, 'fr.help', { name: t.label }));
+  if (!isCalmText()) tip(ft(lang, 'fr.help', { name: t.label }));
   frEv(`blindgate ${why}: hjelp (R64) mot ${t.label} etter ${frStat.t.toFixed(1)} s`);
 }
 function frInput(inp) {                              // kalles med knappene som ble trykt denne rammen

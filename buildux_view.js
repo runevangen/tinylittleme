@@ -380,6 +380,6 @@ export function createBuildUx(ctx) {
     land, topPx: () => land.topPx() ?? (innerHeight <= 520 ? BUX_TOP_LAND : BUX_TOP), botPx: () => land.botPx() ?? (innerHeight <= 520 ? BUX_BOT_LAND : BUX_BOT), insets: () => land.insets(),
     get site() { return site(); },
     mir, on, wanted, layout, frame, draw, touchInto, down, move, up, cancel, tap, hint, onTry, onResult, reset, invalidate, sheet,
-    get ghost() { return ghost; }, get dragging() { return !!st; }, get handOn() { return !!hand; }, get timer() { return timer; }, get timerSite() { return timerSite; }, skipHand: () => endHand('hoppet over'), showHand: maybeHand, bubbleEl,
+    get ghost() { return ghost; }, get dragging() { return !!st; }, get handOn() { return !!hand; }, get timer() { return timer; }, get timerSite() { return timerSite; }, replayHand: () => { const p = handPath(site(), G()); if (p && !hand && !G().rods.some((r) => !r.deck)) hand = { p, t0: null }; }, skipHand: () => endHand('hoppet over'), showHand: maybeHand, bubbleEl,
   };
 }

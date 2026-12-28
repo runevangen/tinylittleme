@@ -1,5 +1,6 @@
 // node test_buildhow.mjs: R202, «vis meg hvordan». Eksempel og steg-tekst finnes for alle delene på begge språk, eksempelet vises bare første gang (og kan hentes fram med lang trykk),
 // hjelpenivået (Nybegynner/Medium/Ekspert) styrer hva som vises, stegene byttes når spilleren gjør steget, feilmeldingen bruker spøkelseslinjens årsaker, og hekter og filer er på plass.
+import { setCalmText } from './calmtext_logic.js';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import * as H from './buildhow_logic.js';
@@ -59,6 +60,7 @@ globalThis.document = { createElement: () => mkEl() };
   const S = { mode: 'full', screen: 'grid', sim: false, B: { placed: [{ id: 'a', u: 0, v: 0 }, { id: 'b', u: 3, v: 0 }], links: [], rg: null }, drag: false };
   const how = createHow({ root, T: (k, p) => tl('nb', k, p), logEv: (t, d) => logs.push(`${t}: ${d}`), store, getMode: () => S.mode, getB: () => S.B, siteId: () => 's1', isSim: () => S.sim, screen: () => S.screen, isDragging: () => S.drag, allowed: () => true });
   const stepText = () => how.step && root.children[0].textContent;
+  assert.ok(!how.pick('tape') && !root.cls.has('bh-card'), 'R419: med rolige tekstbokser kommer eksempelet ikke av seg selv'); setCalmText(false);
   assert.ok(how.pick('tape'), 'første gang: eksempel'); assert.ok(root.cls.has('bh-card')); assert.ok(logs.includes('bygg: eksempel: tape (første gang)'), logs.join('|'));
   how.hideCard('forstått'); assert.ok(!root.cls.has('bh-card')); assert.ok(logs.includes('bygg: eksempel: tape (forstått)'));
   assert.ok(!how.pick('tape'), 'andre gang: ikke eksempel'); assert.deepEqual(mem['tlm.howseen'], ['tape'], 'huskes lokalt');

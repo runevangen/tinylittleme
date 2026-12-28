@@ -1,5 +1,6 @@
 // R202: «vis meg hvordan» (visning). Et lite eksempel første gang en fest velges (og på lang trykk på delknappen), og en kort steg-linje øverst i byggeområdet som sier hva neste trykk er.
 // Logikken (nivåer, steg, eksempel som tall) ligger i buildhow_logic.js. Brukes av begge byggeskjermene (klassisk og rutenett), så Brobygger og Byggeskolen får det likt (R101).
+import { isCalmText } from './calmtext_logic.js';   // R419: eksempelkortet kommer ikke av seg selv (hold inne delknappen)
 import { howExample, howSteps, HOW_KINDS, SEEN_KEY, seenRead, seenAdd, exampleDue, HOLD_OK, gridStep, stepKey, egKey, howScene, AW, AH, logExample, logStep } from './buildhow_logic.js';
 import { setClass } from './dom_write.js';   // R334: DOM bare når noe er endret
 import { drawGlow } from './buildguide_view.js';
@@ -66,7 +67,7 @@ export function createHow(ctx) {
   function hideCard(how) { if (!card) return; if (how) logEv('bygg', logExample(card, how)); card = null; root.classList.remove('bh-card'); }
   // en del er valgt: første gang vises eksempelet. true = eksempelet vises (da viser ikke R198-kortet seg også)
   function pick(kind) {
-    if (ctx.isSim?.() || !exampleDue({ mode: mode(), seen: readSeen(), kind, allowed: ctx.allowed })) return false;
+    if (isCalmText() || ctx.isSim?.() || !exampleDue({ mode: mode(), seen: readSeen(), kind, allowed: ctx.allowed })) return false;
     return showCard(kind, 'første gang');
   }
   // lang trykk på delknappen henter eksempelet fram igjen (nivå Nybegynner)
