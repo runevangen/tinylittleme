@@ -38,6 +38,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R421 · Fra Rune: broen gir etter i rommet (v2.498)
+Én bøyelinje for hele broen mellom festene (`build_sag_logic.js`); masker og kollisjonsbokser følger samme linje. Gjelder alle brobrett og Byggeskolen, også dobbel bro. Bæreevnen regnes i små biter, så første steg ikke hakker. Vippe og bygg uten to fester bruker den gamle måten.
+
 ### [x] R420 · Fra Rune: rydd panelet bak oppdraget (v2.497)
 Bort: «Vis meg», svar fra Claude, «Du har meldt …» og gjentatt NESTE. Igjen: brett, delmål og én linje. ⚑ lyser grønt ved nytt svar og åpner da på RETTELSER.
 

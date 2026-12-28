@@ -2,6 +2,7 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r421-broen-boyer', version: '2.498', date: '2026-12-28', title: 'Broen du har bygget, bøyer seg under Tiny også i rommet.', how: 'Bygg en bro på sted 1 i Byggeskolen, trykk PRØV og gå tilbake til rommet. Gå over broen og stopp på midten: hele broen bøyer seg. Hopp på den med HOPP.', level: 'bygglab', spot: null },
   { id: 'r420-ryddig-panel', version: '2.497', date: '2026-12-28', title: 'Panelet bak oppdraget er ryddet, og svar på meldinger ligger bak ⚑.', how: 'Start Nivå 1 og trykk på ikonet øverst: du ser delmålene og én linje om hva du gjør nå. Lyser ⚑ grønt, trykk på det for å lese svaret.', level: 'bad', spot: null },
   { id: 'r419-rolige-tekster', version: '2.497', date: '2026-12-28', title: 'Instrukser kommer bare når du trykker ⓘ, og ⓘ blinker når du står fast.', how: 'Åpne sted 1 i Byggeskolen og vent i 20 sekunder uten å bygge. Trykk på ⓘ når den blinker. Start så Nivå 1 og se at oppdraget øverst krymper til et ikon.', level: 'bygglab', spot: null },
   { id: 'r418-krymping', version: '2.496', date: '2026-12-27', title: 'Åpningen viser tydelig at du blir krympet: et eget bilde, og en setning om det.', how: 'Trykk NYTT SPILL i hovedmenyen. Se på de fire bildene før du trykker KLATRE OPP.', level: '', spot: null },

@@ -24,23 +24,27 @@ export function surfaceAt(def, u, half = 0.8) {
   return top;
 }
 // bryter bygget med k klosser på? (true = alt holder). Brudd = en del brekker, en kobling ryker, eller noe faller ned i gapet.
-export function holds(def, k, opts = {}) {
+// R421: som generator, så rommet kan regne i små biter (ett fysikksteg per yield). holds/capacity kjører den ferdig på én gang: samme svar.
+const drain = (g) => { let r = g.next(); while (!r.done) r = g.next(); return r.value; };
+export const holds = (def, k, opts = {}) => drain(holdsGen(def, k, opts));
+export function* holdsGen(def, k, opts = {}) {
   const u = opts.u ?? gapCenter(def.site), top = surfaceAt(def, u);
   if (top === null) return k === 0;
   const load = Array.from({ length: k }, (_, i) => ({ id: '_cap' + i, type: 'block', u, v: top + CAP_BLOCK_H / 2 + 0.02 + CAP_BLOCK_H * i, rot: 0 }));
   const sim = createSim({ site: def.site, placed: [...(def.placed || []), ...load], links: def.links || [] }, { strength: opts.strength ?? 1, hold: true, ...(opts.fam ? { fam: opts.fam } : {}) });
   const n = Math.round((opts.secs ?? CAP_SECS) / DT), lowId = '_cap0'; let v0 = null;
   const lowV = () => sim.pose().parts.find((p) => p.id === lowId)?.v ?? null;
-  for (let i = 0; i < n; i++) { sim.step(); for (const e of sim.drain()) if (e.type === 'break' || e.type === 'linkbreak') return false; if (i === CAP_SETTLE) v0 = lowV(); }
+  for (let i = 0; i < n; i++) { sim.step(); yield; for (const e of sim.drain()) if (e.type === 'break' || e.type === 'linkbreak') return false; if (i === CAP_SETTLE) v0 = lowV(); }
   if (v0 !== null && lowV() !== null && v0 - lowV() > CAP_SAG) return false;      // R49a2: en konstruksjon som gir etter (firkant uten diagonal) tåler ikke lasten, selv om ingenting brekker
   return !sim.pose().parts.some((p) => (p.kind === 'rect' ? p.v : p.pts.reduce((m, q) => Math.min(m, q.v), 99)) < -2);   // faller noe i gapet (en bro som ikke når over, last som sklir av), holder det ikke
 }
 // {n, max, at}: n = høyeste antall klosser som holder (0..max), at = posisjon. max = tak (da holder alt vi tester)
-export function capacity(def, opts = {}) {
+export const capacity = (def, opts = {}) => drain(capacityGen(def, opts));
+export function* capacityGen(def, opts = {}) {
   const max = opts.max ?? CAP_MAX, u = opts.u ?? gapCenter(def.site);
   if (!(def.placed || []).length) return { n: 0, max, at: u, capped: false, sims: 0 };
   let lo = 0, hi = max + 1, sims = 0;      // lo holder (0 holder alltid), hi holder ikke
-  while (hi - lo > 1) { const mid = (lo + hi) >> 1; sims++; if (holds(def, mid, { ...opts, u })) lo = mid; else hi = mid; }
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; sims++; if (yield* holdsGen(def, mid, { ...opts, u })) lo = mid; else hi = mid; }
   return { n: lo, max, at: u, capped: lo >= max, sims };
 }
 // tekst til visning: «ca. 3 klosser» / «16+ klosser»

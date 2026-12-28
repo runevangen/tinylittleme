@@ -7,7 +7,7 @@ import {
   removeLink, topLink, linkEnds, twistRot, fitView, fitGoal, clampScale, toScreen, toWorld, canEnterBuild, nearestSite, initParts, partTypes, gotPartIds, stepParts, restoreParts, snapPoint, siteAnchors, ROT_STEP,
 } from './build_logic.js';
 import { ZOOM_STEP, gridForScale, anchorRadius, zoomAbout, zoomStep, freeCenter, isDoubleTap, dblTapView, zoomLabel } from './build_zoom.js';   // R44
-import { capacity } from './build_capacity.js';
+import { capacityGen, capacity } from './build_capacity.js';
 import { bendOf, captureRest, bendPose, weakest, showWeak, weakCss, BEND_DEF } from './build_bend_logic.js';   // R220: synlig bøyning og «Svakest her»
 import { createSpringSound, createLiveSound, sndLog } from './audio_events_logic.js';   // R196: lyd på fjær, trinse, live-vekt
 import { liveState, liveStep, liveLimit, liveLoad, antStanding, maxLoad, FIG_LOAD, CARRY_LOAD, DEFL_RATE, DEFL_MAX, stiffOf } from './build_live_logic.js';   // R49b: live-vekt i verdenen   // R49a1: «Tåler X»-måler
@@ -91,6 +91,7 @@ import { applySpec, ensurePlayGrid, isPlaySite, playLocked, firstPassed, playSto
 import { createGridGuide, guideMarkup } from './grid_guide_view.js';   // R75: «Så slik»-guide for rutenett
 import { liteCss, liteMarkup, createLite } from './buildlite_view.js';   // R236: «Lite tekst»: bare ikoner, hjelpeordene bak (i)
 import { setLiteOn, isLite, LITE } from './buildlite_logic.js';
+import { supportsOf, spanOf as sagSpan, sagAmp, sagAt, boxU, loadCenter, sagState, sagStep, splitBox, sagLine } from './build_sag_logic.js';   // R421: broen bøyer seg som én bro i rommet
 import { isCalmText } from './calmtext_logic.js';   // R419: instrukser bare når spilleren ber om dem
 import { clearCss, clearMarkup, createClear } from './buildclear_view.js';   // R239: «Slett alt»
 import { hasBuilt, clearLog } from './buildclear_logic.js';
@@ -311,16 +312,48 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
   const bendK = () => bendOf(getBend?.() ?? BEND_DEF);   // R220: forsterkning av nedbøyning (1 = som før)
   const spSnd = createSpringSound(), liveSnd = createLiveSound(), spLogged = new Set();   // R196: lyd på fjær, trinse og live-vekt
   const liveSt = new Map();                  // stedets id -> { st, cap, key, parts: Map(del-id -> { boxes, mesh, applied }), still }
+  const livePid = (site, id) => (worldDbl.has(site.id) ? id.replace(/_[fbd]$/, '') : id);   // R421: dobbel bro har to plan og et dekk per del
+  // R421: bygget som én bøyelinje: festene, og maskene med hjørnene delt langs broen. null = gammel måte (vippe, bygg uten to fester)
+  function sagSite(site) {
+    const B = getB(site), wp = worldPlaced.get(site.id) || []; if (!isGrid(B) || wp.some((p) => partType(p.type).pivot)) return null;
+    const segs = wp.map((p) => { const h = partType(p.type).w / 2, c = Math.cos(p.rot || 0) * h, s = Math.sin(p.rot || 0) * h; return { a: { u: p.u - c, v: p.v - s }, b: { u: p.u + c, v: p.v + s } }; });
+    const sup = supportsOf(gridAnchors(site), segs); if (sup.length < 2) return null;
+    const ms = [], down = new THREE.Vector3(), v = new THREE.Vector3(), q = new THREE.Quaternion();
+    worldMeshes.get(site.id)?.children.forEach((m) => {
+      const g0 = m.geometry, w = g0?.parameters?.width ?? (g0?.boundingBox || (g0?.computeBoundingBox?.(), g0?.boundingBox))?.max.x * 2; if (!g0?.index || !(w > 0)) return;
+      const at = {}; for (const [k, a] of Object.entries(g0.attributes)) at[k] = { size: a.itemSize, array: a.array };
+      const r = splitBox(at, g0.index.array, w), g = new THREE.BufferGeometry(); for (const k of Object.keys(at)) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(r.attrs[k]), at[k].size)); g.setIndex(r.index);
+      const pos = g.attributes.position, n = pos.count, us = new Float32Array(n); pos.setUsage?.(THREE.DynamicDrawUsage); m.updateMatrix();
+      for (let i = 0; i < n; i++) us[i] = v.fromBufferAttribute(pos, i).applyMatrix4(m.matrix).x - site.x;
+      down.set(0, -1, 0).applyQuaternion(q.copy(m.quaternion).invert()); g.computeBoundingSphere(); g.boundingSphere.radius += 1.5; g0.dispose?.(); m.geometry = g;
+      ms.push({ pos, us, rest: pos.array.slice(), dx: down.x, dy: down.y, dz: down.z, m });
+    });
+    return { sup, ms, st: sagState(), u: 0 };
+  }
+  function sagDraw(e, site, amp, u0, up) {   // masker og kollisjonsbokser etter samme linje; figuren følger flaten han står på
+    const G = e.sag, gone = new Set(e.falling.map((f) => f.m));
+    for (const { pos, us, rest, dx, dy, dz, m } of G.ms) { if (gone.has(m)) continue; const A = pos.array; for (let i = 0, j = 0; i < us.length; i++, j += 3) { const d = sagAt(G.sup, us[i], u0, amp); A[j] = rest[j] + dx * d; A[j + 1] = rest[j + 1] + dy * d; A[j + 2] = rest[j + 2] + dz * d; } pos.needsUpdate = true; }
+    for (const q of e.parts.values()) for (const b of q.boxes) sagBoxes([b], amp ? sagAt(G.sup, boxU(b.min[0] - site.x, b.max[0] - site.x, up), u0, amp) : 0, b.sag || 0, player);
+  }
   function liveSite(site) {
     let e = liveSt.get(site.id); if (e) return e;
     const g = worldMeshes.get(site.id), parts = new Map(), pre = `bygg_${site.id}_`;
-    for (const b of LEVEL.boxes || []) if (b.built === site.id && b.id.startsWith(pre)) { const id = b.id.slice(pre.length); (parts.get(id) || parts.set(id, { boxes: [], mesh: null, applied: 0 }).get(id)).boxes.push(b); }
+    for (const b of LEVEL.boxes || []) if (b.built === site.id && b.id.startsWith(pre)) { const id = livePid(site, b.id.slice(pre.length)); (parts.get(id) || parts.set(id, { boxes: [], mesh: null, applied: 0 }).get(id)).boxes.push(b); }
     g?.children.forEach((m) => { const q = parts.get(m.userData.partId); if (q && !q.mesh) q.mesh = m; });
-    e = { st: liveState(), cap: null, parts, still: 0, falling: [], lastOn: false }; liveSt.set(site.id, e); return e;
+    e = { st: liveState(), cap: null, parts, still: 0, falling: [], lastOn: false, sag: null }; e.sag = sagSite(site); liveSt.set(site.id, e); return e;
+  }
+  // R421: bæreevnen (ca. fem prøver i fysikken) ble regnet i bildet der tiny tok første steg ut på broen: et hakk på flere hundre ms, og på nytt hver gang en meny ble lukket.
+  // Nå regnes den i små biter (CAP_MS per bilde) fra broen står i rommet, og huskes til bygget eller fysikkvalgene endres. Til den er klar: foreløpig tall, og broen kan ikke briste.
+  const CAP_MS = 2, CAP_GUESS = { n: 8, max: 0, guess: true }, capMemo = new Map();   // stedets id -> { key, cap, gen }
+  function capTick(site) {
+    const key = `${committed.get(site.id)}|${getStrength()}|${JSON.stringify(famOpts(site))}`; let c = capMemo.get(site.id);
+    if (!c || c.key !== key) { const B = getB(site); c = { key, cap: null, gen: null, ms: 0 }; capMemo.set(site.id, c); try { c.gen = capacityGen(isGrid(B) ? gridSimDef(B) : cdef(B), { strength: getStrength(), ...famOpts(site) }); } catch { c.cap = { n: 0, max: 0 }; } }
+    if (c.cap) return c.cap; const t0 = performance.now(), until = t0 + CAP_MS;
+    try { do { const r = c.gen.next(); if (r.done) { c.cap = r.value; c.gen = null; } } while (!c.cap && performance.now() < until); } catch { c.cap = { n: 0, max: 0 }; c.gen = null; }
+    c.ms += performance.now() - t0; return c.cap;
   }
   function liveCap(site, e) {
-    if (e.cap) return e.cap; const B = getB(site);
-    try { e.cap = capacity(isGrid(B) ? gridSimDef(B) : cdef(B), { strength: getStrength(), ...famOpts(site) }); } catch { e.cap = { n: 0, max: 0 }; }
+    if (e.cap) return e.cap; e.cap = capTick(site); if (!e.cap) return CAP_GUESS;
     logEv('bygg', `live-vekt: grense ${site.id} tåler ca. ${e.cap.n} klosser (stivhet ${stiffOf(getLiveStiff())})`); return e.cap;
   }
   function liveMove(e, id, d) {              // flytt boksene og meshen til en del til nedbøyning d (enheter)
@@ -329,7 +362,7 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
     q.applied = d;
   }
   function liveRestore(site) {               // alt tilbake til designposen (valget slått av, eller bygget fjernet)
-    const e = liveSt.get(site.id); if (!e) return; for (const id of e.parts.keys()) liveMove(e, id, 0);
+    const e = liveSt.get(site.id); if (!e) return; for (const id of e.parts.keys()) liveMove(e, id, 0); if (e.sag) { const f = e.falling; e.falling = []; sagDraw(e, site, 0, 0, 0); e.falling = f; }
     for (const f of e.falling) f.m.visible = false; liveSt.delete(site.id);
     if (!liveSt.size) for (const t of getAnts() || []) { t.liveY = 0; t.liveVy = 0; t.livePart = null; t.liveFall = false; }   // R49c: mauras tegne-forskyvning tilbake
   }
@@ -356,19 +389,26 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
     for (const e of liveSt.values()) for (const f of e.falling) { f.vy -= 30 * dt; f.m.position.y += f.vy * dt; f.m.rotation.z += f.w * dt; f.t += dt; if (f.t > 2.5) f.m.visible = false; }
     if (!on) return;
     for (const site of sites) {
-      if (!committed.has(site.id) || worldDbl.has(site.id)) continue;
+      if (!committed.has(site.id)) continue;
       const wp = worldPlaced.get(site.id); if (!wp?.length) continue;
+      if (!capMemo.get(site.id)?.cap) capTick(site);
       const gb = player.onGround ? player.groundBox : null, pre = `bygg_${site.id}_`, antCfg = getLiveAnts(), antsOn = !!antCfg?.on && (getAnts() || []).length > 0;
       let e = liveSt.get(site.id);
-      const part = gb && gb.built === site.id && gb.id.startsWith(pre) ? gb.id.slice(pre.length) : null;
+      const part = gb && gb.built === site.id && gb.id.startsWith(pre) ? livePid(site, gb.id.slice(pre.length)) : null;
       if (!e && !part && !antsOn) continue;
       e = e || liveSite(site); const standing = [];
       if (part) { e.still = 0.2; e.part = part; } else e.still = Math.max(0, e.still - dt);     // kort pause uten bakkekontakt (hopp, kant) holder lasten
       if (e.still > 0 && e.part) standing.push({ part: e.part, u: player.x - site.x, v: player.y - site.y, load: FIG_LOAD + (player.carry ? CARRY_LOAD : 0) });
-      const antSt = antsOn ? liveAnts(site, e, dt, antCfg) : []; for (const a of antSt) standing.push({ part: a.part, u: 0, v: 0, load: a.load });
-      if (!standing.length && !e.st.defl.size && !(getAnts() || []).some((t) => t.liveY || t.liveFall)) continue;
-      const cap = liveLimit(liveCap(site, e), getLiveStiff()), r = liveStep(e.st, wp, standing, cap, dt, { k: bendK() }), brokeIds = r.broke.slice();
-      for (const id of e.st.defl.keys()) liveMove(e, id, e.st.defl.get(id));
+      const antSt = antsOn ? liveAnts(site, e, dt, antCfg) : []; for (const a of antSt) standing.push({ part: a.part, u: a.ant.x - site.x, v: 0, load: a.load });
+      if (!standing.length && !e.st.defl.size && !e.sag?.on && !(getAnts() || []).some((t) => t.liveY || t.liveFall)) continue;
+      const dbl = worldDbl.has(site.id); if (dbl && !e.sag) continue;   // dobbel bro: bøyer seg (R421), men brister ikke i rommet (som før)
+      const cap0 = liveCap(site, e), cap = liveLimit(cap0, getLiveStiff()) * (dbl ? 2 : 1), r = liveStep(e.st, wp, standing, dbl || cap0.guess ? 1e9 : cap, dt, { k: bendK() }), brokeIds = r.broke.slice();
+      if (e.sag) {
+        const G = e.sag, c = loadCenter(standing), sp = c && sagSpan(G.sup, c.u), up = player.x - site.x, want = sp ? sagAmp(c.load, cap, sp.L, bendK()) : 0;
+        const live = sagStep(G.st, want, sp ? c.u : null, dt), u0 = G.st.u0 ?? 0; e.st.defl.clear(); r.maxDefl = 0;
+        if (live || G.on) { G.on = live; sagDraw(e, site, G.st.amp, u0, up); for (const p of wp) if (!e.st.broken.has(p.id)) { const d = Math.max(0, sagAt(G.sup, p.u, u0, G.st.amp)); if (d > 1e-5) { e.st.defl.set(p.id, d); r.maxDefl = Math.max(r.maxDefl, d); } } }
+        e.st.max = Math.max(e.st.max, r.maxDefl); if (want > 0 && !G.logged) { G.logged = true; logEv('bygg', sagLine(site.id, G.sup, want, c.u)); } if (!live) G.logged = false;
+      } else for (const id of e.st.defl.keys()) liveMove(e, id, e.st.defl.get(id));
       liveAntsAnim(site, e, dt, brokeIds);
       if (antSt.length) { const ml = maxLoad(liveLoad(wp, standing)); e.antPeak = Math.max(e.antPeak || 0, antSt.length); e.antMax = Math.max(e.antMax || 0, ml); e.antGone = 0; if (!e.antLogged) { e.antLogged = true; audio?.blive?.('ants'); logEv('bygg', `live-vekt maur: ${antSt.length} maur på ${site.id}, største last ${ml.toFixed(2)} av grensen ${cap.toFixed(2)}`); } }
       else if (e.antLogged && (e.antGone = (e.antGone || 0) + dt) > 1) { logEv('bygg', `live-vekt maur: ferdig ${site.id}, flest ${e.antPeak} maur, største last ${e.antMax.toFixed(2)}`); e.antLogged = false; e.antPeak = 0; e.antMax = 0; }
@@ -454,7 +494,7 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
     const dbl = isGrid(B) && getDouble() && hasDouble(B); let n;
     if (dbl) { const sp = spacingOf(B.rg.dbl), road = ROLEOPT.pass ? floorRodIds(B) : (roadRodIds(B) || new Set()); worldDbl.set(site.id, { sp, road, lines: braceLines(site, B) }); clearBuilt(LEVEL, site.id); const bx = buildSolids25(site, wp, road, sp); for (const b of bx) LEVEL.boxes.push(b); n = bx.length; logEv('bygg', `dobbel bro står i verdenen: ${site.id}, to plan ${sp} fra hverandre, ${worldDbl.get(site.id).lines.length} tverrstag, ${n} flater`); }
     else { worldDbl.delete(site.id); const sp = splitPass(pass, (id) => worldRoles.get(site.id).get(id)); n = applyBuilt(LEVEL, site, wp, sp); if (sp.beams) logEv('bygg', `R326 bjelker faste i verden: ${site.id}, ${sp.beams.size} bjelker/skråstag i stripa bak veibanen`); }   // R119/R157: gulvet er fast i hele dybden; R326: bjelker er faste i stripa der de tegnes, tau stopper ingenting (begge byggere)
-    liveSt.delete(site.id); committed.set(site.id, sigOf(B)); if (liftOut(LEVEL, player, site.id)) logEv('bygg', 'figuren løftet ut av bygget'); showWorld(site);
+    capMemo.delete(site.id); liveSt.delete(site.id); committed.set(site.id, sigOf(B)); if (liftOut(LEVEL, player, site.id)) logEv('bygg', 'figuren løftet ut av bygget'); showWorld(site);
     logEv('bygg', `bygget står i verdenen (${why}): ${site.id}, ${B.placed.length} deler, ${n} flater, roller ${roleLine(roleStats(B))}`); return n;
   }
   function uncommitWorld(site, why) { if (bnc && bnc.site === site) bnc = null; if (!committed.has(site.id)) return; liveRestore(site); clearBuilt(LEVEL, site.id); hideWorld(site.id); committed.delete(site.id); worldPlaced.delete(site.id); worldDbl.delete(site.id); worldRoles.delete(site.id); logEv('bygg', `bygget fjernet fra verden (${why}): ${site.id}`); }
@@ -1925,7 +1965,7 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
     siteInfo: () => (active ? { id: active.id, w: active.w, h: active.h, anchors: siteAnchors(active) } : null), ghostNodes: () => (active && lhOpen && lhAvail() && grid.on() ? (gridGhostOf(active)?.pts || []).map((p) => ({ u: p.u, v: p.v })) : []),   /* R289: VIS LØSNING-skissen (layout-testen) */ gridNodes: () => (active && getB(active).rg ? getB(active).rg.nodes.map((n) => ({ id: n.id, u: n.u, v: n.v, fixed: !!n.fixed })) : []),   // R200: til tester på mobil (Playwright)
     screenPos: (u, v) => (active && view ? toScreen(view, W, H, u, v) : null),   // til tester på mobil (Playwright)
     starsMap, bonusOpen, get lastResult() { return winRes; }, get round2() { return winR2; }, get cap() { return capRes; },
-    live: { state: (id) => { const e = liveSt.get(id); return e ? { cap: e.cap, defl: [...e.st.defl], broken: [...e.st.broken], max: e.st.max, part: e.part || null } : null; } },   // R49b: til tester
+    live: { state: (id) => { const e = liveSt.get(id); return e ? { sag: e.sag ? { sup: e.sag.sup, amp: e.sag.st.amp, u0: e.sag.st.u0 } : null, cap: e.cap, defl: [...e.st.defl], broken: [...e.st.broken], max: e.st.max, part: e.part || null } : null; } },   // R49b: til tester
     hopTick,   // R339: main.js lar hoppet tilbake til kanten styre figuren
     bounce: () => (bnc ? { site: bnc.site.id, ids: bnc.ids.slice(), t: bnc.hop.t, dur: bnc.hop.dur, to: { ...bnc.hop.to } } : null), bounceWatch: () => ({ safe: bw.safe ? { ...bw.safe } : null, onBuilt: bw.onBuilt, on: bounceHere() }),   // R339: til tester
     world: { get on() { return inWorld(); }, get view() { return view ? { ...view } : null; }, get site() { return active; }, cam: () => worldCamNow(), cine3d: () => c3v.cam(), c3obs: () => (c3v.on ? c3v.obs : null), c3hits: (p) => c3v.hits(p),   /* R331: 3D-tiny står på dekket og aldri inne i en del */ get trans() { return wtrNow(); }, fig: () => (inWorld() && sim && heroFig && heroFig.sim === sim ? heroFig : null), wizLook: () => wzLook(),   /* R304: 3D-tiny */ redraw: redrawWorld, texStats: () => (btex ? btex.stats() : null), commit: (id) => { const s = sites.find((q) => q.id === id); return s ? commitWorld(s, 'kode') : 0; }, uncommit: (id) => { const s = sites.find((q) => q.id === id); if (s) uncommitWorld(s, 'kode'); }, info: (id) => { const g = worldMeshes.get(id), bx = (LEVEL.boxes || []).filter((q) => q.built === id).map((q) => ({ id: q.id, min: q.min, max: q.max })), ms = []; g?.updateMatrixWorld?.(true); g?.children.forEach((m) => { const bb = new THREE.Box3().setFromObject(m); ms.push({ min: bb.min.toArray(), max: bb.max.toArray() }); }); return { boxes: bx, meshes: ms, placed: worldPlaced.get(id) || [] }; } },   // R116: til tester
