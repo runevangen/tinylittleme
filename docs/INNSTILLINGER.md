@@ -211,7 +211,7 @@ Skjult som standard. Slå på ved å trykke 7 ganger raskt på «Innstillinger»
 
 ## Mål og vei (R98)
 - **Tyngre sekk på knapp** (`tlm.buildsackask`, ⚙ → Bygging, på): prøven stopper med «Bestått», og TYNGRE SEKK er spillerens valg. Av: rundene kommer av seg selv (R405).
-- **Klarer du bedre?** (`tlm.chshare`, ⚙ → Bygging, på): knappen på resultatkortet som deler en lenke til samme sted (R409).
+- **Klarer du bedre?** (`tlm.chshare`, ⚙ → Bygging, på): siden R425 åpner KLARER DU BEDRE? på resultatkortet en egen rute med BILLIGST, LETTEST, det beste bygget ditt og det som mangler (kortet viser bare stjernene). Innstillingen styrer knappen UTFORDRE EN VENN der, som deler en lenke til samme sted (R409).
 - **«!» før brudd** (`tlm.buildbang`, ⚙ → Bygging, på): gult merke ved stavene som er nær ved å ryke (R406).
 - **Rolige tekstbokser** (`tlm.calmtext`, ⚙ → Hjelp, på): instrukser i rommet og i byggeskjermen kommer bare når spilleren trykker ⓘ. ⓘ blinker etter 20 sekunder uten framgang (ikke på Ekspert). Oppdraget øverst vises 6 sekunder ved start og når målet endrer seg, og krymper så til et ikon som kan trykkes (R419)
 - **Rolig hjelp** (`tlm.calmhelp`, ⚙ → Hjelp, på): på Medium vises bare én linje og én pil. Minikart, avstand, grep-merker og lysende flate kommer etter 30 sekunder uten framdrift, eller når spilleren trykker på linja (R402).

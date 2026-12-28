@@ -38,6 +38,12 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R425 · Fra Rune: rolig resultatkort (v2.502)
+Kortet viser bare stjernene. Merker, beste bygg, mangler og utfordring ligger bak KLARER DU BEDRE? (`buildnext_view.js`).
+
+### [x] R424 · Fra Rune: konfetti som står stille (v2.501)
+Konfettien ble bare flyttet mens prøven gikk. Den steges nå også etter resultatet, faller ferdig og toner bort (`build_confetti_logic.js`).
+
 ### [x] R423 · Fra Rune: ulike gap i brobyggingen (v2.500)
 Fem nye steder i Byggeskolen (`lab17`–`lab21`): øy midt i, feste høyt over, bratt opp, fester på bare én side, skjeve vegger. Se «Nye gap» i `docs/NIVAER.md`. Neste, bare hvis Rune sier ja: flytt dem til Stua, Badebroen, Lekerommet, Kjøkkenet og Verkstedet (broer bygget der må bygges på nytt).
 

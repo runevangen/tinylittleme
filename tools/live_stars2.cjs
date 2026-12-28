@@ -71,9 +71,11 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
           ok(`${tag}: ${name}: prøven vinner`, res && res.state === 'won', JSON.stringify(res && { s: res.state, r: res.reason }));
           const r2 = await pg.evaluate(() => { const r = window.__game.bld.round2; return r && { got: r.ev.got, n: r.ev.n, rank: r.rec.rank, all: r.rec.got, list: r.rec.list.length }; });
           ok(`${tag}: ${name}: runde 2 vurdert, tar ${want.join('+')}`, r2 && want.every((k) => r2.got.includes(k)), JSON.stringify(r2));
+          ok(`${tag}: ${name}: resultatkortet viser bare stjernene (R425)`, !(await t.box('#bld .bnres .r2c')) && !(await t.box('#bld .bnres .r2b')));
+          await pg.locator('#bld .bnres [data-bn="more"]').tap(); await pg.waitForTimeout(300);
           const card = await t.box('#bld .bnres'), chips = await t.box('#bld .bnres .r2c'), best = await t.box('#bld .bnres .r2b'), lbl = { cheap: 'BILLIGST', light: 'LETTEST', bonus: 'SMULE' };
           ok(`${tag}: ${name}: kortet viser ★ for ${want.map((k) => lbl[k]).join(' og ')} og ☆ for de andre`, card && card.vis && chips && want.every((k) => chips.t.includes('★ ' + lbl[k])) && Object.keys(lbl).filter((k) => !want.includes(k) && !(r2 && r2.got.includes(k))).every((k) => !chips.t.includes('★ ' + lbl[k])), chips && chips.t);
-          if (!land) ok(`${tag}: ${name}: beste-lista vises`, best && best.vis && /BESTE/.test(best.t) && /1\./.test(best.t), best && best.t);
+          ok(`${tag}: ${name}: ditt beste vises`, best && best.vis && /Din beste/.test(best.t), best && best.t);
           ok(`${tag}: ${name}: kortet ligger innenfor skjermen`, card && card.x >= -0.5 && card.r <= W + 0.5 && card.y >= 0 && card.b <= H + 0.5, JSON.stringify(card));
           if (name === 'billigst') await t.sh(`2_kort_${L}`);
         }

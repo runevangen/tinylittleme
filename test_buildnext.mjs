@@ -64,7 +64,12 @@ state = mk({ series: s8, topState: null, nextName: '' }); bn.frame(); assert.ok(
 state = mk({ skin: null }); bn.frame(); assert.ok(!root._cls.has('bnser') && !root._cls.has('bnshow'), 'gammel skjerm: ingenting');
 state = null; bn.frame(); assert.ok(!root._cls.has('bnshow'));
 state = mk({ phase: 'resultat', won: true, solved: true, over: false, stars: 2, nextStar: { cost: 120, parts: 14 } }); bn.frame();
-assert.ok(root._cls.has('bnshow')); assert.match(res.innerHTML, /data-bn="next"/); assert.match(res.innerHTML, /bn\.nextSub\(Trapp,2,8\)/); assert.match(res.innerHTML, /★★☆/); assert.match(res.innerHTML, /bn\.starHint/); assert.match(res.innerHTML, /data-bn="again"/);
+assert.ok(root._cls.has('bnshow')); assert.match(res.innerHTML, /data-bn="next"/); assert.match(res.innerHTML, /bn\.nextSub\(Trapp,2,8\)/); assert.match(res.innerHTML, /★★☆/); assert.match(res.innerHTML, /data-bn="again"/);
+{ // R425: kortet viser bare stjernene; stjernelinja ligger bak KLARER DU BEDRE?
+  const tap = (k) => bn.click({ target: { closest: () => ({ dataset: { bn: k } }) }, stopPropagation() {}, preventDefault() {} });
+  assert.ok(!/bn\.starHint|class="r2"|bnmiss/.test(res.innerHTML), 'rent kort'); assert.match(res.innerHTML, /data-bn="more"/);
+  tap('more'); assert.match(res.innerHTML, /bn\.starHint/); assert.match(res.innerHTML, /data-bn="less"/); assert.ok(!/data-bn="next"/.test(res.innerHTML));
+  tap('less'); assert.match(res.innerHTML, /data-bn="next"/); assert.ok(!/bn\.starHint/.test(res.innerHTML)); }
 assert.ok(logs.some((l) => /resultatkort passed med NESTE STED/.test(l[1])));
 state = mk({ phase: 'resultat', won: true, solved: true, stars: 3, nextStar: null }); bn.frame(); assert.ok(!/bn\.starHint/.test(res.innerHTML), 'tre stjerner: ingen stjernelinje');
 state = mk({ phase: 'resultat', won: false }); bn.frame(); assert.match(res.className, /bad/); assert.ok(!/data-bn="next"/.test(res.innerHTML)); assert.match(res.innerHTML, /data-bn="again"/);

@@ -87,6 +87,7 @@ import { drawGoalFlag } from './build_flag_view.js';   // R137: 2,5D-visning (sk
 import { plate25, slab25, rodDepth25 } from './build_view25_view.js';
 import { createGridUI, gridCss, gridMarkup } from './grid_view.js';   // R72: rutenett-bygging: knutepunkter og staver
 import { GRID_PX } from './grid_view.js';
+import { confettiStep, confettiAlpha } from './build_confetti_logic.js';   // R424
 import { applySpec, ensurePlayGrid, isPlaySite, playLocked, firstPassed, playStore, codeMode, PLAY } from './grid_play.js';   // R82: rutenett i de vanlige byggebrettene
 import { createGridGuide, guideMarkup } from './grid_guide_view.js';   // R75: «Så slik»-guide for rutenett
 import { liteCss, liteMarkup, createLite } from './buildlite_view.js';   // R236: «Lite tekst»: bare ikoner, hjelpeordene bak (i)
@@ -1234,7 +1235,7 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
       const wp = pose.parts.find((q) => q.id === wk.id), m = wp?.segs?.length ? wp.segs.flat()[wp.segs.flat().length >> 1] : null;
       if (m) { const q = sx(m.u, m.v), txt = T('build.weak'), col = weakCss(wk.r); g2.font = '800 12px system-ui'; const w = Math.min(W - 16, g2.measureText(txt).width + 18), x0 = Math.max(8, Math.min(W - 8 - w, q.x - w / 2)), y0 = Math.max(TOPPX(), q.y - 44); g2.fillStyle = 'rgba(14,20,36,.92)'; g2.beginPath(); g2.roundRect ? g2.roundRect(x0, y0, w, 22, 8) : g2.rect(x0, y0, w, 22); g2.fill(); g2.strokeStyle = col; g2.lineWidth = 2; g2.stroke(); g2.fillStyle = '#fff'; g2.textAlign = 'center'; g2.fillText(txt, x0 + w / 2, y0 + 15, w - 8); g2.textAlign = 'start'; g2.beginPath(); g2.moveTo(q.x - 5, y0 + 22); g2.lineTo(q.x + 5, y0 + 22); g2.lineTo(q.x, y0 + 30); g2.closePath(); g2.fillStyle = col; g2.fill(); }
     }
-    for (const q of confetti) { const p = sx(q.u, q.v); g2.fillStyle = q.c; g2.fillRect(p.x, p.y, 5, 8); }
+    for (const q of confetti) { const p = sx(q.u, q.v); g2.globalAlpha = confettiAlpha(q); g2.fillStyle = q.c; g2.fillRect(p.x, p.y, 5, 8); } g2.globalAlpha = 1;
     const st = sim.state;
     { const ft = famText(); setHint(ft ? simText() + ' ' + ft : simText()); }   // R247: «på hengende håret» / «støtten gjorde gulvet sterkere»
     setText(btn('try'), T('build.stop')); for (const k of ['del', 'rotl', 'rotr', 'undo', 'reset']) setDis(btn(k), true);   // R334: hvert bilde i PRØV, så bare når noe er endret
@@ -1747,10 +1748,11 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
     const top = topLoad(a, creaks); tenPlay(ten.feed(tNow, top.r, top.mat));
   }
   function stepSim(dt) {
+    if (confetti.length) confetti = confettiStep(confetti, dt);   // R424: egen klokke: før ble bitene hengende i lufta når prøven var ferdig
     if (sim && !replaying && !sack.lv) settleTick();   // R334: forbered bygget i verden litt per bilde
     if (sim && simDone) tenFrame(null, null);   // R341: bruddlyden etter stillheten og loggen kommer også når prøven er ferdig
     if (!sim || simDone) return;
-    if (wz) { simAcc = 0; for (const q of confetti) { q.u += q.vx * dt; q.v += q.vy * dt; q.vy -= 14 * dt; } confetti = confetti.filter((q) => q.v > -8); simIp.n = 0; simIp.a = 1; ipStep(c3Ip, 1, sim.figure.x, sim.figure.y, sim.figure.x, sim.figure.y, 1); return; }   // R353: fysikken venter mens trollmannen sender tiny tilbake
+    if (wz) { simAcc = 0; simIp.n = 0; simIp.a = 1; ipStep(c3Ip, 1, sim.figure.x, sim.figure.y, sim.figure.x, sim.figure.y, 1); return; }   // R353: fysikken venter mens trollmannen sender tiny tilbake
     if (simSkip > 0) { simSkip--; return; }   // R346: i bildet der PRØV trykkes (prøven lages, filmen starter) tas ingen fysikksteg; første steg kommer i neste bilde
     simAcc += dt * (getSlow() ? 0.35 : 1) * (walkOn() ? holdK(holdZ) : 1) * (gSpeed === 'slow' ? getGridSlow() : 1) * (gSpeed === 'pause' ? 0 : 1) * slowTempo((KOLLAPS.on ? softTempo : breakTempo)(tNow - breakAt, getBreakFx()), Math.min(cam && !replaying && !c3v.calm ? cam.tempo : 1, c3v.on && !replaying ? c3v.tempo : 1));   /* R337: sakte filmene ganges ikke sammen (laveste gjelder) */   /* R327: 3D-filmkameraets sakte film (ikke dobbelt) */   // R318: filmkameraets sakte film; R73: SLOW og PAUSE (rutenett)
     const ipF = sim.figure, ip0x = ipF ? ipF.x : 0, ip0y = ipF ? ipF.y : 0; let ipN = 0, tAx = null; const tCreaks = [];   // R341: belastningen fra siste steg til spenningslyden   // R331: hvor figuren var før stegene i dette bildet (3D-tiny tegnes mellom fysikkstegene)
@@ -1785,8 +1787,6 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
     if (sim && !simDone && active && getB(active).links.some((l) => l.kind === 'spring' || l.kind === 'pulley')) {   // R196: fjær strekkes og slipper, trinsen går (lyd)
       try { for (const x of spSnd.step(sim.pose().links, sim.t)) { audio?.[x.snd]?.(x.kind, x.k); if (spLogged.size < 6 && !spLogged.has(x.snd + x.kind)) { spLogged.add(x.snd + x.kind); logEv('bygg', sndLog(x.snd, x.kind, x.k)); } } } catch { /* lyd skal aldri stoppe prøven */ }
     }
-    for (const q of confetti) { q.u += q.vx * dt; q.v += q.vy * dt; q.vy -= 14 * dt; }
-    confetti = confetti.filter((q) => q.v > -8);
   }
 
   // ---- R50: replay, kode og beste bygg ----

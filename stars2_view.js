@@ -11,18 +11,15 @@ export const r2Css = () => `
 #bld .bnres .r2c span.new{box-shadow:0 0 0 2px #ffd23f88}
 #bld .bnres .r2b{font:700 13px/1.3 system-ui;color:#cfe8ff;text-align:center}
 #bld .bnres .r2b i{font-style:normal;color:#ffd23f}
-#bld.bux.bxland .bnres .r2b{display:none}
-#bld.bux.bxland .bnres .r2c span{font-size:13px;padding:1px 2px;border-width:1px;letter-spacing:-.4px}
 `;
 export const chipLabel = (T, c) => (c.ok ? '★ ' : '☆ ') + T('r2.' + c.k) + (c.ok ? '' : c.target != null ? ' ' + T('r2.goal', { c: c.k === 'cheap' ? c.target : weightText(c.target) }) : '');
-export const bestLine = (T, e, i, mine) => `<i>${i + 1}.</i> ${esc(T('r2.entry', { cost: e.cost, k: weightText(e.weight), parts: e.parts }))}${mine ? ' ◀' : ''}`;
 // r2: { ev, rec } fra build.js (ev = stars2_logic.evaluate, rec = stars2_logic.record). Tom tekst når det ikke er noe å vise.
 export function r2CardHtml(T, r2) {
   if (!r2 || !r2.ev) return '';
-  const cs = chips(r2.ev, (r2.rec && r2.rec.got) || []), fresh = new Set((r2.rec && r2.rec.newGot) || []);
+  const cs = chips(r2.ev, (r2.rec && r2.rec.got) || []).map((c) => ({ ...c, ok: c.ok || c.had })),   /* R425: tatt før er også tatt */ fresh = new Set((r2.rec && r2.rec.newGot) || []);
   const head = cs.map((c) => `<span class="${c.ok ? 'ok' : ''}${fresh.has(c.k) ? ' new' : ''}">${esc(chipLabel(T, c))}</span>`).join('');
-  const list = (r2.rec && r2.rec.list) || [], rank = (r2.rec && r2.rec.rank) || 0;
-  const best = list.length ? `<div class="r2b"><b>${esc(T('r2.best'))}</b> ` + list.map((e, i) => bestLine(T, e, i, rank === i + 1)).join(' &nbsp; ') + '</div>' : '';
+  const list = (r2.rec && r2.rec.list) || [];
+  const best = list.length ? `<div class="r2b"><b>${esc(T('r2.best'))}</b> ${esc(T('r2.entry', { cost: list[0].cost, k: weightText(list[0].weight), parts: list[0].parts }))}</div>` : '';   // R425: bare den beste, ikke tre på rad
   return `<div class="r2"><div class="r2c">${head}</div>${best}</div>`;
 }
 // sammendrag til stedsraden: «★ 2/3» (tom når stedet ikke har runde 2)
