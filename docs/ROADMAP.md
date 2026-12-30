@@ -38,6 +38,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R438 · Fra tester: Rune: lettere å fjerne deler av broen (v2.515)
+Trykk som bommet litt på en stav la en ny knute eller valgte et feste. Staven vinner nå inntil 32 px unna (`nearRod` i `buildux_logic.js`), også rundt knutene, og alltid over tomme punkter de første 8 sekundene etter en sletting.
+
 ### [x] R437 · Fra Rune: mykere og ekte gange over broen, og sekk som vokser tydelig (v2.514)
 Målt bilde for bilde på åtte broer (Byggeskolen 2, 10, 14 og 16, og fire vanlige brett); rykk i kroppen ned 65–98 %. Funn: takten fulgte 2D-figurens korte skritt, så føttene gled like langt som kroppen gikk; kroppen gikk på skrå; beina ble løftet i hofta i stedet for å bøye kneet; små sprett i fysikken ble vist som sveving; og en glipe i plankene ved knutene satte Tiny på gulvet under bratte broer i noen bilder. Alt er rettet i tegningen; fysikken er uendret. Igjen: på broer som slår svært hardt (sted 16 med svak bro) er det fortsatt litt uro, og øverst på en bratt bro kan en støvel gå litt ned i planken et øyeblikk.
 

@@ -2,7 +2,7 @@
 // Skjermen: topplinje (← · stedsnavn med n/N og stjerner · ⋯), byggeområdet (ca. 70 % av høyden), og nederst budsjettlinje, tre runde materialvalg, ↶ og én stor PRØV (STOPP under prøven, med SLOW og PAUSE).
 // Alt annet ligger i ⋯-arket (last, KODE/LIM INN/BESTE, ◀ ▶ og NULLSTILL i Bygglab, tilpass, rutenett av/på). De gamle knappene flyttes ikke eller endres: de skjules med CSS mens skjermen er på.
 // Bygging: trykk et tomt punkt = knute; dra fra en knute = stav med spøkelsesstav (snapper, viser lengde og pris, grønn/rød); dra en VALGT knute = flytt; trykk stav/knute = ✕-boble som sletter.
-import { BUX, resolveTarget, ghostOf, deletable, bubbleAnchor, pickAt, dragMeaning, budgetOf, COMMA, matInfo, BUX_VIEW_MATS, matSlots, shownMats, matRejectInfo, strengthBars, createTimer, timerOpen, timerRod, timerTry, timerWin, shouldShowHand, handAt, handPath, buxSite, applyZones, capZone } from './buildux_logic.js';
+import { BUX, resolveTarget, ghostOf, deletable, bubbleAnchor, pickAt, nearRod, NEAR_ROD, dragMeaning, budgetOf, COMMA, matInfo, BUX_VIEW_MATS, matSlots, shownMats, matRejectInfo, strengthBars, createTimer, timerOpen, timerRod, timerTry, timerWin, shouldShowHand, handAt, handPath, buxSite, applyZones, capZone } from './buildux_logic.js';
 import { setClass } from './dom_write.js';   // R334: DOM bare når noe er endret
 import { matName, matSub, realItem } from './bygg_real_logic.js';   // R251
 import { objIconSvg } from './bygg_obj_logic.js';   // R253
@@ -232,7 +232,7 @@ export function createBuildUx(ctx) {
     return true;
   }
   const bubbleEl = () => q('.bxdel');
-  let bubbleSig = '';
+  let bubbleSig = '', lastDel = -1e9;   // lastDel: R438, sist noe ble slettet
   function updateBubble(sx) {
     const el = bubbleEl(); if (!el) return; const d = ctx.isSim() || root.classList.contains('bxopen') || mir.pasting() ? null : deletable(G(), grid.selNode, grid.selRod), a = d && bubbleAnchor(G(), d);
     if (!a) { setClass(el, 'show', false); bubbleSig = ''; return; }   // R334
@@ -242,7 +242,7 @@ export function createBuildUx(ctx) {
   function doDelete() {
     const d = deletable(G(), grid.selNode, grid.selRod); if (!d) return false;
     const n = d.kind === 'node' ? G().rods.filter((r) => r.a === d.id || r.b === d.id).length : 0;
-    const ok = grid.del(); if (ok) { land.act(); armed = null; logEv('byggux', `slett ${d.kind === 'node' ? 'knute' : 'stav'} ${d.id}${n ? ` (${n} staver fulgte med)` : ''}`); buzz?.(12); bubbleEl().classList.remove('show'); bubbleSig = ''; }
+    const ok = grid.del(); if (ok) { lastDel = wall(); land.act(); armed = null; logEv('byggux', `slett ${d.kind === 'node' ? 'knute' : 'stav'} ${d.id}${n ? ` (${n} staver fulgte med)` : ''}`); buzz?.(12); bubbleEl().classList.remove('show'); bubbleSig = ''; }
     return ok;
   }
 
@@ -285,6 +285,8 @@ export function createBuildUx(ctx) {
     if (!s.moved) {
       const w = W(s.x0, s.y0), p = pickAt(G(), w.u, w.v, scale(), { nodePx: BUX.tapPx });   // kort stav: midt på staven er den, ikke knuten, som er trykket
       if (p.kind === 'rod') { pickRod(p.rod.id); return true; }
+      const by = p.kind === 'empty' ? nearRod(G(), w.u, w.v, scale(), { node: nodeOf(G(), s.id), del: wall() - lastDel < NEAR_ROD.delS }) : null;   // R438: grepet rundt en knute er stort (grabPx), men et trykk ved siden av gjelder staven
+      if (by) { logEv('byggux', `trykk nær stav ${by.id}`); if (grid.selRod !== by.id) pickRod(by.id); return true; }
       grid.select(s.id, null); armed = s.id; buzz?.(5); return true;   // trykk på en eksisterende knute: valgt, og kan nå flyttes
     }   // trykk på en eksisterende knute: valgt, og kan nå flyttes
     if (g && g.show && g.ok) { commit(s.id, t); return true; }
@@ -297,7 +299,7 @@ export function createBuildUx(ctx) {
     if (st && st.kind === 'paste') mir.cancelDrag();
     if (st && st.kind === 'move') grid.cancel(); st = null; ghost = null; tgt = null; glow = [];
   }
-  function commit(fromId, t) {
+  function commit(fromId, t) { lastDel = -1e9;
     const b = B(), m = mat(), r = t.kind === 'node' ? gAddRod(b, fromId, t.node.id, m) : gAddRodTo(b, fromId, t.u, t.v, m);
     if (!r.ok) { toast(errTxt(r.why || 'same')); buzz?.(12); return false; }
     land.act(); buzz?.(14); audio?.brod?.(m); logEv('byggux', `stav ${m} lengde ${COMMA(r.len)} kost ${r.cost}${r.newNode ? ', ny knute' : ''}`);
@@ -314,10 +316,11 @@ export function createBuildUx(ctx) {
       const added = lastTap.added; lastTap = null; if (added && ctx.undo) ctx.undo(true); ctx.fit(); logEv('byggux', 'tilpass (dobbelttrykk)'); return;
     }
     const sc = scale(), near = nearestPoint(site(), w.u, w.v, Math.max(0.62 * gridStep(site()), 30 / sc));
+    const by = nearRod(G(), w.u, w.v, sc, { free: near && !nodeAt(G(), near.u, near.v) ? near : null, node: near && nodeAt(G(), near.u, near.v), del: wall() - lastDel < NEAR_ROD.delS }); if (by) { lastTap = null; logEv('byggux', `trykk nær stav ${by.id}`); if (grid.selRod !== by.id) pickRod(by.id); return; }   // R438
     if (!near) { armed = null; grid.select(null, null); lastTap = { ...cur, added: false }; return; }
     const ex = nodeAt(G(), near.u, near.v); if (ex) { grid.select(ex.id, null); armed = ex.id; lastTap = { ...cur, added: false }; return; }
     const r = gAddNode(B(), near.u, near.v);
-    if (!r.ok) { toast(errTxt(r.why || 'out')); lastTap = null; return; }
+    if (!r.ok) { const rb = nearRod(G(), w.u, w.v, sc); if (rb) { lastTap = null; logEv('byggux', `trykk nær stav ${rb.id}`); pickRod(rb.id); return; } toast(errTxt(r.why || 'out')); lastTap = null; return; }
     land.act(); buzz?.(10); audio?.bknot?.(); armed = null; grid.select(r.node.id, null); logEv('byggux', `knute ${r.node.id}`); lastTap = { ...cur, added: true }; ctx.trayRender?.(); ctx.onChange?.();
   }
 

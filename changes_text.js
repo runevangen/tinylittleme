@@ -1,6 +1,7 @@
 // R146: NYTT-menyen på to språk. id (fra changes_data.js) → [kortere norsk tittel eller null (da brukes title i changes_data.js), engelsk tittel, engelsk «slik tester du»].
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
+  'r438-slett-stav': [null, 'It is easier to remove parts of the bridge.', 'Open a spot in the Building School and build a few rods. Tap on or right next to a rod to select it, then tap ✕. Remove several in a row.'],
   'r437-gange-bro': [null, 'Tiny walks more smoothly across the bridge, and the pack clearly grows each round.', 'Tap BUILDING SCHOOL on the main menu, build a bridge and tap TEST. Watch the feet: they stay on the plank. Tap HEAVIER PACK when the bridge holds, and watch the pack grow.'],
   'r436-trollmann-kort': [null, 'The wizard waits next to the goal when the bridge holds.', 'Tap TEST on a bridge that holds. The wizard pops up by the flag. Tap HEAVIER PACK, and he sends Tiny back to the start.'],
   'r435-bilder-opus': [null, 'Making a level from photos is fixed, and you can choose Opus 5.6 or Sonnet.', 'Tap ⚙, then More options, then Admin, then “Photo interpretation: model (test)”, and choose Opus 5.6. Open the level list and tap MAKE A LEVEL FROM PHOTOS, and take 2–4 photos of a room.'],

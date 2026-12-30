@@ -106,6 +106,16 @@ export function pickAt(G, u, v, scale, { nodePx = BUX.grabPx, rodPx = BUX.rodPx 
   const r = hitRod(G, u, v, scale, rodPx); if (r) return { kind: 'rod', rod: r };
   return { kind: 'empty' };
 }
+// R438: et trykk som bommet litt på en stav (utenfor rodPx) velger staven. Ellers la bommen en ny knute eller valgte et feste,
+// og ✕ fjernet feil ting eller ingenting. free: ledig rutenettpunkt ({u, v}) eller null, node: knuten på punktet eller null.
+// Et ledig punkt nærmere fingeren enn staven gir en ny knute som før, unntatt rett etter at noe er slettet (del): da rydder spilleren, og staven vinner.
+// En knute som kan slettes vinner bare når den er omtrent like nær som staven; et feste kan ikke slettes, så der vinner staven.
+export const NEAR_ROD = { px: 32, node: 0.9, delS: 8 };
+export function nearRod(G, u, v, scale, { free = null, node = null, del = false } = {}) {
+  const r = hitRod(G, u, v, scale, NEAR_ROD.px); if (!r || r.deck) return null;
+  const to = free && !del ? Math.hypot(free.u - u, free.v - v) : node && !node.fixed && !node.deck ? NEAR_ROD.node * Math.hypot(node.u - u, node.v - v) : Infinity;
+  return hitRod(G, u, v, 1, Math.min(NEAR_ROD.px / Math.max(1, scale), to)) ? r : null;
+}
 // dra fra en knute: stav (standard), men på en valgt knute som kan flyttes er dra = flytt
 export const dragMeaning = (node, selectedId) => (node && selectedId === node.id && !node.fixed && !node.deck ? 'move' : 'rod');
 
