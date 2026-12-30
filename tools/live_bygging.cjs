@@ -19,7 +19,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   await pg.setViewportSize({ width: 390, height: 844 });
   await pg.click('#mLevels'); await pg.waitForSelector('#dfBygging');
   const g = await pg.evaluate(() => { const e = document.querySelector('#dfBygging'); e.scrollIntoView(); const r = [...e.querySelectorAll('button')].map((b) => ({ id: b.id, t: b.textContent, h: b.getBoundingClientRect().height })); return { h2: e.querySelector('h2').textContent, r, last: e.nextElementSibling?.id }; });
-  ok('gruppe BYGGING', g.h2 === 'BYGGING', JSON.stringify(g)); ok('ett kort: BYGGESKOLE', g.r.length === 1 && g.r[0].id === 'mSchool'); ok('kortene minst 48 px', g.r.every((x) => x.h >= 48)); ok('gruppen ligger over TILBAKE', g.last === 'dfBack');
+  ok('gruppe BYGGING', g.h2 === 'BYGGING', JSON.stringify(g)); ok('to kort: BYGGESKOLE og VERKSTED', g.r.length === 2 && g.r[0].id === 'mSchool'); ok('kortene minst 48 px', g.r.every((x) => x.h >= 48)); ok('gruppen ligger over TILBAKE', g.last === 'dfBack');
   await shot('3_velg_brett_bygging');
   await pg.setViewportSize({ width: 844, height: 390 }); await pg.evaluate(() => document.querySelector('#dfBygging').scrollIntoView()); await shot('4_velg_brett_liggende'); await pg.setViewportSize({ width: 390, height: 844 });
   // tilbake via vanskelighetsvalg beholder gruppen

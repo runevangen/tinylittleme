@@ -185,7 +185,7 @@ Rune: styringen er bedre, men kan fortsatt bli bedre. Undersøkt 22. des. **Kild
 - [x] Boten forstår klatring og verktøy (R32, v1.25); `gate_bot.mjs` løser gåter med ekte fysikk (v1.74–v1.76). Gjenstår: farer utover hazards (usikker).
 - [x] **R49b Live-vekt i verdenen (v2.207, hele broen bøyer seg fra v2.498)** (`docs/BYGGING_INSPIRASJON.md`, R49 del 2): bygget gir etter og kan briste når du og maur går på det i verdenen (først nedbøyning + grense). Statikken (R49a1/a2) er på plass i byggeskjermen; ikke koblet til verdenen.
 - [ ] **R51 Dynamiske deler:** fjær, trinse og stempel/vindebro i `build_phys.js`, hver for seg testet (stor). Gummistrikk kom i R49a2.
-- [ ] **R52 Verksted:** fri byggemodus fra startskjermen med ubegrensede deler, lagring og lasting, og egne utfordringer. (Ikke det samme som nivå 9 Verkstedet eller Bygglab.)
+- [x] **R52 Verksted (bygd som R439, v2.516):** fri byggemodus fra startskjermen med ubegrensede deler, lagring og lasting, og egne utfordringer. (Ikke det samme som nivå 9 Verkstedet eller Bygglab.)
 - [x] **R68 Kinomodus** (`?cinema=1`, `docs/TRAILER.md`): ikke funnet i koden ennå; montasjeverktøyet i `tools/trailer/` er på plass (v1.88). Ferdig i v1.93 (`cinema_logic.js`, `cinema_view.js`, `?cinema=1`).
 - [x] **R69 Vanskelighetsnivå** (Nybegynner/Medium/Ekspert, avslutt til meny, velg brett): åpen i `docs/ROADMAP.md`, fra tester: Rune. Ferdig i v1.92 (`difficulty.js`, `difficulty_view.js`).
 - [ ] **R27 Spilletest-runde:** venter på testrapporter fra iPhone.

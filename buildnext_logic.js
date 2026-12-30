@@ -30,6 +30,7 @@ export function cardOf(s) {
   const kind = !s.won ? 'failed' : s.over ? 'over' : s.solved ? 'passed' : 'more';
   if (kind !== 'passed') return { kind, primary: 'again', secondary: null, final: false };
   const ser = s.series;
+  if (s.free) return { kind, primary: 'again', secondary: 'save', final: false };   // R439: Verkstedet
   if (!ser) return { kind, primary: 'back', secondary: 'again', final: false };                          // vanlig brett: TILBAKE TIL SPILLET
   if (ser.next && !s.nextLocked) return { kind, primary: 'next', secondary: 'again', final: false };    // NESTE STED ▶
   return { kind, primary: 'finish', secondary: 'again', final: !ser.next && !!s.allDone };               // siste sted (eller neste er låst): FERDIG

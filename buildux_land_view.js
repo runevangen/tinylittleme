@@ -34,6 +34,9 @@ export const landCss = () => `
 #bld.bux.bxland .bux .bxmat[data-slot="1"]{top:calc(var(--bxmt,52px))}
 #bld.bux.bxland .bux .bxmat[data-slot="2"]{top:calc(var(--bxmt,52px) + var(--bxs,72px))}
 #bld.bux.bxland .bux .bxmat[data-slot="3"]{top:calc(var(--bxmt,52px) + 2 * var(--bxs,72px))}
+#bld.bux.bxland.bxfour .bux .bxmat[data-slot="2"]{top:calc(var(--bxmt,52px) + .76*var(--bxs,72px))!important}
+#bld.bux.bxland.bxfour .bux .bxmat[data-slot="3"]{top:calc(var(--bxmt,52px) + 1.52*var(--bxs,72px))!important}
+#bld.bux.bxland.bxfour .bux .bxmat[data-slot="4"]{top:calc(var(--bxmt,52px) + 2.28*var(--bxs,72px))!important}
 #bld.bux.bxland .bux .bxmat button{width:var(--bxb);height:var(--bxb);min-width:var(--bxb);border-radius:14px;box-shadow:inset 0 -5px 0 var(--mc,#c98a45)}
 #bld.bux.bxland .bux .bxmat button.on{box-shadow:inset 0 -5px 0 var(--mc,#c98a45),0 0 0 3px #ffd23f99,0 0 14px 2px #ffd23f88}
 #bld.bux.bxland .bux .bxmat button span{font-size:24px}
@@ -77,6 +80,7 @@ export const landCss = () => `
 #bld.bux.bxland{--bxb:48px}
 #bld.bux.bxland .bux .bxmat{width:60px}
 #bld.bux.bxland .bux .bxmat em{font-size:13px}
+#bld.bux.bxland.bxfour .bux .bxmat em{display:none}
 }
 `;
 export const landMarkup = () => '<div class="bxrail l"></div><div class="bxrail r"></div><div class="bxplate"><span class="bxpbeta"></span><span class="bxpc"></span><span class="bxps"></span><span class="bxpbar"><i></i></span></div><div class="bxtip"></div><div class="bxbanner"><span></span><button data-bx="banner" type="button">✕</button></div><div class="bxprobe"></div>';

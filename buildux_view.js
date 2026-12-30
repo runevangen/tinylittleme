@@ -154,15 +154,15 @@ export function createBuildUx(ctx) {
     const sig = [info.sim, info.done, info.speed, info.cost, info.budget, info.rods, info.maxRods, info.beat, info.best, info.on, mat(), ctx.getReal?.() ? 'R' : '', ctx.getReal?.() && ctx.getObj?.() ? 'O' : '', info.canUndo, info.name, info.tag, info.betaTag, info.nOf, ctx.lang?.(), shownMats(allowedNow()).join(), land.isLand() ? 'L' : 'P', ctx.hasDouble?.() ? 'D' : '', ctx.getDouble?.() === false ? 'x' : ''].join('|');
     if (sig === lastSig) return; lastSig = sig;
     q('.bxback').setAttribute('aria-label', T('build.back')); q('.bxback').textContent = '←'; q('.bxmore').setAttribute('aria-label', T('bux.more'));
-    const nm = q('.bxname b'), stars = q('.bxname i'); nm.textContent = info.tag || (info.nOf ? T('bux.site', { name: info.name, n: info.nOf.n, of: info.nOf.of }) : info.name); nm.parentNode?.classList?.toggle?.('long', String(nm.textContent || '').length > 32); nm.parentNode?.setAttribute?.('aria-label', T('bn.tap')); nm.parentNode?.setAttribute?.('role', 'button'); nm.parentNode?.classList?.toggle?.('beta', !!info.beta); stars.textContent = starText(info.best || 0);   /* R395: stjernene lyser først når du har bestått */ if (info.betaDate && stars.ownerDocument) { const d = stars.ownerDocument.createElement('small'); d.textContent = info.betaDate; stars.appendChild(d); }   // R322: datoen for siste endring av BETA 1/BETA 2
+    const nm = q('.bxname b'), stars = q('.bxname i'); nm.textContent = info.tag || (info.nOf ? T('bux.site', { name: info.name, n: info.nOf.n, of: info.nOf.of }) : info.name); nm.parentNode?.classList?.toggle?.('long', String(nm.textContent || '').length > 32); nm.parentNode?.setAttribute?.('aria-label', T('bn.tap')); nm.parentNode?.setAttribute?.('role', 'button'); nm.parentNode?.classList?.toggle?.('beta', !!info.beta); stars.textContent = info.free ? '' : starText(info.best || 0);   /* R395: stjernene lyser først når du har bestått */ if (info.betaDate && stars.ownerDocument) { const d = stars.ownerDocument.createElement('small'); d.textContent = info.betaDate; stars.appendChild(d); }   // R322: datoen for siste endring av BETA 1/BETA 2
     // R237: stavbudsjett som ikon og tall. R395: kommentaren sto midt på linja og slo av kostnadslinja
     const ct = q('.bxct'); ct.textContent = (info.budgetShown ? T('bux.cost', { c: info.cost, budget: info.budget }) : T('bux.costPlain', { c: info.cost })) + (info.maxRods ? ' · ' + T('bux.rods', { n: info.rods, max: info.maxRods }) : '') + (info.beat ? ' · ' + T('ch.beat', { c: info.beat }) : ''); ct.setAttribute('aria-label', info.maxRods ? T('bux.rodsAria', { n: info.rods, max: info.maxRods }) : '');
     q('.bxcost').classList.toggle('over', !!info.over); q('.bxbar').classList.toggle('over', !!info.over); q('.bxbar i').style.width = Math.round(100 * info.ratio) + '%';
-    const okM = allowedNow(), slots = matSlots(okM);
+    const okM = allowedNow(), slots = matSlots(okM); root.classList.toggle('bxfour', shownMats(okM).length > 3);   // R439: alle fire materialene (Verkstedet)
     for (const m of BUX_VIEW_MATS) {
       const b = q(`[data-bx="${m.id}"]`), mi = matInfo(m.id), em = b.parentNode.querySelector('em');
       const real = !!ctx.getReal?.(), it = real ? realItem(m.id) : null, nm = matName(T, m.id, real);   // R251: gjenstand (blyant, jernlist, snor) i stedet for materialnavn på piloten
-      b.querySelector('b').textContent = nm; b.style.setProperty('--mc', mi.color); { const box = b.parentNode, ok = !!slots[m.id]; if (box.style) box.style.display = ok ? '' : 'none'; box.setAttribute?.('data-slot', String(Math.min(slots[m.id] || 3, 3))); box.setAttribute?.('data-ok', ok ? '1' : '0'); } b.classList.toggle('on', mat() === m.id); b.setAttribute('aria-pressed', mat() === m.id ? 'true' : 'false'); b.setAttribute('aria-label', nm);
+      b.querySelector('b').textContent = nm; b.style.setProperty('--mc', mi.color); { const box = b.parentNode, ok = !!slots[m.id]; if (box.style) box.style.display = ok ? '' : 'none'; box.setAttribute?.('data-slot', String(slots[m.id] || 3)); box.setAttribute?.('data-ok', ok ? '1' : '0'); } b.classList.toggle('on', mat() === m.id); b.setAttribute('aria-pressed', mat() === m.id ? 'true' : 'false'); b.setAttribute('aria-label', nm);
       const span = b.querySelector('span'); if (span) { const svg = it && ctx.getObj?.() ? objIconSvg(m.id) : null; if (svg) span.innerHTML = svg; else span.textContent = it ? it.icon : m.icon; }   // R253: samme tegning som på byggeflaten
       em.textContent = land.isLand() ? `${COMMA(mi.price)} ${strengthBars(mi.strength)}` : matSub(T, m.id, real, real ? `${COMMA(mi.price)} ${strengthBars(mi.strength)}` : `${COMMA(mi.price)} ${T('bux.perUnit')} ${strengthBars(mi.strength)}`); b.querySelector('b').classList.toggle('real', real); em.classList.toggle('real', real);
       b.setAttribute('aria-label', nm + (real && it ? ' (' + T(it.prop) + ')' : '') + ' ' + COMMA(mi.price) + ' ' + T('bux.perUnit'));
@@ -359,8 +359,8 @@ export function createBuildUx(ctx) {
     if (!layout()) return;
     if (!mir.avail() && mir.state) mir.cancel('avbrutt (prøve eller av)'); mir.sync();
     const b = B(), info = ctx.info(), bd = budgetOf({ site: site(), cost: info.cost, stageBudget: info.stageBudget });
-    const full = { ...info, ...bd, budgetShown: true, canUndo: !!b.history.length, speed: grid.speed };
-    labelsNow(full); land.plate({ ...full, starsText: starText(info.best || 0) }, bd.over); land.applyLocks(); land.fixMat();
+    const full = { ...info, ...bd, ...(info.noBudget ? { ratio: 0, over: false } : {}), budgetShown: !info.noBudget, canUndo: !!b.history.length, speed: grid.speed };
+    labelsNow(full); land.plate({ ...full, starsText: info.free ? '' : starText(info.best || 0) }, full.over); land.applyLocks(); land.fixMat();
   }
   function hint() {
     if (!on() || ctx.isSim()) return '';

@@ -38,6 +38,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R439 · Fra Rune: VERKSTED, fri bygging (v2.516)
+Eget kort under BYGGING i VELG BRETT. Tre faste gap (kopier av sted 1, 13 og 16 i Byggeskolen), alle materialer, ingen budsjett, oppdrag eller stjerner. 🧰 øverst: gap, sekk i PRØV, egne broer (`tlm.verk`, inntil 30, med navn) og egne utfordringer. Ikke med i første versjon: å dele en bro som kode. Rettet samtidig: bygg laget rett etter start hentes igjen etter omlasting.
+
 ### [x] R438 · Fra tester: Rune: lettere å fjerne deler av broen (v2.515)
 Trykk som bommet litt på en stav la en ny knute eller valgte et feste. Staven vinner nå inntil 32 px unna (`nearRod` i `buildux_logic.js`), også rundt knutene, og alltid over tomme punkter de første 8 sekundene etter en sletting.
 

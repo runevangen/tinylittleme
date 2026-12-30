@@ -1,6 +1,8 @@
 // R146: NYTT-menyen på to språk. id (fra changes_data.js) → [kortere norsk tittel eller null (da brukes title i changes_data.js), engelsk tittel, engelsk «slik tester du»].
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
+  'r439-verksted': [null, 'New: the WORKSHOP, where you build freely.', 'Tap CHOOSE LEVEL and then WORKSHOP. Build a bridge and tap TRY. Tap 🧰 at the top to choose a gap and a pack, save the bridge or make your own challenge.'],
+  'r439-bygg-huskes': [null, 'The bridge you are working on no longer disappears when the game reloads.', 'Open BUILDING SCHOOL, build a few rods right away, and reload the page. Open the same spot: the rods are still there.'],
   'r438-slett-stav': [null, 'It is easier to remove parts of the bridge.', 'Open a spot in the Building School and build a few rods. Tap on or right next to a rod to select it, then tap ✕. Remove several in a row.'],
   'r437-gange-bro': [null, 'Tiny walks more smoothly across the bridge, and the pack clearly grows each round.', 'Tap BUILDING SCHOOL on the main menu, build a bridge and tap TEST. Watch the feet: they stay on the plank. Tap HEAVIER PACK when the bridge holds, and watch the pack grow.'],
   'r436-trollmann-kort': [null, 'The wizard waits next to the goal when the bridge holds.', 'Tap TEST on a bridge that holds. The wizard pops up by the flag. Tap HEAVIER PACK, and he sends Tiny back to the start.'],

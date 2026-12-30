@@ -41,6 +41,7 @@ export const bnCss = () => r2Css() + `
 #bld.bux.bxland .bnnext{position:absolute;z-index:3;margin:0;flex:none;max-width:none;padding:0}
 #bld.bux.bxland .bnnext{left:calc(env(safe-area-inset-left) + (var(--pw,80px) - var(--bxb,52px))/2);top:calc(max(8px,env(safe-area-inset-top)) + var(--bxb,52px) + 8px);width:var(--bxb,52px);height:var(--bxb,52px);min-width:var(--bxb,52px)}
 #bld.bux.bxland .bnnext small{max-width:var(--bxb,52px);font-size:13px}
+#bld.bux.bxland .bnnext.vk small{overflow:visible;letter-spacing:-1px}
 /* liggende: kortet står i høyre panel der PRØV står */
 #bld.bux.bxland .bnres{left:auto;right:calc(env(safe-area-inset-right) + 4px);padding:6px 4px;gap:4px;border-radius:14px}
 #bld.bux.bxland .bnres{width:calc(var(--pw,80px) - 8px);bottom:max(8px,env(safe-area-inset-bottom))}
@@ -74,13 +75,13 @@ export function createBuildNext(ctx) {
 
   function paintTop(s, tn) {
     for (const b of tops) {
-      b.classList.toggle('lock', tn.state === 'locked');
-      b.innerHTML = `<span class="bna">${tn.state === 'locked' ? '🔒' : '▶'}</span><small>${esc(s.nextName)}</small>`;
-      b.setAttribute('aria-label', T(tn.state === 'locked' ? 'bn.topLocked' : 'bn.topAria', { name: s.nextName }));
+      b.classList.toggle('lock', tn.state === 'locked'); b.classList.toggle('vk', tn.state === 'verk');
+      b.innerHTML = `<span class="bna">${tn.state === 'verk' ? '🧰' : tn.state === 'locked' ? '🔒' : '▶'}</span><small>${esc(s.nextName)}</small>`;
+      if (tn.state === 'verk') b.setAttribute('aria-label', T('verk.btn')); else b.setAttribute('aria-label', T(tn.state === 'locked' ? 'bn.topLocked' : 'bn.topAria', { name: s.nextName }));
     }
   }
   // R425 (fra Rune: «blir distrahert av å se dette»): kortet viser bare stjernene. Merker, beste bygg, det som mangler og utfordringen ligger i en egen rute bak KLARER DU BEDRE?
-  const canMore = (s, c) => c.kind === 'passed' && !!(s.share || (s.round2 && s.round2.ev) || (s.stars || 0) < 3);
+  const canMore = (s, c) => !s.free && c.kind === 'passed' && !!(s.share || (s.round2 && s.round2.ev) || (s.stars || 0) < 3);
   function paintMore(s) {
     const star = (s.missing || []).filter((m) => m.k === 'star'), sl = starLine(s.stars, s.nextStar);
     res.className = 'bnres bnmore';
@@ -91,21 +92,21 @@ export function createBuildNext(ctx) {
   function paintCard(s, c) {
     if (more && canMore(s, c)) { paintMore(s); return; }
     const stars = '★'.repeat(s.stars || 0) + '☆'.repeat(3 - (s.stars || 0));
-    const t = esc(T(titleKey(c))), stTag = c.kind === 'passed' ? ` <span class="bnst">${stars}</span>` : '';
+    const t = esc(s.free && c.kind === 'passed' ? s.title : T(titleKey(c))), stTag = c.kind === 'passed' && !s.free ? ` <span class="bnst">${stars}</span>` : '';
     const sub = c.primary === 'next' ? `<small>${esc(T('bn.nextSub', { name: s.nextName, n: s.series.nextN, of: s.series.of }))}</small>` : '';
     const label = c.primary === 'next' ? T('bn.next') : T(primaryKey(c.primary));
     res.className = `bnres${c.kind === 'passed' ? '' : ' bad'}`;
     res.innerHTML = `<div class="bnt">${t}${stTag}</div>${c.kind === 'failed' && s.loseKey ? `<div class="bnh">${esc(T(s.loseKey))}</div>` : ''}${c.kind === 'passed' && s.duel ? `<div class="bnh bnduel">${esc(s.duel)}</div>` : ''}${c.kind === 'passed' && s.bonus ? `<div class="bnh bnbonus">${esc(s.sackMsg || T('sack.bonus', s.bonus))}</div>` : ''}${c.kind === 'more' && s.nextLoadName ? `<div class="bnh">${esc(T('bn.nextLoad', { name: s.nextLoadName, n: (s.loadDone || 0) + 1, of: s.loadTotal || 0 }))}</div>` : ''}`
       + `<button type="button" class="bnp" data-bn="${c.primary}"><span>${esc(label)}</span>${sub}</button>`
       + (c.kind === 'passed' && s.heavier ? `<button type="button" class="bnp bnheavy" data-bn="heavier"><span>${esc(T('bn.heavier'))}</span><small>${esc(s.heavier)}</small></button>` : '')
-      + (c.secondary ? `<div class="bnrow"><button type="button" class="bnq" data-bn="${c.secondary}">${esc(T('bn.again'))}</button>${canMore(s, c) ? `<button type="button" class="bnq bnshare" data-bn="more">${esc(T('bn.share'))}</button>` : ''}</div>` : '');
+      + (c.secondary ? `<div class="bnrow"><button type="button" class="bnq" data-bn="${c.secondary}">${esc(T(c.secondary === 'save' ? 'verk.save' : 'bn.again'))}</button>${canMore(s, c) ? `<button type="button" class="bnq bnshare" data-bn="more">${esc(T('bn.share'))}</button>` : ''}</div>` : '');
   }
 
   // hver tegning: oppdaterer bare når noe er endret
   function frame() {
     const s = ctx.state(), skin = s && s.skin, tn = skin ? (s.topState ? { state: s.topState } : null) : null, c = skin ? cardOf(s) : null;
     if (!c) more = false;
-    const sg = [skin, more, tn && tn.state, s && s.nextName, s && s.series && s.series.n, c && c.kind, c && c.primary, c && c.secondary, c && c.final, s && s.loseKey, s && s.stars, s && s.nextStar && s.nextStar.cost, s && s.loadMore, s && s.nextLoadName, s && s.loadDone, T('bn.again'), r2Sig(s && s.round2), s && s.bonus ? s.bonus.n : -1, s && s.heavier, s && s.sackMsg, s && s.share, s && s.duel, s && s.missing ? s.missing.length : -1].join('|');
+    const sg = [skin, more, tn && tn.state, s && s.title, s && s.nextName, s && s.series && s.series.n, c && c.kind, c && c.primary, c && c.secondary, c && c.final, s && s.loseKey, s && s.stars, s && s.nextStar && s.nextStar.cost, s && s.loadMore, s && s.nextLoadName, s && s.loadDone, T('bn.again'), r2Sig(s && s.round2), s && s.bonus ? s.bonus.n : -1, s && s.heavier, s && s.sackMsg, s && s.share, s && s.duel, s && s.missing ? s.missing.length : -1].join('|');
     if (sg === sig) return; sig = sg;
     root.classList.toggle('bnser', !!tn); root.classList.toggle('bnshow', !!c);
     if (tn) paintTop(s, tn);
@@ -117,6 +118,7 @@ export function createBuildNext(ctx) {
     e.stopPropagation(); e.preventDefault?.();
     const s = ctx.state(); if (!s) return;
     if (k === 'top') {
+      if (s.topState === 'verk') { ctx.verk?.(); return; }   // R439
       if (s.topState === 'locked') { ctx.toast(T('bn.lockedMsg', { name: s.curName, next: s.nextName })); logEv('bygglab', 'neste sted låst (topplinje)'); return; }
       if (s.topState === 'open' && ctx.goNext('topplinje')) logEv('bygglab', 'neste sted via topplinje'); return;
     }
@@ -124,6 +126,7 @@ export function createBuildNext(ctx) {
     use.hit();
     if (k === 'next') { if (ctx.goNext('resultatknapp')) logEv('bygglab', 'neste sted via resultatknapp'); return; }
     if (k === 'heavier') { ctx.heavier?.(); return; }   // R405
+    if (k === 'save') { ctx.save?.(); return; }   // R439
     if (k === 'share') { ctx.share?.(); return; }   // R409
     if (k === 'again') { ctx.again(); logEv('bygg', 'prøv igjen via resultatknapp'); return; }
     if (k === 'back' || k === 'finish') { logEv('bygg', 'tilbake til spillet via resultatknapp'); ctx.back(); }
