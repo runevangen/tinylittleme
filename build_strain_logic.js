@@ -34,7 +34,7 @@ export const resetStrainCfg = () => Object.assign(STRAIN, STRAIN_DEF);
 // materialet slik det skal oppføre seg: 'wood' | 'steel' | 'rope'
 export function strainMat(type) {
   const r = parseRod(type), m = r ? r.mat : partType(type)?.mat;
-  return m === 'steel' ? 'steel' : m === 'rope' || m === 'cable' ? 'rope' : 'wood';
+  return m === 'steel' || m === 'spring' ? 'steel' : m === 'rope' || m === 'cable' ? 'rope' : 'wood';
 }
 // hvor nær grensen (0 = under terskelen, 1 = ved brudd)
 export const strainLevel = (s, from = STRAIN.from) => (Number.isFinite(s) && s > from ? Math.min(1, (s - from) / Math.max(0.05, 1 - from)) : 0);

@@ -37,6 +37,7 @@ export const landCss = () => `
 #bld.bux.bxland.bxfour .bux .bxmat[data-slot="2"]{top:calc(var(--bxmt,52px) + .76*var(--bxs,72px))!important}
 #bld.bux.bxland.bxfour .bux .bxmat[data-slot="3"]{top:calc(var(--bxmt,52px) + 1.52*var(--bxs,72px))!important}
 #bld.bux.bxland.bxfour .bux .bxmat[data-slot="4"]{top:calc(var(--bxmt,52px) + 2.28*var(--bxs,72px))!important}
+#bld.bux.bxland.bxfive .bux .bxmat[data-slot="5"]{top:calc(var(--bxmt,52px) + 2.28*var(--bxs,72px))!important;right:calc(env(safe-area-inset-right) + var(--pw,80px) + 4px)!important}
 #bld.bux.bxland .bux .bxmat button{width:var(--bxb);height:var(--bxb);min-width:var(--bxb);border-radius:14px;box-shadow:inset 0 -5px 0 var(--mc,#c98a45)}
 #bld.bux.bxland .bux .bxmat button.on{box-shadow:inset 0 -5px 0 var(--mc,#c98a45),0 0 0 3px #ffd23f99,0 0 14px 2px #ffd23f88}
 #bld.bux.bxland .bux .bxmat button span{font-size:24px}
@@ -145,7 +146,7 @@ export function createLand(ctx) {
   const locks = () => matLocks({ site: ctx.site(), crumbs: ctx.getCrumbs?.() || 0, budget: ctx.budgetNow?.() ?? Infinity });
   function applyLocks() {
     const L = locks();
-    for (const m of ['wood', 'steel', 'rope', 'cable']) {
+    for (const m of ['wood', 'steel', 'rope', 'cable', 'spring']) {
       const b = q(`[data-bx="${m}"]`); if (!b) continue; const lk = !!L[m];
       setClass(b, 'locked', lk); setAttr(b, 'aria-disabled', lk ? 'true' : 'false'); setAttr(b, 'data-lock', lk ? L[m].reason : null);   // R334: hvert bilde, så bare når noe er endret
     }

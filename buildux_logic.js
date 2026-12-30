@@ -25,7 +25,8 @@ export const BUX = {
 export const BUX_MAT_IDS = BUX.mats.map((m) => m.id);
 // R252: KABEL har egen knapp i byggeskjermen, men bare på steder der stedet tillater den (Hengebro). BUX.mats er uendret (tre vanlige materialer); BUX_VIEW_MATS er alle knappene som finnes i markeringen.
 export const BUX_CABLE = { id: 'cable', icon: '🧵', strength: 3 };
-export const BUX_VIEW_MATS = [...BUX.mats, BUX_CABLE];
+export const BUX_SPRING = { id: 'spring', icon: '🌀', strength: 2, svg: '<svg viewBox="0 0 24 20" width="24" height="20" aria-hidden="true"><path d="M1 10h3l2-7 3 14 3-14 3 14 3-14 2 7h3" fill="none" stroke="#ff8f4a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' };   // R440: fjær, bare der stedet tillater den (Verkstedet)
+export const BUX_VIEW_MATS = [...BUX.mats, BUX_CABLE, BUX_SPRING];
 // hvilke materialknapper som vises: bare de stedet tillater (allowedMats), i fast rekkefølge; hver får plassnummer 1, 2, 3 ... (liggende skjerm bruker de tre faste plassene)
 export const shownMats = (allowed) => BUX_VIEW_MATS.map((m) => m.id).filter((id) => (allowed || []).includes(id));
 export const matSlots = (allowed) => Object.fromEntries(shownMats(allowed).map((id, i) => [id, i + 1]));

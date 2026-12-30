@@ -1,6 +1,8 @@
 // R72: rutenett-bygging, visning og berøring (DOM + canvas 2D). Logikken ligger i grid_logic.js; byggeskjermen (build.js) kobler inn med createGridUI().
 // Alt går med trykk: trykk et punkt = knute, trykk en knute og så et punkt (eller en annen knute) = stav i valgt materiale, dra en knute = flytt, FJERN = slett valgt knute/stav.
 // Målene er skjermbaserte (minst ca. 44 px: nærmeste rutenettpunkt innen en halv rute treffes), så en finger treffer også når brettet er zoomet ut (R70).
+import { drawSpring } from './build_spring_view.js';   // R440
+import { coilsOf } from './build_spring_logic.js';
 import { looseEnd, tiltPx, LOOSE } from './loose_end_logic.js';   // R431
 import { GRID_MATS, GRID_MAT, ropeDrop, rodPrice } from './build_materials.js';
 import { REAL, matName } from './bygg_real_logic.js';   // R251
@@ -46,7 +48,7 @@ export const gridCss = () => `
 ${guideCss()}
 @media (orientation:landscape) and (max-height:520px){#bld .gtools{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px)}#bld .gtools button{height:40px}#bld.gridmode:not(.sim) .share,#bld.gridmode:not(.sim) .loads{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 44px)}#bld.gridmode.hasloads:not(.sim) .share{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 44px + 44px)}}
 `;
-export const gridMarkup = () => `<div class="gtools"><button data-g="wood"></button><button data-g="steel"></button><button data-g="rope"></button><button data-g="cable"></button><button data-g="example" class="ex"></button></div><div class="gsim"><button data-gs="slow"></button><button data-gs="pause"></button></div>`;
+export const gridMarkup = () => `<div class="gtools"><button data-g="wood"></button><button data-g="steel"></button><button data-g="rope"></button><button data-g="cable"></button><button data-g="spring"></button><button data-g="example" class="ex"></button></div><div class="gsim"><button data-gs="slow"></button><button data-gs="pause"></button></div>`;
 
 const COMMA = (x) => dec(+x.toFixed(2));
 export const colRow = (site, p) => { const a = gridAnchors(site), st = gridStep(site); return { c: Math.round((p.u - (a[0]?.u ?? 0)) / st), r: Math.round(p.v / st) }; };
@@ -197,7 +199,7 @@ export function createGridUI(ctx) {
     // R100: veien går mellom de to ankrene (samme høyde). Uten fast dekk tegnes en blass «vei» her som peker ut hvor lasten skal over; staver du legger langs den blir veibane, resten er konstruksjonen som bærer
     const anAll = gridAnchors(S).slice().sort((a, b) => a.u - b.u), an2 = roadAnchors(S).slice().sort((a, b) => a.u - b.u), roadV = roadLevel(S);   // R266: veien går mellom de to FØRSTE ankrene; ekstra fester (bakke, bak på kanten, tårn) tegnes for seg
     const roles = GRIDOPT.pass ? rodRoles(B()) : null;   // R157: rollen styrer tegningen: gulv = veibane (lys kant), bjelke = mørkere og smalere, tau som før. Av (⚙ → Admin) = som før (veilinjen)
-    const onRoad = (r) => { if (roles) return roles.get(r.id) === 'gulv' && r.mat !== 'rope' && r.mat !== 'cable'; if (r.deck) return true; if (roadV == null || r.mat === 'rope' || r.mat === 'cable') return false; const a = p2.get(r.a), b = p2.get(r.b); return !!a && !!b && Math.abs(a.v - roadV) < 1e-6 && Math.abs(b.v - roadV) < 1e-6; };
+    const onRoad = (r) => { if (roles) return roles.get(r.id) === 'gulv' && r.mat !== 'rope' && r.mat !== 'cable' && r.mat !== 'spring'; if (r.deck) return true; if (roadV == null || r.mat === 'rope' || r.mat === 'cable' || r.mat === 'spring') return false; const a = p2.get(r.a), b = p2.get(r.b); return !!a && !!b && Math.abs(a.v - roadV) < 1e-6 && Math.abs(b.v - roadV) < 1e-6; };
     roadTag = null;
     if (roadV != null && !ctx.isSim() && ROADHINT.thin && !Gd.deck) {   // R325: én tynn, svak stiplet linje der lasten skal gå, borte der det ligger gulv; lappen bare før første del
       g2.lineCap = 'butt'; g2.setLineDash(ROADHINT_STYLE.dash); g2.strokeStyle = ROADHINT_STYLE.color; g2.lineWidth = ROADHINT_STYLE.width; g2.beginPath();
@@ -240,6 +242,7 @@ export function createGridUI(ctx) {
         g2.lineCap = 'round'; continue;
       }
       const drop = ropeDrop(r.mat, pb.x - pa.x, pb.y - pa.y), cab = drop > 0, cx = (pa.x + pb.x) / 2, cy = (pa.y + pb.y) / 2 + drop;   // R127/R246: tau og kabel henger ned (kvadratisk kurve), mest når de ligger vannrett; fysikken har samme slakk (ropeLen)
+      if (r.mat === 'spring' && !skelOnly) { drawSpring(g2, pa, pb, { base: m.color, scale: sc, sel: isSel, coils: coilsOf(Math.hypot(b.u - a.u, b.v - a.v)) }); continue; }   // R440
       const seg = () => { g2.beginPath(); g2.moveTo(pa.x, pa.y); if (cab) g2.quadraticCurveTo(cx, cy, pb.x, pb.y); else g2.lineTo(pb.x, pb.y); };
       if (skelOnly) continue;   // R219: bare skjelett: stavene tegnes som gule linjer etterpå
       if (t25) rodDepth25(g2, pa, pb, w, mcol, seg, false, !!(ctx.getObj?.() && isObjMat(r.mat)));   // R279: gjenstander får bare skygge, ingen brun bakside   // R137: tykkelse og skygge (samme linje som før)
@@ -281,7 +284,7 @@ export function createGridUI(ctx) {
     const docked = !!root.classList?.contains?.('selbar');   // R276: valglinjen viser det samme på fast plass, så merket ved staven utgår
     if (docked) { /* ingen merkelapp ved staven */ }
     else if (selRod && isLite()) { const r = rodOf(Gd, selRod), now = ctx.now(); if (r && chipShown({ lite: true, selAt: chipAt, now })) { chipFlag.on = true; const a = nodeOf(Gd, r.a), b = nodeOf(Gd, r.b), q = sx((a.u + b.u) / 2, (a.v + b.v) / 2), c = chipText({ len: rodLen(Gd, r), cost: rodPrice(r.mat, rodLen(Gd, r)) }); drawChip(g2, { mat: r.mat, len: c.len, cost: c.cost, x: Math.min(Math.max(q.x, 70), (g2.canvas?.clientWidth || 400) - 70), y: Math.max((ctx.topY ? ctx.topY() : 60) + 14, q.y - ROW.dy - ROW.chipDy), alpha: chipAlpha({ selAt: chipAt, now }) }); } }
-    else if (selRod) { const r = rodOf(Gd, selRod); if (r) { const a = nodeOf(Gd, r.a), b = nodeOf(Gd, r.b), q = sx((a.u + b.u) / 2, (a.v + b.v) / 2); tag(g2, T('grid.rodInfo', { mat: T('grid.mat.' + r.mat), len: COMMA(rodLen(Gd, r)), cost: rodPrice(r.mat, rodLen(Gd, r)) }) + (roles ? ' · ' + T('role.' + roles.get(r.id)) : ''), q.x, q.y - 22); } }   // R157: rollen står i klartekst ved valgt stav
+    else if (selRod) { const r = rodOf(Gd, selRod); if (r) { const a = nodeOf(Gd, r.a), b = nodeOf(Gd, r.b), q = sx((a.u + b.u) / 2, (a.v + b.v) / 2); tag(g2, T('grid.rodInfo', { mat: T('grid.mat.' + r.mat), len: COMMA(rodLen(Gd, r)), cost: rodPrice(r.mat, rodLen(Gd, r)) }) + (roles && r.mat !== 'spring' ? ' · ' + T('role.' + roles.get(r.id)) : ''), q.x, q.y - 22); } }   // R157: rollen står i klartekst ved valgt stav
     // koordinater ved berøring (hjørnet nede til venstre) og ved punktet
     if (cursor && (cursor.down || ctx.now() - cursor.t0 < 1.6)) {
       const q = sx(cursor.u, cursor.v), c = colRow(S, cursor); g2.beginPath(); g2.arc(q.x, q.y, 11, 0, 7); g2.strokeStyle = '#ffffffcc'; g2.lineWidth = 2; g2.stroke();

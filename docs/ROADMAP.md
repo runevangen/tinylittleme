@@ -38,6 +38,12 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R440 · Fra Rune: FJÆR som materiale i Verkstedet (v2.517)
+Runes valg: fjær, trinse og vindebro i dagens byggeskjerm, én del om gangen, fjæren først, og Verkstedet først (de andre brettene når Rune er fornøyd).
+Bygd: `spring` sist i `GRID_MATS`; bindingen `elast` i `build_phys.js` (kraft = `elast` · tøyning begge veier, aldri kortere enn `minFrac`, dempet med `ed`); staven holdes rett på tvers. Aldri gulv, ryker ikke. Spiral i 3D, sikksakk på byggeflaten, lyden `bspring`.
+Målt (Middels gap, vei av tre på to fjærer): synker ca. 0,2 med vanlig sekk og ca. 0,6 med monstersekk, og gynger flere ganger på vei over. Test: `test_fjaer.mjs`.
+Gjenstår av R51: trinse, så vindebro. Skal fjæren ut på vanlige brett, legges `spring` i `site.grid.mats` der.
+
 ### [x] R439 · Fra Rune: VERKSTED, fri bygging (v2.516)
 Eget kort under BYGGING i VELG BRETT. Tre faste gap (kopier av sted 1, 13 og 16 i Byggeskolen), alle materialer, ingen budsjett, oppdrag eller stjerner. 🧰 øverst: gap, sekk i PRØV, egne broer (`tlm.verk`, inntil 30, med navn) og egne utfordringer. Ikke med i første versjon: å dele en bro som kode. Rettet samtidig: bygg laget rett etter start hentes igjen etter omlasting.
 

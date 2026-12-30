@@ -35,5 +35,26 @@ export function pulleyGeom(a, w, b, r) {
   return { a, b, w, r, ta, tb, arc: [Math.atan2(ta.y - w.y, ta.x - w.x), Math.atan2(tb.y - w.y, tb.x - w.x)], left: sa < 0 };
 }
 export const pulleyR = (scale) => Math.max(7, Math.min(20, PULLEY.wheelR * scale));   // hjulradius i piksler: følger zoomen, men er alltid synlig og ikke for stor
+// R440: FJÆR som stav: antall sving følger lengden den ble bygd med, så svingene klemmes sammen og dras fra hverandre når den fjærer
+export const isSpringRod = (type) => /^rod_spring_/.test(String(type || ''));
+export const COIL = { per: 1.7, r: 0.3, wire: 0.075, end: 0.2 };   // sving per enhet, radius, trådtykkelse og rett ende (brettets enheter)
+export const coilsOf = (len) => Math.max(3, Math.min(14, Math.round((+len || 0) * COIL.per)));
+// spiralen som punkter [x, y, z] langs x fra -L/2 til L/2 (per = punkter per sving)
+export function coilLine(L, coils, per = 8, r = COIL.r) {
+  const e = Math.min(COIL.end, L * 0.1), n = coils * per, out = [[-L / 2, 0, 0]];
+  for (let i = 0; i <= n; i++) { const t = i / n, a = t * coils * 2 * Math.PI, k = r * Math.min(1, 6 * t, 6 * (1 - t)); out.push([-L / 2 + e + (L - 2 * e) * t, Math.cos(a) * k, Math.sin(a) * k]); }
+  out.push([L / 2, 0, 0]); return out;
+}
+// samme spiral som et rør til verdenen: { position, normal, uv, index } (ett tegnekall)
+export function coilMesh(L, coils = coilsOf(L), { per = 8, sides = 5, r = COIL.r, wire = COIL.wire } = {}) {
+  const pts = coilLine(L, coils, per, r), N = pts.length, position = [], normal = [], uv = [], index = [];
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); };
+  for (let i = 0; i < N; i++) {
+    const t = unit(sub(pts[Math.min(N - 1, i + 1)], pts[Math.max(0, i - 1)])), s = unit(cross(t, Math.abs(t[0]) > 0.95 ? [0, 1, 0] : [1, 0, 0])), q = cross(s, t);
+    for (let j = 0; j < sides; j++) { const a = j / sides * 2 * Math.PI, c = Math.cos(a), d = Math.sin(a), m = [0, 1, 2].map((k) => s[k] * c + q[k] * d); normal.push(...m); position.push(...m.map((v, k) => pts[i][k] + v * wire)); uv.push(0.3, 0.75); }
+    if (i) for (let j = 0; j < sides; j++) { const a = (i - 1) * sides + j, b = (i - 1) * sides + (j + 1) % sides, c = a + sides, d = b + sides; index.push(a, b, c, b, d, c); }
+  }
+  return { position, normal, uv, index };
+}
 // strekk/spenning 0..1.5 → farge fra nøytral mot rød (som tau): bruker samme løype som resten av byggeskjermen om `base` er gitt
 export const tensionMix = (stress) => Math.max(0, Math.min(1, (stress - 0.15) / 0.85));

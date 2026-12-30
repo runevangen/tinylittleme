@@ -91,7 +91,7 @@ export const warnSound = (mat) => (mat === 'steel' ? 'steel' : mat === 'rope' ||
 export function warnMat(type, kind) {
   if (kind === 'rope' || kind === 'band' || kind === 'pulley') return 'rope';
   if (kind === 'spring') return 'steel';
-  const m = /^rod_(wood|steel|rope|cable)_/.exec(String(type || '')); if (m) return m[1];
+  const m = /^rod_(wood|steel|rope|cable|spring)_/.exec(String(type || '')); if (m) return m[1] === 'spring' ? 'steel' : m[1];
   return /ruler|weight|lego/.test(String(type || '')) ? 'steel' : 'wood';
 }
 // risting og sig i tegningen: bare en funksjon av tid og hvor langt nådetiden har gått (0..1). Ingen tilfeldighet.

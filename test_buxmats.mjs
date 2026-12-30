@@ -14,7 +14,7 @@ assert.deepEqual(matSlots(allowedMats(henge, true)), { wood: 1, cable: 2 });
 let noCable = 0;
 for (const s of sites) { const a = shownMats(allowedMats(s, true)); if (!s.grid?.cable) { noCable++; assert.ok(!a.includes('cable'), s.lab?.key + ' har ikke kabel'); } assert.ok(a.length >= 1, s.lab?.key + ' har minst ett materiale'); }
 assert.ok(noCable >= 1, 'minst ett sted uten kabel');
-assert.equal(BUX.mats.length, 3, 'BUX.mats uendret'); assert.ok(BUX_VIEW_MATS.at(-1).id === 'cable' && matInfo('cable').price > 0);
+assert.equal(BUX.mats.length, 3, 'BUX.mats uendret'); assert.ok(BUX_VIEW_MATS[3].id === 'cable' && matInfo('cable').price > 0); assert.ok(BUX_VIEW_MATS.length === 5 && BUX_VIEW_MATS[4].id === 'spring' && matInfo('spring').price > 0, 'R440: fjær sist'); for (const s of sites) assert.ok(!shownMats(allowedMats(s, true)).includes('spring'), s.lab?.key + ' har ikke fjær');
 const r = matRejectInfo('steel', allowedMats(henge, true)); assert.equal(r.key, 'bux.matNo'); assert.ok(r.log.includes('steel') && r.log.includes('cable'));
 const src = fs.readFileSync(new URL('./buildux_view.js', import.meta.url), 'utf8'); assert.ok(src.includes("logEv('material_avvist'") && src.includes('cable: () => pickM'), 'avvisning logges og kabel har handler');
 console.log('test_buxmats ok');

@@ -104,13 +104,15 @@ export const TRUSS_MEMBER = { ...TRUSS_MEMBER_DEF };
 export const setTrussMemberCfg = (c = {}) => { if (c.on !== undefined) TRUSS_MEMBER.on = !!c.on; for (const m of ['wood', 'steel']) if (c[m] !== undefined && Number.isFinite(+c[m]) && +c[m] >= 1 && +c[m] <= 4) TRUSS_MEMBER[m] = +c[m]; return TRUSS_MEMBER; };
 export const resetTrussMemberCfg = () => Object.assign(TRUSS_MEMBER, TRUSS_MEMBER_DEF);
 export const trussMemberK = (mat, cfg = TRUSS_MEMBER) => (cfg.on ? cfg[mat] ?? 1 : 1);
-export const GRID_MATS = ['wood', 'steel', 'rope', 'cable'];   // R127: kabel sist (koder og lagring teller etter denne rekkefølgen)
+export const GRID_MATS = ['wood', 'steel', 'rope', 'cable', 'spring'];   // R127: kabel sist (koder og lagring teller etter denne rekkefølgen)
+// R440 (fra Rune): fjær = en stav som strekkes og klemmes langs lengden og spretter tilbake. elast = kraft per tøyning (EA), minFrac = så kort kan den klemmes, ed = demping langs lengden. Den er ikke vei (som tau), men kan stå under veien. Finnes bare der stedet tillater den (site.grid.mats: Verkstedet).
 export const GRID_MAT = {
   wood:  { joint: GRID_WOOD_JOINT, name: 'Tre', en: 'Wood', color: '#c98a45', h: 0.5, price: 0.5, m: 0.5, alpha: 0.12, mcap: 2200 * GRID_WOOD_K, E: 1000 * GRID_WOOD_K, st: 12000 * GRID_WOOD_K, sc: 14000 * GRID_WOOD_K, brittle: 1, duct: 0, fric: FRIC_DEFAULT, axial: 1 },
   steel: { joint: 3, name: 'Stål', en: 'Steel', color: '#8fa3b8', h: 0.5, price: 1.5, m: 0.9, alpha: 0.12, mcap: 7000, E: 3000, st: 36000, sc: 40000, brittle: 0, duct: 0.6, fric: 0.5, axial: 1 },
   rope:  { joint: 1, name: 'Tau', en: 'Rope', color: '#d8b46a', h: 0.3, price: 0.4, m: 0.15, alpha: 0.02, mcap: 200, E: 5, st: 16000, sc: 50, brittle: 1, duct: 0, fric: 0.8, axial: 1, rope: true, sag: 0.1 },
   // R127: kabel = tau med høy strekkstyrke (sterkere enn stål i strekk), null trykkstyrke (ingen knekking, ensidig avstandsbinding), tynn og lett; vises med lett nedbøyning (sag, tegnes bare). Bak valget `buildcable`.
   cable: { joint: 3, name: 'Kabel', en: 'Cable', color: '#b9c4cf', h: 0.25, price: 0.8, m: 0.2, alpha: 0.02, mcap: 6000, E: 5, st: 120000, sc: 50, brittle: 1, duct: 0, fric: 0.5, axial: 1, rope: true, sag: 0.06 },
+  spring: { joint: 3, name: 'Fjær', en: 'Spring', color: '#ff8f4a', h: 0.5, price: 0.7, m: 0.4, alpha: 0.5, mcap: 60000, E: 5, st: 40000, sc: 50, brittle: 1, duct: 0, fric: 0.5, axial: 1, rope: true, elast: 2000, minFrac: 0.4, ed: 0.02 },
 };
 // R246: tau og kabel henger ned: en stav av tau/kabel er lengre enn avstanden mellom knutene (parabel: buelengde = L · (1 + 8/3 · sag²)), så et flatt tau gir etter til det henger som en kurve og kan ikke bære noe tvers på seg selv. Tau 10 %, kabel 6 % (andel av lengden).
 export const ropeSlack = (sag) => (sag > 0 ? (8 / 3) * sag * sag : 0);
@@ -124,7 +126,7 @@ export function ropeDrop(mat, dx, dy) { const s = GRID_MAT[mat]?.sag, L = Math.h
 export const ROPE_SAG = GRID_MAT.rope.sag;
 export const CABLE_SAG = GRID_MAT.cable.sag;   // nedbøyning som andel av lengden (kun tegning)
 export const rodType = (mat, len) => `rod_${mat}_${Math.round(len * 100)}`;   // lengde i hundredeler (1,75 -> 175)
-const ROD_RE = /^rod_(wood|steel|rope|cable)_(\d{1,5})$/;
+const ROD_RE = /^rod_(wood|steel|rope|cable|spring)_(\d{1,5})$/;
 export function parseRod(t) { const m = typeof t === 'string' && ROD_RE.exec(t); return m ? { mat: m[1], len: +m[2] / 100 } : null; }
 export const isRod = (t) => !!parseRod(t);
 export const rodPrice = (mat, len) => Math.max(1, Math.ceil(GRID_MAT[mat].price * len - 1e-9));

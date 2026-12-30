@@ -12,7 +12,7 @@ const read = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
 // ---------- 1) materialet ----------
 {
   const c = BM.GRID_MAT.cable, s = BM.GRID_MAT.steel, r = BM.GRID_MAT.rope;
-  assert.equal(BM.GRID_MATS[BM.GRID_MATS.length - 1], 'cable', 'kabel sist (koder og lagring teller etter rekkefølgen)'); assert.deepEqual(BM.GRID_MATS.slice(0, 3), ['wood', 'steel', 'rope'], 'dagens materialer er uendret');
+  assert.equal(BM.GRID_MATS[3], 'cable', 'kabel på fast plass, nye materialer etter (koder og lagring teller etter rekkefølgen)'); assert.deepEqual(BM.GRID_MATS.slice(0, 3), ['wood', 'steel', 'rope'], 'dagens materialer er uendret');
   assert.ok(c.rope === true && c.sc <= 100, 'bare strekk: ensidig binding, null trykkstyrke'); assert.ok(c.st * c.h > s.st * s.h && c.st * c.h > 4 * r.st * r.h, 'høy strekkstyrke: mer enn stål og mye mer enn tau');
   assert.ok(c.h < r.h + 1e-9 && c.m < s.m, 'tynn og lett'); assert.ok(c.sag > 0 && c.sag < 0.2 && BM.CABLE_SAG === c.sag, 'lett nedbøyning (tegning)');
   const t = BM.rodType('cable', 3.5); assert.equal(t, 'rod_cable_350'); assert.deepEqual(BM.parseRod(t), { mat: 'cable', len: 3.5 }); assert.ok(BM.isRod(t) && BL.partType(t).rod && BL.partType(t).mat === 'cable');

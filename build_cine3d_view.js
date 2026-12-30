@@ -2,6 +2,7 @@
 // build.js kaller begin/frame/finish/stop og videresender berøring; main.js henter kameraet med cam() (blandet med sidevisningen via k).
 // Broen tegnes fra fysikkens pose hvert bilde (samme deler, nedbøyning og brudd som byggeskjermen), som ÉN InstancedMesh med farge per del:
 // ingen nye shadere midt i prøven (meshen ligger i scenen fra start, så forvarmingen i main.js kompilerer den), og ingen nye objekter per bilde.
+import { isSpringRod, coilLine, coilsOf, COIL } from './build_spring_logic.js';   // R440
 import { createCine3d, cine3dLog, CINE3D, shotName } from './build_cine3d_logic.js';
 import { CALMFILM, createCalmCine } from './build_calmcine_logic.js';   // R389: ett rolig bilde fra siden
 import { partType } from './build_logic.js';
@@ -86,6 +87,17 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
     Q.setFromAxisAngle(Z, ang); M.compose(P.set(x, y, z), Q, S.set(len, Math.max(0.03, h), Math.max(0.03, d))); mesh.setMatrixAt(n, M);
     { const q = aT.array, i = n * 2; if (q[i] !== kd || Math.abs(q[i + 1] - ku) > 0.004) { q[i] = kd; q[i + 1] = ku; aDirty = true; } } C.copy(col); if (kt !== 1) C.multiplyScalar(kt); if (glowNow > 0) C.lerp(RED, glowNow); else if (!plain && stress > 0.35) C.lerp(RED, Math.min(1, (stress - 0.35) / 0.65) * 0.8); mesh.setColorAt(n, C); n++;
   }
+  // R440: fjær som spiral av korte biter, i stripa til bjelkene. Jevnes ut mellom fysikkstegene som resten av broen
+  const X = new THREE.Vector3(1, 0, 0), CV = new THREE.Vector3(), lines = new Map();
+  function coil(a, b, ox, oy, z, len, col, key) {
+    const q = bip.put(n, key, ox + (a.u + b.u) / 2, oy + (a.v + b.v) / 2, Math.atan2(b.v - a.v, b.u - a.u), Math.hypot(b.u - a.u, b.v - a.v)), cx = q[0], cy = q[1], c = Math.cos(q[2]), s = Math.sin(q[2]), L = q[3], k = coilsOf(len);
+    let ln = lines.get(k); if (!ln) lines.set(k, ln = coilLine(1, k, 6));   // enhetsspiral: x strekkes med lengden nå, radien står fast
+    for (let i = 1; i < ln.length && n < C3_MAX; i++) {
+      const p = ln[i - 1], r = ln[i], x = (p[0] + r[0]) / 2 * L, y = (p[1] + r[1]) / 2, dx = (r[0] - p[0]) * L, dy = r[1] - p[1], dz = r[2] - p[2], l = Math.hypot(dx, dy, dz); if (l < 1e-5) continue;
+      Q.setFromUnitVectors(X, CV.set((dx * c - dy * s) / l, (dx * s + dy * c) / l, dz / l)); M.compose(P.set(cx + x * c - y * s, cy + x * s + y * c, z + (p[2] + r[2]) / 2), Q, S.set(l * 1.15, COIL.wire * 1.8, COIL.wire * 1.8)); mesh.setMatrixAt(n, M);
+      const t = aT.array, j = n * 2; if (t[j] !== KIND.plain || t[j + 1] !== 0) { t[j] = KIND.plain; t[j + 1] = 0; aDirty = true; } mesh.setColorAt(n, col); n++;
+    }
+  }
   // broen slik fysikken har den nå: pose = sim.pose() (bøyningen som tegnes), pass = id-er med rollen bjelke/tau (smalere, bak veibanen)
   const CAR_COL = new THREE.Color(0xe0483a), WHEEL_COL = new THREE.Color(0x2a2a30);
   function drawBridge(site, pose, pass, depth, cars = null, ip = null) {
@@ -95,6 +107,7 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
     const sx = site.x || 0, sy = site.y || 0, sz = site.z || 0, ws = walkStrip(sz, depth), bd = ws.d, bz = ws.z;   // R331: bjelkestripa utenfor gangstripa (før: bd = 0,36 × dybden, litt inn fra baksiden; samme når det er plass)
     for (const p of pose.parts || []) {
       pi++; glowNow = glowOf.size ? glowOf.get(p.id) || 0 : 0; if (glowNow > 0) ng++; const t = partType(p.type), beam = !!pass && pass.has(p.id), col = colOf(p.type, beam), dep = beam ? bd : depth, z = beam ? bz : sz, hh = t.h * (beam ? BEAM_NARROW : 1);
+      if (isSpringRod(p.type) && p.pts?.length > 1) { const e = chainEnds(p.pts, p.pts); if (e) coil(e[0], e[e.length - 1], sx, sy, bz, t.w, colOf(p.type, false), bitKey(pi)); continue; }
       partLook(p);
       if (p.kind === 'chain') {
         let si = -1;

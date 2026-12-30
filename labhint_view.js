@@ -56,7 +56,7 @@ export function drawLabGhost(g, build, sx, scale = 1, label = '') {
 
 // R240/R243: ghost for en løsning i rutenett (gridGhostOf), nå i materialfargene (samme som materialknappene) med nummererte merker («1 TAU») ved hver stav og tydelige knutepunkter (ring + bokstav).
 // o: { steps (solutionSteps), T, hi (uthevet steg, eller -1) }. Uten steps tegnes bare stavene. sx: (u,v) -> skjerm. Gir antall staver som er tegnet.
-const GHOST_W = { rope: 4, wood: 8, steel: 10, cable: 3 };
+const GHOST_W = { rope: 4, wood: 8, steel: 10, cable: 3, spring: 5 };
 export function drawGridGhost(g, gg, sx, o = {}) {
   if (!gg) return 0;
   const steps = o.steps || [], T = o.T, hi = Number.isInteger(o.hi) ? o.hi : -1; let n = 0;

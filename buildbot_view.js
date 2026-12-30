@@ -15,6 +15,7 @@ ${S}.selbar .bux .bxcost .bmat,${S}.sim .bux .bxcost .bmat{display:none}
 ${S} .bux .bxmat{flex:none;gap:0}
 ${S} .bux .bxmat button{width:100%;height:100%;min-width:0}
 ${S} .bux .bxmat em{display:none}
+${S}.bot2 .bux .bxmat button{border-radius:16px}
 ${S} .bux .bxundo{flex:none;min-width:0}
 ${S} .bux .bxgo button.try{border-radius:16px;font-size:16px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;padding:0 4px;min-width:0}
 ${S}.sim .bux .bxgo button,${S}.sim .bux .bxgo button.bxsp{border-radius:16px;font-size:14px;min-width:0;padding:0 4px}
@@ -41,7 +42,7 @@ export function createBot({ root, buxOn }) {
     const sf = safe(), ms = mats(), sim = root.classList.contains('sim'), k = [innerWidth, innerHeight, sf.l, sf.r, sf.b, ms.length, sim].join('|');
     if (k !== sig) {
       sig = k; lay = botLayout({ W: innerWidth, H: innerHeight, safe: sf, nMats: ms.length });
-      ms.forEach((m, i) => put(m, lay.mats[i])); put(q('.bux .bxundo'), lay.undo); put(q('.bux .bxcost'), lay.cost);
+      ms.forEach((m, i) => put(m, lay.mats[i])); put(q('.bux .bxundo'), lay.undo); put(q('.bux .bxcost'), sim && lay.costSim ? lay.costSim : lay.cost); root.classList.toggle('bot2', !!lay.two);
       const [slow, pause, go] = ['[data-bx="slow"]', '[data-bx="pause"]', '.try'].map((s) => q('.bux .bxgo ' + s));
       if (sim) { put(slow, lay.sim[0]); put(pause, lay.sim[1]); put(go, lay.sim[2]); } else { put(go, lay.go); put(slow, null); put(pause, null); }
     }
@@ -51,5 +52,5 @@ export function createBot({ root, buxOn }) {
   }
   // feltet valglinjen bruker i stående (selbar_view.js), eller null når oppsettet ikke gjelder
   const selArea = () => (was && lay ? lay.sel : null);
-  return { sync, get on() { return !!was; }, reserve: () => botReserve(BOT), selArea, get layout() { return lay; } };
+  return { sync, get on() { return !!was; }, reserve: () => botReserve(BOT, mats().length), selArea, get layout() { return lay; } };
 }

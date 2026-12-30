@@ -24,12 +24,12 @@ assert.equal(L.sel.y, 758, 'valglinjen midt i raden'); assert.equal(L.sel.r, 284
 assert.ok(L.sim.every((r) => r.h >= 48) && L.sim[2].x + L.sim[2].w <= 380.01, 'SAKTE/PAUSE/STOPP på én rad');
 
 // ingen overlapp og alt innenfor skjermen: telefoner og antall materialer
-for (const [W, H] of [[390, 844], [360, 740], [320, 568], [430, 932], [768, 1024]]) for (const n of [1, 2, 3, 4]) for (const b of [0, 34]) {
+for (const [W, H] of [[390, 844], [360, 740], [320, 568], [430, 932], [768, 1024]]) for (const n of [1, 2, 3, 4, 5]) for (const b of [0, 34]) {
   const lay = botLayout({ W, H, safe: { b }, nMats: n }), p = botProblems(lay, W);
   assert.deepEqual(p, [], `${W}x${H} ${n} materialer: ${p.join(', ')}`);
   assert.ok(lay.go.w >= 48 && lay.go.h >= 48 && lay.undo.w >= 48, 'trykkflater minst 48 px');
-  assert.ok(lay.mats.every((m) => m.w >= (W <= 320 && n === 4 ? 36 : BOT.matMin)), `materialknapper minst 44 px (${W} ${n}: ${lay.mats[0]?.w})`); assert.ok(lay.go.w >= 64, 'PRØV minst 64 px');
-  assert.ok(lay.cost.y + lay.cost.h <= lay.rowY && H - lay.cost.y <= botReserve() + Math.max(BOT.edgeB, b) - BOT.edgeB, 'kostnadslinjen ligger i den reserverte plassen');
+  assert.ok(lay.mats.every((m) => m.w >= (W <= 320 && n === 4 ? 36 : W <= 320 && n === 5 ? 43 : BOT.matMin)), `materialknapper minst 44 px (${W} ${n}: ${lay.mats[0]?.w})`); assert.ok(lay.go.w >= 64, 'PRØV minst 64 px');
+  assert.ok(lay.cost.y + lay.cost.h <= lay.rowY && H - lay.cost.y <= botReserve(BOT, n) + Math.max(BOT.edgeB, b) - BOT.edgeB, 'kostnadslinjen ligger i den reserverte plassen');
 }
 assert.ok(botProblems({ cost: { x: 0, y: 0, w: 100, h: 20 }, mats: [{ x: 50, y: 0, w: 40, h: 40 }], undo: { x: 200, y: 0, w: 10, h: 10 }, go: { x: 300, y: 0, w: 200, h: 10 }, sim: [] }, 400).length === 2, 'kontrollen finner overlapp og knapper utenfor');
 

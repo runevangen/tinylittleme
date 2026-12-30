@@ -4,7 +4,7 @@
 import { gridSnapshot, gridFromSnapshot, isGrid, setMode, derive, pushHistGrid, maxLenOf, siteHasGrid } from './grid_logic.js';
 import { SACK } from './build_sack_logic.js';
 
-export const VERK = { key: 'tlm.verk', param: 'verksted', max: 30, nameMax: 24, mats: ['wood', 'steel', 'rope', 'cable'], from: { verk1: 'lab1', verk2: 'lab13', verk3: 'lab16' }, rods: { min: 2, max: 30, std: 10 }, cost: { min: 4, max: 200, std: 20 } };
+export const VERK = { key: 'tlm.verk', param: 'verksted', max: 30, nameMax: 24, mats: ['wood', 'steel', 'rope', 'cable', 'spring'], from: { verk1: 'lab1', verk2: 'lab13', verk3: 'lab16' }, rods: { min: 2, max: 30, std: 10 }, cost: { min: 4, max: 200, std: 20 } };
 export const VERK_IDS = Object.keys(VERK.from);
 export const isVerk = (id) => VERK_IDS.includes(String(id));
 export const verkUrl = (path = '') => `${path}?level=bygglab&skole=1&${VERK.param}=1`;

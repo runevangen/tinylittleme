@@ -46,7 +46,7 @@ export function topLoad(axial, extra = []) {
 }
 // materialet til en stavtype ('rod_steel_3' osv.; samme regel som warnMat)
 export function matOfType(type) {
-  const m = /^rod_(wood|steel|rope|cable)_/.exec(String(type || '')); if (m) return m[1];
+  const m = /^rod_(wood|steel|rope|cable|spring)_/.exec(String(type || '')); if (m) return m[1] === 'spring' ? 'steel' : m[1];
   return /ruler|weight|lego/.test(String(type || '')) ? 'steel' : 'wood';
 }
 

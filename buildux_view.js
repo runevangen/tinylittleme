@@ -51,6 +51,10 @@ export const buxCss = () => landCss() + mirrorCss() + `
 #bld .bux .bxmat button span svg{display:block;max-width:100%;height:auto}
 #bld .bux .bxmat button.on{border-color:#ffd23f;background:#2b3552;box-shadow:inset 0 -6px 0 var(--mc,#c98a45),0 0 0 3px #ffd23f66}
 #bld .bux .bxmat button b.real{font-size:13px;letter-spacing:-.2px}
+#bld.bxfive:not(.bot):not(.bxland) .bux .bxrow{gap:4px}
+#bld.bxfive:not(.bot):not(.bxland) .bux .bxmat{flex:1 1 0;min-width:0;width:auto}
+#bld.bxfive:not(.bot):not(.bxland) .bux .bxmat button{width:52px;height:52px;min-width:0}
+#bld.bxfive:not(.bot):not(.bxland) .bux .bxundo{flex:0 0 50px;width:50px;height:50px;min-width:50px;margin-top:3px}
 #bld .bux .bxmat em.real{white-space:pre-line;line-height:1.15}
 #bld .bux .bxmat em{font:700 13px/1.1 system-ui;font-style:normal;color:#ffd9a0;text-align:center;white-space:nowrap}
 #bld:not(.bot) .bux .bxundo{flex:0 0 56px;width:56px;height:56px;min-width:56px;margin-top:2px}
@@ -158,12 +162,12 @@ export function createBuildUx(ctx) {
     // R237: stavbudsjett som ikon og tall. R395: kommentaren sto midt på linja og slo av kostnadslinja
     const ct = q('.bxct'); ct.textContent = (info.budgetShown ? T('bux.cost', { c: info.cost, budget: info.budget }) : T('bux.costPlain', { c: info.cost })) + (info.maxRods ? ' · ' + T('bux.rods', { n: info.rods, max: info.maxRods }) : '') + (info.beat ? ' · ' + T('ch.beat', { c: info.beat }) : ''); ct.setAttribute('aria-label', info.maxRods ? T('bux.rodsAria', { n: info.rods, max: info.maxRods }) : '');
     q('.bxcost').classList.toggle('over', !!info.over); q('.bxbar').classList.toggle('over', !!info.over); q('.bxbar i').style.width = Math.round(100 * info.ratio) + '%';
-    const okM = allowedNow(), slots = matSlots(okM); root.classList.toggle('bxfour', shownMats(okM).length > 3);   // R439: alle fire materialene (Verkstedet)
+    const okM = allowedNow(), slots = matSlots(okM); root.classList.toggle('bxfour', shownMats(okM).length > 3); root.classList.toggle('bxfive', shownMats(okM).length > 4);   // R439: alle fire materialene (Verkstedet)
     for (const m of BUX_VIEW_MATS) {
       const b = q(`[data-bx="${m.id}"]`), mi = matInfo(m.id), em = b.parentNode.querySelector('em');
       const real = !!ctx.getReal?.(), it = real ? realItem(m.id) : null, nm = matName(T, m.id, real);   // R251: gjenstand (blyant, jernlist, snor) i stedet for materialnavn på piloten
       b.querySelector('b').textContent = nm; b.style.setProperty('--mc', mi.color); { const box = b.parentNode, ok = !!slots[m.id]; if (box.style) box.style.display = ok ? '' : 'none'; box.setAttribute?.('data-slot', String(slots[m.id] || 3)); box.setAttribute?.('data-ok', ok ? '1' : '0'); } b.classList.toggle('on', mat() === m.id); b.setAttribute('aria-pressed', mat() === m.id ? 'true' : 'false'); b.setAttribute('aria-label', nm);
-      const span = b.querySelector('span'); if (span) { const svg = it && ctx.getObj?.() ? objIconSvg(m.id) : null; if (svg) span.innerHTML = svg; else span.textContent = it ? it.icon : m.icon; }   // R253: samme tegning som på byggeflaten
+      const span = b.querySelector('span'); if (span) { const svg = it && ctx.getObj?.() ? objIconSvg(m.id) : m.svg || null; if (svg) span.innerHTML = svg; else span.textContent = it ? it.icon : m.icon; }   // R253: samme tegning som på byggeflaten
       em.textContent = land.isLand() ? `${COMMA(mi.price)} ${strengthBars(mi.strength)}` : matSub(T, m.id, real, real ? `${COMMA(mi.price)} ${strengthBars(mi.strength)}` : `${COMMA(mi.price)} ${T('bux.perUnit')} ${strengthBars(mi.strength)}`); b.querySelector('b').classList.toggle('real', real); em.classList.toggle('real', real);
       b.setAttribute('aria-label', nm + (real && it ? ' (' + T(it.prop) + ')' : '') + ' ' + COMMA(mi.price) + ' ' + T('bux.perUnit'));
     }
@@ -337,7 +341,7 @@ export function createBuildUx(ctx) {
     undo: () => ctx.act.undo(), try: () => ctx.act.try(), menu: () => { sheet(false); ctx.act.menu(); }, settings: () => { sheet(false); ctx.act.settings?.(); }, tpl: () => { sheet(false); logEv('byggux', 'MALER fra ⋯'); ctx.act.tpl?.(); }, gear: () => { sheet(false); logEv('byggux', '⚙ på byggeskjermen'); ctx.act.settings?.(); }, reset: () => { sheet(false); ctx.act.reset(); },
     fit: () => { ctx.fit(); sheet(false); }, dots: () => { grid.setDots(!grid.dots); invalidate(); logEv('byggux', `rutenett ${grid.dots ? 'på' : 'av'}`); },
     dbl: () => { sheet(false); ctx.openDouble?.(); }, slow: () => ctx.speed('slow'), pause: () => ctx.speed('pause'), del: () => { doDelete(); },
-    wood: () => pickM('wood'), steel: () => pickM('steel'), rope: () => pickM('rope'), cable: () => pickM('cable'),
+    wood: () => pickM('wood'), steel: () => pickM('steel'), rope: () => pickM('rope'), cable: () => pickM('cable'), spring: () => pickM('spring'),
     mirrorAdd: () => { if (mir.mirror('add')) sheet(false); }, mirrorFlip: () => { if (mir.mirror('flip')) sheet(false); }, copy: () => { if (mir.pasting()) mir.commit(); else mir.copyStart(); }, copyx: () => { mir.cancel(); },
     banner: () => land.dismissBanner(), sugg: () => land.toggleSugg(),
   };

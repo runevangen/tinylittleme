@@ -1,5 +1,6 @@
 // R117: teksturer og geometri for bygde deler i verdenen (three.js). Prosedyre-teksturer på canvas, én tekstur og ett materiale per familie (og farge), ikke per del.
 // Logikken (familie, flisestørrelse, tone, knotter) står i build_tex_logic.js. Ingen normalkart: trekornet og børstingen er malt inn, det holder på mobil og koster ingen ekstra tekstur.
+import { isSpringRod, coilMesh } from './build_spring_logic.js';   // R440
 import { rng, hashStr } from './atmos_logic.js';
 import { texKind, hasKnobs, TILE, SURF, faceRepeats, toneFor, uvOffset, knobGrid, KNOB_R, KNOB_H } from './build_tex_logic.js';
 import { paintBoard, paintSteel, paintTread, paintRope } from './build_atlas.js';   // R372: samme maling som broen i PRØV
@@ -53,6 +54,7 @@ export function createBuildTex(THREE, { make, low = false, aniso = 4 } = {}) {
   }
   // boks med UV i verdensenheter (flis per familie, forskjøvet per del), tone som hjørnefarge, og knotter (flettet inn i samme geometri) på klosser
   function geometry(type, w, h, d, id) {
+    if (isSpringRod(type)) { const c = coilMesh(w), o = new THREE.BufferGeometry(); for (const [k, s] of [['position', 3], ['normal', 3], ['uv', 2]]) o.setAttribute(k, new THREE.Float32BufferAttribute(c[k], s)); o.setAttribute('color', new THREE.BufferAttribute(new Float32Array(c.position.length).fill(1), 3)); o.setIndex(c.index); o.parameters = { width: w }; geos.add(o); return o; }   // R440: fjær som spiral
     const kind = texKind(type), g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv, reps = faceRepeats(kind, w, h, d), off = uvOffset(id); if (kind === 'wood' || kind === 'steel') off.v = 0;   // R372: fugen og flensen følger kanten på delen
    
     for (let f = 0; f < 6; f++) for (let i = 0; i < 4; i++) { const j = f * 4 + i; uv.setXY(j, uv.getX(j) * reps[f].u + off.u, uv.getY(j) * reps[f].v + off.v); }

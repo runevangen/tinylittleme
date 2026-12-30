@@ -1,7 +1,7 @@
 // R370: skuffen «MINE BROER» på byggeskjermen: små bilder av broene som holdt på dette stedet. Ett trykk legger broen på brettet, ANGRE gir tilbake den du hadde.
 // Delt av Byggeskolen og alle vanlige brett (R101). Reglene ligger i mybridges_logic.js.
 import { MYB, placeKey, listOf, saveBridge, removeBridge, gridOf, useBridge, thumbOf, sigOf } from './mybridges_logic.js';
-const COL = { wood: '#e0a75a', steel: '#9fc0da', rope: '#f1e2b8', cable: '#ff9d6e' }, SAFE_T = 'max(8px,env(safe-area-inset-top))', SAFE_B = 'max(10px,env(safe-area-inset-bottom))';
+const COL = { wood: '#e0a75a', steel: '#9fc0da', rope: '#f1e2b8', cable: '#ff9d6e', spring: '#ff8f4a' }, SAFE_T = 'max(8px,env(safe-area-inset-top))', SAFE_B = 'max(10px,env(safe-area-inset-bottom))';
 export const mybCss = () => `
 #bld .mybtn,#bld .mybox{display:none;position:absolute;box-sizing:border-box;font-family:system-ui}
 #bld.myb-on .mybtn{display:flex;align-items:center;justify-content:center;z-index:5;left:calc(env(safe-area-inset-left) + 10px);top:calc(${SAFE_T} + 158px);width:48px;min-width:48px;height:48px;padding:0;border-radius:50%;border:2px solid #6ab8ff;background:#121a2cee;color:#fff;touch-action:manipulation;-webkit-user-select:none;user-select:none}

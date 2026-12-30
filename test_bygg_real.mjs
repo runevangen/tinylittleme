@@ -15,7 +15,7 @@ assert.equal(sites.length, 21); for (const s of sites) { assert.equal(realOn({ o
 assert.equal(realOn({ on: true, site: { id: 'bro1' } }), false, 'vanlige brett uendret'); assert.equal(realOn({ on: true, site: null }), false);
 assert.deepEqual(REAL.keys, ['bro', 'trapp', 'vippe', 'fagverk', 'tau', 'last', 'taaler', 'materialer', 'bred', 'henge', 'faa', 'tung', 'hull', 'skraa', 'slutt', 'langt', 'oy', 'stang', 'taarn', 'enside', 'skjev'], 'R265, R296, R423: alle 21 steder');
 // gjenstander: alle tre materialer, interne verdier uendret
-assert.deepEqual(Object.keys(REAL_ITEMS).sort(), [...GRID_MATS].filter((m) => m !== 'cable').sort()); assert.deepEqual(BUX_MAT_IDS, ['wood', 'steel', 'rope']);
+assert.deepEqual(Object.keys(REAL_ITEMS).sort(), [...GRID_MATS].filter((m) => m !== 'cable' && m !== 'spring').sort()); assert.deepEqual(BUX_MAT_IDS, ['wood', 'steel', 'rope']);
 const T = (lang) => (k) => tl(lang, k);
 for (const lang of ['nb', 'en']) {
   const t = T(lang);

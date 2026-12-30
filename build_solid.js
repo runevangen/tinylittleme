@@ -12,7 +12,7 @@ export function setSolidCfg(c = {}) {
   return SOLID;
 }
 export const resetSolidCfg = () => Object.assign(SOLID, SOLID_DEF);
-export const isSoft = (type) => /^rod_(rope|cable)_/.test(String(type || ''));
+export const isSoft = (type) => /^rod_(rope|cable|spring)_/.test(String(type || ''));
 
 // sidelengs avvik (største) fra linja mellom første og siste punkt; len = linjas lengde
 export function sagOf(pts) {

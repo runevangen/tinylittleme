@@ -12,7 +12,7 @@ const wide = { id: 'w', w: 30, h: 14, anchors: [{ u: -8, v: 0 }, { u: 8, v: 0 }]
 
 // ---------- 1) materialer, typer og priser ----------
 {
-  assert.deepEqual(BM.GRID_MATS, ['wood', 'steel', 'rope', 'cable']);   // R127: kabel sist
+  assert.deepEqual(BM.GRID_MATS, ['wood', 'steel', 'rope', 'cable', 'spring']);   // R127: kabel, så R440: fjær sist
   for (const m of BM.GRID_MATS) for (const k of ['name', 'en', 'color', 'h', 'price', 'm', 'E', 'st', 'sc', 'mcap', 'brittle', 'joint']) assert.ok(BM.GRID_MAT[m][k] !== undefined, `${m}.${k}`);
   const t = BM.rodType('steel', 1.75); assert.equal(t, 'rod_steel_175'); assert.deepEqual(BM.parseRod(t), { mat: 'steel', len: 1.75 }); assert.equal(BM.parseRod('plank_s'), null); assert.equal(BM.parseRod('rod_gold_100'), null);
   const pt = BL.partType(t); assert.equal(pt.w, 1.75); assert.equal(pt.h, 0.5); assert.equal(BL.partType(t), pt, 'samme objekt hver gang (cache)'); assert.equal(BL.partType('finnes_ikke'), BL.PART_TYPES.block, 'ukjent type er fortsatt kloss');

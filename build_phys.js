@@ -82,9 +82,9 @@ export function createSim(def, opts = {}) {
     const pen = SV.pen && chain && parseRod(t)?.mat === 'wood' ? SV.pen : null;   // R323: BLYANT (tre-stav) tåler mer med stiv løser (build_materials.js PENCIL)
     const bk0 = part.k > 1 ? part.k : 1, bk = bk0 * (pen ? pen.comp : 1), bkT = bk0 * (pen ? pen.tens : 1), bkM = bk0 * (pen ? pen.bend : 1), ty = partType(t), body = { id: part.id, bi, oi: orig.get(part.id), type: t, kind: chain ? 'chain' : 'rect', idx, groups: [], alpha: M.alpha ?? 1, mcap: (M.mcap || (M.snap || 99) * 100) * strength * bkM, comp: 0, stress: 0, creakT: -9, broken: false, part,
       pcr: chain ? (M.rope ? Infinity : buckleLoad(t, ty.w, ty.h) * strength * axialK * bk) : 0, tcap: chain ? tensionCap(t, ty.h) * strength * axialK * bkT : 0, ccapC: chain ? (M.rope ? Infinity : crushCap(t, ty.h) * strength * axialK * bk) : 0, ccap: chain ? 0 : crushCap(t, Math.min(ty.w, ty.h)) * strength,   // R49a2: knekk-, strekk- og knusekapasitet
-      rope: !!M.rope, frozen: false, brittle: M.brittle ?? 1, duct: M.duct || 0, nc: 0, nt: 0, cf: 0, shattered: false, bars: [], yielded: false };
+      rope: !!M.rope, elast: !!M.elast, frozen: false, brittle: M.brittle ?? 1, duct: M.duct || 0, nc: 0, nt: 0, cf: 0, shattered: false, bars: [], yielded: false };
     for (const i of idx) P[i].fr = M.fric ?? FRIC_DEFAULT;
-    if (chain && member.has(part.id)) for (let k = 0; k + 1 < idx.length; k++) { const a = P[idx[k]], b = P[idx[k + 1]], c = { type: M.rope ? 'max' : 'bar', a: idx[k], b: idx[k + 1], rest: ropeLen(a, b, M), k: M.axial ?? 1, ...(M.rope && XB > 0 && STIFF.rope > 0 ? { cmp: STIFF.rope } : {}), bar: true, off: false, lam: 0 }; cons.push(c); body.bars.push(c); }   // R49a2: stav mellom nabokuler: delen kan ikke strekkes eller presses sammen, og kraften langs den (trykk/strekk) leses av her
+    if (chain && member.has(part.id)) for (let k = 0; k + 1 < idx.length; k++) { const a = P[idx[k]], b = P[idx[k + 1]], c = { type: M.elast ? 'elast' : M.rope ? 'max' : 'bar', a: idx[k], b: idx[k + 1], rest: ropeLen(a, b, M), k: M.axial ?? 1, ...(M.elast ? { ea: M.elast, lo: M.minFrac, ed: M.ed } : M.rope && XB > 0 && STIFF.rope > 0 ? { cmp: STIFF.rope } : {}), bar: true, off: false, lam: 0 }; cons.push(c); body.bars.push(c); }   // R49a2: stav mellom nabokuler: delen kan ikke strekkes eller presses sammen, og kraften langs den (trykk/strekk) leses av her
     body.groups.push(mkGroup(idx));
     bodies.push(body); bodyOf.set(part.id, bi);
   }
@@ -95,10 +95,10 @@ export function createSim(def, opts = {}) {
     let sa = 0, sb = 0; for (const i of g.idx) { const p = P[i], qx = p.lx - g.rx, qy = p.ly - g.ry, ux = p.x - cx, uy = p.y - cy; sa += qx * ux + qy * uy; sb += qx * uy - qy * ux; }
     g.c = Math.cos(Math.atan2(sb, sa)); g.s = Math.sin(Math.atan2(sb, sa)); g.cx = cx; g.cy = cy;
   }
-  function matchGroup(g, alpha) {
+  function matchGroup(g, alpha, side = false) {   // side (R440, fjær): bare på tvers av delen, så den holder seg rett, men kan bli lengre og kortere
     fit(g); let dev = 0, at = -1;
     for (let k = 0; k < g.idx.length; k++) {
-      const p = P[g.idx[k]], qx = p.lx - g.rx, qy = p.ly - g.ry, gx = g.cx + g.c * qx - g.s * qy, gy = g.cy + g.s * qx + g.c * qy, ex = gx - p.x, ey = gy - p.y, d = Math.hypot(ex, ey);
+      const p = P[g.idx[k]], qx = p.lx - g.rx, qy = p.ly - g.ry, gx = g.cx + g.c * qx - g.s * qy, gy = g.cy + g.s * qx + g.c * qy; let ex = gx - p.x, ey = gy - p.y; if (side) { const n = ey * g.c - ex * g.s; ex = -g.s * n; ey = g.c * n; } const d = Math.hypot(ex, ey);
       if (d > dev) { dev = d; at = k; }
       if (alpha) { p.x += ex * alpha; p.y += ey * alpha; p.sx += ex * alpha; p.sy += ey * alpha; }   // sx/sy: summen av rettelsene = den elastiske kraften (·m/h²) som R49a1 leser momentet av
     }
@@ -335,6 +335,10 @@ export function createSim(def, opts = {}) {
     if (c.type === 'pulley') return solvePulley(c);
     const a = P[c.a], b = P[c.b], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d < 1e-9) return;
     if (c.type === 'max' && d <= c.rest) return;
+    if (c.type === 'elast') {   // R440: fjærende stav: kraft = ea · tøyning begge veier, og aldri kortere enn lo · hvilelengden
+      const w2 = a.w + b.w; if (!w2) return; const at = c.rest / (c.ea * curH * curH), s = (d - c.rest - at * c.lam) / (w2 + at), nx = dx / d, ny = dy / d, over = Math.max(0, c.rest * c.lo - (d - s * w2)), q = s - over / w2;
+      c.lam += s; a.x += a.w * q * nx; a.y += a.w * q * ny; b.x -= b.w * q * nx; b.y -= b.w * q * ny; return;
+    }
     const ws = a.w + b.w; if (!ws) return;
     if (c.cmp) { const at = c.cmp / (curH * curH), corr = (d - c.rest - at * c.lam) / (ws + at); if (corr <= 0) return; c.lam += corr; const g = corr / d; a.x += a.w * g * dx; a.y += a.w * g * dy; b.x -= b.w * g * dx; b.y -= b.w * g * dy; return; }   // R309: tau og kabel med stiv løser tøyer seg litt (ettergivenhet, XPBD), uavhengig av antall runder
     const f = (d - c.rest) / d * c.k / ws; if (c.link || c.bar) c.lam += (d - c.rest) * c.k / ws;
@@ -401,7 +405,7 @@ export function createSim(def, opts = {}) {
     updateBoxes(); curH = h; cl.fill(0); for (const c of cons) if (c.link || c.bar) { c.lam = 0; c.lx = 0; c.ly = 0; }
     for (const B of bodies) if (B.kind === 'chain') for (const i of B.idx) { P[i].sx = 0; P[i].sy = 0; }
     for (let it = 0; it < NIT; it++) {
-      for (const B of bodies) for (const g of B.groups) matchGroup(g, B.alpha);
+      for (const B of bodies) for (const g of B.groups) matchGroup(g, B.alpha, B.elast);
       for (const c of cons) if (!c.link || !c.link.broken) solveCon(c);
       for (let e = 0; e < XB; e++) for (const c of cons) if ((c.bar || c.type === 'pin') && (!c.link || !c.link.broken)) solveCon(c);   // R297: ekstra runder bare for staver og ledd (fagverket blir stivt uten å endre bøyingen)
       for (const R of brRigid) matchRigid(P, R);   // R255: løse deler er stive biter (full formtilpasning)
@@ -427,6 +431,11 @@ export function createSim(def, opts = {}) {
       const a = P[c.a], b = P[c.b], dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy), ws = a.w + b.w; if (d < 1e-9 || !ws) continue;
       const nx = dx / d, ny = dy / d, vr = ((a.x - a.px) - (b.x - b.px)) / h * nx + ((a.y - a.py) - (b.y - b.py)) / h * ny, dv = vr * SPRING.damp;
       a.px += nx * dv * h * a.w / ws; a.py += ny * dv * h * a.w / ws; b.px -= nx * dv * h * b.w / ws; b.py -= ny * dv * h * b.w / ws;
+    }
+    for (const c of cons) if (c.type === 'elast' && !c.off) {   // R440: dempet langs lengden, så broen fjærer noen ganger og faller til ro
+      const a = P[c.a], b = P[c.b], dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy), ws = a.w + b.w; if (d < 1e-9 || !ws) continue;
+      const nx = dx / d, ny = dy / d, dv = (((a.x - a.px) - (b.x - b.px)) * nx + ((a.y - a.py) - (b.y - b.py)) * ny) * c.ed;
+      a.px += nx * dv * a.w / ws; a.py += ny * dv * a.w / ws; b.px -= nx * dv * b.w / ws; b.py -= ny * dv * b.w / ws;
     }
     if (PULLEY.fric > 0) for (const c of cons) if (c.type === 'pulley' && !c.link.broken) {      // R51: liten friksjon over hjulet: demper glidningen (forskjellen i fart langs tauet på de to sidene)
       const a = mean(c.A), b = mean(c.B), w = P[c.w], ax = a.x - w.x, ay = a.y - w.y, bx = b.x - w.x, by = b.y - w.y, d1 = Math.hypot(ax, ay), d2 = Math.hypot(bx, by); if (d1 + d2 < c.rest - 1e-3 || d1 < 1e-9 || d2 < 1e-9) continue;

@@ -2,6 +2,7 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r440-fjaer', version: '2.517', date: '2026-12-30', title: 'Nytt materiale i VERKSTED: FJÆR.', how: 'Trykk VELG BRETT og så VERKSTED, og velg Middels gap bak 🧰. Bygg vei av TRE og sett FJÆR fra gulvet og opp under veien. Trykk PRØV: broen gynger under Tiny.', level: 'bygglab', spot: null },
   { id: 'r439-verksted', version: '2.516', date: '2026-12-30', title: 'Nytt: VERKSTED, der du bygger helt fritt.', how: 'Trykk VELG BRETT og så VERKSTED. Bygg en bro og trykk PRØV. Trykk 🧰 øverst for å velge gap og sekk, lagre broen eller lage en egen utfordring.', level: 'bygglab', spot: null },
   { id: 'r439-bygg-huskes', version: '2.516', date: '2026-12-30', title: 'Broen du holder på med blir ikke borte når spillet lastes på nytt.', how: 'Åpne BYGGESKOLE, bygg noen staver med en gang, og last siden på nytt. Åpne det samme stedet: stavene ligger der.', level: 'bygglab', spot: null },
   { id: 'r438-slett-stav', version: '2.515', date: '2026-12-30', title: 'Det er lettere å fjerne deler av broen.', how: 'Åpne et sted i Byggeskolen og bygg noen staver. Trykk på eller like ved en stav, så blir staven valgt, og trykk ✕. Fjern flere etter hverandre.', level: 'bygglab', spot: null },

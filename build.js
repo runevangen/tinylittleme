@@ -9,7 +9,7 @@ import {
 import { ZOOM_STEP, gridForScale, anchorRadius, zoomAbout, zoomStep, freeCenter, isDoubleTap, dblTapView, zoomLabel } from './build_zoom.js';   // R44
 import { capacityGen, capacity } from './build_capacity.js';
 import { bendOf, captureRest, bendPose, weakest, showWeak, weakCss, BEND_DEF } from './build_bend_logic.js';   // R220: synlig bøyning og «Svakest her»
-import { createSpringSound, createLiveSound, createBendSound, bendLine, sndLog } from './audio_events_logic.js';   // R196: lyd på fjær, trinse, live-vekt
+import { createSpringSound, SP_ROD, springRodLinks, createLiveSound, createBendSound, bendLine, sndLog } from './audio_events_logic.js';   // R196: lyd på fjær, trinse, live-vekt
 import { liveState, liveStep, liveLimit, liveLoad, antStanding, maxLoad, FIG_LOAD, CARRY_LOAD, DEFL_RATE, DEFL_MAX, stiffOf } from './build_live_logic.js';   // R49b: live-vekt i verdenen   // R49a1: «Tåler X»-måler
 import { trussHelp, helpKey } from './build_truss.js';   // R49a2: ledd som kan svinge og slanke deler
 import { sagBoxes } from './build_step3d_logic.js';
@@ -115,7 +115,7 @@ import { seriesOf, phaseOf, topNext } from './buildnext_logic.js';
 import { isTap, hitsAt, tapAction, trayPlace, capShown, capWait, createCapStats, TAP } from './build_tap_logic.js';   // R110: trykk på brikke/del, «Tåler» bare der måleren vises
 import { buxSite, budgetOf } from './buildux_logic.js';
 import { touchEvent, hanging, createWriteCounter, writeOnce } from './build_touch_logic.js';   // R109: berøringstilstand, tekstplassering, DOM-skrivinger
-import { isExtra } from './build_spring_logic.js';   // R51: fjær og trinse
+import { isExtra, isSpringRod, coilsOf } from './build_spring_logic.js';   // R51: fjær og trinse
 import { drawSpring, drawPulley } from './build_spring_view.js';   // R96: samme nye skall for klassiske steder (Trapp, Vippe, ...)
 import { createPeaks, loadsNow, peakSummary, stressCss as gStressCss, colorCss as gColorCss, widthK as gWidthK, isDanger as gDanger, shown as gShown, pct as gPct } from './grid_stress.js';   // R73: farge etter belastning, «største belastning»
 import { createBuildHelp, bhCss } from './buildhelp_view.js';
@@ -292,6 +292,7 @@ export function createBuildMode({ verkOn = false, getBeta = () => true, getCine 
     const D = worldDbl.get(site.id), WR = worldRoles.get(site.id);
     for (const p of worldPlaced.get(site.id) || []) {
       const t = partType(p.type);
+      if (tx && isSpringRod(p.type)) { const sd = hd * 0.36, sm = dress(new THREE.Mesh(tx.geometry(p.type, t.w, t.h, sd, p.id), tx.material(p.type, t.color))); sm.position.set(site.x + p.u, site.y + p.v, site.z + (hd - sd) / 2 - 0.04); sm.rotation.z = p.rot || 0; g.add(sm); continue; }   // R440: fjæren står i samme stripe som bjelkene
       if (!D && WR && WR.get(p.id) === ROLE_BEAM) {   // R157: bjelke i rommet: mørkere, smalere og litt bak veibanen (R326: fast i samme stripe, build_world.js; kan ikke gripes). Samme antall tegnekall som før.
         const bd = hd * 0.36, bm = dress(tx ? new THREE.Mesh(tx.geometry(p.type, t.w, t.h * BEAM_NARROW, bd, p.id + 'b'), tx.material(p.type, darken(t.color))) : new THREE.Mesh(new THREE.BoxGeometry(t.w, t.h * BEAM_NARROW, bd), new THREE.MeshStandardMaterial({ color: darkenInt(parseInt(String(t.color).slice(1), 16) || 0xc98a45), roughness: 0.75 })));
         bm.position.set(site.x + p.u, site.y + p.v, site.z + (hd - bd) / 2 - 0.04); bm.rotation.z = p.rot || 0; bm.userData.role = ROLE_BEAM; g.add(bm); continue;
@@ -317,7 +318,7 @@ export function createBuildMode({ verkOn = false, getBeta = () => true, getCine 
   function hideWorld(id) { const g = worldMeshes.get(id); if (g) { scene.remove(g); g.traverse?.((o) => { o.geometry?.dispose?.(); if (!worldTex_shared(o.material)) o.material?.dispose?.(); }); worldMeshes.delete(id); } }
   // R49b: live-vekt i verdenen (build_live_logic.js). Av som standard: da gjør ingenting her noe.
   const bendK = () => bendOf(getBend?.() ?? BEND_DEF);   // R220: forsterkning av nedbøyning (1 = som før)
-  const spSnd = createSpringSound(), liveSnd = createLiveSound(), bendSnd = createBendSound(), bendLog = [], spLogged = new Set();   // R196: lyd på fjær, trinse og live-vekt
+  const spSnd = createSpringSound(), rodSnd = createSpringSound(SP_ROD), liveSnd = createLiveSound(), bendSnd = createBendSound(), bendLog = [], spLogged = new Set();   // R196: lyd på fjær, trinse og live-vekt
   const liveSt = new Map();                  // stedets id -> { st, cap, key, parts: Map(del-id -> { boxes, mesh, applied }), still }
   const livePid = (site, id) => (worldDbl.has(site.id) ? id.replace(/_[fbd]$/, '') : id);   // R421: dobbel bro har to plan og et dekk per del
   // R421: bygget som én bøyelinje: festene, og maskene med hjørnene delt langs broen. null = gammel måte (vippe, bygg uten to fester)
@@ -1000,7 +1001,7 @@ export function createBuildMode({ verkOn = false, getBeta = () => true, getCine 
   // R278 (fra Rune): trykk på den valgte staven en gang til bytter gulv <-> bjelke. Sann = trykket er brukt (byttet, eller sagt fra at den ikke kan bli gulv).
   function rodAgain(id) {
     if (!active || sim) return false; const B = getB(active), r = B.rg?.rods.find((q) => q.id === id); if (!r) return false;
-    if (!rodCanSwitch(r)) { if (r.deck) return false; toast(T('role.cantRope')); buzz?.(12); logEv('bygg', `trykk igjen på ${id} (${r.mat}): kan ikke bli gulv`); return true; }
+    if (!rodCanSwitch(r)) { if (r.deck) return false; toast(r.mat === 'spring' ? T('role.cantSpring') : T('role.cantRope')); buzz?.(12); logEv('bygg', `trykk igjen på ${id} (${r.mat}): kan ikke bli gulv`); return true; }
     const ok = roleToggle(); if (ok) logEv('bygg', `rolle byttet ved å trykke staven en gang til (${id})`); return ok;
   }
   // R276: fast valglinje: knappene for det valgte samles over kostnadslinjen (selbar_view.js). Bare i den nye byggeskjermen i rutenett.
@@ -1008,7 +1009,7 @@ export function createBuildMode({ verkOn = false, getBeta = () => true, getCine 
   function selStep() {
     const B = active && !sim && bux.on() && grid.on() ? getB(active) : null, G = B && B.rg; if (!G) { selBar.frame(null); return; }
     const r = grid.selRod ? G.rods.find((q) => q.id === grid.selRod) : null;
-    if (r) SEL_AT.text = T('grid.rodInfo', { mat: realMatName(T, r.mat, realNow()), len: dec(+gRodLen(G, r).toFixed(2)), cost: gRodCostOf(G, r) }) + ' · ' + T('role.' + rodRole(B, r));
+    if (r) SEL_AT.text = T('grid.rodInfo', { mat: realMatName(T, r.mat, realNow()), len: dec(+gRodLen(G, r).toFixed(2)), cost: gRodCostOf(G, r) }) + (r.mat === 'spring' ? '' : ' · ' + T('role.' + rodRole(B, r)));
     else if (grid.selNode) SEL_AT.text = T('selbar.node');
     else { selBar.frame(null); return; }
     selBar.frame(SEL_AT, bot.selArea());
@@ -1192,6 +1193,7 @@ export function createBuildMode({ verkOn = false, getBeta = () => true, getCine 
       if (p.kind === 'chain') {
         for (const seg of p.segs) {
           if (!seg.length) continue; const pts = chainEnds(seg, p.pts).map((q) => sx(q.u, q.v));   // R293: staven tegnes helt ut til endene (kulene sitter en halv avstand inn), så det ikke ser ut som et hull ved knuten
+          if (isSpringRod(p.type)) { drawSpring(g2, pts[0], pts[pts.length - 1], { base: t.color, scale: sc, coils: coilsOf(parseRod(p.type).len) }); continue; }   // R440
           const gx = gR(p.id), gk = gx ? gWidthK(gx.kind) : 1;   // R73: strekk tynnere, trykk tykkere
           if (tilt25()) rodDepth25(g2, pts[0], pts[pts.length - 1], t.h * sc * gk, t.color, () => { g2.beginPath(); pts.forEach((q, i) => (i ? g2.lineTo(q.x, q.y) : g2.moveTo(q.x, q.y))); if (pts.length === 1) g2.lineTo(pts[0].x + 0.1, pts[0].y); }, false, !!(objSim && isObjMat(parseRod(p.type)?.mat) && !deckIds.has(p.id)));   // R137: dybde og skygge også under prøven og i replay. R279: gjenstander får bare skygge
           if (simPass.has(p.id)) g2.globalAlpha = 0.62;   // R157: bjelker og tau ligger bak veibanen: lasten går foran dem
@@ -1669,7 +1671,7 @@ export function createBuildMode({ verkOn = false, getBeta = () => true, getCine 
     slowPre.stop();   // R433
     wzReset();   // R353
     sack = { lv: 0, done: null, save: null, grid: false }; simMassK = 1;   // R277
-    spSnd.reset(); spLogged.clear();   // R196
+    spSnd.reset(); rodSnd.reset(); spLogged.clear();   // R196
     juice.clear(); sway.clear(); juiceLogged = false; swayLogged = false;   // R257
     strain.clear(); strainNow = []; strainPrev.clear(); strainIds.clear(); strainTop = 0;   // R340, R345
     famRun = null; famSum = null;   // R247
@@ -1815,7 +1817,7 @@ export function createBuildMode({ verkOn = false, getBeta = () => true, getCine 
     tenFrame(tAx, tCreaks);   // R341
     simIp.n = ipN; simIp.a = simAcc / DT;   // R337: 3D-broen tegnes mellom stegene på samme måte
     if (sim && !simDone && active && getB(active).links.some((l) => l.kind === 'spring' || l.kind === 'pulley')) {   // R196: fjær strekkes og slipper, trinsen går (lyd)
-      try { for (const x of spSnd.step(sim.pose().links, sim.t)) { audio?.[x.snd]?.(x.kind, x.k); if (spLogged.size < 6 && !spLogged.has(x.snd + x.kind)) { spLogged.add(x.snd + x.kind); logEv('bygg', sndLog(x.snd, x.kind, x.k)); } } } catch { /* lyd skal aldri stoppe prøven */ }
+      try { const spr = getB(active).rg?.rods?.some((r) => r.mat === 'spring') ? rodSnd.step(springRodLinks(sim.pose().parts), sim.t) : []; for (const x of [...spSnd.step(sim.pose().links, sim.t), ...spr]) { audio?.[x.snd]?.(x.kind, x.k); if (spLogged.size < 6 && !spLogged.has(x.snd + x.kind)) { spLogged.add(x.snd + x.kind); logEv('bygg', sndLog(x.snd, x.kind, x.k)); } } } catch { /* lyd skal aldri stoppe prøven */ }
     }
   }
 

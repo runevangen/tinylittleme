@@ -6,11 +6,11 @@ const mix = (hex, to, k) => { const f = (h) => [parseInt(h.slice(1, 3), 16), par
 export const colorBy = (base, stress) => mix(base, TENSE, tensionMix(stress || 0));   // farget etter spenning som tau
 
 // fjær: mørk kant, så farget sikksakk
-export function drawSpring(g, a, b, { stress = 0, sel = false, scale = 30, alpha = 1 } = {}) {
-  const pts = springPoints(a, b, { amp: Math.max(5, Math.min(10, scale * 0.28)) });
+export function drawSpring(g, a, b, { stress = 0, sel = false, scale = 30, alpha = 1, base = SPRING_COL, coils = 0 } = {}) {
+  const pts = springPoints(a, b, { coils, amp: Math.max(5, Math.min(10, scale * 0.28)) });
   g.save(); g.globalAlpha = alpha; g.lineCap = 'round'; g.lineJoin = 'round';
-  for (const [col, w] of [[sel ? '#fff' : '#1a1208', 6 + (sel ? 3 : 0)], [colorBy(SPRING_COL, stress), 3]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); pts.forEach((q, i) => (i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y))); g.stroke(); }
-  for (const q of [a, b]) { g.beginPath(); g.arc(q.x, q.y, 4, 0, 7); g.fillStyle = colorBy(SPRING_COL, stress); g.fill(); g.strokeStyle = '#1a1208'; g.lineWidth = 2; g.stroke(); }
+  for (const [col, w] of [[sel ? '#fff' : '#1a1208', 6 + (sel ? 3 : 0)], [colorBy(base, stress), 3]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); pts.forEach((q, i) => (i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y))); g.stroke(); }
+  for (const q of [a, b]) { g.beginPath(); g.arc(q.x, q.y, 4, 0, 7); g.fillStyle = colorBy(base, stress); g.fill(); g.strokeStyle = '#1a1208'; g.lineWidth = 2; g.stroke(); }
   g.restore(); return pts;
 }
 // trinse: to tau-stykker (a og b til hjulet), hjulet med kant og aksel

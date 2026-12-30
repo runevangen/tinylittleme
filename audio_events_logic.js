@@ -18,6 +18,9 @@ export const kindOf = (id, kind) => (isEventKind(id, kind) ? kind : EVENT_SOUNDS
 
 // Fjær og trinse i prøven: følger sim.pose().links fra bilde til bilde og gir lydhendelser.
 export const SP = { stretchV: 1.1, releaseV: -1.4, minStrain: 0.12, relFrom: 0.2, cool: 0.22, runV: 0.7, runCool: 0.16, runMax: 6, maxPerFrame: 2 };
+// R440: FJÆR som stav fjærer mindre i forhold til lengden enn den korte fjæren, og høres når den spretter tilbake
+export const SP_ROD = { ...SP, stretchV: 0.35, releaseV: -0.35, minStrain: 0.03, relFrom: 0.03, cool: 0.6, maxPerFrame: 1 };
+export const springRodLinks = (parts) => (parts || []).filter((p) => /^rod_spring_/.test(p.type) && !p.broken && p.pts?.length > 1).map((p) => ({ id: p.id, kind: 'spring', a: p.pts[0], b: p.pts[p.pts.length - 1], len: +p.type.slice(11) / 100 }));
 const len = (p, q) => Math.hypot(p.u - q.u, p.v - q.v);
 export function createSpringSound(cfg = SP) {
   const st = new Map();
