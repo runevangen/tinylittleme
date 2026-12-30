@@ -72,7 +72,7 @@ import { heroOn, setAshore, heroPos as c3HeroPos } from './build_hero3d_logic.js
 import { groundUnder, feetOn, floorLine } from './build_floor3d_logic.js';   // R350: tiny og bitene lander på gulvet i 3D (ikke gjennom)
 import { cine3dOn, CINE3D, c3Load, wheelFeet, sightClear, coverFrac, inFrame } from './build_cine3d_logic.js';   // R327: 3D-filmkamera i PRØV (BETA 2 først)
 import { createCine3dView, C3_CSS } from './build_cine3d_view.js';
-import { WIZ, wizPhase, wizTiny, starAt, wizLen, wizSpot, wizLine, backOut } from './build_wizard_logic.js';   // R353: trollmannen sender tiny tilbake mellom sekkrundene
+import { WIZ, wizPhase, wizTiny, starAt, wizLen, wizSpot, wizWide, wizLine, backOut } from './build_wizard_logic.js';   // R353: trollmannen sender tiny tilbake mellom sekkrundene
 import { createWizardView, drawWizard2d } from './build_wizard_view.js';
 import { createIp, ipStep } from './build_c3smooth_logic.js';   // R331   // R304: ekte 3D-tiny går over broen i PRØV (main.js plasserer figuren)   // R303: bygg i verden (gjennomsiktig byggeskjerm oppå 3D-verdenen)
 import { REAL, realOn, matName as realMatName } from './bygg_real_logic.js';   // R251: Byggeskolen i virkeligheten (diorama og gjenstander som materialer)
@@ -151,7 +151,7 @@ import { meshBounds as partBounds } from './build_world.js';
 import { rodRole, rodCanSwitch, gSetRole, passAny, roleOfId, roleStats, floorRodIds, nodeOf as gNodeOf, rodLen as gRodLen, rodCostOf as gRodCostOf } from './grid_logic.js';
 import { selbarCss, createSelBar } from './selbar_view.js';
 import { chainEnds } from './build_chain_draw.js';   // R293 (fra tester: Rune)
-import { createGait, gaitStep, gaitHop, gaitPose, gaitNews, gaitLog, treadAt } from './build_gait_logic.js';
+import { createGait, gaitStep, gaitHop, gaitPose, gaitNews, gaitLog, treadAt, endParts } from './build_gait_logic.js';
 import { createDeck, deckStep, deckHop, deckPose, deckNews, deckLog, deckSum } from './build_deckwalk_logic.js';   // R342: tiny går ekte på broen (hopper over sprekker, griper kanter)   // R320: går, går tungt, kryper eller drar seg opp etter bratthet
 import { createWalker, onHop, feetV, leanOf, legT, stepTick, stepGain, stepSurf, partUnder, surfTop, boxTop, holdZone, holdK, maxStress } from './build_walk_logic.js';   // R292: tiny går over broen (Byggeskolen)   // R276: fast valglinje for det valgte
 import { setText, setStyle } from './dom_write.js';
@@ -1496,7 +1496,7 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
     if (!cam || !sim || !active) return; camDoneT = simDone ? camDoneT + dt : 0; if (camDoneT > 2) return;   // ferdig: hele broen, så kan du zoome selv igjen
     const f = wzFig2() || sim.pose().figure || null, S = active, low = Math.min(S.start?.v ?? 0, S.goal?.v ?? 0) - 1;
     const broke = simBreaks.length > camNB; camNB = simBreaks.length;
-    const nv = cam.step(dt, { fig: f ? { u: f.u, v: f.v } : null, done: simDone, broke, fell: (!!f && f.v < low) || sim.state.state === 'lost', won: sim.state.state === 'won', fly: !!(wz && wz.b && wz.t < WIZ.cast + WIZ.fly * 0.45) /* hele broen til stjernen er over midten, så følges den ned til start */ }); if (!cam.taken) view = nv;   // R338: tatt over: spilleren styrer bildet
+    const nv = cam.step(dt, { fig: f ? { u: f.u, v: f.v } : null, done: simDone, broke, fell: (!!f && f.v < low) || sim.state.state === 'lost', won: sim.state.state === 'won', fly: !!(wz && wz.b && wz.t < WIZ.cast + WIZ.fly * 0.45) /* hele broen til stjernen er over midten, så følges den ned til start */ }); if (!cam.taken) view = nv; if (!cam.taken) view = wzWide(nv, dt);   // R436: plass til trollmannen ved siden av målet   // R338: tatt over: spilleren styrer bildet
   }
   // R327: 3D-filmkamera. Starter med PRØV (og fortsetter i sekkrundene), glir tilbake til byggeskjermen når prøven er ferdig eller stoppet.
   let c3NB = 0, c3EndT = null, c3Pose = null; const c3Cars = [], c3Ip = createIp(), simIp = { n: 0, a: 1 }, c3PoseIp = { n: 0, a: 1 };   // R337: fysikksteg i bildet posen er fra
@@ -1545,7 +1545,7 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
       broke = simBreaks.length > c3NB; c3NB = simBreaks.length; stress = c3Pose ? maxStress(c3Pose.parts || []) : 0;
       if (fig && heroFig && heroFig.sim === sim) heroFig.wz = wz ? wizTiny(wz.t) : null;   // R353: 3D-tiny krymper og spretter ut (main.js)
     }
-    c3v.frame(dt, { wiz: !!wzNext() && !wz, wizAt: wzSp && active && wzSp.id === active.id ? wzSp.p : null, xf: wz && wz.b && fig ? { t: wz.t - WIZ.cast, star: wzStar(), to: wz.b } : null,   /* R353: kameraet følger stjernen tilbake */ pose: c3Pose, cars: c3Cars, pass: simPass, depth: active ? worldMeshDepth(active) : 4, fig, done, broke, fell, won, stress, hide: active ? worldMeshes.get(active.id) || null : null, ip: c3PoseIp, strain: STRAIN.on ? { spots: strainNow, bits: strain.count ? strain.bits() : null } : null, ground: active ? gndOf(active) : null });   // R350: bitene lander på gulvet   // R340: samme sprekker, gnister og frynser i 3D, og ingen rødfarge på staven   // R328: et bygg som kommer i verdenen under filmen skjules
+    c3v.frame(dt, { wiz: wzHere() && !wz, wizAt: wzSp && active && wzSp.id === active.id ? wzSp.p : null, xf: wz && wz.b && fig ? { t: wz.t - WIZ.cast, star: wzStar(), to: wz.b } : null,   /* R353: kameraet følger stjernen tilbake */ pose: c3Pose, cars: c3Cars, pass: simPass, depth: active ? worldMeshDepth(active) : 4, fig, done, broke, fell, won, stress, hide: active ? worldMeshes.get(active.id) || null : null, ip: c3PoseIp, strain: STRAIN.on ? { spots: strainNow, bits: strain.count ? strain.bits() : null } : null, ground: active ? gndOf(active) : null });   // R350: bitene lander på gulvet   // R340: samme sprekker, gnister og frynser i 3D, og ingen rødfarge på staven   // R328: et bygg som kommer i verdenen under filmen skjules
   }
   function startSim() {
     if (blk.on()) return false;   // R111: ingen PRØV mens stedet er låst
@@ -1582,6 +1582,7 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
   // Bare når broen holdt og det er en runde til. Tiny flyttes (sackStart) i det han er blitt en stjerne, så ingen ser ham hoppe.
   let wz = null, wzIn = 0, wzSp = null; const wizV = createWizardView({ THREE, scene });
   const wzNext = () => (WIZ.on && sim && !simDone && !replaying && sim.state.state === 'won' && !getSackAsk() ? sackNext({ on: !!getSack(), lv: sack.lv, won: true, solved: winSolved, over: winOver, replay: replaying, grid: sack.grid }) : null);
+  const wzHere = () => !!(WIZ.on && sim && !replaying && sim.state.state === 'won' && (simDone ? sackOffer() : sackNext({ on: !!getSack(), lv: sack.lv, won: true, solved: winSolved, over: winOver, replay: replaying, grid: sack.grid })));   // R436: han spretter fram når broen holder og venter ved «Bestått» til TYNGRE SEKK (eller noe annet) velges
   const wzFeet = () => { const f = sim.pose().figure; return heroFig && heroFig.sim === sim ? c3HeroPos(active, heroFig) : [(active.x || 0) + f.u, (active.y || 0) + f.v - (f.r || 0), active.z || 0]; };
   const wzDir = () => ((active.goal?.u ?? 1) >= (active.start?.u ?? 0) ? 1 : -1), wzCam = () => (c3v.cam()?.side < 0 ? -1 : 1);
   function wzGo(lv) {   // sann = trollmannen tar over (ellers starter runden med en gang, som før)
@@ -1589,19 +1590,22 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
     wz = { t: 0, lv, a: wzFeet(), b: null, side, z: side * (worldMeshDepth(active) / 2 + 0.35), dir: wzDir(), n: 0 }; audio?.bwizard?.('cast'); return true;
   }
   function wzStep(dt) {   // hvert bilde, før fysikken
-    if (!active || !sim) { wizV.frame(dt, null); return; }
+    if (!active || !sim) { wzIn = 0; wizV.frame(dt, null); return; }
     if (wz && gSpeed !== 'pause') {
       wz.t += dt; const { ph } = wizPhase(wz.t);
       if (!wz.b && wz.t >= WIZ.cast) { sackStart(wz.lv); wz.b = wzFeet(); audio?.bwizard?.('fly'); logEv('bygg', wizLine(active.id, wz.lv, { film: c3v.active, taken: !!(c3v.active ? c3v.taken : cam?.taken) })); }
       if (ph === 'pop' && !wz.n) { wz.n = 1; audio?.bpop?.(); buzz?.(10); }
       if (ph === 'done') wz = null;
     }
-    const want = wz || wzNext() ? 1 : 0; wzIn = Math.max(0, Math.min(1, wzIn + (want ? dt : -dt) / WIZ.inT));
+    const want = wz || wzHere() ? 1 : 0; wzIn = Math.max(0, Math.min(1, wzIn + (want ? dt : -dt) / WIZ.inT));
     if (!(wzIn > 0)) { wizV.frame(dt, null); return; }
     if (!wzSp || wzSp.id !== active.id) wzSp = { id: active.id, p: wizSpot(active, LEVEL.boxes || [], wzDir()) };
     if (inWorld()) wizV.frame(dt, wzShow()); else wizV.frame(dt, null);
   }
-  const wzLook = () => (wzSp && active && wzSp.id === active.id && (wz ? !wz.b : !!wzNext()) ? wzSp.p : null);   // R374: tiny ser på trollmannen fra han spretter fram til stjernen flyr
+  let wzWk = 0; function wzWide(v, dt) {   // R436: ved «Bestått» trekker bildet seg litt ut, så trollmannen på hylla er med (også på smal mobil)
+    wzWk = wzSp && wzSp.id === active.id && (wz ? !wz.b && wzWk > 0 : simDone && wzHere()) ? Math.min(1, wzWk + dt / 0.9) : 0; return wzWk > 0 ? wizWide(v, W, { spotU: wzSp.p[0] - (active.x || 0), farU: active.start?.u ?? 0, deckV: active.goal?.v ?? 0, k: wzWk }) : v;
+  }
+  const wzLook = () => (wzSp && active && wzSp.id === active.id && (wz ? !wz.b : wzHere()) ? wzSp.p : null);   // R374: tiny ser på trollmannen fra han spretter fram til stjernen flyr
   const wzShow = () => ({ spot: wzSp.p, size: Math.max(0, backOut(wzIn)), t: wz ? wz.t : -1, a: wz ? wz.a : null, b: wz ? wz.b : null, z: wz ? wz.z : 0, side: wz ? wz.side : wzCam(), dir: wzDir() });
   const wzQ = [0, 0, 0], wzStar = () => starAt(wz.a, wz.b, wizPhase(wz.t).ph === 'fly' ? wizPhase(wz.t).k : 1, wz.z, wzQ);
   const wzFig2 = () => { if (!wz || !wz.b) return null; const p = wizPhase(wz.t), q = starAt(wz.a, wz.b, p.ph === 'fly' ? Math.min(1, p.k + 0.16) : 1, wz.z, wzQ);   /* litt foran stjernen, så den ikke flyr ut av bildet */ return { u: q[0] - (active.x || 0), v: q[1] - (active.y || 0) - 0.3 }; };   // byggeskjermens filmkamera følger stjernen
@@ -1711,14 +1715,14 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
   // R388: tiny står oppå dekket han går på, også når en tung bro fjærer opp og fysikken presser ham dypt ned i planken: alt under regner med de løftede føttene
   function walkFig(f, i, sz, gaitOk = true) {
     if (!walkOn()) return { dy: 0, lean: 0, t: f.u };
-    const w = walkerOf(i), up = rideLift((w.ride ||= createRide()), f.u, f.v - f.r, sim.pose().parts, { skip: simPass });
+    const w = walkerOf(i), ep = endParts(sim.pose().parts), up = rideLift((w.ride ||= createRide()), f.u, f.v - f.r, ep, { skip: simPass });   // ep (R437): plankene helt ut til knutene
     if (simDone && i === 0 && !w.rideLogged) { w.rideLogged = true; if (w.ride.n) logEv('bygg', rideLog(active?.id, w.ride)); }
-    const q = walkFig0(up > 0 ? { ...f, v: f.v + up, supported: true, vy: Math.max(0, f.vy || 0) } : f, i, sz, gaitOk), dy = q.dy + up;
+    const q = walkFig0(up > 0 ? { ...f, v: f.v + up, supported: true, vy: Math.max(0, f.vy || 0) } : f, i, sz, gaitOk, ep), dy = q.dy + up;
     return { ...q, dy: dy + rideHold(w.ride, f.v - f.r + dy) };   // og til slutt: glattingen i tegningen holder ham aldri igjen under et dekk som farer opp
   }
-  function walkFig0(f, i, sz, gaitOk = true) {
+  function walkFig0(f, i, sz, gaitOk = true, ep = null) {
     const w = walkerOf(i), t = sim.t, dt = Math.max(0, Math.min(0.1, t - (w.lt ?? t))); w.lt = t;
-    const parts = sim.pose().parts, pt = surfTop(f.u, f.v - f.r + 0.1, parts, 0.25), bt = boxTop(f.u, f.v - f.r + 0.1, (w.boxes ||= active ? siteBoxes(active) : [])), top = bt !== null && (pt === null || bt > pt) ? bt : pt, floor = pt === null ? bt : null, fl = plankFloor(f.u, f.v - f.r, parts, { skip: simPass });   // R337: planken føttene er presset ned i
+    const parts0 = sim.pose().parts, parts = ep || parts0, pt = surfTop(f.u, f.v - f.r + 0.1, parts, 0.25), bt = boxTop(f.u, f.v - f.r + 0.1, (w.boxes ||= active ? siteBoxes(active) : [])), top = bt !== null && (pt === null || bt > pt) ? bt : pt, floor = pt === null ? bt : null, fl = plankFloor(f.u, f.v - f.r, parts, { skip: simPass });   // R337: planken føttene er presset ned i
     let dy = feetV(w, f, t, dt, top === null ? -Infinity : top + f.r) - f.v;
     { const d2 = liftFeet(dy, f.v - f.r, fl); if (d2 !== dy) { dy = d2; if (!brkSt.lifted) brkSt.lifts2d++; brkSt.lifted = true; } else brkSt.lifted = false; }   // R337: aldri tegnet med føttene i planken   // R298: aldri tegnet under en stav han er over
     if (!simDone && stepTick(w, f.u, f.supported) && !tenQuiet()) { const p = partUnder(f.u, f.v - f.r + 0.7, parts); audio?.step?.(stepSurf(p ? warnMat(p.type, null) : 'wood'), stepGain(sz), 0); }
@@ -1728,7 +1732,7 @@ export function createBuildMode({ getBeta = () => true, getCine = () => false, g
     const fy = gaitStep(gs, { t, dt, u: f.u, feetY: f.v - f.r, drawnFeet: f.v + dy - f.r, parts, dir, supported: !!f.supported, floor }), gp = gaitPose(gs, t);
     for (const n of gaitNews(gs)) if (!simDone && i === 0) logEv('bygg', gaitLog(active?.id, n));
     // R342: sprekk foran ham (sats og hopp), kant opp (grep og drag), fall (griper etter nærmeste kant, henger, drar seg opp eller slipper)
-    const ds = (w.deck ||= createDeck()), dk = deckStep(ds, { goal: gu, same: (e) => !!w.ride && sameDeck(w.ride, e.u, e.v, parts, { skip: simPass }), t, dt, u: f.u, feet: f.v - f.r, drawn: fy, vy: f.vy || 0, supported: !!f.supported, dir, parts, boxes: (w.boxes ||= active ? siteBoxes(active) : []), skip: simPass });
+    const ds = (w.deck ||= createDeck()), dk = deckStep(ds, { goal: gu, same: (e) => !!w.ride && sameDeck(w.ride, e.u, e.v, parts, { skip: simPass }), t, dt, u: f.u, feet: f.v - f.r, drawn: fy, vy: f.vy || 0, supported: !!f.supported, dir, parts: parts0, boxes: (w.boxes ||= active ? siteBoxes(active) : []), skip: simPass });
     for (const e of deckNews(ds)) if (!simDone && i === 0) logEv('bygg', deckLog(active?.id, e));
     if (simDone && !ds.sumLogged && i === 0) { ds.sumLogged = true; logEv('bygg', deckSum(active?.id, ds.stats)); }
     if (gp) gp.top = (x) => treadAt(x, fy + Math.max(-1.5, Math.min(1.5, (x - f.u) * Math.tan(gs.ang))), parts, w.boxes);   // R375: det hender og føtter treffer (3D-tiny)

@@ -38,6 +38,11 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R437 · Fra Rune: mykere og ekte gange over broen, og sekk som vokser tydelig (v2.514)
+Målt bilde for bilde på åtte broer (Byggeskolen 2, 10, 14 og 16, og fire vanlige brett); rykk i kroppen ned 65–98 %. Funn: takten fulgte 2D-figurens korte skritt, så føttene gled like langt som kroppen gikk; kroppen gikk på skrå; beina ble løftet i hofta i stedet for å bøye kneet; små sprett i fysikken ble vist som sveving; og en glipe i plankene ved knutene satte Tiny på gulvet under bratte broer i noen bilder. Alt er rettet i tegningen; fysikken er uendret. Igjen: på broer som slår svært hardt (sted 16 med svak bro) er det fortsatt litt uro, og øverst på en bratt bro kan en støvel gå litt ned i planken et øyeblikk.
+
+### [x] R436 · Fra Rune: trollmannen ved «Bestått» (v2.514)
+
 ### [x] R435 · Fra Rune: rom fra bilder med Opus 5.6 (v2.513)
 Tvunget verktøykall ga avslag fra modellene fra 5.5, og reservemodellen var tatt ut av bruk, så tolkningen feilet (sist 11.12.2026). Rettet, og Opus 5.6 og Sonnet 5.6 kan velges. Samtykketeksten er rettet (inntil 30 dager hos Anthropic). Gjenstår: Rune sammenligner modellene på de samme bildene.
 

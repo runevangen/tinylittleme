@@ -18,6 +18,7 @@ export const C3SMOOTH_DEF = Object.freeze({
   footTy: 0.09,      // … og i høyde mens han står på noe
   footTair: 0.03,    // … og i lufta (fall og hopp følger fysikken nesten direkte)
   maxLag: 0.14,      // føttene er aldri lenger enn dette fra fysikkens tall (enheter)
+  maxLagUp: 0.4,     // R437: … men opp en kant kan han henge litt mer etter (fysikken spretter opp på ett bilde), så figuren ikke rykker
   sink: 0.015,       // så langt ned i dekket føttene kan gli et øyeblikk (glattingen) før de holdes på toppen
   hw: 0.17,          // halv bredde av kroppen (x og z) i sjekken mot bygde deler
   bodyH: 0.95,       // høyde på kroppen over føttene
@@ -152,7 +153,7 @@ export function createFootSmooth() {
     out[0] = smoothDamp(out[0], raw[0], v, 0, C3SMOOTH.footT, dt);
     out[1] = smoothDamp(out[1], ty, v, 1, supported || st.lifted ? C3SMOOTH.footTy : C3SMOOTH.footTair, dt);
     out[0] = clamp(out[0], raw[0] - C3SMOOTH.maxLag, raw[0] + C3SMOOTH.maxLag);
-    out[1] = clamp(out[1], ty - C3SMOOTH.maxLag, ty + C3SMOOTH.maxLag);
+    out[1] = clamp(out[1], ty - C3SMOOTH.maxLagUp, ty + C3SMOOTH.maxLag);
     if (lift) { const g2 = groundAt(out[0], raw[2] + st.dz, out[1], obs); if (g2 !== null && out[1] < g2 - C3SMOOTH.sink) { out[1] = g2 - C3SMOOTH.sink; if (v[1] < 0) v[1] = 0; } }
     if (st.lifted && !st.was) st.lifts++; st.was = !!st.lifted; st.lifted = false;
     // en del i veien: glatt flytting i dybden (og tilbake når den er forbi)

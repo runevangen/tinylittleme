@@ -8,7 +8,7 @@ export const HERO3D = {
   toCam: 0.35,     // radianer: figuren ser mot målet, men er vridd litt mot kameraet (ellers ser du ham bare i ren profil)
   turn: 10,        // hvor raskt han snur seg (per s)
   lookTurn: 6,     // R374: roligere når han vender seg mot trollmannen
-  pack0: 1, packK: 0.35, packMax: 2.2,   // sekken på ryggen vokser med sekkstørrelsen (R291), men holdes innenfor kroppen
+  pack0: 1, packK: 0.55, packMax: 3.3,   // sekken på ryggen vokser med sekkstørrelsen (R291), men holdes innenfor kroppen
   deadU: 0.05,     // så nær målet (enheter) teller som «framme» (da beholdes retningen)
 };
 

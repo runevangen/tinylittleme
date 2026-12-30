@@ -51,9 +51,10 @@ import { BOUNCE_SCOPES } from './build_bounce_logic.js';   // R339
 import { sackCapScope } from './build_sackcap_logic.js';   // R351
 import { worldOn as buildWorldOn, worldChoice as buildWorldChoice, WORLD_SCOPES as BW_SCOPES, migrateFreeze, migrateNewBuild, WORLD as BWORLD, inFront as bwInFront, worldFog as bwFog, worldFar as bwFar } from './build_world_logic.js';
 import { WTRANS as BWTRANS, blendCam as bwBlend, gameLook as bwGameLook } from './build_world_trans.js';   // R305: overgang inn og ut (kamerafart)   // R303: Brobygging 2.0, bygg i verden (erstatter R299 frys og zoom)
+import { createStride, createFootPlant, stepTo, loadOf as h3Load, packPose as h3PackPose, FOOT3D } from './build_foot3d_logic.js';   // R437
 import { HERO3D as H3C, heroPos as h3Pos, heroDir as h3Dir, heroYaw as h3Yaw, lookYaw as h3Look, turnTo as h3Turn, heroPhase as h3Phase, packScale as h3Pack, heroMood as h3Mood, heroProxy as h3Proxy, shoreYaw as h3Shore, heroLog as h3Log } from './build_hero3d_logic.js';   // R304: ekte 3D-tiny går over broen i PRØV   // R303: Brobygging 2.0, bygg i verden (erstatter R299 frys og zoom)
 import { gait3d } from './build_gait_logic.js';
-import { setC3Smooth, createFootSmooth } from './build_c3smooth_logic.js';
+import { setC3Smooth, createFootSmooth, groundAt as h3Ground } from './build_c3smooth_logic.js';
 import { setGlide } from './build_cine3d_glide_logic.js';   // R347: filmatisk filmkamera (kran, færre bytter, myk sakte film)
 import { setDeckWalk } from './build_deckwalk_logic.js';   // R342: tiny går ekte på broen
 import { R346 } from './build_r346_logic.js';   // R346: jevn PRØV (fra tester: Rune)
@@ -1033,6 +1034,7 @@ function solveLeg(leg, hipY, z, ankleY) {
   return { theta, kappa };
 }
 const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
+const h3Stride = createStride(), h3Plant = createFootPlant(), h3Paths = [null, null]; let h3K = 1;   // R437: gangen over broen
 const h3Slope = createSlopeView(THREE, hero, RIG_S);   // R375: tiny opp en bratt bro
 const climbIk = createClimbView(THREE, hero, RIG_S), a1i = (sec) => Math.sin(sec * 1.1);   // R371
 const smooth3 = (x) => x * x * (3 - 2 * x);
@@ -1089,7 +1091,7 @@ function poseHero(p, now, dt, mode) {
   // Mario-stil (v0.62): også her settes føttene fast i gulvet. Skrittfasen følger distansen figuren faktisk har gått, og skrittene blir lengre (med svev) når han løper.
   const ownGait = !P.gaitMode && !P.faceCam, ikGait = P.gaitMode || ownGait, yawRate = hero.yawRate || 0;
   if (ownGait) {
-    hero.stepLen = clampN(0.3 + 0.19 * sp, 0.3, 1.15);
+    hero.stepLen = clampN(0.3 + 0.19 * sp, 0.3, 1.15) * (mode === 'build' ? h3K : 1);
     const walking = p.onGround && p.state === 'ground' && mode !== 'fly';
     if (walking && sp > 0.05) hero.gph = (hero.gph + Math.PI * sp * dt / hero.stepLen) % (Math.PI * 2);
     else if (walking && Math.abs(yawRate) > 1.2) hero.gph = (hero.gph + Math.abs(yawRate) * dt * 1.7) % (Math.PI * 2);   // snur på stedet: små skritt
@@ -1319,6 +1321,7 @@ function poseHero(p, now, dt, mode) {
   hero.legL.mid.rotation.set(mix(c.kL, ikL.kappa), 0, 0); hero.legR.mid.rotation.set(mix(c.kR, ikR.kappa), 0, 0);
   hero.legL.footG.rotation.set(mix(c.fp, -(ikL.theta + ikL.kappa) + pathL.pitch), 0, 0); hero.legR.footG.rotation.set(mix(c.fp, -(ikR.theta + ikR.kappa) + pathR.pitch), 0, 0);
   hero.legL.top.position.y = hero.legR.top.position.y = hipY;
+  h3Paths[0] = pathL; h3Paths[1] = pathR;   // R437: fotbanene, så 3D-tiny kan sette føttene på planken
 
   // overkropp: bekken bærer lean, bryst bøyer og vrir mer, hodet ser dit kroppen går (pluss litt omkringsyn i hvile)
   hero.body.position.y = hipY; hero.body.position.x = c.sway; hero.body.position.z = hero.legL.top.position.z = hero.legR.top.position.z = p === player ? CK.bodyIn * climbIk.out.w : 0;   // R371: inn mot veggen
@@ -4331,29 +4334,49 @@ let h3 = null;   // R304: 3D-tiny i PRØV: { sim, dir, yaw, airT, landT, mood, l
 function hero3dFrame(site, fig, dt) {   // fysikkfiguren fra byggeskjermen (build.js) → spillets egen figur, med spillets egen gange-, hopp- og fallanimasjon
   if (!fig || !site) { if (h3) { h3 = null; hero.root.visible = false; } return; }
   dt = Math.max(0, Math.min(0.1, dt || 0));
-  if (!h3 || h3.sim !== fig.sim) { const dir = h3Dir(site, fig); h3 = { sim: fig.sim, dir, yaw: h3Yaw(dir), airT: 0, landT: 1, mood: '', end: '' }; hero.yaw = h3.yaw; hero.yawPrev = h3.yaw; hero.pv = null; h3Foot.reset(); h3Lift.reset(); h3Slope.reset(); logEv('bygg', h3Log(site.id, 'går over broen', h3Pos(site, fig))); }
+  if (!h3 || h3.sim !== fig.sim) { const dir = h3Dir(site, fig); h3 = { sim: fig.sim, dir, yaw: h3Yaw(dir), airT: 0, landT: 1, mood: '', end: '' }; hero.yaw = h3.yaw; hero.yawPrev = h3.yaw; hero.pv = null; h3Foot.reset(); h3Lift.reset(); h3Slope.reset(); h3Stride.reset(); h3Plant.reset(); logEv('bygg', h3Log(site.id, 'går over broen', h3Pos(site, fig))); }
   const k3 = bld.world.cine3d?.(), c3Side = k3 && k3.k > 0.5 && k3.side < 0 ? -1 : 1;   // R327: i 3D-filmen vender tiny ansiktet litt mot den siden de nære bildene tas fra
-  h3.dir = h3Dir(site, fig, h3.dir); const lk = h3Look(h3Pos(site, fig), bld.world.wizLook?.()); h3.yaw = lk === null ? h3Turn(h3.yaw, h3Yaw(h3.dir, H3C.toCam * c3Side * (1 - 0.8 * h3Slope.out.w)) + h3Shore(site, fig.u, h3.dir), dt) : h3Turn(h3.yaw, lk, dt, H3C.lookTurn);   // R374: mot trollmannen når han er på vei
-  { const gp = fig.gait, y = gp?.top && h3.plankT > 0 && !['hang', 'leap', 'fall'].includes(gp.deck) ? gp.top(h3Pos(site, fig)[0] - (site.x || 0)) : null;   // R375: små hopp i fysikken like over planken er fortsatt gange (ingen hoppepositur)
-    h3.near = y !== null && h3Pos(site, fig)[1] - (site.y || 0) - y < 0.3; }
+  h3.dir = h3Dir(site, fig, h3.dir); const lk = h3Look(h3Pos(site, fig), bld.world.wizLook?.()); h3.yaw = lk === null ? h3Turn(h3.yaw, h3Yaw(h3.dir, 0) + h3Shore(site, fig.u, h3.dir), dt) : h3Turn(h3.yaw, lk, dt, H3C.lookTurn);   // R374: mot trollmannen når han er på vei
+  // R375: små hopp i fysikken like over planken er fortsatt gange. R437: målt mot det dekket som tegnes (3D-broen, ellers planken eller hylla), og han følger det ned (glue) i stedet for å sveve
+  const h3p = h3Pos(site, fig), obs0 = bld.world.c3obs?.() || null; let h3gy = null;
+  { const gp = fig.gait, ok = gp?.top && !['hang', 'leap', 'fall'].includes(gp.deck); if (ok) { h3gy = h3Ground(h3p[0], h3p[2], h3p[1], obs0, H3GN); if (h3gy === null) { const t = gp.top(h3p[0] - (site.x || 0)); if (t !== null) h3gy = t + (site.y || 0); } }
+    h3.near = h3gy !== null && h3p[1] - h3gy < FOOT3D.glue && !((fig.vy || 0) > FOOT3D.glueV && h3p[1] - h3gy > 0.15); h3.gl = stepTo(h3.gl ?? 1, h3.near ? 1 : 0, dt / (h3.near ? FOOT3D.glueIn : FOOT3D.glueOut)); }
   if (fig.supported || h3.near) { if (h3.airT > 0) h3.landT = 0; h3.airT = 0; h3.landT += dt; } else h3.airT += dt;
   const p = h3Proxy(site, h3.near && !fig.supported ? { ...fig, supported: true } : fig, { dir: h3.dir, yaw: h3.yaw, airT: h3.airT, landT: h3.landT, stamina: P.stamina });
   const mood = h3Mood({ state: fig.state, face: fig.face }); if (mood && h3.mood !== mood) { h3.mood = mood; setMood(mood, 30); } else if (!mood && h3.mood) { h3.mood = ''; hero.mood.t = 0; }
   if (fig.done && h3.end !== fig.state) { h3.end = fig.state; logEv('bygg', h3Log(site.id, fig.state === 'won' ? 'i mål' : 'kom ikke over', h3Pos(site, fig))); if (R352.on && h3Lift.stats.frames) logEv('bygg', r352Log(site.id, h3Lift.stats)); }
+  if (h3gy !== null && p.y > h3gy) p.y -= Math.min(FOOT3D.glue, p.y - h3gy) * h3.gl;
+  const fp = h3Foot.step(dt, [p.x, p.y, p.z], { supported: !!fig.supported || h3.near, obs: bld.world.c3obs?.() || null }) || [p.x, p.y, p.z];   // R331: glattet, oppå dekket og forbi deler i veien (i 3D-filmen)
+  const load = h3Load(fig.size), gd = !!(fig.supported || h3.near); h3K = 1 - FOOT3D.stepLoad * load; h3Stride.step(dt, fp[0], { ground: gd, v0: fig.vx, k: h3K }); if (gd) p.vx = h3.dir * h3Stride.st.sp;   // R437: takten følger distansen han tegnes, så foten i bakken står stille
+  h3.tw = (h3.tw ?? 1) + ((lk === null ? c3Side : 0) - (h3.tw ?? 1)) * Math.min(1, 6 * dt);   // R437: beina går rett fram; overkroppen og hodet vender seg litt mot kameraet
   const sp = Math.abs(p.vx), now = performance.now(); hero.gripNear = false;
-  const gph = fig.gait ? fig.gait.ph % (Math.PI * 2) : h3Phase(fig.u);   // R320: fasen fra distansen han faktisk går (samme som 2D-beina)
-  hero.ph = gph - dt * (2.2 + sp); hero.gph = gph - Math.PI * sp * dt / (hero.stepLen || 0.3);   // skrittene i takt med 2D-beina (legT, R292), uansett styring
+  const gph = h3Stride.st.ph;
+  hero.ph = gph - dt * (2.2 + sp); hero.gph = sp > 0.05 ? gph - Math.PI * sp * dt / h3Stride.st.len : gph;   // poseHero legger til skrittet for dette bildet selv
   poseHero(p, now, dt, 'build'); animateHero(p, now, dt); h3Gait(fig.gait, dt);
-  const fp = h3Foot.step(dt, [p.x, p.y, p.z], { supported: !!fig.supported, obs: bld.world.c3obs?.() || null }) || [p.x, p.y, p.z];   // R331: glattet, oppå dekket og forbi deler i veien (i 3D-filmen)
-  hero.yaw = h3.yaw; hero.root.rotation.y = h3.yaw; hero.root.position.set(fp[0], fp[1], fp[2]); hero.packG.scale.setScalar(h3Pack(fig.size));
+  hero.yaw = h3.yaw; hero.root.rotation.y = h3.yaw; hero.root.position.set(fp[0], fp[1], fp[2]); 
+  { const q = h3PackPose(h3Pack(fig.size)); hero.packG.scale.set(q.x, q.y, q.z); hero.packG.position.y += q.dy; hero.packG.position.z = -0.1 + q.dz; }   // R437: sekken vokser tydelig, opp og bakover
+  { const t = -h3.dir * H3C.toCam * h3.tw * (1 - h3Slope.out.w); hero.body.rotation.y += t * 0.3; hero.chest.rotation.y += t * 0.4; hero.head.rotation.y += t * 0.3; }
   { const gp = fig.gait, on = !!gp && (gp.onPlank || h3.near) && gp.deck !== 'fall' && gp.deck !== 'hang' && gp.deck !== 'leap', sx = (site.x || 0);   // R375: framoverbøyd, og hender og føtter på planken når det er bratt
-    hero.root.position.y += h3FeetLift(on && h3Slope.out.w >= 1 ? null : bld.world.c3obs?.() || null, dt) * (1 - h3Slope.out.w); bld.world.c3hits?.(fp);
+    hero.root.position.y += h3FeetLift((on && h3Slope.out.w >= 1) || h3Plant.out.w >= 1 ? null : bld.world.c3obs?.() || null, dt) * (1 - h3Slope.out.w); bld.world.c3hits?.(fp);
+    h3Feet(fp, gp, gd && !(gp && (['hang', 'leap', 'fall'].includes(gp.deck) || gp.grab > 0)), load, dt);
     const o = h3Slope.frame([fp[0], hero.root.position.y, fp[2]], dt, { on, ang: gp ? gp.up : 0, dir: h3.dir, top: gp?.top ? (x) => gp.top(x - sx) : null, scale: cineHS });
-    { const ob = o.w > 0 && R352.on ? bld.world.c3obs?.() : null; if (ob && ob.length) h3LegsUp(ob, true); }
+    { const ob = (o.w > 0 || h3Plant.out.w > 0) && R352.on ? bld.world.c3obs?.() : null; if (ob && ob.length) h3LegsUp(ob, true); }
     if (o.w > 0 && !h3.slopeLog) { h3.slopeLog = true; logEv('bygg', `R375 bratt bakke ${site.id}: ${Math.round((gp ? gp.up : 0) * 57.3)} grader`); } }
   { const w = fig.wz; hero.root.scale.setScalar(cineHS * (w ? Math.max(0.01, w.s) : 1)); if (w) { hero.root.rotation.y += w.spin; hero.root.position.y += w.lift; if (!w.s) { hero.root.visible = false; return; } } }   // R353: krymper til en stjerne, er borte mens den flyr, spretter ut   // R352: sålene (slik gangarten tegner dem) oppå plankene
 
   hero.root.visible = true;
+}
+// R437: hver fot på planken der den står (kneet bøyer seg), hoftene fjærer når broen rister, og tung sekk synes i kroppen
+const h3TopObs = (x) => h3Ground(x, h3G.z, h3G.y, h3G.obs, H3GO) ?? h3TopRel(x), H3GO = { hw: 0.02 }, H3GN = { below: 0.6, above: 0.3 }, h3G = { obs: null, y: 0, z: 0, top: null, t0: null, sx: 0 };
+const h3TopRel = (x) => { if (!h3G.top || h3G.t0 === null) return null; const h = h3G.top(x - h3G.sx); return h === null || Math.abs(h - h3G.t0) > 0.35 ? null : h - h3G.t0 + h3G.y; };   // hylla, eller uten 3D-broen
+function h3Feet(fp, gp, on, load, dt) {
+  const k = RIG_S * cineHS, y = hero.root.position.y; h3G.obs = bld.world.c3obs?.() || null; h3G.y = y; h3G.z = fp[2]; h3G.sx = bld.world.site?.x || 0; h3G.top = gp?.top || null; h3G.t0 = gp?.top ? gp.top(fp[0] - h3G.sx) : null;
+  const q = h3Plant.step({ dt, on: on && !!h3Paths[0], rootY: y, x: fp[0], dir: h3.dir, k, hip: hero.body.position.y, paths: h3Paths, top: h3TopObs, reach: 0.985 * (hero.legL.l1 + hero.legL.l2), ankle: ANKLE_H, load }), w = q.w * (1 - (gp?.crawl || 0)); if (!(w > 0)) return;
+  const hy = lerpN(hero.body.position.y, q.hip, w); hero.body.position.y = hy;
+  for (let i = 0; i < 2; i++) { const l = i ? hero.legR : hero.legL, t = q.legs[i], s = solveLeg(l, hy, t.z, t.y); l.top.position.y = hy; l.top.rotation.x = lerpN(l.top.rotation.x, s.theta, w); l.mid.rotation.x = lerpN(l.mid.rotation.x, s.kappa, w); l.footG.rotation.x = lerpN(l.footG.rotation.x, -(s.theta + s.kappa) + t.pitch, w); }
+  const ln = FOOT3D.leanLoad * load * w; hero.body.rotation.x += ln; hero.head.rotation.x -= ln * 0.8;
+  const h = w * 0.9 * Math.min(1, load * 4) * (h3.mood === 'happy' ? 0 : 1); h3.hold = (h3.hold || 0) + (h - (h3.hold || 0)) * Math.min(1, 6 * dt);   // hendene i reimene med tung sekk
+  if (h3.hold > 0.01) for (const a of [hero.armL, hero.armR]) { const c = h3.hold; a.top.rotation.x = lerpN(a.top.rotation.x, -0.12, c); a.mid.rotation.x = lerpN(a.mid.rotation.x, -2.62, c); }
 }
 // R352: hvor mye 3D-tiny løftes så ingen såle (eller kne) står inne i en planke. Leser bare beina sine verdensmatriser (ingen nye objekter per bilde).
 // Kroppen løftes mykt (h3Lift.step); det den ikke rekker, tar hvert bein for seg (løftes i hofta), så ingen såle står i planken og kroppen ikke rykker.
@@ -4399,7 +4422,7 @@ function worldLeave() {
   for (const o of w.hid) o.visible = true;
   if (w.fog && scene.fog) { scene.fog.near = w.fog.near; scene.fog.far = w.fog.far; }
   camera.position.copy(w.pos); camera.quaternion.copy(w.q); camera.up.copy(w.up); camera.fov = w.fov; camera.far = w.far; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); hero.root.visible = w.hero;
-  { const s = w.h3; hero.yaw = s.yaw; hero.yawPrev = s.yaw; hero.root.rotation.y = s.ry; hero.gph = s.gph; hero.ph = s.ph; hero.pv = s.pv; hero.packG.scale.setScalar(s.pack); hero.root.scale.setScalar(cineHS); hero.mood.name = s.mood.name; hero.mood.t = s.mood.t; hero.root.position.copy(s.pos); }   // R304: figuren tilbake der og slik den sto
+  { const s = w.h3; hero.yaw = s.yaw; hero.yawPrev = s.yaw; hero.root.rotation.y = s.ry; hero.gph = s.gph; hero.ph = s.ph; hero.pv = s.pv; hero.packG.scale.setScalar(s.pack); hero.packG.position.z = -0.1; hero.root.scale.setScalar(cineHS); hero.mood.name = s.mood.name; hero.mood.t = s.mood.t; hero.root.position.copy(s.pos); }   // R304: figuren tilbake der og slik den sto
   if (h3) { h3 = null; logEv('bygg', 'R304 3D-tiny: ut av byggingen, figuren tilbake der den sto'); }
   logEv('bygg', 'R303 bygg i verden: ut, kamera og figur som før');
 }

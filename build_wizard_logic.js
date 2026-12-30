@@ -65,3 +65,10 @@ export function quint(p0, v0, p1, u, T) {
 export const bump = (u) => { const s = Math.sin(Math.PI * cl(u)); return s * s; };
 
 export const wizLine = (siteId, lv, { film = false, taken = false } = {}) => `R353 trollmannen ${siteId || ''}: tiny sendt tilbake til start før runde ${lv} (${wizLen().toFixed(1)} s, ${film ? '3D-filmen, kameraet følger stjernen uten klipp' : 'byggeskjermen'}${taken ? ', spilleren styrer kameraet' : ''})`;
+
+// R436: byggeskjermens bilde trukket ut akkurat nok til at både starten av broen (farU) og trollmannen (spotU) er med. k = 0..1 (mykt). Dekket blir liggende i samme høyde på skjermen
+export function wizWide(v, W, { spotU, farU, deckV = 0, k = 1, pad = 16, room = 0.9 }) {
+  const d = spotU >= farU ? 1 : -1, a = farU, b = spotU + d * room, sc = Math.min(v.scale, (W - 2 * pad) / Math.max(1, Math.abs(b - a))), half = (W / 2 - pad) / sc;
+  let cu = v.cu; if (d > 0) { if (b > cu + half) cu = b - half; } else if (b < cu - half) cu = b + half;
+  const e = smoother(k), scale = v.scale + (sc - v.scale) * e; return { ...v, scale, cu: v.cu + (cu - v.cu) * e, cv: deckV - (deckV - v.cv) * v.scale / scale };
+}

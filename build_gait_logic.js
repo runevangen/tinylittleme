@@ -25,6 +25,12 @@ export const GAITS = ['walk', 'trudge', 'crawl', 'hop', 'pull'];
 export const GAIT_NO = { walk: 'går', trudge: 'går tungt', crawl: 'kryper', hop: 'hopper', pull: 'drar seg opp' };
 const D = 180 / Math.PI;
 
+// R437: fysikkens kuler sitter en halv kuleavstand inn fra endene av staven, så plankene så ut til å ha en glipe ved hver knute. I en bratt bro ble tiny
+// tegnet på gulvet under broen i noen bilder der. Her går endene helt ut til knuten (som deckSegs i build_deckwalk_logic.js)
+export function endParts(parts = []) {
+  const ext = (a, b) => ({ u: a.u - (b.u - a.u) / 2, v: a.v - (b.v - a.v) / 2 });
+  return (parts || []).map((p) => (!p || p.kind !== 'chain' || p.broken || p.fall ? p : { ...p, segs: (p.segs || []).map((s) => { const n = s.length; if (n < 2) return s; const o = s.slice(); o[0] = ext(s[0], s[1]); o[n - 1] = ext(s[n - 1], s[n - 2]); return o; }) }));
+}
 // underlaget: stav-overflaten nærmest under føttene (x, fotY), med helningen der (radianer, + = stiger mot høyre). null = gulv/dekke (flatt)
 export function groundAt(x, feetY, parts = [], { half = 0.25, tol = GAIT.tol, reach = Infinity } = {}) {
   let best = null;

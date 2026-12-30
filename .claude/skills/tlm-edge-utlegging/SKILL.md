@@ -9,7 +9,7 @@ Bakgrunn (v2.208): `supabase/functions/tolk-bilder/index.ts` i repoet er nå i t
 Sjekkliste
 1. `node tools/sync_edge.mjs` og `--check` (kopien i `_shared/` er à jour). Prompten (`docs/VISJON_PROMPT.md`) og skjemaet hentes live fra GitHub `main` (5 min cache), så prompt-endringer trenger ikke ny utlegging, bare push.
 2. Hent gjeldende versjon: `get_edge_function` (se at du bygger på det som ligger ute).
-3. `deploy_edge_function` med **alle fem filer**, `entrypoint_path: index.ts`, `verify_jwt: true`. Gir kallet Bad Gateway: sjekk med `get_edge_function` om versjonen gikk opp før du prøver igjen.
+3. Enklest (fra v2.513): push først, og legg ut én fil `index.ts` med bare `import 'https://raw.githubusercontent.com/runevangen/tinylittleme/<hel commit-SHA>/supabase/functions/tolk-bilder/index.ts';` (`entrypoint_path: index.ts`, `verify_jwt: true`). Da er det utlagte nøyaktig lik repoet, og tilbakerulling er å bytte SHA. Prøv samme fil lokalt med `npx deno run --node-modules-dir=none --no-config` (POST `{"code":"proveprove1","job":"x"}` skal gi 404 `finnes_ikke`). Gir kallet Bad Gateway: sjekk med `get_edge_function` om versjonen gikk opp før du prøver igjen.
 4. Små tallendringer (tidsgrenser) settes i `index.ts` (`LE.budgetMs`, `JOB.staleMs`), så slipper du å endre logikkfila. Moduser: `direkte`, `tenk`, `tenk_kritikk`; modeller i `LE.models`.
 5. Innstillinger i tabellen `tlm_le_settings` (`enabled`, `monthly_cap`, `per_code_quota`, `model`, `mode`); kvote per tester i `tlm_testers.le_quota`. Endres med `execute_sql`, ikke ny utlegging.
 6. Migrasjoner: `apply_migration` og lagre filen i `supabase/migrations/`.
