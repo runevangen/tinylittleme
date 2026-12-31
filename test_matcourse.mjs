@@ -1,13 +1,13 @@
 // R444: «Slik bruker du materialene» i Byggeskolen: åtte steder der materialet avgjør. Filmen er ekte fysikk: uten materialet ryker broen, med holder den. De 21 stedene er urørt.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { MC_SITES, MC_IDS, MC_FROM, mcSites, mcSim, mcReels, mcLack, mcUses, mcUrl, mcVisitOf, mcProgress, mcFirst, mcSeen, mcMark, specOf } from './matcourse_logic.js';
+import { MC_SITES, MC_IDS, MC_FROM, mcSites, mcSim, mcReels, mcLack, mcUses, mcUrl, mcVisitOf, mcProgress, mcFirst, mcSeen, mcMark, specOf, mcStep, mcBuild } from './matcourse_logic.js';
 import { filmFeet, mcMenuHtml } from './matcourse_view.js';
 import { schoolProgress } from './byggeskole_logic.js';
 import { stageOf, stageLocked, stageLines } from './grid_stage.js';
 import { gridGhostOf, solutionSteps } from './labhint_logic.js';
 import { starsFor } from './build_budget.js';
-import { kindCost } from './grid_wheel_logic.js';
+import { kindCost, kindChoices } from './grid_wheel_logic.js';
 import { verkVisitOf } from './verk_logic.js';
 import { cardOf } from './buildnext_logic.js';
 import { makeT, tl } from './i18n.js';
@@ -36,4 +36,12 @@ assert.equal(cardOf({ phase: 'resultat', won: true, over: true, solved: false })
 // tekster på begge språk, og knapper, ikke taster
 for (const l of ['nb', 'en']) for (const k of ['mc.btn', 'mc.sub', 'mc.subDone', 'mc.all', 'mc.with', 'mc.without', 'mc.with.mtre', 'mc.without.mtre', 'mc.good', 'mc.warn', 'mc.go', 'mc.held', 'mc.need', 'mc.whole', ...MC_SITES.flatMap((s) => ['lab.name.', 'lab.task.', 'mc.good.', 'mc.warn.', 'mc.lose.'].map((q) => q + s.key))]) { const t = tl(l, k); assert.ok(t && t !== k, `${l} ${k}`); assert.ok(!/tast|\bkey\b/i.test(t)); }
 assert.ok(mcMenuHtml(makeT ? (k) => k : null, { n: 1, total: 8 }).includes('id="mMat"'));
+// R448: steg for steg på TRINSE, LODD og VINSJ: følger du stegene ett for ett, virker delen, og hjelpen er borte
+for (const id of ['mat6', 'mat7', 'mat8']) {
+  const s = S.find((q) => q.id === id), full = mcBuild(s, specOf(id), 'good').rg, G = { ...full, rods: [], nodes: full.nodes.map((n) => ({ ...n, kind: undefined })) }, find = (p) => G.nodes.find((n) => Math.abs(n.u - p[0]) < 0.01 && Math.abs(n.v - p[1]) < 0.01); let k = 0, st;
+  while ((st = mcStep(id, G)) && k++ < 30) { assert.equal(st.n, k); if (st.kind) { assert.ok(kindChoices({ grid: { kinds: true } }, G, find(st.a).id)[st.kind], `${id} steg ${k}: knappen ${st.kind} vises`); find(st.a).kind = st.kind; } else G.rods.push({ id: 'r' + k, a: find(st.a).id, b: find(st.b).id, mat: st.mat }); }
+  assert.equal(k, specOf(id).good.length + specOf(id).kinds.length); assert.ok(mcUses(G, specOf(id).need), id);
+}
+assert.equal(mcStep('mat1', { nodes: [], rods: [] }), null); assert.equal(mcStep('lab1', { nodes: [], rods: [] }), null);
+for (const l of ['nb', 'en']) for (const q of ['drag', 'swap', 'tap', 'pick']) assert.ok(/\{name\}/.test(tl(l, 'mc.step.' + q)) || tl(l, 'mc.step.' + q, { name: 'X' }).includes('X'));
 console.log('materialkurs ok');

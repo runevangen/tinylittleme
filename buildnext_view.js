@@ -99,14 +99,14 @@ export function createBuildNext(ctx) {
     res.innerHTML = `<div class="bnt">${t}${stTag}</div>${c.kind === 'failed' && s.loseKey ? `<div class="bnh">${esc(T(s.loseKey))}</div>` : ''}${s.note && c.kind === 'over' ? `<div class="bnh">${esc(s.note)}</div>` : ''}${c.kind === 'passed' && s.duel ? `<div class="bnh bnduel">${esc(s.duel)}</div>` : ''}${c.kind === 'passed' && s.bonus ? `<div class="bnh bnbonus">${esc(s.sackMsg || T('sack.bonus', s.bonus))}</div>` : ''}${c.kind === 'more' && s.nextLoadName ? `<div class="bnh">${esc(T('bn.nextLoad', { name: s.nextLoadName, n: (s.loadDone || 0) + 1, of: s.loadTotal || 0 }))}</div>` : ''}`
       + `<button type="button" class="bnp" data-bn="${c.primary}"><span>${esc(label)}</span>${sub}</button>`
       + (c.kind === 'passed' && s.heavier ? `<button type="button" class="bnp bnheavy" data-bn="heavier"><span>${esc(T('bn.heavier'))}</span><small>${esc(s.heavier)}</small></button>` : '')
-      + (c.secondary ? `<div class="bnrow"><button type="button" class="bnq" data-bn="${c.secondary}">${esc(T(c.secondary === 'save' ? 'verk.save' : 'bn.again'))}</button>${c.primary === 'tasks' ? `<button type="button" class="bnq" data-bn="again">${esc(T('bn.again'))}</button>` : ''}${canMore(s, c) ? `<button type="button" class="bnq bnshare" data-bn="more">${esc(T('bn.share'))}</button>` : ''}</div>` : '');
+      + (c.secondary || s.clip ? `<div class="bnrow">${c.secondary ? `<button type="button" class="bnq" data-bn="${c.secondary}">${esc(T(c.secondary === 'save' ? 'verk.save' : 'bn.again'))}</button>` : ''}${c.primary === 'tasks' ? `<button type="button" class="bnq" data-bn="again">${esc(T('bn.again'))}</button>` : ''}${canMore(s, c) ? `<button type="button" class="bnq bnshare" data-bn="more">${esc(T('bn.share'))}</button>` : ''}${s.clip ? `<button type="button" class="bnq" data-bn="clip">${esc(T('clip.btn'))}</button>` : ''}</div>` : '');
   }
 
   // hver tegning: oppdaterer bare når noe er endret
   function frame() {
     const s = ctx.state(), skin = s && s.skin, tn = skin ? (s.topState ? { state: s.topState } : null) : null, c = skin ? cardOf(s) : null;
     if (!c) more = false;
-    const sg = [skin, more, tn && tn.state, s && s.title, s && s.note, s && s.nextName, s && s.series && s.series.n, c && c.kind, c && c.primary, c && c.secondary, c && c.final, s && s.loseKey, s && s.stars, s && s.nextStar && s.nextStar.cost, s && s.loadMore, s && s.nextLoadName, s && s.loadDone, T('bn.again'), r2Sig(s && s.round2), s && s.bonus ? s.bonus.n : -1, s && s.heavier, s && s.sackMsg, s && s.share, s && s.duel, s && s.missing ? s.missing.length : -1].join('|');
+    const sg = [skin, more, tn && tn.state, s && s.title, s && s.note, s && s.nextName, s && s.series && s.series.n, c && c.kind, c && c.primary, c && c.secondary, c && c.final, s && s.loseKey, s && s.stars, s && s.nextStar && s.nextStar.cost, s && s.loadMore, s && s.nextLoadName, s && s.loadDone, T('bn.again'), r2Sig(s && s.round2), s && s.bonus ? s.bonus.n : -1, s && s.heavier, s && s.clip, s && s.sackMsg, s && s.share, s && s.duel, s && s.missing ? s.missing.length : -1].join('|');
     if (sg === sig) return; sig = sg;
     root.classList.toggle('bnser', !!tn); root.classList.toggle('bnshow', !!c);
     if (tn) paintTop(s, tn);
@@ -126,6 +126,7 @@ export function createBuildNext(ctx) {
     use.hit();
     if (k === 'next') { if (ctx.goNext('resultatknapp')) logEv('bygglab', 'neste sted via resultatknapp'); return; }
     if (k === 'heavier') { ctx.heavier?.(); return; }   // R405
+    if (k === 'clip') { ctx.clip?.(); return; }   // R447
     if (k === 'tasks') { ctx.verk?.(); return; }   // R446
     if (k === 'save') { ctx.save?.(); return; }   // R439
     if (k === 'share') { ctx.share?.(); return; }   // R409

@@ -485,7 +485,7 @@ export function createAudio(ctx, opts = {}) {
   // ---- styring -------------------------------------------------------------
   const apply = () => master.gain.setTargetAtTime(muted ? 0 : volume, now(), 0.03);
   return {
-    ctx, out: bus, step, land, roll, breath, tick, bump, windup, jump, grab, mantle, reach, fall, hwind, skid, scrape, quietLoops,
+    ctx, out: bus, tap: comp /* R447: alt som høres, til klippet */, step, land, roll, breath, tick, bump, windup, jump, grab, mantle, reach, fall, hwind, skid, scrape, quietLoops,
     bplace, brod, battach, bknot, bpop, bstart, barrive, bstars, bspring, bpulley, bwarn, btension, bcomic, bwizard, bhush, blive, bhelp, bseq, breq, bscan, clockTick, plink, knock, gust, ambEvent, amb,
     pickup, drop, shatter, crush, splash, squash, anthit, spiderhiss, spiderleap, waspbuzz, waspdive, draug, bossroar, bossbump, fanfare, crumb, bcreak, bbreak, bsplash, bhop, floodwarn, checkpoint, win, drip, hum, squeak, honk, creak, boing, toyTick,
     setLevel, setLevels, preview, getLevels: () => ({ ...levels }), sounds: SOUND_LIST,

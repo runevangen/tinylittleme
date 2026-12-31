@@ -5,6 +5,14 @@ import { WHEEL } from './grid_wheel_logic.js';
 import { drawWheel, drawLoad, drawWinch, drawRopePath } from './grid_wheel_view.js';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const mcMenuHtml = (T, p) => `<button class="mbtn sec" id="mMat">🧱 ${esc(T('mc.btn'))}<small>${esc(p.done ? T('mc.subDone') : T('mc.sub', { n: p.n, total: p.total }))}</small></button>`;
+// R448: neste steg i rutenettet: ring og kort tekst der du skal trykke, og stiplet linje der du skal dra. sel: knuten er alt valgt (da står det hva du velger)
+export function drawMcStep(g, st, sx, T, t = 0, o = {}) {
+  if (!st) return; const a = sx(st.a[0], st.a[1]), b = st.b ? sx(st.b[0], st.b[1]) : null, r = 17 + 4 * Math.sin(t * 5), W = o.w || 390;
+  g.save(); g.strokeStyle = '#ffd23f'; g.lineWidth = 4; if (b) { g.setLineDash([9, 7]); g.lineDashOffset = -t * 30; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); g.setLineDash([]); }
+  for (const q of b ? [a, b] : [a]) { g.beginPath(); g.arc(q.x, q.y, r, 0, 7); g.stroke(); }
+  const tx = `${st.n}/${st.of} ` + (st.kind ? T(o.sel ? 'mc.step.pick' : 'mc.step.tap', { name: T('kind.' + st.kind) }) : T(o.mat && o.mat !== st.mat ? 'mc.step.swap' : 'mc.step.drag', { name: String(T('grid.mat.' + st.mat)).toUpperCase() })); g.font = '800 15px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const w = g.measureText(tx).width + 20, x = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, b ? (a.x + b.x) / 2 : a.x)), y = st.kind && st.a[1] < 3 ? a.y + 35 : Math.min(a.y, b ? b.y : a.y) - 42; g.fillStyle = '#ffd23f'; g.beginPath(); g.roundRect ? g.roundRect(x - w / 2, y - 15, w, 30, 10) : g.rect(x - w / 2, y - 15, w, 30); g.fill(); g.fillStyle = '#141b2e'; g.fillText(tx, x, y + 1); g.restore();
+}
 export const mcCss = () => `
 #bld .mcbox{display:none;position:absolute;inset:0;z-index:41;align-items:flex-end;justify-content:center;background:#0009;font-family:system-ui}
 #bld.mc-open .mcbox{display:flex}

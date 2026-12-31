@@ -1,6 +1,8 @@
 // R146: NYTT-menyen på to språk. id (fra changes_data.js) → [kortere norsk tittel eller null (da brukes title i changes_data.js), engelsk tittel, engelsk «slik tester du»].
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
+  'r448-vinsjsteg': [null, 'WINCH, WEIGHT and PULLEY: one step at a time shown in the grid.', 'Tap BUILDING SCHOOL in the menu and HOW TO USE THE MATERIALS. Pick WINCH and BUILD IT. Follow the yellow ring, and tap TRY.'],
+  'r447-klipp': [null, 'MAKE CLIP: record Tiny crossing the bridge and share the film.', 'Build a bridge and tap TRY. Tap 🎬 MAKE CLIP on the card when the walk is over. Wait while the walk is played again, and tap SHARE OR SAVE.'],
   'r446-oppdrag': [null, 'WORKSHOP: six tasks that each need a technique.', 'Tap CHOOSE LEVEL and WORKSHOP. Tap 🧰 at the top, pick a task and START THE TASK. Build, and tap TRY.'],
   'r445-slettbro': [null, 'BUILDING: when you delete the bridge, the old one no longer stays behind it.', 'Build a bridge and tap TRY until it holds. Tap TRY AGAIN, then the bin and DELETE. The whole bridge should be gone. UNDO brings it back.'],
   'r444-materialer': [null, 'BUILDING SCHOOL: how to use the materials, one short site for each.', 'Tap CHOOSE LEVEL and HOW TO USE THE MATERIALS. Watch the film, tap BUILD IT, and tap TRY. Tap i to see the card again.'],

@@ -58,6 +58,20 @@ export function mcUses(G, need) {
 // hva som mangler når broen holdt: null = bestått, 'need' = materialet er ikke brukt, 'whole' = noe røk på veien over
 export function mcLack(id, G, breaks = 0) { const sp = specOf(id); return !sp ? null : !mcUses(G, sp.need) ? 'need' : breaks > 0 ? 'whole' : null; }
 
+// ---------- steg for steg (R448, fra Rune) ----------
+// TRINSE, LODD og VINSJ kommer først fram når en knute med tau er valgt. Derfor viser disse stedene ett steg om gangen i rutenettet: en stav å dra, eller en knute å trykke på og hva du velger der.
+// null = ferdig (delen virker) eller et sted uten steg. { n, of, mat, a, b } eller { n, of, kind, a }
+export const MC_STEP = ['wheel', 'load', 'winch'];
+const isTau = (m) => m === R || m === C, off = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2)); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
+export function mcStep(id, G) {
+  const sp = specOf(id); if (!sp || !G || !MC_STEP.includes(sp.need) || mcUses(G, sp.need) && (sp.kinds || []).every(([p, k]) => kindAt(G, p) === k)) return null;
+  const at = new Map(G.nodes.map((n) => [n.id, [n.u, n.v]])), of = sp.good.length + sp.kinds.length;
+  const has = ([a, b, m]) => G.rods.some((r) => { const p = at.get(r.a), q = at.get(r.b); if (!p || !q || isTau(r.mat) !== isTau(m)) return false; return isTau(m) ? (same(p, a) && same(q, b)) || (same(p, b) && same(q, a)) : off(a, p, q) < 0.01 && off(b, p, q) < 0.01; });
+  const i = sp.good.findIndex((r) => !has(r)); if (i >= 0) { const [a, b, m] = sp.good[i]; return { n: i + 1, of, mat: m, a, b }; }
+  const k = sp.kinds.findIndex(([p, kd]) => kindAt(G, p) !== kd); return k < 0 ? null : { n: sp.good.length + k + 1, of, kind: sp.kinds[k][1], a: sp.kinds[k][0] };
+}
+const kindAt = (G, p) => G.nodes.find((n) => same([n.u, n.v], p))?.kind || null;
+
 // ---------- filmen i kortet ----------
 export function mcBuild(site, sp, which = 'good') {
   const rods = sp[which]; if (!rods) return null;

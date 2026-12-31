@@ -38,6 +38,12 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R448 · Fra Rune: hvordan bygge vinsj med TRE og TAU (v2.524)
+VINSJ-knappen kommer først når tauet går over en TRINSE, og TRINSE først når knuten har tau. Det sto ingen steder. `mcStep` i `matcourse_logic.js` finner neste steg, `drawMcStep` tegner det. Borte når delen virker.
+
+### [x] R447 · Fra Rune: videoklipp av turen over broen (v2.524)
+Runes valg: knappen vises både når broen holder og når Tiny faller, og bare filmen er med (ingen knapper). `clip_view.js` tar opp 3D-bildet med MediaRecorder, `build.js` spiller turen på nytt og setter resultatet tilbake etterpå. Ikke prøvd på iPhone ennå: Rune må teste opptak, lyd og delemenyen der.
+
 ### [x] R446 · Fra Rune: oppdrag i Verkstedet (v2.523)
 Runes valg: seks oppdrag, alle åpne, én stjerne for hvert. `verktask_logic.js` har kravene og en løsning per oppdrag; `test_verktask.mjs` viser at løsningen består og at en flat vei av TRE ikke gjør det. Sekken er MONSTER der en flat vei ellers ville holdt. Neste: R447, videoklipp av gangen over broen (knapp på resultatkortet, både når broen holder og når Tiny faller, bare filmen uten knapper).
 
