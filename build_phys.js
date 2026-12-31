@@ -78,7 +78,7 @@ export function createSim(def, opts = {}) {
   const sorted = [...def.placed].sort((a, b) => (a.type < b.type ? -1 : a.type > b.type ? 1 : 0) || q6(a.u) - q6(b.u) || q6(a.v) - q6(b.v) || q6(a.rot) - q6(b.rot) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   for (const part of sorted) {
     const t = part.type, M = mat(t), lay = layout(t), bi = bodies.length, chain = isChain(t), rad = chain && M.d > 1 ? Math.max(PR, partType(t).h / 2) : PR;   // høye bjelker (dybde > 1) har tykke kuler så formen og kontakten stemmer med tegningen
-    const idx = lay.map((q) => { const w = toWorldPt(part, q.x, q.y); const k = mk(w.u, w.v, 1 / M.m, rad, bi); P[k].lx = q.x; P[k].ly = q.y; P[k].sx = 0; P[k].sy = 0; if (M.damp) P[k].d = M.damp; if (SCALM < 1 && /^rod_steel_/.test(t)) P[k].sc = 1;   /* R329: hel stålstav dempes (en brukket eller fallende bit faller fritt) */ if (famG !== null && chain && !partType(t).pivot) P[k].g = famG; return k; });
+    const idx = lay.map((q) => { const w = toWorldPt(part, q.x, q.y); const k = mk(w.u, w.v, 1 / (part.m > 0 ? part.m : M.m) /* R441: loddet er lettere enn vekten */, rad, bi); P[k].lx = q.x; P[k].ly = q.y; P[k].sx = 0; P[k].sy = 0; if (M.damp) P[k].d = M.damp; if (SCALM < 1 && /^rod_steel_/.test(t)) P[k].sc = 1;   /* R329: hel stålstav dempes (en brukket eller fallende bit faller fritt) */ if (famG !== null && chain && !partType(t).pivot) P[k].g = famG; return k; });
     const pen = SV.pen && chain && parseRod(t)?.mat === 'wood' ? SV.pen : null;   // R323: BLYANT (tre-stav) tåler mer med stiv løser (build_materials.js PENCIL)
     const bk0 = part.k > 1 ? part.k : 1, bk = bk0 * (pen ? pen.comp : 1), bkT = bk0 * (pen ? pen.tens : 1), bkM = bk0 * (pen ? pen.bend : 1), ty = partType(t), body = { id: part.id, bi, oi: orig.get(part.id), type: t, kind: chain ? 'chain' : 'rect', idx, groups: [], alpha: M.alpha ?? 1, mcap: (M.mcap || (M.snap || 99) * 100) * strength * bkM, comp: 0, stress: 0, creakT: -9, broken: false, part,
       pcr: chain ? (M.rope ? Infinity : buckleLoad(t, ty.w, ty.h) * strength * axialK * bk) : 0, tcap: chain ? tensionCap(t, ty.h) * strength * axialK * bkT : 0, ccapC: chain ? (M.rope ? Infinity : crushCap(t, ty.h) * strength * axialK * bk) : 0, ccap: chain ? 0 : crushCap(t, Math.min(ty.w, ty.h)) * strength,   // R49a2: knekk-, strekk- og knusekapasitet
@@ -128,6 +128,8 @@ export function createSim(def, opts = {}) {
   }
   const pinPt = (q) => { const P1 = P[q.i], P2 = P[q.j], dx = P2.x - P1.x, dy = P2.y - P1.y; return { x: P1.x + q.a * dx - q.b * dy + q.ox, y: P1.y + q.a * dy + q.b * dx + q.oy }; };
 
+  const pathPt = (q) => { let x = 0, y = 0; for (const [i, w] of q) { x += P[i].x * w; y += P[i].y * w; } return { x, y }; };   // R441
+  const pathLen = (pts) => { let L = 0, a = pathPt(pts[0]); for (let k = 1; k < pts.length; k++) { const b = pathPt(pts[k]); L += Math.hypot(b.x - a.x, b.y - a.y); a = b; } return L; };
   // koblinger
   const links = [];
   // R30: en vippe har et fast dreiepunkt i midten (ligger som et skjult ledd mot underlaget, så den svinger fritt men faller ikke)
@@ -138,6 +140,12 @@ export function createSim(def, opts = {}) {
   const origLink = new Map((def.links || []).map((l, i) => [l.id, i]));
   for (const l of [...linkOrder, ...pivots]) {
     const ai = bodyOf.get(l.a); if (ai === undefined) continue;
+    if (l.path) {      // R441: tau over ett eller flere hjul som sitter i broen. Hvert punkt er festet til en del (to nabokuler, eller toppen av loddet) eller i et feste; summen av strekkene er konstant, og tauet drar bare
+      const pts = l.path.map((q) => { if (!q.b) return [[pin(q.g.u, q.g.v), 1]]; const b = bodyOf.get(q.b); if (b === undefined) return null; const Bd = bodies[b]; if (q.whole) { const top = Math.max(...Bd.idx.map((i) => P[i].ly)), t = Bd.idx.filter((i) => P[i].ly > top - 1e-6); return t.map((i) => [i, 1 / t.length]); } const w = toWorldPt(Bd.part, q.l.x, q.l.y), t = pinAt(b, w.u, w.v); return t.i === t.j ? [[t.i, 1]] : [[t.i, 1 - t.a], [t.j, t.a]]; });
+      if (pts.some((q) => !q)) continue; const c = { type: 'path', pts, rest: 0, link: null, lam: 0, bar: true }, bs = l.path.filter((q) => q.b).map((q) => bodyOf.get(q.b)), M = mat(l.type);
+      const link = { id: l.id, oi: origLink.get(l.id) ?? 1e9, la: l.la, lb: null, kind: 'pulley', a: ai, b: bs.find((x) => x !== ai) ?? -1, cons: [c], broken: false, over: 0, snap: M.st * partType(l.type).h * strength / AXIAL_CAL, pa: pts.find((q) => P[q[0][0]].w)[0][0], pb: pts[pts.length - 1][0][0], path: pts, hidden: false, wa: toWorldPt(bodies[ai].part, l.la.x, l.la.y), wb: null };
+      link.wb = pathPt(pts[pts.length - 1]); link.wb = { u: link.wb.x, v: link.wb.y }; c.link = link; c.rest = pathLen(pts) + 0.02; cons.push(c); links.push(link); continue;
+    }
     const bi = l.b ? bodyOf.get(l.b) : -1; if (l.b && bi === undefined) continue;
     const A = bodies[ai].part, wa = toWorldPt(A, l.la.x, l.la.y), B = l.b ? bodies[bi].part : null;
     const wb = l.b ? toWorldPt(B, l.lb.x, l.lb.y) : { u: l.g.u, v: l.g.v };
@@ -327,7 +335,15 @@ export function createSim(def, opts = {}) {
     for (const i of c.A) { const p = P[i], f = p.w * dl / c.A.length / d1; p.x += f * ax; p.y += f * ay; }
     for (const i of c.B) { const p = P[i], f = p.w * dl / c.B.length / d2; p.x += f * bx; p.y += f * by; }
   }
+  function solvePath(c) {   // R441: summen av strekkene holdes under rest. Kraften i hvert punkt er forskjellen mellom retningene ut og inn, så et hjul får vinkelhalveringen av tauene
+    const n = c.pts.length, q = c.pts.map(pathPt), gx = new Array(n).fill(0), gy = new Array(n).fill(0); let L = 0, ws = 0;
+    for (let k = 0; k + 1 < n; k++) { const dx = q[k + 1].x - q[k].x, dy = q[k + 1].y - q[k].y, d = Math.hypot(dx, dy); if (d < 1e-6) continue; L += d; gx[k] -= dx / d; gy[k] -= dy / d; gx[k + 1] += dx / d; gy[k + 1] += dy / d; }
+    if (L <= c.rest) return; const at = XB > 0 && STIFF.rope > 0 ? STIFF.rope / (curH * curH) : 0;
+    for (let k = 0; k < n; k++) { const g2 = gx[k] * gx[k] + gy[k] * gy[k]; for (const [i, w] of c.pts[k]) ws += P[i].w * w * w * g2; } if (!ws) return;
+    const s = (L - c.rest - at * c.lam) / (ws + at); if (s <= 0) return; c.lam += s; for (let k = 0; k < n; k++) for (const [i, w] of c.pts[k]) { const p = P[i]; p.x -= p.w * w * s * gx[k]; p.y -= p.w * w * s * gy[k]; }
+  }
   function solveCon(c) {
+    if (c.type === 'path') return solvePath(c);
     if (c.type === 'pin') return solvePin(c);
     if (c.off) return;
     if (c.type === 'band') return solveBand(c);
@@ -437,6 +453,10 @@ export function createSim(def, opts = {}) {
       const nx = dx / d, ny = dy / d, dv = (((a.x - a.px) - (b.x - b.px)) * nx + ((a.y - a.py) - (b.y - b.py)) * ny) * c.ed;
       a.px += nx * dv * a.w / ws; a.py += ny * dv * a.w / ws; b.px -= nx * dv * b.w / ws; b.py -= ny * dv * b.w / ws;
     }
+    if (PULLEY.fric > 0) for (const c of cons) if (c.type === 'path' && !c.link.broken) {      // R441: litt friksjon i hjulene: forskjellen i fart langs tauet på de to endene dempes, så loddet ikke svinger for alltid
+      const n = c.pts.length, end = (k, m) => { const a = pathPt(c.pts[k]), b = pathPt(c.pts[m]), d = Math.hypot(a.x - b.x, a.y - b.y) || 1, x = (a.x - b.x) / d, y = (a.y - b.y) / d; let v = 0; for (const [i, w] of c.pts[k]) v += ((P[i].x - P[i].px) * x + (P[i].y - P[i].py) * y) * w; return { k, x, y, v }; };
+      const a = end(0, 1), b = end(n - 1, n - 2), s = (a.v - b.v) / 2 * PULLEY.fric; for (const [e, z] of [[a, 1], [b, -1]]) for (const [i] of c.pts[e.k]) if (P[i].w) { P[i].px += e.x * s * z; P[i].py += e.y * s * z; }
+    }
     if (PULLEY.fric > 0) for (const c of cons) if (c.type === 'pulley' && !c.link.broken) {      // R51: liten friksjon over hjulet: demper glidningen (forskjellen i fart langs tauet på de to sidene)
       const a = mean(c.A), b = mean(c.B), w = P[c.w], ax = a.x - w.x, ay = a.y - w.y, bx = b.x - w.x, by = b.y - w.y, d1 = Math.hypot(ax, ay), d2 = Math.hypot(bx, by); if (d1 + d2 < c.rest - 1e-3 || d1 < 1e-9 || d2 < 1e-9) continue;
       const n1x = ax / d1, n1y = ay / d1, n2x = bx / d2, n2y = by / d2; let ra = 0, rb = 0;
@@ -455,6 +475,7 @@ export function createSim(def, opts = {}) {
     const edges = [];
     for (const l of links) {
       if (l.broken) continue; const a = nodeOf[l.pa]; if (a < 0) continue;
+      if (l.path) { const ns = l.path.map((q) => nodeOf[q[0][0]]); if (ns.some((n, i) => n < 0 && !P[l.path[i][0][0]].w)) nodes[a].anchor = true; for (const n of ns) if (n >= 0 && n !== a) edges.push([a, n]); continue; }   // R441
       if (l.kind === 'pulley') { nodes[a].anchor = true; const b = nodeOf[l.pb]; if (b >= 0) nodes[b].anchor = true; continue; }
       if (l.b < 0) { nodes[a].anchor = true; continue; }
       const b = nodeOf[l.pb]; if (b >= 0) edges.push([a, b]);
@@ -646,7 +667,7 @@ export function createSim(def, opts = {}) {
     });
     return {
       parts, figure: figOf(V0), ...(veh.length > 1 ? { figures: veh.filter((V) => V.live).map(figOf) } : {}),
-      links: links.filter((l) => !l.hidden).sort((x, y) => x.oi - y.oi).map((l) => ({ id: l.id, kind: l.kind, broken: l.broken, stress: l.stress || 0, ...(fam ? { warn: l.broken ? 0 : warnOf(l.gw) } : {}), a: { u: P[l.pa].x, v: P[l.pa].y }, b: { u: P[l.pb].x, v: P[l.pb].y }, len: l.kind === 'rope' || l.kind === 'band' || l.kind === 'spring' || l.kind === 'pulley' ? l.cons[0].rest : 0, ...(l.pw !== undefined ? { w: { u: P[l.pw].x, v: P[l.pw].y } } : {}) })),
+      links: links.filter((l) => !l.hidden).sort((x, y) => x.oi - y.oi).map((l) => ({ id: l.id, kind: l.kind, broken: l.broken, stress: l.stress || 0, ...(fam ? { warn: l.broken ? 0 : warnOf(l.gw) } : {}), a: { u: P[l.pa].x, v: P[l.pa].y }, b: { u: P[l.pb].x, v: P[l.pb].y }, len: l.kind === 'rope' || l.kind === 'band' || l.kind === 'spring' || l.kind === 'pulley' ? l.cons[0].rest : 0, ...(l.path ? (() => { const path = l.path.map((q) => { const p = pathPt(q); return { u: p.x, v: p.y }; }); return { path, a: path[0], w: path[1], b: path[path.length - 1] }; })() : {}), ...(l.pw !== undefined ? { w: { u: P[l.pw].x, v: P[l.pw].y } } : {}) })),
     };
   }
   const drain = () => events.splice(0, events.length);

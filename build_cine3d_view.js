@@ -2,6 +2,7 @@
 // build.js kaller begin/frame/finish/stop og videresender berøring; main.js henter kameraet med cam() (blandet med sidevisningen via k).
 // Broen tegnes fra fysikkens pose hvert bilde (samme deler, nedbøyning og brudd som byggeskjermen), som ÉN InstancedMesh med farge per del:
 // ingen nye shadere midt i prøven (meshen ligger i scenen fra start, så forvarmingen i main.js kompilerer den), og ingen nye objekter per bilde.
+import { isLoadId, ropeBits, WHEEL } from './grid_wheel_logic.js';   // R441
 import { isSpringRod, coilLine, coilsOf, COIL } from './build_spring_logic.js';   // R440
 import { createCine3d, cine3dLog, CINE3D, shotName } from './build_cine3d_logic.js';
 import { CALMFILM, createCalmCine } from './build_calmcine_logic.js';   // R389: ett rolig bilde fra siden
@@ -99,6 +100,7 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
     }
   }
   // broen slik fysikken har den nå: pose = sim.pose() (bøyningen som tegnes), pass = id-er med rollen bjelke/tau (smalere, bak veibanen)
+  const ROPE_COL = new THREE.Color(0xc79a5a), HUB_COL = new THREE.Color(0x4a4a56), AXLE_COL = new THREE.Color(0xd7c9a6);
   const CAR_COL = new THREE.Color(0xe0483a), WHEEL_COL = new THREE.Color(0x2a2a30);
   function drawBridge(site, pose, pass, depth, cars = null, ip = null) {
     n = 0; no = 0; nCars = 0; ng = 0; nLand = 0; obs.length = 0; if (!site || !pose) { mesh.count = 1; return 0; }
@@ -108,6 +110,7 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
     for (const p of pose.parts || []) {
       pi++; glowNow = glowOf.size ? glowOf.get(p.id) || 0 : 0; if (glowNow > 0) ng++; const t = partType(p.type), beam = !!pass && pass.has(p.id), col = colOf(p.type, beam), dep = beam ? bd : depth, z = beam ? bz : sz, hh = t.h * (beam ? BEAM_NARROW : 1);
       if (isSpringRod(p.type) && p.pts?.length > 1) { const e = chainEnds(p.pts, p.pts); if (e) coil(e[0], e[e.length - 1], sx, sy, bz, t.w, colOf(p.type, false), bitKey(pi)); continue; }
+      if (isLoadId(p.id)) { partLook(p); put(sx + p.u, sy + p.v, bz, p.rot || 0, t.w, t.h, bd, colOf(p.type, false), 0, true, bitKey(pi)); continue; }   // R441: loddet henger i stripa til bjelkene
       partLook(p);
       if (p.kind === 'chain') {
         let si = -1;
@@ -120,6 +123,10 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
     glowNow = 0; kd = atlas && texOn() ? KIND.rope : KIND.plain; ku = 0; kt = 1;
     for (const l of pose.links || []) {   // tau, strikk, fjær og trinse: tynne snorer foran
       if (l.broken || !(l.kind === 'rope' || l.kind === 'band' || l.kind === 'spring' || l.kind === 'pulley')) continue;
+      if (l.path) {   // R441: tauet over hjulene, og hvert hjul som to kryssede plater (åttekant)
+        for (const q of ropeBits(l.path)) put(sx + q.u, sy + q.v, bz + bd / 2, q.a, q.len + 0.05, 0.14, 0.14, ROPE_COL, l.stress || 0);
+        const k0 = kd; kd = KIND.plain; for (const w of l.path.slice(1, -1)) { for (const a of [0, Math.PI / 4, Math.PI / 2, Math.PI * 3 / 4]) put(sx + w.u, sy + w.v, bz + bd / 2, a, WHEEL.r * 1.85, WHEEL.r * 0.77, 0.2, HUB_COL, 0); put(sx + w.u, sy + w.v, bz + bd / 2 + 0.08, 0, 0.18, 0.18, 0.16, AXLE_COL, 0); } kd = k0; continue;
+      }
       const a = l.a, b = l.w || l.b, du = b.u - a.u, dv = b.v - a.v; put(sx + (a.u + b.u) / 2, sy + (a.v + b.v) / 2, sz + depth / 2 - 0.1, Math.atan2(dv, du), Math.hypot(du, dv), 0.08, 0.08, colOf('rope', false), l.stress || 0);
     }
     glowNow = 0; kd = KIND.plain; obs.length = no; nCars = (cars || []).length;

@@ -3,8 +3,8 @@
 // Knappene og handlingene er de samme som før (build_roles_view.js, grid_swap_view.js, grid_mirror_view.js, buildux_view.js):
 // denne modulen bare flytter dem (CSS med !important over de innebygde posisjonene) og regner ut plassene.
 // Delt kode (R101): gjelder alle rutenett-steder med den nye byggeskjermen (broene og Byggeskolen).
-export const SELBAR = { h: 48, gap: 4, pad: 6, max: 56, min: 36, units: { role: 2, swap: 1.5, copy: 1, del: 1 } };
-const SEL = { role: '.rolebtn', swap: '.gsw', copy: '.bux .bxcopy', del: '.bux .bxdel' };
+export const SELBAR = { h: 48, gap: 4, pad: 6, max: 56, min: 36, units: { wheel: 2, load: 1.8, role: 2, swap: 1.5, copy: 1, del: 1 } };
+const SEL = { wheel: '.gwheel', load: '.gload', role: '.rolebtn', swap: '.gsw', copy: '.bux .bxcopy', del: '.bux .bxdel' };
 const NOT = { copy: ':not(.put)' };   // KOPIER i lim inn-modus (LEGG HER) følger fortsatt kopien på brettet
 const dock = (k) => `#bld.selbar ${SEL[k]}.show${NOT[k] || ''}{position:fixed!important;left:var(--sb-${k}-x)!important;top:var(--sb-y)!important;width:var(--sb-${k}-w)!important;height:${SELBAR.h}px!important;transform:none!important;margin:0!important;padding:0!important;border-radius:14px!important;min-width:0!important;z-index:6!important;overflow:hidden}`;
 export const selbarCss = () => `

@@ -28,7 +28,8 @@ export function chBreaks(c, { rods = [], cost = 0 } = {}) {
 // ---------- stedene ----------
 // ch = utfordringen på gapet: blir et vanlig oppdrag (grid_stage.js), så kostnadslinja og stavtelleren virker som ellers
 export function applyCh(site, ch) {
-  const c = cleanCh(ch), on = chActive(c), g = site.grid; g.mats = on ? c.mats.slice() : [...VERK.mats]; g.cable = g.mats.includes('cable');
+  const c = cleanCh(ch), on = chActive(c), g = site.grid; g.mats = on ? c.mats.slice() : [...VERK.mats]; g.cable = g.mats.includes('cable'); g.kinds = true;   // R441: TRINSE og LODD
+ 
   if (on && (c.rods || c.cost)) g.stage = { loads: ['figure'], massK: 1, budget: c.cost || VERK.cost.max, ...(c.rods ? { maxRods: c.rods } : {}) }; else delete g.stage;
   return site;
 }

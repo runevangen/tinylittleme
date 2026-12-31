@@ -38,6 +38,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R441 · Fra Rune: TRINSE og LODD i Verkstedet (v2.518)
+Runes valg: en knute gjøres til hjul (ingen ny materialknapp), og tauet kan gå til broen eller til et lodd. Knuten får `kind: 'wheel' | 'load'` (`grid_wheel_logic.js`), og bare prøven, rommet og kostnaden leser det. Målt på Middels gap med to tårn: loddene løfter veien 0,4, monstersekken heiser loddene 2, tauet er like langt hele tiden, 0 brudd. Neste: vindebro.
+
 ### [x] R440 · Fra Rune: FJÆR som materiale i Verkstedet (v2.517)
 Runes valg: fjær, trinse og vindebro i dagens byggeskjerm, én del om gangen, fjæren først, og Verkstedet først (de andre brettene når Rune er fornøyd).
 Bygd: `spring` sist i `GRID_MATS`; bindingen `elast` i `build_phys.js` (kraft = `elast` · tøyning begge veier, aldri kortere enn `minFrac`, dempet med `ed`); staven holdes rett på tvers. Aldri gulv, ryker ikke. Spiral i 3D, sikksakk på byggeflaten, lyden `bspring`.

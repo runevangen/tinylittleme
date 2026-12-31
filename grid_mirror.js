@@ -33,16 +33,16 @@ export function mirrorPlan(B, mode = 'add', budget = null) {
   const G = B.rg, ax = mirrorAxis(B.site); if (ax == null) return { ok: false, why: 'noaxis' };
   const userRods = G.rods.filter(userRod); if (!userRods.length) return { ok: false, why: 'empty' };
   const W = gridClone(G), pm = pointMap(B.site), flip = mode === 'flip', map = new Map(); let nodes = 0, rods = 0;
-  if (flip) { W.rods = W.rods.filter((r) => r.deck); W.nodes = W.nodes.filter((n) => !userNode(n)); }
+  if (flip) { W.rods = W.rods.filter((r) => r.deck); W.nodes = W.nodes.filter((n) => !userNode(n)); for (const n of W.nodes) delete n.kind; }
   const need = new Set(userRods.flatMap((r) => [r.a, r.b])); for (const n of G.nodes) if (userNode(n)) need.add(n.id);
   for (const n of G.nodes) {
     if (!need.has(n.id)) continue;
     const p = findPt(pm, 2 * ax - n.u, n.v); if (!p) return { ok: false, why: 'out' };
     const ex = nodeAt(W, p.u, p.v);
-    if (ex) { if (userNode(n) !== userNode(ex)) return { ok: false, why: 'anchor' }; map.set(n.id, ex.id); continue; }
+    if (ex) { if (userNode(n) !== userNode(ex)) return { ok: false, why: 'anchor' }; map.set(n.id, ex.id); if (n.kind && !ex.kind && userNode(n) === userNode(ex)) { ex.kind = n.kind; nodes++; } continue; }   // R441: hjul og lodd speiles med
     if (!userNode(n)) return { ok: false, why: 'anchor' };   // et anker som ikke har et anker som speilbilde
     if (W.nodes.length >= MAX_NODES) return { ok: false, why: 'max' };
-    const nn = { id: 'kn' + W.n++, u: p.u, v: p.v }; W.nodes.push(nn); map.set(n.id, nn.id); nodes++;
+    const nn = { id: 'kn' + W.n++, u: p.u, v: p.v, ...(n.kind ? { kind: n.kind } : {}) }; W.nodes.push(nn); map.set(n.id, nn.id); nodes++;
   }
   for (const r of userRods) {
     const a = map.get(r.a), b = map.get(r.b); if (!a || !b || a === b || rodBetween(W, a, b)) continue;
@@ -105,7 +105,7 @@ export function copyPlan(B, sel, du, dv, budget = null) {
     const p = findPt(pm, n.u + du, n.v + dv); if (!p) return fail('out');
     const ex = nodeAt(W, p.u, p.v); if (ex) { map.set(id, ex.id); continue; }
     if (W.nodes.length >= MAX_NODES) return fail('max');
-    const nn = { id: 'kn' + W.n++, u: p.u, v: p.v }; W.nodes.push(nn); map.set(id, nn.id); made.push(nn.id);
+    const nn = { id: 'kn' + W.n++, u: p.u, v: p.v, ...(n.kind ? { kind: n.kind } : {}) }; W.nodes.push(nn); map.set(id, nn.id); made.push(nn.id);
   }
   let rods = 0;
   for (const id of sel.rods) {

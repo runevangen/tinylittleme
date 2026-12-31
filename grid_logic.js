@@ -7,6 +7,7 @@
 //    Tre er billig og svakt, stål sterkt og dyrt, tau bærer bare strekk.
 // Bygget ligger som `B.rg = { step, nodes, rods }` og speiles til vanlige `B.placed` / `B.links` (derive), så PRØV, kostnad, stjerner, verden, lagring og deling bruker det som før.
 import { siteAnchors, partType, pushHist, undo, toB64, fromB64, fnv, CODE_MAX, CODE_PREFIX, CODE_MAX_PARTS, CODE_MAX_LINKS, normRot } from './build_logic.js';
+import { loadId, wheelDef, cleanKind, kindsOn, hasKinds, KINDS } from './grid_wheel_logic.js';   // R441: trinse og lodd
 import { bracedRods, BRACE } from './grid_brace_logic.js';   // R238: avstivning
 import { GRID_MATS, GRID_MAT, rodType, parseRod, rodPrice } from './build_materials.js';
 import { ROLEOPT, ROLE_FLOOR, ROLE_BEAM, ROLE_ROPE, isChoice, roleCode, roleFromCode, tiltRole, ROLE_MAX_TILT, ROLE_STAIR_TILT, nextRole, classicPass, partRole, roleCount } from './build_roles.js';   // R157: gulv / bjelke / tau
@@ -173,12 +174,13 @@ export function gSetRole(B, id, role) {
 // stavene lasten og figuren går forbi (alt som ikke er gulv). Tom når ordningen er slått av (⚙ → Admin).
 export function loadPass(B) { if (!GRIDOPT.pass || !B.rg) return []; const roles = rodRoles(B); return B.rg.rods.filter((r) => roles.get(r.id) !== ROLE_FLOOR).map((r) => r.id); }
 // R157: felles for begge byggere: id-ene som ikke er gulv, rollen til en del, og rollefordelingen (til logg og rapport)
-export const passAny = (B) => (isGrid(B) ? loadPass(B) : classicPass(B.placed));
+export const passAny = (B) => (isGrid(B) ? [...loadPass(B), ...B.rg.nodes.filter((n) => n.kind === 'load').map((n) => loadId(n.id))] /* R441: loddene stopper ikke tiny */ : classicPass(B.placed));
 export const roleOfId = (B, id) => { if (isGrid(B)) { const r = rodOf(B.rg, id); return r ? rodRole(B, r) : null; } const p = B.placed.find((q) => q.id === id); return p ? partRole(p) : null; };
 export const roleStats = (B) => roleCount(isGrid(B) ? B.rg.rods.filter((r) => !r.deck).map((r) => ({ role: rodRole(B, r), chosen: rodCanSwitch(r) && isChoice(r.role) })) : B.placed.map((p) => ({ role: partRole(p), chosen: isChoice(p.role) })));
-export const simDef = (B) => ({ site: B.site, placed: B.placed.map((p) => ({ id: p.id, type: p.type, u: p.u, v: p.v, rot: p.rot, ...(p.k > 1 ? { k: p.k } : {}) })), links: B.links, noCollide: noCollide(B), climb: true });   // climb (R285): lasten kan klatre over en liten kant på rutenett-broer (ikke i klassisk bygging)
+export const simDef = (B) => wheelDef(B.rg, baseDef(B));   // R441: hjul og lodd (uten dem: nøyaktig baseDef)
+const baseDef = (B) => ({ site: B.site, placed: B.placed.map((p) => ({ id: p.id, type: p.type, u: p.u, v: p.v, rot: p.rot, ...(p.k > 1 ? { k: p.k } : {}) })), links: B.links, noCollide: noCollide(B), climb: true });   // climb (R285): lasten kan klatre over en liten kant på rutenett-broer (ikke i klassisk bygging)
 // sendes til createSim/runSim; `run` brukes ikke lenger (beholdt så kallene er like). Returnerer { def, passed }: passed = at noen staver slipper lasten forbi
-export function simDefAuto(B) { const def = simDef(B), pass = loadPass(B); return pass.length ? { def: { ...def, loadPass: pass }, passed: true } : { def, passed: false }; }
+export function simDefAuto(B) { const def = baseDef(B), pass = loadPass(B); return pass.length ? { def: wheelDef(B.rg, { ...def, loadPass: pass }), passed: true } : { def: wheelDef(B.rg, def), passed: false }; }
 
 export function setMode(B, mode) {
   const cur = B.mode === 'grid' ? 'grid' : 'classic', to = mode === 'grid' && siteHasGrid(B.site) ? 'grid' : 'classic';
@@ -240,6 +242,11 @@ export function gRemoveNode(B, id) {
   pushHist(B); const ends = G.rods.filter((r) => r.a === id || r.b === id).flatMap((r) => [r.a, r.b]).filter((x) => x !== id);
   G.rods = G.rods.filter((r) => r.a !== id && r.b !== id); G.nodes = G.nodes.filter((q) => q.id !== id); B.lastPruned = pruneOrphans(B, ends); derive(B); return true;
 }
+// R441: gjør en knute til hjul eller lodd (samme valg en gang til = vanlig knute igjen). Kan angres
+export function gSetKind(B, id, kind) {
+  const G = B.rg, n = G && nodeOf(G, id); if (!n || !cleanKind(kind) || !kindsOn(B.site) || (kind === 'load' && (n.fixed || n.deck))) return null;
+  pushHist(B); if (n.kind === kind) delete n.kind; else n.kind = kind; derive(B); return n.kind || 'none';
+}
 // flytt en knute til nærmeste rutenettpunkt; alle staver på den må fortsatt være lovlige
 export function gMoveNode(B, id, u, v) {
   const G = B.rg, n = G && nodeOf(G, id); if (!n) return { ok: false, why: 'same' }; if (n.fixed || n.deck) return { ok: false, why: 'fixed' };
@@ -281,7 +288,7 @@ export function hitRod(G, u, v, scale, px = HIT.rod) {
 
 // ---------- lagring ----------
 const cleanMat = (m) => (GRID_MATS.includes(m) ? m : null);
-export function gridSnapshot(G) { return { ...(G.deck ? { deck: true } : {}), ...(G.dbl ? { dbl: { w: G.dbl.w, brace: G.dbl.brace } } : {}), nodes: userNodes(G).map((n) => [n.id, r3(n.u), r3(n.v)]), rods: userRods(G).map((r) => [r.id, r.a, r.b, r.mat, ...(isChoice(r.role) ? [r.role] : [])]) }; }   // R157: femte felt = valgt rolle
+export function gridSnapshot(G) { return { ...(G.deck ? { deck: true } : {}), ...(G.dbl ? { dbl: { w: G.dbl.w, brace: G.dbl.brace } } : {}), nodes: userNodes(G).map((n) => [n.id, r3(n.u), r3(n.v)]), rods: userRods(G).map((r) => [r.id, r.a, r.b, r.mat, ...(isChoice(r.role) ? [r.role] : [])]), ...(hasKinds(G) ? { kinds: G.nodes.filter((n) => n.kind).map((n) => [n.id, n.kind]) } : {}) }; }   // R157: femte felt = valgt rolle
 // tilbake fra lagring: ukjente eller ulovlige staver kastes. Returnerer et nytt rutenett.
 export function gridFromSnapshot(site, d, maxLen = MAX_LEN) {
   const G = createGrid(site, !!d?.deck), ok = (x) => Number.isFinite(x), pts = latticePoints(site);
@@ -295,6 +302,7 @@ export function gridFromSnapshot(site, d, maxLen = MAX_LEN) {
     if (!rodCheck(G, q[1], q[2], maxLen).ok) continue; G.rods.push({ id: q[0], a: q[1], b: q[2], mat: q[3], ...(isChoice(q[4]) ? { role: q[4] } : {}) });
   }
   G.n = 1 + G.nodes.reduce((m, n) => Math.max(m, +n.id.slice(2) || 0), 0); G.r = 1 + G.rods.reduce((m, r) => Math.max(m, +r.id.slice(2) || 0), 0);
+  if (kindsOn(site)) for (const q of Array.isArray(d?.kinds) ? d.kinds : []) { const n = Array.isArray(q) && nodeOf(G, q[0]), k = cleanKind(q?.[1]); if (n && k && !(k === 'load' && (n.fixed || n.deck))) n.kind = k; }   // R441
   const dbl = cleanDbl(d?.dbl); if (dbl) G.dbl = dbl;   // R123: dobbel bro huskes i lagringen
   return G;
 }
@@ -308,7 +316,7 @@ export function gridExport(B) {
   const isEx = exNodeTest(B.site), order = [...G.nodes.filter((n) => n.fixed && !isEx(n)), ...G.nodes.filter((n) => n.deck), ...userNodes(G), ...G.nodes.filter((n) => n.fixed && isEx(n))], ix = new Map(order.map((n, i) => [n.id, i]));   // ankre, dekk, det du la til, og SIST ekstra fester (R273: koder laget før stedet fikk ekstra fester leses som før)
   const nodes = userNodes(G).map((n) => [Math.round(n.u * 1000), Math.round(n.v * 1000)]);
   const rods = userRods(G).map((r) => [ix.get(r.a), ix.get(r.b), GRID_MATS.indexOf(r.mat), ...(roleCode(r.role) ? [roleCode(r.role)] : [])]);   // R157: fjerde tall = valgt rolle (1 gulv, 2 bjelke); gamle koder har tre
-  const body = toB64(JSON.stringify([G.deck ? CODE_GRID_DECK : CODE_GRID, B.site.id, nodes, rods])), code = `${CODE_PREFIX}${body}.${fnv(body)}`;
+  const body = toB64(JSON.stringify([G.deck ? CODE_GRID_DECK : CODE_GRID, B.site.id, nodes, rods, ...(hasKinds(G) ? [G.nodes.filter((n) => n.kind).map((n) => [ix.get(n.id), KINDS.indexOf(n.kind)])] : [])])), code = `${CODE_PREFIX}${body}.${fnv(body)}`;
   return code.length <= CODE_MAX ? code : null;
 }
 export const exportAny = (B, classic) => (isGrid(B) ? gridExport(B) : classic(B));
@@ -321,7 +329,7 @@ export function gridImport(code, B) {
   const bad = (why) => ({ ok: false, why });
   if (!siteHasGrid(B.site)) return bad('sted');
   if (j[0] === CODE_GRID_DECK && !deckPoints(B.site)) return bad('sted');
-  if (j.length !== 4 || typeof j[1] !== 'string' || !Array.isArray(j[2]) || !Array.isArray(j[3])) return bad('format');
+  if ((j.length !== 4 && !(j.length === 5 && Array.isArray(j[4]) && kindsOn(B.site))) || typeof j[1] !== 'string' || !Array.isArray(j[2]) || !Array.isArray(j[3])) return bad('format');
   if (j[1] !== B.site.id) return bad('sted');
   if (j[2].length > MAX_NODES || j[3].length > MAX_RODS) return bad('verdi');
   const G = createGrid(B.site, j[0] === CODE_GRID_DECK), pts = latticePoints(B.site), anchors = G.nodes.length,
@@ -339,6 +347,7 @@ export function gridImport(code, B) {
     const c = rodCheck(G, a.id, b.id, maxLenOf(B)); if (!c.ok) return bad('verdi');
     G.rods.push({ id: 'st' + G.r++, a: a.id, b: b.id, mat, ...(q.length === 4 ? { role: roleFromCode(q[3]) } : {}) });
   }
+  for (const q of j[4] || []) { const n = Array.isArray(q) && q.length === 2 ? order[q[0]] : null, k = n && KINDS[q[1]]; if (!k || (k === 'load' && (n.fixed || n.deck))) return bad('verdi'); n.kind = k; }   // R441
   void anchors; return { ok: true, grid: G };
 }
 export const importAny = (code, B, classic) => gridImport(code, B) || classic(code, B);

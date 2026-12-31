@@ -7,8 +7,8 @@ const obj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), num = (x) 
 // broens «fingeravtrykk»: samme staver på samme plass gir samme tekst, uansett rekkefølge og interne navn
 export function sigOf(G) {
   const at = new Map(G.nodes.map((n) => [n.id, `${n.u.toFixed(2)},${n.v.toFixed(2)}`]));
-  const rods = G.rods.filter((r) => !r.deck).map((r) => [at.get(r.a), at.get(r.b)].sort().join('>') + r.mat[0] + (r.role ? '!' + r.role : '')).sort();
-  let h = 0x811c9dc5; for (const c of rods.join(';') + (G.dbl ? `|${G.dbl.w}${G.dbl.brace}` : '')) { h ^= c.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+  const rods = G.rods.filter((r) => !r.deck).map((r) => [at.get(r.a), at.get(r.b)].sort().join('>') + (r.mat === 'spring' ? 'f' : r.mat[0]) + (r.role ? '!' + r.role : '')).sort();
+  let h = 0x811c9dc5; for (const c of rods.join(';') + (G.dbl ? `|${G.dbl.w}${G.dbl.brace}` : '') + G.nodes.filter((n) => n.kind).map((n) => '|' + at.get(n.id) + n.kind[0]).sort().join('')) { h ^= c.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
   return `${rods.length}.${h.toString(36)}`;
 }
 export const isEntry = (e) => obj(e) && typeof e.id === 'string' && obj(e.g) && Array.isArray(e.g.rods) && e.g.rods.length > 0;

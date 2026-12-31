@@ -62,16 +62,17 @@ export function zoneRects(o = {}) {
   const avail = ax1 - E - (tx0 + ZONE.delSize + G) - G;   // plass til GULV/BJELKE og KOPIER (smalere med sikre kanter)
   let copyW = ZONE.copyW, roleW = Math.max(120, Math.min(ZONE.roleW, avail - copyW)); if (roleW + copyW > avail) copyW = Math.max(52, avail - roleW);
   out.role = R(tx0 + ZONE.delSize + G, ty(ZONE.roleH), roleW, ZONE.roleH, 'l', 'b');
+  { const kw = Math.floor((roleW - G) / 2); out.wheel = R(out.role.x, ty(ZONE.roleH), kw, ZONE.roleH, 'l', 'b'); out.load = R(out.role.x + roleW - kw, ty(ZONE.roleH), kw, ZONE.roleH, 'l', 'b'); }   // R441: TRINSE og LODD for en knute deler plassen til GULV/BJELKE for en stav
   out.copy = R(out.role.x + roleW + G, ty(ZONE.copyH), copyW, ZONE.copyH, 'l', 'b');
   return out;
 }
 
 // hvilke soner kan vises samtidig? (✕ og slett-i-innliming deler plass; SLOW/PAUSE bare under prøven; materialene og RUTENETT bare mens du bygger)
-export const SIM_ONLY = ['slow', 'pause'], BUILD_ONLY = ['wood', 'steel', 'rope', 'grid'], SHARED = [['del', 'copyx']];
+export const SIM_ONLY = ['slow', 'pause'], BUILD_ONLY = ['wood', 'steel', 'rope', 'grid'], SHARED = [['del', 'copyx'], ['role', 'wheel'], ['role', 'load']];
 export const zonesFor = (rects, sim) => Object.fromEntries(Object.entries(rects).filter(([k]) => (sim ? !BUILD_ONLY.includes(k) : !SIM_ONLY.includes(k))));
 
 // trykkbare knapper (minst ZONE.touch i begge retninger). ⚑ regnes ikke (appens egen knapp).
-export const BUTTONS = ['back', 'next', 'more', 'info', 'trash', 'undo', 'wood', 'steel', 'rope', 'grid', 'try', 'pause', 'slow', 'tpl', 'lhint', 'del', 'copyx', 'role', 'copy'];
+export const BUTTONS = ['back', 'next', 'more', 'info', 'trash', 'undo', 'wood', 'steel', 'rope', 'grid', 'try', 'pause', 'slow', 'tpl', 'lhint', 'del', 'copyx', 'role', 'wheel', 'load', 'copy'];
 
 // kontroll: overlapp (med mellomrom), for små trykkflater og alt innenfor skjermen. Gir lister med navn.
 export function checkZones(rects, o = {}, sim = false) {
@@ -95,9 +96,9 @@ export const ZONE_SEL = {
   wood: '.bux .bxmat[data-slot="1"]', steel: '.bux .bxmat[data-slot="2"]', rope: '.bux .bxmat[data-slot="3"]',   /* R252: plassene følger de synlige materialene */ grid: '.cnrgrid',
   try: '.bux .bxgo .try', pause: '.bux .bxgo [data-bx="pause"]', slow: '.bux .bxgo [data-bx="slow"]',
   plate: '.bxplate', name: '.bux .bxname', hint: '.hint,.lhsteps', tpl: '.btpl', zoom: '.zoom', lhint: '.lhint',
-  del: '.bux .bxdel', copyx: '.bux .bxcopyx', role: '.rolebtn', copy: '.bux .bxcopy',
+  del: '.bux .bxdel', copyx: '.bux .bxcopyx', role: '.rolebtn', wheel: '.gwheel', load: '.gload', copy: '.bux .bxcopy',
 };
-const SIZED = new Set(['back', 'next', 'more', 'info', 'trash', 'undo', 'grid', 'try', 'pause', 'slow', 'del', 'copyx', 'role', 'copy', 'tpl', 'wood', 'steel', 'rope']);   // fast bredde og høyde
+const SIZED = new Set(['back', 'next', 'more', 'info', 'trash', 'undo', 'grid', 'try', 'pause', 'slow', 'del', 'copyx', 'role', 'wheel', 'load', 'copy', 'tpl', 'wood', 'steel', 'rope']);   // fast bredde og høyde
 // ett CSS-sett for rektangelet r: anker til venstre/høyre og topp/bunn så det følger det synlige viewport (R231) og sikre kanter
 export function ruleOf(key, r, o = {}) {
   const imp = '!important', side = r.ax === 'r' ? `right:${Math.round(o.w - r.x - r.w)}px${imp};left:auto${imp}` : `left:${r.x}px${imp};right:auto${imp}`, vert = r.ay === 'b' ? `bottom:${Math.round(o.h - r.y - r.h)}px${imp};top:auto${imp}` : `top:${r.y}px${imp};bottom:auto${imp}`;
@@ -120,6 +121,7 @@ export function zoneCss(rects, o = {}) {
   z.push(`${pre}.zoom button{width:${zb}px!important;height:${zb}px!important;min-width:0!important}`);
   z.push(`${pre}.bux .bxmat button{width:${ZONE.mat}px!important;height:${ZONE.mat}px!important;min-width:0!important}`);
   z.push(`${pre}.bux .bxmat{display:flex;flex-direction:column;align-items:center}`);
+  z.push(`${pre}.gkind{padding:0 2px!important}${pre}.gkind svg{display:none}`);   // R441
   z.push(`${pre}.bux .bxcopy{padding:0 8px!important;white-space:nowrap}`);
   // MALER-kortet åpner rett under knappen i øvre høyre hjørne av byggeområdet
   const t = rects.tpl; if (t) z.push(`${pre}.btplcard{left:auto!important;margin:0!important;right:${Math.round(o.w - t.x - t.w)}px!important;top:${t.y + t.h + ZONE.gap}px!important;max-height:calc(100% - ${t.y + t.h + 2 * ZONE.gap}px)!important}`);
