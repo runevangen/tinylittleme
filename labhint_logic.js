@@ -27,7 +27,7 @@ export function gridGhostOf(site) {
   const s = gridSolutionOf(site); if (!s) return null;
   const an = Array.isArray(site.grid.anchors) && site.grid.anchors.length ? site.grid.anchors : (site.anchors || []), pts = [...an.map((a) => ({ u: a.u, v: a.v })), ...(s.nodes || []).map((n) => ({ u: n[0], v: n[1] }))];
   if (s.rods.some((r) => !pts[r[0]] || !pts[r[1]])) return null;
-  return { name: s.name || '', na: an.length, pts, rods: s.rods.map((r) => ({ a: pts[r[0]], b: pts[r[1]], mat: r[2] })) };
+  return { name: s.name || '', na: an.length, pts, ...(Array.isArray(s.kinds) ? { kinds: s.kinds.filter((k) => pts[k[0]]) } : {}) /* R444: TRINSE, LODD og VINSJ i løsningen */, rods: s.rods.map((r) => ({ a: pts[r[0]], b: pts[r[1]], mat: r[2] })) };
 }
 // R243: steg for steg. Stegene lages av løsningsdataene (stavenes rekkefølge og materiale), ikke håndskrevet per sted. Punktene får navn: venstre/høyre anker (to ankre) eller anker 1.. , og knutene A, B, ...
 export function pointRefs(site, gg = gridGhostOf(site)) {

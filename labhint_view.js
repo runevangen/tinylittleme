@@ -87,6 +87,7 @@ export function drawGridGhost(g, gg, sx, o = {}) {
       g.fillStyle = on ? '#ffd23f' : 'rgba(30,22,64,.92)'; g.fillRect(mx - w / 2, my - 10, w, 20); g.lineWidth = 2; g.strokeStyle = col; g.strokeRect(mx - w / 2, my - 10, w, 20);
       g.fillStyle = on ? '#2b1f00' : '#fff'; g.fillText(short ? String(st.n) : lbl(st), mx, my + 1);
     });
+    for (const [i, kind] of gg.kinds || []) { const q = sx(gg.pts[i].u, gg.pts[i].v), tx = T('kind.' + kind), w = g.measureText(tx).width + 12; g.fillStyle = 'rgba(30,22,64,.95)'; g.fillRect(q.x - w / 2, q.y - 38, w, 20); g.strokeStyle = '#ffd23f'; g.lineWidth = 2; g.strokeRect(q.x - w / 2, q.y - 38, w, 20); g.fillStyle = '#ffd23f'; g.fillText(tx, q.x, q.y - 27); }   // R444
     // knutene får bokstav (A, B, ...) inni ringen; ankrene har navn i steg-linja
     const na = gg.na || 0;
     gg.pts.forEach((p, i) => { if (i < na) return; const q = sx(p.u, p.v); g.fillStyle = '#fff'; g.fillText(String.fromCharCode(65 + ((i - na) % 26)), q.x, q.y + 1); });

@@ -23,6 +23,6 @@ export function labSync(root, T, info, nm, reached, tag = '') {   // tag: R126 �
   if (el) el.textContent = `${reached ? '🚩 ' : ''}${T('lab.bar', { n: info.n, of: info.of, name: nm })}${tag ? ' ' + tag : ''}`;
   const s = q('site'), a = q('all'), p = q('prev'), n = q('next');
   if (s) s.textContent = T('lab.resetSite'); if (a) a.textContent = T('lab.resetAll');
-  const g = q('gap'); if (g) g.textContent = T(info.free ? 'lab.toMain' : 'lab.toGaps');   // R423: rett til (og fra) «Nye gap», som er åpne uten å ta stedene før
+  const g = q('gap'); if (g) g.textContent = T(info.mats ? 'mc.all' : info.free ? 'lab.toMain' : 'lab.toGaps');   // R423: rett til (og fra) «Nye gap», som er åpne uten å ta stedene før
   if (p) p.setAttribute?.('aria-label', T('lab.prev')); if (n) n.setAttribute?.('aria-label', T('lab.next'));
 }
