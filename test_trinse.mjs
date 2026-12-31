@@ -31,7 +31,7 @@ const A = bygg(S[1], [...vei, ...mast, ...tau]); assert.ok(!('kinds' in gridSnap
 
 // knappene, hva som mangler, og ANGRE
 const topp = A.at([-4.5, 4.5]), ende = A.at([-6.75, 4.5]), midt = A.at([0, 0]);
-assert.deepEqual(kindChoices(A.site, A.rg, topp), { now: null, wheel: true, load: true }); assert.equal(kindChoices(A.site, A.rg, midt).wheel, false, 'ingen trinse uten tau'); assert.equal(kindChoices(A.site, A.rg, A.at([-4.5, 0])).load, false, 'ikke lodd i et feste');
+assert.deepEqual(kindChoices(A.site, A.rg, topp), { now: null, wheel: true, load: true, winch: false }); assert.equal(kindChoices(A.site, A.rg, midt).wheel, false, 'ingen trinse uten tau'); assert.equal(kindChoices(A.site, A.rg, A.at([-4.5, 0])).load, false, 'ikke lodd i et feste');
 assert.equal(wheelLack(A.rg, midt), 'ropes'); assert.equal(wheelLack(A.rg, topp), 'end', 'løs tauende'); assert.equal(gSetKind(A, topp, 'wheel'), 'wheel'); assert.equal(wheelWorks(A.rg, topp), false); assert.equal(gSetKind(A, ende, 'load'), 'load'); assert.equal(wheelWorks(A.rg, topp), true);
 assert.ok(gUndo(A)); assert.equal(wheelWorks(A.rg, topp), false); assert.equal(gSetKind(A, topp, 'wheel'), 'none', 'samme knapp igjen = vanlig knute'); assert.ok(gUndo(A));
 { const X = bygg(S[1], [[[-4.5, 0], [-2.25, 2.25], r], [[-2.25, 2.25], [0, 0], r], ...vei]); assert.equal(wheelLack(X.rg, X.at([-2.25, 2.25])), 'hold', 'hjulet må sitte i noe stivt'); }

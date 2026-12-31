@@ -38,6 +38,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R443 · Fra Rune: vindebro med vinsj i Verkstedet (v2.520)
+Runes valg: enden av tauet over en TRINSE gjøres til VINSJ, og veien henger ned før den dras opp. Knuten får `kind: 'winch'`; `hoistPlan` finner klaffene, hengselet og skjøten (kanten lengst unna ved én vinsj, en knute på midten ved to), og `def.hoist` lar fysikken heise klaffene som stive biter før prøven begynner. En vinsj på gulvet er skrudd fast. Målt: på plass etter ca. 3 s på alle tre gap, ingen rykk (under 0,06 per bilde), likt svar hver gang; to klaffer holder monstersekken på Middels gap. Med dette er fjær, trinse og vindebro (R51) ferdige i Verkstedet. Ut på vanlige brett: bare når Rune sier ja.
+
 ### [x] R442 · Fra Rune: teknikk skal lønne seg i Verkstedet (v2.519)
 Rune bygde en flat trebro som holdt monstersekken. Årsak: flate planker mellom to faste fester er en stram kjede og ryker bare av strekk. Runes valg: svakere deler, bare Verkstedet. `site.grid.road = { wood, steel, sup }` (`VERK.road`) svekker bare veidelene og gir mer styrke per støtte. Målt med monstersekk på Middels gap: flate planker av tre eller stål ryker, tau 114 %, fjær 106 %, trinse 88 %, støtter 68 %, trekanter 24 % (ryker over ca. 130 %). Ut på flere brett: bare når Rune sier ja, og da må løsningene der prøves på nytt.
 

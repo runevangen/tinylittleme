@@ -2,9 +2,10 @@
 // Ren logikk uten tegning og DOM (test_trinse.mjs). B.placed og B.links er som før (kostnad, hjelp og lagring av stavene er uendret); bare prøven (simDef) får vite om hjul og lodd.
 // Hjulet må sitte fast i broen: knuten har en stiv stav, eller er et feste. Tauet går fra den ene enden, over ett eller flere hjul, til den andre, og er like langt hele tiden.
 import { GRID_MAT, rodType } from './build_materials.js';
+import { hoistPlan, onFloor, WINCH } from './grid_winch_logic.js';   // R443: vinsj og vindebro
 
 export const WHEEL = { r: 0.34, price: 1, loadPrice: 2, size: 1.5, mass: 1, maxRopes: 2 };   // r: hjulets radius, size: loddets side, mass: per kule (brettets enheter; delen «weight»)
-export const KINDS = ['wheel', 'load'];
+export const KINDS = ['wheel', 'load', 'winch'];   // rekkefølgen er lagret i koden til en bro: nye legges bakerst
 export const cleanKind = (k) => (KINDS.includes(k) ? k : null);
 const isRope = (r) => r.mat === 'rope' || r.mat === 'cable', isStiff = (r) => !GRID_MAT[r.mat]?.rope;
 const at = (G, id) => G.rods.filter((r) => r.a === id || r.b === id), other = (r, id) => (r.a === id ? r.b : r.a);
@@ -29,8 +30,8 @@ export function ropePaths(G) {
       if (loop) break;
     }
     used.add(w.id); if (loop) continue;
-    const ends = [nodes[0], nodes[nodes.length - 1]], tied = (id) => { const n = byId.get(id); return !!n && (n.fixed || n.kind === 'load' || at(G, id).some((r) => !ids.includes(r.id))); };
-    if (ends[0] !== ends[1] && ends.every(tied) && !ends.every((id) => byId.get(id).fixed)) out.push({ ids, nodes });
+    const ends = [nodes[0], nodes[nodes.length - 1]], tied = (id) => { const n = byId.get(id); return !!n && (n.fixed || n.kind === 'load' || (n.kind === 'winch' && onFloor(G, n)) || at(G, id).some((r) => !ids.includes(r.id))); }, winch = ends.some((id) => byId.get(id)?.kind === 'winch');
+    if (ends[0] !== ends[1] && ends.every(tied) && (winch || !ends.every((id) => byId.get(id).fixed))) out.push({ ids, nodes });
   }
   return out;
 }
@@ -38,13 +39,20 @@ export function wheelLack(G, id) {
   const n = G.nodes.find((q) => q.id === id); if (!n) return 'ropes'; if (ropesAt(G, id).length !== WHEEL.maxRopes) return 'ropes'; if (!holds(G, n)) return 'hold';
   return ropePaths({ ...G, nodes: G.nodes.map((q) => (q === n ? { ...q, kind: 'wheel' } : q)) }).some((p) => p.nodes.includes(id)) ? null : 'end';
 }
+// R443: hva mangler for at vinsjen skal virke? null = ingenting ('rope': ett tau som går over en trinse, 'hold': noe stivt å sitte i, ellers se hoistPlan)
+export function winchLack(G, id) {
+  const n = G.nodes.find((q) => q.id === id); if (!n || ropesAt(G, id).length !== 1) return 'rope'; if (!holds(G, n) && !onFloor(G, n)) return 'hold';
+  const g = { ...G, nodes: G.nodes.map((q) => (q === n ? { ...q, kind: 'winch' } : q)) }, ps = ropePaths(g); if (!ps.some((p) => p.nodes[0] === id || p.nodes[p.nodes.length - 1] === id)) return 'rope';
+  const h = hoistPlan(g, ps); return !h ? 'rope' : h.ok ? null : h.why;
+}
 export const wheelWorks = (G, id) => ropePaths(G).some((p) => p.nodes.slice(1, -1).includes(id));
+const canWinch = (G, id) => { const rs = ropesAt(G, id); return rs.length === 1 && G.nodes.find((n) => n.id === other(rs[0], id))?.kind === 'wheel'; };
 // knappene for en valgt knute: null = vises ikke. Hjul der det er tau; lodd i alle knuter som ikke er fester og ikke ligger i den faste veien
 export function kindChoices(site, G, id) {
   const n = kindsOn(site) && G ? G.nodes.find((q) => q.id === id) : null; if (!n) return null; const rope = ropesAt(G, id).length > 0;
-  return { now: n.kind || null, wheel: rope || n.kind === 'wheel', load: !n.fixed && !n.deck && (at(G, id).length > 0 || n.kind === 'load') };
+  return { now: n.kind || null, wheel: (rope && !canWinch(G, id)) || n.kind === 'wheel', load: !n.fixed && !n.deck && (at(G, id).length > 0 || n.kind === 'load'), winch: n.kind !== 'wheel' && (n.kind === 'winch' || canWinch(G, id)) };   // VINSJ vises først når tauet går over en trinse
 }
-export const kindCost = (G) => { let cost = 0, parts = 0; for (const n of G?.nodes || []) if (n.kind) { cost += n.kind === 'wheel' ? WHEEL.price : WHEEL.loadPrice; parts++; } return { cost, parts }; };
+export const kindCost = (G) => { let cost = 0, parts = 0; for (const n of G?.nodes || []) if (n.kind) { cost += n.kind === 'wheel' ? WHEEL.price : n.kind === 'winch' ? WINCH.price : WHEEL.loadPrice; parts++; } return { cost, parts }; };
 
 export const loadId = (nodeId) => 'lo_' + nodeId;
 export const isLoadId = (id) => /^lo_/.test(String(id || ''));
@@ -62,16 +70,31 @@ export function wheelDef(G, def) {
     const k0 = Math.max(1, ...def.links.filter((l) => ids.has(l.a) && ids.has(l.b)).map((l) => l.k || 1)); links = links.filter((l) => !here(l));
     for (let i = 1; i < rs.length; i++) extra.push({ id: 'hw' + k++, kind: 'hinge', a: rs[0].id, la: local(rs[0], id), b: rs[i].id, lb: local(rs[i], id), g: null, free: true, k: k0 });
   }
+  // R443: vindebro. Skjøten løsnes (koblingene der får `lock` og virker først når broen er på plass), og fysikken får vite hva som heises
+  const plan = hoistPlan(G, paths), hoist = plan?.ok ? { leaves: [] } : null;
+  if (hoist) {
+    const s = byId.get(plan.seam), of = plan.leaves.map((l) => new Set(l.rods));
+    if (s.fixed) links = links.map((l) => (l.kind === 'hinge' && !l.b && of[0].has(l.a) && Math.abs(l.g.u - s.u) < 0.01 && Math.abs(l.g.v - s.v) < 0.01 ? { ...l, lock: true } : l));
+    else {
+      const rs = left(s.id), ids = new Set(rs.map((r) => r.id)), here = (l) => l.kind === 'hinge' && ids.has(l.a) && ids.has(l.b) && same2(l, rs, s.id, local), k0 = Math.max(1, ...[...links, ...extra].filter((l) => ids.has(l.a) && ids.has(l.b)).map((l) => l.k || 1));
+      links = links.filter((l) => !here(l)); for (let i = extra.length - 1; i >= 0; i--) if (extra[i].b && here(extra[i])) extra.splice(i, 1);
+      const parts = of.map((o) => rs.filter((r) => o.has(r.id))), join = (a, b, lock) => extra.push({ id: 'hw' + k++, kind: 'hinge', a: a.id, la: local(a, s.id), b: b.id, lb: local(b, s.id), g: null, free: true, k: k0, ...(lock ? { lock: true } : {}) });
+      for (const p of parts) for (let i = 1; i < p.length; i++) join(p[0], p[i]); join(parts[0][0], parts[1][0], true);
+    }
+    for (const l of plan.leaves) { const h = byId.get(l.hinge); hoist.leaves.push({ dir: l.dir, hinge: { u: h.u, v: h.v }, seam: { u: s.u, v: s.v }, ids: [...l.rods, ...l.nodes.filter((id) => byId.get(id).kind === 'load').map(loadId)], paths: l.paths.map((i) => 'tr' + (i + 1)) }); }
+  }
+  // en vinsj på gulvet er skrudd fast, og det samme er stavene som møtes i den: da står tårnet støtt
+  if (hoist) for (const n of G.nodes) if (n.kind === 'winch' && !n.fixed && onFloor(G, n)) for (const r of left(n.id)) if (isStiff(r)) extra.push({ id: 'hg' + k++, kind: 'hinge', a: r.id, la: local(r, n.id), b: null, lb: null, g: { u: n.u, v: n.v }, free: true, k: 3, rock: true });
   const H = WHEEL.size;
   for (const n of G.nodes) if (n.kind === 'load') {
     const id = loadId(n.id), rs = left(n.id), tied = rs.length || paths.some((p) => p.nodes[0] === n.id || p.nodes[p.nodes.length - 1] === n.id); if (!tied) continue;
     placed.push({ id, type: 'weight', u: n.u, v: n.v - H / 2, rot: 0, m: WHEEL.mass }); for (const r of at(G, n.id)) if (!gone.has(r.id)) noCollide.push([r.id, id]);
     if (rs.length) extra.push({ id: 'hl' + k++, kind: 'hinge', a: rs[0].id, la: local(rs[0], n.id), b: id, lb: { x: 0, y: H / 2 }, g: null, free: true, k: 3 });
   }
-  const point = (id) => { const n = byId.get(id), r = left(id)[0]; return n.fixed ? { g: { u: n.u, v: n.v } } : r ? { b: r.id, l: local(r, id) } : { b: loadId(id), l: { x: 0, y: H / 2 }, whole: true }; };
-  paths.forEach((p, i) => { const mats = p.ids.map((q) => G.rods.find((r) => r.id === q).mat), pts = p.nodes.map(point), b0 = pts.find((q) => q.b); if (!b0) return; extra.push({ id: 'tr' + (i + 1), kind: 'pulley', a: b0.b, la: b0.l, b: null, lb: null, g: null, free: true, path: pts, type: rodType(mats.includes('rope') ? 'rope' : 'cable', 1) }); });
+  const point = (id, i) => { const lf = hoist && id === plan.seam ? plan.leaves.find((l) => l.paths.includes(i)) : null, n = byId.get(id), r = left(id).find((q) => !lf || lf.rods.includes(q.id)); return (n.fixed && !lf) || (n.kind === 'winch' && onFloor(G, n)) ? { g: { u: n.u, v: n.v } } : r ? { b: r.id, l: local(r, id) } : { b: loadId(id), l: { x: 0, y: H / 2 }, whole: true }; };
+  paths.forEach((p, i) => { const mats = p.ids.map((q) => G.rods.find((r) => r.id === q).mat), pts = p.nodes.map((id) => point(id, i)), b0 = pts.find((q) => q.b); if (!b0) return; extra.push({ id: 'tr' + (i + 1), kind: 'pulley', a: b0.b, la: b0.l, b: null, lb: null, g: null, free: true, path: pts, ...(p.nodes.some((id) => byId.get(id).kind === 'winch') ? { winch: [0, p.nodes.length - 1].filter((j) => byId.get(p.nodes[j]).kind === 'winch') } : {}), type: rodType(mats.includes('rope') ? 'rope' : 'cable', 1) }); });
   const loads = placed.filter((p) => isLoadId(p.id)).map((p) => p.id);
-  return { ...def, placed, links: [...links, ...extra], noCollide, ...(loads.length ? { loadPass: [...(def.loadPass || []), ...loads] } : {}), ...(def.loadPass ? { loadPass: [...def.loadPass.filter((id) => !gone.has(id)), ...loads] } : {}) };
+  return { ...def, placed, links: [...links, ...extra], noCollide, ...(hoist ? { hoist } : {}), ...(loads.length ? { loadPass: [...(def.loadPass || []), ...loads] } : {}), ...(def.loadPass ? { loadPass: [...def.loadPass.filter((id) => !gone.has(id)), ...loads] } : {}) };
 }
 // kobler denne koblingen to staver i akkurat denne knuten? (to staver kan bare møtes i én knute, men en stav har to ender)
 const same2 = (l, rs, id, local) => { const r = rs.find((q) => q.id === l.a), p = local(r, id); return Math.sign(l.la.x) === Math.sign(p.x); };
@@ -90,7 +113,7 @@ export function ropeLine(pts, r) {
 // tauene over hjul slik de står når broen har satt seg: def = simDef(B), placed = delene der de endte. → [{ id, pts: [{ u, v }] }]
 export function settledRopes(def, placed) {
   const by = new Map(placed.map((p) => [p.id, p])), out = [];
-  for (const l of def.links) if (l.path) { const pts = l.path.map((q) => { if (!q.b) return { u: q.g.u, v: q.g.v }; const p = by.get(q.b); if (!p) return null; const c = Math.cos(p.rot || 0), s = Math.sin(p.rot || 0); return { u: p.u + q.l.x * c - q.l.y * s, v: p.v + q.l.x * s + q.l.y * c }; }); if (pts.every(Boolean)) out.push({ id: l.id, pts }); }
+  for (const l of def.links) if (l.path) { const pts = l.path.map((q) => { if (!q.b) return { u: q.g.u, v: q.g.v }; const p = by.get(q.b); if (!p) return null; const c = Math.cos(p.rot || 0), s = Math.sin(p.rot || 0); return { u: p.u + q.l.x * c - q.l.y * s, v: p.v + q.l.x * s + q.l.y * c }; }); if (pts.every(Boolean)) out.push({ id: l.id, pts, ...(l.winch ? { winch: l.winch } : {}) }); }
   return out;
 }
 // tauet som korte, rette biter rundt hjulene: [{ u, v, a (vinkel), len }]

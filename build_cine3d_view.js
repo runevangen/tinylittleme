@@ -2,6 +2,7 @@
 // build.js kaller begin/frame/finish/stop og videresender berøring; main.js henter kameraet med cam() (blandet med sidevisningen via k).
 // Broen tegnes fra fysikkens pose hvert bilde (samme deler, nedbøyning og brudd som byggeskjermen), som ÉN InstancedMesh med farge per del:
 // ingen nye shadere midt i prøven (meshen ligger i scenen fra start, så forvarmingen i main.js kompilerer den), og ingen nye objekter per bilde.
+import { WINCH, HOISTCAM, hoistCam, mixCam } from './grid_winch_logic.js';
 import { isLoadId, ropeBits, WHEEL } from './grid_wheel_logic.js';   // R441
 import { isSpringRod, coilLine, coilsOf, COIL } from './build_spring_logic.js';   // R440
 import { createCine3d, cine3dLog, CINE3D, shotName } from './build_cine3d_logic.js';
@@ -125,7 +126,7 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
       if (l.broken || !(l.kind === 'rope' || l.kind === 'band' || l.kind === 'spring' || l.kind === 'pulley')) continue;
       if (l.path) {   // R441: tauet over hjulene, og hvert hjul som to kryssede plater (åttekant)
         for (const q of ropeBits(l.path)) put(sx + q.u, sy + q.v, bz + bd / 2, q.a, q.len + 0.05, 0.14, 0.14, ROPE_COL, l.stress || 0);
-        const k0 = kd; kd = KIND.plain; for (const w of l.path.slice(1, -1)) { for (const a of [0, Math.PI / 4, Math.PI / 2, Math.PI * 3 / 4]) put(sx + w.u, sy + w.v, bz + bd / 2, a, WHEEL.r * 1.85, WHEEL.r * 0.77, 0.2, HUB_COL, 0); put(sx + w.u, sy + w.v, bz + bd / 2 + 0.08, 0, 0.18, 0.18, 0.16, AXLE_COL, 0); } kd = k0; continue;
+        const k0 = kd; kd = KIND.plain; for (const w of l.path.slice(1, -1)) { for (const a of [0, Math.PI / 4, Math.PI / 2, Math.PI * 3 / 4]) put(sx + w.u, sy + w.v, bz + bd / 2, a, WHEEL.r * 1.85, WHEEL.r * 0.77, 0.2, HUB_COL, 0); put(sx + w.u, sy + w.v, bz + bd / 2 + 0.08, 0, 0.18, 0.18, 0.16, AXLE_COL, 0); } for (const i of l.winch || []) put(sx + l.path[i].u, sy + l.path[i].v, bz + bd / 2, 0, WINCH.r * 2.6, WINCH.r * 2, 0.5, ROPE_COL, 0); kd = k0; continue;
       }
       const a = l.a, b = l.w || l.b, du = b.u - a.u, dv = b.v - a.v; put(sx + (a.u + b.u) / 2, sy + (a.v + b.v) / 2, sz + depth / 2 - 0.1, Math.atan2(dv, du), Math.hypot(du, dv), 0.08, 0.08, colOf('rope', false), l.stress || 0);
     }
@@ -146,7 +147,7 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
   function begin({ site: s, dir = 1, env = {}, hideGroup = null, round = false } = {}) {
     if (round && c3 && c3.active) { c3.run(); hideAgain(hideGroup); return true; }   // R338: bare en sekkrunde fortsetter (og en overtakelse gjelder fortsatt); ny PRØV = nytt filmkamera. Ny sekkrunde: kameraet blir i 3D (R328: og et bygg som nå står i verdenen skjules, ellers står det to broer oppå hverandre)
     end('ny prøve', true);
-    bip.reset(); bip.clearStats(); landLogged = false; site = s; c3 = (CALMFILM.on ? createCalmCine : createCine3d)({ seed: 11 + 37 * ++runs, dir, env: { ...env, obs: env.obs || (() => obs) } }); cur = null; logged = false; peak = 0; perf.n = perf.sum = perf.max = perf.slow = perf.hits = 0;
+    bip.reset(); bip.clearStats(); landLogged = false; site = s; c3 = (CALMFILM.on ? createCalmCine : createCine3d)({ seed: 11 + 37 * ++runs, dir, env: { ...env, obs: env.obs || (() => obs) } }); cur = null; hoK = 0; logged = false; peak = 0; perf.n = perf.sum = perf.max = perf.slow = perf.hits = 0;
     hidden = hideGroup && hideGroup.visible ? hideGroup : null; if (hidden) hidden.visible = false;   // et bygg som alt står i verdenen skjules (3D-broen følger prøven)
     mesh.visible = true; root?.classList.add('c3');
     logEv('bygg', `R327 3D-filmkamera ${s?.id || ''}: inn (${CINE3D.inDur.toFixed(2)} s), første bilde ${shotName(c3.first)}`); return true;
@@ -154,8 +155,8 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
   function hideAgain(g) { if (!g || !g.visible) return; if (hidden && hidden !== g) hidden.visible = true; hidden = g; g.visible = false; }   // R328: et bygg som kommer i verdenen under filmen (vunnet runde) skjules også
   function logRun() { if (!c3 || logged) return; logged = true; logEv('bygg', cine3dLog(site?.id, c3.list, { taken: c3.taken, slows: c3.slows, runs: c3.runs, sight: c3.sight }) + (peak ? `, ${peak} biter i 3D-broen` : '')); if (perf.n) logEv('bygg', `R331 jevn 3D-film ${site?.id || ''}: ${C3SMOOTH.on ? 'på' : 'av'}, ${c3.cuts} klipp (${c3.sightCuts} av dem for fri sikt, ${c3.catches} myke innhentinger), filmens logikk ${(perf.sum / perf.n).toFixed(1)} ms i snitt, maks ${perf.max.toFixed(1)} ms, ${perf.slow} bilder over 4 ms, ${perf.hits} bilder med en del i kroppen til tiny`); logEv('bygg', glideLine(site?.id, { shots: c3.list.length, cuts: c3.cuts, glides: c3.glides, runs: c3.runs, maxStep: c3.maxStep, snaps: c3.gSnaps })); }
   // ett bilde: broen fra posen, kameraet fra tiny. fig = [x, y, z] (føttene til 3D-tiny)
-  let tS = 0;
-  function frame(dt, { pose = null, cars = null, pass = null, depth = 4, fig = null, done = false, broke = false, fell = false, won = false, stress = 0, hide = null, ip = null, strain = null, ground = null, xf = null, wiz = false, wizAt = null } = {}) {
+  let tS = 0, hoK = 0;
+  function frame(dt, { pose = null, cars = null, pass = null, depth = 4, fig = null, done = false, broke = false, fell = false, won = false, stress = 0, hide = null, ip = null, strain = null, ground = null, hoist = null, xf = null, wiz = false, wizAt = null } = {}) {
     if (!c3) return null;
     const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
     if (c3.phase !== 'off') hideAgain(hide);
@@ -164,6 +165,7 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
     if (c3.phase !== 'off' && strain) drawStrain3d(strain, site?.x || 0, site?.y || 0, site?.z || 0, depth, pass, tS); else if (sMesh.visible) { sMesh.visible = false; sMesh.count = 1; }
     if (c3.phase !== 'off' && strain && !done) bang.show(strain.spots, site?.x || 0, site?.y || 0, (site?.z || 0) + depth / 2 + 0.1); else bang.hide();   // R406
     cur = c3.step(dt, { fig, done, broke, fell, won, stress, xf, wiz, wizAt });   // R353
+    hoK = Math.max(0, Math.min(1, hoK + (dt > 0 ? dt : 0) * (hoist?.on && !c3.taken ? 1 / HOISTCAM.in : -1 / HOISTCAM.out))); if (hoK > 0 && cur && cur.pos && site && hoist && c3.phase !== 'off') cur = mixCam(cur, hoistCam(site, [site.anchors[0].u, site.anchors[site.anchors.length - 1].u], hoist.aspect), hoK);   // R443: vindebroen vises mens den heises
     if (t0) { const ms = performance.now() - t0; perf.n++; perf.sum += ms; perf.last = ms; if (ms > perf.max) perf.max = ms; if (ms > 4) perf.slow++; }
     if (c3.phase === 'out') root?.classList.remove('c3');
     if (c3.phase === 'off') end('ferdig');

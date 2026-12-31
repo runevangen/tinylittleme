@@ -1,8 +1,8 @@
 // R72: rutenett-bygging, visning og berøring (DOM + canvas 2D). Logikken ligger i grid_logic.js; byggeskjermen (build.js) kobler inn med createGridUI().
 // Alt går med trykk: trykk et punkt = knute, trykk en knute og så et punkt (eller en annen knute) = stav i valgt materiale, dra en knute = flytt, FJERN = slett valgt knute/stav.
 // Målene er skjermbaserte (minst ca. 44 px: nærmeste rutenettpunkt innen en halv rute treffes), så en finger treffer også når brettet er zoomet ut (R70).
-import { hasKinds, ropePaths } from './grid_wheel_logic.js';   // R441
-import { drawWheel, drawLoad } from './grid_wheel_view.js';
+import { hasKinds, ropePaths, winchLack } from './grid_wheel_logic.js';   // R441
+import { drawWheel, drawLoad, drawWinch, drawHoist } from './grid_wheel_view.js';
 import { drawSpring } from './build_spring_view.js';   // R440
 import { coilsOf } from './build_spring_logic.js';
 import { looseEnd, tiltPx, LOOSE } from './loose_end_logic.js';   // R431
@@ -271,13 +271,14 @@ export function createGridUI(ctx) {
     { const dr = Gd.rods.filter((r) => r.deck); if (dr.length) { const m = dr[Math.floor(dr.length / 2)], a = p2.get(m.a), b = p2.get(m.b); if (a && b) { const q = sx((a.u + b.u) / 2, (a.v + b.v) / 2); tag(g2, T('grid.deckLabel'), q.x, q.y + 20); } } }
     // knuter
     const wheelsOk = hasKinds(Gd) ? new Set(ropePaths(Gd).flatMap((p) => p.nodes.slice(1, -1))) : null;   // R441
+    if (wheelsOk) drawHoist(g2, Gd, sx);   // R443
     if (wheelsOk) for (const n of Gd.nodes) if (n.kind === 'load') { const p = p2.get(n.id); drawLoad(g2, sx(p.u, p.v), sc); }
     for (const n of Gd.nodes) {
       const p = p2.get(n.id), q = sx(p.u, p.v), isSel = selNode === n.id, rr = sp.skel ? skelNodeRadius(n.fixed, isSel, skelOnly) : n.fixed ? 8 : 7;
       if (isSel) { g2.beginPath(); g2.arc(q.x, q.y, 13 + 2 * Math.sin(tNow * 6), 0, 7); g2.strokeStyle = '#ffd23f'; g2.lineWidth = 3; g2.stroke(); }
       const nf = sp.skel ? nodeFill(n, p.ok, isSel) : !p.ok ? '#ff6a5a' : n.fixed ? '#3df0b0' : n.deck ? '#cfd8ff' : '#ffffff';   // R219: gule noder i skjelettvisningen
-      if (t25 && n.kind !== 'wheel') nodeBall25(g2, q.x, q.y, rr, nf);   // R137: kule
-      else if (n.kind === 'wheel') drawWheel(g2, q, sc, wheelsOk.has(n.id));
+      if (t25 && n.kind !== 'wheel' && n.kind !== 'winch') nodeBall25(g2, q.x, q.y, rr, nf);   // R137: kule
+      else if (n.kind === 'wheel') drawWheel(g2, q, sc, wheelsOk.has(n.id)); else if (n.kind === 'winch') drawWinch(g2, q, sc, !winchLack(Gd, n.id));
       else { g2.beginPath(); g2.arc(q.x, q.y, rr, 0, 7); g2.fillStyle = nf; g2.fill(); g2.strokeStyle = '#0b1020'; g2.lineWidth = 2; g2.stroke(); }
     }
     if (ld && ld.whole) tag(g2, T('grid.looseEnd'), Math.min(Math.max((lpv.x + lend.x) / 2, 110), (g2.canvas?.clientWidth || 390) - 110), Math.max(lpv.y, lend.y) + 38);   // R431: veien når over og ser ferdig ut, men ingenting holder ytterst
