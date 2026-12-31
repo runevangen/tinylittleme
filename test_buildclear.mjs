@@ -55,4 +55,5 @@ assert.match(fs.readFileSync('./main.js', 'utf8'), /fl\('buildclear', 'bygging'/
 assert.match(fs.readFileSync('./settings_text.js', 'utf8'), /buildclear:/);
 assert.match(fs.readFileSync('./index.html', 'utf8'), /'buildclear_logic', 'buildclear_view'/);
 const bj = fs.readFileSync('./build.js', 'utf8'); assert.match(bj, /logEv\('bygg', 'slett alt'\)/); assert.match(bj, /clearAll:/);
+assert.match(bj, /labels\(\); staleSync\(true\); onChange\?\.\(\); toast\(T\('clr\.done'\)\)/, 'R445: den gamle 3D-broen skjules straks når alt slettes'); assert.match(bj, /g\.visible = committed\.get\(active\.id\) === sigOf\(getB\(active\)\)/); assert.match(bj, /wtrTick\(\); staleSync\(\);/, 'og ellers når broen endres');
 console.log('test_buildclear: ok');

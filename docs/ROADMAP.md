@@ -38,6 +38,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R445 · Fra tester: Rune: broen henger igjen etter SLETT (v2.522)
+Den beståtte broen står i rommet i 3D, og ble først fjernet når du gikk ut av byggeskjermen. `staleSync` i `build.js` skjuler den så snart bygget er et annet enn det som ble prøvd.
+
 ### [x] R444 · Fra Rune: Byggeskolen viser tydelig hvordan hvert materiale brukes (v2.521)
 Runes valg: egne materialsteder (ikke bare oppslag), og alle åtte materialer og deler. `matcourse_logic.js` lager åtte steder (`mat1`–`mat8`) av steder i Byggeskolen når siden åpnes med `materialer=1`, på samme måte som Verkstedet, så de 21 stedene og fremgangen der er urørt. Sekken er valgt så en flat vei ryker og materialet holder; KABEL står mot TAU. FJÆR har ingen oppgave bare fjæren kan løse (den gir etter, men er ikke sterkere enn tau), så der er det regelen «materialet må være i bruk» som avgjør. Test: `test_matcourse.mjs`.
 

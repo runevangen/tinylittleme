@@ -1,6 +1,7 @@
 // R146: NYTT-menyen på to språk. id (fra changes_data.js) → [kortere norsk tittel eller null (da brukes title i changes_data.js), engelsk tittel, engelsk «slik tester du»].
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
+  'r445-slettbro': [null, 'BUILDING: when you delete the bridge, the old one no longer stays behind it.', 'Build a bridge and tap TRY until it holds. Tap TRY AGAIN, then the bin and DELETE. The whole bridge should be gone. UNDO brings it back.'],
   'r444-materialer': [null, 'BUILDING SCHOOL: how to use the materials, one short site for each.', 'Tap CHOOSE LEVEL and HOW TO USE THE MATERIALS. Watch the film, tap BUILD IT, and tap TRY. Tap i to see the card again.'],
   'r443-vindebro': [null, 'WORKSHOP: build a drawbridge with a WINCH.', 'Run ROPE from the road to the top of a tower and down to the floor. Tap the top and PULLEY, tap the end and WINCH. Tap TRY: the bridge is hoisted into place before Tiny walks.'],
   'r442-teknikk': [null, 'WORKSHOP: straight planks alone no longer hold the monster pack.', 'Tap CHOOSE LEVEL and then WORKSHOP. Lay a flat road and tap TRY with the monster pack: it breaks. Add supports or triangles, and try again.'],

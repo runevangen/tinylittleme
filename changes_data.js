@@ -2,6 +2,7 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r445-slettbro', version: '2.522', date: '2026-12-31', title: 'BYGG: når du sletter broen, blir ikke den gamle stående igjen bak.', how: 'Bygg en bro og trykk PRØV til den holder. Trykk PRØV IGJEN, så søppelbøtta og SLETT. Hele broen skal være borte. ANGRE får den tilbake.', level: 'bygglab', spot: null },
   { id: 'r444-materialer', version: '2.521', date: '2026-12-31', title: 'BYGGESKOLE: slik bruker du materialene, ett kort sted for hvert.', how: 'Trykk VELG BRETT og SLIK BRUKER DU MATERIALENE. Se filmen, trykk BYGG SELV, og trykk PRØV. Trykk i for å se kortet igjen.', level: 'bygglab', spot: null },
   { id: 'r443-vindebro', version: '2.520', date: '2026-12-31', title: 'VERKSTED: bygg en vindebro med VINSJ.', how: 'Legg TAU fra veien til toppen av et tårn og ned til gulvet. Trykk på toppen og TRINSE, trykk på enden og VINSJ. Trykk PRØV: broen heises på plass før Tiny går.', level: 'bygglab', spot: null },
   { id: 'r442-teknikk', version: '2.519', date: '2026-12-31', title: 'VERKSTED: rette planker alene holder ikke monstersekken lenger.', how: 'Trykk VELG BRETT og så VERKSTED. Legg en flat vei og trykk PRØV med monstersekk: den ryker. Sett støtter eller trekanter på, og prøv igjen.', level: 'bygglab', spot: null },

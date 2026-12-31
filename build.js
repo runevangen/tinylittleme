@@ -328,6 +328,9 @@ export function createBuildMode({ verkOn = false, matOn = false, getBeta = () =>
   }
   const redrawWorld = () => { for (const id of [...worldMeshes.keys()]) { const s = sites.find((q) => q.id === id); if (s) showWorld(s); } };   // R117: ⚙-valget slått av/på midt i spillet
   const worldTex_shared = (m) => !!m?.userData?.buildTex;   // R117: delte materialer disponeres ikke per del
+  let staleN = 0; const staleSync = (force) => {   // R445: er broen slettet eller endret etter en bestått prøve, skjules den gamle 3D-broen i rommet med en gang (den fjernes helt når du går ut). Settes den tilbake med ANGRE, vises den igjen.
+    if (!active || sim || c3v.on || (!force && ++staleN % 6)) return; const g = worldMeshes.get(active.id); if (g) g.visible = committed.get(active.id) === sigOf(getB(active));
+  };
   function hideWorld(id) { const g = worldMeshes.get(id); if (g) { scene.remove(g); g.traverse?.((o) => { o.geometry?.dispose?.(); if (!worldTex_shared(o.material)) o.material?.dispose?.(); }); worldMeshes.delete(id); } }
   // R49b: live-vekt i verdenen (build_live_logic.js). Av som standard: da gjør ingenting her noe.
   const bendK = () => bendOf(getBend?.() ?? BEND_DEF);   // R220: forsterkning av nedbøyning (1 = som før)
@@ -1444,7 +1447,7 @@ export function createBuildMode({ verkOn = false, matOn = false, getBeta = () =>
     if (!active || !next || next === active) return false;
     stopSim('sted');
     const B = getB(active);
-    if (committed.has(active.id)) keepOldBridge(B); if (committed.has(active.id) && committed.get(active.id) !== sigOf(B)) { uncommitWorld(active, 'endret uten ny prøve'); solved.delete(active.id); }
+    staleSync(true); if (committed.has(active.id)) keepOldBridge(B); if (committed.has(active.id) && committed.get(active.id) !== sigOf(B)) { uncommitWorld(active, 'endret uten ny prøve'); solved.delete(active.id); }
     closeModal(); selLink = null; sel = null; drag = null; gest = null; ptrs.clear(); lastTap = null; zoomMsg = ''; grid.reset();
     lhOpen = false; lhHi = -1; lhPc = false; active = next; getB(next).snap = getSnap(); size(); view = fitNow(); hint = ''; if (lab) lab.moved = true;
     bux.reset(); how.reset(); trh.reset(); swp.reset(); bn.reset(); buxEnter(); labels(); trayRender();
@@ -1474,7 +1477,7 @@ export function createBuildMode({ verkOn = false, matOn = false, getBeta = () =>
     clearAll: () => {   // R239: tøm hele byggingen på stedet (rutenett og klassisk); ANGRE får den tilbake i ett trinn; oppdrag, stjerner og beste poeng står igjen
       const B = active ? getB(active) : null; if (!B || !hasBuilt(B)) return false; const note = clearLog(B);
       resetRunState('slett alt'); const ok = isGrid(B) ? gReset(B) : reset(B); if (!ok) return false;
-      grid.clearSel(); sel = null; selLink = null; drag = null; logEv('bygg', 'slett alt'); logEv('bygg', note); audio?.bpop?.(); trayRender(); labels(); onChange?.(); toast(T('clr.done')); return true;
+      grid.clearSel(); sel = null; selLink = null; drag = null; logEv('bygg', 'slett alt'); logEv('bygg', note); audio?.bpop?.(); trayRender(); labels(); staleSync(true); onChange?.(); toast(T('clr.done')); return true;
     },
     try: () => (sim ? stopSim('stopp') : startSim()),
     role: () => roleToggle(),   // R157: GULV / BJELKE for det valgte
@@ -1957,7 +1960,7 @@ export function createBuildMode({ verkOn = false, matOn = false, getBeta = () =>
     const B = getB(active);
     if (reqSite(active)) audio?.breq?.('close');   // R196
     logEv('bygg', `ut (${why}): ${B.placed.length}/${B.have.length} plassert`);
-    if (committed.has(active.id)) keepOldBridge(B); if (committed.has(active.id) && committed.get(active.id) !== sigOf(B)) { uncommitWorld(active, 'endret uten ny prøve'); solved.delete(active.id); }   // R26: et endret bygg må prøves på nytt før det står i verden
+    staleSync(true); if (committed.has(active.id)) keepOldBridge(B); if (committed.has(active.id) && committed.get(active.id) !== sigOf(B)) { uncommitWorld(active, 'endret uten ny prøve'); solved.delete(active.id); }   // R26: et endret bygg må prøves på nytt før det står i verden
     resetRunState('ut'); closeModal(); nofloor.hide(); gguide.reset();
     if (lab && (lab.moved || labFar(active, player))) { const h = labHome(active); Object.assign(player, { x: h.x, y: h.y, z: h.z, vx: 0, vy: 0, vz: 0, onGround: true }); logEv('bygglab', `figuren flyttet til sted ${labInfo().n}`); }   // R67: ut fra et annet sted enn der du sto: på sokkelen før gapet
     if (lab) lab.moved = false;
@@ -1968,7 +1971,7 @@ export function createBuildMode({ verkOn = false, matOn = false, getBeta = () =>
   // ---- hver ramme ----
   let tNow = 0;
   function update(dt, playing) {
-    tNow += dt; wtrTick(); sackCapV.tick(dt); if (!active && !bnc) bounceFeed(bw, { onGround: player.onGround, built: player.groundBox?.built || null, x: player.x, y: player.y, z: player.z }, dt); liveUpdate(dt, playing);   // R351: sackCapV.tick
+    tNow += dt; wtrTick(); staleSync(); sackCapV.tick(dt); if (!active && !bnc) bounceFeed(bw, { onGround: player.onGround, built: player.groundBox?.built || null, x: player.x, y: player.y, z: player.z }, dt); liveUpdate(dt, playing);   // R351: sackCapV.tick
     near = enabled && playing && !active ? nearestSite(sites, player) : null;
     const show = !!near && canEnterBuild({ play: isPlay(), won: isWon(), menu: isMenu(), boss: isBoss(), ov: isOv(), onGround: player.onGround || player.state === 'ground' });
     enterBtn.style.display = show ? 'block' : 'none';
