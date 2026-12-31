@@ -55,7 +55,7 @@ function gaa(B0, massK) {
   return { state: sim.state.state, ...x };
 }
 const lett = gaa(B, 1), tung = gaa(B, 12), uten = gaa(bygg(S[1], vei), 1); for (const q of [lett, tung]) { assert.equal(q.state, 'won'); assert.equal(q.brudd, 0); assert.ok(q.strekk < 0.7, `tauet er like langt: ${q.strekk}`); }
-assert.ok(lett.vei[1] > 0.25 && uten.vei[1] < 0.1, `loddene løfter veien: ${lett.vei[1]}`); assert.ok(tung.vei[0] < lett.vei[0] - 0.15, 'monstersekken vinner'); assert.ok(tung.lyd >= 1 && tung.lyd < 25, `lyd: ${tung.lyd}`);
+assert.ok(lett.vei[1] > 0.25 && uten.vei[1] < 0.1, `loddene løfter veien: ${lett.vei[1]}`); assert.ok(tung.vei[0] < lett.vei[0] && tung.lodd[1] - tung.lodd[0] > 0.5, 'monstersekken trykker veien ned og heiser loddet'); assert.ok(tung.lyd >= 1 && tung.lyd < 25, `lyd: ${tung.lyd}`);
 assert.deepEqual(gaa(B, 12), tung, 'likt svar hver gang');
 
 // i rommet og tegningen

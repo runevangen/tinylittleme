@@ -32,12 +32,12 @@ export function loadMap(pose) {
 
 // «hvorfor brakk det»: breaks = [{ kind: 'plank'|'tape'|'hinge'|'rope', id, t, u, v }] i den rekkefølgen de røk.
 // Gir { key, kind, id, u, v, t } for det som røk først (det svakeste leddet: det andre ofte brakk av), eller null uten brudd.
-export function whyBroke(breaks) {
+export function whyBroke(breaks, road = false) {   // road (R442): stedet har svakere vei, så rådet er en støtte, ikke en tykkere del
   if (!breaks || !breaks.length) return null;
   const b = breaks.slice().sort((x, y) => (x.t ?? 0) - (y.t ?? 0))[0], k0 = b.kind || 'plank', kind = b.member && k0 === 'tear' ? 'trusstear' : b.member && (k0 === 'crush' || k0 === 'buckle') ? 'trusspress' : k0;   // R335: en stav i et fagverk får egen forklaring
-  return { key: `build.why.${kind}`, kind, id: b.id, u: b.u, v: b.v, t: b.t };
+  return { key: `build.why.${road && kind === 'tear' ? 'roadtear' : kind}`, kind, id: b.id, u: b.u, v: b.v, t: b.t };
 }
-export const WHY_KEYS = ['build.why.plank', 'build.why.tape', 'build.why.hinge', 'build.why.rope', 'build.why.band', 'build.why.spring', 'build.why.pulley', 'build.why.buckle', 'build.why.tear', 'build.why.crush', 'build.why.floppy', 'build.why.rod', 'build.why.run', 'build.why.trusstear', 'build.why.trusspress'];   // R335: rett rad bøyde seg (R330), stav i fagverk i strekk / trykk   // R49a2: knekking, strekk, knusing, gummistrikk og «ledd som svinger»
+export const WHY_KEYS = ['build.why.plank', 'build.why.tape', 'build.why.hinge', 'build.why.rope', 'build.why.band', 'build.why.spring', 'build.why.pulley', 'build.why.buckle', 'build.why.tear', 'build.why.roadtear', 'build.why.crush', 'build.why.floppy', 'build.why.rod', 'build.why.run', 'build.why.trusstear', 'build.why.trusspress'];   // R335: rett rad bøyde seg (R330), stav i fagverk i strekk / trykk   // R49a2: knekking, strekk, knusing, gummistrikk og «ledd som svinger»
 
 // tempo i visningen etter et brudd: 0 under pausen, så sakte film, så normalt. since = sekunder siden bruddet (null/negativ = ingen brudd)
 export function breakTempo(since, on = true) {

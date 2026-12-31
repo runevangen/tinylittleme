@@ -3,7 +3,7 @@
 // Hjulet må sitte fast i broen: knuten har en stiv stav, eller er et feste. Tauet går fra den ene enden, over ett eller flere hjul, til den andre, og er like langt hele tiden.
 import { GRID_MAT, rodType } from './build_materials.js';
 
-export const WHEEL = { r: 0.34, price: 1, loadPrice: 2, size: 1.5, mass: 2.5, maxRopes: 2 };   // r: hjulets radius, size: loddets side, mass: per kule (brettets enheter; delen «weight»)
+export const WHEEL = { r: 0.34, price: 1, loadPrice: 2, size: 1.5, mass: 1, maxRopes: 2 };   // r: hjulets radius, size: loddets side, mass: per kule (brettets enheter; delen «weight»)
 export const KINDS = ['wheel', 'load'];
 export const cleanKind = (k) => (KINDS.includes(k) ? k : null);
 const isRope = (r) => r.mat === 'rope' || r.mat === 'cable', isStiff = (r) => !GRID_MAT[r.mat]?.rope;

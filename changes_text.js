@@ -1,6 +1,7 @@
 // R146: NYTT-menyen på to språk. id (fra changes_data.js) → [kortere norsk tittel eller null (da brukes title i changes_data.js), engelsk tittel, engelsk «slik tester du»].
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
+  'r442-teknikk': [null, 'WORKSHOP: straight planks alone no longer hold the monster pack.', 'Tap CHOOSE LEVEL and then WORKSHOP. Lay a flat road and tap TRY with the monster pack: it breaks. Add supports or triangles, and try again.'],
   'r441-trinse': [null, 'New in the WORKSHOP: PULLEY and WEIGHT.', 'Tap CHOOSE LEVEL and then WORKSHOP. Build a tower of WOOD at the edge, and ROPE from the road to the top and further out. Tap the top and then PULLEY, tap the end of the rope and then WEIGHT. Tap TRY: the weight lifts the road.'],
   'r440-fjaer': [null, 'New material in the WORKSHOP: SPRING.', 'Tap CHOOSE LEVEL and then WORKSHOP, and pick Medium gap behind 🧰. Build a road of WOOD and put SPRING from the floor up under the road. Tap TRY: the bridge bounces under Tiny.'],
   'r439-verksted': [null, 'New: the WORKSHOP, where you build freely.', 'Tap CHOOSE LEVEL and then WORKSHOP. Build a bridge and tap TRY. Tap 🧰 at the top to choose a gap and a pack, save the bridge or make your own challenge.'],

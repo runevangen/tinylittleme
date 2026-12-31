@@ -143,7 +143,7 @@ export function createSim(def, opts = {}) {
     if (l.path) {      // R441: tau over ett eller flere hjul som sitter i broen. Hvert punkt er festet til en del (to nabokuler, eller toppen av loddet) eller i et feste; summen av strekkene er konstant, og tauet drar bare
       const pts = l.path.map((q) => { if (!q.b) return [[pin(q.g.u, q.g.v), 1]]; const b = bodyOf.get(q.b); if (b === undefined) return null; const Bd = bodies[b]; if (q.whole) { const top = Math.max(...Bd.idx.map((i) => P[i].ly)), t = Bd.idx.filter((i) => P[i].ly > top - 1e-6); return t.map((i) => [i, 1 / t.length]); } const w = toWorldPt(Bd.part, q.l.x, q.l.y), t = pinAt(b, w.u, w.v); return t.i === t.j ? [[t.i, 1]] : [[t.i, 1 - t.a], [t.j, t.a]]; });
       if (pts.some((q) => !q)) continue; const c = { type: 'path', pts, rest: 0, link: null, lam: 0, bar: true }, bs = l.path.filter((q) => q.b).map((q) => bodyOf.get(q.b)), M = mat(l.type);
-      const link = { id: l.id, oi: origLink.get(l.id) ?? 1e9, la: l.la, lb: null, kind: 'pulley', a: ai, b: bs.find((x) => x !== ai) ?? -1, cons: [c], broken: false, over: 0, snap: M.st * partType(l.type).h * strength / AXIAL_CAL, pa: pts.find((q) => P[q[0][0]].w)[0][0], pb: pts[pts.length - 1][0][0], path: pts, hidden: false, wa: toWorldPt(bodies[ai].part, l.la.x, l.la.y), wb: null };
+      const link = { id: l.id, oi: origLink.get(l.id) ?? 1e9, la: l.la, lb: null, kind: 'pulley', a: ai, b: bs.find((x) => x !== ai) ?? -1, cons: [c], broken: false, over: 0, snap: M.st * partType(l.type).h * strength / AXIAL_CAL, pa: pts.find((q) => P[q[0][0]].w)[0][0], pb: pts[pts.length - 1][0][0], path: pts, wpts: l.path.filter((q) => q.b && !q.whole).map((q) => toWorldPt(bodies[bodyOf.get(q.b)].part, q.l.x, q.l.y)), hidden: false, wa: toWorldPt(bodies[ai].part, l.la.x, l.la.y), wb: null };
       link.wb = pathPt(pts[pts.length - 1]); link.wb = { u: link.wb.x, v: link.wb.y }; c.link = link; c.rest = pathLen(pts) + 0.02; cons.push(c); links.push(link); continue;
     }
     const bi = l.b ? bodyOf.get(l.b) : -1; if (l.b && bi === undefined) continue;
@@ -202,6 +202,9 @@ export function createSim(def, opts = {}) {
     for (const B of bodies) if (B.comp) { B.mcap *= 1 + B.comp; B.alpha = Math.min(1, B.alpha * (1 + 3 * B.comp)); B.pcr *= 1 + 3 * B.comp; B.tcap *= 1 + B.comp; }   // R49a2: lagdelt: knekker senere (stivhet), tåler mer strekk
   }
 
+  // R442: på noen steder (Verkstedet) er delene lasten går på svakere, per materiale (site.grid.road), så en flat rad planker ikke holder de tyngste sekkene. Det som bærer veien, er like sterkt som før
+  if (site.grid?.road) { const pass = new Set(def.loadPass || []); for (const B of bodies) { const k = B.kind === 'chain' && !pass.has(B.id) ? site.grid.road[parseRod(B.type)?.mat] : 0; if (!(k > 0)) continue; B.mcap *= k; B.pcr *= k; B.tcap *= k; B.ccapC *= k; } }
+
   // R247: gulvet styrkes av støtten. En gulvdel (alt lasten kjører på: delene som IKKE står i def.loadPass) tåler mer for hver bjelke eller hvert tau som er festet i den (opp til fam.floorMax).
   // Støtte = en del som ikke er gulv og møter gulvdelen i et feste (samme punkt), eller et tau/gummi/fjær/trinse festet i den. Bare tall fra bygget: samme bygg gir samme forsterkning.
   if (fam && fam.floor > 0 && Array.isArray(def.loadPass) && def.loadPass.length) {
@@ -209,10 +212,12 @@ export function createSim(def, opts = {}) {
     const put = (w, bi) => { if (bi < 0) return; const k = key(w); if (!at.has(k)) at.set(k, new Set()); at.get(k).add(bi); };
     const add = (bi, tag) => { if (bi < 0) return; if (!sup.has(bi)) sup.set(bi, new Set()); sup.get(bi).add(tag); };
     for (const l of links) { if (l.hidden) continue; if (l.kind === 'hinge' || l.kind === 'tape') { put(l.wa, l.a); put(l.wb, l.b); put(l.wb, l.a); put(l.wa, l.b); } else { add(l.a, 'L' + l.id); add(l.b, 'L' + l.id); } }
-    for (const set of at.values()) for (const f of set) for (const o of set) if (o !== f && pass.has(bodies[o].id)) add(f, 'B' + o);
+    for (const l of links) if (l.wpts) for (const w of l.wpts) for (const f of at.get(key(w)) || []) add(f, 'L' + l.id);   // R441: tauet over hjulet holder i knuten, altså i begge veidelene som møtes der
+    const rs = site.grid?.road?.sup, ends = new Map(); if (rs) for (const [k, set] of at) for (const o of set) (ends.get(o) || ends.set(o, new Set()).get(o)).add(k);   // R442: en løs pinne som bare henger i veien, er ikke støtte
+    for (const set of at.values()) for (const f of set) for (const o of set) if (o !== f && pass.has(bodies[o].id) && (!rs || ends.get(o).size > 1)) add(f, 'B' + o);
     for (const B of bodies) {
       if (B.kind !== 'chain' || pass.has(B.id)) continue; const n = Math.min(fam.floorMax ?? 3, sup.get(B.bi)?.size || 0); if (!n) continue;
-      const k = 1 + fam.floor * n; B.sup = n; B.supK = k; B.mcap *= k; B.pcr *= k; B.tcap *= k; B.ccapC *= k;
+      const k = 1 + (rs || fam.floor) * n; B.sup = n; B.supK = k; B.mcap *= k; B.pcr *= k; B.tcap *= k; B.ccapC *= k;
     }
   }
   // R247: varsel og nådetid. `gate` sier om delen skal ryke NÅ (r = belastning / grense, over 1). I Familie teller vi stegene over grensen: brudd først etter nådetiden eller når r er langt over.

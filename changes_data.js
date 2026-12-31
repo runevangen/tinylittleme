@@ -2,6 +2,7 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r442-teknikk', version: '2.519', date: '2026-12-31', title: 'VERKSTED: rette planker alene holder ikke monstersekken lenger.', how: 'Trykk VELG BRETT og så VERKSTED. Legg en flat vei og trykk PRØV med monstersekk: den ryker. Sett støtter eller trekanter på, og prøv igjen.', level: 'bygglab', spot: null },
   { id: 'r441-trinse', version: '2.518', date: '2026-12-30', title: 'Nytt i VERKSTED: TRINSE og LODD.', how: 'Trykk VELG BRETT og så VERKSTED. Bygg et tårn av TRE ved kanten, og TAU fra veien til toppen og videre ut. Trykk på toppen og så TRINSE, trykk på enden av tauet og så LODD. Trykk PRØV: loddet løfter veien.', level: 'bygglab', spot: null },
   { id: 'r440-fjaer', version: '2.517', date: '2026-12-30', title: 'Nytt materiale i VERKSTED: FJÆR.', how: 'Trykk VELG BRETT og så VERKSTED, og velg Middels gap bak 🧰. Bygg vei av TRE og sett FJÆR fra gulvet og opp under veien. Trykk PRØV: broen gynger under Tiny.', level: 'bygglab', spot: null },
   { id: 'r439-verksted', version: '2.516', date: '2026-12-30', title: 'Nytt: VERKSTED, der du bygger helt fritt.', how: 'Trykk VELG BRETT og så VERKSTED. Bygg en bro og trykk PRØV. Trykk 🧰 øverst for å velge gap og sekk, lagre broen eller lage en egen utfordring.', level: 'bygglab', spot: null },

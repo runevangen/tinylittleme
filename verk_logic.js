@@ -4,7 +4,7 @@
 import { gridSnapshot, gridFromSnapshot, isGrid, setMode, derive, pushHistGrid, maxLenOf, siteHasGrid } from './grid_logic.js';
 import { SACK } from './build_sack_logic.js';
 
-export const VERK = { key: 'tlm.verk', param: 'verksted', max: 30, nameMax: 24, mats: ['wood', 'steel', 'rope', 'cable', 'spring'], from: { verk1: 'lab1', verk2: 'lab13', verk3: 'lab16' }, rods: { min: 2, max: 30, std: 10 }, cost: { min: 4, max: 200, std: 20 } };
+export const VERK = { key: 'tlm.verk', road: { wood: 0.36, steel: 0.062, sup: 0.7 } /* R442: styrken på delene tiny går på, og hvor mye hver støtte legger til */, param: 'verksted', max: 30, nameMax: 24, mats: ['wood', 'steel', 'rope', 'cable', 'spring'], from: { verk1: 'lab1', verk2: 'lab13', verk3: 'lab16' }, rods: { min: 2, max: 30, std: 10 }, cost: { min: 4, max: 200, std: 20 } };
 export const VERK_IDS = Object.keys(VERK.from);
 export const isVerk = (id) => VERK_IDS.includes(String(id));
 export const verkUrl = (path = '') => `${path}?level=bygglab&skole=1&${VERK.param}=1`;
@@ -28,7 +28,7 @@ export function chBreaks(c, { rods = [], cost = 0 } = {}) {
 // ---------- stedene ----------
 // ch = utfordringen på gapet: blir et vanlig oppdrag (grid_stage.js), så kostnadslinja og stavtelleren virker som ellers
 export function applyCh(site, ch) {
-  const c = cleanCh(ch), on = chActive(c), g = site.grid; g.mats = on ? c.mats.slice() : [...VERK.mats]; g.cable = g.mats.includes('cable'); g.kinds = true;   // R441: TRINSE og LODD
+  const c = cleanCh(ch), on = chActive(c), g = site.grid; g.mats = on ? c.mats.slice() : [...VERK.mats]; g.cable = g.mats.includes('cable'); g.road = { ...VERK.road }; g.kinds = true;   // R441: TRINSE og LODD
  
   if (on && (c.rods || c.cost)) g.stage = { loads: ['figure'], massK: 1, budget: c.cost || VERK.cost.max, ...(c.rods ? { maxRods: c.rods } : {}) }; else delete g.stage;
   return site;
