@@ -30,6 +30,7 @@ export function cardOf(s) {
   const kind = !s.won ? 'failed' : s.over ? 'over' : s.solved ? 'passed' : 'more';
   if (kind !== 'passed') return { kind, primary: 'again', secondary: null, final: false };
   const ser = s.series;
+  if (s.free && s.task) return { kind, primary: 'tasks', secondary: 'save', final: false };   // R446: et oppdrag er klart
   if (s.free) return { kind, primary: 'again', secondary: 'save', final: false };   // R439: Verkstedet
   if (!ser) return { kind, primary: 'back', secondary: 'again', final: false };                          // vanlig brett: TILBAKE TIL SPILLET
   if (ser.next && !s.nextLocked) return { kind, primary: 'next', secondary: 'again', final: false };    // NESTE STED ▶
@@ -44,7 +45,7 @@ export function buttonsOf(s) {
 
 // tekstnøkkel for tittelen på kortet
 export const titleKey = (c) => (c.kind === 'passed' ? (c.final ? 'bn.allDone' : 'bn.passed') : c.kind === 'over' ? 'bn.over' : c.kind === 'more' ? 'bn.more' : 'bn.failed');
-export const primaryKey = (p) => ({ next: 'bn.next', finish: 'bn.finish', back: 'bn.back', again: 'bn.again' }[p] || 'bn.back');
+export const primaryKey = (p) => ({ next: 'bn.next', finish: 'bn.finish', back: 'bn.back', again: 'bn.again', tasks: 'vt.more' }[p] || 'bn.back');
 
 // én linje om hva som mangler til neste stjerne (null ved tre stjerner eller når ingenting er kjent)
 export function starLine(stars, next) {

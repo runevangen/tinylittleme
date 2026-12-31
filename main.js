@@ -4479,7 +4479,7 @@ function buildingPick() {
   if (!cards.length) return null; buildV.style();
   const items = cards.map(() => ({ html: schoolMenuHtml(T, schoolProg(), r2Summary()) }));
   items.push({ html: mcMenuHtml(T, mcProgress(mcPassRead(store, SCHOOL.levelId))) });   // R444
-  items.push({ html: verkMenuHtml(T, readVerk(store).saves.length) });   // R439
+  items.push({ html: verkMenuHtml(T, readVerk(store).saves.length, readVerk(store).done) });   // R439
   return { html: buildingGroupHtml(T('bygging.group'), items), on: { mSchool: () => { unlockAudio(); openSchool('velg brett'); }, mMat: () => { unlockAudio(); logEv('materialkurs', 'åpnet fra velg brett'); saveProgress(); location.href = mcUrl(location.pathname); }, mVerk: () => { unlockAudio(); logEv('verksted', 'åpnet fra velg brett'); saveProgress(); location.href = verkUrl(location.pathname); } } };
 }
 let roomsV = null;

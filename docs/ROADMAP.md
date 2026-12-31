@@ -38,6 +38,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R446 · Fra Rune: oppdrag i Verkstedet (v2.523)
+Runes valg: seks oppdrag, alle åpne, én stjerne for hvert. `verktask_logic.js` har kravene og en løsning per oppdrag; `test_verktask.mjs` viser at løsningen består og at en flat vei av TRE ikke gjør det. Sekken er MONSTER der en flat vei ellers ville holdt. Neste: R447, videoklipp av gangen over broen (knapp på resultatkortet, både når broen holder og når Tiny faller, bare filmen uten knapper).
+
 ### [x] R445 · Fra tester: Rune: broen henger igjen etter SLETT (v2.522)
 Den beståtte broen står i rommet i 3D, og ble først fjernet når du gikk ut av byggeskjermen. `staleSync` i `build.js` skjuler den så snart bygget er et annet enn det som ble prøvd.
 
