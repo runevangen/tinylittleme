@@ -38,6 +38,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R450 · Fra Rune: BETA 1 og 2 blir vanlige steder (v2.526)
+Ikke brukt som testplass siden 22.12.2026. Navn, dato, snarveier og innstillinger fjernet. Verkstedet er testplassen.
+
 ### [x] R449 · Fra Rune: glasset i byggeskjermen i 1:1 (v2.525)
 Ringen skal bare vise det fingeren dekker. Står i hjørnet som før. Glidebryteren er beholdt (Runes valg), med ny lagringsnøkkel så alle får 1:1.
 

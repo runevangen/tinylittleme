@@ -39,7 +39,7 @@ console.log('utenfor bygging: rekkefølgen er uendret');
   for (const id of ['buildphys', 'buildcine', 'buildcine3d', 'buildsack', 'buildinworld', 'buildgait', 'buildhelp', 'labhint', 'labpieces', 'buildjuice', 'buildsway', 'buildguide', 'buildtrh', 'mix_build', 'buildhero3d', 'gridplaylock', 'squaretip'])
     assert.ok(t.has(id), `«${id}» står i Bygging og broer`);
   for (const id of ['buildstiff', 'steelcalm', 'pencilcomp', 'buildwind']) assert.ok(!t.has(id), `admin-valget «${id}» blir i Admin`);
-  for (const id of ['lang', 'vol', 'fov', 'menulab8', 'menudaily']) assert.ok(!t.has(id), `«${id}» hører ikke til bygging`);
+  for (const id of ['lang', 'vol', 'fov', 'menudaily']) assert.ok(!t.has(id), `«${id}» hører ikke til bygging`);
   // byggegruppa (med sine undermenyer) kommer først i samme rekkefølge, så valgene hentet fra andre grupper
   const own = S.filter((d) => d.bygg);
   assert.deepEqual(ids(top.items.slice(0, own.length)), ids(own), 'byggegruppa først, i vanlig rekkefølge');

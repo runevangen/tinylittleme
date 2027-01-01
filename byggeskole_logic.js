@@ -44,6 +44,4 @@ export const schoolOpenedNow = (level) => level === SCHOOL.levelId;
 // adressen som åpner skolen direkte i byggeskjermen (labstart åpner den). skole=1: «sist spilte brett» endres ikke.
 export const schoolUrl = (pathname = '', site = '') => `${pathname}?level=${SCHOOL.levelId}&skole=1${schoolSiteParam(site) ? '&sted=' + schoolSiteParam(site) : ''}`;
 // R258: hurtiglenke rett til ett sted (?sted=lab8). Bare kjente steds-id-er slipper gjennom; alt annet gir ''.
-export const QUICK_SITE = 'lab8';
-export const QUICK_SITE16 = 'lab16';   // R307: hurtigknapp LAB 16 (Langt spenn)
 export const schoolSiteParam = (v) => (schoolSiteIds().includes(String(v || '')) ? String(v) : '');

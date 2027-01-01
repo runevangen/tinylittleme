@@ -84,7 +84,7 @@ export const landCss = () => `
 #bld.bux.bxland.bxfour .bux .bxmat em{display:none}
 }
 `;
-export const landMarkup = () => '<div class="bxrail l"></div><div class="bxrail r"></div><div class="bxplate"><span class="bxpbeta"></span><span class="bxpc"></span><span class="bxps"></span><span class="bxpbar"><i></i></span></div><div class="bxtip"></div><div class="bxbanner"><span></span><button data-bx="banner" type="button">✕</button></div><div class="bxprobe"></div>';
+export const landMarkup = () => '<div class="bxrail l"></div><div class="bxrail r"></div><div class="bxplate"><span class="bxpc"></span><span class="bxps"></span><span class="bxpbar"><i></i></span></div><div class="bxtip"></div><div class="bxbanner"><span></span><button data-bx="banner" type="button">✕</button></div><div class="bxprobe"></div>';
 
 let bannerShown = false;   // én gang per økt (ikke lagret): modulenivå = så lenge siden er åpen
 
@@ -213,7 +213,6 @@ export function createLand(ctx) {
   function plate(info, over) {
     const p = q('.bxplate'); if (!p) return;
     setText(q('.bxpc'), (info.budgetShown ? T('bux.cost', { c: info.cost, budget: info.budget }) : T('bux.costPlain', { c: info.cost })) + (info.maxRods ? ' · ' + T('bux.rods', { n: info.rods, max: info.maxRods }) : '') + (info.beat ? ' · ' + T('ch.beat', { c: info.beat }) : ''));   // R237 (R334: hvert bilde, så bare når teksten er ny)
-    setText(q('.bxpbeta'), info.betaTag || '');   // R322: «BETA 1 · 19.12» liggende (navnet under platen dekkes av hjelpeteksten)
     setText(q('.bxps'), info.starsText); setStyle(q('.bxpbar i'), 'width', Math.round(100 * info.ratio) + '%'); setClass(p, 'over', !!over);
   }
   const insetsNow = () => { if (!cur || cur.orient !== 'land') return { l: 0, r: 0 }; return { l: cur.left, r: cur.right }; };

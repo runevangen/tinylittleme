@@ -42,8 +42,7 @@ export const CINE3D = {
   frameAim: 0.8,                   // filmens egen sjekk er strengere (tiny flytter seg litt før bildet vises) // … og høyst coverFarMax en del foran eller like bak ham (en stav tett bak ansiktet fyller også bildet)
 };
 export const SHOTS3D = ['side', 'shoulder', 'low', 'face', 'orbit'];
-export const MODES3D = ['beta', 'on', 'off'];   // on = alle brobrett (standard, R361), beta = bare i BETA 2, off = av
-export const BETA_SITE = 'lab16';
+export const MODES3D = ['on', 'off'];   // on = alle brobrett (standard, R361), off = av
 const SHOT_NAME = { side: 'side', shoulder: 'skulder', low: 'nedenfra', face: 'ansikt', orbit: 'bue', wiz: 'trollmannen' };
 export const shotName = (s) => SHOT_NAME[s] || s;
 
@@ -68,7 +67,7 @@ export function wheelFeet(cp) {
 export function cine3dOn({ mode = 'on', site = null, world = false, hero = false, replay = false, load = 'figure' } = {}) {
   if (!site || !world || !hero || replay || c3Load(load) === 'many') return false;
   const m = MODES3D.includes(mode) ? mode : 'on';
-  return m === 'on' || (m === 'beta' && site.id === BETA_SITE);
+  return m === 'on';
 }
 
 // liten, deterministisk tilfeldighet (samme frø = samme rekkefølge, så tester og rapporter kan gjenta)

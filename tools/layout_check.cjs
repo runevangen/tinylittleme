@@ -2,7 +2,7 @@
 // Åpner byggeskjermen i Byggeskolen (sted 8, og sted 10 med fire materialer), på Hyllebroen og på Hyllebroen runde 2 (R314, langt navn), på Vippe (R313, klassisk; hjelpelinjen med VIS MEG er framme på de vanlige brettene), på iPhone 14, smal 360 px og liggende,
 // i fem tilstander: bygging, valgt stav, VIS LØSNING åpen (R289, Byggeskolen), PRØV og resultat (R288). Feiler hvis en synlig knapp (eller kostnadslinjen) dekker en annen, stikker utenfor skjermen,
 // dekker en knute i broen, eller hvis siden logger feil. Erstatter tools/live_buildlayout.cjs (utdatert siden v2.355, fjernet i v2.363). Tar ca. 3–4 min.
-// R322: til slutt hovedmenyen (BETA 1/BETA 2 side om side, minst 44 px, uten overlapp).
+// R322: til slutt hovedmenyen og SPILLUTVIKLING (knapper minst 44 px, uten overlapp).
 // node tools/layout_check.cjs [utmappe for skjermbilder]   (playwright via NODE_PATH, f.eks. NODE_PATH=$(npm root -g)). Exit 1 ved feil.
 const { chromium, devices } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -99,14 +99,14 @@ function measure(pad) {
     if (errs.length) bad.push(`${tag}: feil i siden: ${errs.slice(0, 2).join(' | ')}`);
     await ctx.close();
   }
-  // R322: hovedmenyen: BETA 1 og BETA 2 (med dato) side om side, minst 44 px høye, ikke over hverandre eller andre knapper, innenfor skjermen
+  // R322/R450: hovedmenyen og SPILLUTVIKLING: knappene minst 44 px høye, ikke over hverandre, innenfor skjermen, og 3D-LAB finnes
   if (!only.length || only.includes('meny')) for (const [vn, opts] of VIEWS) {
     const ctx = await b.newContext({ locale: 'nb-NO', ...opts }), pg = await ctx.newPage(), errs = [];
     pg.on('pageerror', (e) => errs.push(e.message.slice(0, 200)));
     await pg.goto(`http://localhost:${port}/`); if (await pg.waitForFunction(() => window.__game && document.querySelector('#start button'), null, { timeout: 120000 }).then(() => pg.$('#mDev'))) bad.push(`hovedmeny ${vn}: SPILLUTVIKLING vises for en ny spiller (R400)`);
     await pg.goto(`http://localhost:${port}/?admin=1`); await pg.waitForFunction(() => window.__game && window.__game.LEVEL, null, { timeout: 120000 }); await pg.waitForTimeout(800);
     if (await pg.$('#mMore')) { await pg.click('#mMore'); await pg.waitForTimeout(300); }
-    // R366: BETA-knappene ligger på siden SPILLUTVIKLING; selve hovedmenyen måles også
+    // R366: siden SPILLUTVIKLING; selve hovedmenyen måles også
     const mm = await pg.evaluate(() => { const vw = innerWidth, bs = [...document.querySelectorAll('#start button')].filter((e) => e.offsetParent && e.id !== 'mMore').map((e) => { const q = e.getBoundingClientRect(); return { id: e.id, x: q.x, y: q.y, w: q.width, h: q.height }; }), hit = []; bs.forEach((a, i) => bs.slice(i + 1).forEach((c) => { if (Math.min(a.x + a.w, c.x + c.w) - Math.max(a.x, c.x) > 1 && Math.min(a.y + a.h, c.y + c.h) - Math.max(a.y, c.y) > 1) hit.push(`${a.id}×${c.id}`); })); return { hit, low: bs.filter((q) => q.h < 44).map((q) => q.id), out: bs.filter((q) => q.x < 0 || q.x + q.w > vw + 0.5).map((q) => q.id), dev: bs.some((q) => q.id === 'mDev'), nede: [...document.querySelectorAll('#start button')].filter((e) => { if (!e.offsetParent) return false; e.scrollIntoView({ block: 'nearest' }); const q = e.getBoundingClientRect(); return q.top < -1 || q.bottom > innerHeight + 1; }).map((e) => e.id) }; });   // nede: knapper som ikke kan nås, heller ikke ved å rulle
     await pg.evaluate(() => { document.querySelector('#start').scrollTop = 0; });
     if (!mm.dev || mm.hit.length || mm.low.length || mm.out.length || mm.nede.length) bad.push(`hovedmeny ${vn}: ${JSON.stringify(mm)}`);
@@ -114,11 +114,11 @@ function measure(pad) {
     await pg.click('#mDev'); await pg.waitForTimeout(200);
     const r = await pg.evaluate(() => {
       const vw = innerWidth, bs = [...document.querySelectorAll('#start button')].filter((e) => e.offsetParent).map((e) => { const q = e.getBoundingClientRect(); return { id: e.id || e.className, x: q.x, y: q.y, w: q.width, h: q.height, txt: e.innerText }; });
-      const beta = bs.filter((q) => q.id === 'mLab8' || q.id === 'mLab16'), hit = [];
+      const beta = bs.filter((q) => /^(mChg|mFix|mBench|mLab3d|devBack)$/.test(q.id)), hit = [];
       for (const a of beta) for (const c of bs) if (a !== c && Math.min(a.x + a.w, c.x + c.w) - Math.max(a.x, c.x) > 1 && Math.min(a.y + a.h, c.y + c.h) - Math.max(a.y, c.y) > 1) hit.push(`${a.id}×${c.id}`);
-      return { beta, hit, low: beta.filter((q) => q.h < 44 || q.w < 44).map((q) => q.id), outside: beta.filter((q) => q.x < 0 || q.x + q.w > vw + 0.5).map((q) => q.id), side: beta.length === 2 && Math.abs(beta[0].y - beta[1].y) < 2, txt: beta.map((q) => q.txt.replace(/\n/g, ' ')) };
+      return { beta, hit, low: beta.filter((q) => q.h < 44 || q.w < 44).map((q) => q.id), outside: beta.filter((q) => q.x < 0 || q.x + q.w > vw + 0.5).map((q) => q.id), side: beta.some((q) => q.id === 'mLab3d') && beta.some((q) => q.id === 'devBack'), txt: beta.map((q) => q.txt.replace(/\n/g, ' ')) };
     }); checks++;
-    const ok = r.beta.length === 2 && r.side && !r.hit.length && !r.low.length && !r.outside.length && r.txt.every((t) => /BETA \d/.test(t)) && !errs.length;
+    const ok = r.beta.length >= 3 && r.side && !r.hit.length && !r.low.length && !r.outside.length && r.txt.every((t) => !/BETA/.test(t)) && !errs.length;
     console.log(`${ok ? 'ok  ' : 'FEIL'} meny ${vn}: ${r.txt.join(' / ')}${r.hit.length ? ' overlapp ' + r.hit.join(',') : ''}${r.low.length ? ' for små ' + r.low.join(',') : ''}${r.outside.length ? ' utenfor ' + r.outside.join(',') : ''}`);
     if (!ok) bad.push(`meny ${vn}: ${JSON.stringify({ n: r.beta.length, side: r.side, hit: r.hit, low: r.low, outside: r.outside, errs: errs.slice(0, 2) })}`);
     if (out) await pg.screenshot({ path: path.join(out, `meny_${vn}.png`) });

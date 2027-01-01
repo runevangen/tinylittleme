@@ -1,6 +1,7 @@
 // R146: NYTT-menyen på to språk. id (fra changes_data.js) → [kortere norsk tittel eller null (da brukes title i changes_data.js), engelsk tittel, engelsk «slik tester du»].
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
+  'r450-beta-bort': [null, 'BETA 1 and BETA 2 are ordinary places in Build School again.', 'Open Build School and tap the name at the top. Place 8 is Materials and place 16 is Long span. They open when you have passed the place before, like the others.'],
   'r449-glass': [null, 'The ring in the corner shows the spot under your finger at normal size.', 'Open a site in the Building School and drag a rod out from a joint. The ring at the top shows what your finger covers. Want it larger: ⚙, Magnifier on the build screen: magnification.'],
   'r448-vinsjsteg': [null, 'WINCH, WEIGHT and PULLEY: one step at a time shown in the grid.', 'Tap BUILDING SCHOOL in the menu and HOW TO USE THE MATERIALS. Pick WINCH and BUILD IT. Follow the yellow ring, and tap TRY.'],
   'r447-klipp': [null, 'MAKE CLIP: record Tiny crossing the bridge and share the film.', 'Build a bridge and tap TRY. Tap 🎬 MAKE CLIP on the card when the walk is over. Wait while the walk is played again, and tap SHARE OR SAVE.'],

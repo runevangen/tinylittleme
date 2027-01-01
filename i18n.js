@@ -109,7 +109,7 @@ const DICT = {
     'toast.zipFlat': 'For flatt: tråden må ende minst 8 cm lavere enn der den starter.', 'toast.zipFar': 'For langt: tråden rekker høyst ca. 1,2 m.',
     'toast.zipBlocked': 'Noe er i veien for tråden.', 'toast.zipStand': 'Stå på bakken og trykk {tieTop} for å feste tråden.',
     'toast.needGel': 'Gå helt inntil en vegg og trykk {smear}. {drop} legger fra seg.', 'toast.needRoll': 'Gå helt ut til en kant og trykk {unroll}. {drop} legger fra seg.',
-    'menu.lab8': 'BETA 1', 'menu.lab8.sub': 'Rett til BETA 1 i Byggeskolen (sted 8, Materialer), sist endret {d}', 'menu.lab16': 'BETA 2', 'menu.lab16.sub': 'Rett til BETA 2 i Byggeskolen (sted 16, Langt spenn), sist endret {d}', 'menu.beta.date': 'endret {d}', 'beta.lang': 'no',
+   
     'menu.tagline': 'Du er noen få centimeter høy. Seks dråper motgift gjør deg stor igjen.', 'menu.taglineDone': 'Flasken er full, og hele huset lyser. Tre ekstrarom venter i Dukkehuset.', 'menu.new': 'Nytt spill', 'menu.continue': 'Fortsett fra forrige gang', 'menu.settings': 'Innstillinger',
     'story.title.1': 'Nivå 1 · Badet', 'story.1': 'Du er bare noen centimeter høy. Hver flaske motgift har én dråpe. Den første står på toppen av medisinskapet. Klatre opp!',
     'story.title.2': 'Nivå 2 · Barnerommet', 'story.2': 'Ettermiddag. Leker er blitt til fjell, og flasken står langt oppe. Finn veien over klossene.',
@@ -252,7 +252,7 @@ const DICT = {
 
     'lab.siteReset': 'Sted {n} nullstilt', 'lab.allReset': 'Alle steder nullstilt', 'lab.flag': 'Målflagg {n}/{of} nådd ({total} flagg)', 'lab.flagAll': 'Alle målflaggene er nådd!',
     // R95: Byggeskolen i menyen (byggeskole_logic.js, byggeskole_view.js): knapp med merkelapp, første-møte-kort og «klar»-kort (tekstene nevner knappene)
-    'bygging.group': 'BYGGING', 'bygging.moved.title': 'Flyttet', 'bygging.moved.text': 'NYTT, RETTELSER, BETA 1, BETA 2 og 3D-LAB ligger nå under SPILLUTVIKLING. LEKEROM ligger i DUKKEHUSET.', 'bygging.moved.ok': 'OK',   // R133
+    'bygging.group': 'BYGGING', 'bygging.moved.title': 'Flyttet', 'bygging.moved.text': 'NYTT, RETTELSER og 3D-LAB ligger nå under SPILLUTVIKLING. LEKEROM ligger i DUKKEHUSET.', 'bygging.moved.ok': 'OK',   // R133
     'school.btn': 'BYGGESKOLE', 'school.rec': 'ANBEFALT', 'school.sub': 'Lær å bygge: {n} av {total} steder klare', 'school.label': 'Byggeskole · Bygglab',
     'badebro.fagverk.title': 'Prøv Byggeskolen først', 'badebro.fagverk.text': 'Her henger broen i TAU fra et feste høyt over midten. Øv deg på «Heng fra stangen» i Byggeskolen, eller hopp over og prøv selv.', 'badebro.fagverk.go': 'TIL BYGGESKOLEN', 'badebro.fagverk.skip': 'HOPP OVER',   // R119
     'gstage.squareTip': 'En firkant gir etter. Legg inn en diagonal, så blir den stiv.', 'bux.hint.square': 'En firkant gir etter. Legg inn en diagonal, så blir den stiv.',   // R119
@@ -500,7 +500,7 @@ const DICT = {
     'toast.zipFlat': 'Too flat: the line must end at least 8 cm lower than where it starts.', 'toast.zipFar': 'Too far: the line reaches about 1.2 m at most.',
     'toast.zipBlocked': 'Something is in the way of the line.', 'toast.zipStand': 'Stand on the ground and press {tieTop} to tie the thread.',
     'toast.needGel': 'Walk right up to a wall and press {smear}. {drop} puts it down.', 'toast.needRoll': 'Walk to an edge and press {unroll}. {drop} puts it down.',
-    'menu.lab8': 'BETA 1', 'menu.lab8.sub': 'Straight to BETA 1 in Build School (place 8, Materials), last changed {d}', 'menu.lab16': 'BETA 2', 'menu.lab16.sub': 'Straight to BETA 2 in Build School (place 16, Long span), last changed {d}', 'menu.beta.date': 'changed {d}', 'beta.lang': 'en',
+   
     'menu.tagline': 'You are a few centimetres tall. Six drops of antidote make you big again.', 'menu.taglineDone': 'The bottle is full, and the whole house is lit. Three extra rooms are waiting in the dollhouse.', 'menu.new': 'New game', 'menu.continue': 'Continue from last time', 'menu.settings': 'Settings',
     'story.title.1': 'Level 1 · The bathroom', 'story.1': 'You are a few centimetres tall. Each bottle of antidote holds one drop. The first is on top of the medicine cabinet. Climb up!',
     'story.title.2': 'Level 2 · The nursery', 'story.2': 'Afternoon. Toys have become mountains, and the bottle is far up. Find a way over the blocks.',
@@ -643,7 +643,7 @@ const DICT = {
 
     'lab.siteReset': 'Site {n} reset', 'lab.allReset': 'All sites reset', 'lab.flag': 'Goal flag {n}/{of} reached ({total} flags)', 'lab.flagAll': 'All goal flags reached!',
     // R95: Building school in the menu (byggeskole_logic.js, byggeskole_view.js): button with tag, first-meeting card and «done» card
-    'bygging.group': 'BUILDING', 'bygging.moved.title': 'Moved', 'bygging.moved.text': 'NEW, FIXES, BETA 1, BETA 2 and 3D LAB are now under GAME DEVELOPMENT. The TOY ROOM is in THE DOLLHOUSE.', 'bygging.moved.ok': 'OK',   // R133
+    'bygging.group': 'BUILDING', 'bygging.moved.title': 'Moved', 'bygging.moved.text': 'NEW, FIXES and 3D LAB are now under GAME DEVELOPMENT. The TOY ROOM is in THE DOLLHOUSE.', 'bygging.moved.ok': 'OK',   // R133
     'school.btn': 'BUILDING SCHOOL', 'school.rec': 'RECOMMENDED', 'school.sub': 'Learn to build: {n} of {total} sites done', 'school.label': 'Building school · Bygglab',
     'badebro.fagverk.title': 'Try Building School first', 'badebro.fagverk.text': 'Here the bridge hangs in ROPE from an anchor high above the middle. Practise "Hang from the rail" in Building School, or skip and try it yourself.', 'badebro.fagverk.go': 'TO BUILDING SCHOOL', 'badebro.fagverk.skip': 'SKIP',   // R119
     'gstage.squareTip': 'A square gives way. Add a diagonal and it turns stiff.', 'bux.hint.square': 'A square gives way. Add a diagonal and it turns stiff.',   // R119

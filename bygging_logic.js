@@ -6,8 +6,8 @@ export const BYGGING = {
 };
 // Hvilke kort gruppen har: BYGGESKOLE (ikke i kinomodus).
 export const buildingCards = ({ cinema = false } = {}) => (cinema ? [] : ['school']);
-// R366: TESTLAB på siden SPILLUTVIKLING: BETA 1, BETA 2 og 3D-LAB (hver bak sitt valg), og tallet på knappen på hovedmenyen (ikke sjekket i NYTT + RETTELSER).
-export const labItems = ({ beta8 = true, beta16 = true, build3d = true, cinema = false } = {}) => (cinema ? [] : [beta8 && 'beta8', beta16 && 'beta16', build3d && 'lab3d'].filter(Boolean));
+// R366: TESTLAB på siden SPILLUTVIKLING: 3D-LAB (bak sitt valg), og tallet på knappen på hovedmenyen (ikke sjekket i NYTT + RETTELSER).
+export const labItems = ({ build3d = true, cinema = false } = {}) => (cinema ? [] : [build3d && 'lab3d'].filter(Boolean));
 export const devCount = (...n) => n.reduce((s, v) => s + (v > 0 ? v : 0), 0);
 // Skal engangsvarselet om hva som er flyttet (R366: SPILLUTVIKLING) vises nå? Ikke for nye spillere (de har aldri sett knappene),
 // ikke i kinomodus, ikke når det er sett, ikke når valget er av.

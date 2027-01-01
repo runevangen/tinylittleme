@@ -125,7 +125,6 @@ function play(load, { obs = undefined } = {}) {
   assert.ok(/hide: active \? worldMeshes\.get\(active\.id\)/.test(bj), 'build.js: et bygg som kommer i verdenen under filmen skjules (ingen dobbel bro)');
   const ch = (await import('./changes_data.js')).CHANGES.find((x) => x.id === 'r328-film-tiny'); assert.ok(ch && ch.level === 'bygglab' && /BETA 2/.test(ch.how), 'NYTT-rad med test via BETA 2');
   assert.ok((await import('./changes_text.js')).CHANGES_TEXT['r328-film-tiny']?.[1], 'NYTT-rad på engelsk');
-  assert.match(fs.readFileSync(new URL('./beta_data.js', import.meta.url), 'utf8'), /R328/, 'BETA 2-datoen oppdatert (R328)');
 }
 // R373 (fra Rune): aldri for tett på tiny. Bildet viser minst roomH enheter i høyden der han står (før: ned til 0,3 på dette stedet)
 {

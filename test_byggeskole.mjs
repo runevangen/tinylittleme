@@ -33,9 +33,12 @@ assert.equal(SL.schoolBadge(SL.schoolProgress([])).kind, 'recommended'); assert.
   assert.ok(SL.schoolDoneShould({ prog: SL.schoolProgress(SL.schoolSiteIds()), state: st0 }) && !SL.schoolDoneShould({ prog: SL.schoolProgress(SL.schoolSiteIds()), state: { ...st0, done: true } }) && !SL.schoolDoneShould({ prog: SL.schoolProgress(['lab1']), state: st0 }), '«klar» én gang');
   assert.equal(SL.schoolUrl('/spill/'), '/spill/?level=bygglab&skole=1');
   // R258: hurtiglenke rett til ett sted
-  assert.equal(SL.QUICK_SITE, 'lab8'); assert.equal(SL.schoolUrl('/spill/', 'lab8'), '/spill/?level=bygglab&skole=1&sted=lab8'); assert.equal(SL.schoolUrl('/spill/', 'tull'), '/spill/?level=bygglab&skole=1', 'ukjent sted slippes ikke gjennom'); assert.equal(SL.schoolSiteParam('lab16'), 'lab16'); assert.equal(SL.schoolSiteParam('lab21'), 'lab21'); assert.equal(SL.schoolSiteParam('lab22'), ''); assert.equal(SL.schoolSiteParam(null), '');
-  { const main = fs.readFileSync(new URL('./main.js', import.meta.url), 'utf8'); assert.match(main, /betaBtn\('mLab8', QUICK_SITE,/);   // R322: knappen heter BETA 1 (beta_logic.js)
-   assert.match(main, /openSchool\('hurtiglenke', QUICK_SITE\)/); assert.match(main, /bld\.open\(schoolSite, \{ force: true, free: true \}\)/); assert.match(main, /fl\('menulab8', 'spill'/); assert.equal(SL.QUICK_SITE16, 'lab16'); assert.match(main, /betaBtn\('mLab16', QUICK_SITE16,/); assert.match(main, /openSchool\('hurtiglenke', QUICK_SITE16\)/); assert.match(main, /fl\('menulab16', 'spill'/); } }
+  assert.equal(SL.schoolUrl('/spill/', 'lab8'), '/spill/?level=bygglab&skole=1&sted=lab8'); assert.equal(SL.schoolUrl('/spill/', 'tull'), '/spill/?level=bygglab&skole=1', 'ukjent sted slippes ikke gjennom'); assert.equal(SL.schoolSiteParam('lab16'), 'lab16'); assert.equal(SL.schoolSiteParam('lab21'), 'lab21'); assert.equal(SL.schoolSiteParam('lab22'), ''); assert.equal(SL.schoolSiteParam(null), '');
+  { const main = fs.readFileSync(new URL('./main.js', import.meta.url), 'utf8'); 
+   assert.match(main, /bld\.open\(schoolSite, \{ force: true, free: true \}\)/);
+   // R450 (fra Rune): sted 8 og 16 er vanlige steder: ingen BETA-navn, ingen snarveier, samme lås som de andre
+   const build = fs.readFileSync(new URL('./build.js', import.meta.url), 'utf8'); assert.ok(!/mLab8|mLab16|menulab|betaBtn|menubetadate/.test(main) && !/isBeta|betaSiteName|betaInfo/.test(build)); assert.ok(!fs.existsSync(new URL('./beta_data.js', import.meta.url)));
+   assert.match(build, /function labNm\(s\) \{ return T\(labNameKey\(s\)\); \}/); } }
 
 // 4) DOM: menyknapp og kort (stubb)
 {

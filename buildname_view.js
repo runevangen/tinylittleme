@@ -5,9 +5,6 @@ export const nameCss = () => `
 /* liggende: navnet står til høyre for budsjettplaten (i høyde med den), ikke under: der ligger MALER og steg-teksten */
 #bld.bux.bxland .bux .bxname{position:absolute;z-index:3;top:calc(max(6px,env(safe-area-inset-top)) + 4px);left:auto;right:calc(var(--bxr,0px) + 8px);margin:0;width:auto;max-width:128px;height:32px;display:flex;flex-direction:row;align-items:center;justify-content:flex-end;text-align:right;pointer-events:auto;background:#0b1020cc;border:1px solid #3df0b055;border-radius:10px;padding:0 6px}
 #bld.bux.bxland .bux .bxname b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 13px system-ui;color:#e8fff6;text-shadow:none}
-/* R322: BETA 1/BETA 2 har lengre navn (med dato) i den klassiske skjermen: liggende på to linjer i stedet for … , aldri kuttet midt i et ord */
-#bld .bux .bxname i small{font:700 13px system-ui;letter-spacing:0;color:#bfe9ff;margin-left:4px}
-#bld.bux.bxland .bxplate .bxpbeta{color:#bfe9ff;font:800 13px system-ui;white-space:nowrap}#bld.bux.bxland .bxplate .bxpbeta:empty{display:none}
 `;
 export function nameBind(root, onTap) {
   root.addEventListener('click', (e) => { if (e.target.closest?.('.bxname,.cxname,.lab .nm,.blkname')) onTap(); });
