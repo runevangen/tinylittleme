@@ -9,8 +9,9 @@ Nye byggefunksjoner prøves i Verkstedet (fri bygging) først. De går ut til By
 | VINSJ og vindebro | 2.520 | venter på Rune |
 | Brotyper (buebro, hengebro, kranbro): merker, tegninger og fester i veggen | 2.534 | venter på Rune |
 | Fjærbro: Tiny hopper ned på veien | 2.535 | venter på Rune |
+| Svingbro: broen dreier på plass, og et feste på gulvet midt i gapet | 2.536 | venter på Rune |
 
-Neste inn hit: vindebro og svingbro (R453 del 2).
+Neste inn hit: vindebro (R453 del 2).
 
 Når noe går ut til alle: flytt raden til «Ute» med versjonen.
 

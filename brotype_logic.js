@@ -1,4 +1,4 @@
-// R453 (fra Rune): BROTYPER i Verkstedet: buebro, hengebro, kranbro og fjærbro (på en fjærbro hopper Tiny ned på veien: opts.leap i build_phys.js). Ren logikk (ingen DOM, ingen three.js, testes i node: test_brotype.mjs).
+// R453 (fra Rune): BROTYPER i Verkstedet: buebro, hengebro, kranbro, fjærbro (Tiny hopper ned på veien: opts.leap i build_phys.js) og svingbro (veien dreier rundt søylen i midten før Tiny går: swingAt). Ren logikk (ingen DOM, ingen three.js, testes i node: test_brotype.mjs).
 // Når broen holder hel, ser vi på hva som bærer veien over gapet, og gir ett merke per type og gap. Tegningene bak (i) er ekte løsninger som holder den tyngste sekken.
 const W = 'wood', S = 'steel', K = 'cable', F = 'spring', both = (fn) => [-1, 1].flatMap(fn), E = 0.01;
 const road = (h, d) => Array.from({ length: Math.round(2 * h / d) }, (_, i) => [[-h + i * d, 0], [-h + (i + 1) * d, 0], W]);
@@ -8,16 +8,19 @@ const hang = (h, d, us, m) => [...road(h, d), ...both((k) => [...tower(h, d, k, 
 // armen til en kran: punkter talt i ruter fra venstre kant
 const arm = (h, d, l) => [...road(h, d), ...l.map(([a, b, m]) => [[-h + a[0] * d, a[1] * d], [-h + b[0] * d, b[1] * d], m || S])];
 
-export const BT_IDS = ['bue', 'heng', 'kran', 'fjaer'];
+export const BT_IDS = ['bue', 'heng', 'kran', 'fjaer', 'sving'];
 // festene i veggen under veien (buen skyver mot dem). De kommer i tillegg til gapets egne.
 export const BT_WALL = { verk1: { h: 3.5, v: -1.75 }, verk2: { h: 4.5, v: -2.25 }, verk3: { h: 7, v: -3.5 } };
-export const wallAnchors = (id) => { const w = BT_WALL[id]; return w ? both((k) => [{ u: k * w.h, v: w.v }]) : []; };
+export const BT_PIVOT = { u: 0, v: -3.5 };   // festet på gulvet midt under gapet: svingbroen står på det
+export const wallAnchors = (id) => { const w = BT_WALL[id]; return w ? [...both((k) => [{ u: k * w.h, v: w.v }]), { ...BT_PIVOT }] : []; };   // søylefestet kom sist (v2.536), så eldre lagrede broer passer
+// søylen midt i gapet, og armer fra foten av den ut til veien på begge sider
+const pivot = (h, d, m, us) => [...road(h, d), [[0, -3.5], [0, 0], m], ...both((k) => us.map((u) => [[0, -3.5], [k * u, 0], m]))];
 export const BT_SOL = {
-  verk1: { bue: arch(3.5, 1.75, 1.75, [1.75], W), heng: hang(3.5, 1.75, [1.75, 0], W), kran: [...road(3.5, 1.75), ...tower(3.5, 1.75, -1, S), ...[-5.25, -1.75, 0, 1.75].map((u) => [[-3.5, 3.5], [u, 0], K])], fjaer: arch(3.5, 1.75, 1.75, [1.75], F) },
+  verk1: { bue: arch(3.5, 1.75, 1.75, [1.75], W), heng: hang(3.5, 1.75, [1.75, 0], W), kran: [...road(3.5, 1.75), ...tower(3.5, 1.75, -1, S), ...[-5.25, -1.75, 0, 1.75].map((u) => [[-3.5, 3.5], [u, 0], K])], fjaer: arch(3.5, 1.75, 1.75, [1.75], F), sving: pivot(3.5, 1.75, W, [1.75]) },
   verk2: { bue: arch(4.5, 2.25, 2.25, [2.25], S), heng: hang(4.5, 2.25, [2.25, 0], W),
-    kran: [...tower(4.5, 2.25, -1, S), ...arm(4.5, 2.25, [[[0, -1], [1, 0]], [[0, 2], [1, 1]], [[0, 1], [1, 1]], [[1, 1], [2, 0]], [[1, 1], [1, 0]], [[1, 1], [2, 1]], [[2, 1], [2, 0]], [[2, 1], [3, 0]]])], fjaer: [...road(4.5, 2.25), ...both((k) => [[[k * 2.25, -3.5], [k * 2.25, 0], F]])] },
+    kran: [...tower(4.5, 2.25, -1, S), ...arm(4.5, 2.25, [[[0, -1], [1, 0]], [[0, 2], [1, 1]], [[0, 1], [1, 1]], [[1, 1], [2, 0]], [[1, 1], [1, 0]], [[1, 1], [2, 1]], [[2, 1], [2, 0]], [[2, 1], [3, 0]]])], fjaer: [...road(4.5, 2.25), ...both((k) => [[[k * 2.25, -3.5], [k * 2.25, 0], F]])], sving: pivot(4.5, 2.25, W, [2.25]) },
   verk3: { bue: arch(7, 1.75, 3.5, [5.25, 3.5, 1.75], S), heng: hang(7, 1.75, [5.25, 3.5, 1.75], S),
-    kran: arm(7, 1.75, [[[0, 0], [0, 2]], [[-1, 0], [-1, 2]], [[-1, 2], [0, 2]], [[0, 0], [-1, 2]], [[-1, 0], [0, 2]], [[0, 2], [1, 0]], [[0, 2], [2, 2]], [[1, 0], [2, 2]], [[2, 2], [3, 0]], [[2, 2], [4, 2]], [[3, 0], [4, 2]], [[4, 2], [5, 0]], [[4, 2], [6, 0]], [[0, -2], [1, 0]], [[0, -2], [3, 0]]]), fjaer: arch(7, 1.75, 3.5, [5.25, 3.5, 1.75], F) },
+    kran: arm(7, 1.75, [[[0, 0], [0, 2]], [[-1, 0], [-1, 2]], [[-1, 2], [0, 2]], [[0, 0], [-1, 2]], [[-1, 0], [0, 2]], [[0, 2], [1, 0]], [[0, 2], [2, 2]], [[1, 0], [2, 2]], [[2, 2], [3, 0]], [[2, 2], [4, 2]], [[3, 0], [4, 2]], [[4, 2], [5, 0]], [[4, 2], [6, 0]], [[0, -2], [1, 0]], [[0, -2], [3, 0]]]), fjaer: arch(7, 1.75, 3.5, [5.25, 3.5, 1.75], F), sving: pivot(7, 1.75, S, [1.75, 3.5]) },
 };
 
 // det som bærer veien: sammenhengende grupper av staver utenom veien. En gruppe stopper i veien, så to sider aldri blir én bare fordi veien binder dem sammen.
@@ -35,9 +38,24 @@ export function springHeld(G, h) {
   for (const r of G.rods) { const a = node.get(r.a), b = node.get(r.b); if (r.deck || !a || !b || (flat(a) && flat(b) && Math.abs(a.u) <= h + E && Math.abs(b.u) <= h + E)) continue; const out = [a, b].filter((q) => Math.abs(q.u) < h - E); if (!out.length) continue; if (r.mat !== F) return false; if (out.some(flat)) n++; }
   return n >= 2;
 }
-// 'bue' | 'heng' | 'kran' | 'fjaer' | null
+// svingbro: bare søylen på festet i midten bærer, med armer til begge sider. Ingenting utenom veien rører kantene eller andre fester, ellers kan den ikke dreie
+export function swings(G, h) {
+  if (G.nodes.some((n) => n.kind)) return false; const mid = (n) => Math.abs(n.u - BT_PIVOT.u) < E && Math.abs(n.v - BT_PIVOT.v) < E, cs = holders(G, h), nodes = cs.flatMap((c) => c.nodes), held = cs.flatMap((c) => c.held);
+  return nodes.some(mid) && nodes.every((n) => Math.abs(n.u) < h - E && (!n.fixed || mid(n))) && [-1, 1].every((k) => held.some((n) => n.u * k > E));
+}
+// ---------- svingen ----------
+// Før Tiny går, står veien på tvers, litt løftet. wait: kameraet kommer på plass, turn: den dreier, down: den senkes ned på kantene (sekunder)
+export const SWING = { wait: 0.7, turn: 2.3, down: 0.4, lift: 0.5, ang: Math.PI / 2 };
+const smooth = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
+export const swingAt = (t) => ({ ang: SWING.ang * (1 - smooth((t - SWING.wait) / SWING.turn)), lift: SWING.lift * (1 - smooth((t - SWING.wait - SWING.turn) / SWING.down)), done: t >= SWING.wait + SWING.turn + SWING.down });
+// byggeskjermen ser broen rett fra siden: på tvers er den smal, og den blir bredere mens den dreier
+export function swingPose(pose, { ang, lift }) {
+  const c = Math.max(0.02, Math.cos(ang)), p = (q) => ({ ...q, u: q.u * c, v: q.v + lift });
+  return { ...pose, parts: pose.parts.map((q) => ({ ...q, ...(Number.isFinite(q.u) ? p(q) : {}), ...(q.pts ? { pts: q.pts.map(p) } : {}), ...(q.segs ? { segs: q.segs.map((s) => s.map(p)) } : {}) })), links: (pose.links || []).map((l) => ({ ...l, a: p(l.a), b: p(l.b), ...(l.w ? { w: p(l.w) } : {}), ...(l.path ? { path: l.path.map(p) } : {}) })) };
+}
+// 'bue' | 'heng' | 'kran' | 'fjaer' | 'sving' | null
 export function typeOf(G, h) {
-  if (!G || !h) return null; if (springHeld(G, h)) return 'fjaer'; const cs = holders(G, h); if (!cs.length || cs.some((c) => !c.sides.size)) return null;
+  if (!G || !h) return null; if (springHeld(G, h)) return 'fjaer'; if (swings(G, h)) return 'sving'; const cs = holders(G, h); if (!cs.length || cs.some((c) => !c.sides.size)) return null;
   const nodes = cs.flatMap((c) => c.nodes), held = [...new Set(cs.flatMap((c) => c.held))], rods = cs.flatMap((c) => c.rods), sides = new Set(cs.flatMap((c) => [...c.sides])), soft = (r) => r.mat === 'rope' || r.mat === K, out = (n) => Math.abs(n.u) < h - E;
   // kran: alt som bærer, står på én side, rager over veien og når minst midten
   if (sides.size === 1) { const k = [...sides][0]; return held.length >= 2 && nodes.some((n) => n.v > E) && held.some((n) => n.u * k <= E) ? 'kran' : null; }
@@ -68,5 +86,6 @@ export const btCss = () => `
 #bld .litebub .btr{display:flex;align-items:center;gap:10px}
 #bld .litebub .btr svg{flex:0 0 78px;border-radius:8px;background:#26324d}
 #bld .litebub .btr small{display:block;font:600 13px/1.25 system-ui;color:#cfe0ff}
+@media (orientation:portrait) and (max-height:760px){#bld .litebub .bth{margin:6px 0 4px}#bld .litebub .btl{gap:3px}#bld .litebub .btr svg{flex-basis:67px;width:67px;height:36px}#bld .litebub .btr{line-height:1.2}}
 @media (orientation:landscape) and (max-height:520px){#bld .litebub:has(.btl){max-width:min(460px,62vw)}#bld .litebub .btl{flex-direction:row}#bld .litebub .btr{flex:1 1 0;flex-direction:column;align-items:flex-start;gap:2px}#bld .litebub .btr svg{flex:none}#bld .litebub .btr small{display:none}}
 `;

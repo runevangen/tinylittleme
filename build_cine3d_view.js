@@ -140,6 +140,11 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
     return n;
   }
 
+  // R453: svingbroen dreier som én ting rundt søylen (den står i stripa til bjelkene), litt løftet til den er på plass
+  function turn(s, depth = 4) {
+    if (!s || !site) { if (mesh.rotation.y || mesh.position.y) { mesh.rotation.y = 0; mesh.position.set(0, 0, 0); } return; }
+    const px = site.x || 0, pz = walkStrip(site.z || 0, depth).z, c = Math.cos(s.ang), n = Math.sin(s.ang); mesh.rotation.y = s.ang; mesh.position.set(px - px * c - pz * n, s.lift, pz + px * n - pz * c);
+  }
   const bang = createBang3d({ THREE, scene });
   let c3 = null, cur = null, site = null, runs = 0, hidden = null, logged = false, peak = 0;
   const perf = { n: 0, sum: 0, max: 0, slow: 0, hits: 0, last: 0 };   // R331: tid per bilde for filmens egen logikk (broen + kameraet), og bilder med en del i kroppen til tiny
@@ -156,12 +161,13 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
   function logRun() { if (!c3 || logged) return; logged = true; logEv('bygg', cine3dLog(site?.id, c3.list, { taken: c3.taken, slows: c3.slows, runs: c3.runs, sight: c3.sight }) + (peak ? `, ${peak} biter i 3D-broen` : '')); if (perf.n) logEv('bygg', `R331 jevn 3D-film ${site?.id || ''}: ${C3SMOOTH.on ? 'på' : 'av'}, ${c3.cuts} klipp (${c3.sightCuts} av dem for fri sikt, ${c3.catches} myke innhentinger), filmens logikk ${(perf.sum / perf.n).toFixed(1)} ms i snitt, maks ${perf.max.toFixed(1)} ms, ${perf.slow} bilder over 4 ms, ${perf.hits} bilder med en del i kroppen til tiny`); logEv('bygg', glideLine(site?.id, { shots: c3.list.length, cuts: c3.cuts, glides: c3.glides, runs: c3.runs, maxStep: c3.maxStep, snaps: c3.gSnaps })); }
   // ett bilde: broen fra posen, kameraet fra tiny. fig = [x, y, z] (føttene til 3D-tiny)
   let tS = 0, hoK = 0;
-  function frame(dt, { pose = null, cars = null, pass = null, depth = 4, fig = null, done = false, broke = false, fell = false, won = false, stress = 0, hide = null, ip = null, strain = null, ground = null, hoist = null, xf = null, wiz = false, wizAt = null } = {}) {
+  function frame(dt, { pose = null, cars = null, pass = null, depth = 4, fig = null, done = false, broke = false, fell = false, won = false, stress = 0, hide = null, ip = null, strain = null, ground = null, hoist = null, swing = null, xf = null, wiz = false, wizAt = null } = {}) {
     if (!c3) return null;
     const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
     if (c3.phase !== 'off') hideAgain(hide);
     plain = !!strain; tS += dt > 0 ? dt : 0; glowOf.clear(); if (strain && strain.spots && STRAIN.glow) for (const q of strain.spots) glowOf.set(q.id, glowK(q.k));   // R348
     gnd = ground; if (c3.phase !== 'off' && pose) { const k = drawBridge(site, pose, pass, depth, cars, ip); if (k > peak) peak = k; if (nLand && !landLogged) { landLogged = true; logEv('bygg', floorLine(site?.id, 'deler', nLand)); } }
+    turn(swing, depth);
     if (c3.phase !== 'off' && strain) drawStrain3d(strain, site?.x || 0, site?.y || 0, site?.z || 0, depth, pass, tS); else if (sMesh.visible) { sMesh.visible = false; sMesh.count = 1; }
     if (c3.phase !== 'off' && strain && !done) bang.show(strain.spots, site?.x || 0, site?.y || 0, (site?.z || 0) + depth / 2 + 0.1); else bang.hide();   // R406
     cur = c3.step(dt, { fig, done, broke, fell, won, stress, xf, wiz, wizAt });   // R353
@@ -173,7 +179,7 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
   }
   function finish(why = 'ferdig') { if (!c3 || !c3.finish(why === 'stopp')) return false; if (!c3.leaving) root?.classList.remove('c3'); logRun();   /* R353: på baksiden: byggeskjermen kommer først når kameraet er over på forsiden */ logEv('bygg', `R327 3D-filmkamera ${site?.id || ''}: tilbake til byggeskjermen (${why}, ${CINE3D.outDur.toFixed(2)} s)`); if (c3.phase === 'off') end(why, true); return true; }
   function end(why, quiet = false) {
-    if (!c3) return; logRun(); c3.stop(); c3 = null; bang.hide(); cur = null; glowOf.clear(); mesh.visible = false; mesh.count = 1; sMesh.visible = false; sMesh.count = 1; ns = 0; root?.classList.remove('c3');
+    if (!c3) return; logRun(); c3.stop(); c3 = null; bang.hide(); turn(null); cur = null; glowOf.clear(); mesh.visible = false; mesh.count = 1; sMesh.visible = false; sMesh.count = 1; ns = 0; root?.classList.remove('c3');
     if (hidden) { hidden.visible = true; hidden = null; } pts.clear(); touch.two = null;
     if (!quiet) logEv('bygg', `R327 3D-filmkamera ${site?.id || ''}: av (${why})`);
   }
