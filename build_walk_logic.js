@@ -86,4 +86,9 @@ export const maxStress = (parts = []) => parts.reduce((m, p) => (p.broken ? m : 
 export function holdZone(x, W) { const e = WALKV.hold.edge; return x < W * e ? 'slow' : x > W * (1 - e) ? 'fast' : null; }
 export const holdK = (zone) => (zone === 'slow' ? WALKV.hold.slow : zone === 'fast' ? WALKV.hold.fast : 1);
 // R453: på en fjærbro bøyer han knærne før hoppet (dist: så langt før satsen) og når han lander (since: s siden landingen). 0 = rett, 1 = dypt
+// R453 PAUSE: t = sekunder inn i hvilen. crouch = bøyde knær, put = hvor langt sekken er på vei fra ryggen (0) til planken (1)
+export function restPose(t, { secs = 3, drop = 0.55, lift = 0.5 } = {}) {
+  const ease = (x) => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k); }, up = secs - lift;
+  return { crouch: Math.max(0, 1 - Math.abs(t - drop) / 0.4, 1 - Math.abs(t - up) / 0.45), put: t < up ? ease((t - 0.2) / (drop - 0.2)) : 1 - ease((t - up) / (lift * 0.8)) };
+}
 export const leapCrouch = ({ u = 0, leapAt = 0, leap }, since = Infinity) => (leap !== undefined ? 0 : since < 0.35 ? 1 - since / 0.35 : since === Infinity && u < leapAt && leapAt - u < 0.5 ? 1 - (leapAt - u) / 0.5 : 0);

@@ -35,6 +35,7 @@ export const solverOf = (def, opts = {}) => (opts.solver ? opts.solver : STIFF.o
 export const G = 32;                    // tyngde (enheter/s²); en enhet = 5 cm, men spillet skal føles tungt og lesbart
 export const FIG_R = 0.4;               // testfigurens radius
 export const FIG_SPEED = 3.4, FIG_HOP = 11.5;
+export const REST = { secs: 3, drop: 0.55, lift: 0.5, kick: 7 };   // R453 PAUSE: hvor lenge tiny hviler midt på broen (s), når sekken treffer planken, når han tar den på igjen (før slutt), og farten den lander med
 export const LEAP = { vy: 10.5, vx: 3.6, before: 0.45, air: 0.66 };   // R453: satsen på en fjærbro: fart opp og fram, hvor langt før kanten han tar den, og hvor lenge han er i lufta over en flat vei (s)
 export const SETTLE = 0.25;              // først en rolig start så overlapp og tyngde setter seg
 export const MAX_T = 30;
@@ -252,7 +253,7 @@ export function createSim(def, opts = {}) {
   // testfiguren
   const st = siteStart(site), goal = siteGoal(site);
   const fig = bodies.length; bodies.push({ id: 'figur', kind: 'ball', idx: [], groups: [] });
-  const loadId = isLoad(opts.load) ? opts.load : DEFAULT_LOAD, WK = walkOf(def, opts), LD = WK ? { ...loadParams(loadId), hop: loadParams(loadId).hop * WK.hop } : loadParams(loadId), WKK = WK ? WK.k : 1, maxTime = MAX_T / WKK;   // R48: lasten har egen masse, radius, fart og friksjon
+  const loadId = isLoad(opts.load) ? opts.load : DEFAULT_LOAD, WK = walkOf(def, opts), LD = WK ? { ...loadParams(loadId), hop: loadParams(loadId).hop * WK.hop } : loadParams(loadId), WKK = WK ? WK.k : 1, maxTime = MAX_T / WKK + (opts.rest ? REST.secs : 0);   // R48: lasten har egen masse, radius, fart og friksjon
   const massK = Number.isFinite(opts.massK) && opts.massK > 0 ? opts.massK : 1;   // R74: tung last i rutenett-brett (lasten veier massK ganger så mye; standard 1 = som før)
   // R257: lasten er ett eller flere kjøretøy. Et kjøretøy er én kule (figur, ball, robot) eller to hjul med en stiv aksel mellom (bilen: LD.axle og LD.wr), så vekten ligger på to punkter og bilen kan vippe og henge. Hjulene er et valg (opts.wheels, ⚙ Admin): de endrer hvor mye broene tåler, så standard er én kule som før, og bilen tegnes med hjul som følger veibanen (build_juice_logic.js).
   // Kolonne (opts.convoy > 1): flere like kjøretøy etter hverandre. Alle starter på samme sted, ett om gangen: nummer k slippes CONVOY.gap / farten sekunder etter den forrige (til da står den utenfor og er ikke med i regnestykket).
@@ -429,12 +430,20 @@ export function createSim(def, opts = {}) {
     if (V.leap !== 1) return false; V.leapT += h; if (V.leapT > 0.15 && V.sup) { V.leap = 2; V.hopCd = 0.45; events.push({ type: 'land', u: vx0(V), v: vy0(V), t: state.t }); return false; }
     return true;
   }
+  // R453 PAUSE (fra Rune): tiny stopper midt på broen, setter ned sekken og hviler, så hele vekten står på ett sted. opts.rest = { u, kick }. Gir true mens han hviler.
+  const restAt = opts.rest && Number.isFinite(opts.rest.u) ? opts.rest.u : null;
+  function restStep(V, h) {
+    if (restAt === null || V.k || V.rest === 2 || V.leap === 1) return false;
+    if (!V.rest) { if (!V.sup || vx0(V) < restAt) return false; V.rest = 1; V.restT = 0; events.push({ type: 'rest', on: true, u: vx0(V), v: vy0(V), t: state.t }); }
+    V.restT += h; if (!V.put && V.restT >= REST.drop) { V.put = true; for (const i of V.idx) P[i].vy -= opts.rest.kick ?? REST.kick; events.push({ type: 'putdown', u: vx0(V), v: vy0(V), t: state.t }); }
+    if (V.restT < REST.secs) return true; V.rest = 2; events.push({ type: 'rest', on: false, u: vx0(V), v: vy0(V), t: state.t }); return false;
+  }
   function substep(h) {
     // fart og posisjon
     const drive = state.state === 'run' && !HO && tt() >= SETTLE && !opts.hold;   // hold: figuren står stille (brukes til å finne hvor delene lander, se settledPlaced)
     for (const V of veh) {
       if (!V.live) { if (drive && tt() >= V.at) release(V); else continue; }
-      if (drive) { const stop = vx0(V) >= V.park, wk = walkK(vx0(V), V), air = leapStep(V, h), tgt = stop ? 0 : air ? LEAP.vx : driveSpeed(loadId, tt()) * wk, ac = air || (stop && V.sup) ? 20 : (V.sup ? LD.acc : LD.accAir) / wk; /* R292: i gangfart er drivkraften fra stillestående den samme (acc / k), så tiny kommer opp bakker og over kanter som før */ /* forbi parkeringsplassen (kolonnen): brems hardt */ for (const i of V.idx) P[i].vx += (tgt - P[i].vx) * Math.min(1, ac * h); if (!air && V.sup && V.blk && V.hopCd <= 0 && LD.hop > 0 && !(XB > 0 && V.soft)) { const x = vx0(V); V.hopN = V.hopX !== undefined && Math.abs(x - V.hopX) < CLIMB.near && def.climb && !V.wasSoft && vy0(V) >= goal.v + WR - CLIMB.depth - (WK ? WK.depth : 0) && !links.some((l) => l.broken) && !bodies.some((q) => q.broken || q.shattered) ? (V.hopN || 0) + 1 : 0; V.hopX = x; const hv = Math.min(LD.hop * (1 + CLIMB.k * V.hopN), Math.sqrt(LD.hop * LD.hop + 2 * G * CLIMB.h)); for (const i of V.idx) P[i].vy = hv; V.hopCd = 0.45; if (XB > 0) { V.hopV = hv; V.hopCap = HOP_CAP; } events.push({ type: 'hop', u: x, v: vy0(V), ...(V.hopN ? { climb: V.hopN } : {}) }); } /* R285: står lasten fast på samme sted, blir hvert hopp høyere (klatring over en kant), men bare så lenge broen er hel (ingen del eller kobling har røket) og den ikke har kjørt på snor/kabel (slakk vei er ikke en bro) */ }
+      if (drive) { const rst = restStep(V, h), stop = rst || vx0(V) >= V.park, wk = walkK(vx0(V), V), air = leapStep(V, h), tgt = stop ? 0 : air ? LEAP.vx : driveSpeed(loadId, tt()) * wk, ac = air || (stop && V.sup) ? 20 : (V.sup ? LD.acc : LD.accAir) / wk; /* R292: i gangfart er drivkraften fra stillestående den samme (acc / k), så tiny kommer opp bakker og over kanter som før */ /* forbi parkeringsplassen (kolonnen): brems hardt */ for (const i of V.idx) P[i].vx += (tgt - P[i].vx) * Math.min(1, ac * h); if (!air && !rst && V.sup && V.blk && V.hopCd <= 0 && LD.hop > 0 && !(XB > 0 && V.soft)) { const x = vx0(V); V.hopN = V.hopX !== undefined && Math.abs(x - V.hopX) < CLIMB.near && def.climb && !V.wasSoft && vy0(V) >= goal.v + WR - CLIMB.depth - (WK ? WK.depth : 0) && !links.some((l) => l.broken) && !bodies.some((q) => q.broken || q.shattered) ? (V.hopN || 0) + 1 : 0; V.hopX = x; const hv = Math.min(LD.hop * (1 + CLIMB.k * V.hopN), Math.sqrt(LD.hop * LD.hop + 2 * G * CLIMB.h)); for (const i of V.idx) P[i].vy = hv; V.hopCd = 0.45; if (XB > 0) { V.hopV = hv; V.hopCap = HOP_CAP; } events.push({ type: 'hop', u: x, v: vy0(V), ...(V.hopN ? { climb: V.hopN } : {}) }); } /* R285: står lasten fast på samme sted, blir hvert hopp høyere (klatring over en kant), men bare så lenge broen er hel (ingen del eller kobling har røket) og den ikke har kjørt på snor/kabel (slakk vei er ikke en bro) */ }
       V.hopCd -= h; if (V.soft) V.wasSoft = true; V.supW = (V.supW || 0) > 0 ? V.supW - 1 : 0; if (V.sup) V.supW = SUPW; V.sup = false; V.on = -1; V.blk = false; V.soft = false;
     }
     const calm = tt() < SETTLE, ease = (NSUB > SUB || XB > 0) && tt() < SETTLE + STIFF.ease ? Math.max(0, (tt() - SETTLE) / STIFF.ease) : 1;   // R297: med stiv løser slippes broen mykt etter den rolige starten (ellers gir første fall et støt som knekker staver som holder)
@@ -699,7 +708,7 @@ export function createSim(def, opts = {}) {
   // visning: planker som kjeder (synlig nedbøyning), klosser som rektangler, koblinger, testfiguren
   // lasten slik tegningen vil ha den: midtpunkt, fart og (bilen) helling og hjulene
   const figOf = (V) => {
-    const u = vx0(V), v = vy0(V), f = { u, v, r: LD.r, vx: vvx(V), vy: vvy(V), supported: SUPW ? V.sup || V.supW > 0 : V.sup, load: loadId, roll: u / WR, ...(leapAt !== null && !V.k ? { leapAt, ...(V.leap === 1 ? { leap: Math.min(1, V.leapT / LEAP.air) } : {}) } : {}) };
+    const u = vx0(V), v = vy0(V), f = { u, v, r: LD.r, vx: vvx(V), vy: vvy(V), supported: SUPW ? V.sup || V.supW > 0 : V.sup, load: loadId, roll: u / WR, ...(leapAt !== null && !V.k ? { leapAt, ...(V.leap === 1 ? { leap: Math.min(1, V.leapT / LEAP.air) } : {}) } : {}), ...(V.rest === 1 ? { rest: V.restT } : {}) };
     if (AX) { const a = P[V.idx[0]], b = P[V.idx[1]]; f.rot = Math.atan2(b.y - a.y, b.x - a.x); f.wr = WR; f.axle = AX; f.wheels = [{ u: a.x, v: a.y }, { u: b.x, v: b.y }]; }
     return f;
   };

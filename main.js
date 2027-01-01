@@ -4401,9 +4401,17 @@ function worldFrame(dt) {   // R303: verden tegnes ekte, men spillet står still
   renderer.render(scene, camera);
   bld.clipFrame();   // R447: bildet er tegnet, ta det med i klippet
 }
+// R453 PAUSE: sekken går fra ryggen og ned på planken bak tiny, og opp igjen. Samme sekk (en kopi av gruppen på ryggen, som skjules så lenge)
+let h3Pack2 = null;
+function h3PackBack() { if (h3Pack2?.visible) { h3Pack2.visible = false; hero.packG.visible = true; } }
+function h3PackDown(site, fig, fp, k) {
+  if (!h3Pack2) { h3Pack2 = hero.packG.clone(); scene.add(h3Pack2); } hero.root.updateMatrixWorld(true); hero.packG.matrixWorld.decompose(h3Pack2.position, h3Pack2.quaternion, h3Pack2.scale); const q = h3Pack2.scale, x = fp[0] - h3.dir * (0.16 * cineHS + 0.1 * q.z), t = fig.gait.top?.(x - (site.x || 0)), y = (Number.isFinite(t) ? t + (site.y || 0) : fp[1]) + 0.178 * q.y;
+  h3Pack2.position.lerp(_h3pk.set(x, y, fp[2]), k); h3Pack2.position.y += Math.sin(k * Math.PI) * 0.05; h3Pack2.quaternion.slerp(_h3pq.setFromAxisAngle(_h3py, h3.yaw), k); h3Pack2.visible = true; hero.packG.visible = false;
+}
+const _h3pk = new THREE.Vector3(), _h3pq = new THREE.Quaternion(), _h3py = new THREE.Vector3(0, 1, 0);
 let h3 = null;   // R304: 3D-tiny i PRØV: { sim, dir, yaw, airT, landT, mood, logged }
 function hero3dFrame(site, fig, dt) {   // fysikkfiguren fra byggeskjermen (build.js) → spillets egen figur, med spillets egen gange-, hopp- og fallanimasjon
-  if (!fig || !site) { if (h3) { h3 = null; hero.root.visible = false; } return; }
+  if (!fig || !site) { if (h3) { h3PackBack(); h3 = null; hero.root.visible = false; } return; }
   dt = Math.max(0, Math.min(0.1, dt || 0));
   if (!h3 || h3.sim !== fig.sim) { const dir = h3Dir(site, fig); h3 = { sim: fig.sim, dir, yaw: h3Yaw(dir), airT: 0, landT: 1, mood: '', end: '' }; hero.yaw = h3.yaw; hero.yawPrev = h3.yaw; hero.pv = null; h3Foot.reset(); h3Lift.reset(); h3Slope.reset(); h3Stride.reset(); h3Plant.reset(); logEv('bygg', h3Log(site.id, 'går over broen', h3Pos(site, fig))); }
   const k3 = bld.world.cine3d?.(), c3Side = k3 && k3.k > 0.5 && k3.side < 0 ? -1 : 1;   // R327: i 3D-filmen vender tiny ansiktet litt mot den siden de nære bildene tas fra
@@ -4426,6 +4434,7 @@ function hero3dFrame(site, fig, dt) {   // fysikkfiguren fra byggeskjermen (buil
   poseHero(p, now, dt, 'build'); animateHero(p, now, dt); h3Gait(fig.gait, dt);
   hero.yaw = h3.yaw; hero.root.rotation.y = h3.yaw; hero.root.position.set(fp[0], fp[1], fp[2]); 
   { const q = h3PackPose(h3Pack(fig.size)); hero.packG.scale.set(q.x, q.y, q.z); hero.packG.position.y += q.dy; hero.packG.position.z = -0.1 + q.dz; }   // R437: sekken vokser tydelig, opp og bakover
+  const h3put = fig.gait?.put || 0; if (h3put > 0) h3PackDown(site, fig, fp, h3put); else h3PackBack();   // R453 PAUSE
   { const t = -h3.dir * H3C.toCam * h3.tw * (1 - h3Slope.out.w); hero.body.rotation.y += t * 0.3; hero.chest.rotation.y += t * 0.4; hero.head.rotation.y += t * 0.3; }
   { const gp = fig.gait, on = !!gp && (gp.onPlank || h3.near) && gp.deck !== 'fall' && gp.deck !== 'hang' && gp.deck !== 'leap', sx = (site.x || 0);   // R375: framoverbøyd, og hender og føtter på planken når det er bratt
     hero.root.position.y += h3FeetLift((on && h3Slope.out.w >= 1) || h3Plant.out.w >= 1 ? null : bld.world.c3obs?.() || null, dt) * (1 - h3Slope.out.w); bld.world.c3hits?.(fp);
@@ -4493,7 +4502,7 @@ function worldLeave() {
   for (const o of w.hid) o.visible = true;
   if (w.fog && scene.fog) { scene.fog.near = w.fog.near; scene.fog.far = w.fog.far; }
   camera.position.copy(w.pos); camera.quaternion.copy(w.q); camera.up.copy(w.up); camera.fov = w.fov; camera.far = w.far; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); hero.root.visible = w.hero;
-  { const s = w.h3; hero.yaw = s.yaw; hero.yawPrev = s.yaw; hero.root.rotation.y = s.ry; hero.gph = s.gph; hero.ph = s.ph; hero.pv = s.pv; hero.packG.scale.setScalar(s.pack); hero.packG.position.z = -0.1; hero.root.scale.setScalar(cineHS); hero.mood.name = s.mood.name; hero.mood.t = s.mood.t; hero.root.position.copy(s.pos); }   // R304: figuren tilbake der og slik den sto
+  h3PackBack(); { const s = w.h3; hero.yaw = s.yaw; hero.yawPrev = s.yaw; hero.root.rotation.y = s.ry; hero.gph = s.gph; hero.ph = s.ph; hero.pv = s.pv; hero.packG.scale.setScalar(s.pack); hero.packG.position.z = -0.1; hero.root.scale.setScalar(cineHS); hero.mood.name = s.mood.name; hero.mood.t = s.mood.t; hero.root.position.copy(s.pos); }   // R304: figuren tilbake der og slik den sto
   if (h3) { h3 = null; logEv('bygg', 'R304 3D-tiny: ut av byggingen, figuren tilbake der den sto'); }
   logEv('bygg', 'R303 bygg i verden: ut, kamera og figur som før');
 }

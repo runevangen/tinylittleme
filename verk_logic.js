@@ -10,6 +10,10 @@ export const VERK_IDS = Object.keys(VERK.from);
 export const isVerk = (id) => VERK_IDS.includes(String(id));
 export const verkUrl = (path = '') => `${path}?level=bygglab&skole=1&${VERK.param}=1`;
 export const verkVisitOf = (search, levelId) => levelId === 'bygglab' && new URLSearchParams(search).get(VERK.param) === '1';
+// R453 (fra Rune): PAUSE: tiny stopper midt på broen, setter ned sekken og hviler. kick: farten sekken lander med per sekk (0–3). Målt: en flat vei av tre ryker med KJEMPESEKK på alle tre gapene, alle seks brotypene holder med alle sekkene. MONSTERSEKKEN settes roligere ned.
+export const PAUSE = { kick: [7, 7, 7, 4] };
+export const pauseOpts = (lv) => ({ rest: { u: 0, kick: PAUSE.kick[Math.max(0, Math.min(3, lv | 0))] } });
+export const cleanGaps = (a) => VERK_IDS.filter((id) => Array.isArray(a) && a.includes(id));
 const obj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), int = (x, a, b, d) => (Number.isFinite(+x) ? Math.max(a, Math.min(b, Math.round(+x))) : d);
 
 // ---------- egen utfordring ----------
@@ -44,9 +48,9 @@ export const verkSites = (sites, st) => VERK_IDS.map((id, i) => { const s = (sit
 export const isSave = (e) => obj(e) && typeof e.id === 'string' && isVerk(e.gap) && obj(e.g) && Array.isArray(e.g.rods) && e.g.rods.length > 0;
 export function readVerk(store) {
   const d = store.get(VERK.key, null), o = obj(d) ? d : {};
-  return { gap: isVerk(o.gap) ? o.gap : VERK_IDS[0], lv: int(o.lv, 0, SACK.max, 0), saves: (Array.isArray(o.saves) ? o.saves : []).filter(isSave), ch: Object.fromEntries(VERK_IDS.map((id) => [id, cleanCh(obj(o.ch) ? o.ch[id] : null)])), task: typeof o.task === 'string' ? o.task : null, done: Array.isArray(o.done) ? o.done.filter((x) => typeof x === 'string') : [], types: cleanTypes(o.types) };   // R446: oppdraget som er i gang, og de du har klart
+  return { gap: isVerk(o.gap) ? o.gap : VERK_IDS[0], lv: int(o.lv, 0, SACK.max, 0), saves: (Array.isArray(o.saves) ? o.saves : []).filter(isSave), ch: Object.fromEntries(VERK_IDS.map((id) => [id, cleanCh(obj(o.ch) ? o.ch[id] : null)])), task: typeof o.task === 'string' ? o.task : null, done: Array.isArray(o.done) ? o.done.filter((x) => typeof x === 'string') : [], types: cleanTypes(o.types), pause: o.pause === true, paused: cleanGaps(o.paused) };   // R446: oppdraget som er i gang, og de du har klart
 }
-export const writeVerk = (store, st) => { store.set(VERK.key, { gap: st.gap, lv: st.lv, saves: st.saves, ch: st.ch, task: st.task || null, done: st.done || [], types: cleanTypes(st.types) }); return st; };
+export const writeVerk = (store, st) => { store.set(VERK.key, { gap: st.gap, lv: st.lv, saves: st.saves, ch: st.ch, task: st.task || null, done: st.done || [], types: cleanTypes(st.types), pause: !!st.pause, paused: cleanGaps(st.paused) }); return st; };
 export const cleanName = (s) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, VERK.nameMax);
 // «Bro 1», «Bro 2» …: første ledige tall
 export function freeName(saves, word) { const used = new Set(saves.map((e) => e.name)); let n = 1; while (used.has(`${word} ${n}`)) n++; return `${word} ${n}`; }

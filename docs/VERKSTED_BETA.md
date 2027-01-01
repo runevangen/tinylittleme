@@ -11,8 +11,9 @@ Nye byggefunksjoner prøves i Verkstedet (fri bygging) først. De går ut til By
 | Fjærbro: Tiny hopper ned på veien | 2.535 | venter på Rune |
 | Svingbro: broen dreier på plass, og et feste på gulvet midt i gapet | 2.536 | venter på Rune |
 | Vindebro: merke, tegning og avisoverskrift når en VINSJ heiser veien | 2.538 | venter på Rune |
+| Pause på broen: Tiny setter ned sekken midt på og hviler (valg i 🧰) | 2.540 | venter på Rune |
 
-Alle seks brotypene er inne. Neste inn hit: Pause på broen (R453).
+Neste inn hit: noe som skal forbi, så vindebro og svingbro får en grunn (R459, skisse først), og gapet som endrer seg (R453).
 
 Når noe går ut til alle: flytt raden til «Ute» med versjonen.
 

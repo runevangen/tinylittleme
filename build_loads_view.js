@@ -48,6 +48,16 @@ export function drawSackFigure(g, c, r, o = {}) {
   const lean = Math.min(1.3, Math.min(0.42, Math.max(0, size - 1) * 0.11) * (1 - cr) + (p ? p.lean : 0) + 0.25 * pk + 0.35 * ck - 0.2 * gk);
   const hip = (40 - 3 * tr - 19 * cr) * u + 4 * u * pk - 11 * u * ck;
   g.save(); g.translate(c.x, c.y + r); if (p && p.dir < 0) g.scale(-1, 1); if (p) g.rotate(-p.tilt); g.rotate(o.lean || 0); g.lineJoin = 'round'; g.lineCap = 'round';
+  const w = 30 * u * size, h = 40 * u * size, put = p?.put || 0;   // R453 PAUSE: put > 0,5: sekken står på planken bak ham
+  const sack = (x0, y0) => {
+    g.fillStyle = '#8a5a2b'; g.strokeStyle = '#3b2410'; g.lineWidth = Math.max(1.5, 2.2 * u);
+    g.beginPath(); g.roundRect(x0, y0, w, h, Math.min(w, h) * 0.3); g.fill(); g.stroke();
+    g.fillStyle = '#a8713a'; g.beginPath(); g.roundRect(x0, y0, w, h * 0.3, Math.min(w, h) * 0.26); g.fill(); g.stroke();   // lokk
+    g.fillStyle = '#ffd23f'; g.beginPath(); g.roundRect(x0 + w * 0.42, y0 + h * 0.22, w * 0.16, h * 0.13, 2); g.fill();     // spenne
+    if (size > 1.25) { g.fillStyle = '#c9864a'; g.beginPath(); g.roundRect(x0 + w * 0.18, y0 + h * 0.55, w * 0.64, h * 0.28, 4); g.fill(); g.stroke(); }   // lomme
+    if (size > 2.5) { g.strokeStyle = '#6b4220'; g.lineWidth = Math.max(1, 1.5 * u); for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(x0 + w * i / 4, y0 + h * 0.34); g.lineTo(x0 + w * i / 4 - 3 * u, y0 + h * 0.5); g.stroke(); } }   // sømmer
+  };
+  if (put > 0.5) sack(-14 * u - w, -h);
   for (const k of [1, -1]) {   // bein: mørkeblå bukse, brune sko (kryper: knærne på planken, beina bakover)
     g.save(); g.translate(0, -hip); g.rotate(1.05 * cr + k * sw * (0.45 - 0.12 * tr - 0.23 * cr) * (1 - gk) - 0.55 * hk + 0.3 * pk * (k > 0 ? 1 : 0.4) - 0.5 * ck * (k > 0 ? 1 : 0.3) + gk * (0.12 * k + 0.1 * Math.sin(t * 7 + k)));
     g.fillStyle = k > 0 ? '#2c3c52' : '#35475a'; g.beginPath(); g.roundRect(-6 * u, 0, 12 * u, 38 * u, 5 * u); g.fill();
@@ -62,13 +72,7 @@ export function drawSackFigure(g, c, r, o = {}) {
   if (p && (cr > 0.05 || tr > 0.05 || pk > 0 || gk > 0) && (!cheer || gk > 0)) {   // den andre armen (bak kroppen): to armer når han kryper, går tungt eller drar seg opp
     g.save(); g.translate(0, -28 * u); g.rotate(reach(armA(-1))); g.fillStyle = '#2566c8'; g.beginPath(); g.roundRect(-4.5 * u, 0, 9 * u, 24 * u * al, 4.5 * u); g.fill(); g.fillStyle = '#d9a483'; g.beginPath(); g.arc(0, (24 * al + 2) * u, 4.5 * u, 0, 7); g.fill(); g.restore();
   }
-  const w = 30 * u * size, h = 40 * u * size, x0 = -11 * u - w * 0.92, y0 = 6 * u - h;   // sekken bak ryggen: bunnen ved hoftene (følger kroppen: ligger på ryggen når han kryper)
-  g.fillStyle = '#8a5a2b'; g.strokeStyle = '#3b2410'; g.lineWidth = Math.max(1.5, 2.2 * u);
-  g.beginPath(); g.roundRect(x0, y0, w, h, Math.min(w, h) * 0.3); g.fill(); g.stroke();
-  g.fillStyle = '#a8713a'; g.beginPath(); g.roundRect(x0, y0, w, h * 0.3, Math.min(w, h) * 0.26); g.fill(); g.stroke();   // lokk
-  g.fillStyle = '#ffd23f'; g.beginPath(); g.roundRect(x0 + w * 0.42, y0 + h * 0.22, w * 0.16, h * 0.13, 2); g.fill();     // spenne
-  if (size > 1.25) { g.fillStyle = '#c9864a'; g.beginPath(); g.roundRect(x0 + w * 0.18, y0 + h * 0.55, w * 0.64, h * 0.28, 4); g.fill(); g.stroke(); }   // lomme
-  if (size > 2.5) { g.strokeStyle = '#6b4220'; g.lineWidth = Math.max(1, 1.5 * u); for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(x0 + w * i / 4, y0 + h * 0.34); g.lineTo(x0 + w * i / 4 - 3 * u, y0 + h * 0.5); g.stroke(); } }   // sømmer
+  if (!(put > 0.5)) sack(-11 * u - w * 0.92, 6 * u - h);   // sekken bak ryggen: bunnen ved hoftene (følger kroppen: ligger på ryggen når han kryper)
   g.fillStyle = '#2f7ff0'; g.strokeStyle = '#1b4fa8'; g.lineWidth = Math.max(1, 2 * u); g.beginPath(); g.roundRect(-11 * u, -34 * u, 24 * u, 38 * u, 9 * u); g.fill(); g.stroke();   // blå genser
   g.strokeStyle = '#3b2410'; g.lineWidth = Math.max(1.5, 3.2 * u); g.beginPath(); g.moveTo(-10 * u, -30 * u); g.quadraticCurveTo(6 * u, -20 * u, -6 * u, 2 * u); g.stroke();   // reim
   g.save(); g.translate(2 * u, -28 * u); g.rotate(gk > 0 ? reach(armA(1)) : o.face === 'cheer' ? -1.95 + Math.sin(t * 12) * 0.25 : o.face === 'shock' ? -2.2 + Math.sin(t * 30) * 0.08 : p ? reach(armA(1)) : 0.35 + sw * 0.15 - lean * 0.6);   // arm som holder reima (R301: opp ved jubel og sjokk; R320: ned mot planken når han kryper)

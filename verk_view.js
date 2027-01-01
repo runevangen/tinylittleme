@@ -1,5 +1,5 @@
 // R439: VERKSTED, visning (DOM): kortet i VELG BRETT og panelet i byggeskjermen (gapet, sekken, lagrede broer og egen utfordring). Reglene står i verk_logic.js.
-import { VERK, VERK_IDS, readVerk, writeVerk, cleanCh, chLimits, chActive, applyCh, addSave, renameSave, removeSave, saveGrid, useSave } from './verk_logic.js';
+import { VERK, VERK_IDS, readVerk, writeVerk, cleanCh, chLimits, chActive, applyCh, addSave, renameSave, removeSave, saveGrid, useSave, pauseOpts, cleanGaps } from './verk_logic.js';
 import { VT_TASKS, VT_IDS, vtOf, vtNext, vtCh, vtLack, vtCm, applyTask, cleanTask, cleanDone, roadRods, sagNow } from './verktask_logic.js';   // R446
 import { LEAP } from './build_phys.js';
 import { thumbOf } from './mybridges_logic.js';
@@ -46,7 +46,7 @@ const svg = (t) => `<svg viewBox="0 0 ${t.w} ${t.h}" fill="none" stroke-linecap=
 // ctx: root, T, toast, logEv, buzz, store, sites (de tre stedene), getSite(), getB(), goTo(site), costOf(B), isSim(), stopSim(), afterApply(), changed(), maxLen(B)
 export function createVerk(ctx) {
   const { root, T, toast, logEv, buzz, store } = ctx, st = readVerk(store); st.task = cleanTask(st.task); st.done = cleanDone(st.done); if (st.task && vtOf(st.task).gap !== st.gap) st.task = null;
-  let box = null, open = false, sure = null, edit = null, pick = null, sag = 0, ids = null, got = null;
+  let box = null, open = false, sure = null, edit = null, pick = null, sag = 0, ids = null, got = null, rested = false, won = null;
   { const s = document.createElement('style'); s.textContent = btCss(); document.head.appendChild(s); }
   const keep = () => writeVerk(store, st), siteOf = (id) => ctx.sites.find((s) => s.id === id), gap = () => ctx.getSite()?.id || st.gap, gapName = (id) => T('lab.name.' + id), sackName = (n) => (n ? T('sack.lv.' + n) : T('verk.sackN'));
   const chOf = () => st.ch[gap()], taskNow = () => { const t = vtOf(st.task); return t && t.gap === gap() ? t : null; }, chNow = () => { const t = taskNow(); return t ? cleanCh(vtCh(t)) : chOf(); }, lvNow = () => Math.max(st.lv, taskNow()?.lv || 0);
@@ -76,6 +76,7 @@ export function createVerk(ctx) {
     box.innerHTML = `<div class="vkcard" role="dialog" aria-label="${esc(T('verk.btn'))}"><div class="vkscroll">${tasksHtml()}`
       + `<section><h4>${esc(T('verk.gap'))}</h4>${seg('gap', VERK_IDS.map((id) => [id, gapName(id)]), gap())}</section>`
       + `<section><h4>${esc(T('verk.sack'))}</h4>${seg('sack', Array.from({ length: SACK.max + 1 }, (_, i) => [String(i), T('verk.sack' + i)]), String(lvNow()))}</section>`
+      + `<section><h4>${esc(T('pause.head'))}</h4><p>${esc(T('pause.say'))}</p>${seg('pause', [['0', T('pause.off')], ['1', T('pause.on')]], st.pause ? '1' : '0')}<p style="margin:8px 0 0">${VERK_IDS.map((id) => `${st.paused.includes(id) ? '★' : '☆'} ${esc(gapName(id))}`).join(' · ')}</p></section>`
       + `<section><h4>${esc(T('verk.mine', { n: st.saves.length, max: VERK.max }))}</h4><div class="vkr" style="margin-bottom:8px"><button type="button" data-vk="save">${esc(T('verk.save'))}</button></div><div class="vkl">${st.saves.length ? st.saves.map(saveRow).join('') : `<p>${esc(T('verk.none'))}</p>`}</div></section>`
       + `<section><h4>${esc(T('verk.ch', { gap: gapName(gap()) }))}</h4><p>${esc(T('verk.chSay'))}</p>${num('rods', T('verk.rods'), c.rods)}${num('cost', T('verk.cost'), c.cost)}<div class="vkr" style="margin-bottom:8px">${VERK.mats.map((m) => `<button type="button" data-vk="mat" data-v="${m}" class="${c.mats.includes(m) ? 'on' : ''}" aria-pressed="${c.mats.includes(m)}">${esc(T('grid.mat.' + m))}</button>`).join('')}</div>`
       + `<div class="vkr"><button type="button" data-vk="chon" class="${chActive(c) ? 'on' : ''}" aria-pressed="${chActive(c)}">${esc(T(chActive(c) ? 'verk.chStop' : 'verk.chStart'))}</button></div></section>`
@@ -100,25 +101,31 @@ export function createVerk(ctx) {
     if (s !== ctx.getSite()) ctx.goTo(s); ctx.changed(); logEv('verksted', `oppdrag ${t.id} startet på ${t.gap}, sekk ${t.lv}`); toast(T('vt.say.' + t.id)); return true;
   }
   // prøven: hvor mye veien synker underveis, og dommen når broen holdt
-  const tryStart = () => { sag = 0; got = null; const t = taskNow(); ids = t ? new Set(roadRods(ctx.getB().rg, Math.abs(ctx.getSite().anchors[0].u)).map((r) => r.id)) : null; };
+  const tryStart = () => { sag = 0; got = null; won = null; rested = false; const t = taskNow(); ids = t ? new Set(roadRods(ctx.getB().rg, Math.abs(ctx.getSite().anchors[0].u)).map((r) => r.id)) : null; };
   const tryStep = (parts) => { if (ids) sag = Math.max(sag, sagNow(parts, ids)); };
   // R453: hvilken type bro det ble. Bare når alt holdt helt.
   function judgeType(breaks) {
     const t = breaks ? null : typeOf(ctx.getB().rg, Math.abs(ctx.getSite().anchors[0].u)); if (!t) { logEv('verksted', `brotype på ${gap()}: ingen${breaks ? ' (noe røk)' : ''}`); return; }
     const r = addType(st.types, gap(), t); st.types = r.types; if (r.isNew) keep(); got = { type: t, isNew: r.isNew, n: st.types[gap()].length }; logEv('verksted', `brotype ${t} på ${gap()}${r.isNew ? ' for første gang' : ''} (${got.n} av ${BT_IDS.length})`);
   }
+  // R453 PAUSE: merket kommer når tiny har hvilt midt på og alt holdt
+  function judgePause(breaks) {
+    if (!st.pause || !rested) return; if (breaks) { logEv('verksted', `pause på ${gap()}: noe røk`); return; }
+    const isNew = !st.paused.includes(gap()); if (isNew) { st.paused = cleanGaps([...st.paused, gap()]); keep(); } won = { isNew, n: st.paused.length }; logEv('verksted', `pause klart på ${gap()}${isNew ? ' for første gang' : ''} (${won.n} av ${VERK_IDS.length})`);
+  }
   function judge(breaks) {
-    judgeType(breaks); const t = taskNow(); if (!t) return null; const lack = vtLack(t.id, { G: ctx.getB().rg, half: Math.abs(ctx.getSite().anchors[0].u), breaks, sag });
+    judgeType(breaks); judgePause(breaks); const t = taskNow(); if (!t) return null; const lack = vtLack(t.id, { G: ctx.getB().rg, half: Math.abs(ctx.getSite().anchors[0].u), breaks, sag });
     if (lack) logEv('verksted', `oppdrag ${t.id}: holdt, men mangler ${lack} (veien sank ${vtCm(sag)} cm)`); else { const ny = !st.done.includes(t.id); if (ny) { st.done = cleanDone([...st.done, t.id]); keep(); } logEv('verksted', `oppdrag ${t.id} klart${ny ? ' for første gang' : ''} (${st.done.length} av ${VT_IDS.length}, veien sank ${vtCm(sag)} cm)`); }
     return lack;
   }
   const lackText = (k) => T('vt.lack.' + k, { cm: vtCm(sag).toFixed(1).replace('.', T('vt.dot')) }), wonText = () => T('vt.won', { n: st.done.length, total: VT_IDS.length });
-  const typeText = () => (got ? T('brot.won', { name: T('brot.name.' + got.type), n: got.n, total: BT_IDS.length }) : ''), typesInfo = () => (taskNow() ? '' : typesHtml(gap(), st.types[gap()] || [], T));
+  const typeText = () => (won && (won.isNew || !got?.isNew) ? T('pause.won', { n: won.n, total: VERK_IDS.length }) : got ? T('brot.won', { name: T('brot.name.' + got.type), n: got.n, total: BT_IDS.length }) : ''), typesInfo = () => (taskNow() ? '' : typesHtml(gap(), st.types[gap()] || [], T));
   function act(k, v, id) {
     if (k === 'close') { toggle(false); return; }
     if (k !== 'nameok') edit = null; if (k !== 'delyes') sure = null;
     if (k === 'gap') { const s = siteOf(v); if (s && s !== ctx.getSite()) { ctx.goTo(s); setGap(v); logEv('verksted', `gap ${v}`); } }
     else if (k === 'sack') { st.lv = Math.max(0, Math.min(SACK.max, +v || 0)); if (lvNow() > st.lv) { st.lv = lvNow(); toast(T('vt.sackMin', { name: sackName(st.lv) })); } keep(); logEv('verksted', `sekk ${st.lv}`); }
+    else if (k === 'pause') { st.pause = v === '1'; keep(); ctx.changed(); logEv('verksted', `pause midt på broen ${st.pause ? 'på' : 'av'}`); }
     else if (k === 'tpick') pick = v;
     else if (k === 'tgo') { if (startTask(v)) { toggle(false); return; } }
     else if (k === 'tstop') { endTask('knapp'); keep(); ctx.changed(); }
@@ -134,5 +141,5 @@ export function createVerk(ctx) {
     render();
   }
   const sync = () => { for (const s of ctx.sites) applyTask(s, st.task, st.ch[s.id]); };   // etter innlasting, så en stavgrense aldri fjerner staver fra det du bygde sist
-  return { sync, toggle, save, load, act, sackName, get lv() { return lvNow(); }, get ch() { return chNow(); }, get task() { return taskNow()?.id || null; }, taskName: () => T('vt.name.' + taskNow().id), taskSay: () => T('vt.say.' + taskNow().id), startTask, tryStart, tryStep, judge, lackText, wonText, typeText, typesInfo, swings: () => typeOf(ctx.getB().rg, Math.abs(ctx.getSite().anchors[0].u)) === 'sving', leap: () => { const h = Math.abs(ctx.getSite().anchors[0].u); return typeOf(ctx.getB().rg, h) === 'fjaer' ? { leap: { u: -h - LEAP.before } } : {}; }, get type() { return got?.type || ''; }, get state() { return st; }, get open() { return open; }, reset: () => { if (open) toggle(false); } };
+  return { sync, toggle, save, load, act, sackName, get lv() { return lvNow(); }, get ch() { return chNow(); }, get task() { return taskNow()?.id || null; }, taskName: () => T('vt.name.' + taskNow().id), taskSay: () => T('vt.say.' + taskNow().id), startTask, tryStart, tryStep, judge, lackText, wonText, typeText, typesInfo, swings: () => typeOf(ctx.getB().rg, Math.abs(ctx.getSite().anchors[0].u)) === 'sving', leap: () => { const h = Math.abs(ctx.getSite().anchors[0].u); return typeOf(ctx.getB().rg, h) === 'fjaer' ? { leap: { u: -h - LEAP.before } } : {}; }, pause: () => (st.pause ? pauseOpts(lvNow()) : {}), rest: () => { rested = true; }, get pauseOn() { return st.pause; }, get paused() { return !!won; }, get type() { return got?.type || ''; }, get state() { return st; }, get open() { return open; }, reset: () => { if (open) toggle(false); } };
 }

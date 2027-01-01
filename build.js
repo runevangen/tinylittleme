@@ -14,7 +14,7 @@ import { liveState, liveStep, liveLimit, liveLoad, antStanding, maxLoad, FIG_LOA
 import { trussHelp, helpKey } from './build_truss.js';   // R49a2: ledd som kan svinge og slanke deler
 import { sagBoxes } from './build_step3d_logic.js';
 import { splitPass } from './build_beamsolid_logic.js';   // R326: bjelker og skråstag er faste for figuren i verdenen   // R321: jevn gange over skjøter i en bygd bro
-import { createSim2 as createSim, runSim, DT, siteBoxes, siteGoal, siteStart, FIG_R, settledPlaced, createSettler, STIFF } from './build_phys.js';
+import { createSim2 as createSim, runSim, DT, siteBoxes, siteGoal, siteStart, FIG_R, settledPlaced, createSettler, STIFF, REST } from './build_phys.js';
 import { stressCss, tint, loadMap, whyBroke, breakTempo, ringAt, BREAK_HOLD, BREAK_SLOW } from './build_stress.js';
 import { KOLLAPS, softTempo, blankCtx, boardHidden, kollapsLog } from './build_kollaps_logic.js';   // R354: jevn kollaps
 import { slowTempo, nextBreakAt, plankFloor, liftFeet, brkFlowLog } from './build_brkflow_logic.js';   // R337: jevnt når treet sprekker, tiny oppå plankene   // R45: lesbar svikt
@@ -166,7 +166,7 @@ import { chainEnds } from './build_chain_draw.js';   // R293 (fra tester: Rune)
 import { createGait, gaitStep, gaitHop, gaitPose, gaitNews, gaitLog, treadAt, endParts } from './build_gait_logic.js';
 import { SWING, swingAt, swingPose } from './brotype_logic.js';   // R453
 import { createDeck, deckStep, deckHop, deckPose, deckNews, deckLog, deckSum } from './build_deckwalk_logic.js';   // R342: tiny går ekte på broen (hopper over sprekker, griper kanter)   // R320: går, går tungt, kryper eller drar seg opp etter bratthet
-import { createWalker, onHop, feetV, leanOf, legT, stepTick, stepGain, stepSurf, partUnder, surfTop, boxTop, holdZone, holdK, maxStress, leapCrouch } from './build_walk_logic.js';   // R292: tiny går over broen (Byggeskolen)   // R276: fast valglinje for det valgte
+import { createWalker, onHop, feetV, leanOf, legT, stepTick, stepGain, stepSurf, partUnder, surfTop, boxTop, holdZone, holdK, maxStress, leapCrouch, restPose } from './build_walk_logic.js';   // R292: tiny går over broen (Byggeskolen)   // R276: fast valglinje for det valgte
 import { setText, setStyle } from './dom_write.js';
 import { bounceOn, createBounceWatch, bounceFeed, bounceTarget, hopPlan, hopStep as bHopStep, bounceLine } from './build_bounce_logic.js';   // R339: tiny hopper tilbake når broen ryker i verdenen   // R334: DOM bare når noe er endret (færre rykk i PRØV)
 import { gSetKind, keepOldBridge, roadRodIds, gridAnchors, mainAnchors, roadAnchors, gridStep, isGrid, simDef as gridSimDef, simDefAuto as gridSimDefAuto, loadPass as gridLoadPass, gUndo, gReset, wipe as gridWipe, exportAny, importAny, gApplyImport, gridSave, gridLoad, gridStats } from './grid_logic.js';
@@ -651,7 +651,7 @@ export function createBuildMode({ onHeavyBreak = null, getClipSrc = null, getAud
   const newsOn = () => !!active && !!sim && simDone && !replaying && !clip && sim.state.state === 'won' && !sack.done?.broke;
   function newsNow() {
     if (!newsOn()) return null;
-    if (news.run !== sim) { news.run = sim; news.key = news.last = pickHeadline(headlines({ more: !!loadMore, over: winOver, lack: !!winMat, lv: sack.done ? sack.done.best : verk ? verk.lv : 0, close: !!famSum?.close, type: verk?.type, stars: verk ? 0 : winRes?.stars || 0, how: getB(active).rg?.rods?.some((r) => r.mat === 'spring') ? 'spring' : winReply(getB(active)) }), news.last); }
+    if (news.run !== sim) { news.run = sim; news.key = news.last = pickHeadline(headlines({ more: !!loadMore, over: winOver, lack: !!winMat, lv: sack.done ? sack.done.best : verk ? verk.lv : 0, close: !!famSum?.close, type: verk?.type, pause: !!verk?.paused, stars: verk ? 0 : winRes?.stars || 0, how: getB(active).rg?.rods?.some((r) => r.mat === 'spring') ? 'spring' : winReply(getB(active)) }), news.last); }
     return { run: sim, title: T(news.key) };
   }
   // bildet: null, eller kameraet avisen vil ha for ett ekstra bilde før spillets eget tegnes (main.js). Bare når broen står i 3D-verdenen (filmkameraet), ellers vises avisen uten bilde.
@@ -1473,7 +1473,7 @@ export function createBuildMode({ onHeavyBreak = null, getClipSrc = null, getAud
   function curName() {   // R241: «8/15 Materialer» for stedet som er oppe (Bygglab: sted n av 15; vanlige brett: stedets plass i brettet og navnet fra brettet)
     if (!active) return nameInfo({});
     const li = lab ? labInfo() : null;
-    return nameInfo({ n: verk ? 0 : li ? li.n : sites.indexOf(active) + 1, of: li ? li.of : sites.length, name: verk?.task ? verk.taskName() : lab ? labNm(active) : (active.label || active.id), id: active.id, levelId });
+    return nameInfo({ n: verk ? 0 : li ? li.n : sites.indexOf(active) + 1, of: li ? li.of : sites.length, name: (verk?.pauseOn ? '☕ ' : '') + (verk?.task ? verk.taskName() : lab ? labNm(active) : (active.label || active.id)), id: active.id, levelId });
   }
   function labNm(s) { return T(labNameKey(s)); }
   function labLine() {   // oppgaven for stedet som hint-tekst: «Sted 3/8: Fagverk — bygg en bro av trekanter» (✓ når «Tåler X»-målet er nådd)
@@ -1647,7 +1647,7 @@ export function createBuildMode({ onHeavyBreak = null, getClipSrc = null, getAud
     resetRunState('ny prøve'); let gdef = null; if (isGrid(B)) { const a = gridSimDefAuto(B); gdef = a.def; if (a.passed && !startSim.logged) { startSim.logged = true; logEv('bygg', 'lasten kjører bare på veien: støttestaver stopper den ikke'); } }
     const lay = isGrid(B) && getDouble() ? layersOf(B) : null, wind = isGrid(B) && getDouble() ? windFor(B, stageNow()) : 0; if (lay) gdef = { ...gdef, layers: lay };   // R123: to-lags bygg og sidekraft (build_phys.js createSim2)
     Object.assign(brkSt, { breaks: 0, pauses: 0, lifts2d: 0, logged: true, lifted: false, under2d: null });   // R337
-    simPass = new Set(passAny(B)); const sOpts = { strength: getStrength(), load: curLoad(), walk: true,   /* R292/R294: tiny går (Byggeskolen og alle brobrettene) */ axial: getAxial(), ...(getWheels() ? { wheels: true } : {}), ...(getPunch() ? {} : { punch: false }), ...(wind ? { wind } : {}), ...(stageNow() ? { massK: stageNow().massK } : {}), ...famOpts(active), ...(verk ? { massK: sackK(verk.lv), ...(isGrid(B) ? verk.leap() : {}) } : {}) }; sim = createSim(isGrid(B) ? gdef : cdef(B), sOpts); simArgs = [isGrid(B) ? gdef : cdef(B), sOpts]; /* R277: samme bygg og valg brukes om igjen i sekk-rundene */ simMassK = simArgs[1].massK ?? 1; { const [d0, o0] = simArgs; slowPre.start(() => createSim(d0, o0)); }   /* R433 */ sack = { lv: 0, done: null, save: null, grid: isGrid(B) };
+    simPass = new Set(passAny(B)); const sOpts = { strength: getStrength(), load: curLoad(), walk: true,   /* R292/R294: tiny går (Byggeskolen og alle brobrettene) */ axial: getAxial(), ...(getWheels() ? { wheels: true } : {}), ...(getPunch() ? {} : { punch: false }), ...(wind ? { wind } : {}), ...(stageNow() ? { massK: stageNow().massK } : {}), ...famOpts(active), ...(verk ? { massK: sackK(verk.lv), ...(isGrid(B) ? { ...verk.leap(), ...verk.pause() } : {}) } : {}) }; sim = createSim(isGrid(B) ? gdef : cdef(B), sOpts); simArgs = [isGrid(B) ? gdef : cdef(B), sOpts]; /* R277: samme bygg og valg brukes om igjen i sekk-rundene */ simMassK = simArgs[1].massK ?? 1; { const [d0, o0] = simArgs; slowPre.start(() => createSim(d0, o0)); }   /* R433 */ sack = { lv: 0, done: null, save: null, grid: isGrid(B) };
     famMode = famModeFor(active); famRun = createFamRun(); famSum = null; famWarnLogged = 0;   // R247
     if (lay || wind) logEv('bygg', `dobbel bro prøve (buildwind) ${active.id}: ${lay ? `to plan (${B.rg.dbl.w}, ${B.rg.dbl.brace}), ${lay.braces.length} tverrstag` : 'ett plan'}, vind ${wind || 0}`);
     simLoad = curLoad(); effCache = null; winOver = false; winMat = null; verk?.tryStart(); loadMore = null; replaying = false; winSolved = false; winR2 = null; { const gc = getGhost() ? ghostChoice(recs.get(active.id), sim.pose()) : { rec: null, why: 'av' }; ghostRec = gc.rec; if (gc.why === 'endret') logEv('bygg', 'spøkelse skjult: delene er endret siden forrige prøve'); } recorder = createRecorder(sim, { load: simLoad }); simAcc = 0; simSkip = R346.on ? 1 : 0; simMarks = []; simBreaks = []; simWhy = null; simHelp = null; breakAt = -9; simDone = false; simT0 = tNow; confetti = []; sel = null; selLink = null; drag = null; gest = null; ptrs.clear();
@@ -1838,6 +1838,7 @@ export function createBuildMode({ onHeavyBreak = null, getClipSrc = null, getAud
     if (simDone && i === 0 && !w.rideLogged) { w.rideLogged = true; if (w.ride.n) logEv('bygg', rideLog(active?.id, w.ride)); }
     const q = walkFig0(up > 0 ? { ...f, v: f.v + up, supported: true, vy: Math.max(0, f.vy || 0) } : f, i, sz, gaitOk, ep), dy = q.dy + up;
     if (q.gait && f.leapAt !== undefined) { const c = leapCrouch(f, w.leapT === undefined ? Infinity : sim.t - w.leapT); if (c > 0) q.gait = { ...q.gait, crouch: Math.max(q.gait.crouch || 0, c) }; }   // R453: sats og landing
+    if (q.gait && f.rest !== undefined) { const r = restPose(f.rest, REST); q.gait = { ...q.gait, crouch: Math.max(q.gait.crouch || 0, r.crouch), put: r.put }; }   // R453 PAUSE: ned i knærne, sekken på planken
     return { ...q, dy: dy + rideHold(w.ride, f.v - f.r + dy) };   // og til slutt: glattingen i tegningen holder ham aldri igjen under et dekk som farer opp
   }
   // R453: hoppet ned på en fjærbro tegnes akkurat der fysikken har ham (ellers holdes føttene på broen)
@@ -1918,6 +1919,8 @@ export function createBuildMode({ onHeavyBreak = null, getClipSrc = null, getAud
         else if (e.type === 'creak') { if (tenOn()) tCreaks.push({ stress: e.stress, id: e.id, mat: matOfType(sim.pose().parts.find((q) => q.id === e.id)?.type) }); else audio?.bcreak?.(e.stress); }   // R341: knirket følger høyeste belastning (én stemme)
         else if (e.type === 'hop') { if (walkOn()) { const sz = sackSize(loadParams(simLoad).mass * simMassK, sackSeen()), a = onHop(walkerOf(0), sim.t, sz); if (getGait()) { const w0 = walkerOf(0), f0 = sim.pose().figure; gaitHop((w0.gait ||= createGait()), sim.t, { parts: sim.pose().parts, u: f0.u, feetY: Math.max(f0.v - f0.r, w0.ride?.top ?? -1e9), climb: e.climb || 0 }); const gu0 = active?.goal?.u; deckHop((w0.deck ||= createDeck()), sim.t, { u: f0.u, feet: Math.max(f0.v - f0.r, w0.ride?.top ?? -1e9), same: (e) => !!w0.ride && sameDeck(w0.ride, e.u, e.v, sim.pose().parts, { skip: simPass }), dir: Number.isFinite(gu0) && gu0 < f0.u ? -1 : 1, parts: sim.pose().parts, boxes: (w0.boxes ||= active ? siteBoxes(active) : []), skip: simPass }); }   /* R342: kant foran ham: griper og drar seg opp */   /* R320: hopp eller drar seg opp */ if (a === 'stumble') { audio?.step?.('wood', 1, 0); audio?.bcreak?.(0.5); } else audio?.bhop?.(); if (!walkLogged) { walkLogged = true; logEv('bygg', `tiny ${a === 'stumble' ? 'snubler' : 'hopper'} over en kant på ${active.id} (R292)`); } } else audio?.bhop?.(); }
         else if (e.type === 'leap') { logEv('bygg', `fjærbro: ${active.id}, hopper ned på broen ved ${e.u.toFixed(1)}`); audio?.step?.('wood', 1, 0); }   // R453
+        else if (e.type === 'rest') { if (e.on === false) verk?.rest(); logEv('bygg', `pause ${active.id}: ${e.on ? 'tiny stopper og hviler' : 'går videre'} ved ${e.t.toFixed(1)} s`); }   // R453
+        else if (e.type === 'putdown') { audio?.step?.('wood', 1, 0); buzz?.(18); logEv('bygg', `pause ${active.id}: sekken settes ned`); }
         else if (e.type === 'land') { audio?.bspring?.('release', 0.9); buzz?.(20); logEv('bygg', `fjærbro: landet ved ${e.u.toFixed(1)}`); }
         else if (e.type === 'splash') { audio?.bsplash?.(); tenLand('fall'); }   // R341: komisk landing
         else if (e.type === 'hoist') { logEv('bygg', `vindebro ${active.id}: ${e.on ? `heises (${e.n})` : `på plass etter ${e.t.toFixed(1)} s`}`); if (!e.on) { audio?.battach?.('hinge'); buzz?.(12); } }   // R443
@@ -2136,6 +2139,7 @@ export function createBuildMode({ onHeavyBreak = null, getClipSrc = null, getAud
     startTry: () => !!active && startSim(), stopTry: () => stopSim('kode'), resetBuild: () => !!active && act.reset(),   // R74: til tester
     stage: { markPassed: (id) => { const r = passRecord(st0, levelId, id); gPassCache = null; return r.first; }, get now() { return stageNow(); }, locked: (id) => stageLockedFor(sites.find((q) => q.id === id)), get passed() { return [...gPass()]; }, get over() { return winOver; }, lines: () => (active && stageState(getB(active)) ? stageLines(stageState(getB(active)), T) : []), get state() { return active ? stageState(getB(active)) : null; } },   // R74
     nameTag: () => curName().short, nameLine: () => (active ? reportLine(curName()) : ''), nameInfo: () => curName(),   // R241
+    restT: () => (sim ? sim.pose().figure.rest ?? null : null),   // R453 PAUSE (målinger)
     gait: () => (sim && walkSim === sim && walkers[0]?.gait ? { ...gaitPose(walkers[0].gait, sim.t), seen: [...walkers[0].gait.seen], u: sim.pose().figure.u, v: walkers[0].gait.ly ?? sim.pose().figure.v } : null),   // R320: til tester
     r346: () => ({ on: R346.on, sim, skip: simSkip, settle: settle ? { made: !!settle.s, steps: settle.s ? settle.s.steps : 0, done: !!settle.s?.done } : null, warmed: jw.done }),   // R346: til tester og målingen
     tension: () => ({ on: tenOn(), ...ten.stats }),   // R341: til tester
