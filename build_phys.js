@@ -739,10 +739,11 @@ function settledOut(def, sim) {
 }
 
 // kjør en hel prøve uten visning (tester og bevis). Returnerer { result: 'won'|'lost', reason, t, breaks: [{id,u,v}], linkBreaks }
-export function runSim(def, opts = {}) {
+export function runSim(def, opts = {}) { const g = runSimGen(def, opts); let r = g.next(); while (!r.done) r = g.next(); return r.value; }
+export function* runSimGen(def, opts = {}) {   // R455: ett fysikksteg per yield, så rommet kan regne i små biter
   const sim = createSim(def, opts), breaks = [], linkBreaks = [], warns = [], held = [], broBreaks = [], broFalls = []; const maxT = opts.maxT ?? MAX_T / (walkOf(def, opts)?.k || 1);
   while (sim.state.state === 'run' && sim.t < maxT + 0.001) {
-    sim.step();
+    sim.step(); yield;
     for (const e of sim.drain()) { if (e.type === 'break') breaks.push({ id: e.id, u: e.u, v: e.v, t: e.t, ...(e.mode ? { mode: e.mode } : {}) }); else if (e.type === 'linkbreak') linkBreaks.push({ id: e.id, kind: e.kind, u: e.u, v: e.v, t: e.t }); else if (e.type === 'warn') warns.push({ id: e.id, kind: e.kind, t: e.t, r: e.r }); else if (e.type === 'brobrudd') broBreaks.push({ id: e.id, kind: e.kind, n: e.n, t: e.t, r: e.r }); else if (e.type === 'brofall') broFalls.push({ ids: e.ids, n: e.n, t: e.t }); else if (e.type === 'held') held.push({ id: e.id, kind: e.kind, t: e.t, secs: e.secs, peak: e.peak }); }
   }
   return { load: isLoad(opts.load) ? opts.load : DEFAULT_LOAD, result: sim.state.state === 'won' ? 'won' : 'lost', reason: sim.state.reason, t: +sim.t.toFixed(3), breaks, linkBreaks, figure: { u: sim.figure.x, v: sim.figure.y }, ...(opts.fam ? { warns, held, supports: sim.supports() } : {}), ...(opts.bridge ? { broBreaks, broFalls, falling: sim.falling() } : {}) };

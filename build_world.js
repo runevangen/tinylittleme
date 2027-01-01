@@ -89,6 +89,20 @@ export function applyBuilt(L, site, placed, opts = {}) {
   clearBuilt(L, site.id);
   const bx = buildSolids(site, placed, opts); L.boxes ||= []; for (const b of bx) L.boxes.push(b); return bx.length;
 }
+// R455: et fast dekk midt i gapet (boka i Stuen) kan være smalere i rommet enn på byggeskjermen: dekket begynner på u0, tingen litt lenger inn.
+// Da sto broen ferdig med et lite hull Tiny falt i. Her kommer en kort planke fra dekket til den virkelige kanten. Bare der broen faktisk når fram, så gapet uten bro er like langt.
+export const SEAM = { min: 0.05, max: 1.2, h: 0.35, tol: 0.35 };
+export function buildSeams(L, site) {
+  const out = [], hd = siteDepth(site) / 2, y = site.y, half = (site.w || 20) / 2, own = (L.boxes || []).filter((b) => b.built === site.id);
+  for (const d of site.deck || []) {
+    if (d.u0 < -half + 0.6 || d.u1 > half - 0.6 || d.v || d.top) continue;
+    const x0 = site.x + d.u0, x1 = site.x + d.u1, real = (L.boxes || []).filter((b) => !b.built && Math.abs(b.max[1] - y) < 0.1 && b.min[0] < x1 && b.max[0] > x0 && b.min[2] < site.z + hd && b.max[2] > site.z - hd);
+    if (!real.length) continue; const r0 = Math.min(...real.map((b) => b.min[0])), r1 = Math.max(...real.map((b) => b.max[0]));
+    const near = (x) => own.some((b) => b.min[0] <= x + SEAM.tol && b.max[0] >= x - SEAM.tol && Math.abs(b.max[1] - y) < 0.8);
+    for (const [a, b, at] of [[x0, r0, x0], [r1, x1, x1]]) if (b - a > SEAM.min && b - a < SEAM.max && near(at)) out.push({ type: 'wood', id: `byggskjot_${site.id}`, built: site.id, material: 'wood', color: 0xb98a55, min: [a, y - SEAM.h, site.z - hd], max: [b, y, site.z + hd] });
+  }
+  return out;
+}
 export function clearBuilt(L, siteId) {
   if (!L.boxes) return 0; let n = 0;
   for (let i = L.boxes.length - 1; i >= 0; i--) if (L.boxes[i].built && (siteId == null || L.boxes[i].built === siteId)) { L.boxes.splice(i, 1); n++; }

@@ -41,6 +41,7 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 ### [ ] R455 · Fra Rune: «dette har jeg lyst til» i rommene (skisser godkjent)
 **Bakgrunn:** broen skal ta Tiny til et sted som ellers ikke kan nås, og der skal det skje noe gøy. Ett ønskemål per rom, i tillegg til målet som finnes i dag (Runes valg).
 **Krav (Runes valg fra skissene):** (1) hente noe: broen må tåle turen begge veier, og sekken er tyngre hjem; (2) se ut av vinduet: kameraet svinger ut og viser en hage som bare ses herfra; (3) vaske støv høyt oppe: gå fram og tilbake på karmen til den er ren og sola slipper inn. Taklampa er ikke valgt.
+**Del 1 er ferdig (v2.529), hente noe i Stuen:** batteriet på TV-benken bæres hjem til den tomme fjernkontrollen i sofaen (`wish_logic.js`, nye rom er en rad i `WISHES`). Turen hjem regnes som PRØV med 1,6 ganger lasten (`WISH.heavy`). Gjenstår: del 2 (vinduet) og del 3 (støvet), ett rom om gangen.
 
 ### [x] R451 · Fra Rune: materialer med tydelige roller og lik plankestyrke i Byggeskolen (v2.527)
 **Bakgrunn:** TRE og STÅL gjør samme jobb (stål er bare sterkere), og 16 av 21 steder har bare TRE og TAU. I Verkstedet er delene Tiny går på svakere (`VERK.road`), i skolen ikke.

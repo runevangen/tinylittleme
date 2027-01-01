@@ -100,6 +100,7 @@ export function goalTarget(L, g, p, opts = {}) {
     for (const id of d.needs || []) { const pl = L.gateS.plates.find((q) => q.id === id); if (pl && !pl.on) return { x: (pl.x0 + pl.x1) / 2, y: pl.y, z: (pl.z0 + pl.z1) / 2 }; const sw = L.gateS.switches.find((q) => q.id === id); if (sw && !sw.on) return { x: sw.x, y: sw.y, z: sw.z }; }
     return null;
   }
+  if (g.at) return { ...g.at };   // R455: ønsket peker selv (tingen, så hjem)
   if (g.type === 'boss') { const b = L.bossS; return b && !b.gone ? { x: b.x, y: b.y, z: b.z } : null; }
   return null;
 }

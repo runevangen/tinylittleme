@@ -50,7 +50,7 @@ import { givenCode } from './feedback_send.js';
 import { submitBridge, bestBridges, bridgeLevel, netReady, standing } from './build_net.js';   // R50: beste bygg på nett
 import { createBuildTex } from './build_tex.js';
 import { R346, settlePace, jitWarmPace, r346Line } from './build_r346_logic.js';   // R346: jevn PRØV (forberedelsen av bygget i verden venter til tiny er i gang; skjult forvarming av broen i verden)   // R117: teksturer på bygde deler i verdenen
-import { applyBuilt, clearBuilt, liftOut, builtCount, fulcrum, worldMeshDepth } from './build_world.js';   // R26: bygget flyttes ut i verdenen
+import { applyBuilt, clearBuilt, buildSeams, liftOut, builtCount, fulcrum, worldMeshDepth } from './build_world.js';   // R26: bygget flyttes ut i verdenen
 import { trayIds, foundCount, withBonus, goalReached, dropIds, logLine, PB } from './partsbonus_logic.js';   // R120: delene er der fra start
 import { isLab, labSitesOf, labFill, labRegister, labTrayItems, labStepSite, labInfoOf, labNameKey, labTaskKey, labFlagStep, labReachedSave, labReachedLoad, labHome, labFar } from './bygglab_logic.js';   // R67: Bygglab
 import { labCss, labMarkup, labSync, LAB_TOP, LAB_TOP_LAND } from './bygglab_view.js';
@@ -100,6 +100,7 @@ import { supportsOf, spanOf as sagSpan, sagAmp, sagAt, boxU, loadCenter, sagStat
 import { isCalmText } from './calmtext_logic.js';   // R419: instrukser bare når spilleren ber om dem
 import { clearCss, clearMarkup, createClear } from './buildclear_view.js';   // R239: «Slett alt»
 import { hasBuilt, clearLog } from './buildclear_logic.js';
+import { WISH, carryGen, heavyBreak, heavyStage } from './wish_logic.js';   // R455: tung ting båret over broen
 import { KUNDE, orderKey, orderStep, winReply, loseReply } from './kunde_logic.js';   // R454: roboten er kunden
 import { kundeCss, createKundeView } from './kunde_view.js';
 import { peakInfoCss, createPeakInfo } from './peakinfo_view.js';   // R230: (i)-knapp for «største belastning»
@@ -150,7 +151,7 @@ import { createGhostWorldView } from './buildghostw_view.js';   // R132: spøkel
 import { ghostWorldVisible, ghostCard, cardCompact, cardMark, cardShow, cardOpacity, GHOST } from './buildghostw_logic.js';
 import { squareTipShould } from './badebro_logic.js';   // R119: firkant uten diagonal
 import { hasEff, effScore, effRecord } from './build_eff_logic.js';   // R237: poeng for effektiv bygging (Vanskelig-serien)
-import { stageScaled, stageSite, stageOf, hasStage, overBudget, stagesOf, stagePrev, stageLocked, stagePassMsg, stageMissN, stageLockText, stageLines, passRead, passRecord, passClear } from './grid_stage.js';   // R74: rutenett-oppdrag: mål, budsjett, tung last, låsing
+import { stageScaled, stageIn, stageSite, stageOf, hasStage, overBudget, stagesOf, stagePrev, stageLocked, stagePassMsg, stageMissN, stageLockText, stageLines, passRead, passRecord, passClear } from './grid_stage.js';   // R74: rutenett-oppdrag: mål, budsjett, tung last, låsing
 import { ROLEOPT, ROLE_FLOOR, ROLE_BEAM, partRole, partCanSwitch, classicDef, roleLine, roleWarnings, classicRamps } from './build_roles.js';   // R157: roller (gulv / bjelke / tau)
 import { createNoFloor, nofloorCss, nofloorMarkup, floorTargets } from './build_nofloor.js';   // R234
 import { sackCapOn, sackCapText, sackCapLine } from './build_sackcap_logic.js';   // R351: si tidlig hvorfor tiny går runde på runde
@@ -225,7 +226,7 @@ body.tipup #btnBuild{top:max(calc(max(8px,env(safe-area-inset-top)) + 112px),var
 @media (orientation:landscape) and (max-height:520px){#bld .share{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px + 44px)}#bld.hasloads .share{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px + 88px)}#bld.sim .share{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px)}#bld .share button{height:34px}#bld .zoom{flex-direction:column;top:max(56px,calc(env(safe-area-inset-top) + 48px));gap:4px}#bld .zoom button{height:34px;width:48px;font-size:20px}#btnBuild{top:max(56px,calc(env(safe-area-inset-top) + 48px))}#btnBuildSpan{top:max(56px,calc(env(safe-area-inset-top) + 48px));right:250px;max-width:220px}#btnBuildCard{top:max(114px,calc(env(safe-area-inset-top) + 106px));right:12px;width:200px}#bld .tray{height:54px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px)}#bld .tools{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px)}#bld .loads{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 48px + 76px + 44px)}#bld .loads button{height:36px}#bld .tools button{height:34px}#bld .chip{height:40px}#bld button{height:40px}}
 `;
 
-export function createBuildMode({ getClipSrc = null, getAudio = () => null, verkOn = false, matOn = false, getCine = () => false, getCine3d = () => 'on', getSack = () => true, getSackAsk = () => false, getChallenge = () => null, getChShare = () => false, onChShare = null, getWheels = () => false, getPunch = () => true, onWin = null, getDblBtn = () => true, onSettings = null, onNameTap = null, getHelp = () => ({ on: false, site: null }), getStars2 = () => true, getMissing = () => true, getView25 = () => false, getReal = () => false, getObj = () => true, getStory = () => false, getDouble = () => true, getCable = () => true, getSpring = () => true, getHow = () => 'steps', getHelpLevel = () => 'some', getHelpSetting = () => 'auto', getGuide = () => true, getTpl = () => true, getMyBridges = () => true, getPrune = () => true, onGoLevel = () => {}, onMenu, onStat = () => {}, onOpen = () => {}, onClose = () => {}, onStagePass = () => {}, menuLabel = () => 'Avslutt til meny', scene, LEVEL, player, $, T, logEv, toast, isPlay, isMenu, isBoss, isWon, isOv, getSnap, setSnap, allParts, audio, buzz, onChange, TOUCH, getSlow = () => false, getStrength = () => 1, onSolved = () => {}, getWorld = () => true, getBuildTex = () => true, getTexLow = () => false, getSeeHint = () => true, getDbl = () => true, getFine = () => true, getStress = () => true, getBreakFx = () => true, getLego = () => true, store = null, levelId = '', getBudget = () => true, getBonus = () => true, getCrumbs = () => 0, getBonusStep = () => 1, getLoads = () => true, getAutoNextLoad = () => true, getShare = () => true, getGhost = () => true, getCap = () => true, getTruss = () => true, getAxial = () => 1, getVersion = () => '', getCode = () => '', netFetch = undefined, copyText = undefined, getLabFree = () => true, getGrid = () => true, getGridHint = () => true, getSquareTip = () => true, getGridGuide = () => true, getGridMax = () => 6.5, getGridStress = () => true, getGridPeak = () => true, getGridDeck = () => true, getGridGamma = () => 0.5, getGridSlow = () => 0.3, getStage = () => ({ on: false }), getPlayGrid = () => true, getPlayLock = () => true, getBuildUx = () => false, getLoupe = () => true, getLoupeZoom = () => 3, getLoupeSize = () => 100, getBuildNext = () => true, getBuxHelp = () => ({ labels: true, suggest: false }), getSpan = () => ({ on: true, expert: false, help: 'normal' }), getGhostW = () => true, getCard = () => true, getPartsStart = () => true, getMirror = () => true, getTruss2 = () => ({ mode: 'auto', expert: false }), getSwapSteel = () => true, getBrace = () => true, getLive = () => false, getLiveStiff = () => 1, getLiveAnts = () => ({ on: false, load: 0.15 }), getAnts = () => [], getBuildStyle = () => 'both', getBend = () => 2, getCorners = () => true, getTapAdj = () => 0, getLabHint = () => true, getLabPieces = () => true, getLite = () => true, getClear = () => true, getInWorld = () => false, getFov = () => 50, getWorldTrans = () => ({ on: false, dur: 0.7 }), getHero3d = () => true, getGait = () => true, getSettle = () => ({ on: true, k: 3 }), getCamTake = () => true, getTension = () => true, getBounce = () => ({ on: true, scope: 'lab' }), getSackCap = () => 'lab' }) {
+export function createBuildMode({ onHeavyBreak = null, getClipSrc = null, getAudio = () => null, verkOn = false, matOn = false, getCine = () => false, getCine3d = () => 'on', getSack = () => true, getSackAsk = () => false, getChallenge = () => null, getChShare = () => false, onChShare = null, getWheels = () => false, getPunch = () => true, onWin = null, getDblBtn = () => true, onSettings = null, onNameTap = null, getHelp = () => ({ on: false, site: null }), getStars2 = () => true, getMissing = () => true, getView25 = () => false, getReal = () => false, getObj = () => true, getStory = () => false, getDouble = () => true, getCable = () => true, getSpring = () => true, getHow = () => 'steps', getHelpLevel = () => 'some', getHelpSetting = () => 'auto', getGuide = () => true, getTpl = () => true, getMyBridges = () => true, getPrune = () => true, onGoLevel = () => {}, onMenu, onStat = () => {}, onOpen = () => {}, onClose = () => {}, onStagePass = () => {}, menuLabel = () => 'Avslutt til meny', scene, LEVEL, player, $, T, logEv, toast, isPlay, isMenu, isBoss, isWon, isOv, getSnap, setSnap, allParts, audio, buzz, onChange, TOUCH, getSlow = () => false, getStrength = () => 1, onSolved = () => {}, getWorld = () => true, getBuildTex = () => true, getTexLow = () => false, getSeeHint = () => true, getDbl = () => true, getFine = () => true, getStress = () => true, getBreakFx = () => true, getLego = () => true, store = null, levelId = '', getBudget = () => true, getBonus = () => true, getCrumbs = () => 0, getBonusStep = () => 1, getLoads = () => true, getAutoNextLoad = () => true, getShare = () => true, getGhost = () => true, getCap = () => true, getTruss = () => true, getAxial = () => 1, getVersion = () => '', getCode = () => '', netFetch = undefined, copyText = undefined, getLabFree = () => true, getGrid = () => true, getGridHint = () => true, getSquareTip = () => true, getGridGuide = () => true, getGridMax = () => 6.5, getGridStress = () => true, getGridPeak = () => true, getGridDeck = () => true, getGridGamma = () => 0.5, getGridSlow = () => 0.3, getStage = () => ({ on: false }), getPlayGrid = () => true, getPlayLock = () => true, getBuildUx = () => false, getLoupe = () => true, getLoupeZoom = () => 3, getLoupeSize = () => 100, getBuildNext = () => true, getBuxHelp = () => ({ labels: true, suggest: false }), getSpan = () => ({ on: true, expert: false, help: 'normal' }), getGhostW = () => true, getCard = () => true, getPartsStart = () => true, getMirror = () => true, getTruss2 = () => ({ mode: 'auto', expert: false }), getSwapSteel = () => true, getBrace = () => true, getLive = () => false, getLiveStiff = () => 1, getLiveAnts = () => ({ on: false, load: 0.15 }), getAnts = () => [], getBuildStyle = () => 'both', getBend = () => 2, getCorners = () => true, getTapAdj = () => 0, getLabHint = () => true, getLabPieces = () => true, getLite = () => true, getClear = () => true, getInWorld = () => false, getFov = () => 50, getWorldTrans = () => ({ on: false, dur: 0.7 }), getHero3d = () => true, getGait = () => true, getSettle = () => ({ on: true, k: 3 }), getCamTake = () => true, getTension = () => true, getBounce = () => ({ on: true, scope: 'lab' }), getSackCap = () => 'lab' }) {
   initParts(LEVEL);
   const xtra = (b, dbl = getDouble()) => { const d = dbl ? extraOf(b) : undefined; if (!hasKinds(b.rg) || !isGrid(b)) return d; const k = kindCost(b.rg); return { cost: k.cost + (d?.cost || 0), parts: k.parts + (d?.parts || 0) }; };   // R441: hjul og lodd koster
   const sfor = (s, b) => starsFor(s, b.placed, b.links, xtra(b));   // R123: kostnad og stjerner inkluderer dobbel bro (planenes kopi og tverrstag)
@@ -318,6 +319,7 @@ export function createBuildMode({ getClipSrc = null, getAudio = () => null, verk
       } else g.add(m);
       if (t.pivot) { const f = fulcrum(site, p); if (f) { const fw = f.max[0] - f.min[0], fh = f.max[1] - f.min[1], fm = dress(tx ? new THREE.Mesh(tx.geometry('plank_s', fw, fh, hd, f.id), tx.material('plank_s', '#' + f.color.toString(16).padStart(6, '0'))) : new THREE.Mesh(new THREE.BoxGeometry(fw, fh, hd), new THREE.MeshStandardMaterial({ color: f.color, roughness: 0.7 }))); fm.position.set((f.min[0] + f.max[0]) / 2, (f.min[1] + f.max[1]) / 2, (f.min[2] + f.max[2]) / 2); g.add(fm); } }
     }
+    for (const b of LEVEL.boxes) if (b.built === site.id && b.id.startsWith('byggskjot_')) { const w = b.max[0] - b.min[0], h = b.max[1] - b.min[1], m = dress(new THREE.Mesh(new THREE.BoxGeometry(w, h, hd), new THREE.MeshStandardMaterial({ color: b.color, roughness: 0.7 }))); m.position.set((b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, site.z); g.add(m); }   // R455: skjøten til den virkelige kanten
     if (D) {   // R123: tverrstagene: tynne tre-staver mellom planene
       const bm = new THREE.MeshStandardMaterial({ color: 0xb98a55, roughness: 0.7 }), up = new THREE.Vector3(1, 0, 0);
       for (const l of D.lines) { const a = new THREE.Vector3(l.a.x, l.a.y, l.a.z), b = new THREE.Vector3(l.b.x, l.b.y, l.b.z), len = a.distanceTo(b), q = new THREE.Mesh(new THREE.BoxGeometry(len, 0.22, 0.22), bm); q.position.copy(a).add(b).multiplyScalar(0.5); q.quaternion.setFromUnitVectors(up, b.clone().sub(a).normalize()); g.add(q); }
@@ -383,6 +385,15 @@ export function createBuildMode({ getClipSrc = null, getAudio = () => null, verk
     if (e.cap) return e.cap; e.cap = capTick(site); if (!e.cap) return CAP_GUESS;
     logEv('bygg', `live-vekt: grense ${site.id} tåler ca. ${e.cap.n} klosser (stivhet ${stiffOf(getLiveStiff())})`); return e.cap;
   }
+  // R455: samme prøve som PRØV, med den tunge tingen: regnes i små biter fra tingen er tatt
+  let hvy = null;   // { site, key, gen, r, u0 }
+  function heavyTick(site) {
+    const B = getB(site), key = `${site.id}|${committed.get(site.id)}|${getStrength()}|${JSON.stringify(famOpts(site))}`;
+    if (!hvy || hvy.key !== key) { hvy = { site, key, gen: null, r: null, u0: NaN }; const st = stageIn(stageOf(site), famOn(site)); try { if (!isGrid(B) || !st) throw 0; hvy.gen = carryGen(gridSimDefAuto(B).def, { strength: getStrength(), load: st.loads[st.loads.length - 1], walk: true, axial: getAxial(), ...(getWheels() ? { wheels: true } : {}), ...(getPunch() ? {} : { punch: false }), massK: +(st.massK * (site.grid.stage0 ? 1 : WISH.heavy)).toFixed(2), ...famOpts(site) }); } catch { hvy.r = { ok: true, u: null }; } }
+    if (hvy.r) return hvy.r; const until = performance.now() + CAP_MS;
+    try { do { const q = hvy.gen.next(); if (q.done) { hvy.r = q.value; hvy.gen = null; } } while (!hvy.r && performance.now() < until); } catch { hvy.r = { ok: true, u: null }; }
+    if (hvy.r) logEv('ønske', `broen ${site.id} med tung ting: ${hvy.r.ok ? 'holder' : `ryker ved u ${hvy.r.u.toFixed(1)}`}`); return hvy.r;
+  }
   function liveMove(e, id, d) {              // flytt boksene og meshen til en del til nedbøyning d (enheter)
     const q = e.parts.get(id); if (!q) return; const dd = sagBoxes(q.boxes, d, q.applied, player); if (!dd) return;   // R321: boksene husker nedbøyningen (trinn mellom delene regnes fra designposen)
     if (q.mesh) q.mesh.position.y -= dd;
@@ -416,7 +427,7 @@ export function createBuildMode({ getClipSrc = null, getAudio = () => null, verk
     for (const e of liveSt.values()) for (const f of e.falling) { f.vy -= 30 * dt; f.m.position.y += f.vy * dt; f.m.rotation.z += f.w * dt; f.t += dt; if (f.t > 2.5) f.m.visible = false; }
     if (!on) return;
     for (const site of sites) {
-      if (!committed.has(site.id)) continue;
+      if (!committed.has(site.id)) continue; const heavy = !!player.carry?.heavy && worldPlaced.get(site.id)?.length ? { r: heavyTick(site) } : null;   // R455
       const wp = worldPlaced.get(site.id); if (!wp?.length) continue;
       if (!capMemo.get(site.id)?.cap) capTick(site);
       const gb = player.onGround ? player.groundBox : null, pre = `bygg_${site.id}_`, antCfg = getLiveAnts(), antsOn = !!antCfg?.on && (getAnts() || []).length > 0;
@@ -425,13 +436,15 @@ export function createBuildMode({ getClipSrc = null, getAudio = () => null, verk
       if (!e && !part && !antsOn) continue;
       e = e || liveSite(site); const standing = [];
       if (part) { e.still = 0.2; e.part = part; } else e.still = Math.max(0, e.still - dt);     // kort pause uten bakkekontakt (hopp, kant) holder lasten
-      if (e.still > 0 && e.part) standing.push({ part: e.part, u: player.x - site.x, v: player.y - site.y, load: FIG_LOAD + (player.carry ? CARRY_LOAD : 0) });
+      if (e.still > 0 && e.part) standing.push({ part: e.part, u: player.x - site.x, v: player.y - site.y, load: FIG_LOAD + (player.carry && !heavy ? CARRY_LOAD : 0) });
       const antSt = antsOn ? liveAnts(site, e, dt, antCfg) : []; for (const a of antSt) standing.push({ part: a.part, u: a.ant.x - site.x, v: 0, load: a.load });
       if (!standing.length && !e.st.defl.size && !e.sag?.on && !(getAnts() || []).some((t) => t.liveY || t.liveFall)) continue;
       const dbl = worldDbl.has(site.id); if (dbl && !e.sag) continue;   // dobbel bro: bøyer seg (R421), men brister ikke i rommet (som før)
-      const cap0 = liveCap(site, e), cap = liveLimit(cap0, getLiveStiff()) * (dbl ? 2 : 1), r = liveStep(e.st, wp, standing, dbl || cap0.guess ? 1e9 : cap, dt, { k: bendK() }), brokeIds = r.broke.slice();
+      const cap0 = liveCap(site, e), cap = liveLimit(cap0, getLiveStiff()) * (dbl ? 2 : 1), r = liveStep(e.st, wp, standing, dbl || cap0.guess ? 1e9 : cap, dt, { k: bendK() });
+      if (heavy && part && !bnc) { const u = player.x - site.x; if (!e.st.broken.has(part) && heavyBreak(heavy.r, u, hvy.u0)) { e.st.broken.add(part); e.st.defl.delete(part); r.broke.push(part); heavyBroke = true; } hvy.u0 = u; } else if (hvy && !part) hvy.u0 = NaN;   // R455
+      const brokeIds = r.broke.slice();
       if (e.sag) {
-        const G = e.sag, c = loadCenter(standing), sp = c && sagSpan(G.sup, c.u), up = player.x - site.x, want = sp ? sagAmp(c.load, cap, sp.L, bendK()) : 0;
+        const G = e.sag, c = loadCenter(standing), sp = c && sagSpan(G.sup, c.u), up = player.x - site.x, want = sp ? sagAmp(c.load + (heavy && part ? WISH.sag : 0), cap, sp.L, bendK()) : 0;
         const live = sagStep(G.st, want, sp ? c.u : null, dt), u0 = G.st.u0 ?? 0; e.st.defl.clear(); r.maxDefl = 0;
         if (live || G.on) { G.on = live; sagDraw(e, site, G.st.amp, u0, up); for (const p of wp) if (!e.st.broken.has(p.id)) { const d = Math.max(0, sagAt(G.sup, p.u, u0, G.st.amp)); if (d > 1e-5) { e.st.defl.set(p.id, d); r.maxDefl = Math.max(r.maxDefl, d); } } }
         e.st.max = Math.max(e.st.max, r.maxDefl); if (want > 0 && !G.logged) { G.logged = true; logEv('bygg', sagLine(site.id, G.sup, want, c.u)); } if (!live) G.logged = false;
@@ -448,7 +461,7 @@ export function createBuildMode({ getClipSrc = null, getAudio = () => null, verk
         logEv('bygg', `live-vekt: brudd ${site.id}/${id}, last ${(liveLoad(wp, standing).get(id) ?? 0).toFixed(2)} over grensen ${cap.toFixed(2)}, maur ${antSt.filter((a) => a.part === id).length}, nedbøyning ${e.st.max.toFixed(2)}`);
       }
       if (figBroke && !bnc && bounceHere()) bounceStart(site, r.broke);   // R339: tiny hopper tilbake til kanten, broen settes opp igjen når han har landet
-      figBroke = false;
+      figBroke = false; heavyBroke = false;
       if (e.sag && getTension() !== false && e.still > 0) {   // R422: knirk etter bøyningen der tiny står
         const G = e.sag, bs = bendSnd.step(site.id, sagAt(G.sup, G.st.u0 ?? 0, G.st.u0 ?? 0, G.st.amp) / bendK(), tNow, matOfType(wp.find((p) => p.id === e.part)?.type)); if (bs) { audio?.blive?.(bs.kind, bs.k, bs.pitch, bs.mat); if (bendLog.push(bs) > 20) bendLog.shift(); }
       } else if (e.sag && getTension() !== false) { const s = bendSnd.end(site.id); if (s) logEv('bygg', bendLine(site.id, s)); }
@@ -458,12 +471,12 @@ export function createBuildMode({ getClipSrc = null, getAudio = () => null, verk
   }
   // R339: brudd i verdenen mens tiny går over: han hopper tilbake til kanten han kom fra (bounceWatch husker den), og broen settes opp igjen
   // (de falne delene og boksene tilbake der de var, uten ny fysikk eller nye mesher, så ingen hakk). R361: alle brobrett (getBounce().scope 'all').
-  const bw = createBounceWatch(); let bnc = null, figBroke = false;
+  const bw = createBounceWatch(); let bnc = null, figBroke = false, heavyBroke = false;
   const bounceHere = () => { const o = getBounce() || {}; return bounceOn({ on: o.on !== false, lab: !!lab, scope: o.scope || 'all' }); };
   function bounceStart(site, ids) {
     const to = bounceTarget(bw, site, LEVEL.boxes), hop = to ? hopPlan({ x: player.x, y: player.y, z: player.z }, to) : null;
     if (!hop) { logEv('bygg', `R339 brudd i verden: ${site.id}, ingen kant å hoppe tilbake til (faller som før)`); toast(T('build.live.break')); return false; }
-    bnc = { site, hop, ids: ids.slice() }; toast(T('build.live.bounce')); logEv('bygg', bounceLine(site.id, ids, hop)); return true;
+    bnc = { site, hop, ids: ids.slice() }; if (!heavyBroke) toast(T('build.live.bounce')); logEv('bygg', bounceLine(site.id, ids, hop)); if (heavyBroke) onHeavyBreak?.(site.id); return true;
   }
   function liveHeal(site) {   // alt som brast settes tilbake der det var, og nedbøyningen går tilbake til designposen
     const e = liveSt.get(site.id);
@@ -524,6 +537,7 @@ export function createBuildMode({ getClipSrc = null, getAudio = () => null, verk
     const dbl = isGrid(B) && getDouble() && hasDouble(B); let n;
     if (dbl) { const sp = spacingOf(B.rg.dbl), road = ROLEOPT.pass ? floorRodIds(B) : (roadRodIds(B) || new Set()); worldDbl.set(site.id, { sp, road, lines: braceLines(site, B) }); clearBuilt(LEVEL, site.id); const bx = buildSolids25(site, wp, road, sp); for (const b of bx) LEVEL.boxes.push(b); n = bx.length; logEv('bygg', `dobbel bro står i verdenen: ${site.id}, to plan ${sp} fra hverandre, ${worldDbl.get(site.id).lines.length} tverrstag, ${n} flater`); }
     else { worldDbl.delete(site.id); const sp = splitPass(pass, (id) => worldRoles.get(site.id).get(id)); n = applyBuilt(LEVEL, site, wp, sp); if (sp.beams) logEv('bygg', `R326 bjelker faste i verden: ${site.id}, ${sp.beams.size} bjelker/skråstag i stripa bak veibanen`); }   // R119/R157: gulvet er fast i hele dybden; R326: bjelker er faste i stripa der de tegnes, tau stopper ingenting (begge byggere)
+    { const sm = buildSeams(LEVEL, site); LEVEL.boxes.push(...sm); if (sm.length) logEv('bygg', `skjøt til kanten: ${site.id}, ${sm.map((b) => (b.max[0] - b.min[0]).toFixed(1)).join(', ')}`); }   // R455
     capMemo.delete(site.id); liveSt.delete(site.id); committed.set(site.id, sigOf(B)); if (liftOut(LEVEL, player, site.id)) logEv('bygg', 'figuren løftet ut av bygget'); showWorld(site);
     logEv('bygg', `bygget står i verdenen (${why}): ${site.id}, ${B.placed.length} deler, ${n} flater, roller ${roleLine(roleStats(B))}`); return n;
   }
@@ -2054,6 +2068,7 @@ export function createBuildMode({ getClipSrc = null, getAudio = () => null, verk
   }
 
   return {
+    heavyLoad: (on) => { let n = 0; for (const s of sites) if (heavyStage(s, on)) n++; hvy = null; return n; }, heavy: () => hvy && { site: hvy.site.id, r: hvy.r },   // R455
     get active() { return !!active; }, get siteId() { return active?.id || null; }, enabled, update, open, close, labels, get siteIds() { return sites.map((q) => q.id); }, ghostStats: () => ghostWV?.stats() || { shown: null, draw: 0, shadow: 0, tris: 0, sites: 0, kind: null }, ghostCardEl, ghostBox: (c) => ghostWV?.screenBox(c) || null, spanStats: () => spanV?.stats() || { shown: null, draw: 0, shadow: 0, sites: 0 }, spanSites: () => sites, spanArrow: (p) => { const sg = getSpan(); if (!sg.on || !sites.length) return null; const nearest = sites.slice().sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; return spanArrowTarget(nearest, p); }, placeRef: (siteId) => placeRefFn(siteId),   // R68
     showMarks(v) { marksOn = !!v; for (const { g } of siteMeshes) g.visible = !!v; },   // R68: stedsrammene kan skjules (kinomodus)
     

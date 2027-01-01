@@ -553,7 +553,7 @@ export function tryCarry(p, L) {
   return 'pick';
 }
 
-function updateCarried(p, L) {
+export function updateCarried(p, L) {
   const b = p.carry; if (!b) return;
   let sx = b.max[0] - b.min[0], sy = b.max[1] - b.min[1], sz = b.max[2] - b.min[2];
   if (b.pole) { const along = Math.abs(p.fx) >= Math.abs(p.fz); const L = Math.max(sx, sz), t = Math.min(sx, sz); sx = along ? L : t; sz = along ? t : L; }   // staven peker fremover
@@ -599,7 +599,7 @@ export function stepLength(speed) {
   return Math.max(P.stepMin, speed / (P.cadence0 + P.cadenceK * speed));
 }
 
-const carryK = (p) => (p.carry ? P.carrySpeed * (p.carry.wet ? COMBO.wetSlow : 1) : 1);   // R41: våt svamp er tung
+const carryK = (p) => (p.carry ? P.carrySpeed * (p.carry.wet ? COMBO.wetSlow : 1) * (p.carry.slow || 1) : 1);   // R41: våt svamp er tung
 
 // Avsparkfart: vanlig hopp, eller stavhopp når du løper med en stav (farten gjøres om til høyde).
 function launchVy(p) {
