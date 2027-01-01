@@ -84,7 +84,7 @@ import { createRealView } from './bygg_real_view.js';
 import { VERSION } from './version.js';   // R256: versjonen vises også i byggeskjermen (Bygglab)
 import { objOn, isObjMat, OBJ } from './bygg_obj_logic.js';   // R253: staver som gjenstander (blyant, jernlist, snor)
 import { drawObjRod, drawObjRope } from './bygg_obj_view.js';
-import { storyOf, storyOn, storyState, storyTask, storyKeys } from './bygg_story_logic.js';   // R254: oppdrag med formål (figur og kort historie, alle Byggeskole-steder)
+import { storyOf, storyOn, storyState, storyTask, storyKeys, storySpots } from './bygg_story_logic.js';   // R254: oppdrag med formål (figur og kort historie, alle Byggeskole-steder)
 import { createStoryView } from './bygg_story_view.js';
 import { goalPlan, FLAGV } from './build_flag_logic.js';   // R145: målflagget i byggeskjermen
 import { drawGoalFlag } from './build_flag_view.js';   // R137: 2,5D-visning (skråkamera)
@@ -100,6 +100,8 @@ import { supportsOf, spanOf as sagSpan, sagAmp, sagAt, boxU, loadCenter, sagStat
 import { isCalmText } from './calmtext_logic.js';   // R419: instrukser bare når spilleren ber om dem
 import { clearCss, clearMarkup, createClear } from './buildclear_view.js';   // R239: «Slett alt»
 import { hasBuilt, clearLog } from './buildclear_logic.js';
+import { KUNDE, orderKey, orderStep, winReply, loseReply } from './kunde_logic.js';   // R454: roboten er kunden
+import { kundeCss, createKundeView } from './kunde_view.js';
 import { peakInfoCss, createPeakInfo } from './peakinfo_view.js';   // R230: (i)-knapp for «største belastning»
 import { createViewportGuard } from './build_viewport_view.js';   // R231: synlig viewport + trykkdiagnose/-justering
 import { cornersCss, cornersMarkup, createCorners } from './corners_view.js';
@@ -235,7 +237,7 @@ export function createBuildMode({ getClipSrc = null, getAudio = () => null, verk
   let verk = null; const sackSeen = () => sack.lv || (verk ? verk.lv : 0);   // sekken som tegnes: stigens, eller den du har valgt i Verkstedet
   if (!isLab(LEVEL)) { const pg = ensurePlayGrid(sites); if (pg.length) logEv('bygg', `rutenett åpent i vanlige brett: ${pg.join(', ')}`); }   // R82: steder med to ankre og dekk får MODUS-knappen (brettfilene er uendret)
   const labSites = isLab(LEVEL) ? labSitesOf(LEVEL) : [], lab = labSites.length ? { reached: new Set(), moved: false, home: null } : null;   // R67: Bygglab (bygglab_logic.js): stedene på rad, ◀ ▶, ubegrenset mengde, målflagg
-  const st = document.createElement('style'); st.textContent = css + selbarCss() + roleCss() + nofloorCss() + gridCss() + trhCss() + swCss() + wheelCss() + buxCss() + cornersCss() + botCss() + peakInfoCss() + famCss() + liteCss() + lhStepsCss() + clearCss() + tplCss() + mybCss() + howCss() + loupeCss() + bnCss() + bhCss() + lhCss() + blkCss() + D25_CSS + (lab ? labCss() : '') + nameCss() + WORLD_CSS; document.head.appendChild(st);
+  const st = document.createElement('style'); st.textContent = css + kundeCss() + selbarCss() + roleCss() + nofloorCss() + gridCss() + trhCss() + swCss() + wheelCss() + buxCss() + cornersCss() + botCss() + peakInfoCss() + famCss() + liteCss() + lhStepsCss() + clearCss() + tplCss() + mybCss() + howCss() + loupeCss() + bnCss() + bhCss() + lhCss() + blkCss() + D25_CSS + (lab ? labCss() : '') + nameCss() + WORLD_CSS; document.head.appendChild(st);
   const types = { ...partTypes(LEVEL), ...bonusTypes() };   // R47: ekstradelene (smulebudsjett) har egne id-er og bor i samme tabell
   const mem = new Map(), st0 = store || { get: (k, d) => (mem.has(k) ? mem.get(k) : d), set: (k, v) => mem.set(k, v) };   // uten lagring (tester) holdes alt i minnet
   const bonusOpen = () => (getBonus() ? [...new Set([...unlockedBonus(getCrumbs(), getBonusStep()).map((b) => b.id), ...getBonusUnlocks(st0, levelId, Object.keys(bonusTypes()))])] : []);
@@ -623,6 +625,20 @@ export function createBuildMode({ getClipSrc = null, getAudio = () => null, verk
   const worldCamNow = () => { if (!inWorld() || !view) return null; const f = getFov(), k = viewKey(active, view, W, H, f); if (k !== wcamKey) { wcamKey = k; wcam = worldCam(active, view, W, H, f); } return wcam; };   // settes på nytt bare når visningen (dra, klyp, tilpass, sted) eller skjermen endres
   const realNow = () => !!active && !inWorld() && realOn({ on: getReal(), site: active });   // R251: dioramaet og gjenstandsnavnene gjelder Byggeskole-stedene i REAL.keys (alle seksten, R296)
   const storyNow = () => !!active && storyOn({ on: getStory(), site: active });   // R254: oppdraget gjelder steder med historie i dataene (alle seksten Byggeskole-steder, R296)
+  // R454: roboten bestiller når stedet åpnes og svarer etter PRØV. Egne opplegg (Verkstedet, materialstedene) og kjøring av opptak/klipp/ekstra sekk har ikke kunden.
+  const kundeV = createKundeView({ root }), kunde = { id: '', left: 0, at: 0, reply: '' };
+  const kundeNow = () => storyNow() && !verk && !mcourse;
+  const kundeOpen = (id) => { kunde.id = id; kunde.left = KUNDE.orderMs; kunde.at = performance.now(); kunde.reply = ''; };
+  const kundeTalks = () => kundeNow() && !!kunde.reply && !!sim && simDone && !replaying && !sack.lv && !sack.done;
+  function kundeDone() {
+    if (!kundeNow() || sack.lv || replaying) return; const B = getB(active), won = sim.state.state === 'won';
+    kunde.reply = won ? winReply(B, { more: !!loadMore, over: winOver }) : loseReply(B, { breaks: simBreaks, loose: !simBreaks.length && !!looseEnd(B)?.whole, mats: active.grid?.mats || null }); logEv('oppdrag', `R454 roboten svarer ${active.id}: ${kunde.reply}`);
+  }
+  function kundeFrame(sx) {
+    const talks = kundeTalks(), order = !talks && !sim && kundeNow() && kunde.id === active.id && kunde.left > 0 && !lite.open;
+    if (order) { const t = performance.now(); kunde.left = orderStep(kunde.left, t - kunde.at, !!document.getElementById?.('splash')?.isConnected); kunde.at = t; }
+    const w = talks || order ? storySpots(active).wait : null; kundeV.show(talks ? T(kunde.reply) : order ? T(orderKey(active)) : '', w ? sx(w.u, w.v).x : null);
+  }
   const storyV = createStoryView(), storyLog = { id: '', won: null };
   const objNow = () => objOn({ on: getObj(), real: realNow() });   // R253: stavene som gjenstander (bare der dioramaet er på)
   const realV = createRealView(), realLast = { on: null };
@@ -680,12 +696,13 @@ export function createBuildMode({ getClipSrc = null, getAudio = () => null, verk
   const verkBreaks = () => chBreaks(verk.ch, { rods: getB(active).rg?.rods || [], cost: winRes ? winRes.cost : 0 });
   const verkTitle = () => { if (verk.task) return verk.wonText(); const b = verkBreaks(); return b.length ? T('verk.heldBut', { why: b.map((k) => T('verk.why.' + k)).join(', ') }) : T(chActive(verk.ch) ? 'verk.won' : 'verk.held', { name: verk.sackName(verk.lv) }); };
   const bnList = () => (lab ? labSites : sites), bnName = (s) => (lab ? labNm(s) : (s.label || s.id));
+  const loseKeyNow = () => loseKeyFor(getB(active), active) || (storyNow() ? storyKeys(active.lab.story).lose : ''), kundeLose = () => { const k = loseKeyNow(); return k ? T(k) : ''; };
   function bnState() {
     if (!active || !getBuildNext()) return null;
     const skin = bux.on() ? 'on' : null; if (!skin) return null;
     const series = seriesOf(bnList(), active.id), nx = series && series.next, nextLocked = !!nx && stageLockedFor(nx), tn = topNext({ series, nextLocked });
     const phase = phaseOf({ sim: !!sim, done: !!sim && simDone, replaying });
-    const r = phase === 'resultat' ? { clip: clipOk(), won: sim.state.state === 'won', loseKey: sim.state.state !== 'won' ? loseKeyFor(getB(active), active) || (storyNow() ? storyKeys(active.lab.story).lose : '') : '',   /* R290: ellers oppdragets forklaring ved tap */ solved: winSolved, over: winOver, loadMore: !!loadMore, nextLoadName: loadMore ? T('build.load.' + loadMore) : '', loadDone: loadCnt.done, loadTotal: loadCnt.total, stars: winRes ? winRes.stars : 0, nextStar: winRes ? winRes.next : null, round2: winSolved ? winR2 : null, bonus: winSolved ? sackBonus(sack.done) : null, heavier: winSolved && sackOffer() ? sackName(sack.offer) : '', share: winSolved && !!onChShare && getChShare(), duel: winSolved ? chLine() : '', sackMsg: winSolved && sack.done ? (sack.done.broke ? sackFell() : sackLine()) : '', missing: winSolved && getMissing() ? siteMissing({ stars: winRes ? winRes.stars : 0, next: winRes ? winRes.next : null, chips: winR2 && winR2.ev ? r2Chips(winR2.ev, (winR2.rec && winR2.rec.got) || []) : [] }) : null } : {};
+    const r = phase === 'resultat' ? { clip: clipOk(), won: sim.state.state === 'won', loseKey: sim.state.state !== 'won' && !kundeTalks() /* R454: roboten sier det, forklaringen står bak ⓘ */ ? loseKeyNow() : '',   /* R290: ellers oppdragets forklaring ved tap */ solved: winSolved, over: winOver, loadMore: !!loadMore, nextLoadName: loadMore ? T('build.load.' + loadMore) : '', loadDone: loadCnt.done, loadTotal: loadCnt.total, stars: winRes ? winRes.stars : 0, nextStar: winRes ? winRes.next : null, round2: winSolved ? winR2 : null, bonus: winSolved ? sackBonus(sack.done) : null, heavier: winSolved && sackOffer() ? sackName(sack.offer) : '', share: winSolved && !!onChShare && getChShare(), duel: winSolved ? chLine() : '', sackMsg: winSolved && sack.done ? (sack.done.broke ? sackFell() : sackLine()) : '', missing: winSolved && getMissing() ? siteMissing({ stars: winRes ? winRes.stars : 0, next: winRes ? winRes.next : null, chips: winR2 && winR2.ev ? r2Chips(winR2.ev, (winR2.rec && winR2.rec.got) || []) : [] }) : null } : {};
     const prev = series && series.idx > 0 ? bnList()[series.idx - 1] : null;
     if (verk) return { skin, series: null, nextLocked: false, topState: 'verk', nextName: T('verk.top'), curName: bnName(active), prevName: '', phase, ...r, ...(winMat && r.won ? { over: true, note: matText() } : {}), stars: 0, nextStar: null, free: true, task: !!verk.task, title: r.won && !winMat ? verkTitle() : '' };
     if (winMat && r.won) { r.note = matText(); r.over = true; }
@@ -952,8 +969,9 @@ export function createBuildMode({ getClipSrc = null, getAudio = () => null, verk
     // R230: FRA/TIL-merkene i byggeskjermen er fjernet (spennet vises i verden og på BYGG-knappen)
     setLiteOn(getLite()); lite.frame(); clr.sync(); lhStepsSync(); lhPlace(sx); bhPlace(sx);   // R236: «Lite tekst»
     bot.sync();   // R281
+    kundeFrame(sx);   // R454
     famBadge.sync(active ? famModeFor(active) : null, active?.id, !!sim && simDone, !!famText());   // R247
-    { const pl = peakLine(), fi = pl || famSum ? famInfo() : '', tx = [pl, fi].filter(Boolean).join('\n'); pki.sync({ done: !!sim && simDone && !replaying, enabled: getGridPeak(), text: tx ? (isLite() && pl ? tx + '\n' + T('lite.legend') : tx) : '' }); }   // R230 (R236: med lite tekst ligger ikonforklaringen i samme (i))
+    { const pl = peakLine(), fi = pl || famSum ? famInfo() : '', kt = kundeTalks(), tx = (kt ? [simText(), sim.state.state === 'won' ? '' : kundeLose(), pl] : [pl, fi]).filter(Boolean).join(kt ? '\n\n' : '\n'); pki.sync({ done: !!sim && simDone && !replaying, enabled: getGridPeak(), text: tx ? (isLite() && pl && !kt ? tx + '\n' + T('lite.legend') : tx) : '' }); }   // R230 (R236: med lite tekst ligger ikonforklaringen i samme (i))
     if (!sim && lhOpen && lhAvail() && !(grid.on() && gridGhostOf(S))) drawLabGhost(g2, ghostBuildOf(S), sx, view.scale, '');   // R233 (R240: løsningen i rutenett tegnes oppå bygget, se under)
     if (sim) { drawSim(S, sx); drawBudget(B); return; }
     if (grid.on()) {   // R72: rutenett-modus: prikker, knuter og staver i stedet for deler fra brettet
@@ -1289,7 +1307,7 @@ export function createBuildMode({ getClipSrc = null, getAudio = () => null, verk
     }
     for (const q of confetti) { const p = sx(q.u, q.v); g2.globalAlpha = confettiAlpha(q); g2.fillStyle = q.c; g2.fillRect(p.x, p.y, 5, 8); } g2.globalAlpha = 1;
     const st = sim.state;
-    { const ft = famText(); setHint(ft ? simText() + ' ' + ft : simText()); }   // R247: «på hengende håret» / «støtten gjorde gulvet sterkere»
+    { const ft = famText(); setHint(kundeTalks() ? '' : ft ? simText() + ' ' + ft : simText()); }   // R247: «på hengende håret» / «støtten gjorde gulvet sterkere»
     setText(btn('try'), T('build.stop')); for (const k of ['del', 'rotl', 'rotr', 'undo', 'reset']) setDis(btn(k), true);   // R334: hvert bilde i PRØV, så bare når noe er endret
   }
 
@@ -1452,7 +1470,7 @@ export function createBuildMode({ getClipSrc = null, getAudio = () => null, verk
     lhOpen = false; lhHi = -1; lhPc = false; active = next; getB(next).snap = getSnap(); size(); view = fitNow(); hint = ''; if (lab) lab.moved = true;
     bux.reset(); how.reset(); trh.reset(); swp.reset(); bn.reset(); buxEnter(); labels(); trayRender();
     if (lab) { const i = labInfo(); logEv('bygglab', `sted ${i.n}/${i.of} (${i.key})`); } else logEv('bygg', `sted ${next.id}`);
-    mcourse?.enter(); onChange?.(); return true;
+    mcourse?.enter(); kundeOpen(next.id); onChange?.(); return true;
   }
   function labReset(s, why) {
     const b = getB(s), had = !!(b.placed.length || b.links.length || committed.has(s.id) || solved.has(s.id) || lab.reached.has(s.id) || passedL.has(s.id) || recs.has(s.id));
@@ -1711,6 +1729,7 @@ export function createBuildMode({ getClipSrc = null, getAudio = () => null, verk
   function resetRunState(why) {
     camStop();   // R300
     sackCapV.hide();   // R351
+    kunde.reply = '';   // R454
     slowPre.stop();   // R433
     if (clip) { clip = null; clipV.stop(false); logEv('klipp', `avbrutt: ${why}`); } clipV?.close();   // R447
     wzReset();   // R353
@@ -1859,7 +1878,7 @@ export function createBuildMode({ getClipSrc = null, getAudio = () => null, verk
       if (sim.state.state !== 'run' && clip) { clip.end ||= tNow; if (tNow - clip.end >= CLIP.tail) clipEnd(true); simAcc = 0; break; }   // R447
       if (sim.state.state !== 'run' && sackStep()) { if (wz) { simAcc = 0; break; } continue; }   // R277: figuren kommer igjen med større sekk
       if (sim.state.state !== 'run' && sack.extra) { simDone = true; brkLog(); gSpeed = 'play'; grid.simSync('play', true); shareSync(); onChange?.(); break; }   // R405: en ekstrarunde endrer ikke stedets prøve (den er bokført)
-      if (sim.state.state !== 'run') { simDone = true; brkLog(); if (!replaying && famRun) { famSum = famSummary(famRun, { won: sim.state.state === 'won', broke: simBreaks.map((b) => b.id), supports: sim.supports ? sim.supports() : [] }); logEv('bygg', `${famLogLine(famMode, famSum)} (${active.id}, ${sim.state.state === 'won' ? 'holdt' : 'tapte'})`); } if (!replaying) { bux.onResult(sim.state.state === 'won'); trh.onResult(sim.state.state === 'won'); } if (recorder) { recs.set(active.id, recorder.finish(sim.state)); logEv('bygg', `opptak lagret: ${recorder.rec.frames.length} steg`); recorder = null; if (winSolved) submitBest(); } shareSync(); if (!replaying) { const rs = sfor(active, getB(active)); onStat('build_try', { sted: active.id, modus: isGrid(getB(active)) ? 'rutenett' : 'klassisk', resultat: sim.state.state === 'won' ? 'vant' : 'tapte', kostnad: rs.cost, stjerner: rs.stars, deler: rs.parts }); helpAfterTry(sim.state.state === 'won'); lhAfterTry(sim.state.state === 'won'); } simWhy = sim.state.state === 'lost' ? whyBroke(simBreaks, !!active.grid?.road) : null; simHelp = sim.state.state === 'lost' && getTruss() ? helpOf(getB(active)) : null; if (!simWhy && simHelp?.joints.length) { const j = simHelp.joints[0]; simWhy = { key: 'build.why.floppy', kind: 'floppy', id: j.id, u: j.u, v: j.v, t: sim.t }; } if (simWhy) logEv('bygg', `forklaring: ${simWhy.kind} ${simWhy.id}`); peakFinish(); if (strainIds.size) logEv('bygg', `R345 belastningsmerker ${active.id}: ${strainIds.size} staver i alt, høyst ${strainTop} samtidig, ${strain.made} biter`); if (!replaying) swp.onResult(sim.state.state === 'won', gPeaks ? [...gPeaks.peaks].map(([id, p]) => ({ id, ...p })) : null, gSum?.first || null); logEv('bygg', `prøve ${sim.state.state === 'won' ? 'klarte det' : 'feilet: ' + sim.state.reason} etter ${sim.t.toFixed(1)} s${simMarks.length ? `, ${simMarks.length} brudd` : ''}`); { const fr = sim.state.state === 'lost' && !replaying ? flatRopes(getB(active)).length : 0; if (fr) logEv('bygg', `tau i veien bærer ikke: ${fr} flate tau (${active.id})`); } if (sim.state.state === 'won') toast(simText()); onChange?.(); }
+      if (sim.state.state !== 'run') { simDone = true; brkLog(); if (!replaying && famRun) { famSum = famSummary(famRun, { won: sim.state.state === 'won', broke: simBreaks.map((b) => b.id), supports: sim.supports ? sim.supports() : [] }); logEv('bygg', `${famLogLine(famMode, famSum)} (${active.id}, ${sim.state.state === 'won' ? 'holdt' : 'tapte'})`); } if (!replaying) { bux.onResult(sim.state.state === 'won'); trh.onResult(sim.state.state === 'won'); } if (recorder) { recs.set(active.id, recorder.finish(sim.state)); logEv('bygg', `opptak lagret: ${recorder.rec.frames.length} steg`); recorder = null; if (winSolved) submitBest(); } shareSync(); if (!replaying) { const rs = sfor(active, getB(active)); onStat('build_try', { sted: active.id, modus: isGrid(getB(active)) ? 'rutenett' : 'klassisk', resultat: sim.state.state === 'won' ? 'vant' : 'tapte', kostnad: rs.cost, stjerner: rs.stars, deler: rs.parts }); helpAfterTry(sim.state.state === 'won'); lhAfterTry(sim.state.state === 'won'); } simWhy = sim.state.state === 'lost' ? whyBroke(simBreaks, !!active.grid?.road) : null; simHelp = sim.state.state === 'lost' && getTruss() ? helpOf(getB(active)) : null; if (!simWhy && simHelp?.joints.length) { const j = simHelp.joints[0]; simWhy = { key: 'build.why.floppy', kind: 'floppy', id: j.id, u: j.u, v: j.v, t: sim.t }; } if (simWhy) logEv('bygg', `forklaring: ${simWhy.kind} ${simWhy.id}`); kundeDone(); peakFinish(); if (strainIds.size) logEv('bygg', `R345 belastningsmerker ${active.id}: ${strainIds.size} staver i alt, høyst ${strainTop} samtidig, ${strain.made} biter`); if (!replaying) swp.onResult(sim.state.state === 'won', gPeaks ? [...gPeaks.peaks].map(([id, p]) => ({ id, ...p })) : null, gSum?.first || null); logEv('bygg', `prøve ${sim.state.state === 'won' ? 'klarte det' : 'feilet: ' + sim.state.reason} etter ${sim.t.toFixed(1)} s${simMarks.length ? `, ${simMarks.length} brudd` : ''}`); { const fr = sim.state.state === 'lost' && !replaying ? flatRopes(getB(active)).length : 0; if (fr) logEv('bygg', `tau i veien bærer ikke: ${fr} flate tau (${active.id})`); } if (sim.state.state === 'won') toast(simText()); onChange?.(); }
     }
     if (sim && ipF) ipStep(c3Ip, ipN, ip0x, ip0y, sim.figure.x, sim.figure.y, simAcc / DT);
     tenFrame(tAx, tCreaks);   // R341
@@ -1960,6 +1979,7 @@ export function createBuildMode({ getClipSrc = null, getAudio = () => null, verk
     logEv('bygg', `inn ${s.id}: ${B.have.length} deler, ${B.placed.length} plassert`);
     if (reqSite(s)) { audio?.breq?.('open'); logEv('bygg', sndLog('breq', 'open')); }   // R196: nødvendig bygg åpner
     mcourse?.enter();
+    kundeOpen(s.id);   // R454
     try { onOpen(s.id); } catch { /* R95: hekt for Byggeskolen */ }
     if (inWorld()) { root.classList.add('inworld'); document.body.classList.add('bldworld'); if (transOn()) wtrStart('in'); wcamKey = ''; const c = worldCamNow(); if (worldLogged !== s.id) { worldLogged = s.id; logEv('bygg', `R303 bygg i verden ${s.id}: kamera i sidevisning, avstand ${c ? c.d.toFixed(1) : '?'}, ${view.scale.toFixed(1)} px per enhet`); } }
     return true;

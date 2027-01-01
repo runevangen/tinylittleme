@@ -87,14 +87,14 @@ Bygglab heter i menyen **BYGGESKOLE**: valgfri, men anbefalt (ingen sperre foran
 - **Ekte støtte:** en del gjør veien sterkere bare når den kan holde den oppe: en stiv del ned til noe som står fast, eller hva som helst opp til noe som står fast. Et tau under veien teller ikke (før gjorde det det, og ga billige bygg som holdt uten å bære).
 - **Fysikk:** skolen kjører alltid standardfysikken (`famModeFor`), også når Ingeniør er valgt i ⚙, for der er flere av stedene umulige.
 - **Kjent alternativ vei:** på sted 6 og 8 holder også et stort fagverk av 13 korte staver, bare av TRE. Det er en ekte løsning, men bruker for mange staver til tre stjerner, og på sted 6 er det over budsjettet.
-- **Bevis:** `test_roller.mjs`: fasiten holder med tre stjerner, og på 12 steder ryker samme bro når STÅL byttes med TRE eller KABEL med TAU.
+- **Bevis:** `test_roller.mjs`: fasiten holder hel (ingen stav ryker) med tre stjerner, og på 13 steder ryker samme bro når STÅL byttes med TRE eller KABEL med TAU.
 
 | Sted | Nøkkel | Materialer | Last | Budsjett | Fasit (pris) |
 |---|---|---|---|---|---|
 | 1 | `bro` | TRE, STÅL, TAU | ball ×1 | 8 | to deler av tre (5) |
 | 2 | `trapp` | TRE, STÅL, TAU | figure ×1 | 8 | to deler av tre opp til kanten (6) |
 | 3 | `vippe` | TRE, STÅL, TAU | figure+robot ×1 | 9 | to deler av tre opp til kanten (5) |
-| 4 | `fagverk` | TRE, TAU | car ×5 | 14 | trekant over veien (10) |
+| 4 | `fagverk` | TRE, TAU | car ×2 | 14 | trekant over veien (10) |
 | 5 | `tau` | TRE, TAU | car ×5 | 12 | veien hengt i to tau (8) |
 | 6 | `last` | TRE, STÅL, TAU | ball+car+robot ×2.5 | 15 | søyle av stål fra gulvet (10) |
 | 7 | `taaler` | TRE, STÅL, TAU | car ×12 | 32 | stål i buen, tre inni (24) |
@@ -102,12 +102,12 @@ Bygglab heter i menyen **BYGGESKOLE**: valgfri, men anbefalt (ingen sperre foran
 | 9 | `bred` | TRE, STÅL, TAU | car ×8 | 28 | vifte av stål fra gulvet (22) |
 | 10 | `henge` | TRE, TAU, KABEL | car ×6 | 32 | bærekabel i bue med hengere av tre (21) |
 | 11 | `faa` | TRE, STÅL, TAU | car ×5 | 22 | én trekant med fem staver (17) |
-| 12 | `tung` | TRE, TAU | car+robot ×5 | 20 | fagverk med topprad (16) |
+| 12 | `tung` | TRE, STÅL, TAU | car+robot ×10 | 31 | fagverk med topprad (24) |
 | 13 | `hull` | TRE, STÅL, TAU | car ×7 | 42 | to støtter fra hvert feste (34) |
 | 14 | `skraa` | TRE, STÅL, TAU | car+robot ×1.5 | 18 | skrå vei med søyle av stål (13) |
 | 15 | `slutt` | TRE, STÅL, TAU | car+robot ×10 | 58 | fagverk med støtter fra veggene (49) |
 | 16 | `langt` | TRE, STÅL, TAU | car ×5 | 100 | trekantbro (Warren): vei av tre, resten av stål (74) |
-| 17 | `oy` | TRE, TAU | car ×4 | 26 | trekanter på begge sider av øya (20) |
+| 17 | `oy` | TRE, TAU | car ×3 | 26 | trekanter på begge sider av øya (20) |
 | 18 | `stang` | TRE, TAU, KABEL | car ×10 | 28 | veien hengt i en vifte av kabel (21) |
 | 19 | `taarn` | TRE, TAU | figure ×8 | 14 | bratt vei med støtte mot tårnveggen (9) |
 | 20 | `enside` | TRE, STÅL, TAU | car ×8 | 42 | kran bygget ut fra benken (34) |

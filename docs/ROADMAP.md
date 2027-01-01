@@ -38,9 +38,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
-### [ ] R455 · Fra Rune: «dette har jeg lyst til» i rommene (skisser først)
+### [ ] R455 · Fra Rune: «dette har jeg lyst til» i rommene (skisser godkjent)
 **Bakgrunn:** broen skal ta Tiny til et sted som ellers ikke kan nås, og der skal det skje noe gøy. Ett ønskemål per rom, i tillegg til målet som finnes i dag (Runes valg).
-**Krav:** skisser av alle fire: hente noe (broen må tåle turen begge veier), se ut av vinduet, vaske støv høyt oppe, henge fra taklampa. Skissene lages når R451 er ute, og godkjennes av Rune før bygging.
+**Krav (Runes valg fra skissene):** (1) hente noe: broen må tåle turen begge veier, og sekken er tyngre hjem; (2) se ut av vinduet: kameraet svinger ut og viser en hage som bare ses herfra; (3) vaske støv høyt oppe: gå fram og tilbake på karmen til den er ren og sola slipper inn. Taklampa er ikke valgt.
 
 ### [x] R451 · Fra Rune: materialer med tydelige roller og lik plankestyrke i Byggeskolen (v2.527)
 **Bakgrunn:** TRE og STÅL gjør samme jobb (stål er bare sterkere), og 16 av 21 steder har bare TRE og TAU. I Verkstedet er delene Tiny går på svakere (`VERK.road`), i skolen ikke.
@@ -53,7 +53,7 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 ### [ ] R453 · Fra Rune: nye brotyper, flere løsninger per sted og nye utfordringer (skisser godkjent)
 **Krav:** seks brotyper: buebro, hengebro, kranbro, vindebro, svingbro, fjærbro. Merke for hver måte et sted er løst på. Utfordringer: Pause (Tiny stopper midt på og setter ned sekken) og Gapet endrer seg (kanten sklir ut etter hver runde, bygg til). Ikke vind.
 
-### [ ] R454 · Fra Rune: roboten ved målet blir kunden (godkjent)
+### [x] R454 · Fra Rune: roboten ved målet blir kunden (v2.528)
 **Krav:** kort boble når stedet åpnes (bestilling) og etter PRØV (svar ut fra det som faktisk ble brukt, eller et nyttig hint om det som røk). Skal ikke dekke broen; teksten ligger ellers bak i-knappen.
 
 ### [x] R450 · Fra Rune: BETA 1 og 2 blir vanlige steder (v2.526)

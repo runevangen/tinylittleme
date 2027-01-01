@@ -25,7 +25,7 @@ const SOL = Object.fromEntries(KEYS.map((k) => [k, site(k).grid.solution]));   /
   assert.deepEqual(sites.slice(10, 15).map((s) => s.lab.key), KEYS, 'sted 11–15 i rekkefølge'); assert.deepEqual(sites.slice(10, 15).map((s) => s.lab.n), [11, 12, 13, 14, 15]);
   assert.ok(sites.every((s) => s.lab.of === 21), 'of = 21 på alle (R423: sted 17–21 Nye gap)');
   for (const k of KEYS) {
-    const s = site(k), st = GS.stageOf(s); assert.ok(st && (st.maxRods === undefined || (st.maxRods >= 2 && st.maxRods <= 5)), `${k}: stavbudsjett`); assert.ok(st.budget <= Math.ceil(s.grid.stars.three.cost * 2), `${k}: trangt budsjett`); assert.deepEqual(s.grid.mats, k === 'tung' ? ['wood', 'rope'] : ['wood', 'steel', 'rope'], `${k}: R451: stål er et ekte valg, bare Tung last er uten`);   // R246: uten tau som vei er stål eneste som holder; billigste stål-løsning koster 11 (gap 7) og 14 (gap 9), så budsjettet er satt like over
+    const s = site(k), st = GS.stageOf(s); assert.ok(st && (st.maxRods === undefined || (st.maxRods >= 2 && st.maxRods <= 5)), `${k}: stavbudsjett`); assert.ok(st.budget <= Math.ceil(s.grid.stars.three.cost * 2), `${k}: trangt budsjett`); assert.deepEqual(s.grid.mats, ['wood', 'steel', 'rope'], `${k}: R451/R454: stål er et ekte valg på alle fem`);   // R246: uten tau som vei er stål eneste som holder; billigste stål-løsning koster 11 (gap 7) og 14 (gap 9), så budsjettet er satt like over
     assert.ok(s.grid.stars.three.cost <= s.grid.stars.two.cost && s.grid.stars.two.cost <= st.budget, `${k}: stjerner innenfor budsjettet`); assert.ok(!st.maxRods || s.grid.stars.two.parts <= st.maxRods, `${k}: stjerner innenfor stavbudsjettet`);
     assert.ok(s.lab.solutions.length >= 2 && s.ref.placed.length >= 1, `${k}: klassiske løsninger finnes`); assert.equal(s.d, 4); assert.ok(sites.some((q) => q.id === s.id));
   }
@@ -36,7 +36,7 @@ const SOL = Object.fromEntries(KEYS.map((k) => [k, site(k).grid.solution]));   /
   for (const k of ['hull', 'slutt']) { const a = G.mainAnchors(site(k)); assert.ok(a[1].u - a[0].u > G.MAX_LEN, `${k}: ingen stav rekker over alene (${a[1].u - a[0].u} > ${G.MAX_LEN})`); }
   { const a = G.mainAnchors(site('skraa')); assert.ok(a[1].v - a[0].v >= 3, 'skrå grunn: høyre side ligger høyere'); }
   // mer og mer krevende: tyngre last, flere laster og færre staver mot slutten
-  { const fam = (k) => GS.stageIn(GS.stageOf(site(k)), true).massK; assert.ok(fam('tung') >= fam('faa') /* R451: samme vekt, men to laster og uten stål */ && !G.allowedMats(site('tung')).includes('steel') && GS.stageOf(site('tung')).loads.length > 1, 'tung last er tyngre'); assert.ok(site('slutt').grid.solution.rods.length > site('hull').grid.solution.rods.length && fam('slutt') > fam('hull'), 'mesterprøven krever mest'); }
+  { const fam = (k) => GS.stageIn(GS.stageOf(site(k)), true).massK; assert.ok(fam('tung') > fam('faa') && GS.stageOf(site('tung')).loads.length > 1, 'tung last er tyngre'); assert.ok(site('slutt').grid.solution.rods.length > site('hull').grid.solution.rods.length && fam('slutt') > fam('hull'), 'mesterprøven krever mest'); }
 }
 
 // ---------- 2) kjente løsninger vinner innenfor alle begrensninger ----------
@@ -51,7 +51,7 @@ for (const k of KEYS) {
   const s = site(k), a = G.mainAnchors(s), st = GS.stageOf(s), mid = G.latticePoints(s).filter((p) => p.v === a[0].v && p.u > a[0].u + 1e-6 && p.u < a[1].u - 1e-6).sort((p, q) => p.u - q.u); let n = 0, steelOk = 0;
   if (a[0].v === a[1].v) for (let mask = 0; mask < (1 << mid.length); mask++) {
     const ns = mid.filter((_, i) => (mask >> i) & 1), chain = [0, ...ns.map((_, i) => i + 2), 1], pts = [a[0], ...ns, a[1]]; if (pts.some((p, i) => i && Math.abs(p.u - pts[i - 1].u) > G.MAX_LEN + 1e-6)) continue;
-    for (const m of k === 'tung' ? ['wood', 'rope'] : ['wood', 'steel', 'rope']) {   // R451: også en rett rad av stål ryker
+    for (const m of ['wood', 'steel', 'rope']) {   // R451: også en rett rad av stål ryker
       const B = build(k, { nodes: ns.map((p) => [p.u, p.v]), rods: chain.slice(1).map((c, i) => [chain[i], c, m]) }, true); n++;   // uten stavbudsjett: det er fysikken og budsjettet som stopper den, ikke bare antall staver
       const ok = wins(k, B) && judge(k, B).passed;
       if (ok) steelOk++;
@@ -60,7 +60,7 @@ for (const k of KEYS) {
   }
   if (a[0].v === a[1].v) { assert.ok(n >= 3, `${k}: prøvde ${n} rette rader`); assert.equal(steelOk, 0, `${k}: ingen rett rad består`); }
   // en enkelt stav mellom ankrene: for lang (maks ${MAX_LEN}) eller for dyr
-  const B = mk(k), r = G.gAddRod(B, 'a1', 'a2', 'wood'); assert.equal(r.ok, false, `${k}: én stav rekker ikke mellom ankrene`); assert.equal(r.why, 'far'); assert.equal(G.matAllowed(B, 'steel'), k !== 'tung', `${k}: stål`);
+  const B = mk(k), r = G.gAddRod(B, 'a1', 'a2', 'wood'); assert.equal(r.ok, false, `${k}: én stav rekker ikke mellom ankrene`); assert.equal(r.why, 'far'); assert.equal(G.matAllowed(B, 'steel'), true, `${k}: stål`);
   // tomt rutenett vinner ikke
   assert.ok(!wins(k, mk(k)), `${k}: tomt rutenett vinner ikke`); void st;
 }

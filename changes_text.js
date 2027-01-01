@@ -1,6 +1,7 @@
 // R146: NYTT-menyen på to språk. id (fra changes_data.js) → [kortere norsk tittel eller null (da brukes title i changes_data.js), engelsk tittel, engelsk «slik tester du»].
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
+  'r454-robot-kunde': [null, 'The robot in Building School orders bridges and comments on how you solved them.', 'Open Building School and read what the robot wants. Build a bridge and tap TRY. The robot says what it liked, or what broke. Tap ⓘ for the full explanation.'],
   'r451-roller': [null, 'Each material has its own job in Building School, and results from site 4 start over.', 'Open Building School, tap ⋯ and NEW GAPS: SITES 17–21, then ▶ Hang from the rail at the top. Hang the road in ROPE from the anchor high above the middle and tap TRY: it breaks. Swap ROPE for CABLE and tap TRY: the bridge holds.'],
   'r450-beta-bort': [null, 'BETA 1 and BETA 2 are ordinary places in Build School again.', 'Open Build School and tap the name at the top. Place 8 is Materials and place 16 is Long span. They open when you have passed the place before, like the others.'],
   'r449-glass': [null, 'The ring in the corner shows the spot under your finger at normal size.', 'Open a site in the Building School and drag a rod out from a joint. The ring at the top shows what your finger covers. Want it larger: ⚙, Magnifier on the build screen: magnification.'],

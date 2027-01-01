@@ -28,7 +28,7 @@ export const bnCss = () => r2Css() + `
 #bld .bnres.bad .bnp{border-color:#ffa940;background:#7a4a14}
 #bld .bnres .bnq{min-height:${BN.touch}px;border-radius:14px;border:2px solid #ffa940;background:#121a2ce6;color:#ffd9a0;font:800 14px/1.1 system-ui;padding:0 8px}
 #bld .bnres .bnrow{display:flex;gap:6px}
-#bld .bnres .bnrow .bnq{flex:1 1 0}
+#bld .bnres .bnrow .bnq{flex:1 1 0;min-width:0;white-space:normal;line-height:1.15;overflow-wrap:break-word}
 #bld .bnres .bnshare{border-color:#6ab7ff;color:#d8ecff}
 #bld .bnres .bnduel{color:#ffe07a;font-size:15px}
 #bld .bnres.bnmore{gap:8px}

@@ -2,7 +2,7 @@
 // node test_ideer.mjs [lab4 lab5 …]: bare disse stedene
 import assert from 'node:assert/strict'; import { labSites, buildSpec, tryBuild, G, GS } from './tools/lab_measure.mjs';
 const sites = labSites(), IDEA = ['fagverk', 'tau', 'last', 'taaler', 'bred', 'faa', 'tung', 'hull', 'skraa', 'slutt', 'oy', 'stang', 'taarn', 'enside', 'skjev'], only = process.argv.slice(2); let nRows = 0;
-const WR = ['wood', 'rope'], MATS = { lab4: WR, lab5: WR, lab12: WR, lab17: WR, lab18: ['wood', 'rope', 'cable'], lab19: WR, lab21: WR };   // R451: resten har også stål, og en rett rad av stål ryker også
+const WR = ['wood', 'rope'], MATS = { lab4: WR, lab5: WR, lab17: WR, lab18: ['wood', 'rope', 'cable'], lab19: WR, lab21: WR };   // R451: resten har også stål, og en rett rad av stål ryker også
 for (const s of sites) { if (!IDEA.includes(s.lab.key) || (only.length && !only.includes(s.id))) continue;
   const st = GS.stageOf(s), a = G.mainAnchors(s); assert.deepEqual(s.grid.mats, MATS[s.id] || ['wood', 'steel', 'rope'], `${s.id}: materialene (R451)`); assert.ok(s.grid.solution && s.grid.loseKey, `${s.id}: fasit og hint ved tap`);
   const r = tryBuild(s, buildSpec(s, s.grid.solution)); assert.deepEqual(r.won, { bro: true }, `${s.id}: fasiten holder`); assert.equal(r.stars, 3, `${s.id}: tre stjerner (${r.cost}, ${r.parts})`); assert.ok(!r.over && (!st.maxRods || r.parts <= st.maxRods), `${s.id}: innenfor budsjett`);

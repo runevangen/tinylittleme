@@ -2877,7 +2877,7 @@
       "loads": [
        "car"
       ],
-      "massK": 5,
+      "massK": 2,
       "budget": 14
      },
      "mats": [
@@ -5387,11 +5387,11 @@
      "step": 1.75,
      "stars": {
       "three": {
-       "cost": 16,
+       "cost": 24,
        "parts": 11
       },
       "two": {
-       "cost": 18,
+       "cost": 27,
        "parts": 13
       }
      },
@@ -5409,11 +5409,12 @@
        "car",
        "robot"
       ],
-      "massK": 5,
-      "budget": 20
+      "massK": 10,
+      "budget": 31
      },
      "mats": [
       "wood",
+      "steel",
       "rope"
      ],
      "solution": {
@@ -5464,7 +5465,7 @@
        [
         0,
         5,
-        "wood"
+        "steel"
        ],
        [
         5,
@@ -5479,12 +5480,12 @@
        [
         6,
         1,
-        "wood"
+        "steel"
        ],
        [
         5,
         6,
-        "wood"
+        "steel"
        ],
        [
         5,
@@ -6888,7 +6889,7 @@
       "loads": [
        "car"
       ],
-      "massK": 4,
+      "massK": 3,
       "budget": 26
      },
      "mats": [
