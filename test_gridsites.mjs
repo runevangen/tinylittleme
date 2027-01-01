@@ -20,10 +20,10 @@ for (const [key, d] of Object.entries(GRID_SITES)) {
   const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); const ap = GP.applySpec(B, sol); assert.ok(ap.ok, `${key}: fasiten kan bygges (${ap.why || ''})`);
   const st = GS.stageOf(site), j = GS.judge(site, st, B.placed, B.links, { loadsDone: true }); assert.ok(j.passed && j.stars === 3, `${key}: innenfor budsjettet og tre stjerner (kostnad ${j.cost}/${st.budget}, ${j.stars} stjerner)`);
   const def = G.simDefAuto(B).def;
-  for (const mode of ['bro', 'familie', 'ingenior']) for (const load of st.loads) { const r = BP.runSim(def, { load, massK: st.massK, ...F.famOptsOf(mode), walk: true }); assert.equal(r.result, 'won', `${key}: ${load} kommer over (${mode}: ${r.reason})`); assert.equal((r.breaks || []).length, 0, `${key}: ingen brudd (${mode}, ${load})`); }
+  for (const mode of F.modesFor(site)) for (const load of st.loads) { const r = BP.runSim(def, { load, massK: st.massK, ...F.famOptsOf(mode), walk: true }); assert.equal(r.result, 'won', `${key}: ${load} kommer over (${mode}: ${r.reason})`); assert.equal((r.breaks || []).length, 0, `${key}: ingen brudd (${mode}, ${load})`); }
   // 3) tiny går rett fram opp på bygget, over og av på den andre siden, uten hopp (spillets egen tråkkegrense)
   PH.applyPreset('mario'); PH.P.edgeGuard = PH.P.autoJump = false; PH.P.stepUp = MOVE.stepOverMax; PH.initBodies(L);
-  for (const b of BW.buildSolids(B.site, BP.settledPlaced(G.simDef(B)), { skip: new Set(G.loadPass(B)) })) L.boxes.push(b);
+  for (const b of BW.buildSolids(B.site, BP.settledPlaced(G.simDef(B), F.famOpts(site)), { skip: new Set(G.loadPass(B)) })) L.boxes.push(b);
   const [a, b] = G.roadAnchors(site).slice().sort((p, q) => p.u - q.u), p = PH.newPlayer(site.x + a.u - 0.5, site.y + a.v + 0.05, site.z), idle = { mx: 0, mz: 0, jumpPressed: false, jumpHeld: false, grabPressed: false, grabHeld: false };
   let t = 0; for (; t < 600 && !(p.x > site.x + b.u - 0.35 && p.onGround); t++) PH.step(p, { ...idle, mx: 1 }, 1 / 60, L);
   assert.ok(p.x > site.x + b.u - 0.35 && Math.abs(p.y - site.y - b.v) < 0.7, `${key}: tiny går rett over uten hopp (kom til u=${(p.x - site.x).toFixed(1)}, v=${(p.y - site.y).toFixed(1)} etter ${(t / 60).toFixed(1)} s)`);

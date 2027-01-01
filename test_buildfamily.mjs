@@ -215,8 +215,8 @@ const SOL8 = 'TLM1.WzIsImxhYjgiLFtbLTE3NTAsMF0sWzAsMF0sWzE3NTAsMF0sWzAsMTc1MF1dL
   // R315: Hyllebroen (vanlig brett) har Familie som standard, og fysikkmerket vises; med scope 'lab' (første runde) er det Ingeniør, og merket sier det
   F.resetFamCfg();
   { const bro = lvl('bro'); GP.ensurePlayGrid(bro.build.sites); const { bm } = mkBm(bro, 'bro'); bm.update(0.016, true); assert.ok(bm.open(bro.build.sites[0].id, { force: true })); bm.update(0.016, true); assert.equal(bm.fam.mode, 'bro', 'Hyllebroen har Bro (R361)'); assert.equal(bm.fam.badge.mode, 'bro', 'merket vises på vanlige brett (R315)'); assert.ok(/:fam$/.test(bm.fam.netKey()), 'egen besteliste for Familie'); }
-  F.setFamCfg({ scope: 'lab' });
-  { const bro = lvl('bro'); GP.ensurePlayGrid(bro.build.sites); const { bm } = mkBm(bro, 'bro'); bm.update(0.016, true); assert.ok(bm.open(bro.build.sites[0].id, { force: true })); bm.update(0.016, true); assert.equal(bm.fam.mode, 'ingenior', 'scope lab: Hyllebroen har Ingeniør'); assert.equal(bm.fam.badge.mode, 'ingenior', 'merket viser Ingeniør'); assert.ok(!/:fam$/.test(bm.fam.netKey())); }
+  // R452: rommene har lik styrke, målt i standardfysikken: verken scope 'lab' eller Ingeniør i ⚙ endrer Hyllebroen
+  for (const cfg of [{ scope: 'lab' }, { mode: 'ingenior' }]) { F.resetFamCfg(); F.setFamCfg(cfg); const bro = lvl('bro'); GP.ensurePlayGrid(bro.build.sites); const { bm } = mkBm(bro, 'bro'); bm.update(0.016, true); assert.ok(bm.open(bro.build.sites[0].id, { force: true })); bm.update(0.016, true); assert.equal(bm.fam.mode, 'bro', JSON.stringify(cfg)); assert.equal(bm.fam.badge.mode, 'bro'); assert.ok(/:fam$/.test(bm.fam.netKey())); }
   F.resetFamCfg();
 }
 // ---------- måleren «Tåler» regner i samme byggefysikk som PRØV (v2.314) ----------

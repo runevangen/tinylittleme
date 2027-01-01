@@ -26,13 +26,14 @@ export function steelTruss(N = 8, step = 1.75) {
 }
 export function cases() {
   const lab = lv('bygglab'), l8 = lab.find((s) => s.id === 'lab8'), l16 = lab.find((s) => s.id === 'lab16'), s16 = JSON.parse(JSON.stringify(l16)); s16.grid.stage = { ...s16.grid.stage, budget: 999, famMassK: 7 }; delete s16.grid.mats;   /* R335: sted 16 har nå lasten ×5; stålroen er målt og kalibrert med ×7 (R329), så målingen beholder den */   // sted 16 tillater bare tre og tau: stålet måles på samme spenn
-  const site = (f, id) => lv(f).find((s) => s.id === id);
+  // R452: målingen gjelder selve stålet i fysikken, så stålbroene fra runde 2 prøves som de ble kalibrert (R329): vanlig styrke og den gamle lasten
+  const site = (f, id, massK) => { const s = lv(f).find((q) => q.id === id); delete s.grid.road; s.grid.stage = { ...s.grid.stage, massK, budget: 999 }; return s; };
   return [
     { id: 'lab8', site: l8, spec: l8.grid.solution },
     { id: 'lab16 stål', site: s16, spec: steelTruss() },
-    { id: 'hylle2', site: site('bro2', 'hylle2'), spec: R2M.R2.bro2.solution },   // R428: Stuen og Verkstedet er bygd uten stål nå; de samme stålbroene måles på Hyllebroen og Kjøkkenbroen runde 2
-    { id: 'kjk2', site: site('kjokkenbro2', 'kjk2'), spec: R2M.R2.kjokkenbro2.solution },
-    { id: 'barn2', site: site('barnerom2', 'barn2'), spec: R2M.SOL40 },
+    { id: 'hylle2', site: site('bro2', 'hylle2', 18), spec: R2M.warrenSpec(6) },   // R428: Stuen og Verkstedet er bygd uten stål nå; de samme stålbroene måles på Hyllebroen og Kjøkkenbroen runde 2
+    { id: 'kjk2', site: site('kjokkenbro2', 'kjk2', 11), spec: R2M.warrenSpec(8) },
+    { id: 'barn2', site: site('barnerom2', 'barn2', 28), spec: R2M.SOL40 },
   ];
 }
 // en prøve; fortsetter 3 s etter mål for å se hvordan broen faller til ro. Følger én stålkule: den som ligger nærmest midten av spennet i dekkshøyde etter 1 s.

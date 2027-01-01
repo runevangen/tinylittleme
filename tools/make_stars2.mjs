@@ -14,7 +14,7 @@ const F = await import(R + 'build_family.js');
 // R309: i Byggeskolen kjøres prøven i Familie med stiv fysikk og gangfart (slik spillet gjør), så bevisbyggene må vinne både i Ingeniør og der (med Familie-lasten), ellers er stjernen ikke mulig i spillet
 const famSt = (site) => (F.famOn(site) ? GS.stageIn(GS.stageOf(site), true) : null);
 const wins = (site, st, spec) => { const B = tryB(site, spec); if (!B) return false; const d = G.simDefAuto(B).def, fs2 = famSt(site);
-  if (site.grid?.road?.col) return st.loads.every((l) => BP.runSim(d, { load: l, massK: st.massK, ...F.famOpts(site), walk: true }).result === 'won');   // R451: lik styrke: bare standardfysikken, i gangfart
+  if (site.grid?.road?.col) return [...st.loads].sort((a, b) => (b === 'car') - (a === 'car')) /* bilen er tyngst: stopper tidligst, samme svar */.every((l) => BP.runSim(d, { load: l, massK: st.massK, ...F.famOpts(site), walk: true }).result === 'won' && BP.runSim(d, { load: l, massK: st.massK, ...F.famOpts(site) }).result === 'won');   // R451: lik styrke: bare standardfysikken. R452: i gangfart og i vanlig fart (test_walk.mjs)
   return st.loads.every((l) => BP.runSim(d, { load: l, massK: st.massK }).result === 'won') && (!fs2 || fs2.loads.every((l) => [F.famOpts(site), F.famOptsOf('familie')].every((o) => [false, true].every((w) => BP.runSim(d, { load: l, massK: fs2.massK, ...o, ...(w ? { walk: true } : {}) }).result === 'won'))   /* R407: i både Bro og Familie */)) && B; };
 // spesifikasjon uten foreldreløse knuter (indeks 0 og 1 er ankrene)
 let NA = 2;   // antall ankre på stedet (R297: noen steder har fire, f.eks. lab10)
@@ -65,11 +65,11 @@ for (const [file] of sources) {
     if (!start && own) start = own;
     if (!start || !wins(site, st, start)) { skipIt(file, site, 'ingen startbro som består alle lastene (verken Pratt, ref eller stedets fasit)'); continue; }
     const sc = (k) => (s) => { const B = tryB(site, s); if (!B) return 1e9; const x = R2.measure(B.placed, B.links); return k === 'cost' ? x.cost * 1000 + x.weight * 10 + x.parts : x.weight * 1000 + x.cost * 10 + x.parts; };
-    const starts = own && own !== start ? [start, own] : [start], pick = (k) => starts.map((x) => minimise(site, st, x, sc(k))).sort((a, b) => sc(k)(a) - sc(k)(b))[0];
+    const starts = own && process.env.STARS2_OWN ? [own] /* R452: store spenn (STARS2_OWN=1): bare fra fasiten, ellers tar søket over 25 minutter */ : own && own !== start ? [start, own] : [start], pick = (k) => starts.map((x) => minimise(site, st, x, sc(k))).sort((a, b) => sc(k)(a) - sc(k)(b))[0];
     const cheap = pick('cost'), inBudget = (t) => { const B = tryB(site, t); return !!B && R2.measure(B.placed, B.links).cost <= st.budget; };
     const light0 = pick('weight'), light = inBudget(light0) || !inBudget(cheap) ? light0 : minimise(site, st, cheap, sc('weight'), inBudget);   // R246: det letteste bygget skal også være innenfor budsjettet (ellers teller det ikke som bestått)
     const bonus = R2.bonusPoint(site), bn = bonus ? (s) => { const B = tryB(site, s); return !!B && R2.bonusHit(bonus, B.placed, B.links); } : null;
-    let withBonus = null; if (bonus && bn(start)) withBonus = minimise(site, st, start, sc('cost'), bn);
+    let withBonus = null; const bs = starts.find((x) => bonus && bn(x)); if (bs) withBonus = minimise(site, st, bs, sc('cost'), bn);
     if (withBonus && !tryB(site, withBonus)) withBonus = null;   // R297: et minimert smulebygg som ikke lar seg legge (sjelden) teller ikke
     if (withBonus) { const bb = tryB(site, withBonus), c = R2.measure(bb.placed, bb.links).cost; if (c > st.budget) { console.log(site.id, `smulen koster for mye (${c} av ${st.budget}): ingen smule på dette stedet`); withBonus = null; } }
     const mc = R2.measure(tryB(site, cheap).placed, tryB(site, cheap).links), ml = R2.measure(tryB(site, light).placed, tryB(site, light).links);

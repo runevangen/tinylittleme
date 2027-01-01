@@ -53,8 +53,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 **Krav:** TRE = billig vei og korte støtter (lange staver knekker). STÅL = lange støtter, tungt og dyrt, svakt som flat vei. TAU = henger opp. KABEL = tung last over lange spenn. FJÆR = tar støt. Samme `road` i alle 21 steder. Hvert sted måles på nytt (last, poenggrense, fasit), og flere steder får et ekte materialvalg. Stjernene i Byggeskolen starter på nytt (Runes valg), broene blir liggende.
 **Ferdig når:** måling per sted viser at fasiten holder og at en flat bro ryker der stedet handler om støtte; minst fem steder der bytte av riktig del til feil del gjør at broen ryker; `npm test` og `npm run boot` grønne; NYTT-rad. Rommene venter til Rune har prøvd skolen (R452).
 
-### [ ] R452 · Fra Rune: lik plankestyrke i rommene (etter R451 og Runes test)
+### [x] R452 · Fra Rune: lik plankestyrke overalt (v2.533)
 **Bakgrunn/Krav:** samme `road` og materialroller i alle rom, med last og poenggrense målt på nytt. **Ferdig når:** som R451, for hvert rom.
+**Ferdig (Runes valg 01.01.2027: alt i samme versjon, stjernene i rommene starter på nytt):** rommene, Verkstedet og materialstedene har samme `road` som skolen. Målingene står i `docs/NIVAER.md`.
 
 ### [ ] R453 · Fra Rune: nye brotyper, flere løsninger per sted og nye utfordringer (skisser godkjent)
 **Avklart med Rune 01.01.2027:** først i Verkstedet (de tre gapene), runde 1 er buebro, hengebro og kranbro, så vindebro, svingbro og fjærbro, så Pause og Gapet endrer seg. Ett merke per type og gap, og små tegninger bak ⓘ av typene som er mulige der. Målt: alle tre kan holde MONSTERSEKK på gap 1 og 2 når veggene får fester, mens en flat bro ryker; på gap 3 må hengebro og kranbro tilpasses.

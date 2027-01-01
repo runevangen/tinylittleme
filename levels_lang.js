@@ -8,7 +8,7 @@ export const LEVEL_NAMES_EN = {
   leke: ['Extra room 1: The toy room', 'Extra room 1 · Toy room'], stue: ['Extra room 2: The living room', 'Extra room 2 · Living room'], verksted: ['Extra room 3: The workshop', 'Extra room 3 · Workshop'],
   bro: ['Build 1: The shelf bridge (build a bridge, or take the hard way)', 'Build · Bridge'], trapp: ['Build 2: The ramp to the shelf (build a ramp, or take the hard way)', 'Build · Ramp'],
   vippe: ['Build 3: The sloped bridge (nursery: build a sloped bridge, or take the hard way)', 'Build · Sloped bridge'], kjokkenbro: ['Build 4: Bridge to the fridge (kitchen: build a bridge, or take the hard way)', 'Build · Kitchen bridge'],
-  badebro: ['Build 5: The bridge over the bathtub (bathroom: hang the bridge in rope, or take the hard way)', 'Build · Bathtub bridge'],
+  badebro: ['Build 5: The bridge over the bathtub (bathroom: hang the bridge in cable, or take the hard way)', 'Build · Bathtub bridge'],
   trapp2: ['Round 2 · Build 2: The ramp to the high shelf (build a long ramp with supports, or take the hard way)', 'Build · Ramp, round 2'],
   vippe2: ['Round 2 · Build 3: The steep bridge (nursery: build a steep bridge, or take the hard way)', 'Build · Sloped bridge, round 2'],
   bro2: ['Round 2: The shelf bridge, big gap (build a steel truss, or take the hard way)', 'Round 2 · Shelf bridge'], kjokkenbro2: ['Round 2: Bridge to the fridge, an even bigger gap (steel truss, two goals)', 'Round 2 · Kitchen bridge'],

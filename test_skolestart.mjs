@@ -1,6 +1,6 @@
 // R451: Byggeskolen starter på nytt én gang fra sted 4; sted 1–3, rommene og lagrede broer røres ikke. node test_skolestart.mjs
 import assert from 'node:assert/strict'; import fs from 'node:fs';
-import { migrateSchool, schoolNote, SKOLE451 } from './skolestart_logic.js'; import { passRead } from './grid_stage.js'; import { getBuildStars } from './rewards.js'; import { makeT } from './i18n.js';
+import { migrateSchool, schoolNote, SKOLE451, migrateRooms, roomNote, roomNoteDue } from './skolestart_logic.js'; import { passRead } from './grid_stage.js'; import { getBuildStars } from './rewards.js'; import { makeT } from './i18n.js';
 const mem = (o = {}) => { const m = new Map(Object.entries(JSON.parse(JSON.stringify(o)))); return { m, get: (k, d) => (m.has(k) ? JSON.parse(JSON.stringify(m.get(k))) : d), set: (k, v) => m.set(k, JSON.parse(JSON.stringify(v))) }; };
 const st3 = { stars: 3, cost: 4, parts: 2 }, old = { 'tlm.gstage': { bygglab: ['lab1', 'lab2', 'lab3', 'lab4', 'lab16'], stue: ['stue_oy'] }, 'tlm.bstars': { bygglab: { lab1: st3, lab4: st3, lab21: st3 }, bro2: { hylle2: st3 } }, 'tlm.best2': { bygglab: { lab5: { got: ['cheap'], list: [] } } }, 'tlm.geff': { bygglab: { lab11: 120 } }, 'tlm.sack': { lab1: 3, lab8: 2, hylle2: 1 }, 'tlm.mybridges': { bygglab: { lab4: [1] } } };
 const s = mem(old); assert.equal(migrateSchool(s), 5, 'sted 4, 5, 11, 16 og 21');
@@ -11,4 +11,11 @@ s.set('tlm.gstage', { bygglab: ['lab4'] }); assert.equal(migrateSchool(s), 0); a
 const ny = mem(); assert.equal(migrateSchool(ny), 0); assert.equal(schoolNote(ny, 'bygglab'), false, 'ny spiller får ingen beskjed'); assert.equal(migrateSchool(mem({ 'tlm.gstage': 'rot', 'tlm.bstars': { bygglab: 3 } })), 0, 'ødelagt lagring');
 const main = fs.readFileSync(new URL('./main.js', import.meta.url), 'utf8'); assert.ok(main.includes('migrateSchool(store)') && main.includes('schoolNote(store, levelId)'));
 for (const l of ['nb', 'en']) { const t = makeT(() => l).T(`skole.reset`); assert.ok(t !== 'skole.reset' && t.length < 130, t); } assert.equal(SKOLE451.from, 4);
+// R452: rommene starter på nytt én gang; Byggeskolen, Verkstedet med fri bygging, materialstedene og lagrede broer røres ikke
+{ const o = { 'tlm.gstage': { bygglab: ['lab1'], stue: ['stue_oy'], bro: ['bro1'], verksted: ['verksted_skjev', 'verk1'] }, 'tlm.bstars': { bygglab: { lab1: st3 }, bro2: { hylle2: st3 }, bro: { bro1: st3 } }, 'tlm.best2': { badebro: { badebro_stang: {} } }, 'tlm.sack': { lab1: 3, hylle2: 1, verk1: 2 }, 'tlm.mybridges': [{ id: 1 }], 'tlm.cleared': ['stue'] }, r = mem(o);
+  assert.equal(migrateRooms(r), 5, 'stue, bro, verksted, bro2 og badebro'); assert.deepEqual(r.get('tlm.gstage'), { bygglab: ['lab1'], verksted: ['verk1'] }); assert.deepEqual(r.get('tlm.bstars'), { bygglab: { lab1: st3 } }); assert.deepEqual(r.get('tlm.sack'), { lab1: 3, verk1: 2 });
+  assert.deepEqual(r.get('tlm.mybridges'), o['tlm.mybridges']); assert.deepEqual(r.get('tlm.cleared'), ['stue'], 'brettene du har klart, er fortsatt klart');
+  assert.equal(roomNoteDue(r, 'bygglab'), false); assert.equal(roomNoteDue(r, 'bro'), true); assert.equal(roomNote(r, 'bro'), true); assert.equal(roomNote(r, 'bro'), false); r.set('tlm.gstage', { bro: ['bro1'] }); assert.equal(migrateRooms(r), 0); assert.deepEqual(r.get('tlm.gstage'), { bro: ['bro1'] }, 'nye resultater beholdes');
+  const n = mem(); assert.equal(migrateRooms(n), 0); assert.equal(roomNoteDue(n, 'bro'), false, 'ny spiller får ingen beskjed'); assert.equal(migrateRooms(mem({ 'tlm.gstage': 'rot', 'tlm.bstars': { bro: 3 } })), 0); assert.ok(main.includes('migrateRooms(store)') && main.includes('roomNote(store, levelId)'));
+  for (const l of ['nb', 'en']) { const t = makeT(() => l).T('rom.reset'); assert.ok(t !== 'rom.reset' && t.length < 130, t); } }
 console.log('skolestart: ok');

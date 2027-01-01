@@ -108,7 +108,7 @@
    ],
    "confidence": 1,
    "cp": true,
-   "help": "Badekaret er en innsjø\nBygg broen: trykk BYGG ved kanten. Festet sitter høyt oppe på dusjstangen, så heng veien i TAU derfra. Eller ta den harde veien rundt."
+   "help": "Badekaret er en innsjø\nBygg broen: trykk BYGG ved kanten. Festet sitter høyt oppe på dusjstangen, så heng veien i KABEL derfra. TAU ryker av bilen. Eller ta den harde veien rundt."
   },
   {
    "id": "karbunn",
@@ -424,13 +424,22 @@
        30
       ]
      ],
+     "road": {
+      "wood": 0.36,
+      "steel": 0.062,
+      "sup": 0.7,
+      "col": {
+       "wood": 0.07,
+       "rope": 0.12
+      }
+     },
      "stars": {
       "three": {
-       "cost": 13,
+       "cost": 21,
        "parts": 7
       },
       "two": {
-       "cost": 16,
+       "cost": 24,
        "parts": 9
       }
      },
@@ -438,16 +447,17 @@
       "loads": [
        "car"
       ],
-      "massK": 4,
-      "famMassK": 6,
-      "budget": 18
+      "massK": 10,
+      "budget": 28
      },
+     "cable": true,
      "mats": [
       "wood",
-      "rope"
+      "rope",
+      "cable"
      ],
      "solution": {
-      "name": "veien hengt i en vifte av tau",
+      "name": "veien hengt i en vifte av kabel",
       "nodes": [
        [
         -10,
@@ -490,21 +500,21 @@
        [
         5,
         2,
-        "rope"
+        "cable"
        ],
        [
         5,
         3,
-        "rope"
+        "cable"
        ],
        [
         5,
         4,
-        "rope"
+        "cable"
        ]
       ]
      },
-     "loseKey": "lab.lose.stang",
+     "loseKey": "lab.lose.stang2",
      "idea": "stang"
     },
     "ref": {
@@ -554,17 +564,17 @@
        [
         5,
         2,
-        "rope"
+        "cable"
        ],
        [
         5,
         3,
-        "rope"
+        "cable"
        ],
        [
         5,
         4,
-        "rope"
+        "cable"
        ]
       ]
      },

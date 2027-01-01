@@ -4,7 +4,7 @@ import { toGridSite } from './grid_sites.mjs';
 const BEFORE = { 'vippe/vippe1': 'hylleB' };
 // tekster som snakket om klosser, planker og vippe (de gamle delene): [gammel, ny]
 export const TEXTS = [
-  ['Trykk BYGG, legg planken fra nattbordet over til krakken, og trykk PRØV.', 'Trykk BYGG, dra en bro fra nattbordet over til krakken, og trykk PRØV.'],
+  ['Trykk BYGG, legg planken fra nattbordet over til krakken, og trykk PRØV.', 'Trykk BYGG, dra en vei fra nattbordet over til krakken. Alene ryker den: bygg en trekant over den, heng midten i TAU og trykk PRØV.'],
   ['Trykk BYGG ved mikroen, legg ut en trapp av klosser og trykk PRØV, så kommer du opp.', 'Trykk BYGG ved mikroen, bygg en skrå stige med en støtte under og trykk PRØV, så kommer du opp.'],
   ['Bygg en trapp av klosser til krydderhylla (BYGG-knappen)', 'Bygg en stige til krydderhylla (BYGG-knappen)', 'Build a block staircase to the spice shelf (BUILD button)', 'Build a ramp to the spice shelf (BUILD button)'],
   ['Bygg en trapp av klosser (BYGG-knappen)', 'Bygg en stige opp til hylla (BYGG-knappen)', 'Build a block staircase (BUILD button)', 'Build a ramp up to the shelf (BUILD button)'],

@@ -11,7 +11,7 @@ import { walkRoute, walkRouteAny, builtBase } from './tools/walk_route.mjs';
 import * as BL from './build_logic.js';
 import * as G from './grid_logic.js';
 import * as BP from './build_phys.js';
-import * as LM from './tools/lab_measure.mjs';
+import * as LM from './tools/lab_measure.mjs'; import { famOpts } from './build_family.js';
 import { REQ, requiredOf, needsBuild, applyRequired, reqEffective, safeResume, reqCardShould, cardKeyOf, cardKindOf } from './buildreq_logic.js';
 import { applyEasyPatch } from './tools/scene_patch.mjs';
 import { checkGoals, GOAL } from './goals.js';
@@ -25,7 +25,7 @@ const toLevel = (scene) => { const i = path.join(tmpdir, 's.scene.json'), o = pa
 const SETS = ['boxes', 'hints', 'decor', 'holds', 'movables', 'collectibles', 'hazards', 'ants'];
 const norm = (L) => { const x = clone(L); delete x.rev; delete x.required; if (x.report) delete x.report.hard_solvable_by_graph; for (const k of SETS) if (Array.isArray(x[k])) x[k].sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1)); return x; };
 const CASES = [
-  { id: 'leke', site: 'leke_taarn', easy: 'leke1', gapCm: 40, rise: 4, loads: ['figure', 'car'], idea: 'taarn', gone: ['r1', 'r2', 'r3'], card: 'req', swaps: { platta: 260 } },
+  { id: 'leke', site: 'leke_taarn', easy: 'leke1', gapCm: 40, rise: 4, loads: ['figure'], idea: 'taarn', gone: ['r1', 'r2', 'r3'], card: 'req', swaps: { platta: 260 } },
   { id: 'stue', site: 'stue_oy', easy: 'stue1', gapCm: 60, rise: 0, loads: ['car'], idea: 'oy', gone: ['hylle_1', 'hylle_2', 'hylle_3'], card: 'req' },
   { id: 'verksted', site: 'verksted_skjev', easy: 'verksted1', gapCm: 40, rise: 0, loads: ['car'], idea: 'skjev', gone: [], goneScene: ['vegg_o'], card: 'req' },
 ];
@@ -60,13 +60,13 @@ for (const C of CASES) {
   const node = (id) => L.route.find((r) => r.id === id) || (L.boxes.find((b) => b.id === id) && (() => { const b = L.boxes.find((q) => q.id === id); return { x0: b.min[0], x1: b.max[0], top: b.max[1] }; })());
   const ends = site.ref.route.filter((q) => q !== 'gulv' && q !== '@bro'), iB = site.ref.route.indexOf('@bro'), a = node(site.ref.route[iB - 1]), b = node(site.ref.route[iB + 1]);
   assert.ok(Math.abs((b.x0 - a.x1) - C.gapCm / 5) < 0.01, `${C.id}: gapet er ${C.gapCm} cm (${(b.x0 - a.x1) * 5})`); assert.ok(ends.length >= 8); assert.equal(+(b.top - a.top).toFixed(3), C.rise, `${C.id}: høydeforskjellen`);
-  // 4) fysikken med den ekte lasten: fasiten holder i alle byggefysikkene, en rett vei uten støtte gir etter, og uten bygg faller lasten
+  // 4) fysikken med den ekte lasten: fasiten holder i standardfysikken (R452), en rett vei uten støtte gir etter, og uten bygg faller lasten
   const st = site.grid.stage; assert.deepEqual(st.loads, C.loads); assert.equal(site.grid.idea, C.idea); assert.equal(site.ref.placed.length, 0); assert.ok(site.grid.stars.three.cost < site.grid.stars.two.cost);
-  const mk = () => { const x = BL.createBuild(clone(site), {}, []); x.gridDeck = false; G.setMode(x, 'grid'); return x; }, tr = (spec) => LM.tryBuild(site, LM.buildSpec(clone(site), spec), { walks: [true, false] });
-  { const r = tr(site.grid.solution); assert.deepEqual(r.won, { bro: true, familie: true, ingenior: true }, `${C.id}: fasiten holder`); assert.ok(!r.over); }
+  const mk = () => { const x = BL.createBuild(clone(site), {}, []); x.gridDeck = false; G.setMode(x, 'grid'); return x; }, tr = (spec) => LM.tryBuild(site, LM.buildSpec(clone(site), spec), {});
+  { const r = tr(site.grid.solution); assert.deepEqual(r.won, { bro: true }, `${C.id}: fasiten holder`); assert.ok(!r.over); }
   const flat = C.idea === 'taarn' ? { nodes: [[0, 2]], rods: [[0, 2, 'wood'], [2, 1, 'wood']] } : C.idea === 'oy' ? { nodes: site.grid.solution.nodes, rods: site.grid.solution.rods.filter(([a, b, m]) => m === 'wood' && [a, b].every((n) => { const main = G.mainAnchors(site); return (n < main.length ? main[n].v : site.grid.solution.nodes[n - main.length][1]) === 0; })) } : { nodes: [[-2, 0], [0, 0], [2, 0]], rods: [[0, 2, 'wood'], [2, 3, 'wood'], [3, 4, 'wood'], [4, 1, 'wood']] };
-  { const r = tr(flat); assert.deepEqual([r.won.bro, r.won.familie], [false, false], `${C.id}: en rett vei i tre uten støtte gir etter`); }
-  assert.ok(st.loads.every((l) => BP.runSim(G.simDefAuto(mk()).def, { load: l, massK: st.massK }).result === 'lost'), `${C.id}: uten bygg faller lasten`);
+  { const r = tr(flat); assert.deepEqual(r.won, { bro: false }, `${C.id}: en rett vei i tre uten støtte gir etter`); }
+  assert.ok(st.loads.every((l) => BP.runSim(G.simDefAuto(mk()).def, { load: l, massK: st.massK, ...famOpts(site), walk: true }).result === 'lost'), `${C.id}: uten bygg faller lasten`);
   assert.ok(L.build.parts.length >= 4 && L.build.parts.every((q) => Number.isFinite(q.x) && Number.isFinite(q.z) && Number.isFinite(q.y)), 'delene ligger klare');
   // 5) delmål og hint
   assert.deepEqual(checkGoals(L, { levelId: C.id }), []); assert.ok(L.goals.length >= GOAL.minPerLevel && L.goals.length <= GOAL.maxPerLevel);

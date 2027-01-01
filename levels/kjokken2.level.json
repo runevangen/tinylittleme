@@ -1519,13 +1519,13 @@
  "hints": [
   {
    "id": "kjoleskap",
-   "text": "Bygg en bro\nKjøleskapet har ingen fester. Trykk BYGG på den lille hylla, bygg broen ut som en kran fra din side og trykk PRØV.",
+   "text": "Bygg en bro\nKjøleskapet har ingen fester. Trykk BYGG på den lille hylla, bygg broen ut som en kran fra din side, med lange støtter av STÅL, og trykk PRØV.",
    "pos": [
     -23.5,
     38.9,
     -23.5
    ],
-   "en": "Build a bridge\nThe fridge has no anchors. Press BUILD on the small shelf, build the bridge out like a crane from your side and press TRY."
+   "en": "Build a bridge\nThe fridge has no anchors. Press BUILD on the small shelf, build the bridge out like a crane from your side, with long supports of STEEL, and press TRY."
   },
   {
    "id": "benk_vask_foran",
@@ -1956,24 +1956,33 @@
      ],
      "stars": {
       "three": {
-       "cost": 18,
+       "cost": 34,
        "parts": 12
       },
       "two": {
-       "cost": 21,
+       "cost": 38,
        "parts": 15
+      }
+     },
+     "road": {
+      "wood": 0.36,
+      "steel": 0.062,
+      "sup": 0.7,
+      "col": {
+       "wood": 0.07,
+       "rope": 0.12
       }
      },
      "stage": {
       "loads": [
        "car"
       ],
-      "massK": 1,
-      "famMassK": 5,
-      "budget": 24
+      "massK": 8,
+      "budget": 42
      },
      "mats": [
       "wood",
+      "steel",
       "rope"
      ],
      "solution": {
@@ -2032,12 +2041,12 @@
        [
         6,
         2,
-        "wood"
+        "steel"
        ],
        [
         1,
         7,
-        "wood"
+        "steel"
        ],
        [
         7,
@@ -2047,7 +2056,7 @@
        [
         7,
         2,
-        "wood"
+        "steel"
        ],
        [
         7,
@@ -2062,16 +2071,16 @@
        [
         7,
         4,
-        "wood"
+        "steel"
        ],
        [
         8,
         5,
-        "wood"
+        "steel"
        ]
       ]
      },
-     "loseKey": "lab.lose.enside",
+     "loseKey": "lab.lose.enside2",
      "idea": "enside"
     },
     "ref": {
@@ -2133,12 +2142,12 @@
        [
         6,
         2,
-        "wood"
+        "steel"
        ],
        [
         1,
         7,
-        "wood"
+        "steel"
        ],
        [
         7,
@@ -2148,7 +2157,7 @@
        [
         7,
         2,
-        "wood"
+        "steel"
        ],
        [
         7,
@@ -2163,12 +2172,12 @@
        [
         7,
         4,
-        "wood"
+        "steel"
        ],
        [
         8,
         5,
-        "wood"
+        "steel"
        ]
       ]
      },

@@ -43,7 +43,7 @@ export function warrenSpec(half, { panel = 4, h = 2, deck = 'steel', top = 'stee
   const all = new Set([deck, top, diag]);
   return { name: all.size === 1 && all.has('steel') ? 'trekantbro av stål' : 'trekantbro', nodes, rods };
 }
-// 40 cm (Badebroen, Barnerommet 2, Lekerommet; budsjett 30, for lite til Warren i stål): Badebroens målte fagverk (ref.grid): veien i stål, toppen og skråstagene i tre, stolper av tau
+// 40 cm: Badebroens målte fagverk før R452 (brukes bare av tools/steel_calm.mjs): veien i stål, toppen og skråstagene i tre, stolper av tau
 export const SOL40 = { name: 'fagverk: stål i veien, tre i toppen, tau i stolpene', nodes: [[-2, 0], [0, 0], [2, 0], [-2, 2], [0, 2], [2, 2]],
   rods: [[0, 2, 'steel'], [2, 3, 'steel'], [3, 4, 'steel'], [4, 1, 'steel'], [5, 6, 'wood'], [6, 7, 'wood'], [0, 5, 'wood'], [1, 7, 'wood'], [2, 5, 'rope'], [3, 6, 'rope'], [4, 7, 'rope'], [5, 3, 'wood'], [7, 3, 'wood']] };
 // fasiten i scene-mål (cm, 5 per enhet) til scenes/*.scene.json (tools/scene2level.mjs deler på 5 igjen)
@@ -59,22 +59,22 @@ export function rowSpecOf(half, mat = 'steel') {
 // samme bygg med alle staver i ett materiale
 export const allIn = (spec, mat) => ({ nodes: spec.nodes, rods: spec.rods.map(([a, b]) => [a, b, mat]) });
 
+// R452: lik styrke overalt. Veien er av TRE (stål er svakt som flat vei), og toppen og skråstagene av STÅL. Målt: holder 6 ganger bilen på begge, et fagverk bare av tre holder 4
+const specOf = ({ nodes, rods }) => ({ nodes, rods });
 export const R2 = {
   bro2: {
     level: 'bro2', site: 'hylle2', base: 'bro', half: 6, gap: 12,
-    stage: { loads: ['car', 'robot', 'figure'], massK: 18, budget: 80 },
-    stars: { three: { cost: 40, parts: 12 }, two: { cost: 76, parts: 21 } },
-    ref: trussSpec(6, { b: 'steel' }),
-    solution: warrenSpec(6),   // R310: fasit (VIS LØSNING-data)
-    best: { nodes: [[-4, 0], [-2, 0], [0, 0], [2, 0], [4, 0], [-4, 2], [-2, 2], [0, 2], [2, 2], [4, 2]], rods: [[0, 2, 'steel'], [2, 3, 'steel'], [3, 4, 'steel'], [4, 5, 'steel'], [5, 6, 'steel'], [6, 1, 'steel'], [10, 11, 'steel'], [1, 11, 'steel'], [5, 10, 'steel'], [6, 11, 'wood'], [10, 6, 'steel']] },
+    stage: { loads: ['car', 'robot', 'figure'], massK: 5, budget: 80 },
+    stars: { three: { cost: 48, parts: 11 }, two: { cost: 62, parts: 16 } },
+    ref: specOf(warrenSpec(6, { deck: 'wood' })),
+    solution: warrenSpec(6, { deck: 'wood' }),   // R310: fasit (VIS LØSNING-data)
   },
   kjokkenbro2: {
     level: 'kjokkenbro2', site: 'kjk2', base: 'kjokkenbro', half: 8, gap: 16,
-    stage: { loads: ['robot', 'car', 'figure'], massK: 11, budget: 110 },
-    stars: { three: { cost: 50, parts: 17 }, two: { cost: 104, parts: 29 } },
-    ref: trussSpec(8, { b: 'steel' }),
-    solution: warrenSpec(8),   // R310: fasit (VIS LØSNING-data)
-    best: { nodes: [[-6, 0], [-4, 0], [-2, 0], [0, 0], [2, 0], [4, 0], [6, 0], [-6, 2], [-4, 2], [-2, 2], [0, 2], [2, 2], [4, 2], [6, 2]], rods: [[0, 2, 'steel'], [2, 3, 'steel'], [3, 4, 'steel'], [4, 5, 'steel'], [5, 6, 'steel'], [6, 7, 'steel'], [7, 8, 'steel'], [8, 1, 'steel'], [13, 14, 'steel'], [14, 15, 'steel'], [1, 15, 'steel'], [6, 13, 'wood'], [7, 14, 'wood'], [8, 15, 'wood'], [13, 7, 'steel'], [14, 8, 'wood']] },
+    stage: { loads: ['robot', 'car', 'figure'], massK: 5, budget: 110 },
+    stars: { three: { cost: 66, parts: 15 }, two: { cost: 85, parts: 22 } },
+    ref: specOf(warrenSpec(8, { deck: 'wood' })),
+    solution: warrenSpec(8, { deck: 'wood' }),   // R310: fasit (VIS LØSNING-data)
   },
 };
 

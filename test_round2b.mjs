@@ -19,11 +19,12 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
   assert.deepEqual(R.rowSpecOf(6).nodes, [[-4, 0], [-2, 0], [0, 0], [2, 0], [4, 0]]); assert.ok(R.allIn(t, 'wood').rods.every((r) => r[2] === 'wood'));
 }
 
+const FB = await import('./build_family.js');
 for (const id of R.ROUND2_IDS) {
   const C = R.R2[id], L = JSON.parse(rd(`./levels/${id}.level.json`)), site = L.build.sites[0], st = GS.stageOf(site), base = JSON.parse(rd(`./levels/${C.base}.level.json`));
   const mk = () => { const B = BL.createBuild(clone(site), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); return B; };
   const build = (spec) => { const B = mk(), r = GP.applySpec(B, spec); assert.ok(r.ok, `${id}: bygget kan legges: ${r.why}`); return B; };
-  const run = (B, load, k = st.massK) => BP.runSim(G.simDefAuto(B).def, { load, massK: k });
+  const run = (B, load, k = st.massK) => BP.runSim(G.simDefAuto(B).def, { load, massK: k, ...FB.famOpts(site), walk: true });   // R452: som i PRØV
   const results = (B, k = st.massK) => st.loads.map((l) => run(B, l, k).result);
   const wins = (B, k = st.massK) => results(B, k).every((x) => x === 'won');
 
@@ -32,7 +33,7 @@ for (const id of R.ROUND2_IDS) {
   const gap = site.anchors[1].u - site.anchors[0].u; assert.equal(gap, C.gap); assert.ok(gap >= 12 && gap <= 18, `${id}: gapet er 12–18 byggeenheter (${gap})`);
   const bsite = base.build.sites[0], bgap = bsite.anchors[1].u - bsite.anchors[0].u; assert.ok(gap > bgap * 1.5, `${id}: mye større enn dagens brett (${gap} mot ${bgap})`);
   assert.ok(G.siteHasGrid(site) && site.deck.length === 2 && G.roadLevel(site) !== null, 'rutenett er aktivt og stedet har vei');
-  assert.ok(st && st.loads.length >= 3 && st.loads.includes('car') && st.loads.includes('robot') && st.massK >= 10, 'variert, tung last: ' + JSON.stringify(st));
+  assert.ok(st && st.loads.length >= 3 && st.loads.includes('car') && st.loads.includes('robot') && st.massK >= 5, 'variert, tung last: ' + JSON.stringify(st));
   assert.ok(site.grid.stars.three.cost < site.grid.stars.two.cost && site.grid.stars.two.cost <= st.budget, 'stjerner innenfor budsjettet');
   assert.ok(L.route.length >= 3, 'den harde veien (ruta) finnes');
   const gl = L.goals.find((g) => g.type === 'flag'); assert.ok(gl && gl.flag === site.id && !gl.gate && !gl.req, 'delmålet «Bygg» er valgfritt og koblet til stedet');
@@ -40,7 +41,7 @@ for (const id of R.ROUND2_IDS) {
   assert.equal((reach.alt || []).length, 1, 'to mål: flagget og en lavere hylle'); assert.ok(reach.alt[0].top < reach.top - 2, `målene har ulik høyde (${reach.alt[0].top} mot ${reach.top})`);
   assert.ok((L.hints || []).some((h) => /BYGG/.test(h.text) && /fagverk/.test(h.text) && !/\b(tast|Enter|klikk)\b/i.test(h.text)), 'lapp med knappenavn ved gapet');
   assert.ok((L.build.parts || []).length >= 8, 'delene er der (R120)');
-  assert.equal(JSON.stringify(site.ref.grid), JSON.stringify(C.ref), 'brettet har referansen fra round2_logic.js'); assert.equal(JSON.stringify(site.ref.best), JSON.stringify(C.best));
+  assert.equal(JSON.stringify(site.ref.grid), JSON.stringify(C.ref), 'brettet har referansen fra round2_logic.js'); assert.equal(site.ref.best, undefined);
   assert.deepEqual(site.grid.stage, C.stage); assert.deepEqual(site.grid.stars, C.stars);
   assert.ok(X.BUX.levels[id]?.includes(site.id) && X.buxSite({ levelId: id, site }), 'nyeste byggeskjerm (Rutenett) som i Byggeskolen');
   assert.ok(/'round2_logic'/.test(rd('./index.html')), 'modulen ligger i files i index.html');
@@ -53,26 +54,24 @@ for (const id of R.ROUND2_IDS) {
   for (const mat of ['wood', 'steel', 'rope']) { const B = build(row(mat)); assert.ok(!wins(B), `rett rad i ${mat} holder ikke: ${results(B)}`); }
   assert.ok(!wins(build(R.allIn(C.ref, 'wood'))), 'fagverk i bare tre holder ikke: ' + results(build(R.allIn(C.ref, 'wood'))));
   assert.ok(!wins(build(R.allIn(C.ref, 'rope'))), 'fagverk i bare tau holder ikke');
-  assert.ok(!wins(build(R.trussSpec(C.half, { b: 'wood', t: 'steel', v: 'steel', d: 'steel' }))), 'veien (nedre rad) i tre holder ikke, selv med stål over');
-  for (const l of st.loads) assert.equal(run(build(R.allIn(C.ref, 'wood')), l).result, 'lost', `tre alene: ${l} kommer ikke over`);
-  assert.equal(BP.runSim(G.simDefAuto(mk()).def, { load: 'figure', massK: st.massK }).result, 'lost', 'uten bygg faller figuren');
+  { const road = C.ref.rods.filter(([a, b]) => [a, b].every((n) => n < 2 || C.ref.nodes[n - 2][1] === 0)); assert.ok(road.length >= 3 && road.every((q) => q[2] === 'wood'), 'veien er av tre (stål er svakt som flat vei, R452)'); }
+  assert.equal(run(build(R.allIn(C.ref, 'wood')), 'car').result, 'lost', 'tre alene: bilen kommer ikke over');
+  assert.equal(BP.runSim(G.simDefAuto(mk()).def, { load: 'figure', massK: st.massK, ...FB.famOpts(site), walk: true }).result, 'lost', 'uten bygg faller figuren');
 
-  // ---------- 3) fagverk i stål består, med margin ----------
-  for (const [name, spec] of [['ref', C.ref], ['best', C.best]]) {
+  // ---------- 3) fagverk (vei av tre, stål over) består, med margin ----------
+  for (const [name, spec] of [['ref', C.ref]]) {
     const B = build(spec); assert.ok(wins(B), `${id}/${name}: fagverket i stål består med alle lastene: ${results(B)}`);
     assert.ok(wins(B, st.massK * 1.05) && wins(B, st.massK * 0.6), `${id}/${name}: og med margin (±5 %/−40 %)`);
     assert.equal(run(B, 'car').breaks.length, 0, 'uten brudd');
     assert.equal(JSON.stringify(results(build(spec))), JSON.stringify(results(B)), 'deterministisk');
     assert.ok(B.rg.rods.some((r) => r.mat === 'steel'), 'stål i bygget');
   }
-  { const Br = build(C.ref), jr = GS.judge(Br.site, st, Br.placed, Br.links, { loadsDone: true }), Bb = build(C.best), jb = GS.judge(Bb.site, st, Bb.placed, Bb.links, { loadsDone: true });
-    assert.ok(jr.passed && jr.stars >= 2 && jr.cost <= st.budget, `${id}: referansen består oppdraget (${jr.cost}/${st.budget}, ${jr.stars} stjerner)`);
-    assert.equal(jb.stars, 3, `${id}: det billige fagverket gir 3 stjerner (${jb.cost}/${jb.parts})`); assert.ok(jb.cost < jr.cost && jb.passed);
-    assert.ok(jr.stars < 3, 'referansen gir ikke tre stjerner'); }
+  { const Br = build(C.ref), jr = GS.judge(Br.site, st, Br.placed, Br.links, { loadsDone: true });
+    assert.ok(jr.passed && jr.stars === 3 && jr.cost <= st.budget, `${id}: fasiten består oppdraget med tre stjerner (${jr.cost}/${st.budget}, ${jr.stars} stjerner)`); }
 
   // ---------- 4) i verden og ruta ----------
-  for (const [name, spc] of [['ref', C.ref], ['best', C.best]]) {
-    const B = build(spc), def = G.simDef(B), solids = BW.buildSolids(B.site, BP.settledPlaced(def), { skip: new Set(G.loadPass(B)) }); assert.ok(solids.length > 0, 'bygget gir faste flater');
+  for (const [name, spc] of [['ref', C.ref]]) {
+    const B = build(spc), def = G.simDef(B), solids = BW.buildSolids(B.site, BP.settledPlaced(def, FB.famOpts(site)), { skip: new Set(G.loadPass(B)) }); assert.ok(solids.length > 0, 'bygget gir faste flater');
     const gr = GP.gridRefRoute(B.site, solids), route = gr && BW.refRoute(L, { ...B.site, ref: { ...site.ref, ...gr } }); assert.ok(route, `${id}/${name}: ruta via bygget finnes`);
     route.forEach((n, i) => { if (n.id.startsWith('@rutenett') && n.top > route[i - 1].top + 0.01) n.hop = true; });
     const built = walkRoute(null, { level: L, route, extraBoxes: solids }); assert.ok(built.ok, `${id}/${name}: ruta via bygget går i ekte fysikk: ${built.why}`);

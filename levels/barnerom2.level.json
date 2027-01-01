@@ -1035,13 +1035,13 @@
   },
   {
    "id": "nattbord",
-   "text": "Bygg en bro\nGapet over lekebøtta er for langt, og én planke holder ikke. Trykk BYGG ved kanten, bruk TREKANT for å lage en stiv bro, og trykk PRØV.",
+   "text": "Bygg en bro\nGapet over lekebøtta er for langt, og én planke holder ikke. Trykk BYGG ved kanten, legg veien i TRE, sett en stor TREKANT av STÅL over den, og trykk PRØV.",
    "pos": [
     -6.6,
     13.3,
     -20.2
    ],
-   "en": "Build a bridge\nThe gap over the toy bin is too wide, and one plank is not enough. Press BUILD at the edge, use TRIANGLE to make a stiff bridge, and press TRY."
+   "en": "Build a bridge\nThe gap over the toy bin is too wide, and one plank is not enough. Press BUILD at the edge, lay the road in WOOD, set a big TRIANGLE of STEEL above it, and press TRY."
   },
   {
    "id": "gardin",
@@ -1372,12 +1372,21 @@
      "step": 2,
      "stars": {
       "three": {
-       "cost": 19,
-       "parts": 8
+       "cost": 24,
+       "parts": 9
       },
       "two": {
-       "cost": 26,
-       "parts": 13
+       "cost": 28,
+       "parts": 12
+      }
+     },
+     "road": {
+      "wood": 0.36,
+      "steel": 0.062,
+      "sup": 0.7,
+      "col": {
+       "wood": 0.07,
+       "rope": 0.12
       }
      },
      "stage": {
@@ -1387,11 +1396,11 @@
        "robot",
        "car"
       ],
-      "massK": 28,
+      "massK": 7,
       "budget": 30
      },
      "solution": {
-      "name": "fagverk: stål i veien, tre i toppen, tau i stolpene",
+      "name": "to lange støtter av stål over en vei av tre",
       "nodes": [
        [
         -2,
@@ -1406,15 +1415,7 @@
         0
        ],
        [
-        -2,
-        2
-       ],
-       [
         0,
-        2
-       ],
-       [
-        2,
         2
        ]
       ],
@@ -1422,66 +1423,46 @@
        [
         0,
         2,
-        "steel"
+        "wood"
        ],
        [
         2,
         3,
-        "steel"
+        "wood"
        ],
        [
         3,
         4,
-        "steel"
+        "wood"
        ],
        [
         4,
         1,
-        "steel"
-       ],
-       [
-        5,
-        6,
-        "wood"
-       ],
-       [
-        6,
-        7,
         "wood"
        ],
        [
         0,
         5,
-        "wood"
+        "steel"
        ],
        [
         1,
-        7,
+        5,
+        "steel"
+       ],
+       [
+        5,
+        3,
         "wood"
        ],
        [
+        5,
         2,
-        5,
-        "rope"
-       ],
-       [
-        3,
-        6,
-        "rope"
-       ],
-       [
-        4,
-        7,
-        "rope"
-       ],
-       [
-        5,
-        3,
         "wood"
        ],
        [
-        7,
-        3,
+        5,
+        4,
         "wood"
        ]
       ]
@@ -1506,15 +1487,7 @@
         0
        ],
        [
-        -2,
-        2
-       ],
-       [
         0,
-        2
-       ],
-       [
-        2,
         2
        ]
       ],
@@ -1522,57 +1495,32 @@
        [
         0,
         2,
-        "steel"
+        "wood"
        ],
        [
         2,
         3,
-        "steel"
+        "wood"
        ],
        [
         3,
         4,
-        "steel"
+        "wood"
        ],
        [
         4,
         1,
-        "steel"
-       ],
-       [
-        5,
-        6,
-        "wood"
-       ],
-       [
-        6,
-        7,
         "wood"
        ],
        [
         0,
         5,
-        "wood"
+        "steel"
        ],
        [
         1,
-        7,
-        "wood"
-       ],
-       [
-        2,
         5,
-        "rope"
-       ],
-       [
-        3,
-        6,
-        "rope"
-       ],
-       [
-        4,
-        7,
-        "rope"
+        "steel"
        ],
        [
         5,
@@ -1580,73 +1528,13 @@
         "wood"
        ],
        [
-        7,
-        3,
-        "wood"
-       ]
-      ]
-     },
-     "best": {
-      "nodes": [
-       [
-        -2,
-        0
-       ],
-       [
-        0,
-        0
-       ],
-       [
+        5,
         2,
-        0
-       ],
-       [
-        -2,
-        2
-       ],
-       [
-        0,
-        2
-       ],
-       [
-        2,
-        2
-       ]
-      ],
-      "rods": [
-       [
-        0,
-        2,
-        "steel"
-       ],
-       [
-        2,
-        3,
-        "steel"
-       ],
-       [
-        3,
-        4,
-        "steel"
-       ],
-       [
-        4,
-        1,
-        "steel"
-       ],
-       [
-        1,
-        7,
         "wood"
        ],
        [
+        5,
         4,
-        7,
-        "rope"
-       ],
-       [
-        7,
-        3,
         "wood"
        ]
       ]

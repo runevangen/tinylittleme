@@ -189,7 +189,7 @@
       "confidence": 1,
       "photos": [],
       "cp": true,
-      "help": "Gapet over lekebøtta\nFor langt å hoppe. Trykk BYGG, dra en bro fra nattbordet over til krakken, og trykk PRØV."
+      "help": "Gapet over lekebøtta\nFor langt å hoppe. Trykk BYGG, dra en vei fra nattbordet over til krakken. Alene ryker den: bygg en trekant over den, heng midten i TAU og trykk PRØV."
     },
     {
       "id": "nattlampe",
@@ -1081,6 +1081,10 @@
               [
                 0,
                 0
+              ],
+              [
+                0,
+                1.75
               ]
             ],
             "rods": [
@@ -1093,6 +1097,21 @@
                 2,
                 1,
                 "wood"
+              ],
+              [
+                0,
+                3,
+                "wood"
+              ],
+              [
+                1,
+                3,
+                "wood"
+              ],
+              [
+                3,
+                2,
+                "rope"
               ]
             ]
           },
@@ -1115,14 +1134,23 @@
         },
         "grid": {
           "step": 8.75,
+          "road": {
+            "wood": 0.36,
+            "steel": 0.062,
+            "sup": 0.7,
+            "col": {
+              "wood": 0.07,
+              "rope": 0.12
+            }
+          },
           "stars": {
             "three": {
-              "cost": 5,
-              "parts": 4
+              "cost": 9,
+              "parts": 5
             },
             "two": {
-              "cost": 8,
-              "parts": 6
+              "cost": 12,
+              "parts": 7
             }
           },
           "stage": {
@@ -1134,11 +1162,15 @@
             "budget": 14
           },
           "solution": {
-            "name": "to deler av tre",
+            "name": "veien hengt i et tau fra en trekant av tre",
             "nodes": [
               [
                 0,
                 0
+              ],
+              [
+                0,
+                8.75
               ]
             ],
             "rods": [
@@ -1151,6 +1183,21 @@
                 2,
                 1,
                 "wood"
+              ],
+              [
+                0,
+                3,
+                "wood"
+              ],
+              [
+                1,
+                3,
+                "wood"
+              ],
+              [
+                3,
+                2,
+                "rope"
               ]
             ]
           }

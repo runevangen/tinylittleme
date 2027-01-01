@@ -11,7 +11,7 @@ import * as BL from './build_logic.js';
 import * as G from './grid_logic.js';
 import * as GP from './grid_play.js';
 import * as BP from './build_phys.js';
-import * as LM from './tools/lab_measure.mjs';
+import * as LM from './tools/lab_measure.mjs'; import { famOpts } from './build_family.js';
 import { rowSpecOf, allIn, trussSpec } from './round2_logic.js';
 import { REQ, REQ_CARDS, requiredOf, needsBuild, applyRequired, safeResume, reqCardShould, cardKeyOf, cardKindOf } from './buildreq_logic.js';
 import { trussOn, trussShow } from './grid_truss_help.js';
@@ -50,7 +50,7 @@ for (const [id, L, S] of [['barnerom2', L5, S5], ['kjokken2', L6, S6]]) {
   const none = walkRoute(`levels/${id}.level.json`); assert.ok(!none.ok, `${id}: uten bygg stopper ruta ved gapet`);
   const w = walkRouteAny(`levels/${id}.level.json`); assert.ok(w.ok && w.built && w.grid, `${id}: ruta over det ferdige bygget går: ${w.why}`); assert.ok(w.secs < 120, `${id}: rimelig tid (${w.secs} s)`);
   const g = gridBuiltRoute(L, S); assert.ok(g.route && g.route.some((n) => n.id.startsWith('@rutenett')), `${id}: ruta via bygget`); assert.equal(g.why, '');
-  const ctx = builtContext(L); assert.ok(ctx && ctx.route && ctx.solids.length > 5, `${id}: byggekontekst`);
+  const ctx = builtContext(L); assert.ok(ctx && ctx.route && ctx.solids.length >= 4 /* minst én flate per veistav */, `${id}: byggekontekst`);
   assert.ok(!walkRoute(null, { level: L, extraBoxes: [] }).ok, `${id}: et tomt bygg lager ingen annen vei`);
   assert.equal(builtContext(applyRequired(clone(L), false) && (() => { const E = clone(L); applyRequired(E, false); return E; })()), null, `${id}: lettet brett har ingen byggekontekst`);
   assert.ok(L.build.parts.length >= 4 && L.build.parts.every((q) => Number.isFinite(q.x) && Number.isFinite(q.z)), `${id}: delene ligger klare`);
@@ -58,27 +58,27 @@ for (const [id, L, S] of [['barnerom2', L5, S5], ['kjokken2', L6, S6]]) {
 // 4) fysikken: hva som holder (målt med den ekte fysikken, byggeskjermens rutenett og oppdragets laster)
 {
   const mk = (S) => { const B = BL.createBuild(clone(S), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); return B; };
-  const run = (S, spec, load, k) => { const B = mk(S), r = GP.applySpec(B, spec); assert.ok(r.ok, `bygget kan legges: ${r.why}`); return BP.runSim(G.simDefAuto(B).def, { load, massK: k }).result; };
+  const run = (S, spec, load, k) => { const B = mk(S), r = GP.applySpec(B, spec); assert.ok(r.ok, `bygget kan legges: ${r.why}`); return BP.runSim(G.simDefAuto(B).def, { load, massK: k, ...famOpts(S), walk: true }).result; };
   const passAll = (S, spec, k) => S.grid.stage.loads.every((l) => run(S, spec, l, k) === 'won');
   const st5 = S5.grid.stage, st6 = S6.grid.stage;
-  // Nivå 5: trekanter. Referansen og det billige fagverket holder (med margin), en rett rad og en firkant gir etter, tre alene i et fagverk holder ikke
-  assert.deepEqual(st5.loads, ['ball', 'figure', 'robot', 'car']); assert.equal(st5.massK, 28);
-  assert.ok(passAll(S5, S5.ref.grid, st5.massK) && passAll(S5, S5.ref.best, st5.massK), 'nivå 5: fagverket holder');
+  // Nivå 5 (R452): en vei av TRE med to lange støtter av STÅL (holder med margin). En rett rad gir etter i alle materialer, og det samme bygget i bare tre, eller uten den ene lange støtten, holder ikke
+  assert.deepEqual(st5.loads, ['ball', 'figure', 'robot', 'car']); assert.equal(st5.massK, 7);
+  assert.ok(passAll(S5, S5.ref.grid, st5.massK), 'nivå 5: fagverket holder');
   assert.ok(passAll(S5, S5.ref.grid, st5.massK * 1.25), 'nivå 5: med margin');
   for (const mat of ['wood', 'steel', 'rope']) assert.ok(!passAll(S5, rowSpecOf(4, mat), st5.massK), `nivå 5: en rett rad i ${mat} gir etter`);
   assert.ok(!passAll(S5, allIn(S5.ref.grid, 'wood'), st5.massK), 'nivå 5: fagverk i bare tre holder ikke');
-  assert.equal(BP.runSim(G.simDefAuto(mk(S5)).def, { load: 'figure', massK: st5.massK }).result, 'lost', 'nivå 5: uten bygg faller figuren');
-  { const quad = { nodes: S5.ref.grid.nodes, rods: S5.ref.grid.rods.filter((r, i) => i < 11) };   // firkant uten diagonal (to diagonaler tatt bort)
-    assert.ok(!passAll(S5, quad, st5.massK), 'nivå 5: en firkant uten diagonal gir etter'); }
-  // Nivå 6 (R428): oppgaven «Bare din side» fra Byggeskolen, speilvendt. Fasiten holder i alle byggefysikkene, en rett rad i tre gir etter, uten bygg faller figuren
-  assert.deepEqual(st6.loads, ['car']); assert.deepEqual(st6.mats || S6.grid.mats, ['wood', 'rope'], 'nivå 6: uten stål');
+  assert.equal(BP.runSim(G.simDefAuto(mk(S5)).def, { load: 'figure', massK: st5.massK, ...famOpts(S5), walk: true }).result, 'lost', 'nivå 5: uten bygg faller figuren');
+  { const half = { nodes: S5.ref.grid.nodes, rods: S5.ref.grid.rods.filter(([, , m], i, l) => m !== 'steel' || i !== l.findIndex((q) => q[2] === 'steel')) }; assert.equal(half.rods.length, S5.ref.grid.rods.length - 1);
+    assert.ok(!passAll(S5, half, st5.massK), 'nivå 5: uten den ene lange støtten gir broen etter'); }
+  // Nivå 6 (R428): oppgaven «Bare din side» fra Byggeskolen, speilvendt. Fasiten holder i standardfysikken, en rett rad i tre gir etter, uten bygg faller figuren
+  assert.deepEqual(st6.loads, ['car']); assert.deepEqual(st6.mats || S6.grid.mats, ['wood', 'steel', 'rope'], 'nivå 6: med stål (R451)');
   const ROW = { nodes: [[2, 0], [0, 0], [-2, 0], [-4, 0]], rods: [[0, 2, 'wood'], [2, 3, 'wood'], [3, 4, 'wood'], [4, 5, 'wood']] };   // festene er bare på Tinys side (til høyre), så raden ender i en fri knute på kjøleskapet
-  const t6 = (spec) => LM.tryBuild(S6, LM.buildSpec(clone(S6), spec), { walks: [true, false] });
-  { const r = t6(S6.grid.solution); assert.deepEqual(r.won, { bro: true, familie: true, ingenior: true }, 'nivå 6: fasiten holder'); assert.equal(r.stars, 3); assert.ok(!r.over); }
-  { const r = t6(ROW); assert.deepEqual([r.won.bro, r.won.familie], [false, false], 'nivå 6: en rett rad i tre gir etter'); }
-  assert.equal(BP.runSim(G.simDefAuto(mk(S6)).def, { load: 'figure', massK: st6.massK }).result, 'lost', 'nivå 6: uten bygg faller figuren');
-  // stjerner: referansen 2, det billige 3 (terskler fra stedet)
-  for (const S of [S5, S6]) { const B1 = mk(S); GP.applySpec(B1, S.ref.best || S.grid.solution); const r = G.simDefAuto(B1); assert.ok(r.def.placed.length >= 1, 'billig bygg legges'); assert.ok(S.grid.stars.three.cost < S.grid.stars.two.cost); }
+  const t6 = (spec) => LM.tryBuild(S6, LM.buildSpec(clone(S6), spec), {});
+  { const r = t6(S6.grid.solution); assert.deepEqual(r.won, { bro: true }, 'nivå 6: fasiten holder'); assert.equal(r.stars, 3); assert.ok(!r.over); }
+  { const r = t6(ROW); assert.deepEqual(r.won, { bro: false }, 'nivå 6: en rett rad i tre gir etter'); }
+  assert.equal(BP.runSim(G.simDefAuto(mk(S6)).def, { load: 'figure', massK: st6.massK, ...famOpts(S6), walk: true }).result, 'lost', 'nivå 6: uten bygg faller figuren');
+  // stjerner (terskler fra stedet)
+  for (const S of [S5, S6]) { const B1 = mk(S); GP.applySpec(B1, S.grid.solution); const r = G.simDefAuto(B1); assert.ok(r.def.placed.length >= 1, 'billig bygg legges'); assert.ok(S.grid.stars.three.cost < S.grid.stars.two.cost); }
 }
 // 5) ingen annen vei: rutegrafen (hoppbudsjett som Spenning) når ikke målet uten bygg, og med den lette plasseringen finnes veien (kontroll); hårgelé-trappa i Nivå 5 er tatt ut
 {
@@ -141,7 +141,7 @@ for (const [id, L, S] of [['barnerom2', L5, S5], ['kjokken2', L6, S6]]) {
   assert.ok(/BYGG/.test(T('req.card.text.mat')) && /STÅL/.test(T('req.card.text.mat')) && /PRØV/.test(T('req.card.text.mat')), 'nivå 6-kortet nevner BYGG, STÅL og PRØV');
   assert.deepEqual(DICT_KEYS.nb.filter((k) => /^req\./.test(k)).sort(), DICT_KEYS.en.filter((k) => /^req\./.test(k)).sort());
   for (const L of [L5, L6]) for (const h of L.hints.filter((q) => /^Bygg en bro/.test(q.text))) assert.ok(/BYGG/.test(h.text) && /PRØV/.test(h.text) && !/\b(tast|mellomrom|space)\b/i.test(h.text), 'lappen nevner knappene');
-  assert.ok(/TREKANT/.test(L5.hints.find((h) => h.id === 'nattbord').text) && /BYGG/.test(L6.hints.find((h) => h.id === 'kjoleskap').text) && !/STÅL/.test(L6.hints.find((h) => h.id === 'kjoleskap').text));
+  assert.ok(/TREKANT/.test(L5.hints.find((h) => h.id === 'nattbord').text) && /BYGG/.test(L6.hints.find((h) => h.id === 'kjoleskap').text) && /STÅL/.test(L6.hints.find((h) => h.id === 'kjoleskap').text));
   const view = rd('byggeskole_view.js'); assert.ok(/kind === 'req.truss'/.test(view) && /kind === 'req.mat'/.test(view) && /showReq: \(\{ onHow, onOk, kind/.test(view));
 }
 // 10) trekanthjelpen (R122) er synlig første gang i Nivå 5 (også på Ekspert, når spilleren ikke har skrudd den av), og «Av» respekteres

@@ -81,7 +81,20 @@ Bygglab heter i menyen **BYGGESKOLE**: valgfri, men anbefalt (ingen sperre foran
 
 **Nyeste byggeskjerm (R226):** alle seksten steder bruker samme forenklede byggeskjerm som Hyllebroen (hjørneknapper, Byggestil, bøyning, «Svakest her», hint). Unntak står i `BUX.labExceptions` (`buildux_logic.js`) med begrunnelse og må dokumenteres her; per nå er det ingen unntak. Alle byggeendringer sjekkes i et Bygglab-sted.
 
-**R451 (fra Rune): lik styrke og tydelige roller i alle 21 steder.** Dette er tallene som gjelder i skolen nå; tallene i punktene under (R407, R423) er historikk, og gjelder fortsatt i rommene til R452 (`tools/ref/bygglab_rom.*`, kilden til `gapSite` og til motortestene).
+**R452 (fra Rune: «Sett alt til likt»): samme styrke i Byggeskolen, Verkstedet, materialstedene og alle 18 byggestedene i rommene.** Ett tall for alle: `ROAD` i `tools/grid_sites.mjs` (`site.grid.road`, med `col`). Målt i standardfysikken, i gangfart (last som holder, ganger bilen hvis ikke annet står):
+
+| Sted | Last | Fasiten holder | En rett vei holder | Ny fasit |
+|---|---|---|---|---|
+| Hyllebroen `bro1` (figur, ball) | 1 | 6 | 6 | nei, det første stedet er fortsatt en rett vei |
+| `kjokken1`, `barn1` | 1 | 3 | 0,5 | trekant over veien, med støtte av tre / tau ned til midten |
+| `barn2` | 7 | 10 | under 1 | to lange støtter av STÅL over en vei av TRE |
+| `hylle2`, `kjk2` | 5 | 6 | under 1 | trekantbro: vei av TRE, resten STÅL (et fagverk bare av TRE holder 4) |
+| `badebro_stang`, `leke_taarn`, `stue_oy`, `kjk6_enside`, `verksted_skjev` | som sted 18, 19, 17, 20 og 21 i Byggeskolen | | | samme som skolen (`gapSite` leser skolens scene) |
+| trapper og skrå broer (`trapp1`, `trapp2a`, `kjokk1`, `vippe1`, `vippe2a`, `bad1`, Kontrollbanen) | uendret | 3 til 28 | | nei |
+
+Stjernene i rommene startet på nytt én gang (`migrateRooms` i `skolestart_logic.js`); broene og brettene som er klart, røres ikke.
+
+**R451 (fra Rune): lik styrke og tydelige roller i alle 21 steder.** Dette er tallene som gjelder i skolen nå; tallene i punktene under (R407, R423) er historikk, og finnes bare i `tools/ref/bygglab_rom.*`, som motortestene bruker.
 - **Veien** er like svak som i Verkstedet (`grid.road`: tre ×0,36, stål ×0,062, hver støtte +0,7). En rett rad ryker derfor også av STÅL.
 - **Roller (`road.col`):** lange støtter av TRE knekker (×0,07 på knekklasten), så de må være av STÅL. TAU ryker i strekk (×0,12) før KABEL.
 - **Ekte støtte:** en del gjør veien sterkere bare når den kan holde den oppe: en stiv del ned til noe som står fast, eller hva som helst opp til noe som står fast. Et tau under veien teller ikke (før gjorde det det, og ga billige bygg som holdt uten å bære).
@@ -344,7 +357,7 @@ To egne brett (⚙ → Spill → Brett → «Runde 2: vanskeligere byggebrett»,
 
 ## Runde 2: Hyllebroen og Kjøkkenbroen (R124)
 To nye byggebrett (⚙ → Spill → Brett: `bro2` «Runde 2 · Hyllebro» og `kjokkenbro2` «Runde 2 · Kjøkkenbro», bak valget `buildround2`). Dagens `bro` og `kjokkenbro` er uendret. Scenene lages av grunnscenene med `node tools/make_round2b.mjs` (kjør på nytt hvis en grunnscene eller `round2_logic.js` endres), deretter `tools/validate_scene.mjs`, `tools/scene2level.mjs` og `tools/walk_route.mjs`. Data for stedene (gap, oppdrag, stjerner, referanse) ligger i `round2_logic.js` (`R2`), så brett og test deler dem.
-- **Større spenn:** gapet er 12 byggeenheter (60 cm, Hyllebroen, sted `hylle2`) og 16 (80 cm, Kjøkkenbroen, sted `kjk2`); dagens brett har 7. Rutenett er på (trinn 2) og oppdraget (`grid.stage`) har tung vekt (`massK` 18 og 11) og budsjett (80 og 110).
+- **Større spenn:** gapet er 12 byggeenheter (60 cm, Hyllebroen, sted `hylle2`) og 16 (80 cm, Kjøkkenbroen, sted `kjk2`); dagens brett har 7. Rutenett er på (trinn 2) og oppdraget (`grid.stage`) har tung vekt (`massK` 5 på begge etter R452) og budsjett (80 og 110).
 - **Variert last:** bil, robot og figur etter hverandre i samme prøve (Hyllebroen: bil, robot, figur; Kjøkkenbroen: robot, bil, figur). Bilen er den hardeste lasten.
 - **Bare fagverk i stål holder (målt, `node test_round2b.mjs`):** alle staver i tre gir etter, en rett rad (tre, stål eller tau) gir etter, og et fagverk med tre i veien gir etter. Referansen (fagverk i stål, to stjerner) og det billige fagverket (stål i veien og i en liten trekant, 3 stjerner) består alle tre lastene med margin (−40 % til +5 % vekt). Grensene ble funnet med den ekte fysikken (`build_phys.js`): bilen er avgjørende.
 - **To mål i ulik høyde:** delmålet «Nå flagget, eller den lave hylla» (`also`) teller både flagget øverst og en lavere hylle (`balkong`, `skap_lav`, 30 cm) som bare nås fra hylla etter broen. Valgfritt delmål «Bygg en bro» og «Samle 3 smuler».

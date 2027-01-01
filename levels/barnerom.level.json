@@ -961,13 +961,13 @@
   },
   {
    "id": "nattbord",
-   "text": "Gapet over lekebøtta\nFor langt å hoppe. Trykk BYGG, dra en bro fra nattbordet over til krakken, og trykk PRØV.",
+   "text": "Gapet over lekebøtta\nFor langt å hoppe. Trykk BYGG, dra en vei fra nattbordet over til krakken. Alene ryker den: bygg en trekant over den, heng midten i TAU og trykk PRØV.",
    "pos": [
     -6.6,
     13.3,
     -20.2
    ],
-   "en": "The gap over the toy bin\nToo far to jump. Press BUILD, drag a bridge from the nightstand across to the stool, and press TRY."
+   "en": "The gap over the toy bin\nToo far to jump. Press BUILD, drag a road from the nightstand across to the stool. Alone it breaks: build a triangle above it, hang the middle in ROPE and press TRY."
   },
   {
    "id": "gardin",
@@ -1220,12 +1220,21 @@
      "step": 1.75,
      "stars": {
       "three": {
-       "cost": 5,
-       "parts": 4
+       "cost": 9,
+       "parts": 5
       },
       "two": {
-       "cost": 8,
-       "parts": 6
+       "cost": 12,
+       "parts": 7
+      }
+     },
+     "road": {
+      "wood": 0.36,
+      "steel": 0.062,
+      "sup": 0.7,
+      "col": {
+       "wood": 0.07,
+       "rope": 0.12
       }
      },
      "stage": {
@@ -1237,11 +1246,15 @@
       "budget": 14
      },
      "solution": {
-      "name": "to deler av tre",
+      "name": "veien hengt i et tau fra en trekant av tre",
       "nodes": [
        [
         0,
         0
+       ],
+       [
+        0,
+        1.75
        ]
       ],
       "rods": [
@@ -1254,6 +1267,21 @@
         2,
         1,
         "wood"
+       ],
+       [
+        0,
+        3,
+        "wood"
+       ],
+       [
+        1,
+        3,
+        "wood"
+       ],
+       [
+        3,
+        2,
+        "rope"
        ]
       ]
      }
@@ -1267,6 +1295,10 @@
        [
         0,
         0
+       ],
+       [
+        0,
+        1.75
        ]
       ],
       "rods": [
@@ -1279,6 +1311,21 @@
         2,
         1,
         "wood"
+       ],
+       [
+        0,
+        3,
+        "wood"
+       ],
+       [
+        1,
+        3,
+        "wood"
+       ],
+       [
+        3,
+        2,
+        "rope"
        ]
       ]
      },

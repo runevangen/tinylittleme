@@ -117,14 +117,14 @@ const addShortcut = (s, k, { id, bottle, bottleAt, steps, stand, face, join, lab
     { id: 'smuler', type: 'crumbs', n: 5, label: 'Samle 5 smuler', en: 'Collect 5 crumbs' },
     { id: 'maur', type: 'stomp', n: 2, label: 'Knus to maur', en: 'Squash two ants' },
     { id: 'vegg', type: 'reach', on: 'vegghylle', gate: true, after: 'kasse', label: 'Nå vegghylla', en: 'Reach the wall shelf' }];                                                         // R23: delmål (goals.js)
-  { const bb = { grid: TRUSS40.grid, ref: { grid: TRUSS40.ref, best: TRUSS40.best } };   // R140: fagverk-oppdraget (laster, tung vekt, budsjett, stjerner og målte referanser) over 40 cm (tools/req_sites.mjs)
+  { const bb = { grid: TRUSS40.grid, ref: { grid: TRUSS40.ref } };   // R140: fagverk-oppdraget (laster, tung vekt, budsjett, stjerner og målte referanser) over 40 cm (tools/req_sites.mjs)
     s.build = { ...(load('barnerom').build || {}), sites: [{ id: 'barn2', label: 'Gapet over lekebøtta (fagverk)', at: [156, 39], y: 74, w: 100, h: 70, d: 20, anchors: [[-20, 0], [20, 0]], deck: [[-47.5, -20], [20, 47.5]], start: [-40, 0], goal: [40, 0],
       grid: JSON.parse(JSON.stringify(bb.grid)), need: 'truss',
-      ref: { placed: [], links: [], surfaces: [], grid: JSON.parse(JSON.stringify(bb.ref.grid)), best: JSON.parse(JSON.stringify(bb.ref.best)), route: ['gulv', 'bokstav_a', 'bokstav_b', 'lekekasse', 'dyne', 'nattbord', 'nattbok', '@bro', 'hylle_a', 'skrivebord', 'gardin', 'vinduskarm', 'vegghylle', 'spilleske', 'klesskap', 'hylle_b', 'hylle_c'] } }] };
+      ref: { placed: [], links: [], surfaces: [], grid: JSON.parse(JSON.stringify(bb.ref.grid)), route: ['gulv', 'bokstav_a', 'bokstav_b', 'lekekasse', 'dyne', 'nattbord', 'nattbok', '@bro', 'hylle_a', 'skrivebord', 'gardin', 'vinduskarm', 'vegghylle', 'spilleske', 'klesskap', 'hylle_b', 'hylle_c'] } }] };
     s.required = { site: 'barn2', dropShortcut: 'gele_barn', ease: { hylle_a: [136, 206, 80, 83, 20, 34], nattbok: [100, 136, 62, 74, 22, 44] },
       note: 'R140: gapet over lekebøtta er 40 cm og bare en bro med trekanter (fagverk) bærer. `ease` = den smale hylla som den sto før (balanser bortover), brukt når valget buildrequired er av. `dropShortcut`: hårgelé-trappa til skrivebordet ville gått forbi gapet, så den er tatt ut når bygging er påkrevd.',
       easeHints: { nattbord: 'Ny vei\nKrakken er borte. Gå opp på bøkene og balanser bortover den smale hylla over lekebøtta. Skyv stikken forsiktig.' } };
-    k.set('nattbord', { help: 'Bygg en bro\nGapet over lekebøtta er for langt, og én planke holder ikke. Trykk BYGG ved kanten, bruk TREKANT for å lage en stiv bro, og trykk PRØV.' });
+    k.set('nattbord', { help: 'Bygg en bro\nGapet over lekebøtta er for langt, og én planke holder ikke. Trykk BYGG ved kanten, legg veien i TRE, sett en stor TREKANT av STÅL over den, og trykk PRØV.' });
     s.goals = s.goals.map((g) => (g.id === 'maur' ? { id: 'bygg', type: 'flag', flag: 'barn2', label: 'Bygg en bro av trekanter (BYGG-knappen)', en: 'Build a bridge of triangles (BUILD button)' } : g)); }
   addShortcut(s, k, { id: 'gele_barn', bottle: 'hargele_barn', bottleAt: [165, 250], stand: [272.5, 214.5], face: [0, -1], join: 'skrivebord', steps: [[255, 290, 190, 210, 27], [255, 290, 170, 190, 46], [255, 290, 150, 170, 64]],
     label: 'Smør hårgelé og klatre opp trinnene til skrivebordet', en: 'Smear hair gel and climb the steps to the desk',
@@ -184,7 +184,7 @@ const addShortcut = (s, k, { id, bottle, bottleAt, steps, stand, face, join, lab
     s.required = { site: 'kjk6_enside', ease: easeBoxes, easeGoal,
       note: 'R140: gapet fra hylla til kjøleskapet er 40 cm, og alle festene sitter på hylla (R428, bare din side fra Byggeskolen). `ease` og `easeGoal` = kjøleskapet slik det sto før (to hopp, 23 cm), brukt når valget buildrequired er av.',
       easeHints: { kjoleskap: 'Kjøleskapet er flyttet\nOverskapet er kortere nå. Fra enden hopper du til den lille hylla, og derfra til kjøleskapet.' } };
-    k.set('kjoleskap', { help: 'Bygg en bro\nKjøleskapet har ingen fester. Trykk BYGG på den lille hylla, bygg broen ut som en kran fra din side og trykk PRØV.' });
+    k.set('kjoleskap', { help: 'Bygg en bro\nKjøleskapet har ingen fester. Trykk BYGG på den lille hylla, bygg broen ut som en kran fra din side, med lange støtter av STÅL, og trykk PRØV.' });
     s.goals = s.goals.map((g) => (g.id === 'smuler' ? { id: 'bygg', type: 'flag', flag: 'kjk6_enside', label: 'Bygg en kran ut til kjøleskapet (BYGG-knappen)', en: 'Build a crane out to the fridge (BUILD button)' } : g)); }
   addShortcut(s, k, { id: 'gele_kjokken', bottle: 'hargele_kjokken', bottleAt: [90, 255], stand: [292.5, 146.5], face: [0, -1], join: 'benk_o', steps: [[275, 310, 122, 142, 27], [275, 310, 102, 122, 45], [275, 310, 82, 102, 63], [275, 310, 62, 82, 80]],
     label: 'Smør hårgelé og klatre trappa opp til kjøkkenbenken', en: 'Smear hair gel and climb the stairs up to the counter',

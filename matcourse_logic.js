@@ -7,7 +7,7 @@ import { ropePaths, wheelWorks, winchLack } from './grid_wheel_logic.js';
 import { createSim } from './build_phys.js';
 import { famOpts } from './build_family.js';
 
-export const MC = { param: 'materialer', key: 'tlm.matkurs', road: { wood: 0.36, steel: 0.062, sup: 0.7 } /* som Verkstedet: en flat vei alene er svak */, speed: 2, hold: 1.4 };
+export const MC = { param: 'materialer', key: 'tlm.matkurs', road: { wood: 0.36, steel: 0.062, sup: 0.7, col: { wood: 0.07, rope: 0.12 } } /* som Verkstedet: en flat vei alene er svak */, speed: 2, hold: 1.4 };
 const X = 3.5, W = 'wood', R = 'rope', C = 'cable', up = (v) => [{ u: -X, v }, { u: X, v }], rail = [{ u: 0, v: X }];
 const flat = (m) => [[[-X, 0], [0, 0], m], [[0, 0], [X, 0], m]], flat4 = [-X, -1.75, 0, 1.75].map((u) => [[u, 0], [u + 1.75, 0], W]);
 const hang = (m) => [[[-X, X], [0, 0], m], [[X, X], [0, 0], m]], tail = (v) => [[[-X, X], [-5.25, v], R], [[X, X], [5.25, v], R]], wheels = [[[-X, X], 'wheel'], [[X, X], 'wheel']];

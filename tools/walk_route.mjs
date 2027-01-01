@@ -17,6 +17,7 @@ import { simDef as gridSimDef, simDefAuto as gridSimDefAuto, loadPass as gridLoa
 import { stageOf } from '../grid_stage.js';
 import { MOVE } from '../hero_move.js';
 import { requiredOf } from '../buildreq_logic.js';
+import { famOpts } from '../build_family.js';   // R452: prøves slik spillet gjør
 
 export function walkRoute(levelPath, { verbose = false, preset = 'mario', level = null, route = null, extraBoxes = [], helpers = true, only = null, wallJump = true, trace = null, traceEvery = 6, closedGates = false, solidDecor = true, stepUp = null } = {}) {   // R26: level/route/extraBoxes = gå en annen rute i et brett med et bygg (se test_buildworld.mjs)
   applyPreset(preset); Object.assign(P, { edgeGuard: helpers, autoJump: helpers, airSteady: helpers, magnet: helpers, holdGrab: helpers, shimmy: helpers, rollOn: helpers, carefulOn: helpers, ropeHeavy: helpers }); if (only) for (const k of only) P[k] = true;   // R32: helpers=false = streng modus (ingen sikte-hjelp)
@@ -144,9 +145,9 @@ export function gridBuiltRoute(L, site0, spec = null) {
   const stg = stageOf(site0), s = spec || site0.ref?.grid; if (!s || !stg || !site0.ref?.route) return { route: null, solids: [], why: 'stedet har ikke rutenett-referanse og oppdrag' };
   const site = JSON.parse(JSON.stringify(site0)), B = createBuild(site, {}, []); B.gridDeck = false; gridSetMode(B, 'grid');
   const ok = applySpec(B, s).ok; if (!ok) return { route: null, solids: [], why: 'fagverk-referansen kan ikke legges' };
-  const def = gridSimDefAuto(B).def, bad = stg.loads.map((l) => BP.runSim(def, { load: l, massK: stg.massK }).result).find((r) => r !== 'won');
+  const def = gridSimDefAuto(B).def, bad = stg.loads.map((l) => BP.runSim(def, { load: l, massK: stg.massK, ...famOpts(site), walk: true }).result).find((r) => r !== 'won');
   if (bad) return { route: null, solids: [], why: `referansen består ikke PRØV (${bad})` };
-  const solids = buildSolids(site, settledPlaced(gridSimDef(B)), { skip: new Set(gridLoadPass(B)) }), gr = gridRefRoute(site, solids), route = gr && refRoute(L, { ...site, ref: { ...site.ref, ...gr } });
+  const solids = buildSolids(site, settledPlaced(gridSimDef(B), famOpts(site)), { skip: new Set(gridLoadPass(B)) }), gr = gridRefRoute(site, solids), route = gr && refRoute(L, { ...site, ref: { ...site.ref, ...gr } });
   if (!route) return { route: null, solids, why: 'finner ikke ruta over bygget' };
   route.forEach((n, i) => { if (n.id.startsWith('@rutenett')) { n.stepUp = MOVE.stepOverMax; if (n.top > route[i - 1].top + 0.01) n.hop = true; } });   // langs bygget tråkker figuren over små trinn (spillets tråkkegrense), og trinn opp tas med hopp (også første stav)
   return { route, solids, why: '' };

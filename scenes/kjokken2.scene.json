@@ -71,7 +71,7 @@
       ],
       "confidence": 1,
       "photos": [],
-      "help": "Bygg en bro\nKjøleskapet har ingen fester. Trykk BYGG på den lille hylla, bygg broen ut som en kran fra din side og trykk PRØV."
+      "help": "Bygg en bro\nKjøleskapet har ingen fester. Trykk BYGG på den lille hylla, bygg broen ut som en kran fra din side, med lange støtter av STÅL, og trykk PRØV."
     },
     {
       "id": "kjoleskap_handtak",
@@ -1728,13 +1728,22 @@
             -20,
             0
           ],
+          "road": {
+            "wood": 0.36,
+            "steel": 0.062,
+            "sup": 0.7,
+            "col": {
+              "wood": 0.07,
+              "rope": 0.12
+            }
+          },
           "stars": {
             "three": {
-              "cost": 18,
+              "cost": 34,
               "parts": 12
             },
             "two": {
-              "cost": 21,
+              "cost": 38,
               "parts": 15
             }
           },
@@ -1742,12 +1751,12 @@
             "loads": [
               "car"
             ],
-            "massK": 1,
-            "famMassK": 5,
-            "budget": 24
+            "massK": 8,
+            "budget": 42
           },
           "mats": [
             "wood",
+            "steel",
             "rope"
           ],
           "solution": {
@@ -1806,12 +1815,12 @@
               [
                 6,
                 2,
-                "wood"
+                "steel"
               ],
               [
                 1,
                 7,
-                "wood"
+                "steel"
               ],
               [
                 7,
@@ -1821,7 +1830,7 @@
               [
                 7,
                 2,
-                "wood"
+                "steel"
               ],
               [
                 7,
@@ -1836,16 +1845,16 @@
               [
                 7,
                 4,
-                "wood"
+                "steel"
               ],
               [
                 8,
                 5,
-                "wood"
+                "steel"
               ]
             ]
           },
-          "loseKey": "lab.lose.enside",
+          "loseKey": "lab.lose.enside2",
           "idea": "enside"
         },
         "ref": {
@@ -1907,12 +1916,12 @@
               [
                 6,
                 2,
-                "wood"
+                "steel"
               ],
               [
                 1,
                 7,
-                "wood"
+                "steel"
               ],
               [
                 7,
@@ -1922,7 +1931,7 @@
               [
                 7,
                 2,
-                "wood"
+                "steel"
               ],
               [
                 7,
@@ -1937,12 +1946,12 @@
               [
                 7,
                 4,
-                "wood"
+                "steel"
               ],
               [
                 8,
                 5,
-                "wood"
+                "steel"
               ]
             ]
           },

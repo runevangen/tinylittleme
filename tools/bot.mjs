@@ -22,6 +22,7 @@ import { simDef as gridSimDef, simDefAuto as gridSimDefAuto, loadPass as gridLoa
 import { stageOf } from '../grid_stage.js';
 import { MOVE } from '../hero_move.js';
 import { needsBuild } from '../buildreq_logic.js';
+import { famOpts } from '../build_family.js';   // R452
 
 export const MODES = {
   streng: { helpers: false, only: ['autoJump', 'holdGrab'], wallJump: false },     // autoJump/holdGrab = knappene HOPP og GREP holdt riktig
@@ -68,8 +69,8 @@ export function plansOf(L) {
     const g = site0.ref?.route && playGridOf(site0); if (!g) continue;
     const site = { ...JSON.parse(JSON.stringify(site0)), grid: g }, B = createBuild(site, {}, []); B.gridDeck = false;
     const ok = applySpec(B, rowSpec(site)).ok, def = ok && gridSimDef(B), loads = ['figure', ...(site.loads || [])];
-    const bad = !ok ? 'rutenett-referansen kan ikke legges' : loads.map((l) => BP.runSim(def, { load: l }).result).find((r) => r !== 'won');
-    const solids = bad ? [] : BW.buildSolids(site, BP.settledPlaced(def), { skip: new Set(gridLoadPass(B)) }), gr = gridRefRoute(site, solids), route = gr && BW.refRoute(L, { ...site, ref: { ...site.ref, ...gr } });
+    const bad = !ok ? 'rutenett-referansen kan ikke legges' : loads.map((l) => BP.runSim(def, { load: l, ...famOpts(site), walk: true }).result).find((r) => r !== 'won');
+    const solids = bad ? [] : BW.buildSolids(site, BP.settledPlaced(def, famOpts(site)), { skip: new Set(gridLoadPass(B)) }), gr = gridRefRoute(site, solids), route = gr && BW.refRoute(L, { ...site, ref: { ...site.ref, ...gr } });
     if (route) route.forEach((n, i) => { if (n.id.startsWith('@rutenett') && n.top > route[i - 1].top + 0.01) n.hop = true; });   // stavene danner små trinn (en hengebro): oppover hopper figuren (HOPP) fra trinn til trinn
     plans.push({ id: `bygg:${site.id}:rutenett`, kind: 'bygg', route: route || site.ref.route.map(() => null), site, solids,  simFail: bad ? `rutenett-referansen består ikke PRØV (${bad})` : route ? '' : 'finner ikke ruta over rutenett-bygget' });
   }

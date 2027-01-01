@@ -9,6 +9,7 @@ import * as BL from './build_logic.js';
 import * as G from './grid_logic.js';
 import * as BP from './build_phys.js';
 import * as GS from './grid_stage.js';
+import * as FB from './build_family.js';
 import { STARS2_DATA } from './stars2_data.js';
 import { requiredOf } from './buildreq_logic.js';
 import { makeT, DICT_KEYS } from './i18n.js';
@@ -45,7 +46,7 @@ for (const id of LEVELS) {
     const st = GS.stageOf(site), B = BL.createBuild(clone(site), {}, []); B.gridDeck = false; G.setMode(B, 'grid');
     assert.equal(B.rg.rods.filter((q) => !q.deck).length, 0, `${id}: tomt før VIS MEG`);
     const res = H.applyShowGrid(B, site); assert.ok(res.ok && res.rods >= (site.need ? 5 : 2), `${id}: VIS MEG legger ${res.rods} staver`);
-    assert.ok(st.loads.every((l) => BP.runSim(G.simDefAuto(B).def, { load: l, massK: st.massK }).result === 'won'), `${id}: løsningen består alle laster`);
+    assert.ok(st.loads.every((l) => BP.runSim(G.simDefAuto(B).def, { load: l, massK: st.massK, ...FB.famOpts(site), walk: true }).result === 'won'), `${id}: løsningen består alle laster`);
     // ett steg for ANGRE: tilbake til tomt
     assert.ok(B.history.length >= 1, `${id}: kan angres`);
   } else {
@@ -53,7 +54,7 @@ for (const id of LEVELS) {
     assert.ok(H.applyShowGrid({ site }, site).ok === false, 'klassisk legges ikke som rutenett');
   }
 }
-assert.deepEqual([kinds.barnerom, kinds.kjokken, kinds.bad2, kinds.barnerom2, kinds.kjokken2, kinds.leke, kinds.stue, kinds.verksted], ['any', 'prop', 'slope', 'truss', 'enside', 'taarn', 'oy', 'skjev']); assert.ok(H.hintKind(null) === 'any');
+assert.deepEqual([kinds.barnerom, kinds.kjokken, kinds.bad2, kinds.barnerom2, kinds.kjokken2, kinds.leke, kinds.stue, kinds.verksted], ['truss' /* R452: en rett vei holder ikke bilen */, 'prop', 'slope', 'truss', 'enside', 'taarn', 'oy', 'skjev']); assert.ok(H.hintKind(null) === 'any');
 assert.ok(/trekant/i.test(T('bh.hint.truss')), 'Prøv en trekant her');
 
 // 4) sekvensen

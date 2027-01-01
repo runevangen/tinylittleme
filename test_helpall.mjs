@@ -2,6 +2,7 @@
 // Bevis: hvilke steder som får hjelpen (helpFor: alle byggesteder på vanlige brett, ikke Byggeskolen, valgene buildhelp og buildhelpall), at hvert sted har en ferdig løsning
 // (rutenett: fasiten `grid.solution` fra R310 legges med VIS MEG og består alle lastene; klassisk: referansebygget består prøven og delene finnes i brettet), hinttekster på
 // norsk og engelsk som nevner knappene (ikke taster), og hektene i build.js og main.js (delt kode, ingen kode per brett). VIS LØSNING i Byggeskolen er uendret (labhint_logic.js).
+import * as FB from './build_family.js';
 import { KLASSISK, klassiskText } from './testdata/klassisk.mjs';   // R362: klassiske steder som testdata
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -51,7 +52,7 @@ for (const { id, L, s } of plain) {
     const st = GS.stageOf(s), B = BL.createBuild(clone(s), {}, []); B.gridDeck = false; G.setMode(B, 'grid');
     assert.equal(H.refPartsReady(s, { have: [], types: {} }), true, `${tag}: rutenett trenger ingen funne deler`);
     const res = H.applyShowGrid(B, s); assert.ok(res.ok && res.rods === s.grid.solution.rods.length, `${tag}: VIS MEG legger ${res.rods} staver`); assert.ok(B.history.length >= 1, `${tag}: kan angres`);
-    const def = G.simDefAuto(B).def; for (const l of st.loads) { const r = BP.runSim(def, { load: l, massK: st.massK }); assert.equal(r.result, 'won', `${tag}: løsningen bærer ${l} (${r.reason})`); }
+    const def = G.simDefAuto(B).def; for (const l of st.loads) { const r = BP.runSim(def, { load: l, massK: st.massK, ...FB.famOpts(s), walk: true }); assert.equal(r.result, 'won', `${tag}: løsningen bærer ${l} (${r.reason})`); }
     assert.equal(GS.judge(s, st, B.placed, B.links, { loadsDone: true }).over, false, `${tag}: innenfor budsjettet`);
     nGrid++;
   } else {

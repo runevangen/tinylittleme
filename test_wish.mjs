@@ -39,7 +39,7 @@ t('gangen: ser, tar, bærer hjem, ferdig, og start på nytt', () => {
 });
 t('hjemturen: fasiten holder, men en bro som består PRØV kan ryke med batteriet', () => {
   const H = +(base * WISH.heavy).toFixed(2); assert.equal(run(rods, base).ok, true); assert.equal(run(rods, H).ok, true);
-  const weak = rods.filter((_, i) => i !== 10); assert.equal(run(weak, base).ok, true); const r = run(weak, H); assert.equal(r.ok, false); assert.ok(Math.abs(r.u) <= 6, 'ryker i gapet');
+  const weak = rods.filter((_, i) => i !== 8); assert.equal(run(weak, base).ok, true); const r = run(weak, H); assert.equal(r.ok, false); assert.ok(Math.abs(r.u) <= 6, 'ryker i gapet');
   assert.equal(heavyBreak(r, r.u + 0.2), true); assert.equal(heavyBreak(r, r.u - 2, r.u + 2), true, 'også når et bilde er langt'); assert.equal(heavyBreak(r, r.u + 3, r.u + 2), false); assert.equal(heavyBreak({ ok: true, u: null }, 0), false);
 });
 t('PRØV blir like tung mens batteriet skal hjem, og lett igjen etterpå', () => {

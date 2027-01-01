@@ -254,6 +254,15 @@
        "parts": 11
       }
      },
+     "road": {
+      "wood": 0.36,
+      "steel": 0.062,
+      "sup": 0.7,
+      "col": {
+       "wood": 0.07,
+       "rope": 0.12
+      }
+     },
      "stage": {
       "loads": [
        "figure"
