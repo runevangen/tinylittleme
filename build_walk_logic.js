@@ -85,3 +85,5 @@ export const maxStress = (parts = []) => parts.reduce((m, p) => (p.broken ? m : 
 // hold fingeren: venstre = saktere, høyre = fortere, midten = ingenting
 export function holdZone(x, W) { const e = WALKV.hold.edge; return x < W * e ? 'slow' : x > W * (1 - e) ? 'fast' : null; }
 export const holdK = (zone) => (zone === 'slow' ? WALKV.hold.slow : zone === 'fast' ? WALKV.hold.fast : 1);
+// R453: på en fjærbro bøyer han knærne før hoppet (dist: så langt før satsen) og når han lander (since: s siden landingen). 0 = rett, 1 = dypt
+export const leapCrouch = ({ u = 0, leapAt = 0, leap }, since = Infinity) => (leap !== undefined ? 0 : since < 0.35 ? 1 - since / 0.35 : since === Infinity && u < leapAt && leapAt - u < 0.5 ? 1 - (leapAt - u) / 0.5 : 0);

@@ -1,6 +1,7 @@
 // R439: VERKSTED, visning (DOM): kortet i VELG BRETT og panelet i byggeskjermen (gapet, sekken, lagrede broer og egen utfordring). Reglene står i verk_logic.js.
 import { VERK, VERK_IDS, readVerk, writeVerk, cleanCh, chLimits, chActive, applyCh, addSave, renameSave, removeSave, saveGrid, useSave } from './verk_logic.js';
 import { VT_TASKS, VT_IDS, vtOf, vtNext, vtCh, vtLack, vtCm, applyTask, cleanTask, cleanDone, roadRods, sagNow } from './verktask_logic.js';   // R446
+import { LEAP } from './build_phys.js';
 import { thumbOf } from './mybridges_logic.js';
 import { SACK } from './build_sack_logic.js';
 import { BT_IDS, typeOf, addType, typesHtml, btCss } from './brotype_logic.js';   // R453
@@ -133,5 +134,5 @@ export function createVerk(ctx) {
     render();
   }
   const sync = () => { for (const s of ctx.sites) applyTask(s, st.task, st.ch[s.id]); };   // etter innlasting, så en stavgrense aldri fjerner staver fra det du bygde sist
-  return { sync, toggle, save, load, act, sackName, get lv() { return lvNow(); }, get ch() { return chNow(); }, get task() { return taskNow()?.id || null; }, taskName: () => T('vt.name.' + taskNow().id), taskSay: () => T('vt.say.' + taskNow().id), startTask, tryStart, tryStep, judge, lackText, wonText, typeText, typesInfo, get type() { return got?.type || ''; }, get state() { return st; }, get open() { return open; }, reset: () => { if (open) toggle(false); } };
+  return { sync, toggle, save, load, act, sackName, get lv() { return lvNow(); }, get ch() { return chNow(); }, get task() { return taskNow()?.id || null; }, taskName: () => T('vt.name.' + taskNow().id), taskSay: () => T('vt.say.' + taskNow().id), startTask, tryStart, tryStep, judge, lackText, wonText, typeText, typesInfo, leap: () => { const h = Math.abs(ctx.getSite().anchors[0].u); return typeOf(ctx.getB().rg, h) === 'fjaer' ? { leap: { u: -h - LEAP.before } } : {}; }, get type() { return got?.type || ''; }, get state() { return st; }, get open() { return open; }, reset: () => { if (open) toggle(false); } };
 }

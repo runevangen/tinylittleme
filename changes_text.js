@@ -1,6 +1,7 @@
 // R146: NYTT-menyen på to språk. id (fra changes_data.js) → [kortere norsk tittel eller null (da brukes title i changes_data.js), engelsk tittel, engelsk «slik tester du»].
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
+  'r453-fjaerbro': [null, 'Workshop: build a spring bridge, and Tiny jumps onto it.', 'Press WORKSHOP in the menu and pick Medium gap. Build a road of WOOD, and put a SPRING from each anchor on the floor straight up to the road. Press TRY.'],
   'r453-brotyper': [null, 'Workshop: build an arch bridge, a hanging bridge and a crane bridge, and earn a star for each on every gap.', 'Press WORKSHOP in the menu and pick a gap. Press i to see drawings of the three ways. Build one and press TRY.'],
   'r452-skilt': [null, 'The big i circle behind the bridge is gone while you build.', 'Open the kids room, walk to the gap over the toy bin and tap BUILD. The signs in the room stay hidden until you leave.'],
   'r452-likt': [null, 'The same rules everywhere: parts are as strong in the rooms and the Workshop as in the Building school.', 'Tap WORKSHOP in the menu and pick a gap. Build a flat road of WOOD, pick the heaviest pack and tap TRY: it breaks. Add supports of STEEL and try again.'],

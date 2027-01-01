@@ -35,6 +35,7 @@ export const solverOf = (def, opts = {}) => (opts.solver ? opts.solver : STIFF.o
 export const G = 32;                    // tyngde (enheter/s²); en enhet = 5 cm, men spillet skal føles tungt og lesbart
 export const FIG_R = 0.4;               // testfigurens radius
 export const FIG_SPEED = 3.4, FIG_HOP = 11.5;
+export const LEAP = { vy: 10.5, vx: 3.6, before: 0.45, air: 0.66 };   // R453: satsen på en fjærbro: fart opp og fram, hvor langt før kanten han tar den, og hvor lenge han er i lufta over en flat vei (s)
 export const SETTLE = 0.25;              // først en rolig start så overlapp og tyngde setter seg
 export const MAX_T = 30;
 // R292: broen knirker tidligere og oftere jo mer den belastes (bare lyd-hendelser, fysikken er lik)
@@ -420,12 +421,20 @@ export function createSim(def, opts = {}) {
       }
     }
   }
+  // R453 (fra Rune): på en fjærbro hopper tiny ned på broen i stedet for å gå ut på den, og fjærene tar støtet. opts.leap = { u }: her tar han sats. Gir true mens han er i lufta.
+  const leapAt = opts.leap && Number.isFinite(opts.leap.u) ? opts.leap.u : null;
+  function leapStep(V, h) {
+    if (leapAt === null || V.k) return false;
+    if (!V.leap) { if (!V.sup || vx0(V) < leapAt) return false; V.leap = 1; V.leapT = 0; for (const i of V.idx) { P[i].vy = LEAP.vy; P[i].vx = LEAP.vx; } events.push({ type: 'leap', u: vx0(V), v: vy0(V), t: state.t }); return true; }
+    if (V.leap !== 1) return false; V.leapT += h; if (V.leapT > 0.15 && V.sup) { V.leap = 2; V.hopCd = 0.45; events.push({ type: 'land', u: vx0(V), v: vy0(V), t: state.t }); return false; }
+    return true;
+  }
   function substep(h) {
     // fart og posisjon
     const drive = state.state === 'run' && !HO && tt() >= SETTLE && !opts.hold;   // hold: figuren står stille (brukes til å finne hvor delene lander, se settledPlaced)
     for (const V of veh) {
       if (!V.live) { if (drive && tt() >= V.at) release(V); else continue; }
-      if (drive) { const stop = vx0(V) >= V.park, wk = walkK(vx0(V), V), tgt = stop ? 0 : driveSpeed(loadId, tt()) * wk, ac = stop && V.sup ? 20 : (V.sup ? LD.acc : LD.accAir) / wk; /* R292: i gangfart er drivkraften fra stillestående den samme (acc / k), så tiny kommer opp bakker og over kanter som før */ /* forbi parkeringsplassen (kolonnen): brems hardt */ for (const i of V.idx) P[i].vx += (tgt - P[i].vx) * Math.min(1, ac * h); if (V.sup && V.blk && V.hopCd <= 0 && LD.hop > 0 && !(XB > 0 && V.soft)) { const x = vx0(V); V.hopN = V.hopX !== undefined && Math.abs(x - V.hopX) < CLIMB.near && def.climb && !V.wasSoft && vy0(V) >= goal.v + WR - CLIMB.depth - (WK ? WK.depth : 0) && !links.some((l) => l.broken) && !bodies.some((q) => q.broken || q.shattered) ? (V.hopN || 0) + 1 : 0; V.hopX = x; const hv = Math.min(LD.hop * (1 + CLIMB.k * V.hopN), Math.sqrt(LD.hop * LD.hop + 2 * G * CLIMB.h)); for (const i of V.idx) P[i].vy = hv; V.hopCd = 0.45; if (XB > 0) { V.hopV = hv; V.hopCap = HOP_CAP; } events.push({ type: 'hop', u: x, v: vy0(V), ...(V.hopN ? { climb: V.hopN } : {}) }); } /* R285: står lasten fast på samme sted, blir hvert hopp høyere (klatring over en kant), men bare så lenge broen er hel (ingen del eller kobling har røket) og den ikke har kjørt på snor/kabel (slakk vei er ikke en bro) */ }
+      if (drive) { const stop = vx0(V) >= V.park, wk = walkK(vx0(V), V), air = leapStep(V, h), tgt = stop ? 0 : air ? LEAP.vx : driveSpeed(loadId, tt()) * wk, ac = air || (stop && V.sup) ? 20 : (V.sup ? LD.acc : LD.accAir) / wk; /* R292: i gangfart er drivkraften fra stillestående den samme (acc / k), så tiny kommer opp bakker og over kanter som før */ /* forbi parkeringsplassen (kolonnen): brems hardt */ for (const i of V.idx) P[i].vx += (tgt - P[i].vx) * Math.min(1, ac * h); if (!air && V.sup && V.blk && V.hopCd <= 0 && LD.hop > 0 && !(XB > 0 && V.soft)) { const x = vx0(V); V.hopN = V.hopX !== undefined && Math.abs(x - V.hopX) < CLIMB.near && def.climb && !V.wasSoft && vy0(V) >= goal.v + WR - CLIMB.depth - (WK ? WK.depth : 0) && !links.some((l) => l.broken) && !bodies.some((q) => q.broken || q.shattered) ? (V.hopN || 0) + 1 : 0; V.hopX = x; const hv = Math.min(LD.hop * (1 + CLIMB.k * V.hopN), Math.sqrt(LD.hop * LD.hop + 2 * G * CLIMB.h)); for (const i of V.idx) P[i].vy = hv; V.hopCd = 0.45; if (XB > 0) { V.hopV = hv; V.hopCap = HOP_CAP; } events.push({ type: 'hop', u: x, v: vy0(V), ...(V.hopN ? { climb: V.hopN } : {}) }); } /* R285: står lasten fast på samme sted, blir hvert hopp høyere (klatring over en kant), men bare så lenge broen er hel (ingen del eller kobling har røket) og den ikke har kjørt på snor/kabel (slakk vei er ikke en bro) */ }
       V.hopCd -= h; if (V.soft) V.wasSoft = true; V.supW = (V.supW || 0) > 0 ? V.supW - 1 : 0; if (V.sup) V.supW = SUPW; V.sup = false; V.on = -1; V.blk = false; V.soft = false;
     }
     const calm = tt() < SETTLE, ease = (NSUB > SUB || XB > 0) && tt() < SETTLE + STIFF.ease ? Math.max(0, (tt() - SETTLE) / STIFF.ease) : 1;   // R297: med stiv løser slippes broen mykt etter den rolige starten (ellers gir første fall et støt som knekker staver som holder)
@@ -690,7 +699,7 @@ export function createSim(def, opts = {}) {
   // visning: planker som kjeder (synlig nedbøyning), klosser som rektangler, koblinger, testfiguren
   // lasten slik tegningen vil ha den: midtpunkt, fart og (bilen) helling og hjulene
   const figOf = (V) => {
-    const u = vx0(V), v = vy0(V), f = { u, v, r: LD.r, vx: vvx(V), vy: vvy(V), supported: SUPW ? V.sup || V.supW > 0 : V.sup, load: loadId, roll: u / WR };
+    const u = vx0(V), v = vy0(V), f = { u, v, r: LD.r, vx: vvx(V), vy: vvy(V), supported: SUPW ? V.sup || V.supW > 0 : V.sup, load: loadId, roll: u / WR, ...(leapAt !== null && !V.k ? { leapAt, ...(V.leap === 1 ? { leap: Math.min(1, V.leapT / LEAP.air) } : {}) } : {}) };
     if (AX) { const a = P[V.idx[0]], b = P[V.idx[1]]; f.rot = Math.atan2(b.y - a.y, b.x - a.x); f.wr = WR; f.axle = AX; f.wheels = [{ u: a.x, v: a.y }, { u: b.x, v: b.y }]; }
     return f;
   };
