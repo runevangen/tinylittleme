@@ -57,8 +57,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 **Bakgrunn/Krav:** samme `road` og materialroller i alle rom, med last og poenggrense målt på nytt. **Ferdig når:** som R451, for hvert rom.
 **Ferdig (Runes valg 01.01.2027: alt i samme versjon, stjernene i rommene starter på nytt):** rommene, Verkstedet og materialstedene har samme `road` som skolen. Målingene står i `docs/NIVAER.md`.
 
-### [ ] R453 · Fra Rune: nye brotyper, flere løsninger per sted og nye utfordringer (skisser godkjent)
+### [ ] R453 · Del 1 ute i v2.534 (Verkstedet) · Fra Rune: nye brotyper, flere løsninger per sted og nye utfordringer (skisser godkjent)
 **Avklart med Rune 01.01.2027:** først i Verkstedet (de tre gapene), runde 1 er buebro, hengebro og kranbro, så vindebro, svingbro og fjærbro, så Pause og Gapet endrer seg. Ett merke per type og gap, og små tegninger bak ⓘ av typene som er mulige der. Målt: alle tre kan holde MONSTERSEKK på gap 1 og 2 når veggene får fester, mens en flat bro ryker; på gap 3 må hengebro og kranbro tilpasses.
+**Del 1 ferdig (v2.534):** buebro, hengebro og kranbro på alle tre gapene, med merker og tegninger. **Igjen:** vindebro, svingbro og fjærbro, så Pause og Gapet endrer seg.
 **Krav:** seks brotyper: buebro, hengebro, kranbro, vindebro, svingbro, fjærbro. Merke for hver måte et sted er løst på. Utfordringer: Pause (Tiny stopper midt på og setter ned sekken) og Gapet endrer seg (kanten sklir ut etter hver runde, bygg til). Ikke vind.
 
 ### [x] R454 · Fra Rune: roboten ved målet blir kunden (v2.528)

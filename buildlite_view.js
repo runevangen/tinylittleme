@@ -56,14 +56,14 @@ export function drawChip(g2, { mat, len, cost, x, y, alpha = 1 }) {
 }
 
 // (i)-knappen: åpner en boble med steglinja, hjelpelinja og ikonforklaringen. ctx: { root, T, logEv, buzz, count(), isSim(), texts(): { step, hint } }
-export function createLite({ root, T, logEv, buzz, count, texts, onToggle, progress, askOn }) {
+export function createLite({ root, T, logEv, buzz, count, texts, onToggle, progress, askOn, more }) {
   let s = liteInit(), shownOnce = false, lastOn = null, lastWords = null, asking = false; const ask = createAsk();
   const btn = root.querySelector('.litei'), bub = root.querySelector('.litebub');
   const peak = () => root.querySelector('.pkinfo.on');
   const legend = () => (isCalmText() && !count() ? '' : T('lite.legend'));   // R419: ikonene forklares først når noe er bygget
   const paint = () => {
     if (!btn) return; btn.classList.toggle('open', s.open); btn.setAttribute('aria-label', T('lite.aria')); btn.setAttribute('aria-expanded', s.open ? 'true' : 'false');
-    if (bub) { bub.classList.toggle('on', s.open && isLite()); if (s.open) bub.textContent = helpText({ ...texts(), legend: legend() }); }
+    if (bub) { bub.classList.toggle('on', s.open && isLite()); if (s.open) { const t = helpText({ ...texts(), legend: legend() }), x = more?.() || ''; if (x) { if (bub.seen !== t + x) { bub.seen = t + x; bub.textContent = t; const d = document.createElement('div'); d.innerHTML = x; bub.appendChild(d); } } else { bub.seen = ''; bub.textContent = t; } } }   /* R453: tegninger under teksten */
   };
   const set = (n, why) => { if (n === s) return; const was = s.open; s = n; if (s.open !== was) logEv('bygg', liteLog(s.open ? '(i) åpnet' : '(i) lukket', why || '')); if (s.open !== was) { askTap(ask, performance.now()); blink(false); } paint(); };
   function blink(v) { if (v === asking) return; asking = v; btn?.classList.toggle('ask', v); if (v) logEv('bygg', `(i) blinker: ${CTX.blinkMs / 1000} s uten framgang`); }   // R419

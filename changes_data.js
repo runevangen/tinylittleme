@@ -2,6 +2,7 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r453-brotyper', version: '2.534', date: '2027-01-01', title: 'Verkstedet: bygg buebro, hengebro og kranbro, og få et merke for hver på hvert gap.', how: 'Trykk VERKSTED i menyen og velg et gap. Trykk i for å se tegninger av de tre måtene. Bygg en av dem og trykk PRØV.', level: 'bygglab', spot: null },
   { id: 'r452-skilt', version: '2.533', date: '2027-01-01', title: 'Den store i-sirkelen bak broen er borte når du bygger.', how: 'Åpne Barnerommet, gå til gapet over lekebøtta og trykk BYGG. Skiltene i rommet er skjult til du går ut igjen.', level: 'barnerom', spot: null },
   { id: 'r452-likt', version: '2.533', date: '2027-01-01', title: 'Like regler overalt: delene er like sterke i rommene og Verkstedet som i Byggeskolen.', how: 'Trykk VERKSTED i menyen og velg et gap. Bygg en rett vei av TRE, velg den tyngste sekken og trykk PRØV: den ryker. Legg til støtter av STÅL og prøv igjen.', level: 'bygglab', spot: null },
   { id: 'r456-avis', version: '2.532', date: '2027-01-01', title: 'Avisen GULVPOSTEN kommer når broen holder, med et bilde av Tiny på broen din.', how: 'Åpne Byggeskolen, sted 4. Bygg en bro og trykk PRØV. Trykk TYNGRE SEKK for en ny overskrift, og trykk på avisen for å legge den bort.', level: 'bygglab', spot: null },

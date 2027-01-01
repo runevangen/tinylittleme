@@ -650,7 +650,7 @@ export function createBuildMode({ onHeavyBreak = null, getClipSrc = null, getAud
   const newsOn = () => !!active && !!sim && simDone && !replaying && !clip && sim.state.state === 'won' && !sack.done?.broke;
   function newsNow() {
     if (!newsOn()) return null;
-    if (news.run !== sim) { news.run = sim; news.key = news.last = pickHeadline(headlines({ more: !!loadMore, over: winOver, lack: !!winMat, lv: sack.done ? sack.done.best : verk ? verk.lv : 0, close: !!famSum?.close, stars: verk ? 0 : winRes?.stars || 0, how: getB(active).rg?.rods?.some((r) => r.mat === 'spring') ? 'spring' : winReply(getB(active)) }), news.last); }
+    if (news.run !== sim) { news.run = sim; news.key = news.last = pickHeadline(headlines({ more: !!loadMore, over: winOver, lack: !!winMat, lv: sack.done ? sack.done.best : verk ? verk.lv : 0, close: !!famSum?.close, type: verk?.type, stars: verk ? 0 : winRes?.stars || 0, how: getB(active).rg?.rods?.some((r) => r.mat === 'spring') ? 'spring' : winReply(getB(active)) }), news.last); }
     return { run: sim, title: T(news.key) };
   }
   // bildet: null, eller kameraet avisen vil ha for ett ekstra bilde før spillets eget tegnes (main.js). Bare når broen står i 3D-verdenen (filmkameraet), ellers vises avisen uten bilde.
@@ -684,7 +684,7 @@ export function createBuildMode({ onHeavyBreak = null, getClipSrc = null, getAud
   const famInfo = () => (sim && simDone && !replaying ? famInfoLines(famMode, famSum).map((l) => T(l.key, l.vars)).join('\n') : '');
   const liteCount = () => { const B = active ? getB(active) : null; return !B ? 0 : isGrid(B) ? (B.rg ? B.rg.rods.filter((r) => !r.deck).length : 0) : B.placed.length; };
   const lite = createLite({ root, T, logEv, buzz, count: liteCount, texts: () => ({ task: isCalmText() && lab && active ? labLine().replace(/([.!?] )(\p{Ll})/gu, (m, a, b) => a + b.toUpperCase()) : '', step: root.querySelector('.bhstep')?.textContent || '', hint: [hintEl.textContent || '', lhStepsText(), calmExtra()].filter(Boolean).join(' '), peak: '' }),
-    progress: () => { const B = active ? getB(active) : null; return `${active?.id}|${liteCount()}|${B?.history?.length || 0}`; }, askOn: () => getGridHint(), onToggle: (open) => { if (open && mcourse) { lite.press(); mcourse.toggle(true); return; } if (open && isCalmText()) bux.replayHand(); } });
+    progress: () => { const B = active ? getB(active) : null; return `${active?.id}|${liteCount()}|${B?.history?.length || 0}`; }, askOn: () => getGridHint(), more: () => (verk ? verk.typesInfo() : ''), onToggle: (open) => { if (open && mcourse) { lite.press(); mcourse.toggle(true); return; } if (open && isCalmText()) bux.replayHand(); } });
   const calmExtra = () => (!isCalmText() ? '' : [!liteCount() && grid.on() ? T('grid.roadGhost') + '.' : '', liteCount() && walkOn() ? T('walk.hold') : '', innerHeight > innerWidth ? T('buxl.banner') + '.' : ''].filter(Boolean).join('\n'));   // R419: det som før sto på skjermen   // R236: (i)-knappen for all hjelp
   const clr = createClear({ root, T, logEv, buzz, getOn: () => !!getClear() && !!active && bux.on(), hasBuilt: () => !!active && hasBuilt(getB(active)), isSim: () => !!sim, onClear: () => act.clearAll() });   // R239: SLETT ALT (søppelbøtte i hjørnet)
   const vpg = createViewportGuard({ root, getAdj: () => getTapAdj(), logEv, isActive: () => !!active });   // R231
@@ -728,7 +728,7 @@ export function createBuildMode({ onHeavyBreak = null, getClipSrc = null, getAud
     afterApply: () => { grid.reset(); sel = null; selLink = null; syncSnap(getB(active)); audio?.bpop?.(); trayRender(); labels(); onChange?.(); }, changed: () => { stageNow(); trayRender(); labels(); grid.sync(); onChange?.(); } });
   if (matOn && lab) mcourse = createMatCourse({ root, T, logEv, store: st0, sites: labSites, getSite: () => active, goTo: (s) => siteGoTo(s), passed: () => gPass(), isSim: () => !!sim, stopSim: () => stopSim('materialkort') });   // R444
   const verkBreaks = () => chBreaks(verk.ch, { rods: getB(active).rg?.rods || [], cost: winRes ? winRes.cost : 0 });
-  const verkTitle = () => { if (verk.task) return verk.wonText(); const b = verkBreaks(); return b.length ? T('verk.heldBut', { why: b.map((k) => T('verk.why.' + k)).join(', ') }) : T(chActive(verk.ch) ? 'verk.won' : 'verk.held', { name: verk.sackName(verk.lv) }); };
+  const verkTitle = () => { if (verk.task) return verk.wonText(); const b = verkBreaks(); return b.length ? T('verk.heldBut', { why: b.map((k) => T('verk.why.' + k)).join(', ') }) : !chActive(verk.ch) && verk.typeText() ? verk.typeText() : T(chActive(verk.ch) ? 'verk.won' : 'verk.held', { name: verk.sackName(verk.lv) }); };
   const bnList = () => (lab ? labSites : sites), bnName = (s) => (lab ? labNm(s) : (s.label || s.id));
   const loseKeyNow = () => loseKeyFor(getB(active), active) || (storyNow() ? storyKeys(active.lab.story).lose : ''), kundeLose = () => { const k = loseKeyNow(); return k ? T(k) : ''; };
   function bnState() {

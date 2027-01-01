@@ -3,11 +3,11 @@
 export const AVIS = { ratio: 1.6, w: 480, h: 300, maxW: 300, minPhoto: 84, photoK: 0.52, gap: 8 };
 // måten broen er bygd på (svaret fra winReply i kunde_logic.js) -> overskrift
 const HOW = { cable: 'cable', rope: 'rope', steel: 'steel', prop: 'prop', trussSteel: 'truss', truss: 'truss', spring: 'spring' };
-export const AVIS_KEYS = ['more', 'over', 'held', 'sack1', 'sack2', 'sack3', 'near', 'three', 'cable', 'rope', 'steel', 'prop', 'truss', 'spring', 'plain1', 'plain2', 'plain3'].map((k) => 'avis.' + k);
-// hvilke overskrifter som er sanne for denne turen. more: flere laster igjen, over: for dyr, lack: holdt, men ikke på måten stedet ba om, lv: sekken han bar (0–3), how: nøkkelen fra winReply
-export function headlines({ more = false, over = false, lack = false, lv = 0, close = false, stars = 0, how = '' } = {}) {
+export const AVIS_KEYS = ['more', 'over', 'held', 'sack1', 'sack2', 'sack3', 'near', 'three', 'cable', 'rope', 'steel', 'prop', 'truss', 'spring', 'bue', 'heng', 'kran', 'plain1', 'plain2', 'plain3'].map((k) => 'avis.' + k);
+// hvilke overskrifter som er sanne for denne turen. more: flere laster igjen, over: for dyr, lack: holdt, men ikke på måten stedet ba om, lv: sekken han bar (0–3), how: nøkkelen fra winReply, type: brotypen i Verkstedet (R453)
+export function headlines({ more = false, over = false, lack = false, lv = 0, close = false, stars = 0, how = '', type = '' } = {}) {
   if (more) return ['avis.more']; if (lack) return ['avis.held']; if (over) return ['avis.over'];
-  if (lv > 0) return ['avis.sack' + Math.min(3, lv)];
+  const bt = type ? ['avis.' + type] : []; if (lv > 0) return [...bt, 'avis.sack' + Math.min(3, lv)]; if (bt.length) return bt;
   const h = HOW[String(how).replace('kunde.w.', '')], out = [close ? 'near' : '', stars >= 3 ? 'three' : '', h || ''].filter(Boolean);
   return (out.length ? out : ['plain1', 'plain2', 'plain3']).map((k) => 'avis.' + k);
 }

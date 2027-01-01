@@ -4,11 +4,12 @@ Nye byggefunksjoner prøves i Verkstedet (fri bygging) først. De går ut til By
 
 | Funksjon | Fra versjon | Status |
 |---|---|---|
-| FJÆR som materiale | se CHANGELOG (Verkstedet) | venter på Rune: er den for myk eller for stiv? |
-| TRINSE (hjul) og LODD i en knute | se CHANGELOG (Verkstedet) | venter på Rune |
-| VINSJ og vindebro | fra 2.519 | venter på Rune |
+| FJÆR som materiale | 2.517 | venter på Rune: er den for myk eller for stiv? |
+| TRINSE (hjul) og LODD i en knute | 2.518 | venter på Rune |
+| VINSJ og vindebro | 2.520 | venter på Rune |
+| Brotyper (buebro, hengebro, kranbro): merker, tegninger og fester i veggen | 2.534 | venter på Rune |
 
-Neste inn hit: brotyper med merker (R453: buebro, hengebro, kranbro).
+Neste inn hit: vindebro, svingbro og fjærbro (R453 del 2).
 
 Når noe går ut til alle: flytt raden til «Ute» med versjonen.
 

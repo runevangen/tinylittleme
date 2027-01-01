@@ -1,8 +1,9 @@
 // R439 (fra Rune): VERKSTED, fri bygging. Ren logikk (ingen DOM, ingen three.js, testes i node: test_verk.mjs). Visningen er verk_view.js, hektene er i main.js og build.js.
 // Tre faste gap: kopier av tre steder i Byggeskolen (samme rom, skjerm og fysikk), men med egne id-er, alle materialer og uten budsjett, oppdrag og stjerner.
-// Broene lagres i `tlm.verk` (ikke i skolens lagring): { gap, lv: sekk 0–3, saves: [{ id, name, gap, g, c, p, lv, d }], ch: { <gap>: { on, rods, cost, mats } } }.
+// Broene lagres i `tlm.verk` (ikke i skolens lagring): { gap, lv: sekk 0–3, saves: [{ id, name, gap, g, c, p, lv, d }], ch: { <gap>: { on, rods, cost, mats } }, types: { <gap>: ['bue', …] } }.
 import { gridSnapshot, gridFromSnapshot, isGrid, setMode, derive, pushHistGrid, maxLenOf, siteHasGrid } from './grid_logic.js';
 import { SACK } from './build_sack_logic.js';
+import { wallAnchors, cleanTypes } from './brotype_logic.js';   // R453
 
 export const VERK = { key: 'tlm.verk', road: { wood: 0.36, steel: 0.062, sup: 0.7, col: { wood: 0.07, rope: 0.12 } } /* R442: styrken på delene tiny går på, og hvor mye hver støtte legger til */, param: 'verksted', max: 30, nameMax: 24, mats: ['wood', 'steel', 'rope', 'cable', 'spring'], from: { verk1: 'lab1', verk2: 'lab13', verk3: 'lab16' }, rods: { min: 2, max: 30, std: 10 }, cost: { min: 4, max: 200, std: 20 } };
 export const VERK_IDS = Object.keys(VERK.from);
@@ -34,7 +35,7 @@ export function applyCh(site, ch) {
   return site;
 }
 export function verkSite(src, id, n, ch = null) {
-  const { grid, lab, label, en, loads, ...rest } = JSON.parse(JSON.stringify(src)), { stage, stars, solution, loseKey, mats, ...g } = grid;
+  const { grid, lab, label, en, loads, ...rest } = JSON.parse(JSON.stringify(src)), { stage, stars, solution, loseKey, mats, ...g } = grid; g.extra = [...(g.extra || []), ...wallAnchors(id)];   // R453: fester i veggen, sist, så gamle lagrede broer passer
   return applyCh({ ...rest, id, label: `Verksted ${n}`, en: `Workshop ${n}`, loads: ['figure'], grid: g, lab: { key: id, n, of: VERK_IDS.length, free: true, flag: lab.flag, solutions: lab.solutions } }, ch);
 }
 export const verkSites = (sites, st) => VERK_IDS.map((id, i) => { const s = (sites || []).find((q) => q.id === VERK.from[id]); return s ? verkSite(s, id, i + 1, st?.ch?.[id]) : null; }).filter(Boolean);
@@ -43,9 +44,9 @@ export const verkSites = (sites, st) => VERK_IDS.map((id, i) => { const s = (sit
 export const isSave = (e) => obj(e) && typeof e.id === 'string' && isVerk(e.gap) && obj(e.g) && Array.isArray(e.g.rods) && e.g.rods.length > 0;
 export function readVerk(store) {
   const d = store.get(VERK.key, null), o = obj(d) ? d : {};
-  return { gap: isVerk(o.gap) ? o.gap : VERK_IDS[0], lv: int(o.lv, 0, SACK.max, 0), saves: (Array.isArray(o.saves) ? o.saves : []).filter(isSave), ch: Object.fromEntries(VERK_IDS.map((id) => [id, cleanCh(obj(o.ch) ? o.ch[id] : null)])), task: typeof o.task === 'string' ? o.task : null, done: Array.isArray(o.done) ? o.done.filter((x) => typeof x === 'string') : [] };   // R446: oppdraget som er i gang, og de du har klart
+  return { gap: isVerk(o.gap) ? o.gap : VERK_IDS[0], lv: int(o.lv, 0, SACK.max, 0), saves: (Array.isArray(o.saves) ? o.saves : []).filter(isSave), ch: Object.fromEntries(VERK_IDS.map((id) => [id, cleanCh(obj(o.ch) ? o.ch[id] : null)])), task: typeof o.task === 'string' ? o.task : null, done: Array.isArray(o.done) ? o.done.filter((x) => typeof x === 'string') : [], types: cleanTypes(o.types) };   // R446: oppdraget som er i gang, og de du har klart
 }
-export const writeVerk = (store, st) => { store.set(VERK.key, { gap: st.gap, lv: st.lv, saves: st.saves, ch: st.ch, task: st.task || null, done: st.done || [] }); return st; };
+export const writeVerk = (store, st) => { store.set(VERK.key, { gap: st.gap, lv: st.lv, saves: st.saves, ch: st.ch, task: st.task || null, done: st.done || [], types: cleanTypes(st.types) }); return st; };
 export const cleanName = (s) => String(s ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, VERK.nameMax);
 // «Bro 1», «Bro 2» …: første ledige tall
 export function freeName(saves, word) { const used = new Set(saves.map((e) => e.name)); let n = 1; while (used.has(`${word} ${n}`)) n++; return `${word} ${n}`; }
