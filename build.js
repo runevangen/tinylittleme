@@ -436,7 +436,7 @@ export function createBuildMode({ onHeavyBreak = null, getClipSrc = null, getAud
       if (!e && !part && !antsOn) continue;
       e = e || liveSite(site); const standing = [];
       if (part) { e.still = 0.2; e.part = part; } else e.still = Math.max(0, e.still - dt);     // kort pause uten bakkekontakt (hopp, kant) holder lasten
-      if (e.still > 0 && e.part) standing.push({ part: e.part, u: player.x - site.x, v: player.y - site.y, load: FIG_LOAD + (player.carry && !heavy ? CARRY_LOAD : 0) });
+      if (e.still > 0 && e.part) standing.push({ part: e.part, u: player.x - site.x, v: player.y - site.y, load: FIG_LOAD + (player.carry && !heavy && !player.carry.airy ? CARRY_LOAD : 0) });
       const antSt = antsOn ? liveAnts(site, e, dt, antCfg) : []; for (const a of antSt) standing.push({ part: a.part, u: a.ant.x - site.x, v: 0, load: a.load });
       if (!standing.length && !e.st.defl.size && !e.sag?.on && !(getAnts() || []).some((t) => t.liveY || t.liveFall)) continue;
       const dbl = worldDbl.has(site.id); if (dbl && !e.sag) continue;   // dobbel bro: bøyer seg (R421), men brister ikke i rommet (som før)

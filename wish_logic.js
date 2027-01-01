@@ -10,10 +10,12 @@ export const WISHES = {
 };
 // «se ut av vinduet»: Tiny stiller seg ved ruta (stand), og bildet glir ut til en hage som bare vises herfra (garden_view.js)
 WISHES.barnerom = { id: 'ut', flag: 'wish_ut', after: 'pult', look: { x0: 27.2, x1: 30, z0: -15, z1: -3, y: 21.6, pane: [29.4, 27.5, -9], half: 3.4, tell: { x0: 11, x1: 30, z0: -24, z1: 2, y: 14.8 } } };
+// «vaske støv»: fillen ligger på den første hylla (Tiny kan ikke klatre med noe i hendene). Ruta henger over begge hyllene og gapet, så broen er veien langs den.
+WISHES.verksted = { id: 'vask', flag: 'wish_vask', after: 'bygg', thing: { id: 'pusseklut', kind: 'rag', material: 'fabric', size: [1.2, 0.3, 1], at: [17.2, 21.2, -17], color: 0xe8b23a }, wash: { x0: 13, x1: 35, y0: 25, y1: 39, z: -25.88, y: 21.2, lo: 18, tell: { x0: 15.5, x1: 21.5, z0: -26, z1: -14, y: 21.2 } } };
 export const wishOf = (levelId) => WISHES[levelId] || null;
 const boxOf = (t) => ({ min: [t.at[0] - t.size[0] / 2, t.at[1], t.at[2] - t.size[2] / 2], max: [t.at[0] + t.size[0] / 2, t.at[1] + t.size[1], t.at[2] + t.size[2] / 2] });
 // tingen som skal hentes (en lett ting i spillets forstand: kan bæres med TA, men broen kjenner vekten)
-export function applyWish(L, w) { if (!w?.thing) return false; L.movables = [...(L.movables || []), { id: w.thing.id, kind: w.thing.kind, material: 'plastic', color: w.thing.color, ...boxOf(w.thing), weight: 'light', breakable: false }]; return true; }
+export function applyWish(L, w) { if (!w?.thing) return false; L.movables = [...(L.movables || []), { id: w.thing.id, kind: w.thing.kind, material: w.thing.material || 'plastic', color: w.thing.color, ...boxOf(w.thing), weight: 'light', breakable: false }]; return true; }
 export const homeBox = (w) => ({ id: w.home.id, type: 'plastic', material: 'plastic', color: w.home.color, cp: false, soft: false, ...boxOf(w.home) });
 // ønsket som et frivillig delmål rett etter «bygg broen»
 export function addWishGoal(L, w, tr) {
@@ -53,7 +55,7 @@ export function heavyStage(site, on) {
 // kameraet svinger rolig mot det som skjedde (TV-en), blir litt og glir tilbake. Svingen er et tillegg til bildet: styringen er urørt. Styrer du, glir den straks tilbake.
 export const PAN = { in: 1.8, hold: 3.5, out: 1.4, quick: 0.5, pitch: 0.02 };
 const ease = (k) => k * k * (3 - 2 * k), turn = (a, b) => ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
-export const panStart = (cam, from, to) => ({ t: 0, k: 0, out: null, dy: turn(cam.yaw, Math.atan2(from.x - to[0], from.z - to[2])), dp: PAN.pitch - cam.pitch });
+export const panStart = (cam, from, to, pitch = PAN.pitch) => ({ t: 0, k: 0, out: null, dy: turn(cam.yaw, Math.atan2(from.x - to[0], from.z - to[2])), dp: pitch - cam.pitch });
 export function panStep(p, dt, busy) {   // -> { yaw, pitch, done } som tillegg
   p.t += dt; if (!p.out && (busy || p.t > PAN.in + PAN.hold)) p.out = { k: p.k, t: 0, T: busy ? PAN.quick : PAN.out };
   if (p.out) { p.out.t += dt; p.k = p.out.k * (1 - ease(Math.min(1, p.out.t / p.out.T))); } else p.k = ease(Math.min(1, p.t / PAN.in));
@@ -85,4 +87,28 @@ export function lookStep(s, L, c, dt) {
     if (c.busy || s.t > LOOK.hold) { s.ph = 'slipp'; s.t = 0; s.k0 = 0; s.w0 = 1; s.garden = false; s.k = 0; s.white = 1; return 'inn'; } return null;
   }
   const o = 1 - ease(Math.min(1, s.t / LOOK.back)); s.k = s.k0 * o; s.white = s.w0 * o; if (s.t >= LOOK.back) { s.ph = 'vent'; s.t = 0; s.k = s.white = 0; } return null;
+}
+
+// ---------- vaske støv ----------
+// Ruta er delt i striper. Hver stripe har to lag: ett tas når Tiny går mot høyre med fillen, ett når Tiny går mot venstre. Fram og tilbake gjør den ren, også helt ute ved kantene der Tiny snur.
+export const WASH = { cols: 22, reach: 1.7, v: 0.4, up: 4, lost: 1.5, dark: 0.84, light: 1.12, start: 6 };
+export const washState = (w) => ({ a: new Uint8Array(WASH.cols).fill(1), b: new Uint8Array(WASH.cols).fill(1), done: false, taken: false, told: false, half: false, low: 0, aim: -1, x: w.x0 });
+export const washX = (w, i) => w.x0 + (i + 0.5) * (w.x1 - w.x0) / WASH.cols;
+export const washDirt = (s) => { let n = 0; for (let i = 0; i < WASH.cols; i++) n += s.a[i] + s.b[i]; return n / (2 * WASH.cols); };
+// c: { player, body, flag } -> { ev: null | 'tell' | 'take' | 'half' | 'done' | 'put' | 'reset' | 'back', cols: [striper som ble tørket nå] }
+export function washStep(s, w, c, dt) {
+  const b = c.body, p = c.player, cols = [], out = (ev) => ({ ev, cols });
+  if (c.flag) { if (s.done) return out(null); s.a.fill(0); s.b.fill(0); s.done = s.taken = s.told = s.half = true; return out('put'); }
+  if (s.done) { Object.assign(s, washState(w)); return out('reset'); }
+  if (!b?.alive) return out(null);
+  if (!b.carried) { s.low = b.min[1] < w.lo ? s.low + dt : 0; if (s.low > WASH.lost) { s.low = 0; return out('back'); } if (!s.told && p.onGround && within(w.tell, p)) { s.told = true; return out('tell'); } return out(null); }
+  s.low = 0; if (!s.taken) { s.taken = s.told = true; for (let i = 0; i < WASH.start; i++) { s.a[i] = 0; cols.push(i); } return out('take'); }   // enden der fillen ligger får første lag med en gang, så én tur fram og tilbake er nok
+  if (Math.abs(p.vx) > WASH.v && p.y > w.y - 1.2 && p.y < w.y + WASH.up) { const L = p.vx > 0 ? s.a : s.b; for (let i = 0; i < WASH.cols; i++) if (L[i] && Math.abs(washX(w, i) - p.x) < WASH.reach + (i === 0 || i === WASH.cols - 1 ? 1.5 : 0)) { L[i] = 0; cols.push(i); } }
+  if (!cols.length) return out(null); const d = washDirt(s); if (d === 0) { s.done = true; return out('done'); } if (!s.half && d <= 0.56) { s.half = true; return out('half'); } return out(null);
+}
+// pila: fillen, så den enden som er lengst unna og fortsatt skitten (holdes til den er tørket, så pila ikke hopper)
+export function washTarget(s, w, body, p) {
+  if (!body?.carried) return body ? { ...mid(body) } : null; const dirty = (i) => i >= 0 && (s.a[i] || s.b[i]);
+  if (!dirty(s.aim)) { s.aim = -1; let far = -1; for (let i = 0; i < WASH.cols; i++) if (dirty(i) && Math.abs(washX(w, i) - p.x) > far) { far = Math.abs(washX(w, i) - p.x); s.aim = i; } }
+  return s.aim < 0 ? null : { x: Math.max(16, Math.min(34.5, washX(w, s.aim))), y: w.y, z: -20 };
 }

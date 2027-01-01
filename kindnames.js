@@ -6,7 +6,7 @@ const NB = {
   cup: 'glass', toothbrush: 'tannbørste', drawer: 'skuff', knob: 'knott', towel: 'håndkle', towel_hang: 'hengende håndkle', mat: 'matte', basket: 'kurv', hamper: 'kurv med lokk', toyblock: 'trekloss',
   letterblock: 'bokstavkloss', legoblock: 'byggekloss', toycar: 'leketøysbil', tennisball: 'tennisball', rockinghorse: 'vippehest', windup: 'opptrekksrobot', jackbox: 'sprettboks', ball: 'ball', bag: 'pose',
   caddy: 'dusjkurv', pole: 'stang', listverk: 'listverk', fotlist: 'fotlist', taklist: 'taklist', gerikt: 'gerikt', qtip: 'ørepinne', sponge: 'svamp', water_bowl: 'vannskål', paper_pile: 'papirhaug',
-  needle: 'nål', spool: 'trådsnelle', key: 'nøkkel', rug: 'teppe', sofa: 'sofa', cushion: 'pute', tv: 'TV', remote: 'fjernkontroll', battery: 'batteri', gel_bottle: 'hårgelé', oil: 'oljeflekk', toolbox: 'verktøykasse',
+  needle: 'nål', spool: 'trådsnelle', key: 'nøkkel', rug: 'teppe', sofa: 'sofa', cushion: 'pute', tv: 'TV', remote: 'fjernkontroll', battery: 'batteri', rag: 'fille', gel_bottle: 'hårgelé', oil: 'oljeflekk', toolbox: 'verktøykasse',
   vise: 'skrustikke', nut: 'mutter', tire: 'dekk', stone: 'stein', grass: 'gress', gravel: 'grus', bench: 'benk', stairs: 'trapp', hedge: 'hekk', playground: 'lekeapparat', water: 'vann', curb: 'kantstein',
 };
 const EN = {
@@ -15,7 +15,7 @@ const EN = {
   cup: 'cup', toothbrush: 'toothbrush', drawer: 'drawer', knob: 'knob', towel: 'towel', towel_hang: 'hanging towel', mat: 'mat', basket: 'basket', hamper: 'hamper', toyblock: 'toy block',
   letterblock: 'letter block', legoblock: 'toy brick', toycar: 'toy car', tennisball: 'tennis ball', rockinghorse: 'rocking horse', windup: 'wind-up robot', jackbox: 'jack-in-the-box', ball: 'ball', bag: 'bag',
   caddy: 'shower caddy', pole: 'pole', listverk: 'trim', fotlist: 'skirting board', taklist: 'ceiling trim', gerikt: 'door trim', qtip: 'cotton bud', sponge: 'sponge', water_bowl: 'water bowl', paper_pile: 'paper pile',
-  needle: 'needle', spool: 'spool', key: 'key', rug: 'rug', sofa: 'sofa', cushion: 'cushion', tv: 'TV', remote: 'remote', battery: 'battery', gel_bottle: 'hair gel', oil: 'oil spill', toolbox: 'toolbox',
+  needle: 'needle', spool: 'spool', key: 'key', rug: 'rug', sofa: 'sofa', cushion: 'cushion', tv: 'TV', remote: 'remote', battery: 'battery', rag: 'rag', gel_bottle: 'hair gel', oil: 'oil spill', toolbox: 'toolbox',
   vise: 'vise', nut: 'nut', tire: 'tyre', stone: 'stone', grass: 'grass', gravel: 'gravel', bench: 'bench', stairs: 'stairs', hedge: 'hedge', playground: 'play equipment', water: 'water', curb: 'curb',
 };
 // Navn på typer modellen ofte finner på selv (ikke i kinds.js)

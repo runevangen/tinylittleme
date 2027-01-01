@@ -284,6 +284,7 @@ export function createAudio(ctx, opts = {}) {
   const floodwarn = () => use('floodwarn', () => { tone({ freq: 740, freq2: 560, type: 'triangle', gain: 0.14, decay: 0.16 }); tone({ freq: 740, freq2: 560, type: 'triangle', gain: 0.14, decay: 0.16, delay: 0.2 }); });   // R65: pip-pip før man drukner
   const bhop = () => use('bhop', () => { tone({ freq: 330, freq2: 560, type: 'sine', gain: 0.1, decay: 0.12 }); });
   const garden = (k = 0) => { for (const [d, f] of [[0, 2600], [0.13, 3100], [0.27, 2750], [0.9, 2300], [1.04, 2900]]) tone({ freq: f, freq2: f * 1.18, gain: 0.035, attack: 0.01, decay: 0.09, delay: k + d }); };   // R455: fuglekvitter i hagen
+  const wipe = () => tone({ freq: rnd(900, 1150), freq2: rnd(1250, 1500), type: 'triangle', gain: 0.03, attack: 0.02, decay: 0.09 });   // R455: fillen mot ruta
   const checkpoint = () => use('checkpoint', () => { tone({ freq: 880, type: 'triangle', gain: 0.1, decay: 0.35 }); tone({ freq: 1320, type: 'triangle', gain: 0.07, decay: 0.45, delay: 0.08 }); });
   // leker (R18): små, runde lyder. amp 0–1 gir litt variasjon etter hvor hardt det skjedde.
   const squeak = (amp = 1) => use('squeak', () => { const f = rnd(1500, 1800); tone({ freq: f * 0.8, freq2: f * 1.5, type: 'sine', gain: 0.16 * (0.5 + amp / 2), attack: 0.004, decay: 0.09 }); tone({ freq: f * 1.6, freq2: f * 2.2, type: 'triangle', gain: 0.05, decay: 0.07, delay: 0.02 }); });
@@ -488,7 +489,7 @@ export function createAudio(ctx, opts = {}) {
   return {
     ctx, out: bus, tap: comp /* R447: alt som høres, til klippet */, step, land, roll, breath, tick, bump, windup, jump, grab, mantle, reach, fall, hwind, skid, scrape, quietLoops,
     bplace, brod, battach, bknot, bpop, bstart, barrive, bstars, bspring, bpulley, bwarn, btension, bcomic, bwizard, bhush, blive, bhelp, bseq, breq, bscan, clockTick, plink, knock, gust, ambEvent, amb,
-    pickup, drop, shatter, crush, splash, squash, anthit, spiderhiss, spiderleap, waspbuzz, waspdive, draug, bossroar, bossbump, fanfare, crumb, bcreak, bbreak, bsplash, bhop, floodwarn, garden, checkpoint, win, drip, hum, squeak, honk, creak, boing, toyTick,
+    pickup, drop, shatter, crush, splash, squash, anthit, spiderhiss, spiderleap, waspbuzz, waspdive, draug, bossroar, bossbump, fanfare, crumb, bcreak, bbreak, bsplash, bhop, floodwarn, garden, wipe, checkpoint, win, drip, hum, squeak, honk, creak, boing, toyTick,
     setLevel, setLevels, preview, getLevels: () => ({ ...levels }), sounds: SOUND_LIST,
     resume: () => (ctx.state !== 'running' && ctx.resume && !(opts.hidden && opts.hidden()) ? Promise.resolve(ctx.resume()).catch(() => {}) : Promise.resolve()),
     suspend: () => (ctx.state === 'running' && ctx.suspend ? Promise.resolve(ctx.suspend()).catch(() => {}) : Promise.resolve()),   // R99: stille i bakgrunnen

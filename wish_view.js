@@ -38,3 +38,28 @@ export function createTv({ scene, at, size }) {
   }
   return { mesh: m, get on() { return m.visible; }, set(v) { if (v === m.visible) return; if (v && !g) make(); m.visible = v; t = 0; next = 0; }, tick(dt) { if (!m.visible) return; t += dt; if ((next -= dt) <= 0) { next = 0.12; draw(); } } };
 }
+
+export function buildRag([sx, sy, sz], color) {   // en krøllet fille med kant
+  const g = new THREE.Group(), geo = new THREE.PlaneGeometry(sx, sz, 8, 6); geo.rotateX(-Math.PI / 2); const P = geo.attributes.position;
+  for (let i = 0; i < P.count; i++) { const x = P.getX(i) / sx, z = P.getZ(i) / sz; P.setY(i, sy * (0.35 * Math.sin(x * 9 + z * 4) * Math.cos(z * 7) + 0.3 * (1 - 4 * x * x) - 0.1)); } geo.computeVertexNormals();
+  const m = std(color, 0.95); m.side = THREE.DoubleSide; add(g, geo, m); for (const s of [-1, 1]) add(g, new THREE.BoxGeometry(0.1, 0.05, sz), std(0xc2452f, 0.95), s * sx * 0.36, -sy * 0.02); return g;
+}
+// støvet på ruta: et rutenett der hvert punkt har egen gjennomsiktighet (ingen tekstur). Tørkes stripe for stripe.
+export function createDust({ scene, w, cols }) {
+  const nx = cols * 2, ny = 12, geo = new THREE.PlaneGeometry(w.x1 - w.x0, w.y1 - w.y0, nx, ny), N = geo.attributes.position.count, C = new Float32Array(N * 4), now = new Float32Array(N), goal = new Float32Array(N), base = new Float32Array(N);
+  for (let i = 0; i < N; i++) { const x = i % (nx + 1), y = Math.floor(i / (nx + 1)), r = Math.abs(Math.sin(x * 12.99 + y * 78.23) * 43758.5) % 1, e = Math.min(x / nx, 1 - x / nx, y / ny, 1 - y / ny); base[i] = Math.min(0.97, 0.76 + r * 0.14 + Math.max(0, 0.12 - e) * 1.2); const k = 0.9 + r * 0.14; C.set([0.43 * k, 0.37 * k, 0.28 * k, base[i]], i * 4); now[i] = goal[i] = base[i]; }
+  const col = new THREE.BufferAttribute(C, 4); geo.setAttribute('color', col);
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, toneMapped: false })); m.position.set((w.x0 + w.x1) / 2, (w.y0 + w.y1) / 2, w.z); m.renderOrder = 1; m.userData.noShadow = true; scene.add(m); let live = false;
+  return { mesh: m,
+    set(s, quick = false) { for (let i = 0; i < N; i++) { const x = i % (nx + 1), y = Math.floor(i / (nx + 1)), a = Math.max(0, Math.min(cols - 1, Math.floor((x - 0.5) / 2))), b = Math.max(0, Math.min(cols - 1, Math.floor((x + 0.5) / 2))), q = (s.a[a] + s.b[a] + s.a[b] + s.b[b]) / 4; goal[i] = base[i] * (q >= 1 ? 1 : q * (0.72 + 0.34 * Math.sin(y * 2.3 + x * 0.5))); if (quick) now[i] = goal[i]; } live = true; m.visible = true; },
+    tick(dt) { if (!live) return; let most = 0, mv = 0; const k = 1 - Math.exp(-dt * 5); for (let i = 0; i < N; i++) { const d = goal[i] - now[i]; now[i] += Math.abs(d) < 0.004 ? d : d * k; mv = Math.max(mv, Math.abs(d)); most = Math.max(most, now[i]); C[i * 4 + 3] = now[i]; } col.needsUpdate = true; live = mv > 0; m.visible = most > 0.005; },
+  };
+}
+
+// sola som slipper inn når ruta er ren: varme, skrå striper fra vinduet ned mot benken (ingen tekstur)
+export function createSunbeam({ scene, w }) {
+  const P = [], C = [], I = [], L = (w.x1 - w.x0) / 3; for (let k = 0; k < 3; k++) { const a = w.x0 + k * L + 0.6, b = a + L - 1.2, n = P.length / 3; for (const [x, t, al] of [[a, 0, 0], [(a + b) / 2, 0, 0.5], [b, 0, 0], [a - 2, 1, 0], [(a + b) / 2 - 2, 1, 0.04], [b - 2, 1, 0]]) { P.push(x, t ? 11.4 : w.y1 - 1.5, t ? w.z + 21 : w.z + 0.3); C.push(1, 0.86, 0.52, al); } I.push(n, n + 1, n + 4, n, n + 4, n + 3, n + 1, n + 2, n + 5, n + 1, n + 5, n + 4); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setIndex(I);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); m.renderOrder = 4; m.visible = false; m.userData.noShadow = true; scene.add(m);
+  return { mesh: m, tick(dt, on) { const o = m.material.opacity; if (!on && !o) return; m.material.opacity = on ? Math.min(1, o + dt * 0.5) : 0; m.visible = m.material.opacity > 0; } };
+}

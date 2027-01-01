@@ -1,7 +1,7 @@
 // R455: «Dette har jeg lyst til» (wish_logic.js): batteriet i Stuen, hjemturen over broen, og skjøten til boka i gapet (build_world.js).
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { WISH, WISHES, wishOf, applyWish, homeBox, addWishGoal, wishState, wishStep, wishTarget, placeThing, panStart, panStep, PAN, LOOK, SURPRISES, surpriseAt, lookState, lookStep, carryGen, heavyBreak, heavyStage } from './wish_logic.js';
+import { WISH, WISHES, wishOf, applyWish, homeBox, addWishGoal, wishState, wishStep, wishTarget, placeThing, panStart, panStep, PAN, LOOK, SURPRISES, surpriseAt, lookState, lookStep, WASH, washState, washStep, washTarget, washDirt, carryGen, heavyBreak, heavyStage } from './wish_logic.js';
 import { buildSeams } from './build_world.js';
 import { stageOf, stageIn } from './grid_stage.js';
 import { initBodies, findCarryTarget, P } from './physics.js';
@@ -72,8 +72,20 @@ t('se ut: still deg ved ruta, hagen kommer, og du er straks tilbake når du styr
 t('ny overraskelse hver gang, og alle seks før de kommer om igjen', () => {
   const g = fs.readFileSync('garden_view.js', 'utf8'); assert.equal(new Set(SURPRISES.map((_, i) => surpriseAt(i).key)).size, SURPRISES.length); assert.ok(surpriseAt(5).last && !surpriseAt(5).old && surpriseAt(6).old && surpriseAt(6).key === surpriseAt(0).key); for (const k of SURPRISES) assert.match(g, new RegExp(`\\n  ${k}\\(g`), k);
 });
+t('støvet i Verkstedet: fillen ligger på hylla før broen, og ruta henger over hyllene og gapet', () => {
+  const L = JSON.parse(fs.readFileSync('levels/verksted.level.json', 'utf8')), v = wishOf('verksted'), hv = L.boxes.find((b) => b.id === 'hylle_v'), win = L.windows[0], s = L.build.sites[0]; assert.ok(applyWish(L, v)); const m = L.movables.at(-1);
+  assert.equal(m.min[1], hv.max[1]); for (const i of [0, 2]) assert.ok(m.min[i] >= hv.min[i] && m.max[i] <= hv.max[i]); assert.equal(v.wash.x0, win.pos[0] - win.size[0] / 2); assert.equal(v.wash.x1, win.pos[0] + win.size[0] / 2); assert.ok(v.wash.x0 < s.x - 4 && v.wash.x1 > s.x + 4, 'broen er veien langs ruta');
+  const e = JSON.parse(fs.readFileSync('levels/verksted.level.json', 'utf8')); applyRequired(e, false); assert.ok(e.boxes.some((b) => b.id === 'hylle_v' && b.max[1] === v.thing.at[1]), 'lett variant');
+});
+t('vaske: fram og tilbake gjør ruta ren, uten fille skjer ingenting', () => {
+  const v = wishOf('verksted'), w = v.wash, s = washState(w), b = { min: [0, 0, 0], max: [1.5, 0.4, 1.2], alive: true, carried: false }, p = { x: 16, y: w.y, z: -20, vx: 0, onGround: true }, c = { player: p, body: b, flag: false }, D = 1 / 30; placeThing(b, v.thing.at);
+  const go = (x) => { const e = []; p.vx = Math.sign(x - p.x) * 5; while ((x - p.x) * p.vx > 0) { p.x += p.vx * D; const r = washStep(s, w, c, D); if (r.ev) e.push(r.ev); if (r.ev === 'done') c.flag = true; } p.vx = 0; return e; };
+  assert.deepEqual(go(34), ['tell']); assert.equal(washDirt(s), 1); go(16); b.carried = true; assert.deepEqual(go(34.6), ['take', 'half']); assert.ok(washDirt(s) <= 0.56 && washDirt(s) > 0.4); assert.ok(washTarget(s, w, b, p).x < 20, 'pila peker tilbake');
+  assert.deepEqual(go(15.8), ['done'], 'én tur fram og tilbake er nok'); assert.equal(washDirt(s), 0); c.flag = true; assert.equal(washStep(s, w, c, D).ev, null); c.flag = false; assert.equal(washStep(s, w, c, D).ev, 'reset'); assert.equal(washDirt(s), 1); c.flag = true; assert.equal(washStep(s, w, c, D).ev, 'put'); assert.equal(washDirt(s), 0);
+  const q = washState(w), f = { ...c, flag: false, body: { ...b, carried: false, min: [24, 11.2, -20] } }; let r = null; for (let i = 0; i < 90 && !r; i++) { r = washStep(q, w, f, D).ev; if (r === 'tell') r = null; } assert.equal(r, 'back');
+});
 t('tekstene finnes på begge språk og nevner knapper', () => {
-  for (const x of Object.values(WISHES)) for (const k of x.thing ? ['goal', 'see', 'take', 'broke', 'back', 'done'] : ['goal', 'see', 'new', 'last', 'old', ...SURPRISES]) for (const l of ['nb', 'en']) assert.notEqual(tl(l, `wish.${x.id}.${k}`), `wish.${x.id}.${k}`, `${l} ${x.id} ${k}`);
+  for (const x of Object.values(WISHES)) for (const k of x.wash ? ['goal', 'see', 'take', 'half', 'back', 'done'] : x.thing ? ['goal', 'see', 'take', 'broke', 'back', 'done'] : ['goal', 'see', 'new', 'last', 'old', ...SURPRISES]) for (const l of ['nb', 'en']) assert.notEqual(tl(l, `wish.${x.id}.${k}`), `wish.${x.id}.${k}`, `${l} ${x.id} ${k}`);
   assert.match(tl('nb', 'wish.tv.broke'), /BYGG/); assert.match(tl('en', 'wish.tv.broke'), /BUILD/);
 });
 t('koblingene', () => { const m = fs.readFileSync('main.js', 'utf8'), b = fs.readFileSync('build.js', 'utf8'); assert.match(m, /addWishGoal\(LEVEL, wish, tl\)/); assert.match(m, /onHeavyBreak: \(\) =>/); assert.match(b, /onHeavyBreak\?\.\(site\.id\)/); assert.match(b, /buildSeams\(LEVEL, site\)/); });
