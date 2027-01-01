@@ -1,6 +1,7 @@
 // R146: NYTT-menyen på to språk. id (fra changes_data.js) → [kortere norsk tittel eller null (da brukes title i changes_data.js), engelsk tittel, engelsk «slik tester du»].
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
+  'r453-vindebro': [null, 'Workshop: the lift bridge has a badge, and all six bridge types are here.', 'Press WORKSHOP in the menu, pick Small gap and press i: the last drawing is a lift bridge. Build it with a PULLEY at the top of each tower and a WINCH at the end of the rope. Press TRY.'],
   'r457-rett-vei': [null, 'The road is drawn straight while you build.', 'Press WORKSHOP in the menu and pick Large gap. Lay WOOD planks one by one from the edge: the road stays straight.'],
   'r453-svingbro': [null, 'Workshop: build a swing bridge, and it turns into place before Tiny walks.', 'Press WORKSHOP in the menu and pick Small gap. Build a road of WOOD. Put three WOOD rods from the anchor on the floor in the middle of the gap: one straight up and one out to each side. Press TRY.'],
   'r453-fjaerbro': [null, 'Workshop: build a spring bridge, and Tiny jumps onto it.', 'Press WORKSHOP in the menu and pick Medium gap. Build a road of WOOD, and put a SPRING from each anchor on the floor straight up to the road. Press TRY.'],
