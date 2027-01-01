@@ -2,6 +2,7 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r457-rett-vei', version: '2.537', date: '2027-01-01', title: 'Veien tegnes rett mens du bygger.', how: 'Trykk VERKSTED i menyen og velg Stort gap. Legg én og én planke av TRE fra kanten: veien er rett hele tiden.', level: 'bygglab', spot: null },
   { id: 'r453-svingbro', version: '2.536', date: '2027-01-01', title: 'Verkstedet: bygg en svingbro, så dreier den på plass før Tiny går.', how: 'Trykk VERKSTED i menyen og velg Lite gap. Bygg vei av TRE. Sett tre staver av TRE fra festet på gulvet midt i gapet: én rett opp og én ut til hver side. Trykk PRØV.', level: 'bygglab', spot: null },
   { id: 'r453-fjaerbro', version: '2.535', date: '2027-01-01', title: 'Verkstedet: bygg en fjærbro, så hopper Tiny ned på den.', how: 'Trykk VERKSTED i menyen og velg Middels gap. Bygg vei av TRE, og sett en FJÆR fra hvert feste på gulvet og rett opp til veien. Trykk PRØV.', level: 'bygglab', spot: null },
   { id: 'r453-brotyper', version: '2.534', date: '2027-01-01', title: 'Verkstedet: bygg buebro, hengebro og kranbro, og få et merke for hver på hvert gap.', how: 'Trykk VERKSTED i menyen og velg et gap. Trykk i for å se tegninger av de tre måtene. Bygg en av dem og trykk PRØV.', level: 'bygglab', spot: null },

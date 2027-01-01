@@ -22,5 +22,7 @@ export function looseEnd(B, pos = null) {
   const an = roadAnchors(B.site).slice().sort((a, b) => a.u - b.u), sp = G.rods.filter((r) => road.has(r.id)).map((r) => [at(r.a).u, at(r.b).u].sort((a, b) => a - b)).sort((a, b) => a[0] - b[0]); let u = an[0].u; for (const [a, b] of sp) if (a <= u + 0.01) u = Math.max(u, b);
   best.whole = u >= an[an.length - 1].u - 0.01; return best;
 }
+// R457 (fra Rune): det byggeskjermen viser. Så lenge det er hull i veien, er en løs ende helt vanlig (du bygger fortsatt), og den tegnes rett. Bare vei som ser ferdig ut, men ikke er festet ytterst, tegnes på skrå
+export const looseShown = (B, pos = null) => { const l = looseEnd(B, pos); return l && l.whole ? l : null; };
 // hvor mange piksler ned en knute tegnes: mest ytterst, 0 ved hengslet
 export function tiltPx(dxPx, farPx) { const f = Math.abs(farPx) || 1, d = Math.min(LOOSE.maxPx, f * LOOSE.tilt); return d * Math.min(1, Math.abs(dxPx) / f); }

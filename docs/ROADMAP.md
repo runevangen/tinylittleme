@@ -38,6 +38,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R457 · Fra tester: Rune: veien tegnes rett mens du bygger (v2.537)
+«Løs ende» (R431) vises bare når veien når helt over, men ikke er festet ytterst.
+
 ### [x] R456 · Fra Rune: avisforside når broen holder (v2.532)
 **Krav (Runes valg fra tre skisser):** A, en gammeldags avis med navnet GULVPOSTEN, ekte bilde fra turen og en overskrift som varierer. Vises hver gang broen holder. Den lange teksten øverst er borte, detaljene ligger bak ⓘ. Ryker en tyngre sekk, står det som før hva som røk.
 
