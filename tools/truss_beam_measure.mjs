@@ -8,7 +8,7 @@ import { register } from 'node:module';
 const here = new URL('..', import.meta.url);
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify(new URL('./lib/three.module.min.js', here).href)},shortCircuit:true}; return n(s,c); }`));
 const F = await import(new URL('./build_family.js', here)), BL = await import(new URL('./build_logic.js', here)), G = await import(new URL('./grid_logic.js', here)), BP = await import(new URL('./build_phys.js', here)), GP = await import(new URL('./grid_play.js', here)), BM = await import(new URL('./build_materials.js', here));
-const sites = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', here), 'utf8')).build.sites;
+const sites = JSON.parse(fs.readFileSync(new URL('./tools/ref/bygglab_rom.level.json', here), 'utf8')).build.sites;
 
 // lasten: «Tung sekk» (car) ganger k. Stigen går høyere enn sekkene i spillet, så stål også får et tall.
 export const MULTS = [0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 14, 17, 20, 24, 28, 34, 40, 48, 56, 68, 80, 96, 112, 136, 160, 192, 224, 272, 320];

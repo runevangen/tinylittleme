@@ -5,7 +5,7 @@ import { register } from 'node:module';
 import assert from 'node:assert/strict';
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify(new URL('./lib/three.module.min.js', import.meta.url).href)},shortCircuit:true}; return n(s,c); }`));
 const F = await import('./build_family.js'), BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), GS = await import('./grid_stage.js'), GP = await import('./grid_play.js');
-const sites = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8')).build.sites;
+const sites = JSON.parse(fs.readFileSync(new URL('./tools/ref/bygglab_rom.level.json', import.meta.url), 'utf8')).build.sites;
 const build = (s, spec) => { const B = BL.createBuild(JSON.parse(JSON.stringify(s)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); if (!B.rg) return null; delete B.rg.maxRods; return GP.applySpec(B, spec).ok ? G.simDefAuto(B).def : null; };
 assert.equal(BP.STIFF.on, true, 'R309: på som standard'); assert.equal(BP.STIFF.sub, 4, 'R309: 4 delsteg');
 BP.setStiff(false);   // først: valget av og på

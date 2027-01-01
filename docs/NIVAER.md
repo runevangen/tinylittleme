@@ -81,6 +81,38 @@ Bygglab heter i menyen **BYGGESKOLE**: valgfri, men anbefalt (ingen sperre foran
 
 **Nyeste byggeskjerm (R226):** alle seksten steder bruker samme forenklede byggeskjerm som Hyllebroen (hjørneknapper, Byggestil, bøyning, «Svakest her», hint). Unntak står i `BUX.labExceptions` (`buildux_logic.js`) med begrunnelse og må dokumenteres her; per nå er det ingen unntak. Alle byggeendringer sjekkes i et Bygglab-sted.
 
+**R451 (fra Rune): lik styrke og tydelige roller i alle 21 steder.** Dette er tallene som gjelder i skolen nå; tallene i punktene under (R407, R423) er historikk, og gjelder fortsatt i rommene til R452 (`tools/ref/bygglab_rom.*`, kilden til `gapSite` og til motortestene).
+- **Veien** er like svak som i Verkstedet (`grid.road`: tre ×0,36, stål ×0,062, hver støtte +0,7). En rett rad ryker derfor også av STÅL.
+- **Roller (`road.col`):** lange støtter av TRE knekker (×0,07 på knekklasten), så de må være av STÅL. TAU ryker i strekk (×0,12) før KABEL.
+- **Ekte støtte:** en del gjør veien sterkere bare når den kan holde den oppe: en stiv del ned til noe som står fast, eller hva som helst opp til noe som står fast. Et tau under veien teller ikke (før gjorde det det, og ga billige bygg som holdt uten å bære).
+- **Fysikk:** skolen kjører alltid standardfysikken (`famModeFor`), også når Ingeniør er valgt i ⚙, for der er flere av stedene umulige.
+- **Kjent alternativ vei:** på sted 6 og 8 holder også et stort fagverk av 13 korte staver, bare av TRE. Det er en ekte løsning, men bruker for mange staver til tre stjerner, og på sted 6 er det over budsjettet.
+- **Bevis:** `test_roller.mjs`: fasiten holder med tre stjerner, og på 12 steder ryker samme bro når STÅL byttes med TRE eller KABEL med TAU.
+
+| Sted | Nøkkel | Materialer | Last | Budsjett | Fasit (pris) |
+|---|---|---|---|---|---|
+| 1 | `bro` | TRE, STÅL, TAU | ball ×1 | 8 | to deler av tre (5) |
+| 2 | `trapp` | TRE, STÅL, TAU | figure ×1 | 8 | to deler av tre opp til kanten (6) |
+| 3 | `vippe` | TRE, STÅL, TAU | figure+robot ×1 | 9 | to deler av tre opp til kanten (5) |
+| 4 | `fagverk` | TRE, TAU | car ×5 | 14 | trekant over veien (10) |
+| 5 | `tau` | TRE, TAU | car ×5 | 12 | veien hengt i to tau (8) |
+| 6 | `last` | TRE, STÅL, TAU | ball+car+robot ×2.5 | 15 | søyle av stål fra gulvet (10) |
+| 7 | `taaler` | TRE, STÅL, TAU | car ×12 | 32 | stål i buen, tre inni (24) |
+| 8 | `materialer` | TRE, STÅL, TAU | car ×3 | 24 | vei av tre, skråstaver av stål (17) |
+| 9 | `bred` | TRE, STÅL, TAU | car ×8 | 28 | vifte av stål fra gulvet (22) |
+| 10 | `henge` | TRE, TAU, KABEL | car ×6 | 32 | bærekabel i bue med hengere av tre (21) |
+| 11 | `faa` | TRE, STÅL, TAU | car ×5 | 22 | én trekant med fem staver (17) |
+| 12 | `tung` | TRE, TAU | car+robot ×5 | 20 | fagverk med topprad (16) |
+| 13 | `hull` | TRE, STÅL, TAU | car ×7 | 42 | to støtter fra hvert feste (34) |
+| 14 | `skraa` | TRE, STÅL, TAU | car+robot ×1.5 | 18 | skrå vei med søyle av stål (13) |
+| 15 | `slutt` | TRE, STÅL, TAU | car+robot ×10 | 58 | fagverk med støtter fra veggene (49) |
+| 16 | `langt` | TRE, STÅL, TAU | car ×5 | 100 | trekantbro (Warren): vei av tre, resten av stål (74) |
+| 17 | `oy` | TRE, TAU | car ×4 | 26 | trekanter på begge sider av øya (20) |
+| 18 | `stang` | TRE, TAU, KABEL | car ×10 | 28 | veien hengt i en vifte av kabel (21) |
+| 19 | `taarn` | TRE, TAU | figure ×8 | 14 | bratt vei med støtte mot tårnveggen (9) |
+| 20 | `enside` | TRE, STÅL, TAU | car ×8 | 42 | kran bygget ut fra benken (34) |
+| 21 | `skjev` | TRE, TAU | car ×2.2 | 16 | støtte nedenfra til venstre, tau ovenfra til høyre (11) |
+
 **R407 (fra Rune): alle stedene er ulike.** Sted 4–7, 9 og 11–15 har hver sin idé, og ingen rett rad av tre holder (`test_ideer.mjs`). En flat stålbjelke holdt nesten uansett last (målt opp til ×40), så stål finnes nå bare på sted 1–3 og 8. Sted 8 er beholdt: der er stål selve ideen, og en stålbjelke rett over holder fortsatt. Lastene er Familie-lasten (`famMassK`), som er den spilleren møter.
 
 Hvert sted har én oppgave som lærer ett poeng (oppgavetekst `lab.task.<nøkkel>` i `i18n.js`; kjent løsning, budsjett og stjerner testes i `test_gridstage.mjs` og `test_bygglab.mjs`):
@@ -103,7 +135,7 @@ Hvert sted har én oppgave som lærer ett poeng (oppgavetekst `lab.task.<nøkkel
 - `skraa` (14, R407): **støtte under en skrå vei.** Bil og robot ×4, budsjett 13, tre staver. Feste i gulvet midt under. Fasit: to staver opp og en søyle under midten (kostnad 7). I Ingeniør (Admin) kan også to trestaver over en knute holde.
 - `slutt` (15, R407): **mesterprøven, alt sammen.** Gap 9, bil og robot ×10, budsjett 36. Fester i veggene (±4,5, −2,25). Fasit: fagverk over veien og en skråstøtte fra hver vegg (kostnad 29, 13 staver).
 - `langt` (16, R296): Langt spenn. Gapet er 14 enheter (8 ruter à 1,75), dobbelt så langt som sted 8. Målet er fysikk, ikke pris: en flat bro taper fordi den bøyer seg for mye eller ryker, uansett hva den koster. Bare TRE og TAU (`grid.mats`): en flat stålbjelke er så stiv i dagens fysikk at den holder (målt: stålrader over 14 enheter holder bil ×30, og noen delinger holder også ×40 = `massMax`), så stål ville gjort trekantene unødvendige. Bil, `massK` 1,4 (Ingeniør; tre er svakt der, og vinduet er smalt: ved 1,3 holder én rett rad, ved 1,5 ryker fasiten i vanlig fart) og `famMassK` 5 (Bro/Familie; R335: var 7, da holdt bare fasiten STOR SEKK, målt med `tools/truss_beta2_measure.mjs`), budsjett 60 (romslig). Målt i alle tre fysikkene med gange: alle 81 rette rader av tre ryker (brudd), både i gangfart og vanlig fart, og stiger uten diagonaler (to rader med stolper, 3–8 felt, 1,75 og 3,5 høye, kostnad 20–34) ryker også. Fasit (`grid.solution`, VIS LØSNING): Warren-fagverk av tre, 3,5 høyt, vei i 8 deler, topprad med fire knuter og skråstaver (19 staver, kostnad 30, ★★★); holder med Bro/Familie-last ×6–8 og Ingeniør ×1–1,4. Stjerner: ★★★ ≤ 30 og 19 staver, ★★ ≤ 40 og 25 staver. `test_langt.mjs` beviser dette. Klassisk modus: to linjaler teipet med overlapp, eller ende mot ende hengt i to tau (en rad uten tau ryker). Visning: i rutenett zoomes byggeskjermen ut så begge ankrene er på skjermen (punktene kommer da litt tettere enn 44 px, `fitNow` i `build.js`); SÅ SLIK (eksempelbroen) bruker tre der stedet ikke har stål (`grid_example.js`). Stjernereferansene i `stars2_data.js` for lab16 er bevist i alle tre fysikkene (R312: laget av `tools/make_stars2.mjs`, som nå går gjennom alle stedene; Ingeniør og Familie/Bro sjekkes av verktøyet, og bevisbyggene er i tillegg kjørt i Familie og Bro med og uten gangfart).
-**Svakere vei (R442)** gjelder bare Verkstedet: `road: { wood, steel, sup }` i `site.grid` (styrken på veidelene per materiale, og hvor mye hver støtte legger til). Uten feltet er styrken som vanlig.
+**Svakere vei (R442)** gjelder Verkstedet, materialstedene og (R451) skolen: `road: { wood, steel, sup }` i `site.grid` (styrken på veidelene per materiale, og hvor mye hver støtte legger til). Uten feltet er styrken som vanlig.
 
 **Oppdragene i Verkstedet (R446)** ligger i `VT_TASKS` i `verktask_logic.js`: gap, sekk, krav og løsning. Endres fysikken, sier `test_verktask.mjs` fra.
 

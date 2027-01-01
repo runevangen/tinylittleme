@@ -15,7 +15,7 @@ register('data:text/javascript,' + encodeURIComponent(`export async function res
 const F = await import('../build_family.js'), BL = await import('../build_logic.js'), G = await import('../grid_logic.js'), BP = await import('../build_phys.js'), GS = await import('../grid_stage.js'), GP = await import('../grid_play.js');
 const BM = await import('../build_materials.js'), R2M = await import('../round2_logic.js'), { walkOf } = await import('../build_loads.js');
 
-const lv = (f) => JSON.parse(fs.readFileSync(new URL(`../levels/${f}.level.json`, import.meta.url), 'utf8')).build.sites;
+const lv = (f) => JSON.parse(fs.readFileSync(new URL(f === 'bygglab' ? './ref/bygglab_rom.level.json' : `../levels/${f}.level.json`, import.meta.url), 'utf8')).build.sites;
 const mkDef = (site, spec) => { const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); if (!B.rg) return null; delete B.rg.maxRods; return GP.applySpec(B, spec).ok ? G.simDefAuto(B).def : null; };
 // stål-fagverk over 8 ruter à 1,75 (sted 16 sitt spenn, ankre i ±7)
 export function steelTruss(N = 8, step = 1.75) {

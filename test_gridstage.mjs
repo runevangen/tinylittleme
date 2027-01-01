@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { register } from 'node:module';
 import assert from 'node:assert/strict';
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify(new URL('./lib/three.module.min.js', import.meta.url).href)},shortCircuit:true}; return n(s,c); }`));
+const FB = await import('./build_family.js');
 const BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), BB = await import('./build_budget.js'), GS = await import('./grid_stage.js'), LD = await import('./build_loads.js'), I18 = await import('./i18n.js');
 const lab = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8'));
 const sites = lab.build.sites, site = (k) => sites.find((s) => s.lab.key === k);
@@ -14,7 +15,7 @@ const W = 'wood', S = 'steel', R = 'rope';
 const build = (k, spec) => { const B = mk(k), ids = ['a1', 'a2']; for (const [u, v] of spec.nodes || []) ids.push(G.gAddNode(B, u, v).node.id); for (const [a, b, m] of spec.rods) { const r = G.gAddRod(B, ids[a], ids[b], m); assert.ok(r.ok, `${k}: ${JSON.stringify(r)}`); } return B; };
 // rett rad av staver mellom ankrene (som en bro uten dekk)
 const row = (k, mats) => { const s = site(k), a = G.mainAnchors(s), st = G.gridStep(s), N = mats.length, nodes = [], rods = []; for (let i = 1; i < N; i++) nodes.push([a[0].u + i * st, 0]); for (let i = 0; i < N; i++) rods.push([i === 0 ? 0 : i + 1, i === N - 1 ? 1 : i + 2, mats[i]]); return { nodes, rods }; };
-const run = (k, B) => { const st = GS.stageOf(site(k)); return st.loads.map((l) => BP.runSim(site(k).lab.n >= 4 ? G.simDefAuto(B).def /* R407: som i PRØV, lasten går bare på veien */ : G.simDef(B), { load: l, massK: st.massK }).result); };
+const run = (k, B) => { const st = GS.stageOf(site(k)); return st.loads.map((l) => BP.runSim(G.simDefAuto(B).def /* som i PRØV, lasten går bare på veien */, { load: l, massK: st.massK, ...FB.famOpts(site(k)), walk: true }).result); };
 const wins = (k, B) => run(k, B).every((x) => x === 'won');
 const judge = (k, B) => { const st = GS.stageOf(site(k)); return GS.judge(B.site, st, B.placed, B.links, { loadsDone: wins(k, B) }); };
 
@@ -25,13 +26,13 @@ const judge = (k, B) => { const st = GS.stageOf(site(k)); return GS.judge(B.site
     const st = GS.stageOf(s); assert.ok(st && st.budget > 0 && st.massK >= 1 && st.loads.length >= 1 && st.loads.every(LD.isLoad), `${s.id}: gyldig oppdrag`);
     assert.ok(s.grid.stars?.three && s.grid.stars?.two && s.grid.stars.three.cost <= s.grid.stars.two.cost && s.grid.stars.two.cost <= st.budget, `${s.id}: stjerner ligger innenfor budsjettet`);
   }
-  assert.equal(GS.stageOf(site('bro')).loads.join(), 'ball', 'lett last først'); assert.ok(GS.stageOf(site('materialer')).massK >= 5 && GS.stageOf(site('materialer')).loads.includes('car'), 'tung bil på materialer (R238: ×5)');
+  assert.equal(GS.stageOf(site('bro')).loads.join(), 'ball', 'lett last først'); assert.ok(GS.stageOf(site('materialer')).massK >= 3 && GS.stageOf(site('materialer')).loads.includes('car'), 'tung bil på materialer (R451: ×3 med lik styrke)');
   const ks = GS.stagesOf(sites).filter((s) => s.lab.n <= 8).map((s) => GS.stageIn(GS.stageOf(s), true).massK) /* R407: lasten i Familie, som er den spilleren møter */; assert.ok(ks[ks.length - 1] > ks[0] && Math.max(...ks) >= 12, 'lasten blir tyngre: ' + ks);
   // ugyldig data: ukjente laster forkastes, uten budsjett finnes ingen oppdrag, massK begrenses
   assert.equal(GS.stageOf({ grid: { stage: { loads: ['car'], budget: 0 } } }), null); assert.equal(GS.stageOf({ grid: {} }), null); assert.equal(GS.stageOf(null), null);
   assert.deepEqual(GS.stageOf({ id: 'x', grid: { stage: { loads: ['kanon', 'car', 'car'], massK: 999, budget: 5 } } }), { loads: ['car'], massK: GS.STAGE.massMax, budget: 5, key: 'x' });
   assert.deepEqual(GS.stageOf({ id: 'x', grid: { stage: { loads: [], budget: 5 } } }).loads, ['figure']);
-  const sc = GS.stageScaled(site('tau'), { massK: 0.5, budgetK: 2 }); assert.equal(sc.massK, 1); assert.equal(sc.budget, 24); assert.equal(GS.stageScaled(site('tau')).massK, 2);
+  const sc = GS.stageScaled(site('tau'), { massK: 0.5, budgetK: 2 }); assert.equal(sc.massK, 2.5); assert.equal(sc.budget, 24); assert.equal(GS.stageScaled(site('tau')).massK, 5);
   assert.equal(GS.stageSite({ id: 'q', loads: ['ball'] }, { loads: ['car'] }).loads[0], 'car'); const q = { id: 'q' }; assert.equal(GS.stageSite(q, null), q);
   // trapp og vippe har egne ankre i rutenett-modus, de andre bruker klippene
   assert.equal(site('trapp').grid.anchors.length, 2); assert.equal(G.mainAnchors(site('vippe'))[1].v, 3.5); assert.deepEqual(G.mainAnchors(site('bro')), site('bro').anchors);
@@ -41,13 +42,13 @@ const judge = (k, B) => { const st = GS.stageOf(site(k)); return GS.judge(B.site
 // ---------- 2) kjente løsninger vinner, kjente for svake bygg taper ----------
 const CASES = {
   bro: { good: [row('bro', [W, W, W, W]), row('bro', [S, W, W, W])], weak: [{ nodes: row('bro', [W, W, W, W]).nodes.slice(0, 2), rods: [[0, 2, W], [2, 3, W]] }] },
-  trapp: { good: [{ nodes: [[0.5, 0]], rods: [[0, 2, W], [2, 1, W]] }], weak: [{ nodes: [[0.5, 2.5]], rods: [[0, 2, W], [2, 1, W]] }] },
-  vippe: { good: [{ nodes: [[0, 3.25]], rods: [[0, 2, W], [2, 1, W]] }], weak: [{ nodes: [[0, 1.625]], rods: [[0, 2, W], [2, 1, W]] }] },
+  trapp: { good: [site('trapp').grid.solution], weak: [{ nodes: [[3, 0]], rods: [[0, 2, W], [2, 1, W]] }] },
+  vippe: { good: [site('vippe').grid.solution], weak: [{ nodes: [[1.625, 0]], rods: [[0, 2, W], [2, 1, W]] }] },
   fagverk: { good: [site('fagverk').grid.solution], weak: [row('fagverk', [W, W])] },
   tau: { good: [site('tau').grid.solution], weak: [row('tau', [W, W, W, W]), row('tau', [R, R, R, R])] },
   last: { good: [site('last').grid.solution], weak: [row('last', [W, W, W, W])] },
   taaler: { good: [site('taaler').grid.solution], weak: [row('taaler', [W, W, W, W])] },
-  materialer: { good: [row('materialer', [S, S, S, S])], weak: [row('materialer', [W, R, R, W]), row('materialer', [R, R, S, S])] },
+  materialer: { good: [site('materialer').grid.solution], weak: [row('materialer', [S, S, S, S]) /* R451: stål er svakt som flat vei */, row('materialer', [W, R, R, W]), row('materialer', [R, R, S, S])] },
 };
 {
   for (const s of sites) {
@@ -66,11 +67,11 @@ const CASES = {
   }
   function B_of(k, g) { return build(k, g); }
   // for dyrt: holder, men over budsjett (stål-rad på siste sted: 12 mot 11) teller ikke som bestått
-  const over = build('materialer', { nodes: [[-1.75, 0], [0, 0], [1.75, 0], [0, 1.75]], rods: [[0, 2, S], [2, 3, S], [3, 4, S], [4, 1, S], [0, 5, S], [5, 1, S], [5, 3, S]] }), jo = judge('materialer', over); assert.ok(wins('materialer', over), 'fagverket helt i stål holder'); assert.ok(jo.over && !jo.passed && jo.budget === 19, JSON.stringify(jo));   // R249: budsjett 19
+  const over = build('materialer', { nodes: [[-1.75, 0], [0, 0], [1.75, 0], [0, 1.75]], rods: [[0, 2, S], [2, 3, S], [3, 4, S], [4, 1, S], [0, 5, S], [5, 1, S], [5, 3, S]] }), jo = judge('materialer', over); assert.ok(wins('materialer', over), 'fagverket helt i stål holder'); assert.ok(jo.over && !jo.passed && jo.budget === 24, JSON.stringify(jo));   // R451: budsjett 24
   // billigere = flere stjerner: bro i tre (4) gir 3, med stål i én stav (6) 2
   assert.equal(judge('bro', build('bro', row('bro', [W, W, W, W]))).stars, 3); assert.equal(judge('bro', build('bro', row('bro', [S, W, W, W]))).stars, 2);
   // tunge laster er tyngre: massK 1 på siste sted er enklere enn massK 8 (rope-treradene i taaler klarer lav vekt men ikke tung)
-  const lightOk = BP.runSim(G.simDef(build('taaler', row('taaler', [R, W, W, R]))), { load: 'car', massK: 1 }).result; assert.equal(lightOk, 'won', 'samme bygg klarer vanlig bil'); assert.equal(BP.runSim(G.simDef(build('taaler', row('taaler', [R, W, W, R]))), { load: 'car', massK: 12 }).result, 'lost', 'men ikke tolv ganger så tung');
+  const tung = (mk) => BP.runSim(G.simDefAuto(build('last', site('last').grid.solution)).def, { load: 'car', massK: mk, ...FB.famOpts(site('last')), walk: true }).result; assert.equal(tung(1), 'won', 'samme bygg klarer vanlig bil'); assert.equal(tung(12), 'lost', 'men ikke tolv ganger så tung');
   // massK uten verdi = som før (klassisk fysikk uendret)
   const B0 = build('bro', row('bro', [W, W, W, W])); assert.equal(JSON.stringify(BP.runSim(G.simDef(B0), { load: 'car' })), JSON.stringify(BP.runSim(G.simDef(B0), { load: 'car', massK: 1 })), 'standard massK = 1'); assert.equal(JSON.stringify(BP.runSim(G.simDef(B0), { load: 'car', massK: -3 })), JSON.stringify(BP.runSim(G.simDef(B0), { load: 'car' })), 'ugyldig massK ignoreres');
 }

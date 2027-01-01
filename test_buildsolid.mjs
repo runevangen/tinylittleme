@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify(new URL('./lib/three.module.min.js', import.meta.url).href)},shortCircuit:true}; return n(s,c); }`));
 const S = await import('./build_solid.js'), F = await import('./build_family.js'), BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), GS = await import('./grid_stage.js');
 const read = (f) => fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8');
-const lab = JSON.parse(read('levels/bygglab.level.json')), site = lab.build.sites.find((s) => s.id === 'lab8');
+const lab = JSON.parse(read('tools/ref/bygglab_rom.level.json')), site = lab.build.sites.find((s) => s.id === 'lab8');
 const SOL8 = 'TLM1.WzIsImxhYjgiLFtbLTE3NTAsMF0sWzAsMF0sWzE3NTAsMF0sWzAsMTc1MF1dLFtbMCwyLDFdLFsyLDMsMV0sWzMsNCwxXSxbNCwxLDFdLFswLDUsMF0sWzUsMSwwXSxbNSwzLDBdXV0.1coag8h';
 const mkDef = () => { const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); delete B.rg.maxRods; const r = G.gridImport(SOL8, B); G.gApplyImport(B, r); return G.simDefAuto(B).def; };
 

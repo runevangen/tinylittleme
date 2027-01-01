@@ -8,7 +8,7 @@ import { register } from 'node:module';
 const here = new URL('..', import.meta.url);
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify(new URL('./lib/three.module.min.js', here).href)},shortCircuit:true}; return n(s,c); }`));
 const BL = await import(new URL('./build_logic.js', here)), G = await import(new URL('./grid_logic.js', here)), BP = await import(new URL('./build_phys.js', here)), F = await import(new URL('./build_family.js', here)), SK = await import(new URL('./build_sack_logic.js', here));
-const S0 = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', here), 'utf8')).build.sites.find((q) => q.id === 'lab16');
+const S0 = JSON.parse(fs.readFileSync(new URL('./tools/ref/bygglab_rom.level.json', here), 'utf8')).build.sites.find((q) => q.id === 'lab16');
 // stedet slik det er i spillet, med stål tillatt i tillegg (for å måle stål; sted 16 har bare blyant og snor i spillet) og uten budsjettgrense
 export const site = () => { const s = JSON.parse(JSON.stringify(S0)); s.grid = { ...s.grid, mats: ['wood', 'steel', 'rope'], stage: { ...s.grid.stage, budget: 999 } }; delete s.grid.solution; return s; };
 // lasten i hver runde i Familie/Bro: stedets famMassK ganger sekken (SACK.k)

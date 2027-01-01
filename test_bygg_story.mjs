@@ -44,7 +44,7 @@ assert.ok(/TRY/.test(i18n.split(`'${k.lose}'`)[2]) && /PRØV/.test(i18n.split(`'
 assert.equal(storyTask((x) => x, s8.lab.story, 'bygg'), `${k.task} bygg`);
 // fysikk, last, budsjett og stjerner uendret mot den gamle filen i git
 const rest = (o) => JSON.stringify(o, (key, v) => (key === 'story' ? undefined : v));
-assert.ok(s8.grid.stage.budget === 19 && s8.grid.stage.loads.length === 1 && s8.grid.stage.loads[0] === 'car' && s8.grid.stage.massK === 10, 'stage urørt');
+assert.ok(s8.grid.stage.budget === 24 && s8.grid.stage.loads.length === 1 && s8.grid.stage.loads[0] === 'car' && s8.grid.stage.massK === 3, 'stage som satt i R451');
 assert.ok(rest(s8).length > 1000);
 // valg og delt kode (R101/R226): modul i files, valg i SETTINGS (Spill), logEv, ingen sted-8-kode i build.js
 const idx = read('index.html'), main = read('main.js'), bld = read('build.js'), su = read('settings_util.js'), st = read('settings_text.js');

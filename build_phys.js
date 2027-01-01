@@ -205,7 +205,8 @@ export function createSim(def, opts = {}) {
   }
 
   // R442: på noen steder (Verkstedet) er delene lasten går på svakere, per materiale (site.grid.road), så en flat rad planker ikke holder de tyngste sekkene. Det som bærer veien, er like sterkt som før
-  if (site.grid?.road) { const pass = new Set(def.loadPass || []); for (const B of bodies) { const k = B.kind === 'chain' && !pass.has(B.id) ? site.grid.road[parseRod(B.type)?.mat] : 0; if (!(k > 0)) continue; B.mcap *= k; B.pcr *= k; B.tcap *= k; B.ccapC *= k; } }
+  if (site.grid?.road) { const pass = new Set(def.loadPass || []); for (const B of bodies) { const k = B.kind === 'chain' && !pass.has(B.id) ? site.grid.road[parseRod(B.type)?.mat] : 0; if (!(k > 0)) continue; B.mcap *= k; B.pcr *= k; B.tcap *= k; B.ccapC *= k; }
+    if (site.grid.road.col) for (const B of bodies) { const k = B.kind === 'chain' && pass.has(B.id) ? site.grid.road.col[parseRod(B.type)?.mat] : 0; if (!(k > 0)) continue; if (/^rope/.test(parseRod(B.type).mat)) B.tcap *= k; else B.pcr *= k; } }   // R451: lange støtter av tre knekker (Euler: kraften faller med lengden i andre), så stål får en egen jobb. Tau ryker i strekk før kabel
 
   // R247: gulvet styrkes av støtten. En gulvdel (alt lasten kjører på: delene som IKKE står i def.loadPass) tåler mer for hver bjelke eller hvert tau som er festet i den (opp til fam.floorMax).
   // Støtte = en del som ikke er gulv og møter gulvdelen i et feste (samme punkt), eller et tau/gummi/fjær/trinse festet i den. Bare tall fra bygget: samme bygg gir samme forsterkning.
@@ -216,7 +217,10 @@ export function createSim(def, opts = {}) {
     for (const l of links) { if (l.hidden) continue; if (l.kind === 'hinge' || l.kind === 'tape') { put(l.wa, l.a); put(l.wb, l.b); put(l.wb, l.a); put(l.wa, l.b); } else { add(l.a, 'L' + l.id); add(l.b, 'L' + l.id); } }
     for (const l of links) if (l.wpts) for (const w of l.wpts) for (const f of at.get(key(w)) || []) add(f, 'L' + l.id);   // R441: tauet over hjulet holder i knuten, altså i begge veidelene som møtes der
     const rs = site.grid?.road?.sup, ends = new Map(); if (rs) for (const [k, set] of at) for (const o of set) (ends.get(o) || ends.set(o, new Set()).get(o)).add(k);   // R442: en løs pinne som bare henger i veien, er ikke støtte
-    for (const set of at.values()) for (const f of set) for (const o of set) if (o !== f && pass.has(bodies[o].id) && (!rs || ends.get(o).size > 1)) add(f, 'B' + o);
+    // R451: en del er bare støtte når den kan holde veien OPPE: en stiv del ned til noe som står fast, eller hva som helst opp til noe som står fast. Et tau kan ikke dytte, så et tau under veien er ikke støtte
+    const held = new Set(), lifts = (o, k) => { for (const j of ends.get(o)) { if (j === k || !held.has(j)) continue; const dv = +j.split(',')[1] - +k.split(',')[1]; if (dv > 2 || (dv < -2 && !bodies[o].rope)) return true; } return false; };
+    if (site.grid?.road?.col) { for (const l of links) if (l.a < 0 !== l.b < 0) for (const w of [l.wa, l.wb]) if (w) held.add(key(w)); for (let more = true; more;) { more = false; for (const [k, set] of at) if (!held.has(k)) for (const o of set) if (pass.has(bodies[o].id) && lifts(o, k)) { held.add(k); more = true; break; } } }
+    for (const [k, set] of at) for (const f of set) for (const o of set) if (o !== f && pass.has(bodies[o].id) && (!rs || ends.get(o).size > 1) && (!site.grid?.road?.col || lifts(o, k))) add(f, 'B' + o);
     for (const B of bodies) {
       if (B.kind !== 'chain' || pass.has(B.id)) continue; const n = Math.min(fam.floorMax ?? 3, sup.get(B.bi)?.size || 0); if (!n) continue;
       const k = 1 + (rs || fam.floor) * n; B.sup = n; B.supK = k; B.mcap *= k; B.pcr *= k; B.tcap *= k; B.ccapC *= k;

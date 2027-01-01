@@ -33,8 +33,10 @@ export const resetFamCfg = () => Object.assign(FAM, FAM_DEF);
 // er stedet et Bygglab-sted (Byggeskolen)?
 export const isLabSite = (site) => !!site && !!site.lab;
 // hvilken byggefysikk gjelder på dette stedet? 'familie' eller 'ingenior'
-export function famModeFor(site, cfg = FAM) { if (!site || !famLike(cfg.mode) || !(cfg.scope === 'all' || isLabSite(site))) return 'ingenior'; return cfg.mode === 'bro' && broSite(site) ? 'bro' : 'familie'; }
+export function famModeFor(site, cfg = FAM) { if (site?.grid?.road?.col && broSite(site)) return 'bro';   // R451: stedene med lik styrke er målt i standardfysikken; i Ingeniør er flere av dem umulige
+  if (!site || !famLike(cfg.mode) || !(cfg.scope === 'all' || isLabSite(site))) return 'ingenior'; return cfg.mode === 'bro' && broSite(site) ? 'bro' : 'familie'; }
 export const famOn = (site, cfg = FAM) => famLike(famModeFor(site, cfg));
+export const modesFor = (site) => (site?.grid?.road?.col ? ['bro'] : FAM_MODES);   // R451: fysikkene stedet kan kjøres i (til målinger og tester)
 // verdiene fysikken får (createSim(def, { ...opts, ...famOpts(site) })). Ingeniør: ingenting, så fysikken er nøyaktig som før.
 export function famOpts(site, cfg = FAM) { return famOptsOf(famModeFor(site, cfg), cfg); }
 // det samme uten sted (tester og verktøy som vil prøve en bestemt modus)

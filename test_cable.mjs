@@ -5,7 +5,9 @@ import { register } from 'node:module';
 import assert from 'node:assert/strict';
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify(new URL('./lib/three.module.min.js', import.meta.url).href)},shortCircuit:true}; return n(s,c); }`));
 const BM = await import('./build_materials.js'), BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), BB = await import('./build_budget.js'), GS = await import('./grid_stage.js'), TX = await import('./build_tex_logic.js'), I18 = await import('./i18n.js'), GV = await import('./grid_view.js'), CH = await import('./changes_data.js');
-const lab = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8'));
+const lab = JSON.parse(fs.readFileSync(new URL('./tools/ref/bygglab_rom.level.json', import.meta.url), 'utf8'));   // materialet KABEL i vanlig styrke; skolens egne steder (R451) måles i test_roller.mjs
+const nySites = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8')).build.sites;
+assert.deepEqual(nySites.filter((q) => q.grid.cable).map((q) => q.lab.key), ['henge', 'stang'], 'R451: kabel på Hengebro og Heng fra stangen'); for (const q of nySites.filter((x) => x.grid.cable)) assert.deepEqual(q.grid.mats, ['wood', 'rope', 'cable'], 'tau er med, men for svakt');
 const sites = lab.build.sites, site = (k) => sites.find((s) => s.lab.key === k), henge = site('henge');
 const read = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
 

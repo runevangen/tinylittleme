@@ -54,6 +54,7 @@ const GP = await import('./grid_play.js'), BL = await import('./build_logic.js')
 }
 
 // ---- ekte prøver på sted 16 (BETA 2) med fasiten ----
+const F = await import('./build_family.js');   // samme fysikk som i PRØV
 const lab = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8'));
 const site = lab.build.sites.find((q) => q.id === 'lab16');
 const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); delete B.rg.maxRods;
@@ -67,7 +68,7 @@ const aspect = 390 / 664, env = { site: { x: site.x, y: site.y, z: site.z, w: si
 // slik build.js gjør det: lasten med hjul gir føttene på dekket (c3Car), og bare et kjøretøy sendes som «cars»
 function play(load, { obs = undefined } = {}) {
   const scene = new THREE.Scene(), logs = [], v = V.createCine3dView({ THREE, scene, logEv: (t, d) => logs.push(d) });
-  const sim = BP.createSim(G.simDef(B), { load, walk: true }); let acc = 0, done = false;
+  const sim = BP.createSim(G.simDefAuto(B).def, { load, ...F.famOpts(site), walk: true }); let acc = 0, done = false;
   v.begin({ site, dir: 1, env: obs === undefined ? env : { ...env, obs } });
   const rec = { frames: 0, out: 0, blocked: 0, covered: 0, cars: 0, bits: 0, feet: [], worst: 0 };
   for (let i = 0; i < 60 * 40 && v.phase !== 'off'; i++) {
@@ -112,7 +113,7 @@ function play(load, { obs = undefined } = {}) {
 }
 // et ekte kjøretøy (om det kommer): kasse og hjul i 3D, og ingen tiny oppå (build.js sender da ingen 3D-tiny)
 {
-  const scene = new THREE.Scene(), v = V.createCine3dView({ THREE, scene }), pose = BP.createSim(G.simDef(B), { load: 'figure', walk: true }).pose();
+  const scene = new THREE.Scene(), v = V.createCine3dView({ THREE, scene }), pose = BP.createSim(G.simDefAuto(B).def, { load: 'figure', walk: true }).pose();
   const a = v.drawBridge(site, pose, pass, depth, []), b = v.drawBridge(site, pose, pass, depth, [{ wheels: [{ u: -1, v: 0.4 }, { u: 0.1, v: 0.4 }], wr: 0.36 }]);
   assert.equal(b - a, 5, 'kjøretøy: én kasse og fire hjul'); assert.equal(v.cars, 1);
   assert.equal(v.obs.length, a, 'bare bygde deler er hindringer for siktlinja (ikke kjøretøyet)');
@@ -130,7 +131,7 @@ function play(load, { obs = undefined } = {}) {
 {
   let min = Infinity, n = 0;
   for (let run = 0; run < 3; run++) {
-    const v = V.createCine3dView({ THREE, scene: new THREE.Scene() }), sim = BP.createSim(G.simDef(B), { load: 'figure', walk: true }); let acc = 0, done = false; v.begin({ site, dir: 1, env: { ...env, aspect: 390 / 844 }, seed: run + 3 });
+    const v = V.createCine3dView({ THREE, scene: new THREE.Scene() }), sim = BP.createSim(G.simDefAuto(B).def, { load: 'figure', ...F.famOpts(site), walk: true }); let acc = 0, done = false; v.begin({ site, dir: 1, env: { ...env, aspect: 390 / 844 }, seed: run + 3 });
     for (let i = 0; i < 2400 && v.phase !== 'off'; i++) { acc += v.tempo; while (acc >= 1 && sim.state.state === 'run') { acc -= 1; sim.step(); } const pose = sim.pose(), fig = H3.heroPos(site, pose.figure), end = sim.state.state !== 'run', c = v.frame(1 / 60, { pose, cars: [], pass, depth, fig, done: end, won: sim.state.state === 'won' }); if (end && !done) { done = true; v.finish('ferdig'); } if (c && c.phase === 'run') { n++; min = Math.min(min, C.viewH(c.pos, fig, c.fov)); } }
   }
   assert.ok(n > 600 && min > C.CINE3D.roomH * 0.85, `hele tiny og litt rundt ham i alle bilder (minst ${min.toFixed(2)} enheter i høyden)`);

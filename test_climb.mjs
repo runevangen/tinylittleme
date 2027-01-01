@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 const OLDK = [1, 1.5, 2.5, 4, 7, 12];   // R319: vektene fra fem-trinnsstigen (testene måler fysikken ved disse vektene)
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify(new URL('./lib/three.module.min.js', import.meta.url).href)},shortCircuit:true}; return n(s,c); }`));
 const F = await import('./build_family.js'), BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), GS = await import('./grid_stage.js'), SK = await import('./build_sack_logic.js');
-const lab = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8')), site = lab.build.sites.find((s) => s.id === 'lab8');
+const lab = JSON.parse(fs.readFileSync(new URL('./tools/ref/bygglab_rom.level.json', import.meta.url), 'utf8')), site = lab.build.sites.find((s) => s.id === 'lab8');
 const enc = (o) => { const b = BL.toB64(JSON.stringify(o)); return BL.CODE_PREFIX + b + '.' + BL.fnv(b); };
 const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); delete B.rg.maxRods;
 const r = G.gridImport(enc([2, 'lab8', [[0, 0]], [[0, 2, 1], [2, 1, 1], [2, 3, 1]]]), B); assert.ok(r && r.ok !== false, 'byggekoden leses'); G.gApplyImport(B, r);

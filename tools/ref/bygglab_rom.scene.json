@@ -1,0 +1,7462 @@
+{
+  "name": "Prøverom: Bygglab",
+  "units": "cm",
+  "frame": "Origo i nordvestre hjørne. x øst, z sør, y opp.",
+  "validate": true,
+  "rev": 1,
+  "source": {
+    "photos": 0,
+    "views": [],
+    "interpreted_by": "Oppdiktet prøverom (ikke fra bilder), laget for R67: alle byggestedene på rad.",
+    "scale_anchors": [
+      "sokkel 15 cm",
+      "gap 25–35 cm"
+    ],
+    "uncertainty": "Ingen: rommet er tegnet for testing.",
+    "note": "Bygglab (R67). Ti byggesteder i én bane; spillet åpner byggeskjermen ved start (valg i ⚙). Vanskelig vei uten bygging: gå på gulvet og hopp opp på sokkelen."
+  },
+  "room": {
+    "width": 3250,
+    "depth": 200,
+    "height": 240,
+    "floor": {
+      "material": "wood",
+      "color": "#d9b382",
+      "slick": false
+    },
+    "walls": {
+      "material": "plaster",
+      "color": "#e9e1d3"
+    },
+    "ceiling": {
+      "material": "plaster",
+      "color": "#f5f1e8"
+    },
+    "fdetMax": 60
+  },
+  "start": {
+    "x": 110,
+    "z": 55
+  },
+  "goal": {
+    "x": 3216,
+    "y": 15,
+    "z": 100,
+    "on": "ped_b21",
+    "note": "Flagget etter siste sted."
+  },
+  "windows": [
+    {
+      "wall": "N",
+      "z": 330,
+      "y": 150,
+      "w": 150,
+      "h": 80
+    },
+    {
+      "wall": "N",
+      "z": 930,
+      "y": 150,
+      "w": 150,
+      "h": 80
+    }
+  ],
+  "hazards": [],
+  "objects": [
+    {
+      "id": "ped_a1",
+      "kind": "box",
+      "material": "wood",
+      "color": "#b98a55",
+      "box": [
+        75,
+        132.5,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": [],
+      "help": "Sted 1/21\nTrykk BYGG for å bygge her."
+    },
+    {
+      "id": "ped_b1",
+      "kind": "box",
+      "material": "wood",
+      "color": "#c99a65",
+      "box": [
+        167.5,
+        225,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": []
+    },
+    {
+      "id": "flagg_stang_1",
+      "kind": "box",
+      "material": "plastic",
+      "color": "#f5f1e8",
+      "box": [
+        211.2,
+        212.8,
+        15,
+        45,
+        99.2,
+        100.8
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "flagg_duk_1",
+      "kind": "box",
+      "material": "fabric",
+      "color": "#e0453a",
+      "box": [
+        212.8,
+        224,
+        35,
+        45,
+        99.5,
+        100.5
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "ped_a2",
+      "kind": "box",
+      "material": "wood",
+      "color": "#a98050",
+      "box": [
+        225,
+        321.25,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": [],
+      "help": "Sted 2/21\nTrykk BYGG for å bygge her."
+    },
+    {
+      "id": "ped_b2",
+      "kind": "box",
+      "material": "wood",
+      "color": "#b98a55",
+      "box": [
+        321.25,
+        375,
+        0,
+        40,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": []
+    },
+    {
+      "id": "flagg_stang_2",
+      "kind": "box",
+      "material": "plastic",
+      "color": "#f5f1e8",
+      "box": [
+        361.2,
+        362.8,
+        40,
+        70,
+        99.2,
+        100.8
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "flagg_duk_2",
+      "kind": "box",
+      "material": "fabric",
+      "color": "#e0453a",
+      "box": [
+        362.8,
+        374,
+        60,
+        70,
+        99.5,
+        100.5
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "ped_a3",
+      "kind": "box",
+      "material": "wood",
+      "color": "#b98a55",
+      "box": [
+        375,
+        433.75,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": [],
+      "help": "Sted 3/21\nTrykk BYGG for å bygge her."
+    },
+    {
+      "id": "ped_b3",
+      "kind": "box",
+      "material": "wood",
+      "color": "#c99a65",
+      "box": [
+        466.25,
+        525,
+        0,
+        32.5,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": []
+    },
+    {
+      "id": "flagg_stang_3",
+      "kind": "box",
+      "material": "plastic",
+      "color": "#f5f1e8",
+      "box": [
+        511.2,
+        512.8,
+        32.5,
+        62.5,
+        99.2,
+        100.8
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "flagg_duk_3",
+      "kind": "box",
+      "material": "fabric",
+      "color": "#e0453a",
+      "box": [
+        512.8,
+        524,
+        52.5,
+        62.5,
+        99.5,
+        100.5
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "ped_a4",
+      "kind": "box",
+      "material": "wood",
+      "color": "#a98050",
+      "box": [
+        525,
+        587.5,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": [],
+      "help": "Sted 4/21\nTrykk BYGG for å bygge her."
+    },
+    {
+      "id": "ped_b4",
+      "kind": "box",
+      "material": "wood",
+      "color": "#b98a55",
+      "box": [
+        612.5,
+        675,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": []
+    },
+    {
+      "id": "flagg_stang_4",
+      "kind": "box",
+      "material": "plastic",
+      "color": "#f5f1e8",
+      "box": [
+        661.2,
+        662.8,
+        15,
+        45,
+        99.2,
+        100.8
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "flagg_duk_4",
+      "kind": "box",
+      "material": "fabric",
+      "color": "#e0453a",
+      "box": [
+        662.8,
+        674,
+        35,
+        45,
+        99.5,
+        100.5
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "ped_a5",
+      "kind": "box",
+      "material": "wood",
+      "color": "#b98a55",
+      "box": [
+        675,
+        732.5,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": [],
+      "help": "Sted 5/21\nTrykk BYGG for å bygge her."
+    },
+    {
+      "id": "ped_b5",
+      "kind": "box",
+      "material": "wood",
+      "color": "#c99a65",
+      "box": [
+        767.5,
+        825,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": []
+    },
+    {
+      "id": "flagg_stang_5",
+      "kind": "box",
+      "material": "plastic",
+      "color": "#f5f1e8",
+      "box": [
+        811.2,
+        812.8,
+        15,
+        45,
+        99.2,
+        100.8
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "flagg_duk_5",
+      "kind": "box",
+      "material": "fabric",
+      "color": "#e0453a",
+      "box": [
+        812.8,
+        824,
+        35,
+        45,
+        99.5,
+        100.5
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "ped_a6",
+      "kind": "box",
+      "material": "wood",
+      "color": "#a98050",
+      "box": [
+        825,
+        882.5,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": [],
+      "help": "Sted 6/21\nTrykk BYGG for å bygge her."
+    },
+    {
+      "id": "ped_b6",
+      "kind": "box",
+      "material": "wood",
+      "color": "#b98a55",
+      "box": [
+        917.5,
+        975,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": []
+    },
+    {
+      "id": "flagg_stang_6",
+      "kind": "box",
+      "material": "plastic",
+      "color": "#f5f1e8",
+      "box": [
+        961.2,
+        962.8,
+        15,
+        45,
+        99.2,
+        100.8
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "flagg_duk_6",
+      "kind": "box",
+      "material": "fabric",
+      "color": "#e0453a",
+      "box": [
+        962.8,
+        974,
+        35,
+        45,
+        99.5,
+        100.5
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "ped_a7",
+      "kind": "box",
+      "material": "wood",
+      "color": "#b98a55",
+      "box": [
+        975,
+        1037.5,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": [],
+      "help": "Sted 7/21\nTrykk BYGG for å bygge her."
+    },
+    {
+      "id": "ped_b7",
+      "kind": "box",
+      "material": "wood",
+      "color": "#c99a65",
+      "box": [
+        1062.5,
+        1125,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": []
+    },
+    {
+      "id": "flagg_stang_7",
+      "kind": "box",
+      "material": "plastic",
+      "color": "#f5f1e8",
+      "box": [
+        1111.2,
+        1112.8,
+        15,
+        45,
+        99.2,
+        100.8
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "flagg_duk_7",
+      "kind": "box",
+      "material": "fabric",
+      "color": "#e0453a",
+      "box": [
+        1112.8,
+        1124,
+        35,
+        45,
+        99.5,
+        100.5
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "ped_a8",
+      "kind": "box",
+      "material": "wood",
+      "color": "#a98050",
+      "box": [
+        1125,
+        1182.5,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": [],
+      "help": "Sted 8/21\nTrykk BYGG for å bygge her."
+    },
+    {
+      "id": "ped_b8",
+      "kind": "box",
+      "material": "wood",
+      "color": "#b98a55",
+      "box": [
+        1217.5,
+        1275,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": []
+    },
+    {
+      "id": "flagg_stang_8",
+      "kind": "box",
+      "material": "plastic",
+      "color": "#f5f1e8",
+      "box": [
+        1261.2,
+        1262.8,
+        15,
+        45,
+        99.2,
+        100.8
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "flagg_duk_8",
+      "kind": "box",
+      "material": "fabric",
+      "color": "#e0453a",
+      "box": [
+        1262.8,
+        1274,
+        35,
+        45,
+        99.5,
+        100.5
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "ped_a9",
+      "kind": "box",
+      "material": "wood",
+      "color": "#b98a55",
+      "box": [
+        1275,
+        1332.5,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": [],
+      "help": "Sted 9/21\nTrykk BYGG for å bygge her."
+    },
+    {
+      "id": "ped_b9",
+      "kind": "box",
+      "material": "wood",
+      "color": "#c99a65",
+      "box": [
+        1367.5,
+        1425,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": []
+    },
+    {
+      "id": "flagg_stang_9",
+      "kind": "box",
+      "material": "plastic",
+      "color": "#f5f1e8",
+      "box": [
+        1411.2,
+        1412.8,
+        15,
+        45,
+        99.2,
+        100.8
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "flagg_duk_9",
+      "kind": "box",
+      "material": "fabric",
+      "color": "#e0453a",
+      "box": [
+        1412.8,
+        1424,
+        35,
+        45,
+        99.5,
+        100.5
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "ped_a10",
+      "kind": "box",
+      "material": "wood",
+      "color": "#a98050",
+      "box": [
+        1425,
+        1482.5,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": [],
+      "help": "Sted 10/21\nTrykk BYGG for å bygge her."
+    },
+    {
+      "id": "ped_b10",
+      "kind": "box",
+      "material": "wood",
+      "color": "#b98a55",
+      "box": [
+        1517.5,
+        1575,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": []
+    },
+    {
+      "id": "flagg_stang_10",
+      "kind": "box",
+      "material": "plastic",
+      "color": "#f5f1e8",
+      "box": [
+        1561.2,
+        1562.8,
+        15,
+        45,
+        99.2,
+        100.8
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "flagg_duk_10",
+      "kind": "box",
+      "material": "fabric",
+      "color": "#e0453a",
+      "box": [
+        1562.8,
+        1574,
+        35,
+        45,
+        99.5,
+        100.5
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "ped_a11",
+      "kind": "box",
+      "material": "wood",
+      "color": "#b98a55",
+      "box": [
+        1575,
+        1632.5,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": [],
+      "help": "Sted 11/21\nTrykk BYGG for å bygge her."
+    },
+    {
+      "id": "ped_b11",
+      "kind": "box",
+      "material": "wood",
+      "color": "#c99a65",
+      "box": [
+        1667.5,
+        1725,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": []
+    },
+    {
+      "id": "flagg_stang_11",
+      "kind": "box",
+      "material": "plastic",
+      "color": "#f5f1e8",
+      "box": [
+        1711.2,
+        1712.8,
+        15,
+        45,
+        99.2,
+        100.8
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "flagg_duk_11",
+      "kind": "box",
+      "material": "fabric",
+      "color": "#e0453a",
+      "box": [
+        1712.8,
+        1724,
+        35,
+        45,
+        99.5,
+        100.5
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "ped_a12",
+      "kind": "box",
+      "material": "wood",
+      "color": "#a98050",
+      "box": [
+        1725,
+        1782.5,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": [],
+      "help": "Sted 12/21\nTrykk BYGG for å bygge her."
+    },
+    {
+      "id": "ped_b12",
+      "kind": "box",
+      "material": "wood",
+      "color": "#b98a55",
+      "box": [
+        1817.5,
+        1875,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": []
+    },
+    {
+      "id": "flagg_stang_12",
+      "kind": "box",
+      "material": "plastic",
+      "color": "#f5f1e8",
+      "box": [
+        1861.2,
+        1862.8,
+        15,
+        45,
+        99.2,
+        100.8
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "flagg_duk_12",
+      "kind": "box",
+      "material": "fabric",
+      "color": "#e0453a",
+      "box": [
+        1862.8,
+        1874,
+        35,
+        45,
+        99.5,
+        100.5
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "ped_a13",
+      "kind": "box",
+      "material": "wood",
+      "color": "#b98a55",
+      "box": [
+        1875,
+        1927.5,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": [],
+      "help": "Sted 13/21\nTrykk BYGG for å bygge her."
+    },
+    {
+      "id": "ped_b13",
+      "kind": "box",
+      "material": "wood",
+      "color": "#c99a65",
+      "box": [
+        1972.5,
+        2025,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": []
+    },
+    {
+      "id": "flagg_stang_13",
+      "kind": "box",
+      "material": "plastic",
+      "color": "#f5f1e8",
+      "box": [
+        2011.2,
+        2012.8,
+        15,
+        45,
+        99.2,
+        100.8
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "flagg_duk_13",
+      "kind": "box",
+      "material": "fabric",
+      "color": "#e0453a",
+      "box": [
+        2012.8,
+        2024,
+        35,
+        45,
+        99.5,
+        100.5
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "ped_a14",
+      "kind": "box",
+      "material": "wood",
+      "color": "#a98050",
+      "box": [
+        2025,
+        2083.75,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": [],
+      "help": "Sted 14/21\nTrykk BYGG for å bygge her."
+    },
+    {
+      "id": "ped_b14",
+      "kind": "box",
+      "material": "wood",
+      "color": "#b98a55",
+      "box": [
+        2116.25,
+        2175,
+        0,
+        32.5,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": []
+    },
+    {
+      "id": "flagg_stang_14",
+      "kind": "box",
+      "material": "plastic",
+      "color": "#f5f1e8",
+      "box": [
+        2161.2,
+        2162.8,
+        32.5,
+        62.5,
+        99.2,
+        100.8
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "flagg_duk_14",
+      "kind": "box",
+      "material": "fabric",
+      "color": "#e0453a",
+      "box": [
+        2162.8,
+        2174,
+        52.5,
+        62.5,
+        99.5,
+        100.5
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "ped_a15",
+      "kind": "box",
+      "material": "wood",
+      "color": "#b98a55",
+      "box": [
+        2175,
+        2227.5,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": [],
+      "help": "Sted 15/21\nTrykk BYGG for å bygge her."
+    },
+    {
+      "id": "ped_b15",
+      "kind": "box",
+      "material": "wood",
+      "color": "#c99a65",
+      "box": [
+        2272.5,
+        2325,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": []
+    },
+    {
+      "id": "flagg_stang_15",
+      "kind": "box",
+      "material": "plastic",
+      "color": "#f5f1e8",
+      "box": [
+        2311.2,
+        2312.8,
+        15,
+        45,
+        99.2,
+        100.8
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "flagg_duk_15",
+      "kind": "box",
+      "material": "fabric",
+      "color": "#e0453a",
+      "box": [
+        2312.8,
+        2324,
+        35,
+        45,
+        99.5,
+        100.5
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "ped_a16",
+      "kind": "box",
+      "material": "wood",
+      "color": "#a98050",
+      "box": [
+        2325,
+        2365,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": [],
+      "help": "Sted 16/21\nTrykk BYGG for å bygge her."
+    },
+    {
+      "id": "ped_b16",
+      "kind": "box",
+      "material": "wood",
+      "color": "#b98a55",
+      "box": [
+        2435,
+        2475,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": []
+    },
+    {
+      "id": "flagg_stang_16",
+      "kind": "box",
+      "material": "plastic",
+      "color": "#f5f1e8",
+      "box": [
+        2461.2,
+        2462.8,
+        15,
+        45,
+        99.2,
+        100.8
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "flagg_duk_16",
+      "kind": "box",
+      "material": "fabric",
+      "color": "#e0453a",
+      "box": [
+        2462.8,
+        2474,
+        35,
+        45,
+        99.5,
+        100.5
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "ped_a17",
+      "kind": "box",
+      "material": "wood",
+      "color": "#b98a55",
+      "box": [
+        2475,
+        2520,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": [],
+      "help": "Sted 17/21\nTrykk BYGG for å bygge her."
+    },
+    {
+      "id": "ped_b17",
+      "kind": "box",
+      "material": "wood",
+      "color": "#c99a65",
+      "box": [
+        2580,
+        2625,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": []
+    },
+    {
+      "id": "oy_17",
+      "kind": "box",
+      "material": "fabric",
+      "color": "#3f7d8a",
+      "box": [
+        2550,
+        2560,
+        0,
+        15,
+        80,
+        120
+      ],
+      "confidence": 1,
+      "photos": [],
+      "help": "Øya\nEn tykk bok midt i gapet. Broen kan hvile her."
+    },
+    {
+      "id": "flagg_stang_17",
+      "kind": "box",
+      "material": "plastic",
+      "color": "#f5f1e8",
+      "box": [
+        2611.2,
+        2612.8,
+        15,
+        45,
+        99.2,
+        100.8
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "flagg_duk_17",
+      "kind": "box",
+      "material": "fabric",
+      "color": "#e0453a",
+      "box": [
+        2612.8,
+        2624,
+        35,
+        45,
+        99.5,
+        100.5
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "ped_a18",
+      "kind": "box",
+      "material": "wood",
+      "color": "#a98050",
+      "box": [
+        2625,
+        2680,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": [],
+      "help": "Sted 18/21\nTrykk BYGG for å bygge her."
+    },
+    {
+      "id": "ped_b18",
+      "kind": "box",
+      "material": "wood",
+      "color": "#b98a55",
+      "box": [
+        2720,
+        2775,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": []
+    },
+    {
+      "id": "stang_18",
+      "kind": "box",
+      "material": "metal",
+      "color": "#aab4bd",
+      "box": [
+        2655,
+        2745,
+        44,
+        46,
+        84,
+        87
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "stangv_18",
+      "kind": "box",
+      "material": "metal",
+      "color": "#aab4bd",
+      "box": [
+        2655,
+        2657,
+        15,
+        44,
+        84,
+        87
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "stangh_18",
+      "kind": "box",
+      "material": "metal",
+      "color": "#aab4bd",
+      "box": [
+        2743,
+        2745,
+        15,
+        44,
+        84,
+        87
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "arm_18",
+      "kind": "box",
+      "material": "metal",
+      "color": "#aab4bd",
+      "box": [
+        2698.5,
+        2701.5,
+        44,
+        46,
+        84,
+        111
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "flagg_stang_18",
+      "kind": "box",
+      "material": "plastic",
+      "color": "#f5f1e8",
+      "box": [
+        2761.2,
+        2762.8,
+        15,
+        45,
+        99.2,
+        100.8
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "flagg_duk_18",
+      "kind": "box",
+      "material": "fabric",
+      "color": "#e0453a",
+      "box": [
+        2762.8,
+        2774,
+        35,
+        45,
+        99.5,
+        100.5
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "ped_a19",
+      "kind": "box",
+      "material": "wood",
+      "color": "#b98a55",
+      "box": [
+        2775,
+        2830,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": [],
+      "help": "Sted 19/21\nTrykk BYGG for å bygge her."
+    },
+    {
+      "id": "ped_b19",
+      "kind": "box",
+      "material": "wood",
+      "color": "#c99a65",
+      "box": [
+        2870,
+        2925,
+        0,
+        35,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": []
+    },
+    {
+      "id": "flagg_stang_19",
+      "kind": "box",
+      "material": "plastic",
+      "color": "#f5f1e8",
+      "box": [
+        2911.2,
+        2912.8,
+        35,
+        65,
+        99.2,
+        100.8
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "flagg_duk_19",
+      "kind": "box",
+      "material": "fabric",
+      "color": "#e0453a",
+      "box": [
+        2912.8,
+        2924,
+        55,
+        65,
+        99.5,
+        100.5
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "ped_a20",
+      "kind": "box",
+      "material": "wood",
+      "color": "#a98050",
+      "box": [
+        2925,
+        2980,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": [],
+      "help": "Sted 20/21\nTrykk BYGG for å bygge her."
+    },
+    {
+      "id": "ped_b20",
+      "kind": "box",
+      "material": "wood",
+      "color": "#b98a55",
+      "box": [
+        3020,
+        3075,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": []
+    },
+    {
+      "id": "stolpe_20",
+      "kind": "box",
+      "material": "wood",
+      "color": "#6b5338",
+      "box": [
+        2977,
+        2980,
+        15,
+        36,
+        84,
+        87
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "arm_20",
+      "kind": "box",
+      "material": "wood",
+      "color": "#6b5338",
+      "box": [
+        2978,
+        2981,
+        34,
+        36,
+        84,
+        111
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "flagg_stang_20",
+      "kind": "box",
+      "material": "plastic",
+      "color": "#f5f1e8",
+      "box": [
+        3061.2,
+        3062.8,
+        15,
+        45,
+        99.2,
+        100.8
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "flagg_duk_20",
+      "kind": "box",
+      "material": "fabric",
+      "color": "#e0453a",
+      "box": [
+        3062.8,
+        3074,
+        35,
+        45,
+        99.5,
+        100.5
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "ped_a21",
+      "kind": "box",
+      "material": "wood",
+      "color": "#b98a55",
+      "box": [
+        3075,
+        3130,
+        0,
+        15,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": [],
+      "help": "Sted 21/21\nTrykk BYGG for å bygge her."
+    },
+    {
+      "id": "ped_b21",
+      "kind": "box",
+      "material": "wood",
+      "color": "#c99a65",
+      "box": [
+        3170,
+        3225,
+        0,
+        15,
+        0,
+        200
+      ],
+      "confidence": 1,
+      "photos": []
+    },
+    {
+      "id": "stolpe_21",
+      "kind": "box",
+      "material": "wood",
+      "color": "#8a5620",
+      "box": [
+        3170,
+        3173,
+        15,
+        36,
+        84,
+        87
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "arm_21",
+      "kind": "box",
+      "material": "wood",
+      "color": "#8a5620",
+      "box": [
+        3169,
+        3172,
+        34,
+        36,
+        84,
+        111
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "flagg_stang_21",
+      "kind": "box",
+      "material": "plastic",
+      "color": "#f5f1e8",
+      "box": [
+        3211.2,
+        3212.8,
+        15,
+        45,
+        99.2,
+        100.8
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "flagg_duk_21",
+      "kind": "box",
+      "material": "fabric",
+      "color": "#e0453a",
+      "box": [
+        3212.8,
+        3224,
+        35,
+        45,
+        99.5,
+        100.5
+      ],
+      "confidence": 1,
+      "photos": [],
+      "decor": true
+    },
+    {
+      "id": "trinn_2",
+      "kind": "box",
+      "material": "wood",
+      "color": "#8c6a3f",
+      "box": [
+        375,
+        390,
+        15,
+        27.5,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": [],
+      "help": "Trinn\nVeien opp på den høye hylla uten å bygge."
+    },
+    {
+      "id": "trinn_3",
+      "kind": "box",
+      "material": "wood",
+      "color": "#8c6a3f",
+      "box": [
+        525,
+        540,
+        15,
+        23.75,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": [],
+      "help": "Trinn\nVeien opp på den høye hylla uten å bygge."
+    },
+    {
+      "id": "trinn_14",
+      "kind": "box",
+      "material": "wood",
+      "color": "#8c6a3f",
+      "box": [
+        2175,
+        2190,
+        15,
+        23.75,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": [],
+      "help": "Trinn\nVeien opp på den høye hylla uten å bygge."
+    },
+    {
+      "id": "trinn_19",
+      "kind": "box",
+      "material": "wood",
+      "color": "#8c6a3f",
+      "box": [
+        2925,
+        2940,
+        15,
+        25,
+        60,
+        140
+      ],
+      "confidence": 1,
+      "photos": [],
+      "help": "Trinn\nVeien opp på den høye hylla uten å bygge."
+    }
+  ],
+  "look": {
+    "exposure": 1,
+    "sun": 2
+  },
+  "audio": {
+    "reverb": 0.15,
+    "ambience": [
+      "room:lab",
+      "knock"
+    ]
+  },
+  "ants": [],
+  "build": {
+    "sites": [
+      {
+        "id": "lab1",
+        "label": "Sted 1/21",
+        "at": [
+          150,
+          100
+        ],
+        "y": 15,
+        "w": 100,
+        "h": 60,
+        "d": 20,
+        "anchors": [
+          [
+            -17.5,
+            0
+          ],
+          [
+            17.5,
+            0
+          ]
+        ],
+        "deck": [
+          [
+            -47.5,
+            -17.5
+          ],
+          [
+            17.5,
+            47.5
+          ]
+        ],
+        "start": [
+          -40,
+          0
+        ],
+        "goal": [
+          40,
+          0
+        ],
+        "ref": {
+          "placed": [
+            {
+              "id": "p1",
+              "type": "plank_l",
+              "u": 0,
+              "v": 0.25,
+              "rot": 0
+            }
+          ],
+          "links": [],
+          "surfaces": [
+            {
+              "id": "@bro",
+              "u0": -4,
+              "u1": 4,
+              "top": 0.5
+            }
+          ]
+        },
+        "lab": {
+          "key": "bro",
+          "n": 1,
+          "of": 21,
+          "flag": [
+            212,
+            15,
+            100
+          ],
+          "story": {
+            "key": "bro",
+            "fig": "robot"
+          },
+          "solutions": [
+            {
+              "name": "lang planke",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "plank_l",
+                  "u": 0,
+                  "v": 0.25,
+                  "rot": 0
+                }
+              ],
+              "links": [],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -4,
+                  "u1": 4,
+                  "top": 0.5
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a1",
+                "@bro",
+                "ped_b1"
+              ]
+            },
+            {
+              "name": "linjal",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "ruler",
+                  "u": 0,
+                  "v": 0.2,
+                  "rot": 0
+                }
+              ],
+              "links": [],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -5,
+                  "u1": 5,
+                  "top": 0.4
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a1",
+                "@bro",
+                "ped_b1"
+              ]
+            },
+            {
+              "name": "lang planke med en kort oppå",
+              "placed": [
+                {
+                  "id": "a",
+                  "type": "plank_l",
+                  "u": 0,
+                  "v": 0.25,
+                  "rot": 0
+                },
+                {
+                  "id": "b",
+                  "type": "plank_s",
+                  "u": 0,
+                  "v": 0.75,
+                  "rot": 0
+                }
+              ],
+              "links": [],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -4,
+                  "u1": 4,
+                  "top": 1
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a1",
+                "@bro",
+                "ped_b1"
+              ]
+            }
+          ]
+        },
+        "grid": {
+          "step": 8.75,
+          "stars": {
+            "three": {
+              "cost": 5,
+              "parts": 4
+            },
+            "two": {
+              "cost": 7,
+              "parts": 6
+            }
+          },
+          "stage": {
+            "loads": [
+              "ball"
+            ],
+            "massK": 1,
+            "budget": 8
+          },
+          "solution": {
+            "name": "to deler av tre",
+            "nodes": [
+              [
+                0,
+                0
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "wood"
+              ],
+              [
+                2,
+                1,
+                "wood"
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "id": "lab2",
+        "label": "Sted 2/21",
+        "at": [
+          300,
+          100
+        ],
+        "y": 15,
+        "w": 100,
+        "h": 60,
+        "d": 20,
+        "anchors": [],
+        "deck": [
+          [
+            -47.5,
+            21.25
+          ],
+          [
+            21.25,
+            47.5,
+            25
+          ]
+        ],
+        "start": [
+          -40,
+          0
+        ],
+        "goal": [
+          40,
+          25
+        ],
+        "ref": {
+          "placed": [
+            {
+              "id": "k1",
+              "type": "block",
+              "u": 0,
+              "v": 0.75,
+              "rot": 0
+            },
+            {
+              "id": "k2",
+              "type": "block",
+              "u": 1.5,
+              "v": 0.75,
+              "rot": 0
+            },
+            {
+              "id": "k3",
+              "type": "block",
+              "u": 1.5,
+              "v": 2.25,
+              "rot": 0
+            },
+            {
+              "id": "k4",
+              "type": "block",
+              "u": 3,
+              "v": 0.75,
+              "rot": 0
+            },
+            {
+              "id": "k5",
+              "type": "block",
+              "u": 3,
+              "v": 2.25,
+              "rot": 0
+            },
+            {
+              "id": "k6",
+              "type": "block",
+              "u": 3,
+              "v": 3.75,
+              "rot": 0
+            }
+          ],
+          "links": [],
+          "surfaces": [
+            {
+              "id": "@t1",
+              "u0": -0.75,
+              "u1": 0.75,
+              "top": 1.5
+            },
+            {
+              "id": "@t2",
+              "u0": 0.75,
+              "u1": 2.25,
+              "top": 3
+            },
+            {
+              "id": "@t3",
+              "u0": 2.25,
+              "u1": 3.75,
+              "top": 4.5
+            }
+          ]
+        },
+        "lab": {
+          "key": "trapp",
+          "n": 2,
+          "of": 21,
+          "flag": [
+            362,
+            40,
+            100
+          ],
+          "story": {
+            "key": "trapp",
+            "fig": "robot"
+          },
+          "solutions": [
+            {
+              "name": "trapp av seks klosser",
+              "placed": [
+                {
+                  "id": "k1",
+                  "type": "block",
+                  "u": 0,
+                  "v": 0.75,
+                  "rot": 0
+                },
+                {
+                  "id": "k2",
+                  "type": "block",
+                  "u": 1.5,
+                  "v": 0.75,
+                  "rot": 0
+                },
+                {
+                  "id": "k3",
+                  "type": "block",
+                  "u": 1.5,
+                  "v": 2.25,
+                  "rot": 0
+                },
+                {
+                  "id": "k4",
+                  "type": "block",
+                  "u": 3,
+                  "v": 0.75,
+                  "rot": 0
+                },
+                {
+                  "id": "k5",
+                  "type": "block",
+                  "u": 3,
+                  "v": 2.25,
+                  "rot": 0
+                },
+                {
+                  "id": "k6",
+                  "type": "block",
+                  "u": 3,
+                  "v": 3.75,
+                  "rot": 0
+                }
+              ],
+              "links": [],
+              "surfaces": [
+                {
+                  "id": "@t1",
+                  "u0": -0.75,
+                  "u1": 0.75,
+                  "top": 1.5
+                },
+                {
+                  "id": "@t2",
+                  "u0": 0.75,
+                  "u1": 2.25,
+                  "top": 3
+                },
+                {
+                  "id": "@t3",
+                  "u0": 2.25,
+                  "u1": 3.75,
+                  "top": 4.5
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a2",
+                "@t1",
+                "@t2",
+                "@t3",
+                "ped_b2"
+              ]
+            },
+            {
+              "name": "tårn av tre klosser og en rampe",
+              "placed": [
+                {
+                  "id": "k1",
+                  "type": "block",
+                  "u": 3.25,
+                  "v": 0.75,
+                  "rot": 0
+                },
+                {
+                  "id": "k2",
+                  "type": "block",
+                  "u": 3.25,
+                  "v": 2.25,
+                  "rot": 0
+                },
+                {
+                  "id": "k3",
+                  "type": "block",
+                  "u": 3.25,
+                  "v": 3.75,
+                  "rot": 0
+                },
+                {
+                  "id": "a",
+                  "type": "plank_l",
+                  "u": 0,
+                  "v": 3.2,
+                  "rot": 0.45
+                }
+              ],
+              "links": [],
+              "surfaces": [],
+              "route": [
+                "gulv",
+                "ped_a2",
+                "ped_b2"
+              ]
+            }
+          ]
+        },
+        "grid": {
+          "step": 6.25,
+          "anchors": [
+            [
+              -10,
+              0
+            ],
+            [
+              21.25,
+              25
+            ]
+          ],
+          "stars": {
+            "three": {
+              "cost": 6,
+              "parts": 2
+            },
+            "two": {
+              "cost": 8,
+              "parts": 3
+            }
+          },
+          "stage": {
+            "loads": [
+              "figure"
+            ],
+            "massK": 1,
+            "budget": 8
+          },
+          "solution": {
+            "name": "to deler av tre opp til kanten",
+            "nodes": [
+              [
+                -3.75,
+                6.25
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "wood"
+              ],
+              [
+                2,
+                1,
+                "wood"
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "id": "lab3",
+        "label": "Sted 3/21",
+        "at": [
+          450,
+          100
+        ],
+        "y": 15,
+        "w": 100,
+        "h": 60,
+        "d": 20,
+        "anchors": [
+          [
+            0,
+            10
+          ]
+        ],
+        "deck": [
+          [
+            -47.5,
+            -16.25
+          ],
+          [
+            16.25,
+            47.5,
+            17.5
+          ]
+        ],
+        "start": [
+          -40,
+          0
+        ],
+        "goal": [
+          40,
+          17.5
+        ],
+        "drop": 15,
+        "ref": {
+          "placed": [
+            {
+              "id": "v1",
+              "type": "seesaw",
+              "u": 0,
+              "v": 2,
+              "rot": 0.2618
+            }
+          ],
+          "links": [],
+          "surfaces": []
+        },
+        "lab": {
+          "key": "vippe",
+          "n": 3,
+          "of": 21,
+          "flag": [
+            512,
+            32.5,
+            100
+          ],
+          "story": {
+            "key": "vippe",
+            "fig": "robot"
+          },
+          "solutions": [
+            {
+              "name": "vippe",
+              "placed": [
+                {
+                  "id": "v1",
+                  "type": "seesaw",
+                  "u": 0,
+                  "v": 2,
+                  "rot": 0.2618
+                }
+              ],
+              "links": [],
+              "surfaces": [],
+              "route": [
+                "gulv",
+                "ped_a3",
+                "ped_b3"
+              ]
+            },
+            {
+              "name": "skrå lang planke",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "plank_l",
+                  "u": 0,
+                  "v": 2,
+                  "rot": 0.5236
+                }
+              ],
+              "links": [],
+              "surfaces": [],
+              "route": [
+                "gulv",
+                "ped_a3",
+                "ped_b3"
+              ]
+            }
+          ]
+        },
+        "grid": {
+          "step": 8.125,
+          "anchors": [
+            [
+              -16.25,
+              0
+            ],
+            [
+              16.25,
+              17.5
+            ]
+          ],
+          "stars": {
+            "three": {
+              "cost": 5,
+              "parts": 2
+            },
+            "two": {
+              "cost": 9,
+              "parts": 3
+            }
+          },
+          "stage": {
+            "loads": [
+              "figure",
+              "robot"
+            ],
+            "massK": 1,
+            "budget": 9
+          },
+          "solution": {
+            "name": "to deler av tre opp til kanten",
+            "nodes": [
+              [
+                -8.125,
+                0
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "wood"
+              ],
+              [
+                2,
+                1,
+                "wood"
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "id": "lab4",
+        "label": "Sted 4/21",
+        "at": [
+          600,
+          100
+        ],
+        "y": 15,
+        "w": 100,
+        "h": 70,
+        "d": 20,
+        "anchors": [
+          [
+            -12.5,
+            0
+          ],
+          [
+            12.5,
+            0
+          ]
+        ],
+        "deck": [
+          [
+            -47.5,
+            -12.5
+          ],
+          [
+            12.5,
+            47.5
+          ]
+        ],
+        "start": [
+          -40,
+          0
+        ],
+        "goal": [
+          40,
+          0
+        ],
+        "ref": {
+          "placed": [
+            {
+              "id": "b",
+              "type": "plank_l",
+              "u": 0,
+              "v": 0.25,
+              "rot": 0
+            },
+            {
+              "id": "rl",
+              "type": "plank_s",
+              "u": -1.5,
+              "v": 1.8228756555322954,
+              "rot": 0.7227342478134156
+            },
+            {
+              "id": "rr",
+              "type": "plank_s",
+              "u": 1.5,
+              "v": 1.8228756555322954,
+              "rot": -0.7227342478134156
+            }
+          ],
+          "links": [
+            {
+              "id": "h1",
+              "kind": "hinge",
+              "a": "b",
+              "la": {
+                "x": -3,
+                "y": 0.25
+              },
+              "b": "rl",
+              "lb": {
+                "x": -2,
+                "y": 0
+              }
+            },
+            {
+              "id": "h2",
+              "kind": "hinge",
+              "a": "b",
+              "la": {
+                "x": 3,
+                "y": 0.25
+              },
+              "b": "rr",
+              "lb": {
+                "x": 2,
+                "y": 0
+              }
+            },
+            {
+              "id": "h3",
+              "kind": "hinge",
+              "a": "rl",
+              "la": {
+                "x": 2,
+                "y": 0
+              },
+              "b": "rr",
+              "lb": {
+                "x": -2,
+                "y": 0
+              }
+            }
+          ],
+          "surfaces": [
+            {
+              "id": "@bro",
+              "u0": -4,
+              "u1": 4,
+              "top": 0.5
+            }
+          ]
+        },
+        "lab": {
+          "key": "fagverk",
+          "n": 4,
+          "of": 21,
+          "flag": [
+            662,
+            15,
+            100
+          ],
+          "story": {
+            "key": "fagverk",
+            "fig": "robot"
+          },
+          "solutions": [
+            {
+              "name": "trekant, lav (sperrer 4 lange, 3 ut)",
+              "placed": [
+                {
+                  "id": "b",
+                  "type": "plank_l",
+                  "u": 0,
+                  "v": 0.25,
+                  "rot": 0
+                },
+                {
+                  "id": "rl",
+                  "type": "plank_s",
+                  "u": -1.5,
+                  "v": 1.8228756555322954,
+                  "rot": 0.7227342478134156
+                },
+                {
+                  "id": "rr",
+                  "type": "plank_s",
+                  "u": 1.5,
+                  "v": 1.8228756555322954,
+                  "rot": -0.7227342478134156
+                }
+              ],
+              "links": [
+                {
+                  "id": "h1",
+                  "kind": "hinge",
+                  "a": "b",
+                  "la": {
+                    "x": -3,
+                    "y": 0.25
+                  },
+                  "b": "rl",
+                  "lb": {
+                    "x": -2,
+                    "y": 0
+                  }
+                },
+                {
+                  "id": "h2",
+                  "kind": "hinge",
+                  "a": "b",
+                  "la": {
+                    "x": 3,
+                    "y": 0.25
+                  },
+                  "b": "rr",
+                  "lb": {
+                    "x": 2,
+                    "y": 0
+                  }
+                },
+                {
+                  "id": "h3",
+                  "kind": "hinge",
+                  "a": "rl",
+                  "la": {
+                    "x": 2,
+                    "y": 0
+                  },
+                  "b": "rr",
+                  "lb": {
+                    "x": -2,
+                    "y": 0
+                  }
+                }
+              ],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -4,
+                  "u1": 4,
+                  "top": 0.5
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a4",
+                "@bro",
+                "ped_b4"
+              ]
+            },
+            {
+              "name": "trekant, høy (sperrer 4 lange, 2 ut)",
+              "placed": [
+                {
+                  "id": "b",
+                  "type": "plank_l",
+                  "u": 0,
+                  "v": 0.25,
+                  "rot": 0
+                },
+                {
+                  "id": "rl",
+                  "type": "plank_s",
+                  "u": -1,
+                  "v": 2.232050807568877,
+                  "rot": 1.0471975511965976
+                },
+                {
+                  "id": "rr",
+                  "type": "plank_s",
+                  "u": 1,
+                  "v": 2.232050807568877,
+                  "rot": -1.0471975511965976
+                }
+              ],
+              "links": [
+                {
+                  "id": "h1",
+                  "kind": "hinge",
+                  "a": "b",
+                  "la": {
+                    "x": -2,
+                    "y": 0.25
+                  },
+                  "b": "rl",
+                  "lb": {
+                    "x": -2,
+                    "y": 0
+                  }
+                },
+                {
+                  "id": "h2",
+                  "kind": "hinge",
+                  "a": "b",
+                  "la": {
+                    "x": 2,
+                    "y": 0.25
+                  },
+                  "b": "rr",
+                  "lb": {
+                    "x": 2,
+                    "y": 0
+                  }
+                },
+                {
+                  "id": "h3",
+                  "kind": "hinge",
+                  "a": "rl",
+                  "la": {
+                    "x": 2,
+                    "y": 0
+                  },
+                  "b": "rr",
+                  "lb": {
+                    "x": -2,
+                    "y": 0
+                  }
+                }
+              ],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -4,
+                  "u1": 4,
+                  "top": 0.5
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a4",
+                "@bro",
+                "ped_b4"
+              ]
+            }
+          ]
+        },
+        "grid": {
+          "step": 12.5,
+          "stars": {
+            "three": {
+              "cost": 10,
+              "parts": 5
+            },
+            "two": {
+              "cost": 12,
+              "parts": 7
+            }
+          },
+          "stage": {
+            "loads": [
+              "car"
+            ],
+            "massK": 3,
+            "famMassK": 8,
+            "budget": 14
+          },
+          "mats": [
+            "wood",
+            "rope"
+          ],
+          "solution": {
+            "name": "trekant over veien",
+            "nodes": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                12.5
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "wood"
+              ],
+              [
+                2,
+                1,
+                "wood"
+              ],
+              [
+                0,
+                3,
+                "wood"
+              ],
+              [
+                3,
+                1,
+                "wood"
+              ],
+              [
+                3,
+                2,
+                "wood"
+              ]
+            ]
+          },
+          "loseKey": "lab.lose.flat"
+        }
+      },
+      {
+        "id": "lab5",
+        "label": "Sted 5/21",
+        "at": [
+          750,
+          100
+        ],
+        "y": 15,
+        "w": 100,
+        "h": 60,
+        "d": 20,
+        "anchors": [
+          [
+            -17.5,
+            0
+          ],
+          [
+            17.5,
+            0
+          ]
+        ],
+        "deck": [
+          [
+            -47.5,
+            -17.5
+          ],
+          [
+            17.5,
+            47.5
+          ]
+        ],
+        "start": [
+          -40,
+          0
+        ],
+        "goal": [
+          40,
+          0
+        ],
+        "ref": {
+          "placed": [
+            {
+              "id": "a",
+              "type": "plank_s",
+              "u": -2,
+              "v": 0.25,
+              "rot": 0
+            },
+            {
+              "id": "b",
+              "type": "plank_s",
+              "u": 2,
+              "v": 0.25,
+              "rot": 0
+            }
+          ],
+          "links": [
+            {
+              "id": "t1",
+              "kind": "tape",
+              "a": "a",
+              "la": {
+                "x": 2,
+                "y": 0
+              },
+              "b": "b",
+              "lb": {
+                "x": -2,
+                "y": 0
+              }
+            },
+            {
+              "id": "r1",
+              "kind": "rope",
+              "a": "a",
+              "la": {
+                "x": 0,
+                "y": 0
+              },
+              "b": null,
+              "lb": null,
+              "g": {
+                "u": 0,
+                "v": 6
+              }
+            }
+          ],
+          "surfaces": [
+            {
+              "id": "@bro",
+              "u0": -4,
+              "u1": 4,
+              "top": 0.5
+            }
+          ]
+        },
+        "lab": {
+          "key": "tau",
+          "n": 5,
+          "of": 21,
+          "flag": [
+            812,
+            15,
+            100
+          ],
+          "story": {
+            "key": "tau",
+            "fig": "robot"
+          },
+          "solutions": [
+            {
+              "name": "to korte planker, tape og tau",
+              "placed": [
+                {
+                  "id": "a",
+                  "type": "plank_s",
+                  "u": -2,
+                  "v": 0.25,
+                  "rot": 0
+                },
+                {
+                  "id": "b",
+                  "type": "plank_s",
+                  "u": 2,
+                  "v": 0.25,
+                  "rot": 0
+                }
+              ],
+              "links": [
+                {
+                  "id": "t1",
+                  "kind": "tape",
+                  "a": "a",
+                  "la": {
+                    "x": 2,
+                    "y": 0
+                  },
+                  "b": "b",
+                  "lb": {
+                    "x": -2,
+                    "y": 0
+                  }
+                },
+                {
+                  "id": "r1",
+                  "kind": "rope",
+                  "a": "a",
+                  "la": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "b": null,
+                  "lb": null,
+                  "g": {
+                    "u": 0,
+                    "v": 6
+                  }
+                }
+              ],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -4,
+                  "u1": 4,
+                  "top": 0.5
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a5",
+                "@bro",
+                "ped_b5"
+              ]
+            },
+            {
+              "name": "to korte planker, ledd og gummistrikk",
+              "placed": [
+                {
+                  "id": "a",
+                  "type": "plank_s",
+                  "u": -2,
+                  "v": 0.25,
+                  "rot": 0
+                },
+                {
+                  "id": "b",
+                  "type": "plank_s",
+                  "u": 2,
+                  "v": 0.25,
+                  "rot": 0
+                }
+              ],
+              "links": [
+                {
+                  "id": "h1",
+                  "kind": "hinge",
+                  "a": "a",
+                  "la": {
+                    "x": 2,
+                    "y": 0
+                  },
+                  "b": "b",
+                  "lb": {
+                    "x": -2,
+                    "y": 0
+                  }
+                },
+                {
+                  "id": "g1",
+                  "kind": "band",
+                  "a": "a",
+                  "la": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "b": null,
+                  "lb": null,
+                  "g": {
+                    "u": -2,
+                    "v": 4
+                  }
+                },
+                {
+                  "id": "g2",
+                  "kind": "band",
+                  "a": "b",
+                  "la": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "b": null,
+                  "lb": null,
+                  "g": {
+                    "u": 2,
+                    "v": 4
+                  }
+                }
+              ],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -4,
+                  "u1": 4,
+                  "top": 0.5
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a5",
+                "@bro",
+                "ped_b5"
+              ]
+            },
+            {
+              "name": "lang planke i to tau",
+              "placed": [
+                {
+                  "id": "a",
+                  "type": "plank_l",
+                  "u": 0,
+                  "v": 0.25,
+                  "rot": 0
+                }
+              ],
+              "links": [
+                {
+                  "id": "r1",
+                  "kind": "rope",
+                  "a": "a",
+                  "la": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "b": null,
+                  "lb": null,
+                  "g": {
+                    "u": -3,
+                    "v": 8
+                  }
+                },
+                {
+                  "id": "r2",
+                  "kind": "rope",
+                  "a": "a",
+                  "la": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "b": null,
+                  "lb": null,
+                  "g": {
+                    "u": 3,
+                    "v": 8
+                  }
+                }
+              ],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -4,
+                  "u1": 4,
+                  "top": 0.5
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a5",
+                "@bro",
+                "ped_b5"
+              ]
+            },
+            {
+              "name": "vindebro: bro på ledd, tau over trinse og lett motvekt",
+              "placed": [
+                {
+                  "id": "br",
+                  "type": "plank_l",
+                  "u": -2.93,
+                  "v": 4.104,
+                  "rot": 1.3,
+                  "role": "gulv"
+                },
+                {
+                  "id": "W",
+                  "type": "pencil",
+                  "u": 6,
+                  "v": 0.45,
+                  "rot": 0
+                }
+              ],
+              "links": [
+                {
+                  "id": "h1",
+                  "kind": "hinge",
+                  "a": "br",
+                  "la": {
+                    "x": -4,
+                    "y": 0
+                  },
+                  "b": null,
+                  "lb": null,
+                  "g": {
+                    "u": -4,
+                    "v": 0.25
+                  }
+                },
+                {
+                  "id": "p1",
+                  "kind": "pulley",
+                  "a": "br",
+                  "la": {
+                    "x": 4,
+                    "y": 0
+                  },
+                  "b": "W",
+                  "lb": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "g": {
+                    "u": 6,
+                    "v": 16
+                  }
+                }
+              ],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -4,
+                  "u1": 4,
+                  "top": 0.5
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a5",
+                "@bro",
+                "ped_b5"
+              ]
+            },
+            {
+              "name": "lang planke med fjær under",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "plank_l",
+                  "u": 0,
+                  "v": 0.25,
+                  "rot": 0
+                }
+              ],
+              "links": [
+                {
+                  "id": "s1",
+                  "kind": "spring",
+                  "a": "p1",
+                  "la": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "b": null,
+                  "lb": null,
+                  "g": {
+                    "u": 0,
+                    "v": -3
+                  }
+                }
+              ],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -4,
+                  "u1": 4,
+                  "top": 0.5
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a5",
+                "@bro",
+                "ped_b5"
+              ]
+            }
+          ]
+        },
+        "grid": {
+          "step": 8.75,
+          "extra": [
+            [
+              -17.5,
+              17.5
+            ],
+            [
+              17.5,
+              17.5
+            ]
+          ],
+          "stars": {
+            "three": {
+              "cost": 8,
+              "parts": 4
+            },
+            "two": {
+              "cost": 10,
+              "parts": 7
+            }
+          },
+          "stage": {
+            "loads": [
+              "car"
+            ],
+            "massK": 2,
+            "famMassK": 6,
+            "budget": 12
+          },
+          "mats": [
+            "wood",
+            "rope"
+          ],
+          "solution": {
+            "name": "veien hengt i to tau",
+            "nodes": [
+              [
+                0,
+                0
+              ],
+              [
+                -17.5,
+                17.5
+              ],
+              [
+                17.5,
+                17.5
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "wood"
+              ],
+              [
+                2,
+                1,
+                "wood"
+              ],
+              [
+                3,
+                2,
+                "rope"
+              ],
+              [
+                4,
+                2,
+                "rope"
+              ]
+            ]
+          },
+          "loseKey": "lab.lose.tau"
+        }
+      },
+      {
+        "id": "lab6",
+        "label": "Sted 6/21",
+        "at": [
+          900,
+          100
+        ],
+        "y": 15,
+        "w": 100,
+        "h": 60,
+        "d": 20,
+        "anchors": [
+          [
+            -17.5,
+            0
+          ],
+          [
+            17.5,
+            0
+          ]
+        ],
+        "deck": [
+          [
+            -47.5,
+            -17.5
+          ],
+          [
+            17.5,
+            47.5
+          ]
+        ],
+        "start": [
+          -40,
+          0
+        ],
+        "goal": [
+          40,
+          0
+        ],
+        "loads": [
+          "ball",
+          "car",
+          "robot"
+        ],
+        "ref": {
+          "placed": [
+            {
+              "id": "p1",
+              "type": "plank_l",
+              "u": 0,
+              "v": 0.25,
+              "rot": 0
+            }
+          ],
+          "links": [],
+          "surfaces": [
+            {
+              "id": "@bro",
+              "u0": -4,
+              "u1": 4,
+              "top": 0.5
+            }
+          ]
+        },
+        "lab": {
+          "key": "last",
+          "n": 6,
+          "of": 21,
+          "flag": [
+            962,
+            15,
+            100
+          ],
+          "story": {
+            "key": "last",
+            "fig": "robot"
+          },
+          "solutions": [
+            {
+              "name": "lang planke",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "plank_l",
+                  "u": 0,
+                  "v": 0.25,
+                  "rot": 0
+                }
+              ],
+              "links": [],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -4,
+                  "u1": 4,
+                  "top": 0.5
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a6",
+                "@bro",
+                "ped_b6"
+              ]
+            },
+            {
+              "name": "linjal",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "ruler",
+                  "u": 0,
+                  "v": 0.2,
+                  "rot": 0
+                }
+              ],
+              "links": [],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -5,
+                  "u1": 5,
+                  "top": 0.4
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a6",
+                "@bro",
+                "ped_b6"
+              ]
+            }
+          ]
+        },
+        "grid": {
+          "step": 8.75,
+          "extra": [
+            [
+              0,
+              -17.5
+            ],
+            [
+              -26.25,
+              0
+            ],
+            [
+              26.25,
+              0
+            ]
+          ],
+          "stars": {
+            "three": {
+              "cost": 6,
+              "parts": 3
+            },
+            "two": {
+              "cost": 9,
+              "parts": 7
+            }
+          },
+          "stage": {
+            "loads": [
+              "ball",
+              "car",
+              "robot"
+            ],
+            "massK": 2,
+            "famMassK": 5,
+            "budget": 11
+          },
+          "mats": [
+            "wood",
+            "rope"
+          ],
+          "solution": {
+            "name": "søyle fra gulvet",
+            "nodes": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                -17.5
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "wood"
+              ],
+              [
+                2,
+                1,
+                "wood"
+              ],
+              [
+                3,
+                2,
+                "wood"
+              ]
+            ]
+          },
+          "loseKey": "lab.lose.last"
+        }
+      },
+      {
+        "id": "lab7",
+        "label": "Sted 7/21",
+        "at": [
+          1050,
+          100
+        ],
+        "y": 15,
+        "w": 100,
+        "h": 70,
+        "d": 20,
+        "anchors": [
+          [
+            -12.5,
+            0
+          ],
+          [
+            12.5,
+            0
+          ]
+        ],
+        "deck": [
+          [
+            -47.5,
+            -12.5
+          ],
+          [
+            12.5,
+            47.5
+          ]
+        ],
+        "start": [
+          -40,
+          0
+        ],
+        "goal": [
+          40,
+          0
+        ],
+        "ref": {
+          "placed": [
+            {
+              "id": "b",
+              "type": "plank_l",
+              "u": 0,
+              "v": 0.25,
+              "rot": 0
+            },
+            {
+              "id": "rl",
+              "type": "plank_s",
+              "u": -1.5,
+              "v": 1.8228756555322954,
+              "rot": 0.7227342478134156
+            },
+            {
+              "id": "rr",
+              "type": "plank_s",
+              "u": 1.5,
+              "v": 1.8228756555322954,
+              "rot": -0.7227342478134156
+            }
+          ],
+          "links": [
+            {
+              "id": "h1",
+              "kind": "hinge",
+              "a": "b",
+              "la": {
+                "x": -3,
+                "y": 0.25
+              },
+              "b": "rl",
+              "lb": {
+                "x": -2,
+                "y": 0
+              }
+            },
+            {
+              "id": "h2",
+              "kind": "hinge",
+              "a": "b",
+              "la": {
+                "x": 3,
+                "y": 0.25
+              },
+              "b": "rr",
+              "lb": {
+                "x": 2,
+                "y": 0
+              }
+            },
+            {
+              "id": "h3",
+              "kind": "hinge",
+              "a": "rl",
+              "la": {
+                "x": 2,
+                "y": 0
+              },
+              "b": "rr",
+              "lb": {
+                "x": -2,
+                "y": 0
+              }
+            }
+          ],
+          "surfaces": [
+            {
+              "id": "@bro",
+              "u0": -4,
+              "u1": 4,
+              "top": 0.5
+            }
+          ]
+        },
+        "lab": {
+          "key": "taaler",
+          "n": 7,
+          "of": 21,
+          "flag": [
+            1112,
+            15,
+            100
+          ],
+          "cap": 10,
+          "story": {
+            "key": "taaler",
+            "fig": "robot"
+          },
+          "solutions": [
+            {
+              "name": "trekant (fagverk)",
+              "placed": [
+                {
+                  "id": "b",
+                  "type": "plank_l",
+                  "u": 0,
+                  "v": 0.25,
+                  "rot": 0
+                },
+                {
+                  "id": "rl",
+                  "type": "plank_s",
+                  "u": -1.5,
+                  "v": 1.8228756555322954,
+                  "rot": 0.7227342478134156
+                },
+                {
+                  "id": "rr",
+                  "type": "plank_s",
+                  "u": 1.5,
+                  "v": 1.8228756555322954,
+                  "rot": -0.7227342478134156
+                }
+              ],
+              "links": [
+                {
+                  "id": "h1",
+                  "kind": "hinge",
+                  "a": "b",
+                  "la": {
+                    "x": -3,
+                    "y": 0.25
+                  },
+                  "b": "rl",
+                  "lb": {
+                    "x": -2,
+                    "y": 0
+                  }
+                },
+                {
+                  "id": "h2",
+                  "kind": "hinge",
+                  "a": "b",
+                  "la": {
+                    "x": 3,
+                    "y": 0.25
+                  },
+                  "b": "rr",
+                  "lb": {
+                    "x": 2,
+                    "y": 0
+                  }
+                },
+                {
+                  "id": "h3",
+                  "kind": "hinge",
+                  "a": "rl",
+                  "la": {
+                    "x": 2,
+                    "y": 0
+                  },
+                  "b": "rr",
+                  "lb": {
+                    "x": -2,
+                    "y": 0
+                  }
+                }
+              ],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -4,
+                  "u1": 4,
+                  "top": 0.5
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a7",
+                "@bro",
+                "ped_b7"
+              ]
+            },
+            {
+              "name": "to lange planker med tape",
+              "placed": [
+                {
+                  "id": "a",
+                  "type": "plank_l",
+                  "u": 0,
+                  "v": 0.25,
+                  "rot": 0
+                },
+                {
+                  "id": "b",
+                  "type": "plank_l",
+                  "u": 0,
+                  "v": 0.75,
+                  "rot": 0
+                }
+              ],
+              "links": [
+                {
+                  "id": "t1",
+                  "kind": "tape",
+                  "a": "a",
+                  "la": {
+                    "x": 0,
+                    "y": 0.25
+                  },
+                  "b": "b",
+                  "lb": {
+                    "x": 0,
+                    "y": -0.25
+                  }
+                }
+              ],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -4,
+                  "u1": 4,
+                  "top": 1
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a7",
+                "@bro",
+                "ped_b7"
+              ]
+            },
+            {
+              "name": "høykant-planke",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "plank_t",
+                  "u": 0,
+                  "v": 0.6,
+                  "rot": 0
+                }
+              ],
+              "links": [],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -4,
+                  "u1": 4,
+                  "top": 1.2
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a7",
+                "@bro",
+                "ped_b7"
+              ]
+            }
+          ]
+        },
+        "grid": {
+          "step": 6.25,
+          "stars": {
+            "three": {
+              "cost": 12,
+              "parts": 11
+            },
+            "two": {
+              "cost": 14,
+              "parts": 13
+            }
+          },
+          "stage": {
+            "loads": [
+              "car"
+            ],
+            "massK": 3,
+            "famMassK": 25,
+            "budget": 16
+          },
+          "mats": [
+            "wood",
+            "rope"
+          ],
+          "solution": {
+            "name": "tre trekanter på rad",
+            "nodes": [
+              [
+                -6.25,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                6.25,
+                0
+              ],
+              [
+                -6.25,
+                6.25
+              ],
+              [
+                6.25,
+                6.25
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "wood"
+              ],
+              [
+                2,
+                3,
+                "wood"
+              ],
+              [
+                3,
+                4,
+                "wood"
+              ],
+              [
+                4,
+                1,
+                "wood"
+              ],
+              [
+                0,
+                5,
+                "wood"
+              ],
+              [
+                5,
+                3,
+                "wood"
+              ],
+              [
+                3,
+                6,
+                "wood"
+              ],
+              [
+                6,
+                1,
+                "wood"
+              ],
+              [
+                5,
+                6,
+                "wood"
+              ],
+              [
+                5,
+                2,
+                "wood"
+              ],
+              [
+                6,
+                4,
+                "wood"
+              ]
+            ]
+          },
+          "loseKey": "lab.lose.taaler"
+        }
+      },
+      {
+        "id": "lab8",
+        "label": "Sted 8/21",
+        "at": [
+          1200,
+          100
+        ],
+        "y": 15,
+        "w": 100,
+        "h": 60,
+        "d": 20,
+        "anchors": [
+          [
+            -17.5,
+            0
+          ],
+          [
+            17.5,
+            0
+          ]
+        ],
+        "deck": [
+          [
+            -47.5,
+            -17.5
+          ],
+          [
+            17.5,
+            47.5
+          ]
+        ],
+        "start": [
+          -40,
+          0
+        ],
+        "goal": [
+          40,
+          0
+        ],
+        "ref": {
+          "placed": [
+            {
+              "id": "p1",
+              "type": "ruler",
+              "u": 0,
+              "v": 0.2,
+              "rot": 0
+            }
+          ],
+          "links": [],
+          "surfaces": [
+            {
+              "id": "@bro",
+              "u0": -5,
+              "u1": 5,
+              "top": 0.4
+            }
+          ]
+        },
+        "lab": {
+          "key": "materialer",
+          "n": 8,
+          "of": 21,
+          "flag": [
+            1262,
+            15,
+            100
+          ],
+          "story": {
+            "key": "materialer",
+            "fig": "robot"
+          },
+          "solutions": [
+            {
+              "name": "linjal",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "ruler",
+                  "u": 0,
+                  "v": 0.2,
+                  "rot": 0
+                }
+              ],
+              "links": [],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -5,
+                  "u1": 5,
+                  "top": 0.4
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a8",
+                "@bro",
+                "ped_b8"
+              ]
+            },
+            {
+              "name": "to linjaler teipet oppå hverandre",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "ruler",
+                  "u": 0,
+                  "v": 0.2,
+                  "rot": 0
+                },
+                {
+                  "id": "p2",
+                  "type": "ruler",
+                  "u": 0,
+                  "v": 0.6,
+                  "rot": 0
+                }
+              ],
+              "links": [
+                {
+                  "id": "t1",
+                  "kind": "tape",
+                  "a": "p1",
+                  "la": {
+                    "x": 0,
+                    "y": 0.2
+                  },
+                  "b": "p2",
+                  "lb": {
+                    "x": 0,
+                    "y": -0.2
+                  }
+                }
+              ],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -5,
+                  "u1": 5,
+                  "top": 0.8
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a8",
+                "@bro",
+                "ped_b8"
+              ]
+            },
+            {
+              "name": "linjal med en blyant oppå",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "ruler",
+                  "u": 0,
+                  "v": 0.2,
+                  "rot": 0
+                },
+                {
+                  "id": "p2",
+                  "type": "pencil",
+                  "u": 0,
+                  "v": 0.6,
+                  "rot": 0
+                }
+              ],
+              "links": [],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -5,
+                  "u1": 5,
+                  "top": 0.8
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a8",
+                "@bro",
+                "ped_b8"
+              ]
+            }
+          ]
+        },
+        "grid": {
+          "step": 8.75,
+          "extra": [
+            [
+              0,
+              -17.5
+            ],
+            [
+              -26.25,
+              0
+            ],
+            [
+              26.25,
+              0
+            ]
+          ],
+          "stars": {
+            "three": {
+              "cost": 17,
+              "parts": 7
+            },
+            "two": {
+              "cost": 19,
+              "parts": 9
+            }
+          },
+          "stage": {
+            "loads": [
+              "car"
+            ],
+            "massK": 10,
+            "famMassK": 14,
+            "budget": 19
+          },
+          "solution": {
+            "name": "fagverk: stål i veien, tre i toppen",
+            "nodes": [
+              [
+                -8.75,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                8.75,
+                0
+              ],
+              [
+                0,
+                8.75
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "steel"
+              ],
+              [
+                2,
+                3,
+                "steel"
+              ],
+              [
+                3,
+                4,
+                "steel"
+              ],
+              [
+                4,
+                1,
+                "steel"
+              ],
+              [
+                0,
+                5,
+                "wood"
+              ],
+              [
+                5,
+                1,
+                "wood"
+              ],
+              [
+                5,
+                3,
+                "wood"
+              ]
+            ]
+          },
+          "loseKey": "lab.lose.materialer"
+        }
+      },
+      {
+        "id": "lab9",
+        "label": "Sted 9/21",
+        "at": [
+          1350,
+          100
+        ],
+        "y": 15,
+        "w": 100,
+        "h": 60,
+        "d": 20,
+        "anchors": [
+          [
+            -17.5,
+            0
+          ],
+          [
+            17.5,
+            0
+          ]
+        ],
+        "deck": [
+          [
+            -47.5,
+            -17.5
+          ],
+          [
+            17.5,
+            47.5
+          ]
+        ],
+        "start": [
+          -40,
+          0
+        ],
+        "goal": [
+          40,
+          0
+        ],
+        "ref": {
+          "placed": [
+            {
+              "id": "p1",
+              "type": "plank_l",
+              "u": 0,
+              "v": 0.25,
+              "rot": 0
+            }
+          ],
+          "links": [],
+          "surfaces": [
+            {
+              "id": "@bro",
+              "u0": -4,
+              "u1": 4,
+              "top": 0.5
+            }
+          ]
+        },
+        "lab": {
+          "key": "bred",
+          "n": 9,
+          "of": 21,
+          "flag": [
+            1412,
+            15,
+            100
+          ],
+          "story": {
+            "key": "bred",
+            "fig": "robot"
+          },
+          "solutions": [
+            {
+              "name": "lang planke",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "plank_l",
+                  "u": 0,
+                  "v": 0.25,
+                  "rot": 0
+                }
+              ],
+              "links": [],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -4,
+                  "u1": 4,
+                  "top": 0.5
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a9",
+                "@bro",
+                "ped_b9"
+              ]
+            },
+            {
+              "name": "linjal",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "ruler",
+                  "u": 0,
+                  "v": 0.2,
+                  "rot": 0
+                }
+              ],
+              "links": [],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -5,
+                  "u1": 5,
+                  "top": 0.4
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a9",
+                "@bro",
+                "ped_b9"
+              ]
+            }
+          ]
+        },
+        "grid": {
+          "step": 8.75,
+          "extra": [
+            [
+              0,
+              -17.5
+            ],
+            [
+              -26.25,
+              0
+            ],
+            [
+              26.25,
+              0
+            ]
+          ],
+          "stars": {
+            "three": {
+              "cost": 8,
+              "parts": 6
+            },
+            "two": {
+              "cost": 10,
+              "parts": 8
+            }
+          },
+          "stage": {
+            "loads": [
+              "car"
+            ],
+            "massK": 3,
+            "famMassK": 7,
+            "budget": 14
+          },
+          "mats": [
+            "wood",
+            "rope"
+          ],
+          "solution": {
+            "name": "V fra gulvet",
+            "nodes": [
+              [
+                -8.75,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                8.75,
+                0
+              ],
+              [
+                0,
+                -17.5
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "wood"
+              ],
+              [
+                2,
+                3,
+                "wood"
+              ],
+              [
+                3,
+                4,
+                "wood"
+              ],
+              [
+                4,
+                1,
+                "wood"
+              ],
+              [
+                5,
+                2,
+                "wood"
+              ],
+              [
+                5,
+                4,
+                "wood"
+              ]
+            ]
+          },
+          "loseKey": "lab.lose.bred"
+        }
+      },
+      {
+        "id": "lab10",
+        "label": "Sted 10/21",
+        "at": [
+          1500,
+          100
+        ],
+        "y": 15,
+        "w": 100,
+        "h": 45,
+        "d": 20,
+        "anchors": [
+          [
+            -17.5,
+            0
+          ],
+          [
+            17.5,
+            0
+          ]
+        ],
+        "deck": [
+          [
+            -47.5,
+            -17.5
+          ],
+          [
+            17.5,
+            47.5
+          ]
+        ],
+        "start": [
+          -40,
+          0
+        ],
+        "goal": [
+          40,
+          0
+        ],
+        "ref": {
+          "placed": [
+            {
+              "id": "p1",
+              "type": "plank_l",
+              "u": 0,
+              "v": 0.25,
+              "rot": 0
+            }
+          ],
+          "links": [],
+          "surfaces": [
+            {
+              "id": "@bro",
+              "u0": -4,
+              "u1": 4,
+              "top": 0.5
+            }
+          ]
+        },
+        "lab": {
+          "key": "henge",
+          "n": 10,
+          "of": 21,
+          "flag": [
+            1562,
+            15,
+            100
+          ],
+          "story": {
+            "key": "henge",
+            "fig": "robot"
+          },
+          "solutions": [
+            {
+              "name": "lang planke",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "plank_l",
+                  "u": 0,
+                  "v": 0.25,
+                  "rot": 0
+                }
+              ],
+              "links": [],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -4,
+                  "u1": 4,
+                  "top": 0.5
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a10",
+                "@bro",
+                "ped_b10"
+              ]
+            },
+            {
+              "name": "linjal",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "ruler",
+                  "u": 0,
+                  "v": 0.2,
+                  "rot": 0
+                }
+              ],
+              "links": [],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -5,
+                  "u1": 5,
+                  "top": 0.4
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a10",
+                "@bro",
+                "ped_b10"
+              ]
+            }
+          ]
+        },
+        "grid": {
+          "step": 8.75,
+          "anchors": [
+            [
+              -17.5,
+              0
+            ],
+            [
+              17.5,
+              0
+            ],
+            [
+              -17.5,
+              35
+            ],
+            [
+              17.5,
+              35
+            ]
+          ],
+          "rock": true,
+          "stars": {
+            "three": {
+              "cost": 24,
+              "parts": 8
+            },
+            "two": {
+              "cost": 29,
+              "parts": 11
+            }
+          },
+          "stage": {
+            "loads": [
+              "car"
+            ],
+            "massK": 5,
+            "budget": 32
+          },
+          "cable": true,
+          "mats": [
+            "wood",
+            "cable"
+          ],
+          "solution": {
+            "name": "bærekabel i bue med hengere av tre",
+            "nodes": [
+              [
+                -8.75,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                8.75,
+                0
+              ],
+              [
+                -8.75,
+                17.5
+              ],
+              [
+                0,
+                8.75
+              ],
+              [
+                8.75,
+                17.5
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                4,
+                "wood"
+              ],
+              [
+                4,
+                5,
+                "wood"
+              ],
+              [
+                5,
+                6,
+                "wood"
+              ],
+              [
+                6,
+                1,
+                "wood"
+              ],
+              [
+                2,
+                7,
+                "cable"
+              ],
+              [
+                7,
+                8,
+                "cable"
+              ],
+              [
+                8,
+                9,
+                "cable"
+              ],
+              [
+                9,
+                3,
+                "cable"
+              ],
+              [
+                7,
+                4,
+                "wood"
+              ],
+              [
+                8,
+                5,
+                "wood"
+              ],
+              [
+                9,
+                6,
+                "wood"
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "id": "lab11",
+        "label": "Sted 11/21",
+        "at": [
+          1650,
+          100
+        ],
+        "y": 15,
+        "w": 100,
+        "h": 60,
+        "d": 20,
+        "anchors": [
+          [
+            -17.5,
+            0
+          ],
+          [
+            17.5,
+            0
+          ]
+        ],
+        "deck": [
+          [
+            -47.5,
+            -17.5
+          ],
+          [
+            17.5,
+            47.5
+          ]
+        ],
+        "start": [
+          -40,
+          0
+        ],
+        "goal": [
+          40,
+          0
+        ],
+        "ref": {
+          "placed": [
+            {
+              "id": "p1",
+              "type": "plank_l",
+              "u": 0,
+              "v": 0.25,
+              "rot": 0
+            }
+          ],
+          "links": [],
+          "surfaces": [
+            {
+              "id": "@bro",
+              "u0": -4,
+              "u1": 4,
+              "top": 0.5
+            }
+          ]
+        },
+        "lab": {
+          "key": "faa",
+          "n": 11,
+          "of": 21,
+          "flag": [
+            1712,
+            15,
+            100
+          ],
+          "story": {
+            "key": "faa",
+            "fig": "robot"
+          },
+          "solutions": [
+            {
+              "name": "lang planke",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "plank_l",
+                  "u": 0,
+                  "v": 0.25,
+                  "rot": 0
+                }
+              ],
+              "links": [],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -4,
+                  "u1": 4,
+                  "top": 0.5
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a11",
+                "@bro",
+                "ped_b11"
+              ]
+            },
+            {
+              "name": "linjal",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "ruler",
+                  "u": 0,
+                  "v": 0.2,
+                  "rot": 0
+                }
+              ],
+              "links": [],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -5,
+                  "u1": 5,
+                  "top": 0.4
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a11",
+                "@bro",
+                "ped_b11"
+              ]
+            }
+          ]
+        },
+        "grid": {
+          "step": 8.75,
+          "stars": {
+            "three": {
+              "cost": 9,
+              "parts": 5
+            },
+            "two": {
+              "cost": 10,
+              "parts": 5
+            }
+          },
+          "stage": {
+            "loads": [
+              "car"
+            ],
+            "massK": 2,
+            "famMassK": 7,
+            "budget": 12,
+            "maxRods": 5
+          },
+          "mats": [
+            "wood",
+            "rope"
+          ],
+          "solution": {
+            "name": "én trekant med fem staver",
+            "nodes": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                8.75
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "wood"
+              ],
+              [
+                2,
+                1,
+                "wood"
+              ],
+              [
+                0,
+                3,
+                "wood"
+              ],
+              [
+                3,
+                1,
+                "wood"
+              ],
+              [
+                3,
+                2,
+                "wood"
+              ]
+            ]
+          },
+          "loseKey": "lab.lose.faa"
+        }
+      },
+      {
+        "id": "lab12",
+        "label": "Sted 12/21",
+        "at": [
+          1800,
+          100
+        ],
+        "y": 15,
+        "w": 100,
+        "h": 60,
+        "d": 20,
+        "anchors": [
+          [
+            -17.5,
+            0
+          ],
+          [
+            17.5,
+            0
+          ]
+        ],
+        "deck": [
+          [
+            -47.5,
+            -17.5
+          ],
+          [
+            17.5,
+            47.5
+          ]
+        ],
+        "start": [
+          -40,
+          0
+        ],
+        "goal": [
+          40,
+          0
+        ],
+        "ref": {
+          "placed": [
+            {
+              "id": "p1",
+              "type": "plank_l",
+              "u": 0,
+              "v": 0.25,
+              "rot": 0
+            }
+          ],
+          "links": [],
+          "surfaces": [
+            {
+              "id": "@bro",
+              "u0": -4,
+              "u1": 4,
+              "top": 0.5
+            }
+          ]
+        },
+        "lab": {
+          "key": "tung",
+          "n": 12,
+          "of": 21,
+          "flag": [
+            1862,
+            15,
+            100
+          ],
+          "story": {
+            "key": "tung",
+            "fig": "robot"
+          },
+          "solutions": [
+            {
+              "name": "lang planke",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "plank_l",
+                  "u": 0,
+                  "v": 0.25,
+                  "rot": 0
+                }
+              ],
+              "links": [],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -4,
+                  "u1": 4,
+                  "top": 0.5
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a12",
+                "@bro",
+                "ped_b12"
+              ]
+            },
+            {
+              "name": "linjal",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "ruler",
+                  "u": 0,
+                  "v": 0.2,
+                  "rot": 0
+                }
+              ],
+              "links": [],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -5,
+                  "u1": 5,
+                  "top": 0.4
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a12",
+                "@bro",
+                "ped_b12"
+              ]
+            }
+          ]
+        },
+        "grid": {
+          "step": 8.75,
+          "stars": {
+            "three": {
+              "cost": 16,
+              "parts": 11
+            },
+            "two": {
+              "cost": 18,
+              "parts": 13
+            }
+          },
+          "stage": {
+            "loads": [
+              "car",
+              "robot"
+            ],
+            "massK": 3,
+            "famMassK": 14,
+            "budget": 20
+          },
+          "mats": [
+            "wood",
+            "rope"
+          ],
+          "solution": {
+            "name": "fagverk med topprad",
+            "nodes": [
+              [
+                -8.75,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                8.75,
+                0
+              ],
+              [
+                -8.75,
+                8.75
+              ],
+              [
+                8.75,
+                8.75
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "wood"
+              ],
+              [
+                2,
+                3,
+                "wood"
+              ],
+              [
+                3,
+                4,
+                "wood"
+              ],
+              [
+                4,
+                1,
+                "wood"
+              ],
+              [
+                0,
+                5,
+                "wood"
+              ],
+              [
+                5,
+                3,
+                "wood"
+              ],
+              [
+                3,
+                6,
+                "wood"
+              ],
+              [
+                6,
+                1,
+                "wood"
+              ],
+              [
+                5,
+                6,
+                "wood"
+              ],
+              [
+                5,
+                2,
+                "wood"
+              ],
+              [
+                6,
+                4,
+                "wood"
+              ]
+            ]
+          },
+          "loseKey": "lab.lose.tung"
+        }
+      },
+      {
+        "id": "lab13",
+        "label": "Sted 13/21",
+        "at": [
+          1950,
+          100
+        ],
+        "y": 15,
+        "w": 100,
+        "h": 60,
+        "d": 20,
+        "anchors": [
+          [
+            -22.5,
+            0
+          ],
+          [
+            22.5,
+            0
+          ]
+        ],
+        "deck": [
+          [
+            -47.5,
+            -22.5
+          ],
+          [
+            22.5,
+            47.5
+          ]
+        ],
+        "start": [
+          -40,
+          0
+        ],
+        "goal": [
+          40,
+          0
+        ],
+        "ref": {
+          "placed": [
+            {
+              "id": "p1",
+              "type": "ruler",
+              "u": 0,
+              "v": 0.2,
+              "rot": 0
+            }
+          ],
+          "links": [],
+          "surfaces": [
+            {
+              "id": "@bro",
+              "u0": -5,
+              "u1": 5,
+              "top": 0.4
+            }
+          ]
+        },
+        "lab": {
+          "key": "hull",
+          "n": 13,
+          "of": 21,
+          "flag": [
+            2012,
+            15,
+            100
+          ],
+          "story": {
+            "key": "hull",
+            "fig": "robot"
+          },
+          "solutions": [
+            {
+              "name": "linjal",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "ruler",
+                  "u": 0,
+                  "v": 0.2,
+                  "rot": 0
+                }
+              ],
+              "links": [],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -5,
+                  "u1": 5,
+                  "top": 0.4
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a13",
+                "@bro",
+                "ped_b13"
+              ]
+            },
+            {
+              "name": "to linjaler teipet oppå hverandre",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "ruler",
+                  "u": 0,
+                  "v": 0.2,
+                  "rot": 0
+                },
+                {
+                  "id": "p2",
+                  "type": "ruler",
+                  "u": 0,
+                  "v": 0.6,
+                  "rot": 0
+                }
+              ],
+              "links": [
+                {
+                  "id": "t1",
+                  "kind": "tape",
+                  "a": "p1",
+                  "la": {
+                    "x": 0,
+                    "y": 0.2
+                  },
+                  "b": "p2",
+                  "lb": {
+                    "x": 0,
+                    "y": -0.2
+                  }
+                }
+              ],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -5,
+                  "u1": 5,
+                  "top": 0.8
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a13",
+                "@bro",
+                "ped_b13"
+              ]
+            }
+          ]
+        },
+        "grid": {
+          "step": 11.25,
+          "extra": [
+            [
+              -11.25,
+              -17.5
+            ],
+            [
+              11.25,
+              -17.5
+            ]
+          ],
+          "stars": {
+            "three": {
+              "cost": 12,
+              "parts": 6
+            },
+            "two": {
+              "cost": 14,
+              "parts": 8
+            }
+          },
+          "stage": {
+            "loads": [
+              "car"
+            ],
+            "massK": 2,
+            "famMassK": 5,
+            "budget": 18
+          },
+          "mats": [
+            "wood",
+            "rope"
+          ],
+          "solution": {
+            "name": "to søyler fra gulvet",
+            "nodes": [
+              [
+                -11.25,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                11.25,
+                0
+              ],
+              [
+                -11.25,
+                -17.5
+              ],
+              [
+                11.25,
+                -17.5
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "wood"
+              ],
+              [
+                2,
+                3,
+                "wood"
+              ],
+              [
+                3,
+                4,
+                "wood"
+              ],
+              [
+                4,
+                1,
+                "wood"
+              ],
+              [
+                5,
+                2,
+                "wood"
+              ],
+              [
+                6,
+                4,
+                "wood"
+              ]
+            ]
+          },
+          "loseKey": "lab.lose.hull"
+        }
+      },
+      {
+        "id": "lab14",
+        "label": "Sted 14/21",
+        "at": [
+          2100,
+          100
+        ],
+        "y": 15,
+        "w": 100,
+        "h": 60,
+        "d": 20,
+        "anchors": [
+          [
+            0,
+            10
+          ]
+        ],
+        "deck": [
+          [
+            -47.5,
+            -16.25
+          ],
+          [
+            16.25,
+            47.5,
+            17.5
+          ]
+        ],
+        "start": [
+          -40,
+          0
+        ],
+        "goal": [
+          40,
+          17.5
+        ],
+        "drop": 15,
+        "ref": {
+          "placed": [
+            {
+              "id": "p1",
+              "type": "plank_l",
+              "u": 0,
+              "v": 2,
+              "rot": 0.5236
+            }
+          ],
+          "links": [],
+          "surfaces": []
+        },
+        "lab": {
+          "key": "skraa",
+          "n": 14,
+          "of": 21,
+          "flag": [
+            2162,
+            32.5,
+            100
+          ],
+          "story": {
+            "key": "skraa",
+            "fig": "robot"
+          },
+          "solutions": [
+            {
+              "name": "skrå lang planke",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "plank_l",
+                  "u": 0,
+                  "v": 2,
+                  "rot": 0.5236
+                }
+              ],
+              "links": [],
+              "surfaces": [],
+              "route": [
+                "gulv",
+                "ped_a14",
+                "ped_b14"
+              ]
+            },
+            {
+              "name": "vippe",
+              "placed": [
+                {
+                  "id": "v1",
+                  "type": "seesaw",
+                  "u": 0,
+                  "v": 2,
+                  "rot": 0.2618
+                }
+              ],
+              "links": [],
+              "surfaces": [],
+              "route": [
+                "gulv",
+                "ped_a14",
+                "ped_b14"
+              ]
+            }
+          ]
+        },
+        "grid": {
+          "step": 8.125,
+          "anchors": [
+            [
+              -16.25,
+              0
+            ],
+            [
+              16.25,
+              17.5
+            ]
+          ],
+          "extra": [
+            [
+              0,
+              -16.25
+            ]
+          ],
+          "stars": {
+            "three": {
+              "cost": 7,
+              "parts": 3
+            },
+            "two": {
+              "cost": 9,
+              "parts": 3
+            }
+          },
+          "stage": {
+            "loads": [
+              "car",
+              "robot"
+            ],
+            "massK": 1,
+            "famMassK": 4,
+            "budget": 13,
+            "maxRods": 3
+          },
+          "mats": [
+            "wood",
+            "rope"
+          ],
+          "solution": {
+            "name": "skrå vei med søyle midt under",
+            "nodes": [
+              [
+                0,
+                8.125
+              ],
+              [
+                0,
+                -16.25
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "wood"
+              ],
+              [
+                2,
+                1,
+                "wood"
+              ],
+              [
+                3,
+                2,
+                "wood"
+              ]
+            ]
+          },
+          "loseKey": "lab.lose.skraa"
+        }
+      },
+      {
+        "id": "lab15",
+        "label": "Sted 15/21",
+        "at": [
+          2250,
+          100
+        ],
+        "y": 15,
+        "w": 100,
+        "h": 60,
+        "d": 20,
+        "anchors": [
+          [
+            -22.5,
+            0
+          ],
+          [
+            22.5,
+            0
+          ]
+        ],
+        "deck": [
+          [
+            -47.5,
+            -22.5
+          ],
+          [
+            22.5,
+            47.5
+          ]
+        ],
+        "start": [
+          -40,
+          0
+        ],
+        "goal": [
+          40,
+          0
+        ],
+        "ref": {
+          "placed": [
+            {
+              "id": "p1",
+              "type": "ruler",
+              "u": 0,
+              "v": 0.2,
+              "rot": 0
+            },
+            {
+              "id": "p2",
+              "type": "ruler",
+              "u": 0,
+              "v": 0.6,
+              "rot": 0
+            }
+          ],
+          "links": [
+            {
+              "id": "t1",
+              "kind": "tape",
+              "a": "p1",
+              "la": {
+                "x": 0,
+                "y": 0.2
+              },
+              "b": "p2",
+              "lb": {
+                "x": 0,
+                "y": -0.2
+              }
+            }
+          ],
+          "surfaces": [
+            {
+              "id": "@bro",
+              "u0": -5,
+              "u1": 5,
+              "top": 0.8
+            }
+          ]
+        },
+        "lab": {
+          "key": "slutt",
+          "n": 15,
+          "of": 21,
+          "flag": [
+            2312,
+            15,
+            100
+          ],
+          "story": {
+            "key": "slutt",
+            "fig": "robot"
+          },
+          "solutions": [
+            {
+              "name": "to linjaler teipet oppå hverandre",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "ruler",
+                  "u": 0,
+                  "v": 0.2,
+                  "rot": 0
+                },
+                {
+                  "id": "p2",
+                  "type": "ruler",
+                  "u": 0,
+                  "v": 0.6,
+                  "rot": 0
+                }
+              ],
+              "links": [
+                {
+                  "id": "t1",
+                  "kind": "tape",
+                  "a": "p1",
+                  "la": {
+                    "x": 0,
+                    "y": 0.2
+                  },
+                  "b": "p2",
+                  "lb": {
+                    "x": 0,
+                    "y": -0.2
+                  }
+                }
+              ],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -5,
+                  "u1": 5,
+                  "top": 0.8
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a15",
+                "@bro",
+                "ped_b15"
+              ]
+            },
+            {
+              "name": "linjal med en blyant oppå",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "ruler",
+                  "u": 0,
+                  "v": 0.2,
+                  "rot": 0
+                },
+                {
+                  "id": "p2",
+                  "type": "pencil",
+                  "u": 0,
+                  "v": 0.6,
+                  "rot": 0
+                }
+              ],
+              "links": [],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -5,
+                  "u1": 5,
+                  "top": 0.8
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a15",
+                "@bro",
+                "ped_b15"
+              ]
+            }
+          ]
+        },
+        "grid": {
+          "step": 11.25,
+          "extra": [
+            [
+              -22.5,
+              -11.25
+            ],
+            [
+              22.5,
+              -11.25
+            ]
+          ],
+          "stars": {
+            "three": {
+              "cost": 29,
+              "parts": 13
+            },
+            "two": {
+              "cost": 32,
+              "parts": 16
+            }
+          },
+          "stage": {
+            "loads": [
+              "car",
+              "robot"
+            ],
+            "massK": 2,
+            "famMassK": 10,
+            "budget": 36
+          },
+          "mats": [
+            "wood",
+            "rope"
+          ],
+          "solution": {
+            "name": "fagverk med støtter fra veggene",
+            "nodes": [
+              [
+                -11.25,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                11.25,
+                0
+              ],
+              [
+                -11.25,
+                11.25
+              ],
+              [
+                11.25,
+                11.25
+              ],
+              [
+                -22.5,
+                -11.25
+              ],
+              [
+                22.5,
+                -11.25
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "wood"
+              ],
+              [
+                2,
+                3,
+                "wood"
+              ],
+              [
+                3,
+                4,
+                "wood"
+              ],
+              [
+                4,
+                1,
+                "wood"
+              ],
+              [
+                0,
+                5,
+                "wood"
+              ],
+              [
+                5,
+                3,
+                "wood"
+              ],
+              [
+                3,
+                6,
+                "wood"
+              ],
+              [
+                6,
+                1,
+                "wood"
+              ],
+              [
+                5,
+                6,
+                "wood"
+              ],
+              [
+                5,
+                2,
+                "wood"
+              ],
+              [
+                6,
+                4,
+                "wood"
+              ],
+              [
+                7,
+                2,
+                "wood"
+              ],
+              [
+                8,
+                4,
+                "wood"
+              ]
+            ]
+          },
+          "loseKey": "lab.lose.slutt"
+        }
+      },
+      {
+        "id": "lab16",
+        "label": "Sted 16/21",
+        "at": [
+          2400,
+          100
+        ],
+        "y": 15,
+        "w": 100,
+        "h": 60,
+        "d": 20,
+        "anchors": [
+          [
+            -35,
+            0
+          ],
+          [
+            35,
+            0
+          ]
+        ],
+        "deck": [
+          [
+            -47.5,
+            -35
+          ],
+          [
+            35,
+            47.5
+          ]
+        ],
+        "start": [
+          -40,
+          0
+        ],
+        "goal": [
+          40,
+          0
+        ],
+        "ref": {
+          "placed": [
+            {
+              "id": "p1",
+              "type": "ruler",
+              "u": -2.5,
+              "v": 0.2,
+              "rot": 0
+            },
+            {
+              "id": "p2",
+              "type": "ruler",
+              "u": 2.5,
+              "v": 0.6,
+              "rot": 0
+            }
+          ],
+          "links": [
+            {
+              "id": "t1",
+              "kind": "tape",
+              "a": "p1",
+              "la": {
+                "x": 2.5,
+                "y": 0.2
+              },
+              "b": "p2",
+              "lb": {
+                "x": -2.5,
+                "y": -0.2
+              }
+            },
+            {
+              "id": "t2",
+              "kind": "tape",
+              "a": "p1",
+              "la": {
+                "x": 4.5,
+                "y": 0.2
+              },
+              "b": "p2",
+              "lb": {
+                "x": -0.5,
+                "y": -0.2
+              }
+            }
+          ],
+          "surfaces": [
+            {
+              "id": "@bro",
+              "u0": -7.5,
+              "u1": 7.5,
+              "top": 0.8
+            }
+          ]
+        },
+        "lab": {
+          "key": "langt",
+          "n": 16,
+          "of": 21,
+          "flag": [
+            2462,
+            15,
+            100
+          ],
+          "story": {
+            "key": "langt",
+            "fig": "robot"
+          },
+          "solutions": [
+            {
+              "name": "to linjaler teipet med overlapp",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "ruler",
+                  "u": -2.5,
+                  "v": 0.2,
+                  "rot": 0
+                },
+                {
+                  "id": "p2",
+                  "type": "ruler",
+                  "u": 2.5,
+                  "v": 0.6,
+                  "rot": 0
+                }
+              ],
+              "links": [
+                {
+                  "id": "t1",
+                  "kind": "tape",
+                  "a": "p1",
+                  "la": {
+                    "x": 2.5,
+                    "y": 0.2
+                  },
+                  "b": "p2",
+                  "lb": {
+                    "x": -2.5,
+                    "y": -0.2
+                  }
+                },
+                {
+                  "id": "t2",
+                  "kind": "tape",
+                  "a": "p1",
+                  "la": {
+                    "x": 4.5,
+                    "y": 0.2
+                  },
+                  "b": "p2",
+                  "lb": {
+                    "x": -0.5,
+                    "y": -0.2
+                  }
+                }
+              ],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -7.5,
+                  "u1": 7.5,
+                  "top": 0.8
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a16",
+                "@bro",
+                "ped_b16"
+              ]
+            },
+            {
+              "name": "to linjaler ende mot ende, hengt i to tau",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "ruler",
+                  "u": -3,
+                  "v": 0.2,
+                  "rot": 0
+                },
+                {
+                  "id": "p2",
+                  "type": "ruler",
+                  "u": 3,
+                  "v": 0.2,
+                  "rot": 0
+                }
+              ],
+              "links": [
+                {
+                  "id": "t1",
+                  "kind": "tape",
+                  "a": "p1",
+                  "la": {
+                    "x": 4,
+                    "y": 0
+                  },
+                  "b": "p2",
+                  "lb": {
+                    "x": -4,
+                    "y": 0
+                  }
+                },
+                {
+                  "id": "r1",
+                  "kind": "rope",
+                  "a": "p1",
+                  "la": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "b": null,
+                  "lb": null,
+                  "g": {
+                    "u": 0,
+                    "v": 8
+                  }
+                },
+                {
+                  "id": "r2",
+                  "kind": "rope",
+                  "a": "p2",
+                  "la": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "b": null,
+                  "lb": null,
+                  "g": {
+                    "u": 0,
+                    "v": 8
+                  }
+                }
+              ],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -8,
+                  "u1": 8,
+                  "top": 0.4
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a16",
+                "@bro",
+                "ped_b16"
+              ]
+            }
+          ]
+        },
+        "grid": {
+          "step": 8.75,
+          "stars": {
+            "three": {
+              "cost": 30,
+              "parts": 19
+            },
+            "two": {
+              "cost": 40,
+              "parts": 25
+            }
+          },
+          "stage": {
+            "loads": [
+              "car"
+            ],
+            "massK": 1.4,
+            "famMassK": 5,
+            "budget": 60
+          },
+          "mats": [
+            "wood",
+            "rope"
+          ],
+          "solution": {
+            "name": "trekantbro (Warren) av tre",
+            "nodes": [
+              [
+                -26.25,
+                0
+              ],
+              [
+                -17.5,
+                0
+              ],
+              [
+                -8.75,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                8.75,
+                0
+              ],
+              [
+                17.5,
+                0
+              ],
+              [
+                26.25,
+                0
+              ],
+              [
+                -26.25,
+                17.5
+              ],
+              [
+                -8.75,
+                17.5
+              ],
+              [
+                8.75,
+                17.5
+              ],
+              [
+                26.25,
+                17.5
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "wood"
+              ],
+              [
+                2,
+                3,
+                "wood"
+              ],
+              [
+                3,
+                4,
+                "wood"
+              ],
+              [
+                4,
+                5,
+                "wood"
+              ],
+              [
+                5,
+                6,
+                "wood"
+              ],
+              [
+                6,
+                7,
+                "wood"
+              ],
+              [
+                7,
+                8,
+                "wood"
+              ],
+              [
+                8,
+                1,
+                "wood"
+              ],
+              [
+                9,
+                10,
+                "wood"
+              ],
+              [
+                10,
+                11,
+                "wood"
+              ],
+              [
+                11,
+                12,
+                "wood"
+              ],
+              [
+                0,
+                9,
+                "wood"
+              ],
+              [
+                3,
+                9,
+                "wood"
+              ],
+              [
+                3,
+                10,
+                "wood"
+              ],
+              [
+                5,
+                10,
+                "wood"
+              ],
+              [
+                5,
+                11,
+                "wood"
+              ],
+              [
+                7,
+                11,
+                "wood"
+              ],
+              [
+                7,
+                12,
+                "wood"
+              ],
+              [
+                1,
+                12,
+                "wood"
+              ]
+            ]
+          },
+          "loseKey": "lab.lose.langt"
+        }
+      },
+      {
+        "id": "lab17",
+        "label": "Sted 17/21",
+        "at": [
+          2550,
+          100
+        ],
+        "y": 15,
+        "w": 100,
+        "h": 60,
+        "d": 20,
+        "anchors": [
+          [
+            -30,
+            0
+          ],
+          [
+            30,
+            0
+          ]
+        ],
+        "deck": [
+          [
+            -47.5,
+            -30
+          ],
+          [
+            30,
+            47.5
+          ],
+          [
+            0,
+            10
+          ]
+        ],
+        "start": [
+          -40,
+          0
+        ],
+        "goal": [
+          40,
+          0
+        ],
+        "ref": {
+          "placed": [
+            {
+              "id": "p1",
+              "type": "plank_l",
+              "u": -3.2,
+              "v": 0.25,
+              "rot": 0
+            },
+            {
+              "id": "p2",
+              "type": "plank_l",
+              "u": 5,
+              "v": 0.25,
+              "rot": 0
+            }
+          ],
+          "links": [],
+          "surfaces": [
+            {
+              "id": "@bro",
+              "u0": -7.2,
+              "u1": 0.8,
+              "top": 0.5
+            },
+            {
+              "id": "@bro2",
+              "u0": 1,
+              "u1": 9,
+              "top": 0.5
+            }
+          ]
+        },
+        "lab": {
+          "key": "oy",
+          "n": 17,
+          "of": 21,
+          "flag": [
+            2612,
+            15,
+            100
+          ],
+          "free": true,
+          "story": {
+            "key": "oy",
+            "fig": "robot"
+          },
+          "solutions": [
+            {
+              "name": "to lange planker, én på hver side av øya",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "plank_l",
+                  "u": -3.2,
+                  "v": 0.25,
+                  "rot": 0
+                },
+                {
+                  "id": "p2",
+                  "type": "plank_l",
+                  "u": 5,
+                  "v": 0.25,
+                  "rot": 0
+                }
+              ],
+              "links": [],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -7.2,
+                  "u1": 0.8,
+                  "top": 0.5
+                },
+                {
+                  "id": "@bro2",
+                  "u0": 1,
+                  "u1": 9,
+                  "top": 0.5
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a17",
+                "@bro",
+                "@bro2",
+                "ped_b17"
+              ]
+            },
+            {
+              "name": "linjal og lang planke",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "ruler",
+                  "u": -4,
+                  "v": 0.2,
+                  "rot": 0
+                },
+                {
+                  "id": "p2",
+                  "type": "plank_l",
+                  "u": 5.1,
+                  "v": 0.25,
+                  "rot": 0
+                }
+              ],
+              "links": [],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -9,
+                  "u1": 1,
+                  "top": 0.4
+                },
+                {
+                  "id": "@bro2",
+                  "u0": 1.1,
+                  "u1": 9.1,
+                  "top": 0.5
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a17",
+                "@bro",
+                "@bro2",
+                "ped_b17"
+              ]
+            }
+          ]
+        },
+        "grid": {
+          "step": 10,
+          "extra": [
+            [
+              0,
+              0
+            ],
+            [
+              10,
+              0
+            ]
+          ],
+          "stars": {
+            "three": {
+              "cost": 20,
+              "parts": 15
+            },
+            "two": {
+              "cost": 23,
+              "parts": 18
+            }
+          },
+          "stage": {
+            "loads": [
+              "car"
+            ],
+            "massK": 3,
+            "famMassK": 6,
+            "budget": 26
+          },
+          "mats": [
+            "wood",
+            "rope"
+          ],
+          "solution": {
+            "name": "trekanter på begge sider av øya",
+            "nodes": [
+              [
+                -20,
+                0
+              ],
+              [
+                -10,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                10,
+                0
+              ],
+              [
+                20,
+                0
+              ],
+              [
+                -20,
+                10
+              ],
+              [
+                -10,
+                10
+              ],
+              [
+                20,
+                10
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "wood"
+              ],
+              [
+                2,
+                3,
+                "wood"
+              ],
+              [
+                3,
+                4,
+                "wood"
+              ],
+              [
+                5,
+                6,
+                "wood"
+              ],
+              [
+                6,
+                1,
+                "wood"
+              ],
+              [
+                0,
+                7,
+                "wood"
+              ],
+              [
+                7,
+                8,
+                "wood"
+              ],
+              [
+                8,
+                4,
+                "wood"
+              ],
+              [
+                7,
+                2,
+                "wood"
+              ],
+              [
+                8,
+                3,
+                "wood"
+              ],
+              [
+                7,
+                3,
+                "wood"
+              ],
+              [
+                5,
+                9,
+                "wood"
+              ],
+              [
+                9,
+                1,
+                "wood"
+              ],
+              [
+                9,
+                6,
+                "wood"
+              ]
+            ]
+          },
+          "loseKey": "lab.lose.oy"
+        }
+      },
+      {
+        "id": "lab18",
+        "label": "Sted 18/21",
+        "at": [
+          2700,
+          100
+        ],
+        "y": 15,
+        "w": 100,
+        "h": 60,
+        "d": 20,
+        "anchors": [
+          [
+            -20,
+            0
+          ],
+          [
+            20,
+            0
+          ]
+        ],
+        "deck": [
+          [
+            -47.5,
+            -20
+          ],
+          [
+            20,
+            47.5
+          ]
+        ],
+        "start": [
+          -40,
+          0
+        ],
+        "goal": [
+          40,
+          0
+        ],
+        "ref": {
+          "placed": [
+            {
+              "id": "p1",
+              "type": "ruler",
+              "u": 0,
+              "v": 0.2,
+              "rot": 0
+            }
+          ],
+          "links": [],
+          "surfaces": [
+            {
+              "id": "@bro",
+              "u0": -5,
+              "u1": 5,
+              "top": 0.4
+            }
+          ]
+        },
+        "lab": {
+          "key": "stang",
+          "n": 18,
+          "of": 21,
+          "flag": [
+            2762,
+            15,
+            100
+          ],
+          "free": true,
+          "story": {
+            "key": "stang",
+            "fig": "robot"
+          },
+          "solutions": [
+            {
+              "name": "linjal",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "ruler",
+                  "u": 0,
+                  "v": 0.2,
+                  "rot": 0
+                }
+              ],
+              "links": [],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -5,
+                  "u1": 5,
+                  "top": 0.4
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a18",
+                "@bro",
+                "ped_b18"
+              ]
+            },
+            {
+              "name": "linjal med en blyant oppå",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "ruler",
+                  "u": 0,
+                  "v": 0.2,
+                  "rot": 0
+                },
+                {
+                  "id": "p2",
+                  "type": "pencil",
+                  "u": 0,
+                  "v": 0.6,
+                  "rot": 0
+                }
+              ],
+              "links": [],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -5,
+                  "u1": 5,
+                  "top": 0.8
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a18",
+                "@bro",
+                "ped_b18"
+              ]
+            }
+          ]
+        },
+        "grid": {
+          "step": 10,
+          "extra": [
+            [
+              0,
+              30
+            ]
+          ],
+          "stars": {
+            "three": {
+              "cost": 13,
+              "parts": 7
+            },
+            "two": {
+              "cost": 16,
+              "parts": 9
+            }
+          },
+          "stage": {
+            "loads": [
+              "car"
+            ],
+            "massK": 4,
+            "famMassK": 6,
+            "budget": 18
+          },
+          "mats": [
+            "wood",
+            "rope"
+          ],
+          "solution": {
+            "name": "veien hengt i en vifte av tau",
+            "nodes": [
+              [
+                -10,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                10,
+                0
+              ],
+              [
+                0,
+                30
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "wood"
+              ],
+              [
+                2,
+                3,
+                "wood"
+              ],
+              [
+                3,
+                4,
+                "wood"
+              ],
+              [
+                4,
+                1,
+                "wood"
+              ],
+              [
+                5,
+                2,
+                "rope"
+              ],
+              [
+                5,
+                3,
+                "rope"
+              ],
+              [
+                5,
+                4,
+                "rope"
+              ]
+            ]
+          },
+          "loseKey": "lab.lose.stang"
+        }
+      },
+      {
+        "id": "lab19",
+        "label": "Sted 19/21",
+        "at": [
+          2850,
+          100
+        ],
+        "y": 15,
+        "w": 100,
+        "h": 60,
+        "d": 20,
+        "anchors": [
+          [
+            -20,
+            0
+          ],
+          [
+            20,
+            0
+          ]
+        ],
+        "deck": [
+          [
+            -47.5,
+            -20
+          ],
+          [
+            20,
+            47.5,
+            20
+          ]
+        ],
+        "start": [
+          -40,
+          0
+        ],
+        "goal": [
+          40,
+          20
+        ],
+        "drop": 15,
+        "ref": {
+          "placed": [
+            {
+              "id": "p1",
+              "type": "ruler",
+              "u": 0,
+              "v": 2.25,
+              "rot": 0.4636
+            }
+          ],
+          "links": [],
+          "surfaces": []
+        },
+        "lab": {
+          "key": "taarn",
+          "n": 19,
+          "of": 21,
+          "flag": [
+            2912,
+            35,
+            100
+          ],
+          "free": true,
+          "story": {
+            "key": "taarn",
+            "fig": "robot"
+          },
+          "solutions": [
+            {
+              "name": "skrå linjal",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "ruler",
+                  "u": 0,
+                  "v": 2.25,
+                  "rot": 0.4636
+                }
+              ],
+              "links": [],
+              "surfaces": [],
+              "route": [
+                "gulv",
+                "ped_a19",
+                "ped_b19"
+              ]
+            },
+            {
+              "name": "skrå linjal med en blyant oppå",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "ruler",
+                  "u": 0,
+                  "v": 2.25,
+                  "rot": 0.4636
+                },
+                {
+                  "id": "p2",
+                  "type": "pencil",
+                  "u": -0.18,
+                  "v": 2.61,
+                  "rot": 0.4636
+                }
+              ],
+              "links": [],
+              "surfaces": [],
+              "route": [
+                "gulv",
+                "ped_a19",
+                "ped_b19"
+              ]
+            }
+          ]
+        },
+        "grid": {
+          "step": 10,
+          "anchors": [
+            [
+              -20,
+              0
+            ],
+            [
+              20,
+              20
+            ]
+          ],
+          "extra": [
+            [
+              20,
+              0
+            ],
+            [
+              20,
+              -10
+            ]
+          ],
+          "stars": {
+            "three": {
+              "cost": 9,
+              "parts": 3
+            },
+            "two": {
+              "cost": 13,
+              "parts": 5
+            }
+          },
+          "stage": {
+            "loads": [
+              "figure",
+              "car"
+            ],
+            "massK": 1,
+            "famMassK": 2.5,
+            "budget": 14
+          },
+          "mats": [
+            "wood",
+            "rope"
+          ],
+          "solution": {
+            "name": "bratt vei med støtte mot tårnveggen",
+            "nodes": [
+              [
+                0,
+                10
+              ],
+              [
+                20,
+                0
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "wood"
+              ],
+              [
+                2,
+                1,
+                "wood"
+              ],
+              [
+                3,
+                2,
+                "wood"
+              ]
+            ]
+          },
+          "loseKey": "lab.lose.taarn"
+        }
+      },
+      {
+        "id": "lab20",
+        "label": "Sted 20/21",
+        "at": [
+          3000,
+          100
+        ],
+        "y": 15,
+        "w": 100,
+        "h": 60,
+        "d": 20,
+        "anchors": [
+          [
+            -20,
+            0
+          ],
+          [
+            20,
+            0
+          ]
+        ],
+        "deck": [
+          [
+            -47.5,
+            -20
+          ],
+          [
+            20,
+            47.5
+          ]
+        ],
+        "start": [
+          -40,
+          0
+        ],
+        "goal": [
+          40,
+          0
+        ],
+        "ref": {
+          "placed": [
+            {
+              "id": "p1",
+              "type": "ruler",
+              "u": 0,
+              "v": 0.2,
+              "rot": 0
+            }
+          ],
+          "links": [],
+          "surfaces": [
+            {
+              "id": "@bro",
+              "u0": -5,
+              "u1": 5,
+              "top": 0.4
+            }
+          ]
+        },
+        "lab": {
+          "key": "enside",
+          "n": 20,
+          "of": 21,
+          "flag": [
+            3062,
+            15,
+            100
+          ],
+          "free": true,
+          "story": {
+            "key": "enside",
+            "fig": "robot"
+          },
+          "solutions": [
+            {
+              "name": "linjal",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "ruler",
+                  "u": 0,
+                  "v": 0.2,
+                  "rot": 0
+                }
+              ],
+              "links": [],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -5,
+                  "u1": 5,
+                  "top": 0.4
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a20",
+                "@bro",
+                "ped_b20"
+              ]
+            },
+            {
+              "name": "linjal med en blyant oppå",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "ruler",
+                  "u": 0,
+                  "v": 0.2,
+                  "rot": 0
+                },
+                {
+                  "id": "p2",
+                  "type": "pencil",
+                  "u": 0,
+                  "v": 0.6,
+                  "rot": 0
+                }
+              ],
+              "links": [],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -5,
+                  "u1": 5,
+                  "top": 0.8
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a20",
+                "@bro",
+                "ped_b20"
+              ]
+            }
+          ]
+        },
+        "grid": {
+          "step": 10,
+          "anchors": [
+            [
+              -20,
+              0
+            ],
+            [
+              -20,
+              20
+            ]
+          ],
+          "extra": [
+            [
+              -20,
+              -10
+            ]
+          ],
+          "roadTo": [
+            20,
+            0
+          ],
+          "stars": {
+            "three": {
+              "cost": 18,
+              "parts": 12
+            },
+            "two": {
+              "cost": 21,
+              "parts": 15
+            }
+          },
+          "stage": {
+            "loads": [
+              "car"
+            ],
+            "massK": 1,
+            "famMassK": 5,
+            "budget": 24
+          },
+          "mats": [
+            "wood",
+            "rope"
+          ],
+          "solution": {
+            "name": "kran bygget ut fra benken",
+            "nodes": [
+              [
+                -10,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                10,
+                0
+              ],
+              [
+                20,
+                0
+              ],
+              [
+                -20,
+                -10
+              ],
+              [
+                0,
+                10
+              ],
+              [
+                10,
+                10
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "wood"
+              ],
+              [
+                2,
+                3,
+                "wood"
+              ],
+              [
+                3,
+                4,
+                "wood"
+              ],
+              [
+                4,
+                5,
+                "wood"
+              ],
+              [
+                6,
+                2,
+                "wood"
+              ],
+              [
+                1,
+                7,
+                "wood"
+              ],
+              [
+                7,
+                3,
+                "wood"
+              ],
+              [
+                7,
+                2,
+                "wood"
+              ],
+              [
+                7,
+                8,
+                "wood"
+              ],
+              [
+                8,
+                4,
+                "wood"
+              ],
+              [
+                7,
+                4,
+                "wood"
+              ],
+              [
+                8,
+                5,
+                "wood"
+              ]
+            ]
+          },
+          "loseKey": "lab.lose.enside"
+        }
+      },
+      {
+        "id": "lab21",
+        "label": "Sted 21/21",
+        "at": [
+          3150,
+          100
+        ],
+        "y": 15,
+        "w": 100,
+        "h": 60,
+        "d": 20,
+        "anchors": [
+          [
+            -20,
+            0
+          ],
+          [
+            20,
+            0
+          ]
+        ],
+        "deck": [
+          [
+            -47.5,
+            -20
+          ],
+          [
+            20,
+            47.5
+          ]
+        ],
+        "start": [
+          -40,
+          0
+        ],
+        "goal": [
+          40,
+          0
+        ],
+        "ref": {
+          "placed": [
+            {
+              "id": "p1",
+              "type": "ruler",
+              "u": 0,
+              "v": 0.2,
+              "rot": 0
+            }
+          ],
+          "links": [],
+          "surfaces": [
+            {
+              "id": "@bro",
+              "u0": -5,
+              "u1": 5,
+              "top": 0.4
+            }
+          ]
+        },
+        "lab": {
+          "key": "skjev",
+          "n": 21,
+          "of": 21,
+          "flag": [
+            3212,
+            15,
+            100
+          ],
+          "free": true,
+          "story": {
+            "key": "skjev",
+            "fig": "robot"
+          },
+          "solutions": [
+            {
+              "name": "linjal",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "ruler",
+                  "u": 0,
+                  "v": 0.2,
+                  "rot": 0
+                }
+              ],
+              "links": [],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -5,
+                  "u1": 5,
+                  "top": 0.4
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a21",
+                "@bro",
+                "ped_b21"
+              ]
+            },
+            {
+              "name": "linjal med en blyant oppå",
+              "placed": [
+                {
+                  "id": "p1",
+                  "type": "ruler",
+                  "u": 0,
+                  "v": 0.2,
+                  "rot": 0
+                },
+                {
+                  "id": "p2",
+                  "type": "pencil",
+                  "u": 0,
+                  "v": 0.6,
+                  "rot": 0
+                }
+              ],
+              "links": [],
+              "surfaces": [
+                {
+                  "id": "@bro",
+                  "u0": -5,
+                  "u1": 5,
+                  "top": 0.8
+                }
+              ],
+              "route": [
+                "gulv",
+                "ped_a21",
+                "@bro",
+                "ped_b21"
+              ]
+            }
+          ]
+        },
+        "grid": {
+          "step": 10,
+          "extra": [
+            [
+              -20,
+              -10
+            ],
+            [
+              20,
+              20
+            ]
+          ],
+          "stars": {
+            "three": {
+              "cost": 11,
+              "parts": 7
+            },
+            "two": {
+              "cost": 14,
+              "parts": 9
+            }
+          },
+          "stage": {
+            "loads": [
+              "car"
+            ],
+            "massK": 3,
+            "famMassK": 6,
+            "budget": 16
+          },
+          "mats": [
+            "wood",
+            "rope"
+          ],
+          "solution": {
+            "name": "støtte nedenfra til venstre, tau ovenfra til høyre",
+            "nodes": [
+              [
+                -10,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                10,
+                0
+              ],
+              [
+                -20,
+                -10
+              ],
+              [
+                20,
+                20
+              ]
+            ],
+            "rods": [
+              [
+                0,
+                2,
+                "wood"
+              ],
+              [
+                2,
+                3,
+                "wood"
+              ],
+              [
+                3,
+                4,
+                "wood"
+              ],
+              [
+                4,
+                1,
+                "wood"
+              ],
+              [
+                5,
+                2,
+                "wood"
+              ],
+              [
+                6,
+                3,
+                "rope"
+              ],
+              [
+                6,
+                4,
+                "rope"
+              ]
+            ]
+          },
+          "loseKey": "lab.lose.skjev"
+        }
+      }
+    ],
+    "parts": []
+  },
+  "lab": {
+    "start": true
+  },
+  "collectibles": []
+}

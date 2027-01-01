@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify(new URL('./lib/three.module.min.js', import.meta.url).href)},shortCircuit:true}; return n(s,c); }`));
 const BR = await import('./build_bridge.js'), F = await import('./build_family.js'), BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), GS = await import('./grid_stage.js'), I18 = await import('./i18n.js');
 const read = (f) => fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8');
-const lab = JSON.parse(read('levels/bygglab.level.json')), sites = lab.build.sites.filter((s) => s.lab), siteOf = (id) => sites.find((s) => s.id === id);
+const lab = JSON.parse(read('tools/ref/bygglab_rom.level.json')), sites = lab.build.sites.filter((s) => s.lab), siteOf = (id) => sites.find((s) => s.id === id);
 const mkB = (site) => { const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); delete B.rg.maxRods; return B; };
 const impB = (site, code) => { const B = mkB(site), r = G.gridImport(code, B); assert.ok(r && r.ok !== false, 'koden leses'); G.gApplyImport(B, r); return B; };
 const KING8 = 'TLM1.WzIsImxhYjgiLFtbLTE3NTAsMF0sWzAsMF0sWzE3NTAsMF0sWzAsMTc1MF1dLFtbMCwyLDBdLFsyLDMsMF0sWzMsNCwwXSxbNCwxLDBdLFswLDUsMF0sWzUsMSwwXSxbNSwzLDBdXV0.1l7s3xe';   // lab8: kongestolpe av tre (taper)
@@ -115,7 +115,7 @@ BMp.resetPencilCfg();
   const { createBuildMode } = await import('./build.js'), GP = await import('./grid_play.js');
   const mkBm = (LV, lid) => { const log = []; const bm = createBuildMode({ scene: { add() {}, remove() {} }, LEVEL: JSON.parse(JSON.stringify(LV)), player: { x: 0, y: 2, z: 0, onGround: true, state: 'ground' }, $: () => mkEl(), T: (k, v) => k + (v ? JSON.stringify(v) : ''), logEv: (t, d) => log.push([t, d]), toast() {}, TOUCH: true, buzz() {}, audio: { bwarn() {} }, isPlay: () => true, isMenu: () => false, isBoss: () => false, isWon: () => false, isOv: () => false, getSnap: () => true, setSnap() {}, allParts: () => true, onChange() {}, levelId: lid, getBuildUx: () => true, getSwapSteel: () => true, getStage: () => ({ on: true, massK: 1, budgetK: 1, lock: false }) }); return { bm, log }; };
   const adv = (bm, n = 8000) => { for (let i = 0; i < n && bm.running; i++) bm.update(1 / 60, true); };
-  const L2 = JSON.parse(read('levels/bygglab.level.json')); GP.ensurePlayGrid(L2.build.sites);
+  const L2 = JSON.parse(read('tools/ref/bygglab_rom.level.json')); GP.ensurePlayGrid(L2.build.sites);
   const open = (id) => { const x = mkBm(L2, 'bygglab'); x.bm.update(0.016, true); assert.ok(x.bm.open(id, { force: true }), `åpner ${id}`); assert.ok(x.bm.grid.on || x.bm.grid.toggle(), 'rutenett'); x.bm.update(0.016, true); return x; };
   F.resetFamCfg(); BR.resetBroCfg();
   { const { bm, log } = open('lab8'); assert.equal(bm.fam.mode, 'bro'); assert.equal(bm.fam.badge.mode, 'bro', 'merket viser Bro'); assert.equal(bm.fam.netKey(), 'bygglab:lab8:bro');

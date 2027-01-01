@@ -54,7 +54,7 @@ assert.ok(fs.readFileSync(new URL('./index.html', import.meta.url), 'utf8').incl
   // Runes bro fra rapporten (sted 8, to jernlister uten støtte): ELEFANTSEKKEN bryter den høyre lista ved festet
   const { register } = await import('node:module'); register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify(new URL('./lib/three.module.min.js', import.meta.url).href)},shortCircuit:true}; return n(s,c); }`));
   const BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), GS = await import('./grid_stage.js'), F = await import('./build_family.js');
-  const site = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8')).build.sites.find((q) => q.id === 'lab8');
+  const site = JSON.parse(fs.readFileSync(new URL('./tools/ref/bygglab_rom.level.json', import.meta.url), 'utf8')).build.sites.find((q) => q.id === 'lab8');
   const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); delete B.rg.maxRods; G.gApplyImport(B, G.gridImport('TLM1.WzIsImxhYjgiLFtbMCwwXV0sW1swLDIsMV0sWzIsMSwxXV1d.oe7jyl', B));
   const st = GS.stageIn(GS.stageOf(site), true), sim = BP.createSim(G.simDefAuto(B).def, { load: st.loads[0], massK: st.massK * 7, ...F.famOpts(site) }); let first = null;
   while (sim.state.state === 'run' && sim.t < 30) { sim.step(); for (const e of sim.drain()) if (!first && (e.type === 'break' || e.type === 'linkbreak')) first = { kind: e.mode || (e.type === 'break' ? 'rod' : e.kind), id: e.id, u: e.u, v: e.v }; }

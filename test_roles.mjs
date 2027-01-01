@@ -46,7 +46,7 @@ assert.equal(R.partRole(P('r', 'rod_rope_300', 0, 0, 0, 'gulv')), 'tau', 'tau er
 
 // ---------- 2) rutenett: veilinje som før, uten veilinje etter helning, bytte, lagring og kode ----------
 {
-  const s = JSON.parse(JSON.stringify(site('lab7'))); delete s.grid.mats;   // R407: samme gap og trinn som sted 4 hadde
+  const s = JSON.parse(JSON.stringify(site('lab4'))); delete s.grid.mats; s.grid.step = 1.25;   // R407: samme gap og trinn som sted 4 hadde
   const B = BL.createBuild(s, {}, []); B.gridDeck = false; G.setMode(B, 'grid'); const [a1, a2] = B.rg.nodes.map((n) => n.id), st = G.gridStep(s);
   let r = G.gAddRodTo(B, a1, -2.5 + st, 0, 'steel'); const d1 = r.node.id; r = G.gAddRodTo(B, d1, -2.5 + 2 * st, 0, 'steel'); const d2 = r.node.id; r = G.gAddRodTo(B, d2, -2.5 + 3 * st, 0, 'steel'); const d3 = r.node.id; G.gAddRod(B, d3, a2, 'steel');
   r = G.gAddRodTo(B, a1, -2.5 + st, st, 'steel'); const t1 = r.node.id, sup = r.rod.id; G.gAddRod(B, t1, d1, 'steel'); const rope = G.gAddRod(B, t1, d2, 'rope').rod.id;

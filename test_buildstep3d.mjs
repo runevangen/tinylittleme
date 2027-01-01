@@ -91,7 +91,7 @@ function walk(L, site, wp, { from, to, dir, live = null, pauses = [] }) {
 
 // 2) alle fasitene i Byggeskolen (sted 1–16, rutenett), som i spillet: delene der de lander (settledPlaced), gulvet fast i hele dybden og bjelkene i stripa bak (R326). Stiv og med live-vekt.
 {
-  const lab = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8'));
+  const lab = JSON.parse(fs.readFileSync(new URL('./tools/ref/bygglab_rom.level.json', import.meta.url), 'utf8'));
   let n = 0, oldBack = 0, oldStuck = 0; const lines = [];
   for (const site of lab.build.sites.filter((q) => q.lab && q.grid?.solution)) {
     const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); if (!B.rg) continue; delete B.rg.maxRods;

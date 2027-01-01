@@ -4,8 +4,8 @@ export const DAILY = {
   key: 'tlm.dagens',                    // lagring: { last, streak, best, started, res }
   sites: ['lab1', 'lab2', 'lab3', 'lab4', 'lab5', 'lab6', 'lab7', 'lab8', 'lab9', 'lab10', 'lab11', 'lab12', 'lab13', 'lab14', 'lab15', 'lab16', 'lab17', 'lab18', 'lab19', 'lab20', 'lab21'],
   names: { lab1: 'bro', lab2: 'trapp', lab3: 'vippe', lab4: 'fagverk', lab5: 'tau', lab6: 'last', lab7: 'taaler', lab8: 'materialer', lab9: 'bred', lab10: 'henge', lab11: 'faa', lab12: 'tung', lab13: 'hull', lab14: 'skraa', lab15: 'slutt', lab16: 'langt', lab17: 'oy', lab18: 'stang', lab19: 'taarn', lab20: 'enside', lab21: 'skjev' },
-  convoyOk: ['lab5', 'lab6'],           // steder der kolonnen er prøvd og kommer over
-  woodOk: ['lab1', 'lab2', 'lab3', 'lab4', 'lab6', 'lab7', 'lab9', 'lab10', 'lab11', 'lab12', 'lab13', 'lab14', 'lab15', 'lab16', 'lab17', 'lab19', 'lab20'],   // R264: steder der et bygg i bare tre er prøvd og holder (test_dagens_steder.mjs)
+  convoyOk: ['lab7', 'lab8', 'lab9', 'lab10', 'lab15', 'lab16'],           // steder der kolonnen er prøvd og kommer over
+  woodOk: ['lab1', 'lab2', 'lab3', 'lab4', 'lab12', 'lab17', 'lab19'],   // R264: steder der et bygg i bare tre er prøvd og holder (test_dagens_steder.mjs)
   reqs: ['stars2', 'stars3', 'wood', 'convoy', 'stars3', 'stars2'],   // kravene som skifter; kolonne og bare tre gis bare der de er prøvd
 };
 const pad = (n) => String(n).padStart(2, '0');

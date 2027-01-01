@@ -24,7 +24,7 @@ const len3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), acc3 =
   assert.ok(v < 0.6 && len3(W.starAt(a, b, 1, 2.4), [-8, 3.7, 0]) < 1e-6 && W.starAt(a, b, 0.5, 2.4)[2] === 2.4, 'stjernen: fra mål til start, foran broen på midten');
   for (const T of [1, 1.6]) { const f = (t) => W.quint(2, 5, -9, t / T, T); assert.ok(Math.abs((f(1e-4) - f(0)) / 1e-4 - 5) < 0.01 && Math.abs((f(T) - f(T - 1e-4)) / 1e-4) < 0.01 && f(T) === -9, 'kameraets reise: samme fart inn, i ro ut'); }
 }
-const lab = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8'));
+const lab = JSON.parse(fs.readFileSync(new URL('./tools/ref/bygglab_rom.level.json', import.meta.url), 'utf8'));
 const site = lab.build.sites.find((q) => q.id === 'lab16');
 const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); delete B.rg.maxRods;
 assert.ok(GP.applySpec(B, site.grid.solution).ok, 'fasiten lagt');

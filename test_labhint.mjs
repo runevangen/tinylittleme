@@ -7,6 +7,7 @@ import { tl } from './i18n.js';
 import { labSitesOf, labTaskKey } from './bygglab_logic.js';
 import * as BP from './build_phys.js';
 
+const FB = await import('./build_family.js');
 const L = JSON.parse(fs.readFileSync('./levels/bygglab.level.json', 'utf8')), sites = labSitesOf(L);
 assert.equal(sites.length, 21, '21 steder (R237, R296, R423)');
 const nb = (k, v) => tl('nb', k, v), en = (k, v) => tl('en', k, v);
@@ -65,11 +66,11 @@ assert.ok(H.hintShown({ ...base, toggled: true }) && !H.hintShown({ ...base, tog
   const B = BL.createBuild(JSON.parse(JSON.stringify(s8)), {}, []); B.gridDeck = false; GL.setMode(B, 'grid');
   const ids = GL.mainAnchors(s8).map((_, i) => 'a' + (i + 1)); for (const [u, v] of sol.nodes) ids.push(GL.gAddNode(B, u, v).node.id);
   for (const [a, b, m] of sol.rods) assert.ok(GL.gAddRod(B, ids[a], ids[b], m).ok, 'staven kan legges');
-  const st = GS.stageOf(s8), res = st.loads.map((l) => BP.runSim(GL.simDefAuto(B).def, { load: l, massK: st.massK }).result); assert.deepEqual(res, ['won'], 'løsningen fra stedets data vinner');
+  const st = GS.stageOf(s8), res = st.loads.map((l) => BP.runSim(GL.simDefAuto(B).def, { load: l, massK: st.massK, ...FB.famOpts(s8), walk: true }).result); assert.deepEqual(res, ['won'], 'løsningen fra stedets data vinner');
   const j = GS.judge(B.site, st, B.placed, B.links, { loadsDone: true }); assert.ok(j.passed && j.cost <= st.budget && j.stars === 3, `innen budsjett (${j.cost} av ${st.budget}), ${j.stars} stjerner`);
   // et rent tre-bygg (to staver av tre) taper: det er tapsmeldingen som forklarer
   const W = BL.createBuild(JSON.parse(JSON.stringify(s8)), {}, []); W.gridDeck = false; GL.setMode(W, 'grid'); const wi = GL.mainAnchors(s8).map((_, i) => 'a' + (i + 1)); wi.push(GL.gAddNode(W, sol.nodes[0][0], sol.nodes[0][1]).node.id);
-  GL.gAddRod(W, wi[0], wi[2], 'wood'); GL.gAddRod(W, wi[2], wi[1], 'wood'); assert.notEqual(BP.runSim(GL.simDefAuto(W).def, { load: 'car', massK: st.massK }).result, 'won', 'tre alene taper');
+  GL.gAddRod(W, wi[0], wi[2], 'wood'); GL.gAddRod(W, wi[2], wi[1], 'wood'); assert.notEqual(BP.runSim(GL.simDefAuto(W).def, { load: 'car', massK: st.massK, ...FB.famOpts(s8), walk: true }).result, 'won', 'tre alene taper');
   for (const [name, T] of [['nb', nb], ['en', en]]) { assert.notEqual(T(s8.grid.loseKey), s8.grid.loseKey, `${name}: tapsmelding`); assert.ok(!/\b(tast|mellomrom|key press)\b/i.test(T(s8.grid.loseKey) + T(labTaskKey(s8))), 'ingen taster'); assert.match(T(labTaskKey(s8)), /materi|material/i); assert.ok(T(labTaskKey(s8)).length < 200, 'kort hint (R236)'); }
   const lines = GS.stageLines({ st, ran: true, won: false, passed: false, on: true, cost: 3, parts: 2, stars: 0, lose: s8.grid.loseKey }, nb).map((l) => l.t); assert.ok(lines.includes(nb(s8.grid.loseKey)), 'tapslinjen vises etter tapt PRØV');
   assert.ok(!GS.stageLines({ st, ran: true, won: true, passed: true, on: true, cost: 9, parts: 2, stars: 3, lose: s8.grid.loseKey }, nb).some((l) => l.t === nb(s8.grid.loseKey)), 'ikke etter seier');
@@ -84,12 +85,12 @@ assert.ok(H.hintShown({ ...base, toggled: true }) && !H.hintShown({ ...base, tog
   const GL = await import('./grid_logic.js'), GS = await import('./grid_stage.js'), BL = await import('./build_logic.js'), V = await import('./labhint_view.js');
   const s8 = sites.find((s) => s.lab.key === 'materialer'), s5 = sites.find((s) => s.lab.key === 'tau');
   const st8 = H.solutionSteps(s8); assert.equal(st8.length, 7, 'R246: fagverket har sju staver');
-  assert.deepEqual(st8.map((q) => [q.n, q.mat, q.a.kind + (q.a.side || q.a.label), q.b.kind + (q.b.side || q.b.label)]), [[1, 'steel', 'anchorleft', 'nodeA'], [2, 'steel', 'nodeA', 'nodeB'], [3, 'steel', 'nodeB', 'nodeC'], [4, 'steel', 'nodeC', 'anchorright'], [5, 'wood', 'anchorleft', 'nodeD'], [6, 'wood', 'nodeD', 'anchorright'], [7, 'wood', 'nodeD', 'nodeB']]);
-  assert.equal(H.stepsLine(st8, nb), 'Bygg stavene i rekkefølge etter merkene 1–7 på skissen (4 STÅL, 3 TRE). Trykk PRØV.', 'mer enn fire steg: bare materialene (merkene viser rekkefølgen)');
-  assert.equal(H.stepsLine(st8, en), 'Build the rods in the order of the marks 1–7 on the sketch (4 STEEL, 3 WOOD). Press TRY.');
+  assert.deepEqual(st8.map((q) => [q.n, q.mat, q.a.kind + (q.a.side || q.a.label), q.b.kind + (q.b.side || q.b.label)]), [[1, 'wood', 'anchorleft', 'nodeA'], [2, 'wood', 'nodeA', 'nodeB'], [3, 'wood', 'nodeB', 'nodeC'], [4, 'wood', 'nodeC', 'anchorright'], [5, 'steel', 'anchorleft', 'nodeD'], [6, 'steel', 'nodeD', 'anchorright'], [7, 'wood', 'nodeD', 'nodeB']]);
+  assert.equal(H.stepsLine(st8, nb), 'Bygg stavene i rekkefølge etter merkene 1–7 på skissen (5 TRE, 2 STÅL). Trykk PRØV.', 'mer enn fire steg: bare materialene (merkene viser rekkefølgen)');
+  assert.equal(H.stepsLine(st8, en), 'Build the rods in the order of the marks 1–7 on the sketch (5 WOOD, 2 STEEL). Press TRY.');
   assert.ok(H.stepsLine(st8, nb).length < 120, 'kort steg-linje (én til to linjer)');
-  assert.deepEqual(st8.map((q) => H.markText(q, nb)), ['1 STÅL', '2 STÅL', '3 STÅL', '4 STÅL', '5 TRE', '6 TRE', '7 TRE']); assert.deepEqual(st8.slice(0, 2).map((q) => H.markText(q, en)), ['1 STEEL', '2 STEEL']);
-  assert.equal(H.stepsLine(st8.slice(0, 2), nb), '1: velg STÅL, trekk fra venstre anker til knute A. 2: velg STÅL, trekk fra knute A til knute B. Trykk PRØV.', 'to steg: lang form');
+  assert.deepEqual(st8.map((q) => H.markText(q, nb)), ['1 TRE', '2 TRE', '3 TRE', '4 TRE', '5 STÅL', '6 STÅL', '7 TRE']); assert.deepEqual(st8.slice(0, 2).map((q) => H.markText(q, en)), ['1 WOOD', '2 WOOD']);
+  assert.equal(H.stepsLine(st8.slice(0, 2), nb), '1: velg TRE, trekk fra venstre anker til knute A. 2: velg TRE, trekk fra knute A til knute B. Trykk PRØV.', 'to steg: lang form');
   assert.ok(!/\b(tast|mellomrom|key press)\b/i.test(H.stepsLine(st8, nb) + H.stepsLine(st8, en)), 'ingen taster');
   // sted 5 har egen løsning som data; stegene følger rekkefølgen og materialene i dataene, ikke noe håndskrevet
   const st5 = H.solutionSteps(s5); assert.equal(st5.length, s5.grid.solution.rods.length); assert.deepEqual(st5.map((q) => q.mat), s5.grid.solution.rods.map((r) => r[2]));
@@ -102,15 +103,15 @@ assert.ok(H.hintShown({ ...base, toggled: true }) && !H.hintShown({ ...base, tog
     const ids = GL.mainAnchors(s).map((_, i) => 'a' + (i + 1)); for (const [u, v] of sol.nodes) ids.push(GL.gAddNode(B, u, v).node.id);
     for (const [a, b, m] of sol.rods) assert.ok(GL.gAddRod(B, ids[a], ids[b], m).ok);
     const stg = GS.stageOf(s), j = GS.judge(B.site, stg, B.placed, B.links, { loadsDone: true });
-    assert.deepEqual(stg.loads.map((l) => BP.runSim(GL.simDefAuto(B).def, { load: l, massK: stg.massK }).result), stg.loads.map(() => 'won'), `${s.id}: løsningen vinner`); assert.ok(j.passed && j.cost <= stg.budget, `${s.id}: innen budsjett`);
+    assert.deepEqual(stg.loads.map((l) => BP.runSim(GL.simDefAuto(B).def, { load: l, massK: stg.massK, ...FB.famOpts(s), walk: true }).result), stg.loads.map(() => 'won'), `${s.id}: løsningen vinner`); assert.ok(j.passed && j.cost <= stg.budget, `${s.id}: innen budsjett`);
   }
   // tegning: materialfarger, merker med navn og knutebokstav, uthevet steg
   const texts = [], fills = [], g = new Proxy({}, { get: (t, k) => (k === 'measureText' ? () => ({ width: 40 }) : k === 'fillText' ? (x) => texts.push(x) : (...a) => {}), set: (t, k, v) => { if (k === 'strokeStyle') fills.push(v); return true; } });
   const gg = H.gridGhostOf(s8); assert.equal(V.drawGridGhost(g, gg, (u, v) => ({ x: 200 + u * 40, y: 300 - v * 40 }), { steps: st8, T: nb, hi: 1 }), 7);
-  assert.ok(texts.includes('1 STÅL') && texts.includes('5 TRE') && texts.includes('A'), `merker og knute: ${texts}`);
+  assert.ok(texts.includes('1 TRE') && texts.includes('5 STÅL') && texts.includes('A'), `merker og knute: ${texts}`);
   assert.ok(fills.includes('#c98a45') && fills.includes('#8fa3b8') && fills.includes('#ffd23f'), 'materialfarger (tre, stål) og uthevet steg');
   assert.equal(H.nextStep(-1, 2), 0); assert.equal(H.nextStep(1, 2), 0); assert.equal(H.nextStep(0, 0), -1); assert.equal(H.nextStep(6, 7), 0);
-  assert.match(H.stepLog('lab8', st8[1]), /^vis løsning steg 2 steel/);
+  assert.match(H.stepLog('lab8', st8[1]), /^vis løsning steg 2 wood/);
   const bs = fs.readFileSync('./build.js', 'utf8'); assert.ok(bs.includes('createLabSteps') && bs.includes("logEv('bygg', stepLog"), 'build.js bruker steg-linja og logger');
 }
 { // R289: VIS LØSNING ryddet: lappene overlapper ikke, kort lapp (bare nummer) når det er trangt, knappene står der de ikke dekker broen

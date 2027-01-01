@@ -7,10 +7,10 @@ const sites = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', 
 const by = (k) => sites.find((s) => s.lab?.key === k);
 const henge = by('henge'), mat8 = by('materialer');
 assert.ok(henge && mat8, 'sted 10 og sted 8 finnes');
-assert.deepEqual(shownMats(allowedMats(henge, true)), ['wood', 'cable'], 'sted 10: bare tre og kabel');
-assert.deepEqual(shownMats(allowedMats(henge, false)), ['wood'], 'kabel av i ⚙: ingen kabelknapp');
+assert.deepEqual(shownMats(allowedMats(henge, true)), ['wood', 'rope', 'cable'], 'sted 10: tau er med som felle (R451), kabel må til');
+assert.deepEqual(shownMats(allowedMats(henge, false)), ['wood', 'rope'], 'kabel av i ⚙: ingen kabelknapp');
 assert.deepEqual(shownMats(allowedMats(mat8, true)), ['wood', 'steel', 'rope'], 'sted 8: tre, stål og tau som før');
-assert.deepEqual(matSlots(allowedMats(henge, true)), { wood: 1, cable: 2 });
+assert.deepEqual(matSlots(allowedMats(henge, true)), { wood: 1, rope: 2, cable: 3 });
 let noCable = 0;
 for (const s of sites) { const a = shownMats(allowedMats(s, true)); if (!s.grid?.cable) { noCable++; assert.ok(!a.includes('cable'), s.lab?.key + ' har ikke kabel'); } assert.ok(a.length >= 1, s.lab?.key + ' har minst ett materiale'); }
 assert.ok(noCable >= 1, 'minst ett sted uten kabel');

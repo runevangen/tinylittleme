@@ -14,6 +14,7 @@ const F = await import(R + 'build_family.js');
 // R309: i Byggeskolen kjøres prøven i Familie med stiv fysikk og gangfart (slik spillet gjør), så bevisbyggene må vinne både i Ingeniør og der (med Familie-lasten), ellers er stjernen ikke mulig i spillet
 const famSt = (site) => (F.famOn(site) ? GS.stageIn(GS.stageOf(site), true) : null);
 const wins = (site, st, spec) => { const B = tryB(site, spec); if (!B) return false; const d = G.simDefAuto(B).def, fs2 = famSt(site);
+  if (site.grid?.road?.col) return st.loads.every((l) => BP.runSim(d, { load: l, massK: st.massK, ...F.famOpts(site), walk: true }).result === 'won');   // R451: lik styrke: bare standardfysikken, i gangfart
   return st.loads.every((l) => BP.runSim(d, { load: l, massK: st.massK }).result === 'won') && (!fs2 || fs2.loads.every((l) => [F.famOpts(site), F.famOptsOf('familie')].every((o) => [false, true].every((w) => BP.runSim(d, { load: l, massK: fs2.massK, ...o, ...(w ? { walk: true } : {}) }).result === 'won'))   /* R407: i både Bro og Familie */)) && B; };
 // spesifikasjon uten foreldreløse knuter (indeks 0 og 1 er ankrene)
 let NA = 2;   // antall ankre på stedet (R297: noen steder har fire, f.eks. lab10)

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { register } from 'node:module';
 import assert from 'node:assert/strict';
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify(new URL('./lib/three.module.min.js', import.meta.url).href)},shortCircuit:true}; return n(s,c); }`));
+const FB = await import('./build_family.js');
 const T = await import('./buildtpl_logic.js'), BL = await import('./build_logic.js'), BP = await import('./build_phys.js'), LG = await import('./bygglab_logic.js'), G = await import('./grid_logic.js'), BB = await import('./build_budget.js');
 const { classicDef } = await import('./build_roles.js'), PG = await import('./grid_play.js'), BH = await import('./buildlevel_logic.js');
 const { DICT_KEYS, tl } = await import('./i18n.js');
@@ -59,7 +60,7 @@ for (const [name, sid] of [['bygglab', 'lab1'], ['bygglab', 'lab8'], ['bro', 'br
   const L = lvl(name); PG.ensurePlayGrid?.(L.build.sites); const s = L.build.sites.find((q) => q.id === sid);
   for (const id of ['truss', 'tall', ...(sid === 'lab8' ? [] : ['cheap'])]) {
     const B = mkG(s), r = T.applyGrid(B, id); assert.ok(r.ok && r.rods >= 9, `${id} på ${sid}`); assert.equal(B.history.length, 1, 'ett trinn i ANGRE');
-    G.GRIDOPT.pass = true; for (const ld of id === 'tall' || name !== 'bro' ? ['ball', 'car', 'robot', 'figure'] : ['ball', 'robot', 'figure']) assert.equal(BP.runSim(G.simDefAuto(B).def, { load: ld }).result, 'won', `${id} på ${sid} ${ld}`);
+    G.GRIDOPT.pass = true; for (const ld of id === 'tall' || name !== 'bro' ? ['ball', 'car', 'robot', 'figure'] : ['ball', 'robot', 'figure']) assert.equal(BP.runSim(G.simDefAuto(B).def, { load: ld, ...(name === 'bygglab' ? { ...FB.famOpts(s), walk: true } : {}) }).result, 'won', `${id} på ${sid} ${ld}`);
     assert.ok(G.gUndo(B) && B.rg.rods.every((q) => q.deck) && B.rg.rods.length >= 4, 'ANGRE tar malen bort, dekket står');
     const B2 = mkG(s); T.applyGrid(B2, id); const B3 = mkG(s); T.applyGrid(B3, id); assert.equal(JSON.stringify(B2.rg), JSON.stringify(B3.rg), 'samme mal gir samme bygg');
   }

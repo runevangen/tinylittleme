@@ -10,7 +10,7 @@ import { famOptsOf } from './build_family.js';
 import { labSitesOf } from './bygglab_logic.js';
 import { gridGhostOf } from './labhint_logic.js';
 
-const sites = labSitesOf(JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8')));
+const sites = labSitesOf(JSON.parse(fs.readFileSync(new URL('./tools/ref/bygglab_rom.level.json', import.meta.url), 'utf8')));
 const s = sites.find((q) => q.lab.key === 'bred'), st = GL.gridStep(s);
 const run = (spec, mode) => { const B = BL.createBuild(JSON.parse(JSON.stringify(s)), {}, []); B.gridDeck = false; GL.setMode(B, 'grid'); const r = applySpec(B, spec); assert.ok(r.ok, 'bygget kan settes opp: ' + r.why); const g = GS.stageIn(GS.stageOf(s), mode === 'familie'); return g.loads.every((l) => BP.runSim(GL.simDefAuto(B).def, { load: l, massK: g.massK, ...famOptsOf(mode) }).result === 'won'); };
 

@@ -69,6 +69,18 @@ Mens tiny går over broen i PRØV, kan spilleren zoome med to fingre eller dra i
 
 ## Idéer til sparring
 
+### [ ] Klosser tilbake i byggingen (fra Rune, 2027-01-01): idé til senere
+Klossene forsvant da alle byggesteder ble lagt om til rutenettet (v2.452 og v2.455). Fysikken for klosser finnes fortsatt i `build_phys.js`.
+- **I byggeskjermen:** KLOSS som egen del å stable til tårn, trapper og søyler (Verkstedet først).
+- **I rommet:** løse klosser Tiny bærer og stabler, uten byggeskjerm.
+
+### [ ] Drone som verktøy (fra Rune, 2027-01-01): idé å leke med senere
+Tiny får en liten drone som når steder Tiny ikke kommer opp til. Ingenting bygges før ideen er diskutert med Rune.
+- **Se:** fly opp og se hva som ligger der oppe, før du bygger.
+- **Henge opp tau:** fest et tau høyt oppe, som så kan brukes i en bro eller til å klatre i.
+- **Hente:** ta med småting ned.
+- **Å tenke på:** dronen må ikke gjøre broene unødvendige (batteri, lav løfteevne, kort rekkevidde), og den må kunne styres med stikka, GREP og TA. Henger sammen med romoppdragene i R455.
+
 ### [~] Flytte objekter som hjelpemiddel (og risikoen for at de faller)
 PoC er bygd: dytte (etter vekt), bære lette ting, stable, glir av ved dårlig støtte, knuses ved fall, klemt, fare-soner, nullstill. Se `docs/FLYTTBARE_TING.md` og prøverommet `?level=poc`.
 

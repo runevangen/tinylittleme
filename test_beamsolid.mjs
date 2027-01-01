@@ -25,7 +25,7 @@ const RV = await import('./build_roles_view.js');
 // ---- sted 16 med fasiten, som i spillet (build.js commitWorld): delene der de lander, gulv i hele dybden, bjelker i stripa ----
 PH.applyPreset('prince'); PH.P.stepUp = 0.15;
 const HW = PH.P.w / 2, H = PH.P.h, idle = { mx: 0, mz: 0, jumpPressed: false, jumpHeld: false, grabPressed: false, grabHeld: false };
-const lab = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8'));
+const lab = JSON.parse(fs.readFileSync(new URL('./tools/ref/bygglab_rom.level.json', import.meta.url), 'utf8'));
 function setup(sid) {
   const site = lab.build.sites.find((q) => q.id === sid);
   const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); delete B.rg.maxRods;

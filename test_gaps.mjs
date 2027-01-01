@@ -1,7 +1,7 @@
 // node test_gaps.mjs: R428 (fra Rune) «Nye gap» fra Byggeskolen (sted 17–21) står i rommene: Stuen (øya), Badebroen (stangen), Lekerommet (tårnet), Kjøkkenet på nivå 6 (bare din side, speilvendt) og Verkstedet (skjeve fester).
 // Bevis: samme oppgave som i skolen; fasiten holder i alle byggefysikker med tre stjerner; en rett rad ryker; øya kan ikke hoppes til; ruta går over broen; gamle broer (gamle id-er) leses ikke.
 import assert from 'node:assert/strict'; import fs from 'node:fs';
-import { labSites, buildSpec, tryBuild, G, GS } from './tools/lab_measure.mjs';
+import { romSites as labSites, buildSpec, tryBuild, G, GS } from './tools/lab_measure.mjs';
 import { walkRoute, walkRouteAny } from './tools/walk_route.mjs'; import { GAP_IDEAS, hintKey, hintKind } from './buildhelp_logic.js'; import { looseRods } from './grid_brace_logic.js'; import { makeT } from './i18n.js'; import { BUX } from './buildux_logic.js'; import { newPlayer, step } from './physics.js';
 const idle = { mx: 0, mz: 0, jumpPressed: false, jumpHeld: false, grab: false, run: false };
 const lv = (id) => JSON.parse(fs.readFileSync(`levels/${id}.level.json`, 'utf8')), cl = (o) => JSON.parse(JSON.stringify(o)), schools = labSites();

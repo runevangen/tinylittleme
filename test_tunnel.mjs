@@ -9,7 +9,7 @@ const OLDK = [1, 1.5, 2.5, 4, 7, 12];   // R319: vektene fra fem-trinnsstigen (t
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify(new URL('./lib/three.module.min.js', import.meta.url).href)},shortCircuit:true}; return n(s,c); }`));
 const F = await import('./build_family.js'), BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), GS = await import('./grid_stage.js'), SK = await import('./build_sack_logic.js'), LP = await import('./labpieces_logic.js');
 const read = (f) => fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8');
-const lab = JSON.parse(read('levels/bygglab.level.json')), sites = lab.build.sites.filter((s) => s.lab), site8 = sites.find((s) => s.id === 'lab8');
+const lab = JSON.parse(read('tools/ref/bygglab_rom.level.json')), sites = lab.build.sites.filter((s) => s.lab), site8 = sites.find((s) => s.id === 'lab8');
 const mkB = (site) => { const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); delete B.rg.maxRods; return B; };
 const CODE = 'TLM1.WzIsImxhYjgiLFtbMCwwXV0sW1swLDIsMV0sWzIsMSwxXSxbMywyLDFdXV0.y7q8vl';
 

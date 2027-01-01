@@ -1,8 +1,7 @@
 // R296 (fra Rune): node test_langt.mjs: sted 16 i Byggeskolen, Langt spenn (lab16, nøkkel `langt`). Målet er FYSIKK, ikke pris:
 // over et spenn på 14 enheter (8 ruter, dobbelt så langt som sted 8) taper en flat bro fordi den bøyer seg for mye eller ryker, uansett hva den koster,
 // mens en trekantbro (fagverk) holder. Budsjettet er romslig (over alle bygg som prøves her), så kostnaden er aldri grunnen til at en bro taper.
-// Stedet har bare tre og tau (`grid.mats`): en flat stålbjelke er så stiv i fysikken at den holder for all last (se docs/NIVAER.md).
-// Alt prøves i alle tre byggefysikkene (Bro, Familie, Ingeniør), både i gangfart (slik spillet kjører Byggeskolen) og i vanlig fart (slik testene måler).
+// R451: veidelene er svakere (grid.road), så også en flat rad av stål ryker, og stål er derfor med. Alt prøves i standardfysikken i gangfart, slik spillet kjører Byggeskolen.
 import fs from 'node:fs';
 import { register } from 'node:module';
 import assert from 'node:assert/strict';
@@ -10,20 +9,20 @@ register('data:text/javascript,' + encodeURIComponent(`export async function res
 const BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), GS = await import('./grid_stage.js'), GP = await import('./grid_play.js'), F = await import('./build_family.js'), BB = await import('./build_budget.js');
 const lab = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8'));
 const site = lab.build.sites.find((s) => s.lab?.key === 'langt'), s8 = lab.build.sites.find((s) => s.lab?.key === 'materialer');
-const W = 'wood';
+const W = 'wood', ST = 'steel';
 
 // ---------- 1) stedet som data ----------
 assert.ok(site, 'sted 16 finnes'); assert.equal(site.id, 'lab16'); assert.equal(site.lab.n, 16); assert.equal(site.lab.of, 21);
 const a = G.mainAnchors(site), a8 = G.mainAnchors(s8), span = a[1].u - a[0].u;
 assert.equal(span, 14, 'spennet er 14 enheter'); assert.equal(span, 2 * (a8[1].u - a8[0].u), 'dobbelt så langt som sted 8'); assert.equal(G.gridStep(site), 1.75, '8 ruter à 1,75');
 assert.ok(span > G.MAX_LEN * 2, 'ingen to staver rekker over alene');
-assert.deepEqual(site.grid.mats, ['wood', 'rope'], 'bare tre og tau (en stålbjelke holder for alt i fysikken)');
-const st = GS.stageOf(site); assert.deepEqual(st.loads, ['car']); assert.ok(st.famMassK > st.massK, 'tyngre last i Bro/Familie (der tre er sterkere)');
+assert.deepEqual(site.grid.mats, ['wood', 'steel', 'rope'], 'R451: stål er med, for med lik styrke ryker også en rett rad av stål');
+const st = GS.stageOf(site); assert.deepEqual(st.loads, ['car']); assert.ok(st.massK >= 5);
 assert.ok(site.lab.story?.key === 'langt' && site.grid.loseKey === 'lab.lose.langt', 'oppdrag og tapsmelding');
 
 const mk = (spec) => { const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); delete B.rg.maxRods; const r = GP.applySpec(B, spec); assert.ok(r.ok, JSON.stringify(r)); return B; };
-const MODES = ['bro', 'familie', 'ingenior'];
-const runAll = (B) => { const d = G.simDefAuto(B).def, out = []; for (const m of MODES) for (const walk of [true, false]) { const g = GS.stageIn(st, m !== 'ingenior'); for (const l of g.loads) { const r = BP.runSim(d, { load: l, massK: g.massK, ...F.famOptsOf(m), ...(walk ? { walk: true } : {}) }); out.push({ m, walk, res: r.result, why: r.reason }); } } return out; };
+const MODES = F.modesFor(site);   // R451: bare standardfysikken
+const runAll = (B) => { const d = G.simDefAuto(B).def, out = []; for (const m of MODES) for (const walk of [true]) { const g = GS.stageIn(st, m !== 'ingenior'); for (const l of g.loads) { const r = BP.runSim(d, { load: l, massK: g.massK, ...F.famOptsOf(m), ...(walk ? { walk: true } : {}) }); out.push({ m, walk, res: r.result, why: r.reason }); } } return out; };
 const costOf = (B) => BB.starsFor(site, B.placed, B.links).cost;
 let maxCost = 0;
 
@@ -33,10 +32,10 @@ const xs = []; for (let x = a[0].u + 1.75; x < a[1].u - 1e-6; x += 1.75) xs.push
 let nRows = 0; const why = new Set();
 for (let mask = 0; mask < (1 << xs.length); mask++) {
   const pts = xs.filter((_, i) => mask & (1 << i)), all = [a[0].u, ...pts, a[1].u]; if (all.some((x, i) => i && x - all[i - 1] > G.MAX_LEN)) continue;
-  const rods = all.slice(1).map((_, i) => [i === 0 ? 0 : i + 1, i === all.length - 2 ? 1 : i + 2, W]);
+  for (const M of [W, ST]) { const rods = all.slice(1).map((_, i) => [i === 0 ? 0 : i + 1, i === all.length - 2 ? 1 : i + 2, M]);
   const B = mk({ nodes: pts.map((x) => [x, 0]), rods }); maxCost = Math.max(maxCost, costOf(B));
-  for (const r of runAll(B)) { assert.equal(r.res, 'lost', `rett rad av tre ${JSON.stringify(all)} (${r.m}, gange ${r.walk}) skal tape`); why.add(r.why); }
-  nRows++;
+  for (const r of runAll(B)) { assert.equal(r.res, 'lost', `rett rad av ${M} ${JSON.stringify(all)} (${r.m}, gange ${r.walk}) skal tape`); why.add(r.why); }
+  nRows++; }
 }
 assert.ok(nRows >= 60, `alle delinger prøvd (${nRows})`);
 // stiger: to rader med stolper mellom, uten diagonaler (firkanter): mye dyrere, men fortsatt ingen trekanter

@@ -76,12 +76,13 @@ const nd = (B, u, v) => { const r = G.gAddNode(B, u, v); assert.ok(r.ok); return
   const player = { x: 0, y: 2, z: 0, onGround: true, state: 'ground' };
   const mkBm = (swap, LV, lid) => { const log = [], toasts = []; const bm = createBuildMode({ scene: { add() {}, remove() {} }, LEVEL: JSON.parse(JSON.stringify(LV)), player: { ...player }, $: () => mkEl(), T: (k, v) => k + (v ? JSON.stringify(v) : ''), logEv: (t, d) => log.push([t, d]), toast: (m) => toasts.push(m), TOUCH: true, buzz() {}, audio: {}, isPlay: () => true, isMenu: () => false, isBoss: () => false, isWon: () => false, isOv: () => false, getSnap: () => true, setSnap() {}, allParts: () => true, onChange() {}, levelId: lid, getBuildUx: () => true, getSwapSteel: () => swap, getStrength: () => 0.12 }); return { bm, log, toasts }; };
   const adv = (bm, n = 6000, dt = 1 / 60) => { for (let i = 0; i < n && bm.running; i++) bm.update(dt, true); };
+  const radGrid = (site) => { const B = BL.createBuild(site, {}, []); B.gridDeck = false; G.setMode(B, 'grid'); const n = site.grid.solution.nodes.filter((q) => Math.abs(q[1]) < 1e-6).sort((p, q) => p[0] - q[0]), ch = [0, ...n.map((_, i) => i + 2), 1]; assert.ok(P.applySpec(B, { nodes: n, rods: ch.slice(1).map((c, i) => [ch[i], c, 'wood']) }).ok, 'rett rad'); return B.rg; };
   const run = async (LV, lid, siteId, label) => {
     const { bm, log, toasts } = mkBm(true, LV, lid); bm.update(0.016, true); assert.ok(bm.open(siteId, { force: true }), label); assert.ok(bm.grid.toggle() || bm.grid.on, 'rutenett-modus');
     // et svakt bygg av tre (eksempelfagverket i tre) som kan feile: finn en feilende variant ved å fjerne til den feiler
     const site = JSON.parse(JSON.stringify(LV.build.sites.find((q) => q.id === siteId)));
-    for (const [side, top] of [['wood', 'wood'], ['rope', 'wood'], ['wood', 'rope']]) {
-      const g = EX.exampleGrid(site, 6.5, { top, side }); if (process.env.DBG) console.log(label, 'grid', !!g); if (!g) continue; const B = BL.createBuild(site, {}, []); B.gridDeck = true; G.setMode(B, 'grid'); B.rg = g; G.derive(B);
+    for (const [side, top] of [['wood', 'wood'], ['rope', 'wood'], ['wood', 'rope'], ['rad', 'wood']]) {   // R451: 'rad' = en rett rad av tre; i Byggeskolen ryker den alltid, mens eksempelfagverket holder
+      const g = side === 'rad' ? radGrid(site) : EX.exampleGrid(site, 6.5, { top, side }); if (process.env.DBG) console.log(label, 'grid', !!g); if (!g) continue; const B = BL.createBuild(site, {}, []); B.gridDeck = side !== "rad"; G.setMode(B, "grid"); B.rg = g; G.derive(B);
       const code = G.gridExport(B); if (!code) continue;
       assert.ok(bm.importText(code), 'importerer'); assert.ok(bm.startTry()); adv(bm); const res = bm.result;
       if (process.env.DBG) console.log(label, side, top, res.state, res.reason); if (res.state !== 'lost') { bm.stopTry(); continue; }
@@ -98,7 +99,7 @@ const nd = (B, u, v) => { const r = G.gAddNode(B, u, v); assert.ok(r.ok); return
   const bro = lvl('bro'); P.ensurePlayGrid(bro.build.sites); const lab = lvl('bygglab'); P.ensurePlayGrid(lab.build.sites);
   const a = await run(bro, 'bro', bro.build.sites[0].id, 'Hyllebroen');
   assert.ok(a, 'Hyllebroen: en svak tre-bro feiler og gir hint');
-  const labSite = lab.build.sites.find((q) => q.lab && q.lab.key === 'materialer') || lab.build.sites.find((q) => G.siteHasGrid(q) && G.roadLevel(q) != null);
+  const labSite = lab.build.sites.find((q) => q.lab && q.lab.key === 'bred' /* R451: på sted 8 holder et stort fagverk av korte trestaver */) || lab.build.sites.find((q) => G.siteHasGrid(q) && G.roadLevel(q) != null);
   const b = await run(lab, 'bygglab', labSite.id, 'Byggeskolen');
   assert.ok(b, 'Byggeskolen: en svak tre-bro feiler og gir hint');
   for (const x of [a, b]) {

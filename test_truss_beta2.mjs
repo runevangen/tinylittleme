@@ -14,7 +14,7 @@ BM.setTrussMemberCfg({ wood: 9, steel: 'x' }); assert.deepEqual({ ...BM.TRUSS_ME
 BM.setTrussMemberCfg({ wood: 1.5 }); assert.equal(BM.trussMemberK('wood'), 1.5); BM.setTrussMemberCfg({ on: false }); assert.equal(BM.trussMemberK('wood'), 1, 'av = 1'); BM.resetTrussMemberCfg(); assert.equal(BM.trussMemberK('rope'), 1, 'tau er ingen fagverksstav');
 assert.deepEqual(M.ROUNDS.slice(0, 3).map((r) => r.k), [5, 10, 25], 'rundene på sted 16 i Familie/Bro: ×5, STOR ×10, KJEMPE ×25');
 assert.deepEqual(M.roundsOf(M.OLD_FAM_K).slice(0, 3).map((r) => r.k), [7, 14, 35], 'før R335: ×7, ×14, ×35');
-assert.equal(JSON.parse(read('levels/bygglab.level.json')).build.sites.find((q) => q.id === 'lab16').grid.stage.famMassK, 5); assert.ok(/massK: 1\.4, famMassK: 5, budget: 60/.test(read('tools/make_bygglab.mjs')), 'lasten står i make_bygglab.mjs (scenen og nivået lages derfra)');
+assert.equal(JSON.parse(read('tools/ref/bygglab_rom.level.json')).build.sites.find((q) => q.id === 'lab16').grid.stage.famMassK, 5); assert.ok(/langt: \{.*massK: 5, budget: 100/.test(read('tools/make_bygglab.mjs')), 'lasten står i make_bygglab.mjs (scenen og nivået lages derfra)');
 
 // 2) hvilke staver som er fagverksstaver: ingen i en flat rad eller en stige uten skråstaver, alle i et fagverk (også veibanen under trekanttoppene)
 const s = M.site(), sim = (def) => BP.createSim(def, { load: 'car', massK: 5, ...F.famOpts(s), walk: true });

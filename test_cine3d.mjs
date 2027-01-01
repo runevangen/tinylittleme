@@ -44,6 +44,7 @@ const GP = await import('./grid_play.js'), BL = await import('./build_logic.js')
 }
 
 // ---- en ekte prøve på sted 16 (BETA 2) med fasiten ----
+const F = await import('./build_family.js');   // samme fysikk som i PRØV
 const lab = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8'));
 const site = lab.build.sites.find((q) => q.id === 'lab16');
 const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); delete B.rg.maxRods;
@@ -61,13 +62,13 @@ function play({ take = null, seed = 1, stopAt = null } = {}) {
   const v = V.createCine3dView({ THREE, scene, logEv: (t, d) => logs.push(d), root });
   assert.ok(scene.children.includes(v.mesh) && v.mesh.visible === false && v.mesh.instanceColor, 'broen i 3D ligger skjult i scenen fra start (forvarmes), med farge per bit');
   const dt = 1 / 60, rec = { cams: [], ks: [], tempo: [], phases: [], classes: [], bits: 0 };
-  let acc = 0, sim = BP.createSim(G.simDef(B), { load: 'figure', walk: true }), nb = 0, t = 0, endT = null, rounds = 0, finished = false;
+  let acc = 0, sim = BP.createSim(G.simDefAuto(B).def, { load: 'figure', ...F.famOpts(site), walk: true }), nb = 0, t = 0, endT = null, rounds = 0, finished = false;
   v.begin({ site, dir: 1, env });
   for (let i = 0; i < 60 * 60 && !(finished && v.phase === 'off'); i++) {
     t += dt;
     if (!finished) {
       acc += v.tempo; while (acc >= 1 && sim.state.state === 'run') { acc -= 1; sim.step(); }
-      if (sim.state.state !== 'run') { if (endT === null) endT = t; if (t - endT > C.CINE3D.holdT) { if (rounds === 0 && sim.state.state === 'won') { rounds++; endT = null; sim = BP.createSim(G.simDef(B), { load: 'figure', walk: true, massK: 1.5 }); v.begin({ site, dir: 1, env, round: true }); } else { finished = true; v.finish('ferdig'); } } }
+      if (sim.state.state !== 'run') { if (endT === null) endT = t; if (t - endT > C.CINE3D.holdT) { if (rounds === 0 && sim.state.state === 'won') { rounds++; endT = null; sim = BP.createSim(G.simDefAuto(B).def, { load: 'figure', ...F.famOpts(site), walk: true, massK: 1.5 }); v.begin({ site, dir: 1, env, round: true }); } else { finished = true; v.finish('ferdig'); } } }
       if (stopAt !== null && t >= stopAt && !finished) { finished = true; v.finish('stopp'); }
     }
     const pose = sim.pose(), f = pose.figure, fig = H3.heroPos(site, f), br = sim.breaks().length > nb; nb = sim.breaks().length;

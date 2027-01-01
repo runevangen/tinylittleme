@@ -472,7 +472,7 @@
       "color": "#b98a55",
       "box": [
         975,
-        1037.5,
+        1032.5,
         0,
         15,
         60,
@@ -488,7 +488,7 @@
       "material": "wood",
       "color": "#c99a65",
       "box": [
-        1062.5,
+        1067.5,
         1125,
         0,
         15,
@@ -1871,6 +1871,15 @@
         },
         "grid": {
           "step": 8.75,
+          "road": {
+            "wood": 0.36,
+            "steel": 0.062,
+            "sup": 0.7,
+            "col": {
+              "wood": 0.07,
+              "rope": 0.12
+            }
+          },
           "stars": {
             "three": {
               "cost": 5,
@@ -2153,6 +2162,15 @@
               25
             ]
           ],
+          "road": {
+            "wood": 0.36,
+            "steel": 0.062,
+            "sup": 0.7,
+            "col": {
+              "wood": 0.07,
+              "rope": 0.12
+            }
+          },
           "stars": {
             "three": {
               "cost": 6,
@@ -2309,6 +2327,15 @@
               17.5
             ]
           ],
+          "road": {
+            "wood": 0.36,
+            "steel": 0.062,
+            "sup": 0.7,
+            "col": {
+              "wood": 0.07,
+              "rope": 0.12
+            }
+          },
           "stars": {
             "three": {
               "cost": 5,
@@ -2652,6 +2679,15 @@
         },
         "grid": {
           "step": 12.5,
+          "road": {
+            "wood": 0.36,
+            "steel": 0.062,
+            "sup": 0.7,
+            "col": {
+              "wood": 0.07,
+              "rope": 0.12
+            }
+          },
           "stars": {
             "three": {
               "cost": 10,
@@ -2666,8 +2702,7 @@
             "loads": [
               "car"
             ],
-            "massK": 3,
-            "famMassK": 8,
+            "massK": 5,
             "budget": 14
           },
           "mats": [
@@ -3154,6 +3189,15 @@
               17.5
             ]
           ],
+          "road": {
+            "wood": 0.36,
+            "steel": 0.062,
+            "sup": 0.7,
+            "col": {
+              "wood": 0.07,
+              "rope": 0.12
+            }
+          },
           "stars": {
             "three": {
               "cost": 8,
@@ -3168,8 +3212,7 @@
             "loads": [
               "car"
             ],
-            "massK": 2,
-            "famMassK": 6,
+            "massK": 5,
             "budget": 12
           },
           "mats": [
@@ -3368,14 +3411,23 @@
               0
             ]
           ],
+          "road": {
+            "wood": 0.36,
+            "steel": 0.062,
+            "sup": 0.7,
+            "col": {
+              "wood": 0.07,
+              "rope": 0.12
+            }
+          },
           "stars": {
             "three": {
-              "cost": 6,
+              "cost": 10,
               "parts": 3
             },
             "two": {
-              "cost": 9,
-              "parts": 7
+              "cost": 12,
+              "parts": 5
             }
           },
           "stage": {
@@ -3384,16 +3436,16 @@
               "car",
               "robot"
             ],
-            "massK": 2,
-            "famMassK": 5,
-            "budget": 11
+            "massK": 2.5,
+            "budget": 15
           },
           "mats": [
             "wood",
+            "steel",
             "rope"
           ],
           "solution": {
-            "name": "søyle fra gulvet",
+            "name": "søyle av stål fra gulvet",
             "nodes": [
               [
                 0,
@@ -3418,7 +3470,7 @@
               [
                 3,
                 2,
-                "wood"
+                "steel"
               ]
             ]
           },
@@ -3438,21 +3490,21 @@
         "d": 20,
         "anchors": [
           [
-            -12.5,
+            -17.5,
             0
           ],
           [
-            12.5,
+            17.5,
             0
           ]
         ],
         "deck": [
           [
             -47.5,
-            -12.5
+            -17.5
           ],
           [
-            12.5,
+            17.5,
             47.5
           ]
         ],
@@ -3719,14 +3771,23 @@
           ]
         },
         "grid": {
-          "step": 6.25,
+          "step": 8.75,
+          "road": {
+            "wood": 0.36,
+            "steel": 0.062,
+            "sup": 0.7,
+            "col": {
+              "wood": 0.07,
+              "rope": 0.12
+            }
+          },
           "stars": {
             "three": {
-              "cost": 12,
+              "cost": 24,
               "parts": 11
             },
             "two": {
-              "cost": 14,
+              "cost": 27,
               "parts": 13
             }
           },
@@ -3734,19 +3795,19 @@
             "loads": [
               "car"
             ],
-            "massK": 3,
-            "famMassK": 25,
-            "budget": 16
+            "massK": 12,
+            "budget": 32
           },
           "mats": [
             "wood",
+            "steel",
             "rope"
           ],
           "solution": {
-            "name": "tre trekanter på rad",
+            "name": "stål i buen, tre inni",
             "nodes": [
               [
-                -6.25,
+                -8.75,
                 0
               ],
               [
@@ -3754,16 +3815,16 @@
                 0
               ],
               [
-                6.25,
+                8.75,
                 0
               ],
               [
-                -6.25,
-                6.25
+                -8.75,
+                8.75
               ],
               [
-                6.25,
-                6.25
+                8.75,
+                8.75
               ]
             ],
             "rods": [
@@ -3790,7 +3851,7 @@
               [
                 0,
                 5,
-                "wood"
+                "steel"
               ],
               [
                 5,
@@ -3805,12 +3866,12 @@
               [
                 6,
                 1,
-                "wood"
+                "steel"
               ],
               [
                 5,
                 6,
-                "wood"
+                "steel"
               ],
               [
                 5,
@@ -4028,13 +4089,22 @@
               0
             ]
           ],
+          "road": {
+            "wood": 0.36,
+            "steel": 0.062,
+            "sup": 0.7,
+            "col": {
+              "wood": 0.07,
+              "rope": 0.12
+            }
+          },
           "stars": {
             "three": {
               "cost": 17,
               "parts": 7
             },
             "two": {
-              "cost": 19,
+              "cost": 20,
               "parts": 9
             }
           },
@@ -4042,12 +4112,16 @@
             "loads": [
               "car"
             ],
-            "massK": 10,
-            "famMassK": 14,
-            "budget": 19
+            "massK": 3,
+            "budget": 24
           },
+          "mats": [
+            "wood",
+            "steel",
+            "rope"
+          ],
           "solution": {
-            "name": "fagverk: stål i veien, tre i toppen",
+            "name": "vei av tre, skråstaver av stål",
             "nodes": [
               [
                 -8.75,
@@ -4070,32 +4144,32 @@
               [
                 0,
                 2,
-                "steel"
+                "wood"
               ],
               [
                 2,
                 3,
-                "steel"
+                "wood"
               ],
               [
                 3,
                 4,
-                "steel"
+                "wood"
               ],
               [
                 4,
                 1,
-                "steel"
+                "wood"
               ],
               [
                 0,
                 5,
-                "wood"
+                "steel"
               ],
               [
                 5,
                 1,
-                "wood"
+                "steel"
               ],
               [
                 5,
@@ -4252,30 +4326,39 @@
               0
             ]
           ],
+          "road": {
+            "wood": 0.36,
+            "steel": 0.062,
+            "sup": 0.7,
+            "col": {
+              "wood": 0.07,
+              "rope": 0.12
+            }
+          },
           "stars": {
             "three": {
-              "cost": 8,
-              "parts": 6
+              "cost": 22,
+              "parts": 7
             },
             "two": {
-              "cost": 10,
-              "parts": 8
+              "cost": 25,
+              "parts": 9
             }
           },
           "stage": {
             "loads": [
               "car"
             ],
-            "massK": 3,
-            "famMassK": 7,
-            "budget": 14
+            "massK": 8,
+            "budget": 28
           },
           "mats": [
             "wood",
+            "steel",
             "rope"
           ],
           "solution": {
-            "name": "V fra gulvet",
+            "name": "vifte av stål fra gulvet",
             "nodes": [
               [
                 -8.75,
@@ -4318,12 +4401,17 @@
               [
                 5,
                 2,
-                "wood"
+                "steel"
+              ],
+              [
+                5,
+                3,
+                "steel"
               ],
               [
                 5,
                 4,
-                "wood"
+                "steel"
               ]
             ]
           },
@@ -4480,26 +4568,36 @@
             ]
           ],
           "rock": true,
+          "road": {
+            "wood": 0.36,
+            "steel": 0.062,
+            "sup": 0.7,
+            "col": {
+              "wood": 0.07,
+              "rope": 0.12
+            }
+          },
           "stars": {
             "three": {
-              "cost": 24,
-              "parts": 8
+              "cost": 21,
+              "parts": 11
             },
             "two": {
-              "cost": 29,
-              "parts": 11
+              "cost": 26,
+              "parts": 13
             }
           },
           "stage": {
             "loads": [
               "car"
             ],
-            "massK": 5,
+            "massK": 6,
             "budget": 32
           },
           "cable": true,
           "mats": [
             "wood",
+            "rope",
             "cable"
           ],
           "solution": {
@@ -4587,7 +4685,8 @@
                 "wood"
               ]
             ]
-          }
+          },
+          "loseKey": "lab.lose.henge"
         }
       },
       {
@@ -4721,13 +4820,22 @@
         },
         "grid": {
           "step": 8.75,
+          "road": {
+            "wood": 0.36,
+            "steel": 0.062,
+            "sup": 0.7,
+            "col": {
+              "wood": 0.07,
+              "rope": 0.12
+            }
+          },
           "stars": {
             "three": {
-              "cost": 9,
+              "cost": 17,
               "parts": 5
             },
             "two": {
-              "cost": 10,
+              "cost": 19,
               "parts": 5
             }
           },
@@ -4735,13 +4843,13 @@
             "loads": [
               "car"
             ],
-            "massK": 2,
-            "famMassK": 7,
-            "budget": 12,
+            "massK": 5,
+            "budget": 22,
             "maxRods": 5
           },
           "mats": [
             "wood",
+            "steel",
             "rope"
           ],
           "solution": {
@@ -4770,12 +4878,12 @@
               [
                 0,
                 3,
-                "wood"
+                "steel"
               ],
               [
                 3,
                 1,
-                "wood"
+                "steel"
               ],
               [
                 3,
@@ -4918,6 +5026,15 @@
         },
         "grid": {
           "step": 8.75,
+          "road": {
+            "wood": 0.36,
+            "steel": 0.062,
+            "sup": 0.7,
+            "col": {
+              "wood": 0.07,
+              "rope": 0.12
+            }
+          },
           "stars": {
             "three": {
               "cost": 16,
@@ -4933,8 +5050,7 @@
               "car",
               "robot"
             ],
-            "massK": 3,
-            "famMassK": 14,
+            "massK": 5,
             "budget": 20
           },
           "mats": [
@@ -5189,30 +5305,39 @@
               -17.5
             ]
           ],
+          "road": {
+            "wood": 0.36,
+            "steel": 0.062,
+            "sup": 0.7,
+            "col": {
+              "wood": 0.07,
+              "rope": 0.12
+            }
+          },
           "stars": {
             "three": {
-              "cost": 12,
-              "parts": 6
+              "cost": 34,
+              "parts": 8
             },
             "two": {
-              "cost": 14,
-              "parts": 8
+              "cost": 37,
+              "parts": 10
             }
           },
           "stage": {
             "loads": [
               "car"
             ],
-            "massK": 2,
-            "famMassK": 5,
-            "budget": 18
+            "massK": 7,
+            "budget": 42
           },
           "mats": [
             "wood",
+            "steel",
             "rope"
           ],
           "solution": {
-            "name": "to søyler fra gulvet",
+            "name": "to støtter fra hvert feste",
             "nodes": [
               [
                 -11.25,
@@ -5259,12 +5384,22 @@
               [
                 5,
                 2,
-                "wood"
+                "steel"
               ],
               [
                 6,
                 4,
-                "wood"
+                "steel"
+              ],
+              [
+                5,
+                3,
+                "steel"
+              ],
+              [
+                6,
+                3,
+                "steel"
               ]
             ]
           },
@@ -5393,13 +5528,22 @@
               -16.25
             ]
           ],
+          "road": {
+            "wood": 0.36,
+            "steel": 0.062,
+            "sup": 0.7,
+            "col": {
+              "wood": 0.07,
+              "rope": 0.12
+            }
+          },
           "stars": {
             "three": {
-              "cost": 7,
+              "cost": 13,
               "parts": 3
             },
             "two": {
-              "cost": 9,
+              "cost": 15,
               "parts": 3
             }
           },
@@ -5408,17 +5552,17 @@
               "car",
               "robot"
             ],
-            "massK": 1,
-            "famMassK": 4,
-            "budget": 13,
+            "massK": 1.5,
+            "budget": 18,
             "maxRods": 3
           },
           "mats": [
             "wood",
+            "steel",
             "rope"
           ],
           "solution": {
-            "name": "skrå vei med søyle midt under",
+            "name": "skrå vei med søyle av stål",
             "nodes": [
               [
                 0,
@@ -5443,7 +5587,7 @@
               [
                 3,
                 2,
-                "wood"
+                "steel"
               ]
             ]
           },
@@ -5642,13 +5786,22 @@
               -11.25
             ]
           ],
+          "road": {
+            "wood": 0.36,
+            "steel": 0.062,
+            "sup": 0.7,
+            "col": {
+              "wood": 0.07,
+              "rope": 0.12
+            }
+          },
           "stars": {
             "three": {
-              "cost": 29,
+              "cost": 49,
               "parts": 13
             },
             "two": {
-              "cost": 32,
+              "cost": 53,
               "parts": 16
             }
           },
@@ -5657,12 +5810,12 @@
               "car",
               "robot"
             ],
-            "massK": 2,
-            "famMassK": 10,
-            "budget": 36
+            "massK": 10,
+            "budget": 58
           },
           "mats": [
             "wood",
+            "steel",
             "rope"
           ],
           "solution": {
@@ -5721,27 +5874,27 @@
               [
                 0,
                 5,
-                "wood"
+                "steel"
               ],
               [
                 5,
                 3,
-                "wood"
+                "steel"
               ],
               [
                 3,
                 6,
-                "wood"
+                "steel"
               ],
               [
                 6,
                 1,
-                "wood"
+                "steel"
               ],
               [
                 5,
                 6,
-                "wood"
+                "steel"
               ],
               [
                 5,
@@ -5756,12 +5909,12 @@
               [
                 7,
                 2,
-                "wood"
+                "steel"
               ],
               [
                 8,
                 4,
-                "wood"
+                "steel"
               ]
             ]
           },
@@ -6023,13 +6176,22 @@
         },
         "grid": {
           "step": 8.75,
+          "road": {
+            "wood": 0.36,
+            "steel": 0.062,
+            "sup": 0.7,
+            "col": {
+              "wood": 0.07,
+              "rope": 0.12
+            }
+          },
           "stars": {
             "three": {
-              "cost": 30,
+              "cost": 74,
               "parts": 19
             },
             "two": {
-              "cost": 40,
+              "cost": 84,
               "parts": 25
             }
           },
@@ -6037,16 +6199,16 @@
             "loads": [
               "car"
             ],
-            "massK": 1.4,
-            "famMassK": 5,
-            "budget": 60
+            "massK": 5,
+            "budget": 100
           },
           "mats": [
             "wood",
+            "steel",
             "rope"
           ],
           "solution": {
-            "name": "trekantbro (Warren) av tre",
+            "name": "trekantbro (Warren): vei av tre, resten av stål",
             "nodes": [
               [
                 -26.25,
@@ -6137,57 +6299,57 @@
               [
                 9,
                 10,
-                "wood"
+                "steel"
               ],
               [
                 10,
                 11,
-                "wood"
+                "steel"
               ],
               [
                 11,
                 12,
-                "wood"
+                "steel"
               ],
               [
                 0,
                 9,
-                "wood"
+                "steel"
               ],
               [
                 3,
                 9,
-                "wood"
+                "steel"
               ],
               [
                 3,
                 10,
-                "wood"
+                "steel"
               ],
               [
                 5,
                 10,
-                "wood"
+                "steel"
               ],
               [
                 5,
                 11,
-                "wood"
+                "steel"
               ],
               [
                 7,
                 11,
-                "wood"
+                "steel"
               ],
               [
                 7,
                 12,
-                "wood"
+                "steel"
               ],
               [
                 1,
                 12,
-                "wood"
+                "steel"
               ]
             ]
           },
@@ -6381,6 +6543,15 @@
               0
             ]
           ],
+          "road": {
+            "wood": 0.36,
+            "steel": 0.062,
+            "sup": 0.7,
+            "col": {
+              "wood": 0.07,
+              "rope": 0.12
+            }
+          },
           "stars": {
             "three": {
               "cost": 20,
@@ -6395,8 +6566,7 @@
             "loads": [
               "car"
             ],
-            "massK": 3,
-            "famMassK": 6,
+            "massK": 4,
             "budget": 26
           },
           "mats": [
@@ -6660,13 +6830,22 @@
               30
             ]
           ],
+          "road": {
+            "wood": 0.36,
+            "steel": 0.062,
+            "sup": 0.7,
+            "col": {
+              "wood": 0.07,
+              "rope": 0.12
+            }
+          },
           "stars": {
             "three": {
-              "cost": 13,
+              "cost": 21,
               "parts": 7
             },
             "two": {
-              "cost": 16,
+              "cost": 24,
               "parts": 9
             }
           },
@@ -6674,16 +6853,17 @@
             "loads": [
               "car"
             ],
-            "massK": 4,
-            "famMassK": 6,
-            "budget": 18
+            "massK": 10,
+            "budget": 28
           },
+          "cable": true,
           "mats": [
             "wood",
-            "rope"
+            "rope",
+            "cable"
           ],
           "solution": {
-            "name": "veien hengt i en vifte av tau",
+            "name": "veien hengt i en vifte av kabel",
             "nodes": [
               [
                 -10,
@@ -6726,21 +6906,21 @@
               [
                 5,
                 2,
-                "rope"
+                "cable"
               ],
               [
                 5,
                 3,
-                "rope"
+                "cable"
               ],
               [
                 5,
                 4,
-                "rope"
+                "cable"
               ]
             ]
           },
-          "loseKey": "lab.lose.stang"
+          "loseKey": "lab.lose.stang2"
         }
       },
       {
@@ -6881,6 +7061,15 @@
               -10
             ]
           ],
+          "road": {
+            "wood": 0.36,
+            "steel": 0.062,
+            "sup": 0.7,
+            "col": {
+              "wood": 0.07,
+              "rope": 0.12
+            }
+          },
           "stars": {
             "three": {
               "cost": 9,
@@ -6893,11 +7082,9 @@
           },
           "stage": {
             "loads": [
-              "figure",
-              "car"
+              "figure"
             ],
-            "massK": 1,
-            "famMassK": 2.5,
+            "massK": 8,
             "budget": 14
           },
           "mats": [
@@ -7096,13 +7283,22 @@
             20,
             0
           ],
+          "road": {
+            "wood": 0.36,
+            "steel": 0.062,
+            "sup": 0.7,
+            "col": {
+              "wood": 0.07,
+              "rope": 0.12
+            }
+          },
           "stars": {
             "three": {
-              "cost": 18,
+              "cost": 34,
               "parts": 12
             },
             "two": {
-              "cost": 21,
+              "cost": 38,
               "parts": 15
             }
           },
@@ -7110,12 +7306,12 @@
             "loads": [
               "car"
             ],
-            "massK": 1,
-            "famMassK": 5,
-            "budget": 24
+            "massK": 8,
+            "budget": 42
           },
           "mats": [
             "wood",
+            "steel",
             "rope"
           ],
           "solution": {
@@ -7174,12 +7370,12 @@
               [
                 6,
                 2,
-                "wood"
+                "steel"
               ],
               [
                 1,
                 7,
-                "wood"
+                "steel"
               ],
               [
                 7,
@@ -7189,7 +7385,7 @@
               [
                 7,
                 2,
-                "wood"
+                "steel"
               ],
               [
                 7,
@@ -7204,16 +7400,16 @@
               [
                 7,
                 4,
-                "wood"
+                "steel"
               ],
               [
                 8,
                 5,
-                "wood"
+                "steel"
               ]
             ]
           },
-          "loseKey": "lab.lose.enside"
+          "loseKey": "lab.lose.enside2"
         }
       },
       {
@@ -7365,6 +7561,15 @@
               20
             ]
           ],
+          "road": {
+            "wood": 0.36,
+            "steel": 0.062,
+            "sup": 0.7,
+            "col": {
+              "wood": 0.07,
+              "rope": 0.12
+            }
+          },
           "stars": {
             "three": {
               "cost": 11,
@@ -7379,8 +7584,7 @@
             "loads": [
               "car"
             ],
-            "massK": 3,
-            "famMassK": 6,
+            "massK": 2.2,
             "budget": 16
           },
           "mats": [

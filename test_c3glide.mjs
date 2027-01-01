@@ -56,7 +56,7 @@ const d2 = (a, b, c) => Math.hypot(a[0] - 2 * b[0] + c[0], a[1] - 2 * b[1] + c[1
 }
 
 // ---- 4) ekte prøver på sted 16 (BETA 2) med fasiten ----
-const lab = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8'));
+const lab = JSON.parse(fs.readFileSync(new URL('./tools/ref/bygglab_rom.level.json', import.meta.url), 'utf8'));
 const site = lab.build.sites.find((q) => q.id === 'lab16');
 const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); delete B.rg.maxRods;
 assert.ok(GP.applySpec(B, site.grid.solution).ok, 'fasiten lagt');

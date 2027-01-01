@@ -5,7 +5,7 @@ import { register } from 'node:module';
 import assert from 'node:assert/strict';
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify(new URL('./lib/three.module.min.js', import.meta.url).href)},shortCircuit:true}; return n(s,c); }`));
 const BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), GS = await import('./grid_stage.js'), BR = await import('./grid_brace_logic.js'), I18 = await import('./i18n.js');
-const lab = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8')), sites = lab.build.sites, site = (k) => sites.find((s) => s.lab.key === k);
+const lab = JSON.parse(fs.readFileSync(new URL('./tools/ref/bygglab_rom.level.json', import.meta.url), 'utf8')), sites = lab.build.sites, site = (k) => sites.find((s) => s.lab.key === k);
 const mat = site('materialer'), st = GS.stageOf(mat);
 
 const mk = (s = mat, free = true) => { const B = BL.createBuild(JSON.parse(JSON.stringify(s)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); if (free) delete B.rg.maxRods; return B; };

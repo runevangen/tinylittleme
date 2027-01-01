@@ -25,8 +25,8 @@ for (const site of withSol) {
   }
   assert.ok(st.finished && P.nextPiece(st) === null, `${id}: ferdig etter ${n} biter`); assert.ok(!st.budget || st.cost <= st.budget, `${id}: kostnad ${st.cost} innen budsjett ${st.budget}`);
   assert.match(P.doneLine(tl('nb')), /Ferdig: trykk PRØV/); assert.match(P.doneLine(tl('en')), /Done: press TRY|Done: press/);
-  // 3) bygget består (begge moduser)
-  for (const mode of ['familie', 'ingenior']) { const gst = GS.stageIn(GS.stageOf(site), mode === 'familie'); const res = gst.loads.map((l) => BP.runSim(G.simDefAuto(B).def, { load: l, massK: gst.massK, ...F.famOptsOf(mode) }).result); assert.ok(res.every((x) => x === 'won'), `${id} ${mode}: løsningen bygd bit for bit vinner (${res})`); }
+  // 3) bygget består (fysikken skolen bruker)
+  for (const mode of F.modesFor(site)) { const gst = GS.stageIn(GS.stageOf(site), mode === 'familie'); const res = gst.loads.map((l) => BP.runSim(G.simDefAuto(B).def, { load: l, massK: gst.massK, ...F.famOptsOf(mode), walk: true }).result); assert.ok(res.every((x) => x === 'won'), `${id} ${mode}: løsningen bygd bit for bit vinner (${res})`); }
   // 4) ANGRE tar bort siste bit, og tilstanden følger
   assert.ok(G.gUndo(B)); st = P.pieceState(B, site); assert.equal(st.doneN, n - 1); assert.equal(P.nextPiece(st).n, n, `${id}: ANGRE: siste bit er neste igjen`);
   // 5) egne staver fra før: bare det som mangler legges, det som er gjort er avkrysset

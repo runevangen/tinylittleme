@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 const M = await import('./tools/pencil_measure.mjs');   // registrerer three-oppslaget
 const BM = await import('./build_materials.js'), BP = await import('./build_phys.js'), F = await import('./build_family.js'), BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), GP = await import('./grid_play.js');
 const read = (f) => fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8');
-const sites = JSON.parse(read('levels/bygglab.level.json')).build.sites;
+const sites = JSON.parse(read('tools/ref/bygglab_rom.level.json')).build.sites;
 
 // 1) tallene og valgene
 assert.deepEqual({ ...BM.PENCIL_DEF }, { comp: 2.2, tens: 1.2, bend: 1.2 }, 'blyanten: trykk/knekk mest, strekk og bøy litt');

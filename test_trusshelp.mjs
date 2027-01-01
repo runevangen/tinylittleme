@@ -5,7 +5,7 @@ import { register } from 'node:module';
 import assert from 'node:assert/strict';
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){ if(s==='three') return {url:${JSON.stringify(new URL('./lib/three.module.min.js', import.meta.url).href)},shortCircuit:true}; return n(s,c); }`));
 const BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), H = await import('./grid_truss_help.js'), P = await import('./grid_play.js'), I18 = await import('./i18n.js'), BM = await import('./build_materials.js');
-const lvl = (n) => JSON.parse(fs.readFileSync(new URL(`./levels/${n}.level.json`, import.meta.url), 'utf8'));
+const lvl = (n) => JSON.parse(fs.readFileSync(new URL(n === 'bygglab' ? './tools/ref/bygglab_rom.level.json' : `./levels/${n}.level.json`, import.meta.url), 'utf8'));
 const lab = lvl('bygglab'), fag = lab.build.sites.find((s) => s.lab.key === 'taaler') /* R407: samme gap og trinn som sted 4 hadde */, st = G.gridStep(fag);
 delete fag.grid.mats;   // R407: hjelpen prøves med stål; at stedet selv bare har tre og tau, testes i test_ideer.mjs
 const mk = (site, deck = false) => { const B = BL.createBuild(site, {}, []); B.gridDeck = deck; G.setMode(B, 'grid'); return B; };

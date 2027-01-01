@@ -12,7 +12,7 @@ const RO = await import('./build_roles.js'), LH = await import('./labhint_logic.
 
 // de vanlige rutenett-brettene (brett-fil, sted) og fasiten de skal ha (data i round2_logic.js, scenene lages av tools/make_round2b.mjs, req_sites.mjs og make_variants.mjs)
 // R428: fem av stedene har de nye gapene fra Byggeskolen; fasiten der er skolens (kjøkkenet speilvendt)
-const school = (key, m = 1) => { const s = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8')).build.sites.find((q) => q.lab?.key === key).grid.solution; return { nodes: s.nodes.map(([u, v]) => [m * u || 0, v]), rods: s.rods }; };
+const school = (key, m = 1) => { const s = JSON.parse(fs.readFileSync(new URL('./tools/ref/bygglab_rom.level.json', import.meta.url), 'utf8')).build.sites.find((q) => q.lab?.key === key).grid.solution; return { nodes: s.nodes.map(([u, v]) => [m * u || 0, v]), rods: s.rods }; };
 const BOARDS = [['bro2', 'hylle2', R2M.R2.bro2.solution], ['kjokkenbro2', 'kjk2', R2M.R2.kjokkenbro2.solution], ['kjokken2', 'kjk6_enside', school('enside', -1)], ['stue', 'stue_oy', school('oy')],
   ['verksted', 'verksted_skjev', school('skjev')], ['badebro', 'badebro_stang', school('stang')], ['barnerom2', 'barn2', R2M.SOL40], ['leke', 'leke_taarn', school('taarn')]];
 const siteOf = (f, id) => JSON.parse(fs.readFileSync(new URL(`./levels/${f}.level.json`, import.meta.url), 'utf8')).build.sites.find((s) => s.id === id);
@@ -31,7 +31,7 @@ function trial(def, opts, half) {
 assert.equal(F.FAM.scope, 'all', 'R315: Familie gjelder alle brett som standard');
 assert.equal(BOARDS.length, 8);
 // R428: i Ingeniør (valg i ⚙) holder skolens fasit på øya og stangen selv om en støtte ryker; rommet skal oppføre seg likt som skolen, verken bedre eller dårligere
-const labBroke = {}; for (const [id, key] of [['stue_oy', 'oy'], ['badebro_stang', 'stang']]) { const s = JSON.parse(fs.readFileSync(new URL('./levels/bygglab.level.json', import.meta.url), 'utf8')).build.sites.find((q) => q.lab?.key === key), B = mkB(s), st = GS.stageIn(GS.stageOf(s), false); assert.ok(GP.applySpec(B, s.grid.solution).ok); labBroke[id] = trial(G.simDefAuto(B).def, { load: st.loads[0], massK: st.massK, walk: true }, 6).broke; assert.ok(labBroke[id] <= 2, `${id}: ${labBroke[id]}`); }
+const labBroke = {}; for (const [id, key] of [['stue_oy', 'oy'], ['badebro_stang', 'stang']]) { const s = JSON.parse(fs.readFileSync(new URL('./tools/ref/bygglab_rom.level.json', import.meta.url), 'utf8')).build.sites.find((q) => q.lab?.key === key), B = mkB(s), st = GS.stageIn(GS.stageOf(s), false); assert.ok(GP.applySpec(B, s.grid.solution).ok); labBroke[id] = trial(G.simDefAuto(B).def, { load: st.loads[0], massK: st.massK, walk: true }, 6).broke; assert.ok(labBroke[id] <= 2, `${id}: ${labBroke[id]}`); }
 const bad = [], log = [];
 for (const [file, id, want] of BOARDS) {
   const site = siteOf(file, id); assert.ok(site, `${file}: fant ${id}`);

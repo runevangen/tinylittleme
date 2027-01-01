@@ -9,7 +9,7 @@ register('data:text/javascript,' + encodeURIComponent(`export async function res
 const F = await import('./build_family.js'), BL = await import('./build_logic.js'), G = await import('./grid_logic.js'), BP = await import('./build_phys.js'), GS = await import('./grid_stage.js'), GP = await import('./grid_play.js'), S2 = await import('./stars2_data.js'), I18 = await import('./i18n.js');
 const read = (f) => fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8');
 const lvl = (n) => JSON.parse(read(`levels/${n}.level.json`));
-const lab = lvl('bygglab'), sites = lab.build.sites.filter((s) => s.lab), siteOf = (id) => sites.find((s) => s.id === id);
+const lab = JSON.parse(read('tools/ref/bygglab_rom.level.json')) /* R451: fysikken i vanlig styrke, som rommene har */, sites = lab.build.sites.filter((s) => s.lab), siteOf = (id) => sites.find((s) => s.id === id);
 const mkB = (site) => { const B = BL.createBuild(JSON.parse(JSON.stringify(site)), {}, []); B.gridDeck = false; G.setMode(B, 'grid'); delete B.rg.maxRods; return B; };
 const impB = (site, code) => { const B = mkB(site), r = G.gridImport(code, B); assert.ok(r && r.ok !== false, 'koden leses'); G.gApplyImport(B, r); return B; };
 const defOf = (site, spec) => { const B = mkB(site); return GP.applySpec(B, spec).ok ? G.simDefAuto(B).def : null; };
@@ -37,6 +37,7 @@ const SOL8 = 'TLM1.WzIsImxhYjgiLFtbLTE3NTAsMF0sWzAsMF0sWzE3NTAsMF0sWzAsMTc1MF1dL
   F.resetFamCfg(); assert.deepEqual({ ...F.FAM }, { ...F.FAM_DEF });
   assert.equal(F.floorBoost(0), 1); assert.ok(Math.abs(F.floorBoost(2) - 1.3) < 1e-9); assert.ok(Math.abs(F.floorBoost(7) - 1.45) < 1e-9, 'tak på 3 støtter');
   assert.ok(sites.length >= 10 && sites.every((s) => F.isLabSite(s)));
+  for (const s of lvl('bygglab').build.sites) for (const mode of F.FAM_MODES) { assert.equal(F.famModeFor(s, { ...F.FAM_DEF, mode }), 'bro', `${s.id}: R451: lik styrke er målt i standardfysikken, så valget i ⚙ gjør ikke stedet umulig`); assert.deepEqual(F.modesFor(s), ['bro']); }
 }
 
 // ---------- 2) Ingeniør er uendret; Familie er deterministisk ----------
@@ -96,20 +97,20 @@ const SOL8 = 'TLM1.WzIsImxhYjgiLFtbLTE3NTAsMF0sWzAsMF0sWzE3NTAsMF0sWzAsMTc1MF1dL
   assert.deepEqual(GS.stageIn({ massK: 2 }, true), { massK: 2 }); assert.equal(GS.stageIn({ massK: 2, famMassK: 4 }, true).massK, 4); assert.equal(GS.stageIn({ massK: 2, famMassK: 4 }, false).massK, 2, 'Ingeniør bruker den vanlige lasten');
   const withK = sites.filter((s) => GS.stageOf(s)?.famMassK).map((s) => s.id); assert.deepEqual(withK, ['lab4', 'lab5', 'lab6', 'lab7', 'lab8', 'lab9', 'lab11', 'lab12', 'lab13', 'lab14', 'lab15', 'lab16', 'lab17', 'lab18', 'lab19', 'lab20', 'lab21'], 'R407: hvert sted fra 4 har tyngre last i Familie (unntatt Hengebro), så en flat vei ryker der også');
   for (const id of withK) { const st = GS.stageOf(siteOf(id)); assert.ok(st.famMassK > st.massK); assert.equal(GS.stageScaled(siteOf(id), { fam: true }).massK, st.famMassK); assert.equal(GS.stageScaled(siteOf(id), {}).massK, st.massK); }
-  const scene = JSON.parse(read('scenes/bygglab.scene.json')); assert.deepEqual((JSON.stringify(scene).match(/"famMassK":[\d.]+/g) || []).map((x) => +x.split(':')[1]).sort((a, b) => a - b), withK.map((id) => GS.stageOf(siteOf(id)).famMassK).sort((a, b) => a - b), 'scenen har de samme verdiene (make_bygglab)'); assert.equal(GS.stageOf(siteOf('lab8')).famMassK, 14, 'sted 8 har bil ×14 i Familie');
+  const scene = JSON.parse(read('tools/ref/bygglab_rom.scene.json')); assert.deepEqual((JSON.stringify(scene).match(/"famMassK":[\d.]+/g) || []).map((x) => +x.split(':')[1]).sort((a, b) => a - b), withK.map((id) => GS.stageOf(siteOf(id)).famMassK).sort((a, b) => a - b), 'scenen har de samme verdiene (make_bygglab)'); assert.equal(GS.stageOf(siteOf('lab8')).famMassK, 14, 'sted 8 har bil ×14 i Familie');
   // sted 8 (Materialer): leksjonen «stål ytterst» gjelder også i Familie: kongestolpen av bare tre taper, løsningen med stål ytterst vinner (med margin på lasten til begge sider)
   { const s8 = siteOf('lab8'), king = G.simDefAuto(impB(s8, KING8)).def, sol = G.simDefAuto(impB(s8, SOL8)).def, run = (d, k) => BP.runSim(d, { load: 'car', massK: k, ...F.famOptsOf('familie') }).result;
     for (const k of [14]) { assert.equal(run(king, k), 'lost', `tre alene taper på sted 8 i Familie (bil ×${k})`); assert.equal(run(sol, k), 'won', `stål ytterst vinner på sted 8 i Familie (bil ×${k})`); } }
   const ru = (d, k, m) => BP.runSim(d, { load: 'car', massK: k, ...F.famOptsOf(m) }).result; const solD = G.simDefAuto(impB(siteOf('lab8'), SOL8)).def;
   assert.equal(ru(solD, 10 * 1.4, 'ingenior'), 'won', 'løsningen på sted 8 tåler 40 % mer last i Ingeniør'); assert.equal(ru(solD, 14 * 1.4, 'familie'), 'won', 'og i Familie');
-  assert.ok(/famMassK: 4/.test(read('tools/make_bygglab.mjs')));
+  assert.ok(!/famMassK/.test(read('levels/bygglab.level.json')), 'R451: én last per sted i skolen');
 }
 
 // ---------- 6) hvert sted er fortsatt en oppgave i Familie, og referansebyggene består i begge ----------
 {
-  const flatWin = [], refs = []; let nRef = 0, nRow = 0;
+  const S2R = JSON.parse(read('tools/ref/bygglab_rom.stars2.json')) /* R451: runde 2 fra samme tid som stedene */, flatWin = [], refs = []; let nRef = 0, nRow = 0;
   for (const s of sites) {
-    const st = GS.stageOf(s); if (!st) continue; const d = S2.STARS2_DATA[s.id] || {};
+    const st = GS.stageOf(s); if (!st) continue; const d = S2R[s.id] || {};
     if (G.deckPoints(s)) {
       // flat taubro: skal ALDRI holde (verken i Ingeniør eller Familie)
       const rope = tryAll(s, rowSpec(s, 'rope'), 'familie'); if (rope) { nRow++; assert.ok(!wins(rope), `${s.id}: flat taubro holder ikke i Familie`); assert.ok(!wins(tryAll(s, rowSpec(s, 'rope'), 'bro')), `${s.id}: og ikke i Bro (R361)`); }
@@ -188,7 +189,7 @@ const SOL8 = 'TLM1.WzIsImxhYjgiLFtbLTE3NTAsMF0sWzAsMF0sWzE3NTAsMF0sWzAsMTc1MF1dL
   const mkBm = (LV, lid) => { const log = [], sounds = []; const bm = createBuildMode({ scene: { add() {}, remove() {} }, LEVEL: JSON.parse(JSON.stringify(LV)), player: { x: 0, y: 2, z: 0, onGround: true, state: 'ground' }, $: () => mkEl(), T: (k, v) => k + (v ? JSON.stringify(v) : ''), logEv: (t, d) => log.push([t, d]), toast() {}, TOUCH: true, buzz() {}, audio: { bwarn: (m) => sounds.push(m) }, isPlay: () => true, isMenu: () => false, isBoss: () => false, isWon: () => false, isOv: () => false, getSnap: () => true, setSnap() {}, allParts: () => true, onChange() {}, levelId: lid, getBuildUx: () => true, getSwapSteel: () => true, getStage: () => ({ on: true, massK: 1, budgetK: 1, lock: false }) }); return { bm, log, sounds }; };
   const adv = (bm, n = 8000) => { for (let i = 0; i < n && bm.running; i++) bm.update(1 / 60, true); };
   const has = (log, re) => log.some(([t, d]) => t === 'bygg' && re.test(d));
-  const L2 = lvl('bygglab'); GP.ensurePlayGrid(L2.build.sites);
+  const L2 = JSON.parse(read('tools/ref/bygglab_rom.level.json')); GP.ensurePlayGrid(L2.build.sites);
   const open = (id) => { const x = mkBm(L2, 'bygglab'); x.bm.update(0.016, true); assert.ok(x.bm.open(id, { force: true }), `åpner ${id}`); assert.ok(x.bm.grid.on || x.bm.grid.toggle(), 'rutenett'); x.bm.update(0.016, true); return x; };
 
   // Familie (standard): kongestolpen av tre holder, på hengende håret
