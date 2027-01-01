@@ -8,10 +8,12 @@ export const WISHES = {
   stue: { id: 'tv', flag: 'wish_tv', after: 'bygg', thing: { id: 'batteri', kind: 'battery', size: [1.5, 0.8, 0.8], at: [37.5, 10.4, -14.5], color: 0xd98a2b },
     home: { id: 'fjernkontroll_tom', size: [3.4, 0.45, 1.7], at: [-3.2, 8, -10.6], color: 0x24262c }, screen: { at: [39, 24.5, -26.55], size: [12.2, 9.2] } },
 };
+// «se ut av vinduet»: Tiny stiller seg ved ruta (stand), og bildet glir ut til en hage som bare vises herfra (garden_view.js)
+WISHES.barnerom = { id: 'ut', flag: 'wish_ut', after: 'pult', look: { x0: 27.2, x1: 30, z0: -15, z1: -3, y: 21.6, pane: [29.4, 27.5, -9], half: 3.4, tell: { x0: 11, x1: 30, z0: -24, z1: 2, y: 14.8 } } };
 export const wishOf = (levelId) => WISHES[levelId] || null;
 const boxOf = (t) => ({ min: [t.at[0] - t.size[0] / 2, t.at[1], t.at[2] - t.size[2] / 2], max: [t.at[0] + t.size[0] / 2, t.at[1] + t.size[1], t.at[2] + t.size[2] / 2] });
 // tingen som skal hentes (en lett ting i spillets forstand: kan bæres med TA, men broen kjenner vekten)
-export function applyWish(L, w) { if (!w) return false; L.movables = [...(L.movables || []), { id: w.thing.id, kind: w.thing.kind, material: 'plastic', color: w.thing.color, ...boxOf(w.thing), weight: 'light', breakable: false }]; return true; }
+export function applyWish(L, w) { if (!w?.thing) return false; L.movables = [...(L.movables || []), { id: w.thing.id, kind: w.thing.kind, material: 'plastic', color: w.thing.color, ...boxOf(w.thing), weight: 'light', breakable: false }]; return true; }
 export const homeBox = (w) => ({ id: w.home.id, type: 'plastic', material: 'plastic', color: w.home.color, cp: false, soft: false, ...boxOf(w.home) });
 // ønsket som et frivillig delmål rett etter «bygg broen»
 export function addWishGoal(L, w, tr) {
@@ -56,4 +58,31 @@ export function panStep(p, dt, busy) {   // -> { yaw, pitch, done } som tillegg
   p.t += dt; if (!p.out && (busy || p.t > PAN.in + PAN.hold)) p.out = { k: p.k, t: 0, T: busy ? PAN.quick : PAN.out };
   if (p.out) { p.out.t += dt; p.k = p.out.k * (1 - ease(Math.min(1, p.out.t / p.out.T))); } else p.k = ease(Math.min(1, p.t / PAN.in));
   return { yaw: p.dy * p.k, pitch: p.dp * p.k, done: !!p.out && p.out.t >= p.out.T };
+}
+
+// ---------- se ut av vinduet ----------
+// inn: kameraet glir mot ruta. ute: hagen vises. Et lyst slør dekker byttet (øynene venner seg til dagslyset). Styrer du, er du tilbake på LOOK.back sekunder.
+export const LOOK = { still: 0.8, in: 1.9, white: 0.45, clear: 0.9, hold: 22, back: 0.45, away: 2.5, seeR: 0.3 };
+export const SURPRISES = ['hedgehog', 'balloon', 'squirrel', 'duck', 'rabbit', 'robot'];   // ett nytt for hver gang du ser ut, i denne rekkefølgen
+export const surpriseAt = (n) => ({ key: SURPRISES[((n | 0) % SURPRISES.length + SURPRISES.length) % SURPRISES.length], n: Math.min((n | 0) + 1, SURPRISES.length), of: SURPRISES.length, last: (n | 0) + 1 === SURPRISES.length, old: (n | 0) >= SURPRISES.length });
+const within = (q, p, m = 0) => p.x > q.x0 - m && p.x < q.x1 + m && p.z > q.z0 - m && p.z < q.z1 + m && Math.abs(p.y - q.y) < 0.3 + m;
+export const lookState = () => ({ ph: 'vent', t: 0, k: 0, k0: 0, white: 0, garden: false, armed: true, told: false });
+// c: { player, busy (styrer eller åpen meny), slow (Reduser bevegelse: bare sløret) } -> null | 'tell' | 'start' | 'ute' | 'inn'
+export function lookStep(s, L, c, dt) {
+  const p = c.player, here = p.onGround && within(L, p); s.t += dt;
+  if (s.ph === 'vent') {
+    if (!s.armed && !within(L, p, LOOK.away)) s.armed = true;
+    if (!here || c.busy || !s.armed) { s.t = 0; if (!s.told && p.onGround && within(L.tell, p)) { s.told = true; return 'tell'; } return null; }
+    if (s.t < LOOK.still) return null; s.ph = 'inn'; s.t = 0; s.armed = false; s.told = true; return 'start';
+  }
+  if (s.ph === 'inn') {
+    if (c.busy) { s.ph = 'slipp'; s.t = 0; s.k0 = s.k; s.w0 = s.white; return 'inn'; }
+    s.k = c.slow ? 0 : ease(Math.min(1, s.t / LOOK.in)); s.white = ease(Math.max(0, Math.min(1, (s.t - LOOK.in + LOOK.white) / LOOK.white)));
+    if (s.t >= LOOK.in) { s.ph = 'ute'; s.t = 0; s.garden = true; s.white = 1; return 'ute'; } return null;
+  }
+  if (s.ph === 'ute') {
+    s.white = 1 - ease(Math.min(1, s.t / LOOK.clear));
+    if (c.busy || s.t > LOOK.hold) { s.ph = 'slipp'; s.t = 0; s.k0 = 0; s.w0 = 1; s.garden = false; s.k = 0; s.white = 1; return 'inn'; } return null;
+  }
+  const o = 1 - ease(Math.min(1, s.t / LOOK.back)); s.k = s.k0 * o; s.white = s.w0 * o; if (s.t >= LOOK.back) { s.ph = 'vent'; s.t = 0; s.k = s.white = 0; } return null;
 }
