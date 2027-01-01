@@ -50,14 +50,19 @@ export function createLoupe(ctx) {
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, S, S);
     try { g.drawImage(cv, r.sx * d, r.sy * d, r.sw * d, r.sh * d, 0, 0, S, S); } catch { /* canvas ikke klart */ }
     g.setTransform(S / size, 0, 0, S / size, 0, 0);
-    if (info.tx != null) { const q = toGlass(r, info.tx, info.ty); if (q) { g.beginPath(); g.arc(q.fx * size, q.fy * size, 11, 0, 7); g.lineWidth = 4.5; g.strokeStyle = '#0b1020aa'; g.stroke(); g.lineWidth = 2.5; g.strokeStyle = info.ok === false ? '#ff6a5a' : '#3df0b0'; g.stroke(); } }
+    if (info.tx != null && !(info.own && z < LOUPE.ringZoom)) { const q = toGlass(r, info.tx, info.ty); if (q) { g.beginPath(); g.arc(q.fx * size, q.fy * size, 11, 0, 7); g.lineWidth = 4.5; g.strokeStyle = '#0b1020aa'; g.stroke(); g.lineWidth = 2.5; g.strokeStyle = info.ok === false ? '#ff6a5a' : '#3df0b0'; g.stroke(); } }
     const cx = r.fx * size, cy = r.fy * size, gap = 4, arm = 11;   // tynt kryss på fingerpunktet
     g.beginPath(); g.moveTo(cx - arm, cy); g.lineTo(cx - gap, cy); g.moveTo(cx + gap, cy); g.lineTo(cx + arm, cy); g.moveTo(cx, cy - arm); g.lineTo(cx, cy - gap); g.moveTo(cx, cy + gap); g.lineTo(cx, cy + arm);
     g.lineWidth = 3; g.strokeStyle = 'rgba(11,16,32,.55)'; g.stroke(); g.lineWidth = 1; g.strokeStyle = '#fff'; g.stroke();
     const text = info.text || ''; if (text !== lastText) { lastText = text; tx.textContent = text; tx.style.display = text ? 'block' : 'none'; }
     return true;
   }
+  // R449: rommet bak broen (3D-bildet), tegnet under det som alt står i glasset. Kalles rett etter at 3D-bildet er tegnet, mens bildet fortsatt kan leses
+  function under(src, W, H) {
+    if (!open || !src?.width || !W || !H || R.sw == null) return; const kx = src.width / W, ky = src.height / H, S = gc.width;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-over'; try { g.drawImage(src, R.sx * kx, R.sy * ky, R.sw * kx, R.sh * ky, 0, 0, S, S); } catch { /* 3D-bildet er ikke klart */ } g.globalCompositeOperation = 'source-over';
+  }
   const takeShown = () => { const n = shown; shown = 0; return n; };   // antall visninger siden forrige prøve (til prøve-linja)
   const reset = () => { vis.reset(); hide(); side = null; P.pl = null; };
-  return { frame, reset, takeShown, get shown() { return shown; }, get visible() { return open; }, el };
+  return { frame, under, reset, takeShown, get shown() { return shown; }, get visible() { return open; }, el };
 }

@@ -1,6 +1,6 @@
 // R106: hjørneglass i byggeskjermen, ren logikk (ingen DOM, kan testes i node).
 // Fingeren dekker stedet du plasserer på. Mens en finger gjør en plasserende handling vises et rundt glass i et hjørne
-// (motsatt side av fingeren) med et utsnitt av byggetegningen rundt fingerpunktet, forstørret 2×/3×/4×.
+// (motsatt side av fingeren) med et utsnitt av byggetegningen rundt fingerpunktet, i vanlig størrelse (R449), eller forstørret hvis spilleren velger det i ⚙.
 // Glasset er en kopi av byggecanvaset (drawImage), ingen ny scene. Visningen ligger i build_loupe_view.js.
 import { dec } from './rest_text.js';
 
@@ -12,8 +12,9 @@ export const LOUPE = {
   hideMs: 150,       // glasset forsvinner så lenge etter at fingeren slippes
   hystMs: 400,       // glasset bytter ikke hjørne oftere enn dette
   margin: 8,         // avstand til skjermkant og mellom glass og annet
-  zoomMin: 1.5, zoomMax: 6, zoomStep: 0.25,
-  defZoom: 3.75,     // 3 + 25 % (ønske fra Rune); ⚙ → Spill «Glass: forstørrelse»
+  zoomMin: 1, zoomMax: 6, zoomStep: 0.25,
+  defZoom: 1,        // R449 (fra Rune): vanlig størrelse, glasset viser bare det fingeren dekker; ⚙ → Spill «Glass: forstørrelse» kan skru opp
+  ringZoom: 1.5,     // under dette har staven allerede sin egen ring i bildet
   sizeMinPct: 70, sizeMaxPct: 200, defSizePct: 100,   // ⚙ → Spill «Glass: størrelse» (% av 140 px stående / 120 px liggende)
 };
 

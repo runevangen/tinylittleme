@@ -5,13 +5,13 @@ import assert from 'node:assert/strict';
 const L = await import('./build_loupe_logic.js'), V = await import('./build_loupe_view.js');
 
 // zoom og størrelse
-assert.equal(L.LOUPE.defZoom, 3.75); assert.equal(L.normZoom(2), 2); assert.equal(L.normZoom('4'), 4); assert.equal(L.normZoom(3.8), 3.75, 'rundes til 0,25'); assert.equal(L.normZoom(9), 6); assert.equal(L.normZoom(0.2), 1.5); assert.equal(L.normZoom(NaN), 3.75); assert.equal(L.normZoom(undefined), 3.75);
+assert.equal(L.LOUPE.defZoom, 1, 'R449: vanlig størrelse'); assert.equal(L.normZoom(2), 2); assert.equal(L.normZoom('4'), 4); assert.equal(L.normZoom(3.8), 3.75, 'rundes til 0,25'); assert.equal(L.normZoom(9), 6); assert.equal(L.normZoom(0.2), 1); assert.equal(L.normZoom(NaN), 1); assert.equal(L.normZoom(undefined), 1);
 assert.equal(L.normSizePct(500), 200); assert.equal(L.normSizePct(10), 70); assert.equal(L.normSizePct('abc'), 100); assert.equal(L.glassSize(390, 844, 150), 210); assert.equal(L.glassSize(390, 844, 200), 280 > 390 - 16 ? 374 : 280, 'holdes inne i skjermen'); assert.equal(L.glassSize(390, 844), 140);
 assert.equal(L.glassSize(390, 844), 140); assert.equal(L.glassSize(844, 390), 120); assert.ok(L.glassSize(100, 100) <= 84);
 assert.ok(L.LOUPE.size >= 120 && L.LOUPE.size <= 150 && L.LOUPE.sizeLand >= 96 - 1);
 
 // utsnitt: 2×/3×/4× gir side size/zoom, midtstilt og holdt inne i canvaset
-for (const z of [2, 3, 4]) { const r = L.sourceRect(200, 300, 112, z, 390, 844); assert.ok(Math.abs(r.sw - 112 / z) < 1e-9 && r.sw === r.sh); assert.ok(Math.abs(r.sx + r.sw / 2 - 200) < 1e-9 && Math.abs(r.fx - 0.5) < 1e-9 && Math.abs(r.fy - 0.5) < 1e-9); }
+for (const z of [1, 2, 3, 4]) { const r = L.sourceRect(200, 300, 112, z, 390, 844); assert.ok(Math.abs(r.sw - 112 / z) < 1e-9 && r.sw === r.sh); assert.ok(Math.abs(r.sx + r.sw / 2 - 200) < 1e-9 && Math.abs(r.fx - 0.5) < 1e-9 && Math.abs(r.fy - 0.5) < 1e-9); }
 { const r = L.sourceRect(2, 3, 112, 3, 390, 844); assert.equal(r.sx, 0); assert.equal(r.sy, 0); assert.ok(r.fx < 0.5 && r.fy < 0.5 && r.fx > 0); }
 { const r = L.sourceRect(389, 843, 112, 3, 390, 844); assert.ok(r.sx + r.sw <= 390 + 1e-9 && r.sy + r.sh <= 844 + 1e-9); assert.ok(r.fx > 0.5 && r.fx <= 1 && r.fy > 0.5 && r.fy <= 1); }
 for (const [x, y] of [[-50, -50], [9999, 9999], [0, 844], [390, 0]]) { const r = L.sourceRect(x, y, 112, 4, 390, 844); assert.ok(r.sx >= 0 && r.sy >= 0 && r.sx + r.sw <= 390 + 1e-9 && r.sy + r.sh <= 844 + 1e-9, `inne ${x},${y}`); }
@@ -66,6 +66,8 @@ assert.equal(L.wantsLoupe({ placing: true }), true); assert.equal(L.wantsLoupe({
   assert.equal(el.className, 'bloupe r', 'finger til venstre: glass til høyre'); assert.equal(el.style.left, '242px'); assert.equal(tx.textContent, 'Rute 3, 4');
   const d = calls.find((c) => c[0] === 'draw'); assert.ok(d, 'kopierer fra byggecanvaset'); assert.equal(d[1], cv); assert.ok(Math.abs(d[4] - (140 / 3) * 2) < 1e-6, '3×: kilde = glass/3 (i enhetspiksler)'); assert.equal(calls.filter((c) => c[0] === 'arc').length, 1, 'ring ved snappunktet');
   zoom = 4; calls.length = 0; lp.frame(info, lay); assert.ok(Math.abs(calls.find((c) => c[0] === 'draw')[4] - (140 / 4) * 2) < 1e-6, '4×');
+  // R449: 1:1 (like mange piksler inn som ut), og staven har sin egen ring og lapp
+  zoom = 1; calls.length = 0; lp.frame({ ...info, own: true, text: '' }, lay); { const c = calls.find((q) => q[0] === 'draw'); assert.equal(c[4], 280); assert.equal(c[8], 280, 'like stort inn som ut'); } assert.equal(calls.filter((q) => q[0] === 'arc').length, 0); assert.equal(tx.style.display, 'none'); calls.length = 0; lp.frame(info, lay); assert.equal(calls.filter((q) => q[0] === 'arc').length, 1, 'knute som flyttes: ringen viser målet'); zoom = 4;
   assert.equal(lp.frame({ ...info, placing: false }, lay), true, 'rett etter slipp: fortsatt synlig'); assert.equal(logs.length, 1); assert.match(logs[0][1], /^glass vist/);
   assert.equal(lp.takeShown(), 1); assert.equal(lp.takeShown(), 0);
   lp.frame({ ...info, placing: true, fingers: 2 }, lay); // to fingre
@@ -73,7 +75,8 @@ assert.equal(L.wantsLoupe({ placing: true }), true); assert.equal(L.wantsLoupe({
   lp.frame(info, { ...lay, sim: true }); assert.equal(el.style.display, 'none', 'aldri under PRØV');
   on = false; lp.frame(info, lay); assert.equal(el.style.display, 'none', 'valget av'); on = true;
   lp.frame({ ...info, x: 300 }, lay); assert.equal(el.className, 'bloupe l', 'finger til høyre: glass til venstre'); assert.equal(el.style.left, '8px'); assert.equal(logs.length, 1, 'første gang per økt: logges bare én gang'); assert.ok(lp.shown >= 1);
-  lp.reset(); assert.equal(lp.visible, false);
+  { calls.length = 0; lp.under({ width: 390, height: 844 }, 390, 844); const c = calls.find((q) => q[0] === 'draw'); assert.ok(c && c[1].width === 390, 'R449: rommet er med i glasset'); assert.ok(Math.abs(c[4] - 140 / 4) < 1e-6, 'samme utsnitt'); assert.equal(g.globalCompositeOperation, 'source-over'); }
+  lp.reset(); assert.equal(lp.visible, false); calls.length = 0; lp.under({ width: 390, height: 844 }, 390, 844); assert.equal(calls.length, 0, 'ingenting når glasset er skjult');
 }
 
 // ---------- CSS: tar ikke berøring ----------
@@ -87,6 +90,7 @@ assert.ok(bld.includes('loupeStep()') && bld.includes('createLoupe(') && bld.inc
 assert.ok(i18.includes("'loupe.anchor'") && i18.includes("'loupe.pos'"));
 assert.ok(docs.includes('buildloupe') && docs.includes('buildloupezoom'), 'docs/INNSTILLINGER.md');
 // glasset tegnes sist (etter drawBoard), og klassiske/rutenett-berøringer leverer fingerpunktet
+assert.ok(bld.includes('loupeFrame(); if (active && !sim && bux.on()) bux.drawLate(g2)'), 'R449: lappen tegnes etter glasset');
 assert.match(bld, /function draw\(\) \{ drawBoard\(\); loupeStep\(\); \}/);
 const gv = fs.readFileSync('grid_view.js', 'utf8'), bv = fs.readFileSync('buildux_view.js', 'utf8'); assert.ok(gv.includes('touchInto') && gv.includes('holdInto') && bv.includes('touchInto'));
 console.log('test_buildloupe ok');

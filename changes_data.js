@@ -2,6 +2,7 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r449-glass', version: '2.525', date: '2027-01-01', title: 'Ringen i hjørnet viser stedet under fingeren i vanlig størrelse.', how: 'Åpne et sted i Byggeskolen og dra en stav ut fra en knute. Ringen øverst viser det fingeren dekker. Vil du ha det større: ⚙, Glass i byggeskjermen: forstørrelse.', level: 'bygglab', spot: null },
   { id: 'r448-vinsjsteg', version: '2.524', date: '2026-12-31', title: 'VINSJ, LODD og TRINSE: ett steg om gangen vises i rutenettet.', how: 'Trykk BYGGESKOLE i menyen og SLIK BRUKER DU MATERIALENE. Velg VINSJ og BYGG SELV. Følg den gule ringen, og trykk PRØV.', level: 'bygglab', spot: null },
   { id: 'r447-klipp', version: '2.524', date: '2026-12-31', title: 'LAG KLIPP: ta opp Tiny på vei over broen og del filmen.', how: 'Bygg en bro og trykk PRØV. Trykk 🎬 LAG KLIPP på kortet når turen er over. Vent til turen er spilt av på nytt, og trykk DEL ELLER LAGRE.', level: 'bygglab', spot: null },
   { id: 'r446-oppdrag', version: '2.523', date: '2026-12-31', title: 'VERKSTED: seks oppdrag som hver krever en teknikk.', how: 'Trykk VELG BRETT og VERKSTED. Trykk 🧰 øverst, velg et oppdrag og START OPPDRAGET. Bygg, og trykk PRØV.', level: 'bygglab', spot: null },

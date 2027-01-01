@@ -38,6 +38,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R449 · Fra Rune: glasset i byggeskjermen i 1:1 (v2.525)
+Ringen skal bare vise det fingeren dekker. Står i hjørnet som før. Glidebryteren er beholdt (Runes valg), med ny lagringsnøkkel så alle får 1:1.
+
 ### [x] R448 · Fra Rune: hvordan bygge vinsj med TRE og TAU (v2.524)
 VINSJ-knappen kommer først når tauet går over en TRINSE, og TRINSE først når knuten har tau. Det sto ingen steder. `mcStep` i `matcourse_logic.js` finner neste steg, `drawMcStep` tegner det. Borte når delen virker.
 

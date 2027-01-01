@@ -1084,7 +1084,8 @@ export function createBuildMode({ getClipSrc = null, getAudio = () => null, verk
   // ---- R106: hjørneglass: hva fingeren gjør akkurat nå (info) og hvor glasset kan stå (layout). Gjenbrukte objekter: ingen allokering per bilde ----
   const LI = { placing: false, fingers: 0, x: 0, y: 0, tx: null, ty: null, ok: true, text: '', kind: '' }, LT = { x: 0, y: 0, tu: null, tv: null, ok: true, text: '', kind: '' };
   const LAY = { W: 0, H: 0, top: 0, bottom: 0, insetL: 0, insetR: 0, sim: false, avoid: [{ x: 0, y: 0, w: 0, h: 0 }] }, LAV = LAY.avoid;
-  function loupeStep() {
+  function loupeStep() { loupeFrame(); if (active && !sim && bux.on()) bux.drawLate(g2); }   // R449
+  function loupeFrame() {
     if (!active) { loupe.reset(); return; }
     LAY.sim = !!sim; if (sim || !getLoupe()) { LI.placing = false; loupe.frame(LI, LAY); return; }
     const fingers = ptrs.size + (drag && !ptrs.has(drag.pid) ? 1 : 0); let ok = false; LI.tx = LI.ty = null; LI.ok = true; LI.text = '';
@@ -1092,7 +1093,7 @@ export function createBuildMode({ getClipSrc = null, getAudio = () => null, verk
       if (drag && drag.part) {   // klassisk: drar en del (fra delebrettet eller en plassert)
         const tr = tray.getBoundingClientRect();
         if (!(drag.y > tr.top - root.getBoundingClientRect().top)) {
-          ok = true; LI.x = drag.x; LI.y = drag.y; LI.kind = 'del';
+          ok = true; LI.x = drag.x; LI.y = drag.y; LI.kind = 'del'; LI.own = false;
           let s = null; if (getSnap()) { s = snapPoint(active, drag.part.u, drag.part.v, { snap: true, grid: curGrid(), snapR: snapRn() }); const q = toScreen(view, W, H, s.u, s.v); LI.tx = q.x; LI.ty = q.y; }
           LI.text = partLine(T, s, s ? s.u : drag.part.u, s ? s.v : drag.part.v);
         }
@@ -1100,7 +1101,7 @@ export function createBuildMode({ getClipSrc = null, getAudio = () => null, verk
         let got = false;
         if (bux.on() && bux.touchInto(LT)) got = true; else if (grid.touchInto(LT)) got = true;
         else if (gest && gest.kind === 'pan' && !gest.moved && ptrs.size === 1 && holdReached(gest.tn, performance.now()) && grid.holdInto(LT, gest.x, gest.y)) got = true;
-        if (got) { ok = true; LI.x = LT.x; LI.y = LT.y; LI.kind = LT.kind; LI.ok = LT.ok; LI.text = LT.text; if (LT.tu != null) { const q = toScreen(view, W, H, LT.tu, LT.tv); LI.tx = q.x; LI.ty = q.y; } }
+        if (got) { ok = true; LI.x = LT.x; LI.y = LT.y; LI.kind = LT.kind; LI.ok = LT.ok; LI.own = LT.kind === 'spøkelsesstav'; LI.text = LI.own ? '' : LT.text; /* R449: staven har sin egen ring og lapp */ if (LT.tu != null) { const q = toScreen(view, W, H, LT.tu, LT.tv); LI.tx = q.x; LI.ty = q.y; } }
       }
     }
     LI.fingers = ok ? 1 : fingers; LI.placing = ok;
@@ -2096,7 +2097,7 @@ export function createBuildMode({ getClipSrc = null, getAudio = () => null, verk
     brk: () => ({ ...brkSt }),   // R337: til tester (brudd, pauser, løft, føttene i planken i 2D: under2d > 0)
     runInfo: () => ({ dirty: dirtyKeys({ sim, simAcc, simMarks, simDone, simBreaks, simWhy, simHelp, confetti, breakAt, loadMore, winSolved, winOver, replaying, recorder, ghostRec, gPeaks, gSum, gSpeed }), ghost: ghostVisible({ ghostRec, replaying, simDone, sim, on: getGhost() }), sim: !!sim, done: simDone, replaying, simSigned: root.classList.contains('sim') }),   // R112: til tester
     myb,   // R370: til tester
-    say: (m) => !!active && (sim ? (sayV.hide(), true) : sayV.show(m)),   /* mens broen prøves og resultatet vises, står det samme i hint-linja og på kortet */   /* R395 */ clipFrame: () => clipV?.frame(), clip: { start: () => clipStart(), get on() { return !!clip; }, get ok() { return clipOk(); }, get view() { return clipV; } }, startReplay: () => !!active && startReplay(), get replaying() { return replaying; }, record: (id) => recs.get(id) || null, importText: (t) => !!active && doImport(t), shareCopy: () => !!active && (shareAct.copy(), true), sharePaste: () => !!active && (shareAct.paste(), true),   /* R270: KODE og LIM INN ligger i ⚙ */ clearBuild: () => act.clearAll(), hasBuilt: () => !!active && hasBuilt(getB(active)), setLoad: (id) => { if (!active || sim || !loadList().includes(id)) return false; loadSel.set(active.id, id); labels(); trayRender(); return true; },   /* R261 */ exportText: () => (active ? exportAny(getB(active), exportCode) : null),   // R50: til tester (node og Playwright)
+    say: (m) => !!active && (sim ? (sayV.hide(), true) : sayV.show(m)),   /* mens broen prøves og resultatet vises, står det samme i hint-linja og på kortet */   /* R395 */ clipFrame: () => { if (active && !sim && inWorld() && getClipSrc) loupe.under(getClipSrc(), W, H); clipV?.frame(); },   /* 3D-bildet er nettopp tegnet: hjørneglasset (R449) og klippet (R447) */ clip: { start: () => clipStart(), get on() { return !!clip; }, get ok() { return clipOk(); }, get view() { return clipV; } }, startReplay: () => !!active && startReplay(), get replaying() { return replaying; }, record: (id) => recs.get(id) || null, importText: (t) => !!active && doImport(t), shareCopy: () => !!active && (shareAct.copy(), true), sharePaste: () => !!active && (shareAct.paste(), true),   /* R270: KODE og LIM INN ligger i ⚙ */ clearBuild: () => act.clearAll(), hasBuilt: () => !!active && hasBuilt(getB(active)), setLoad: (id) => { if (!active || sim || !loadList().includes(id)) return false; loadSel.set(active.id, id); labels(); trayRender(); return true; },   /* R261 */ exportText: () => (active ? exportAny(getB(active), exportCode) : null),   // R50: til tester (node og Playwright)
     mat: mcourse, lab: lab ? { go: labGo, gap: labGap, resetSite: (id) => { const s = labSites.find((q) => q.id === id); return s ? labReset(s, 'kode') : false; }, resetAll: labResetAll, get reached() { return [...lab.reached]; }, sites: labSites.map((q) => q.id), line: () => (active ? labLine() : ''), info: () => (active ? labInfo() : null), get home() { return lab.moved; } } : null,   // R67: til tester
     state: () => ({ active: active?.id || null, view: view ? { scale: view.scale, cu: view.cu, cv: view.cv, oy: view.oy || 0, W, H } : null, builds: [...builds].map(([k, b]) => ({ id: k, have: b.have.length, placed: b.placed.length, links: b.links.length, parts: b.placed.map((p) => ({ id: p.id, u: p.u, v: p.v, rot: p.rot })) })) }),
   };

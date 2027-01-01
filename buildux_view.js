@@ -204,8 +204,11 @@ export function createBuildUx(ctx) {
     if (!g.ok && g.why && g.why !== 'out') return errMsg(g.why);
     return T('grid.rodInfo', { mat: matName(T, g.mat, !!ctx.getReal?.()), len: COMMA(g.len), cost: g.cost });
   }
+  // R449: lappen ved staven tegnes etter at hjørneglasset har kopiert bildet, så den ikke havner inni glasset
+  let late = null;
+  function drawLate(g2) { const f = late; late = null; if (f && on() && ghost && ghost.show) f(g2); }
   function draw(sx, tNow, g2) {
-    if (!on()) return;
+    late = null; if (!on()) return;
     updateBubble(sx); land.draw(sx, tNow, g2); mir.draw(sx, tNow, g2); mir.place(sx);
     const gs = gspec();
     if (st && st.kind === 'node' && st.moved && gs.glow !== 'off' && glow.length) {   // R200: stedene staven kan festes til lyser opp (og dempes ellers)
@@ -218,7 +221,7 @@ export function createBuildUx(ctx) {
       g2.strokeStyle = col; g2.lineWidth = w + 5; g2.beginPath(); g2.moveTo(pa.x, pa.y); g2.lineTo(pb.x, pb.y); g2.stroke();
       g2.strokeStyle = ok ? m.color : '#8a3a2a'; g2.lineWidth = w; g2.beginPath(); g2.moveTo(pa.x, pa.y); g2.lineTo(pb.x, pb.y); g2.stroke(); g2.restore();
       g2.beginPath(); g2.arc(pb.x, pb.y, 13, 0, 7); g2.strokeStyle = col; g2.lineWidth = 3; g2.stroke();
-      tag(g2, ghostText(ghost), Math.min(Math.max(90, (pa.x + pb.x) / 2), ctx.width() - 90), Math.max(ctx.topY() + 18, Math.min(pa.y, pb.y) - 26), col);
+      late = (g) => tag(g, ghostText(ghost), Math.min(Math.max(90, (pa.x + pb.x) / 2), ctx.width() - 90), Math.max(ctx.topY() + 18, Math.min(pa.y, pb.y) - 26), col);
     }
     if (hand) {
       if (hand.t0 == null) hand.t0 = tNow; const a = sx(hand.p.a.u, hand.p.a.v), b = sx(hand.p.b.u, hand.p.b.v), h = handAt(tNow - hand.t0, a, b);
@@ -386,7 +389,7 @@ export function createBuildUx(ctx) {
     mirrorOk: () => mir.availSheet(), mirror: (how) => !!mir.mirror(how),   // R272: speil fra ⚙
     land, topPx: () => land.topPx() ?? (innerHeight <= 520 ? BUX_TOP_LAND : BUX_TOP), botPx: () => land.botPx() ?? (innerHeight <= 520 ? BUX_BOT_LAND : BUX_BOT), insets: () => land.insets(),
     get site() { return site(); },
-    mir, on, wanted, layout, frame, draw, touchInto, down, move, up, cancel, tap, hint, onTry, onResult, reset, invalidate, sheet,
+    mir, on, wanted, layout, frame, draw, drawLate, touchInto, down, move, up, cancel, tap, hint, onTry, onResult, reset, invalidate, sheet,
     get ghost() { return ghost; }, get dragging() { return !!st; }, get handOn() { return !!hand; }, get timer() { return timer; }, get timerSite() { return timerSite; }, replayHand: () => { const p = handPath(site(), G()); if (p && !hand && !G().rods.some((r) => !r.deck)) hand = { p, t0: null }; }, skipHand: () => endHand('hoppet over'), showHand: maybeHand, bubbleEl,
   };
 }
