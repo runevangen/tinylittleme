@@ -38,6 +38,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R456 · Fra Rune: avisforside når broen holder (v2.532)
+**Krav (Runes valg fra tre skisser):** A, en gammeldags avis med navnet GULVPOSTEN, ekte bilde fra turen og en overskrift som varierer. Vises hver gang broen holder. Den lange teksten øverst er borte, detaljene ligger bak ⓘ. Ryker en tyngre sekk, står det som før hva som røk.
+
 ### [x] R455 · Fra Rune: «dette har jeg lyst til» i rommene (skisser godkjent)
 **Bakgrunn:** broen skal ta Tiny til et sted som ellers ikke kan nås, og der skal det skje noe gøy. Ett ønskemål per rom, i tillegg til målet som finnes i dag (Runes valg).
 **Krav (Runes valg fra skissene):** (1) hente noe: broen må tåle turen begge veier, og sekken er tyngre hjem; (2) se ut av vinduet: kameraet svinger ut og viser en hage som bare ses herfra; (3) vaske støv høyt oppe: gå fram og tilbake på karmen til den er ren og sola slipper inn. Taklampa er ikke valgt.
@@ -54,6 +57,7 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 **Bakgrunn/Krav:** samme `road` og materialroller i alle rom, med last og poenggrense målt på nytt. **Ferdig når:** som R451, for hvert rom.
 
 ### [ ] R453 · Fra Rune: nye brotyper, flere løsninger per sted og nye utfordringer (skisser godkjent)
+**Avklart med Rune 01.01.2027:** først i Verkstedet (de tre gapene), runde 1 er buebro, hengebro og kranbro, så vindebro, svingbro og fjærbro, så Pause og Gapet endrer seg. Ett merke per type og gap, og små tegninger bak ⓘ av typene som er mulige der. Målt: alle tre kan holde MONSTERSEKK på gap 1 og 2 når veggene får fester, mens en flat bro ryker; på gap 3 må hengebro og kranbro tilpasses.
 **Krav:** seks brotyper: buebro, hengebro, kranbro, vindebro, svingbro, fjærbro. Merke for hver måte et sted er løst på. Utfordringer: Pause (Tiny stopper midt på og setter ned sekken) og Gapet endrer seg (kanten sklir ut etter hver runde, bygg til). Ikke vind.
 
 ### [x] R454 · Fra Rune: roboten ved målet blir kunden (v2.528)

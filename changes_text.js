@@ -1,6 +1,7 @@
 // R146: NYTT-menyen på to språk. id (fra changes_data.js) → [kortere norsk tittel eller null (da brukes title i changes_data.js), engelsk tittel, engelsk «slik tester du»].
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
+  'r456-avis': [null, 'The newspaper THE FLOOR POST appears when the bridge holds, with a photo of Tiny on your bridge.', 'Open the Building school, place 4. Build a bridge and tap TRY. Tap HEAVIER PACK for a new headline, and tap the paper to put it away.'],
   'r455-vask': [null, 'The workshop: clean the dusty window with a rag and let the sun in.', 'Open level 9, the workshop, and get up on the first shelf. Build the bridge over the gap. Tap TAKE by the rag, and walk along the window across the bridge and back.'],
   'r455-vindu': [null, 'Kids room: look out of the window at a garden with a new surprise every time.', 'Open the kids room and build the bridge over the toy bin. Go to the desk, hold GRAB and climb the curtain to the window sill. Stand still by the glass. Walk away and come back, and there is something new in the garden.'],
   'r455-tv': [null, 'Living room: fetch the battery across the bridge, and the TV turns on.', 'Open the living room and build the bridge from the sofa to the coffee table. Go to the TV bench and tap TAKE by the battery. Carry it home across the bridge to the remote on the sofa. If the bridge breaks: tap BUILD and make it stronger.'],

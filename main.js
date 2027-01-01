@@ -4391,6 +4391,10 @@ function worldFrame(dt) {   // R303: verden tegnes ekte, men spillet står still
     camera.up.set(0, 1, 0); camera.position.set(v.pos[0], v.pos[1], v.pos[2]); camera.lookAt(v.look[0], v.look[1], v.look[2]); camera.updateMatrixWorld();
   }
   hero3dFrame(site, bld.world.fig?.() || null, dt);
+  const ns = bld.newsShot(camera.aspect); if (ns) {   // R456: ett bilde til avisen, tatt med eget kamera rett før spillets eget bilde (ingen ser det)
+    const q = camera.quaternion.clone(), at = camera.position.clone(), fov = camera.fov; camera.fov = ns.fov; camera.updateProjectionMatrix(); camera.position.set(...ns.pos); camera.lookAt(...ns.look); camera.updateMatrixWorld();
+    renderer.render(scene, camera); ns.take(renderer.domElement); camera.fov = fov; camera.updateProjectionMatrix(); camera.position.copy(at); camera.quaternion.copy(q); camera.updateMatrixWorld();
+  }
   renderer.render(scene, camera);
   bld.clipFrame();   // R447: bildet er tegnet, ta det med i klippet
 }
