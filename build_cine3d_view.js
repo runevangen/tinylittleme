@@ -122,13 +122,14 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
       } else if (!p.broken) put(sx + p.u, sy + p.v, z, p.rot || 0, t.w, hh, dep, col, p.stress || 0, true, bitKey(pi));
     }
     glowNow = 0; kd = atlas && texOn() ? KIND.rope : KIND.plain; ku = 0; kt = 1;
+    let li = 1000, lk = 0; const key = () => bitKey(li, lk >> 6, lk++ & 63);   // R458: tau, hjul, VINSJ og snorer jevnes ut mellom fysikkstegene som resten av broen
     for (const l of pose.links || []) {   // tau, strikk, fjær og trinse: tynne snorer foran
-      if (l.broken || !(l.kind === 'rope' || l.kind === 'band' || l.kind === 'spring' || l.kind === 'pulley')) continue;
+      li++; lk = 0; if (l.broken || !(l.kind === 'rope' || l.kind === 'band' || l.kind === 'spring' || l.kind === 'pulley')) continue;
       if (l.path) {   // R441: tauet over hjulene, og hvert hjul som to kryssede plater (åttekant)
-        for (const q of ropeBits(l.path)) put(sx + q.u, sy + q.v, bz + bd / 2, q.a, q.len + 0.05, 0.14, 0.14, ROPE_COL, l.stress || 0);
-        const k0 = kd; kd = KIND.plain; for (const w of l.path.slice(1, -1)) { for (const a of [0, Math.PI / 4, Math.PI / 2, Math.PI * 3 / 4]) put(sx + w.u, sy + w.v, bz + bd / 2, a, WHEEL.r * 1.85, WHEEL.r * 0.77, 0.2, HUB_COL, 0); put(sx + w.u, sy + w.v, bz + bd / 2 + 0.08, 0, 0.18, 0.18, 0.16, AXLE_COL, 0); } for (const i of l.winch || []) put(sx + l.path[i].u, sy + l.path[i].v, bz + bd / 2, 0, WINCH.r * 2.6, WINCH.r * 2, 0.5, ROPE_COL, 0); kd = k0; continue;
+        for (const q of ropeBits(l.path)) put(sx + q.u, sy + q.v, bz + bd / 2, q.a, q.len + 0.05, 0.14, 0.14, ROPE_COL, l.stress || 0, false, key());
+        const k0 = kd; kd = KIND.plain; for (const w of l.path.slice(1, -1)) { for (const a of [0, Math.PI / 4, Math.PI / 2, Math.PI * 3 / 4]) put(sx + w.u, sy + w.v, bz + bd / 2, a, WHEEL.r * 1.85, WHEEL.r * 0.77, 0.2, HUB_COL, 0, false, key()); put(sx + w.u, sy + w.v, bz + bd / 2 + 0.08, 0, 0.18, 0.18, 0.16, AXLE_COL, 0, false, key()); } for (const i of l.winch || []) put(sx + l.path[i].u, sy + l.path[i].v, bz + bd / 2, 0, WINCH.r * 2.6, WINCH.r * 2, 0.5, ROPE_COL, 0, false, key()); kd = k0; continue;
       }
-      const a = l.a, b = l.w || l.b, du = b.u - a.u, dv = b.v - a.v; put(sx + (a.u + b.u) / 2, sy + (a.v + b.v) / 2, sz + depth / 2 - 0.1, Math.atan2(dv, du), Math.hypot(du, dv), 0.08, 0.08, colOf('rope', false), l.stress || 0);
+      const a = l.a, b = l.w || l.b, du = b.u - a.u, dv = b.v - a.v; put(sx + (a.u + b.u) / 2, sy + (a.v + b.v) / 2, sz + depth / 2 - 0.1, Math.atan2(dv, du), Math.hypot(du, dv), 0.08, 0.08, colOf('rope', false), l.stress || 0, false, key());
     }
     glowNow = 0; kd = KIND.plain; obs.length = no; nCars = (cars || []).length;
     for (const cp of cars || []) {   // R328: bare en last som faktisk er et kjøretøy (c3Load = 'vehicle'): kasse og fire hjul. Tiny med sekk (også «Tung sekk») er 3D-tiny, aldri en bil

@@ -38,6 +38,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R458 · Fra tester: Rune: tau og andre deler sitter fast når broen svaier (v2.539)
+Feilen var bare i tegningen: delene i en knute gynget hver for seg. Nå har hver knute ett felles svai (`test_knutesvai.mjs`, alle åtte materialsteder). Gjelder alle broer.
+
 ### [x] R457 · Fra tester: Rune: veien tegnes rett mens du bygger (v2.537)
 «Løs ende» (R431) vises bare når veien når helt over, men ikke er festet ytterst.
 

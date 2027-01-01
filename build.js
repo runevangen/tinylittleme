@@ -33,7 +33,7 @@ import { createTension, topLoad, matOfType, hushLine, comicLine, runLine } from 
 import { SACK, sackK, sackSize, sackNext, sackAsks, sackResult, saveSack, sackBest, sackPips, sackBreakInfo, sackFellText, sackBonus } from './build_sack_logic.js';
 import { chJudge } from './challenge_logic.js';   // R409
 import { drawBang, bangOf } from './build_bang_view.js';   // R406   // R277: figuren med sekk som vokser
-import { createSway } from './build_sway_logic.js';   // R257: broen gynger litt etter lasten (bare tegningen)
+import { createSway, pinEnds } from './build_sway_logic.js';   // R257: broen gynger litt etter lasten (bare tegningen)
 import { createJuice, carPose, surfaceAt } from './build_juice_logic.js';
 import { STRAIN, createStrain, strainSpots, strainLog } from './build_strain_logic.js';   // R340: belastningen synes uten fargeskift (sprekker, gnister, frynser)
 import { drawStrain, drawStrainBits } from './build_strain_view.js';   // R257: risting, flis og bil med hjul (bare tegningen)
@@ -1253,9 +1253,9 @@ export function createBuildMode({ onHeavyBreak = null, getClipSrc = null, getAud
   }
   const mixCol = (hex, k) => { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return `rgb(${Math.round(r + (230 - r) * k)},${Math.round(g * (1 - k * 0.8))},${Math.round(b * (1 - k * 0.8))})`; };
   function drawSim(S, sx) {
-    const solid = !!sim.fam && SOLID.maxDeg > 0, realPose = sim.pose(), swPose = simBreaks.length ? realPose : sway.apply(realPose, frameDt),   /* R262: ingen gynging etter et brudd (fallende deler skal ikke henge etter) */ rawPose = simDone ? swPose : famPose(swPose, tNow), bk = solid ? 1 : bendK();   // R250: i Familie tegnes stavene solide (ingen overdrevet bøy)   // R247: deler i varsel rister og siger litt (bare tegningen)
+    const solid = !!sim.fam && SOLID.maxDeg > 0, realPose = sim.pose(), swPose = simBreaks.length ? realPose : sway.apply(realPose, frameDt, { hold: !!sim.state.hoist?.on }),   /* R262: ingen gynging etter et brudd (fallende deler skal ikke henge etter) */ rawPose = simDone ? swPose : famPose(swPose, tNow), bk = solid ? 1 : bendK();   // R250: i Familie tegnes stavene solide (ingen overdrevet bøy)   // R247: deler i varsel rister og siger litt (bare tegningen)
     if (bendSim !== sim) { bendSim = sim; bendRest = captureRest(rawPose); weakSeen = false; if (bk > 1) logEv('bygg', `bøyning forsterket ${bk}× i prøven`); }
-    const pose0 = bendPose(rawPose, bendRest, bk), pose1 = solid ? solidPose(pose0, SOLID.maxDeg) : pose0, pose = swing?.on ? swingPose(pose1, swingAt(swing.t)) : pose1; c3Pose = c3v.on ? pose1 : null; if (c3Pose) { c3PoseIp.n = simIp.n; c3PoseIp.a = simIp.a; } const sc = view.scale, stressOn = getStress(), lm = loadMap(pose);   // R220: tegnet bøyning = hvile + forsterkning × virkelig forskyvning (fysikken er uendret)
+    const pose0 = bendPose(rawPose, bendRest, bk), pose1 = solid ? pinEnds(solidPose(pose0, SOLID.maxDeg), swPose) : pose0 /* R458 */, pose = swing?.on ? swingPose(pose1, swingAt(swing.t)) : pose1; c3Pose = c3v.on ? pose1 : null; if (c3Pose) { c3PoseIp.n = simIp.n; c3PoseIp.a = simIp.a; } const sc = view.scale, stressOn = getStress(), lm = loadMap(pose);   // R220: tegnet bøyning = hvile + forsterkning × virkelig forskyvning (fysikken er uendret)
     const gOn = !!gPeaks && !replaying && (getGridStress() || !!sim.bro) && isGrid(getB(active)), gamma = getGridGamma(), gLive = gOn && !simDone && sim.axial ? loadsNow(sim.axial()) : null;   // R73: farge etter belastning i rutenett-modus (nå under prøven, toppen etter)
     const gR = (id) => (gOn ? (simDone ? gPeaks.peaks.get(id) : gLive?.get(id)) : null);
     if (ghostVisible({ ghostRec, replaying, simDone, sim, on: getGhost() })) drawGhost(g2, ghostPose(ghostRec, Math.round(sim.t / DT)), sx, sc);   // R50: forrige prøve som spøkelse
