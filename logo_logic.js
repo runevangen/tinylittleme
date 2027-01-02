@@ -6,7 +6,7 @@ export const LOGO = {
   menu: 'logo-mork.png',        // hovedmenyen har mørk bakgrunn: hvit tekst
   splash: 'logo-mork.png',      // lasteskjermen er mørk
   ratio: 335 / 208,             // bredde / høyde på logofilene
-  splashMaxMs: 6000,            // lasteskjermen lukkes uansett etter dette (også hvis menyen aldri kommer)
+  splashMaxMs: 15000,           // lasteskjermen lukkes uansett etter dette (også hvis menyen aldri kommer)
   splashMinMs: 700,             // vises minst så lenge (så den ikke blinker forbi)
   arriveMs: 450,                // R417: er Tiny på broen synlig, får den gå fram til flagget først
   fadeMs: 350,

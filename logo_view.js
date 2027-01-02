@@ -17,7 +17,7 @@ export function createLogo({ doc = document, win = window, logEv = () => {}, get
   }
   function schedule() {
     if (st.closed) return; if (st.timer) win.clearTimeout(st.timer);
-    if (st.shown) win.__load?.(1);   // R417: Tiny når flagget
+    if (st.shown) win.__load?.done();   // R417: Tiny når flagget
     const d = Math.max(splashCloseDelay({ elapsed: now() - st.t0, menuShown: st.shown }), st.shown && win.__loadShown ? LOGO.arriveMs : 0);
     st.timer = win.setTimeout(() => closeSplash(st.shown ? st.why || 'menyen vises' : 'tidsfrist'), d);
   }

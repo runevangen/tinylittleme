@@ -212,12 +212,13 @@
   #loadw{width:min(340px,86vw);text-align:center;color:#fff;font-family:system-ui,sans-serif;opacity:0;transition:opacity .25s}#loadw.on{opacity:1}
   #loadb{position:relative;height:118px;overflow:hidden}
   #loadb .cl{position:absolute;bottom:0;width:15%;height:36px;background:#5c7a4a;border-top:6px solid #86a86b;border-radius:3px 3px 0 0}#loadb .cl.r{right:0}#loadb .cl.l{left:0}
-  #loadb .pl{position:absolute;bottom:26px;height:10px;width:6.4%;background:#c98b4e;border:1.5px solid #7a4e22;border-radius:2px;opacity:0;transform:translateY(-14px);transition:opacity .18s,transform .18s}#loadb .pl.on{opacity:1;transform:none}
+  #loadr{position:absolute;inset:0;overflow:hidden;transform:translateX(-86%)}#loadr>div{position:absolute;inset:0;transform:translateX(86%)}
+  #loadb .pl{position:absolute;bottom:26px;height:10px;width:6.4%;background:#c98b4e;border:1.5px solid #7a4e22;border-radius:2px}
   #loadb .fl{position:absolute;right:3%;bottom:36px;width:10%;height:66px;border-left:4px solid #e6edf5}#loadb .fl::after{content:'';position:absolute;left:0;top:2px;width:28px;height:20px;background:#22c55e;clip-path:polygon(0 0,100% 0,72% 50%,100% 100%,0 100%)}
-  #loadt{position:absolute;left:0;bottom:33px;width:100%;transform:translateX(0);transition:transform .45s linear}#loadt svg{display:block;width:62px;height:74px;margin-left:-6px;transform-origin:50% 95%;animation:loadbob .32s ease-in-out infinite alternate}#loadw.done #loadt svg{animation:none}
+  #loadt{position:absolute;left:0;bottom:33px;width:100%}#loadt svg{display:block;width:62px;height:74px;margin-left:-6px;transform-origin:50% 95%;animation:loadbob .32s ease-in-out infinite alternate}#loadw.done #loadt svg{animation:none}
   @keyframes loadbob{from{transform:rotate(-4deg)}to{transform:rotate(4deg) translateY(-4px)}}
-  #loadp{font-size:30px;font-weight:800;margin-top:10px;font-variant-numeric:tabular-nums}#loads{font-size:16px;opacity:.8;margin-top:2px}
-  @media (orientation:landscape) and (max-height:520px){#splash img{max-height:34vh}#loadp{font-size:24px;margin-top:6px}}
+  #loadp{font-size:30px;line-height:36px;height:36px;overflow:hidden;font-weight:800;margin-top:10px;font-variant-numeric:tabular-nums}#loadp i{display:block;font-style:normal;height:inherit}#loadn{height:inherit}#loads{font-size:16px;opacity:.8;margin-top:2px;font-variant-numeric:tabular-nums}
+  @media (orientation:landscape) and (max-height:520px){#splash img{max-height:34vh}#loadp{font-size:24px;line-height:30px;height:30px;margin-top:6px}}
   #start{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom);background:radial-gradient(ellipse at 50% 35%,#2b3550cc,#141a2cf2);backdrop-filter:blur(5px);color:#fff;text-align:center;touch-action:manipulation}
   #start h1{margin:0;font:800 clamp(34px,9vw,56px)/1 Georgia,serif;font-style:italic;color:#ffd9a0;text-shadow:0 3px 14px #0008}
   #start .tag{max-width:min(420px,88vw);font:500 15px/1.4 system-ui;color:#dfe6f5;margin:0 0 14px}
@@ -340,22 +341,80 @@
 </head>
 <body>
 <div id="splash"><img id="splashimg" alt="tinylittleme" width="335" height="208">
-  <div id="loadw" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div id="loadb"><div class="cl l"></div><div class="cl r"></div><div class="fl"></div><div id="loadt"><svg class="shero hi" viewBox="0 0 80 96" aria-hidden="true"><ellipse cx="40" cy="92" rx="22" ry="4" fill="#0004"/><path d="M26 54 L12 62" stroke="#f2c29b" stroke-width="7" stroke-linecap="round"/><path d="M54 54 L68 44" stroke="#f2c29b" stroke-width="7" stroke-linecap="round"/><rect x="27" y="48" width="26" height="30" rx="9" fill="#d9692a"/><rect x="27" y="48" width="26" height="6" rx="3" fill="#1f9a94"/><rect x="29" y="74" width="9" height="16" rx="4" fill="#35475a"/><rect x="42" y="74" width="9" height="16" rx="4" fill="#35475a"/><circle cx="40" cy="30" r="20" fill="#f2c29b"/><path d="M19 27 Q20 5 40 6 Q60 5 61 27 Q50 20 40 21 Q30 20 19 27Z" fill="#f0b530"/><path d="M19 27 Q30 20 40 21 Q50 20 61 27" stroke="#c98f1c" stroke-width="2" fill="none"/><circle cx="40" cy="12" r="3.5" fill="#fff6c8"/><circle cx="33" cy="32" r="3" fill="#222"/><circle cx="47" cy="32" r="3" fill="#222"/><path d="M32 41 Q40 49 48 41" stroke="#222" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></div></div><div id="loadp">0 %</div><div id="loads"></div></div></div>
-<script>
-// R417: lasteskjermen viser hvor langt det er igjen. window.__load(0–1) flytter Tiny; bare framover. Vises først når det har tatt et halvt sekund.
-(function () {
-  var w = document.getElementById('loadw'), b = document.getElementById('loadb'), t = document.getElementById('loadt'), P = document.getElementById('loadp'), S = document.getElementById('loads'), N = 11, pl = [], at = 0, en = false;
-  try { var ks = Object.keys(localStorage), l = JSON.parse(localStorage.getItem('tlm.lang') || 'null'); en = l ? l === 'en' : !ks.some(function (k) { return /^tlm\.(cleared|progress|storySeen|badges|fr\.hints|stats|difficulty)/.test(k); }) && !/^(nb|nn|no|sv|da)\b/i.test((navigator.languages || [navigator.language])[0] || ''); } catch (e) { /* uten lagring */ }
-  var TX = en ? ['Loading the game …', 'Getting the room ready …', 'Ready!'] : ['Henter spillet …', 'Gjør klar rommet …', 'Klart!'];
-  w.setAttribute('aria-label', en ? 'Loading' : 'Laster'); S.textContent = TX[0];
-  for (var i = 0; i < N; i++) { var d = document.createElement('div'); d.className = 'pl'; d.style.left = (15 + i * 70 / N) + '%'; b.insertBefore(d, t); pl.push(d); }
-  window.__load = function (p) {
-    p = Math.min(1, p); if (!(p > at)) return; at = p; var n = Math.floor(p * 100);
-    t.style.transform = 'translateX(' + (p * 78) + '%)'; P.textContent = n + ' %'; w.setAttribute('aria-valuenow', n); S.textContent = TX[p >= 1 ? 2 : p >= 0.8 ? 1 : 0];
-    for (var i = 0; i < N; i++) if (p * 78 + 14 > 15 + i * 70 / N) pl[i].className = 'pl on';
-    if (p >= 1) w.className += ' done';
+  <div id="loadw" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div id="loadb"><div class="cl l"></div><div class="cl r"></div><div class="fl"></div><div id="loadr"><div></div></div><div id="loadt"><svg class="shero hi" viewBox="0 0 80 96" aria-hidden="true"><ellipse cx="40" cy="92" rx="22" ry="4" fill="#0004"/><path d="M26 54 L12 62" stroke="#f2c29b" stroke-width="7" stroke-linecap="round"/><path d="M54 54 L68 44" stroke="#f2c29b" stroke-width="7" stroke-linecap="round"/><rect x="27" y="48" width="26" height="30" rx="9" fill="#d9692a"/><rect x="27" y="48" width="26" height="6" rx="3" fill="#1f9a94"/><rect x="29" y="74" width="9" height="16" rx="4" fill="#35475a"/><rect x="42" y="74" width="9" height="16" rx="4" fill="#35475a"/><circle cx="40" cy="30" r="20" fill="#f2c29b"/><path d="M19 27 Q20 5 40 6 Q60 5 61 27 Q50 20 40 21 Q30 20 19 27Z" fill="#f0b530"/><path d="M19 27 Q30 20 40 21 Q50 20 61 27" stroke="#c98f1c" stroke-width="2" fill="none"/><circle cx="40" cy="12" r="3.5" fill="#fff6c8"/><circle cx="33" cy="32" r="3" fill="#222"/><circle cx="47" cy="32" r="3" fill="#222"/><path d="M32 41 Q40 49 48 41" stroke="#222" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></div></div><div id="loadp"><div id="loadn"><i>0 %</i></div></div><div id="loads"></div></div></div>
+<script id="loadcore">
+// R463: lasteindikatoren. Fasene kommer i fast rekkefølge, og hver får plass etter hvor lang tid den tok sist på denne telefonen (est, ms). Ren logikk, testes i test_lasting.mjs.
+// Banen er punkter [verdi 0–1, tid]: den peker alltid på det neste som skal bli ferdig. Visningen gir banen til nettleserens animasjonslag, så Tiny går videre også mens hovedtråden er opptatt.
+function loadCore(est, now) {
+  var PH = ['kode', 'start', 'rom', 'bygg', 'varm'], END = 0.97, TOP = 0.0011, path = [[0, now()]], ph = null, t0 = now(), lo = 0, hi = 0, real = 0, took = {}, cum = null, st = [], stT = 0, last = 0, fin = false;
+  function at(t) { if (t == null) t = now(); for (var i = 1; i < path.length; i++) if (t < path[i][1]) { var a = path[i - 1], b = path[i]; return a[0] + (b[0] - a[0]) * Math.max(0, t - a[1]) / Math.max(1, b[1] - a[1]); } return path[path.length - 1][0]; }
+  function glide(pts) { var t = now(), v = at(t), p = [[v, t]]; pts.forEach(function (q) { var b = p[p.length - 1], x = Math.max(b[0], q[0]); p.push([x, Math.max(t + Math.max(1, q[1]), b[1] + (x - b[0]) / TOP)]); }); path = p; return path; }   // TOP: høyeste fart, så en fase som går fortere enn ventet, ikke gir et hopp
+  function close() { if (ph) took[ph] = Math.round(now() - t0); }
+  // mot neste milepæl på ventet tid; tar det lengre, går Tiny saktere videre i stedet for å stå bom fast, men aldri forbi milepælen
+  function toward(a, b, ms) { ms = Math.max(120, ms); return glide([[a + (b - a) * 0.85, ms], [a + (b - a) * 0.95, ms * 2.5], [a + (b - a) * 0.99, ms * 8]]); }
+  var me = {
+    at: at, took: took, steps: st, path: function () { return path; }, phase: function () { return ph; }, done: function () { return fin; },
+    go: function (p) {                                   // ny fase: resten av broen deles på fasene som er igjen
+      if (fin || PH.indexOf(p) <= PH.indexOf(ph)) return null; close(); ph = p; t0 = now(); last = 0; real = lo = Math.max(real, hi, at());
+      var sum = 0; PH.forEach(function (q, i) { if (i >= PH.indexOf(p)) sum += Math.max(q === p ? 60 : 0, est[q] || 0); });
+      hi = lo + (END - lo) * Math.max(60, est[p] || 0) / sum; return p === 'start' || p === 'bygg' ? toward(lo, hi, est[p] || 400) : glide([[lo, 200]]);
+    },
+    part: function (f) {                                 // målt andel (0–1) av fasen: byte som er hentet
+      var t = now(); f = Math.min(1, f); if (fin || (f < 1 && t - last < 140)) return null; last = t; real = Math.max(real, lo + (hi - lo) * f); return glide([[real, 320]]);
+    },
+    plan: function (w) { var s = 0; cum = [0]; w.forEach(function (x) { s += Math.max(1, x); cum.push(s); }); cum = cum.map(function (x) { return x / s; }); },
+    step: function (i) {                                 // i steg av forvarmingen er ferdige: gå mot neste
+      var t = now(); if (fin || ph !== 'varm' || !cum) return null; if (i > 0) st[i - 1] = Math.round(t - stT); stT = t; if (i >= cum.length - 1) return glide([[hi, 200]]);
+      real = Math.max(real, lo + (hi - lo) * cum[i]); return toward(real, lo + (hi - lo) * cum[i + 1], (est.varm || 2000) * (cum[i + 1] - cum[i]));
+    },
+    finish: function (ms) { if (fin) return null; close(); fin = true; return glide([[1, ms || 350]]); }
   };
-  setTimeout(function () { if (at < 1) { w.className += ' on'; window.__loadShown = true; } }, 500);
+  return me;
+}
+// Hvor lenge fasene ventes å ta: målt sist (samme brett, samme versjon i mellomlageret eller ikke), ellers et anslag.
+function loadEst(mem, key, v, o) {
+  var m = mem || {}, r = (m.rom || {})[key] || {}, any = m.sist || {}; function n(x, d) { return x > 0 && x < 60000 ? x : d; }
+  return { kode: m.v === v ? n(m.varmt, 250) : n(m.kaldt, 3000), start: n(m.start, 350), rom: o && o.next ? n(r.rom, 2500) : 0, bygg: n(r.bygg, n(any.bygg, 1200)), varm: o && o.menu ? 0 : n(r.varm, n(any.varm, 2500)), steg: r.steg || null };
+}
+function loadSave(mem, key, v, took, steg) {
+  var m = mem || {}, c = m.v === v, r; m.rom = m.rom || {}; r = m.rom[key] = m.rom[key] || {}; if (took.kode) m[c ? 'varmt' : 'kaldt'] = took.kode; m.v = v; if (took.start) m.start = took.start;
+  ['rom', 'bygg', 'varm'].forEach(function (k) { if (took[k]) r[k] = took[k]; }); if (steg && steg.length) r.steg = steg; m.sist = { bygg: r.bygg, varm: r.varm || (m.sist || {}).varm }; return m;
+}
+</script>
+<script>
+// R417/R463: lasteskjermen: Tiny går over broen, med prosent og hva som skjer. Vises først når det har tatt et halvt sekund.
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, w = $('loadw'), t = $('loadt'), R = $('loadr'), I = R.firstChild, P = $('loadn'), S = $('loads'), N = 11, en = false, mem = null, ls = null, i, h = '';
+  function read(k) { try { return JSON.parse(ls.getItem(k)); } catch (e) { return null; } }
+  try { ls = window.localStorage; var ks = Object.keys(ls), l = read('tlm.lang'); en = l ? l === 'en' : !ks.some(function (k) { return /^tlm\.(cleared|progress|storySeen|badges|fr\.hints|stats|difficulty)/.test(k); }) && !/^(nb|nn|no|sv|da)\b/i.test((navigator.languages || [navigator.language])[0] || ''); mem = read('tlm.loadt'); } catch (e) { /* uten lagring */ }
+  var TX = en ? { kode: 'Loading the game …', start: 'Starting …', rom: 'Loading the room', bygg: 'Getting the room ready …', varm: 'Turning on the lights …', av: ' of ', ok: 'Ready!' } : { kode: 'Henter spillet …', start: 'Starter …', rom: 'Henter rommet', bygg: 'Gjør klar rommet …', varm: 'Setter på lyset …', av: ' av ', ok: 'Klart!' };
+  w.setAttribute('aria-label', en ? 'Loading' : 'Laster'); S.textContent = TX.kode;
+  for (i = 0; i < N; i++) h += '<div class="pl" style="left:' + (15 + i * 70 / N) + '%"></div>'; I.innerHTML = h; for (h = '', i = 0; i <= 100; i++) h += '<i>' + i + ' %</i>'; P.innerHTML = h; P.style.height = 'auto';
+  var q = new URLSearchParams(location.search), lev = q.get('level'), menu = lev === null && read('tlm.startscreen') !== false && q.get('start') !== '0', next = (lev || read('tlm.level')) === 'barnerom' && (q.get('nextgfx') ? q.get('nextgfx') === '1' : read('tlm.nextgfx') === true), key = (lev || read('tlm.level') || 'bad') + (next ? '+ny' : '');
+  var est = loadEst(mem, key, window.__assetV, { menu: menu, next: next }), C = loadCore(est, function () { return performance.now(); }), A = [];
+  function X(v) { return 'translateX(' + v.toFixed(3) + '%)'; }
+  function show(p) {                                     // gir banen til animasjonslaget: Tiny, plankene (synlige fram til Tiny) og tallet
+    if (!p) return; var a = p[0][1], T = Math.max(1, p[p.length - 1][1] - a), e = p[p.length - 1][0], nf = [], k, y = function (n) { return 'translateY(' + (-n * 100 / 101).toFixed(4) + '%)'; };
+    w.setAttribute('aria-valuenow', Math.floor(C.at() * 100)); if (!t.animate) { t.style.transform = X(e * 78); R.style.transform = X(e * 78 - 86); I.style.transform = X(86 - e * 78); P.style.transform = y(Math.floor(e * 100 + 1e-6)); return; }
+    var n0 = Math.floor(p[0][0] * 100 + 1e-6), n1 = Math.floor(e * 100 + 1e-6); nf.push({ offset: 0, transform: y(n0) });
+    for (k = n0 + 1; k <= n1; k++) { for (var j = 1; j < p.length - 1 && p[j][0] * 100 < k - 1e-6; j++); var s0 = p[j - 1], s1 = p[j], tk = s0[1] + (s1[1] - s0[1]) * Math.max(0, k / 100 - s0[0]) / Math.max(1e-9, s1[0] - s0[0]) - a, o = Math.min(1, Math.max(0, tk / T)); nf.push({ offset: o, transform: y(k - 1) }, { offset: o, transform: y(k) }); }
+    nf.push({ offset: 1, transform: y(n1) });
+    var F = function (f) { return p.map(function (x) { return { offset: Math.min(1, (x[1] - a) / T), transform: f(x[0]) }; }); }, O = { duration: T, fill: 'forwards', easing: 'linear' }, old = A;
+    A = [t.animate(F(function (v) { return X(v * 78); }), O), R.animate(F(function (v) { return X(v * 78 - 86); }), O), I.animate(F(function (v) { return X(86 - v * 78); }), O), P.animate(nf, O)];
+    old.forEach(function (x) { x.cancel(); });
+  }
+  window.__load = {
+    core: C, est: est, go: function (p) { var g = C.go(p); if (g) { S.textContent = TX[p] + (p === 'rom' ? ' …' : ''); show(g); } },
+    part: function (f) { show(C.part(f)); },
+    rom: function (got, sum) { if (C.phase() !== 'rom') return; var g = C.part(0.92 * got / sum); if (!g) return; var M = function (b) { var s = (b / 1e6).toFixed(1); return en ? s : s.replace('.', ','); }; S.textContent = TX.rom + ': ' + M(got) + TX.av + M(sum) + ' MB'; show(g); },
+    plan: function (kinds) { if (C.done()) return; C.go('varm'); S.textContent = TX.varm; var s = est.steg; C.plan(s && s.length === kinds.length ? s : kinds.map(function (k) { return k === 'tex' ? 5 : k === 'fades' ? 60 : 100; })); },
+    step: function (i) { show(C.step(i)); },
+    done: function () { if (C.done()) return; show(C.finish(350)); S.textContent = TX.ok; w.className += ' done'; w.setAttribute('aria-valuenow', 100); try { ls.setItem('tlm.loadt', JSON.stringify(loadSave(mem, key, window.__assetV, C.took, C.steps))); } catch (e) { /* uten lagring */ } },
+    // slipper ett bilde fram, så bevegelsen er i gang før noe tungt tar hovedtråden
+    paint: function () { return new Promise(function (ok) { var t = setTimeout(ok, 90); requestAnimationFrame(function () { requestAnimationFrame(function () { clearTimeout(t); setTimeout(ok, 0); }); }); }); }
+  };
+  window.__load.go('kode');
+  setTimeout(function () { if (!C.done()) { w.className += ' on'; window.__loadShown = true; } }, 500);
 })();
 (function(){var i=document.getElementById("splashimg");if(i){i.addEventListener("error",function(){i.style.display="none"});i.src="./brand/logo-mork.png?v="+window.__assetV}})();</script>
 <canvas id="c"></canvas>
@@ -452,24 +511,24 @@
     if (Date.now() - t0 > 60000 && !document.hidden) fail('tidsavbrudd: ikke startet etter 60 s');
   }, 1000);
 })();
-// R417: hent pakken med telling først (0–80 %), og start den så fra mellomlageret. Går tellingen galt, startes spillet likevel på vanlig måte.
+// R417: hent pakken med telling først, og start den så fra mellomlageret. Går tellingen galt, startes spillet likevel på vanlig måte.
 (function () {
-  var L = window.__load || function () {}, F = window.__packFiles, started = false;
+  var M = window.__load, L = function (p) { if (M) M.part(p); }, F = window.__packFiles, started = false;
   function start() {
-    if (started) return; started = true;
+    if (started) return; started = true; if (F && M) M.go('start');
     var s = document.createElement('script'); s.type = 'module'; s.src = window.__pack || './main.js?v=' + window.__assetV; s.onerror = function () { window.__bootLoadErr && window.__bootLoadErr(); }; document.body.appendChild(s);
   }
   if (F && window.fetch && window.Promise) {
     var sum = 0, got = 0; F.forEach(function (f) { sum += f.bytes; });
     Promise.all(F.map(function (f) {
       return fetch(f.url).then(function (r) {
-        if (!r.ok) throw new Error(r.status); if (!r.body || !r.body.getReader) return r.arrayBuffer().then(function () { got += f.bytes; L(0.8 * got / sum); });
-        var rd = r.body.getReader(); return (function next() { return rd.read().then(function (x) { if (x.done) return; got += x.value.length; L(Math.min(0.8, 0.8 * got / sum)); return next(); }); })();
+        if (!r.ok) throw new Error(r.status); if (!r.body || !r.body.getReader) return r.arrayBuffer().then(function () { got += f.bytes; L(got / sum); });
+        var rd = r.body.getReader(); return (function next() { return rd.read().then(function (x) { if (x.done) return; got += x.value.length; L(got / sum); return next(); }); })();
       });
     })).then(start, start); return;
   }
   // filene i roten: tell hvor mange som er kommet
-  try { var seen = 0, all = window.__rootFiles.length; new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { if (/\.js(\?|$)/.test(e.name)) seen++; }); L(Math.min(0.8, 0.8 * seen / all)); }).observe({ type: 'resource', buffered: true }); } catch (e) { /* ikke støttet: Tiny går når rommet gjøres klart */ }
+  try { var seen = 0, all = window.__rootFiles.length; new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { if (/\.js(\?|$)/.test(e.name)) seen++; }); L(seen / all); }).observe({ type: 'resource', buffered: true }); } catch (e) { /* ikke støttet: Tiny går når rommet gjøres klart */ }
   start();
 })();
 </script>

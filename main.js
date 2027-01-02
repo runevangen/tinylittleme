@@ -301,17 +301,19 @@ let LEVEL = null, levelName = '';
 let nextWant = nextWanted(store.get(NEXT.key, false), location.search);
 if (nextParam(location.search) !== null) { store.set(NEXT.key, nextWant); try { const u = new URL(location.href); u.searchParams.delete('nextgfx'); history.replaceState(null, '', u.pathname + u.search); } catch { /* ingen historikk */ } }
 const nextLow = { gfxLow: store.get('tlm.gfx', 'high') === 'low', lowMode: store.get('tlm.lowprofile', 'auto') }, nextNotes = nextWant && levelId === NEXT.level && nextBlocked(nextLow) ? ['av: Enkel grafikk eller Lav profil bruker det gamle rommet'] : [];
-const nextP = nextActive({ want: nextWant, levelId, ...nextLow }) ? Promise.race([import('./nextgfx_view.js').then((m) => m.loadNext({ version: window.__assetV || VERSION, aniso: 8, half: store.get('tlm.texsmall', false) === true })), new Promise((ok, no) => setTimeout(() => no(new Error('tok for lang tid')), NEXT.waitMs))]).catch((e) => { nextNotes.push(`feilet, bruker gammelt rom: ${String(e?.message || e).slice(0, 160)}`); return null; }) : null;
+const nextP = nextActive({ want: nextWant, levelId, ...nextLow }) ? Promise.race([import('./nextgfx_view.js').then((m) => m.loadNext({ on: (got, sum) => window.__load?.rom(got, sum), version: window.__assetV || VERSION, aniso: 8, half: store.get('tlm.texsmall', false) === true })), new Promise((ok, no) => setTimeout(() => no(new Error('tok for lang tid')), NEXT.waitMs))]).catch((e) => { nextNotes.push(`feilet, bruker gammelt rom: ${String(e?.message || e).slice(0, 160)}`); return null; }) : null;
 if (isRoomId(levelId)) { LEVEL = loadRoom(store, levelId); levelName = levelId; }   // R153: eget eller hentet brett fra «Mine brett» (lagret på enheten)
 else if (levelId && levelId !== 'soverom') {
   try {
     const r = await fetch(`./levels/${encodeURIComponent(levelId)}.level.json?v=${encodeURIComponent(window.__assetV || VERSION)}`);       // brettet følger versjonen, så et ombygd brett ikke hentes fra mellomlageret
     if (!r.ok) throw new Error(r.status);
-    LEVEL = await r.json(); levelName = levelId; window.__load?.(0.86);
+    LEVEL = await r.json(); levelName = levelId;
   } catch { LEVEL = null; }
 }
 if (!LEVEL) { LEVEL = (await import('./level.js')).LEVEL; levelId = 'soverom'; }
+window.__load?.go('start'); if (nextP && LEVEL && levelId === NEXT.level) window.__load?.go('rom');   // R463: fasene på lasteskjermen
 const ngx = nextP && LEVEL && levelId === NEXT.level ? await nextP : null;   // det nye rommet, eller null (som før)
+if (window.__load) { window.__load.go('bygg'); await window.__load.paint(); }
 const ngBox0 = ngx && new Map(LEVEL.boxes.map((b) => [b.id, { min: [...b.min], max: [...b.max] }]));
 if (ngx) LEVEL.sun = [...NEXT.sun];   // samme retning som sola i lyskartet
 if (!isRoomId(levelId) && !ngx) { const v = dayVariant(levelId, LEVEL.variant); if (v) LEVEL.variant = v; }   // R413: lyset følger tida på døgnet også i rom uten egen variant
@@ -4769,7 +4771,7 @@ function warmUpSpread() {
   const progKey = (o) => [].concat(o.material || []).map((mt) => [mt.type, !!mt.map, !!mt.normalMap, !!mt.roughnessMap, !!mt.bumpMap, !!mt.alphaMap, mt.vertexColors, mt.transparent, mt.side, mt.flatShading, o.receiveShadow, o.isPoints, mt.customProgramCacheKey ? mt.customProgramCacheKey() : ''].join(',')).join('|');   // omtrent shadernøkkelen
   const plan = planWarm({ textures: texs.length, per: 12, chunks: chunkByKey(items.map(progKey), { maxKeys: 3, maxItems: 80 }), fades: shaderWarm && fadeEntries.length > 0 });
   const transItems = transmissiveItems(items);   // R135: three tegner først alt ugjennomsiktig til et eget mål (srgb-linear, ingen toneMapping) når et glass med transmission er i bildet: det gir egne shaderprogram per materiale. Tas med i hvert steg så variantene kompileres her og ikke midt i spillet
-  const FSLICE = 6; warmProg.i = 0; warmProg.n = plan.length - 1;
+  const FSLICE = 6; warmProg.i = 0; 
   const withVisible = (only, fn) => {             // vis bare `only` (og lys): tegn: gjenopprett
     const was = new Map(); const hidden = [];
     scene.traverse((o) => { if (!o.visible && !o.isLight) hidden.push(o); });   // R324: skjult NÅ (ikke bare da planen ble laget): figuren skjules av Bygg i verden mens forvarmingen pågår, og ble før aldri forvarmet (5 nye shadere i første PRØV)
@@ -4780,22 +4782,23 @@ function warmUpSpread() {
     try { fn(); } finally { if (sc) { renderer.setScissorTest(false); renderer.setScissor(0, 0, innerWidth, innerHeight); } for (const o of fc) o.frustumCulled = true; for (const [o, v] of was) o.visible = v; for (const o of hidden) o.visible = false; }
   };
   const run = (s) => {
-    warmProg.i++; window.__load?.(0.9 + 0.09 * warmProg.i / Math.max(1, warmProg.n));   // R417
+    warmProg.i++;
     if (s.kind === 'tex') { for (const t of texs.slice(s.from, s.to)) { try { renderer.initTexture(t); } catch { /* ikke støttet */ } } }
     else if (s.kind === 'draw') { const only = new Set(s.idx.map((i) => items[i])); for (const o of transItems) only.add(o); withVisible(only, () => { renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); }); }
     else if (s.kind === 'fades') {
-      const es = fadeEntries.slice(); const done = []; let fi = 0;
-      try { while (fi < es.length) { const part = es.slice(fi, fi + FSLICE); fi += FSLICE; const only = new Set();
+      const part = fadeEntries.slice(s.from, s.to); const done = [];   // R463: én bit per steg (før: alt i ett langt steg)
+      try { { const only = new Set();
         for (const e of part) { setFadeMats(e, true); done.push(e); for (const c of e.clone.values()) for (const mt of [].concat(c)) { mt.opacity = fadeOp; mt.depthWrite = false; } for (const o of e.clone.keys()) only.add(o); }   // R135: kopiene lages i setFadeMats, så «only» må bygges ETTER (før ble den tom og ingenting ble tegnet)
         for (const o of transItems) only.add(o);
         withVisible(only, () => { renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); });
         for (const e of part) { setFadeMats(e, false); } }
       } finally { for (const e of done) { setFadeMats(e, false); if (e.clone && e.clone.clear) e.clone.clear(); if (e.orig && e.orig.clear) e.orig.clear(); } }
-      logEv('forvarming', `utoning: ${done.length} ting`);
+      if (s.to === Infinity) logEv('forvarming', `utoning: ${fadeEntries.length} ting`);
     }
   };
-  const nextStep = flytFirst && !CINE.on ? (fn) => { warmNext = fn; } : (fn) => requestAnimationFrame(() => setTimeout(fn, 0));   // R324: steget kjøres i frame() rett før bildet (ikke i et eget setTimeout som viste en halv scene)
-  runSteps(plan.filter((s) => s.kind !== 'done'), run, nextStep, (r) => {
+  const steps = plan.filter((s) => s.kind !== 'done').flatMap((s) => (s.kind !== 'fades' ? [s] : Array.from({ length: Math.max(1, Math.ceil(fadeEntries.length / FSLICE)) }, (_, i) => ({ kind: 'fades', from: i * FSLICE, to: (i + 1) * FSLICE >= fadeEntries.length ? Infinity : (i + 1) * FSLICE })))); warmProg.n = steps.length; window.__load?.plan(steps.map((s) => s.kind));
+  const nextStep = (fn) => { window.__load?.step(warmProg.i); if (flytFirst && !CINE.on) warmNext = fn; else requestAnimationFrame(() => setTimeout(fn, 0)); };   // R324: steget kjøres i frame() rett før bildet (ikke i et eget setTimeout som viste en halv scene)
+  runSteps(steps, run, nextStep, (r) => {
     renderer.shadowMap.needsUpdate = true; shPacer.force(); shw.mark();
     flytRelease('forvarming ferdig');
     warmInfo = { ...r, ms: Math.round(performance.now() - t0), shaders: shw.base, hold: flytHoldMs };

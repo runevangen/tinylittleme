@@ -4,18 +4,25 @@
 import * as THREE from 'three';
 import { NEXT, checkRoom, splitBin, groupParts, groupBuffers, probeMap, sunOf, toyBlob, FREE, fitBox, texMemMB } from './nextgfx_logic.js';
 
-const img = async (url, half) => {
-  const im = new Image(); im.src = url; await im.decode(); if (!half) return im;
+const img = async (url, half, on) => {   // hentes som byte, så lasteskjermen kan telle dem
+  const im = new Image(), u = URL.createObjectURL(new Blob([await get(url, 'arrayBuffer', on)], { type: 'image/webp' })); try { im.src = u; await im.decode(); } finally { URL.revokeObjectURL(u); } if (!half) return im;
   const c = document.createElement('canvas'); c.width = Math.max(1, im.width >> 1); c.height = Math.max(1, im.height >> 1); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); return c;
 };
-const get = async (url, kind) => { const r = await fetch(url); if (!r.ok) throw new Error(`${r.status} ${url.split('/').pop().split('?')[0]}`); return r[kind](); };
+const get = async (url, kind, on) => { const r = await fetch(url); if (!r.ok) throw new Error(`${r.status} ${url.split('/').pop().split('?')[0]}`); 
+  if (!on || kind !== 'arrayBuffer') return r[kind]();
+  if (!r.body?.getReader) { const b = await r.arrayBuffer(); on(b.byteLength); return b; }
+  const rd = r.body.getReader(), ps = []; let n = 0; for (;;) { const x = await rd.read(); if (x.done) break; ps.push(x.value); n += x.value.length; on(x.value.length); }
+  const b = new Uint8Array(n); let o = 0; for (const p of ps) { b.set(p, o); o += p.length; } return b.buffer;
+};
 
 // Henter alt. Kaster ved feil; main.js bruker da det gamle rommet.
-export async function loadNext({ version = '', aniso = 4, half = false } = {}) {
+export async function loadNext({ on = () => {}, version = '', aniso = 4, half = false } = {}) {
   const t0 = performance.now(), toysP = import('./nextgfx_toys.js').catch((e) => ({ err: e }));
   const j = await get(`./${NEXT.dir}rom.json?v=${encodeURIComponent(version)}`, 'json'), bad = checkRoom(j); if (bad.length) throw new Error(bad.slice(0, 3).join(', '));
   const at = (f) => `./${NEXT.dir}${f}?v=${encodeURIComponent(j.rev || version)}`, used = new Set(); for (const o of j.objects) for (const k of ['map', 'normalMap', 'roughnessMap']) if (j.materials[o.mat][k]) used.add(j.materials[o.mat][k]);
-  const [bin, probe, lm, toys, view, ...ims] = await Promise.all([get(at('rom.bin'), 'arrayBuffer'), get(at(j.probes.file), 'arrayBuffer'), img(at(j.lm.file)), toysP, j.view?.file ? img(at(j.view.file), half).catch(() => null) : null, ...[...used].map((n) => img(at(j.textures[n].file), half))]);
+  const fs = ['rom.bin', j.probes.file, j.lm.file, ...(j.view?.file ? [j.view.file] : []), ...[...used].map((n) => j.textures[n].file)], sum = fs.reduce((a, f) => a + (j.bytes?.[f] || 0), 0); let got = 0;
+  const C = (n) => { got += n; if (sum) on(Math.min(got, sum), sum); };
+  const [bin, probe, lm, toys, view, ...ims] = await Promise.all([get(at('rom.bin'), 'arrayBuffer', C), get(at(j.probes.file), 'arrayBuffer', C), img(at(j.lm.file), false, C), toysP, j.view?.file ? img(at(j.view.file), half, C).catch(() => null) : null, ...[...used].map((n) => img(at(j.textures[n].file), half, C))]);
   const np = j.probes.nx * j.probes.ny * j.probes.nz * 4; if (probe.byteLength !== np) throw new Error(`probe.bin er ${probe.byteLength} byte, ventet ${np}`);
   const tex = {}; [...used].forEach((n, i) => {
     const t = j.textures[n], x = tex[n] = new THREE.Texture(ims[i]), w = t.repeat === 'mirror' ? THREE.MirroredRepeatWrapping : t.repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;

@@ -8,7 +8,7 @@ export const FLYT = {
   hitchMs: 50,          // et bilde over 50 ms er et hakk (på iPhone: 3 bilder tapt ved 60 fps)
   relK: 2,              // uten GPU (swiftshader) er hvert bilde > 50 ms, så hakk = også over relK × median
   firstHold: true,      // forvarmingen kjøres før første bilde (lasteskjermen dekker), ett steg per bilde, i stedet for midt i spillet
-  firstMaxMs: 5000,     // ... men aldri lenger enn dette (da tegnes det uansett, og resten av forvarmingen går i små steg som før); under lasteskjermens 6 s
+  firstMaxMs: 12000,    // ... men aldri lenger enn dette (da tegnes det uansett, og resten av forvarmingen går i små steg som før); under lasteskjermens frist. R463: 12 s (før 5), så lasteskjermen ikke lukkes midt i forvarmingen
   maxOptions: [3000, 5000, 8000, 12000, 20000],
   camSmooth: true,      // kamerafølging med dt-uavhengig utjevning
   // Tak for tools/live_flyt.cjs (målt i R324, swiftshader iPhone 14-oppløsning). Øker et tall over taket, feiler skriptet.

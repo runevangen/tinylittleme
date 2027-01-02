@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { FLYT, median, isHitch, frameStats, checkBudget, smoothK, lerpDt, slowTempo, SLOW_OUT } from './flyt_logic.js';
+import { LOGO } from './logo_logic.js';
 import { createCineCam, CINE2 } from './build_cine_logic.js';
 
 // 1. bildestatistikk
@@ -24,7 +25,7 @@ assert.equal(FLYT.budget.newShaders, 0);
 assert.ok(Math.abs(smoothK(0.08, 1 / 60) - 0.08) < 1e-12, 'ved 60 fps: samme som før');
 assert.ok(lerpDt(0, 10, 0.5, 5) <= 10 && lerpDt(0, 10, 0.5, 5) > 9.9, 'langt bilde: nær målet, aldri forbi');
 assert.equal(smoothK(0.3, 0), 0); assert.equal(smoothK(1, 1 / 60), 1); assert.equal(smoothK(-1, 1 / 60), 0);
-assert.ok(FLYT.firstMaxMs <= 6000 && FLYT.maxOptions.includes(FLYT.firstMaxMs), 'ventetiden er under lasteskjermens 6 s');
+assert.ok(FLYT.firstMaxMs <= LOGO.splashMaxMs - 1000 && FLYT.maxOptions.includes(FLYT.firstMaxMs), 'ventetiden er under lasteskjermens frist');
 
 // 4. sakte film glir ut
 assert.equal(slowTempo(0, 0.35), 1); assert.equal(slowTempo(1.6, 0.35), 0.35); assert.equal(slowTempo(SLOW_OUT, 0.35), 0.35);
