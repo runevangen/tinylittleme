@@ -1,9 +1,25 @@
-// R406 (fra Rune, etappe 2): «!» ved staven rett før den ryker, i tillegg til den røde gløden (ikke alle ser rødt). Samme staver som gløden (strainSpots), høyst tre.
+// R406 (fra Rune, etappe 2): «!» ved staven rett før den ryker, i tillegg til den røde gløden (ikke alle ser rødt). Samme staver som gløden (strainSpots). R461 (fra Rune): ett merke om gangen, og det står rolig (createBangHold).
 // drawBang: byggeskjermen (canvas 2D). createBang3d: 3D-filmen i PRØV (tre sprites som gjenbrukes). Ren plassering i bangOf (test_bang.mjs).
-export const BANG = { on: true, from: 0.15, lift: 0.95, px: 26, size3d: 0.85 };
+export const BANG = { on: true, from: 0.15, lift: 0.6, px: 24, size3d: 0.7 };
 export const setBang = (v) => { BANG.on = !!v; };
-// hvor merket står: over staven ved det mest belastede stedet. s = størrelse 1..1,35 jo nærmere brudd
-export const bangOf = (spots) => (BANG.on ? (spots || []).filter((q) => q.k >= BANG.from).slice(0, 3).map((q) => ({ id: q.id, u: q.u, v: q.v + (q.h || 0.4) / 2 + BANG.lift, s: 1 + 0.35 * Math.min(1, q.k) })) : []);
+// hvor merket står: under staven (R461: over veien dekket det Tiny) ved det mest belastede stedet. s = størrelse 1..1,35 jo nærmere brudd
+export const bangOf = (spots) => (BANG.on ? (spots || []).filter((q) => q.k >= BANG.from).slice(0, 3).map((q) => ({ id: q.id, u: q.u, v: q.v - (q.h || 0.4) / 2 - BANG.lift, s: 1 + 0.35 * Math.min(1, q.k) })) : []);
+// R461: velger den ene staven som er nærmest brudd og blir stående der: merket kommer når belastningen har vart litt, blir i minst `stay` sekunder og bytter bare til en stav som er klart verre. Da blinker ingenting når broen gynger.
+export const HOLD = { wait: 0.12, stay: 1, swap: 0.25, worse: 0.6, k: 0.6 };
+export function createBangHold() {
+  let cur = null, seen = 0, last = -1, cand = null, candAt = 0;
+  return {
+    step(t, spots) {
+      if (t < last) this.clear(); last = t;
+      const list = (spots || []).filter((q) => q.k >= BANG.from), best = list.reduce((a, q) => (!a || q.k > a.k ? q : a), null), same = cur && list.find((q) => q.id === cur.id);
+      if (same) { cur = { ...same, k: HOLD.k }; seen = t; } else if (cur && t - seen > HOLD.stay) cur = null;
+      const want = best && (!cur || (best.id !== cur.id && best.k > (same ? same.k : 0) + HOLD.swap)) ? best : null;   // en annen stav må være klart verre en stund før merket flytter seg
+      if (!want) { cand = null; } else { if (cand === null || (cur && cand !== want.id)) candAt = t; cand = want.id; if (t - candAt >= (cur ? HOLD.worse : HOLD.wait)) { cur = { ...want, k: HOLD.k }; seen = t; cand = null; } }
+      return cur ? [cur] : [];
+    },
+    clear() { cur = cand = null; seen = candAt = 0; last = -1; },
+  };
+}
 function sign(g, x, y, r) {
   g.save(); g.lineJoin = 'round'; g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r * 0.98, y + r * 0.78); g.lineTo(x - r * 0.98, y + r * 0.78); g.closePath();
   g.fillStyle = '#ffd23f'; g.strokeStyle = '#1d2433'; g.lineWidth = Math.max(2, r * 0.17); g.fill(); g.stroke();

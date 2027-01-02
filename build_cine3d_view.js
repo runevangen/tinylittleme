@@ -170,7 +170,7 @@ export function createCine3dView({ THREE, scene, logEv = () => {}, root = null, 
     gnd = ground; if (c3.phase !== 'off' && pose) { const k = drawBridge(site, pose, pass, depth, cars, ip); if (k > peak) peak = k; if (nLand && !landLogged) { landLogged = true; logEv('bygg', floorLine(site?.id, 'deler', nLand)); } }
     turn(swing, depth);
     if (c3.phase !== 'off' && strain) drawStrain3d(strain, site?.x || 0, site?.y || 0, site?.z || 0, depth, pass, tS); else if (sMesh.visible) { sMesh.visible = false; sMesh.count = 1; }
-    if (c3.phase !== 'off' && strain && !done) bang.show(strain.spots, site?.x || 0, site?.y || 0, (site?.z || 0) + depth / 2 + 0.1); else bang.hide();   // R406
+    if (c3.phase !== 'off' && strain && !done) bang.show(strain.bangs || [], site?.x || 0, site?.y || 0, (site?.z || 0) + depth / 2 + 0.1); else bang.hide();   // R406
     cur = c3.step(dt, { fig, done, broke, fell, won, stress, xf, wiz, wizAt });   // R353
     hoK = Math.max(0, Math.min(1, hoK + (dt > 0 ? dt : 0) * (hoist?.on && !c3.taken ? 1 / HOISTCAM.in : -1 / HOISTCAM.out))); if (hoK > 0 && cur && cur.pos && site && hoist && c3.phase !== 'off') cur = mixCam(cur, hoistCam(site, [site.anchors[0].u, site.anchors[site.anchors.length - 1].u], hoist.aspect), hoK);   // R443: vindebroen vises mens den heises
     if (t0) { const ms = performance.now() - t0; perf.n++; perf.sum += ms; perf.last = ms; if (ms > perf.max) perf.max = ms; if (ms > 4) perf.slow++; }

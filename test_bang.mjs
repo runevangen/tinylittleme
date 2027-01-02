@@ -1,13 +1,20 @@
 // R405/R406: «!» ved staven like før den ryker (2D og 3D), og TYNGRE SEKK som spillerens eget valg etter «Bestått».
 import assert from 'node:assert/strict'; import fs from 'node:fs';
-import { BANG, setBang, bangOf, drawBang, createBang3d } from './build_bang_view.js';
+import { BANG, setBang, bangOf, drawBang, createBang3d, createBangHold, HOLD } from './build_bang_view.js';
 import { sackAsks, sackNext, SACK } from './build_sack_logic.js';
 import { DICT_KEYS } from './i18n.js';
 const sp = (id, k, u = 0) => ({ id, k, u, v: 1, h: 0.4 });
 { // plassering, terskel, høyst tre
   assert.deepEqual(bangOf([]), []); assert.deepEqual(bangOf(null), []); assert.deepEqual(bangOf([sp('a', BANG.from - 0.01)]), [], 'svak belastning gir ikke merke');
-  const b = bangOf([sp('a', 0.2, 2), sp('b', 1), sp('c', 0.5), sp('d', 0.9)]); assert.equal(b.length, 3, 'høyst tre merker'); assert.equal(b[0].u, 2); assert.ok(b[0].v > 1.2, 'over staven'); assert.ok(b[1].s > b[0].s, 'større jo nærmere brudd');
+  const b = bangOf([sp('a', 0.2, 2), sp('b', 1), sp('c', 0.5), sp('d', 0.9)]); assert.equal(b.length, 3, 'høyst tre merker'); assert.equal(b[0].u, 2); assert.ok(b[0].v < 0.8, 'under staven, så det ikke dekker Tiny'); assert.ok(b[1].s > b[0].s, 'større jo nærmere brudd');
   setBang(false); assert.deepEqual(bangOf([sp('a', 1)]), [], 'innstillingen slår det av'); setBang(true);
+}
+{ // R461: ett merke om gangen som står rolig, også når belastningen svinger
+  const h = createBangHold(); let t = 0, on = 0, flips = 0, was = 0, ids = new Set();
+  for (let i = 0; i < 600; i++) { t += 1 / 60; const w = Math.sin(t * 25), l = [sp('a', 0.4 + 0.3 * w), sp('b', 0.45 - 0.3 * w, 3)].filter((q) => q.k > 0.2), r = h.step(t, l); assert.ok(r.length <= 1, 'høyst ett merke'); if (r.length !== was) { flips++; was = r.length; } if (r[0]) { on++; ids.add(r[0].id); } }
+  assert.equal(flips, 1, 'blinker ikke'); assert.ok(on > 580); assert.equal(ids.size, 1, 'hopper ikke mellom staver');
+  h.clear(); assert.deepEqual(h.step(0, [sp('a', 1)]), [], 'venter litt'); assert.equal(h.step(HOLD.wait + 0.01, [sp('a', 1)]).length, 1); assert.equal(h.step(0.5, []).length, 1, 'blir stående'); assert.equal(h.step(2, []).length, 0);
+  h.clear(); h.step(0, [sp('a', 0.3)]); h.step(0.2, [sp('a', 0.3)]); assert.equal(h.step(1, [sp('a', 0.3), sp('b', 0.9)])[0].id, 'a', 'bytter ikke med en gang'); assert.equal(h.step(1.7, [sp('a', 0.3), sp('b', 0.9)])[0].id, 'b', 'bytter til en som er klart verre');
 }
 { // 2D: ett «!» per stav
   const txt = [], g = new Proxy({}, { get: (_, k) => (k === 'fillText' ? (t) => txt.push(t) : () => {}), set: () => true });

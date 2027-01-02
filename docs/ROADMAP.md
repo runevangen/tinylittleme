@@ -63,6 +63,9 @@ Feilen var bare i tegningen: delene i en knute gynget hver for seg. Nå har hver
 **Bakgrunn/Krav:** samme `road` og materialroller i alle rom, med last og poenggrense målt på nytt. **Ferdig når:** som R451, for hvert rom.
 **Ferdig (Runes valg 01.01.2027: alt i samme versjon, stjernene i rommene starter på nytt):** rommene, Verkstedet og materialstedene har samme `road` som skolen. Målingene står i `docs/NIVAER.md`.
 
+### [x] R460 og R461 · Fra tester (Rune): materialmenyen liggende og rolige utropstegn (v2.541)
+Fem materialer i én kolonne med navn; ett utropstegn om gangen som ikke blinker. Gjelder alle broer.
+
 ### [ ] R459 · Fra Rune: en grunn til vindebro og svingbro (bekreftet 01.01.2027, skisse først)
 **Bakgrunn:** en vanlig bro løser alle gap, så en bro som kan åpnes er aldri nødvendig.
 **Krav:** i Verkstedet skal noe gjennom gapet før Tiny går (for eksempel en lekebåt eller et leketog). En fast bro står i veien; en bro som heises (VINSJ) eller dreier (søyle i midten) slipper det forbi. Rune ser en skisse før noe bygges.

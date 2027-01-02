@@ -32,7 +32,7 @@ import { createCamTake, takeAllowed, isTakeMove, takeLine, againLine, tipOnce } 
 import { createTension, topLoad, matOfType, hushLine, comicLine, runLine } from './build_tension_logic.js';   // R341: spenningslyd på broen (knirk etter høyeste belastning, stille før brudd, komisk landing)
 import { SACK, sackK, sackSize, sackNext, sackAsks, sackResult, saveSack, sackBest, sackPips, sackBreakInfo, sackFellText, sackBonus } from './build_sack_logic.js';
 import { chJudge } from './challenge_logic.js';   // R409
-import { drawBang, bangOf } from './build_bang_view.js';   // R406   // R277: figuren med sekk som vokser
+import { drawBang, bangOf, createBangHold } from './build_bang_view.js';   // R406   // R277: figuren med sekk som vokser
 import { createSway, pinEnds } from './build_sway_logic.js';   // R257: broen gynger litt etter lasten (bare tegningen)
 import { createJuice, carPose, surfaceAt } from './build_juice_logic.js';
 import { STRAIN, createStrain, strainSpots, strainLog } from './build_strain_logic.js';   // R340: belastningen synes uten fargeskift (sprekker, gnister, frynser)
@@ -1102,7 +1102,7 @@ export function createBuildMode({ onHeavyBreak = null, getClipSrc = null, getAud
   let simPass = new Set();   // delene lasten går forbi i prøven som kjører
   const juice = createJuice(), sway = createSway(); let juiceT = 0, juiceLogged = false, frameDt = 0, swayLogged = false;   // R257
   const slowPre = createSlowPre();   // R433
-  const strain = createStrain(); let strainNow = [];   // R340: stavene nær grensen akkurat nå (byggeskjermen og 3D-filmen)
+  const strain = createStrain(), bangHold = createBangHold(); let bangNow = [], strainNow = [];   // R340: stavene nær grensen akkurat nå (byggeskjermen og 3D-filmen)
   const strainPrev = new Set();   // R345: stavene som vises nå holder seg (ingen blinking mellom staver)
   const strainIds = new Set(); let strainTop = 0;   // R345: til logEv etter prøven (hvor mange staver viste merker, høyst hvor mange samtidig)
   let roleWarnKey = '', roleWarnRes = { none: false, gaps: [] };
@@ -1299,7 +1299,8 @@ export function createBuildMode({ onHeavyBreak = null, getClipSrc = null, getAud
       }
     }
     strainNow = !simDone && STRAIN.on ? strainSpots(pose.parts, STRAIN, strainPrev) : []; strainPrev.clear(); for (const q of strainNow) { strainPrev.add(q.id); strainIds.add(q.id); } if (strainNow.length > strainTop) strainTop = strainNow.length; for (const sp of strain.step(frameDt, strainNow)) logEv('bygg', strainLog(sp));   // R345: høyst 3, nær brudd   // R340: sprekker og fliser (tre), gnister (stål), frynser (tau) like før brudd; ingen ny farge på staven
-    if (strainNow.length && !c3v.active) { drawStrain(g2, strainNow, sx, sc, tNow); drawBang(g2, strainNow, sx); }   // under 3D-filmen er byggeskjermen skjult: merkene tegnes bare i 3D
+    if (strainNow.length && !c3v.active) { drawStrain(g2, strainNow, sx, sc, tNow); }
+    bangNow = simDone ? [] : bangHold.step(sim.t, strainNow); if (bangNow.length && !c3v.active) drawBang(g2, bangNow, sx);   // R461: ett rolig merke   // under 3D-filmen er byggeskjermen skjult: merkene tegnes bare i 3D
     for (const l of pose.links) {
       if (l.broken) continue; if (l.path) { drawRopePath(g2, l.path.map((q) => sx(q.u, q.v)), { stress: l.stress, scale: sc, winch: l.winch }); continue; }   // R441
       const a = sx(l.a.u, l.a.v), b = sx(l.b.u, l.b.v);
@@ -1635,7 +1636,7 @@ export function createBuildMode({ onHeavyBreak = null, getClipSrc = null, getAud
       broke = simBreaks.length > c3NB; c3NB = simBreaks.length; stress = c3Pose ? maxStress(c3Pose.parts || []) : 0;
       if (fig && heroFig && heroFig.sim === sim) heroFig.wz = wz ? wizTiny(wz.t) : null;   // R353: 3D-tiny krymper og spretter ut (main.js)
     }
-    c3v.frame(dt, { wiz: wzHere() && !wz, wizAt: wzSp && active && wzSp.id === active.id ? wzSp.p : null, xf: wz && wz.b && fig ? { t: wz.t - WIZ.cast, star: wzStar(), to: wz.b } : null,   /* R353: kameraet følger stjernen tilbake */ pose: c3Pose, cars: c3Cars, pass: simPass, depth: active ? worldMeshDepth(active) : 4, fig, done, broke, fell, won, stress, hide: active ? worldMeshes.get(active.id) || null : null, ip: c3PoseIp, strain: STRAIN.on ? { spots: strainNow, bits: strain.count ? strain.bits() : null } : null, ground: active ? gndOf(active) : null, hoist: sim?.state?.hoist || swing ? { on: !!(sim?.state?.hoist?.on || swing?.on), aspect: W / Math.max(1, H) } : null, swing: swing?.on ? swingAt(swing.t) : null });   // R350: bitene lander på gulvet   // R340: samme sprekker, gnister og frynser i 3D, og ingen rødfarge på staven   // R328: et bygg som kommer i verdenen under filmen skjules
+    c3v.frame(dt, { wiz: wzHere() && !wz, wizAt: wzSp && active && wzSp.id === active.id ? wzSp.p : null, xf: wz && wz.b && fig ? { t: wz.t - WIZ.cast, star: wzStar(), to: wz.b } : null,   /* R353: kameraet følger stjernen tilbake */ pose: c3Pose, cars: c3Cars, pass: simPass, depth: active ? worldMeshDepth(active) : 4, fig, done, broke, fell, won, stress, hide: active ? worldMeshes.get(active.id) || null : null, ip: c3PoseIp, strain: STRAIN.on ? { spots: strainNow, bangs: bangNow, bits: strain.count ? strain.bits() : null } : null, ground: active ? gndOf(active) : null, hoist: sim?.state?.hoist || swing ? { on: !!(sim?.state?.hoist?.on || swing?.on), aspect: W / Math.max(1, H) } : null, swing: swing?.on ? swingAt(swing.t) : null });   // R350: bitene lander på gulvet   // R340: samme sprekker, gnister og frynser i 3D, og ingen rødfarge på staven   // R328: et bygg som kommer i verdenen under filmen skjules
   }
   function startSim() {
     if (blk.on()) return false;   // R111: ingen PRØV mens stedet er låst
@@ -1779,7 +1780,7 @@ export function createBuildMode({ onHeavyBreak = null, getClipSrc = null, getAud
     sack = { lv: 0, done: null, save: null, grid: false }; simMassK = 1;   // R277
     spSnd.reset(); whSnd.reset(); rodSnd.reset(); spLogged.clear();   // R196
     juice.clear(); sway.clear(); juiceLogged = false; swayLogged = false;   // R257
-    strain.clear(); strainNow = []; strainPrev.clear(); strainIds.clear(); strainTop = 0;   // R340, R345
+    strain.clear(); bangHold.clear(); bangNow = []; strainNow = []; strainPrev.clear(); strainIds.clear(); strainTop = 0;   // R340, R345
     famRun = null; famSum = null;   // R247
     const stale = staleKeys({ sim, simAcc, simMarks, simDone, simBreaks, simWhy, simHelp, confetti, breakAt, loadMore, winSolved, winOver, replaying, recorder, ghostRec, gPeaks, gSum, gSpeed });
     ({ sim, simAcc, simMarks, simDone, simBreaks, simWhy, simHelp, confetti, breakAt, loadMore, winSolved, winOver, replaying, recorder, ghostRec, gPeaks, gSum, gSpeed } = blankRun());
@@ -2135,7 +2136,7 @@ export function createBuildMode({ onHeavyBreak = null, getClipSrc = null, getAud
     isSolved: (id) => solved.has(id), inWorld: (id) => committed.has(id), worldCount: (id) => builtCount(LEVEL, id), get running() { return !!sim && !simDone; }, get result() { return sim ? { state: sim.state.state, reason: sim.state.reason, t: sim.t, marks: simMarks.length, why: simWhy ? { kind: simWhy.kind, id: simWhy.id } : null, hint: hintEl.textContent } : null; },
     peakText: () => (gSum && simDone && getGridPeak() ? peakLine() : ''), peakInfo: pki,
     fam: { get mode() { return active ? famModeFor(active) : null; }, get sum() { return famSum; }, get badge() { return famBadge; }, text: famText, info: famInfo, line: () => (active ? (famSum && sim && simDone ? famLogLine(famMode, famSum) : `byggefysikk ${famLike(famModeFor(active)) ? famModeFor(active) : 'ingeniør'}`) : ''), netKey: () => (active ? netLevelKey(bridgeLevel(levelId, active.id), netModeFor(active)) : '') },   // R247: til tester og rapport   // R230: teksten bak (i)-knappen
-    testSolution: (spec) => { if (!active) return null; const B = getB(active), r = applySpec(B, spec || active.grid?.solution); grid.reset(); labels(); trayRender(); onChange?.(); return r; }, bangs: () => (sim && !simDone ? bangOf(strainNow).length : 0),   // R405, R406: til tester
+    testSolution: (spec) => { if (!active) return null; const B = getB(active), r = applySpec(B, spec || active.grid?.solution); grid.reset(); labels(); trayRender(); onChange?.(); return r; }, bangs: () => (sim && !simDone ? bangOf(bangNow).length : 0),   // R405, R406: til tester
     startTry: () => !!active && startSim(), stopTry: () => stopSim('kode'), resetBuild: () => !!active && act.reset(),   // R74: til tester
     stage: { markPassed: (id) => { const r = passRecord(st0, levelId, id); gPassCache = null; return r.first; }, get now() { return stageNow(); }, locked: (id) => stageLockedFor(sites.find((q) => q.id === id)), get passed() { return [...gPass()]; }, get over() { return winOver; }, lines: () => (active && stageState(getB(active)) ? stageLines(stageState(getB(active)), T) : []), get state() { return active ? stageState(getB(active)) : null; } },   // R74
     nameTag: () => curName().short, nameLine: () => (active ? reportLine(curName()) : ''), nameInfo: () => curName(),   // R241

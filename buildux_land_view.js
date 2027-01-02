@@ -34,10 +34,26 @@ export const landCss = () => `
 #bld.bux.bxland .bux .bxmat[data-slot="1"]{top:calc(var(--bxmt,52px))}
 #bld.bux.bxland .bux .bxmat[data-slot="2"]{top:calc(var(--bxmt,52px) + var(--bxs,72px))}
 #bld.bux.bxland .bux .bxmat[data-slot="3"]{top:calc(var(--bxmt,52px) + 2 * var(--bxs,72px))}
-#bld.bux.bxland.bxfour .bux .bxmat[data-slot="2"]{top:calc(var(--bxmt,52px) + .76*var(--bxs,72px))!important}
-#bld.bux.bxland.bxfour .bux .bxmat[data-slot="3"]{top:calc(var(--bxmt,52px) + 1.52*var(--bxs,72px))!important}
-#bld.bux.bxland.bxfour .bux .bxmat[data-slot="4"]{top:calc(var(--bxmt,52px) + 2.28*var(--bxs,72px))!important}
-#bld.bux.bxland.bxfive .bux .bxmat[data-slot="5"]{top:calc(var(--bxmt,52px) + 2.28*var(--bxs,72px))!important;right:calc(env(safe-area-inset-right) + var(--pw,80px) + 4px)!important}
+/* R460 (fra Rune): fire eller fem materialer: like brede knapper med ikon og navn, jevnt fordelt ned til PRØV, alle i samme kolonne */
+#bld.bux.bxland.bxfour .bux .bxmat[data-slot="1"]{top:calc(var(--bxm4,52px) + 0*var(--bxs4,55px))!important}
+#bld.bux.bxland.bxfive .bux .bxmat[data-slot="1"]{top:calc(var(--bxm4,52px) + 0*var(--bxs5,46px))!important}
+#bld.bux.bxland.bxfour .bux .bxmat[data-slot="2"]{top:calc(var(--bxm4,52px) + 1*var(--bxs4,55px))!important}
+#bld.bux.bxland.bxfive .bux .bxmat[data-slot="2"]{top:calc(var(--bxm4,52px) + 1*var(--bxs5,46px))!important}
+#bld.bux.bxland.bxfour .bux .bxmat[data-slot="3"]{top:calc(var(--bxm4,52px) + 2*var(--bxs4,55px))!important}
+#bld.bux.bxland.bxfive .bux .bxmat[data-slot="3"]{top:calc(var(--bxm4,52px) + 2*var(--bxs5,46px))!important}
+#bld.bux.bxland.bxfour .bux .bxmat[data-slot="4"]{top:calc(var(--bxm4,52px) + 3*var(--bxs4,55px))!important}
+#bld.bux.bxland.bxfive .bux .bxmat[data-slot="4"]{top:calc(var(--bxm4,52px) + 3*var(--bxs5,46px))!important}
+#bld.bux.bxland.bxfour .bux .bxmat[data-slot="5"]{top:calc(var(--bxm4,52px) + 4*var(--bxs4,55px))!important}
+#bld.bux.bxland.bxfive .bux .bxmat[data-slot="5"]{top:calc(var(--bxm4,52px) + 4*var(--bxs5,46px))!important}
+#bld.bux.bxland.bxfour .bux .bxmat{width:min(72px,calc(var(--pw,80px) - 8px))!important;right:calc(env(safe-area-inset-right) + (var(--pw,80px) - min(72px,calc(var(--pw,80px) - 8px)))/2)!important;height:auto!important;gap:0}
+#bld.bux.bxland.bxfour .bux .bxmat button{width:min(72px,calc(var(--pw,80px) - 8px))!important;height:calc(var(--bxs4,55px) - 3px)!important;padding:0 0 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border-radius:12px;line-height:1}
+#bld.bux.bxland.bxfive .bux .bxmat button{height:calc(var(--bxs5,46px) - 2px)!important}
+#bld.bux.bxland.bxfour .bux .bxmat button b{display:block;font:800 13px/14px system-ui;letter-spacing:0}
+#bld.bux.bxland.bxfour .bux .bxmat button span{font-size:18px;line-height:20px;height:20px}
+#bld.bux.bxland.bxfour .bux .bxmat button.on{box-shadow:inset 0 -5px 0 var(--mc,#c98a45),0 0 0 2px #ffd23f}
+#bld.bux.bxland.bxfive .bux .bxgo .try{height:50px!important}
+#bld.bux.bxland .bnnext.vk{width:min(74px,calc(var(--pw,80px) - 6px))!important;left:calc(env(safe-area-inset-left) + (var(--pw,80px) - min(74px,calc(var(--pw,80px) - 6px)))/2)!important}
+#bld.bux.bxland .bnnext.vk small{display:block;width:100%;max-width:none;text-align:center}
 #bld.bux.bxland .bux .bxmat button{width:var(--bxb);height:var(--bxb);min-width:var(--bxb);border-radius:14px;box-shadow:inset 0 -5px 0 var(--mc,#c98a45)}
 #bld.bux.bxland .bux .bxmat button.on{box-shadow:inset 0 -5px 0 var(--mc,#c98a45),0 0 0 3px #ffd23f99,0 0 14px 2px #ffd23f88}
 #bld.bux.bxland .bux .bxmat button span{font-size:24px}
@@ -120,6 +136,7 @@ export function createLand(ctx) {
       try {
         const st = root.style; st.setProperty('--pw', (m.pw || 80) + 'px'); const mt = Math.max(LAND.flagReserve, insets.t + LAND.flagReserve - 8), h = innerHeight, room = h - mt - (60 + 12 + Math.max(8, insets.b)), step = Math.max(62, Math.min(76, Math.floor(room / 3)));
         st.setProperty('--bxmt', mt + 'px'); st.setProperty('--bxs', step + 'px');
+        const m4 = Math.max(8, insets.t) + 43, r4 = h - m4 - Math.max(8, insets.b); st.setProperty('--bxm4', m4 + 'px'); st.setProperty('--bxs4', Math.min(60, Math.floor((r4 - 60) / 4)) + 'px'); st.setProperty('--bxs5', Math.min(56, Math.floor((r4 - 52) / 5)) + 'px');
       } catch { /* ok */ }
       if (land) logEv('byggux', `liggende layout ${innerWidth}×${innerHeight}: panel ${m.pw} px, byggeområde ${m.area.w} px bredt over hele høyden`);
     }
