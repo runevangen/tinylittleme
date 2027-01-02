@@ -1,13 +1,13 @@
 // node test_nextgfx.mjs: ny grafikk i Barnerommet (beta): valget, filene, oppdelingen og at shaderbitene i three er som ventet
 import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { createHash } from 'node:crypto'; import { crc32 } from 'node:zlib';
-import { NEXT, nextParam, nextWanted, nextActive, nextUrl, isBetaVisit, checkRoom, binBytes, splitBin, groupParts, groupBuffers, probeMap, texMemMB, overNext, sunOf, shadowOf, fitBox, FREE, keepClutter, keepDetail, shelfGlow } from './nextgfx_logic.js';
+import { NEXT, nextParam, nextWanted, nextActive, checkRoom, binBytes, splitBin, groupParts, groupBuffers, probeMap, texMemMB, overNext, sunOf, shadowOf, fitBox, FREE, keepClutter, keepDetail, shelfGlow } from './nextgfx_logic.js';
 
 // valget: av som standard, adressen går foran, bare Barnerommet, aldri med Enkel grafikk eller Lav profil «På»
 assert.equal(nextWanted(undefined), false); assert.equal(nextWanted(true), true); assert.equal(nextWanted(true, '?level=barnerom&nextgfx=0'), false); assert.equal(nextWanted(false, '?nextgfx=1'), true); assert.equal(nextParam('?xnextgfx=1'), null);
 const A = (o) => nextActive({ want: true, levelId: 'barnerom', ...o });
 assert.ok(A({})); for (const o of [{ want: false }, { levelId: 'barnerom2' }, { levelId: 'bad' }, { gfxLow: true }, { lowMode: 'on' }, { webgl2: false }]) assert.equal(A(o), false);
-assert.equal(nextUrl('/x/'), '/x/?level=barnerom&beta=1'); assert.ok(isBetaVisit('?level=barnerom&beta=1', 'barnerom')); assert.ok(!isBetaVisit('?level=bad&beta=1', 'bad')); assert.ok(!isBetaVisit('?level=barnerom', 'barnerom'));
+{ const su = await import('./settings_util.js'), m0 = fs.readFileSync('main.js', 'utf8'); assert.ok(su.GROUPS.some(([g]) => g === 'rom')); assert.deepEqual(su.LAYOUT.rom, ['nextgfx']); assert.ok(!/id="mNext"/.test(m0), 'valget ligger bare i ⚙ (R473)'); assert.ok(m0.includes("setNext(v === true || v === 'true', 'innstilling')"), 'nedtrekkslisten gir tekst; det som lagres er sant/usant'); assert.ok(/sl\('nextgfx', 'rom', 'Barnerommet', false, \[\[false, 'Gammel'\], \[true, 'Ny \(beta\)'\]\]/.test(m0)); }
 
 // lite rom: to trekanter i hver sin ting, og én ting i to deler
 const j = { v: 1, verts: 9, tris: 3, objects: [{ id: 'a', box: 'seng', mat: 'tre', v0: 0, vn: 3, i0: 0, in: 3 }, { id: 'b', box: 'gulv', mat: 'tre', v0: 3, vn: 3, i0: 3, in: 3 }, { id: 'c', box: 'seng', mat: 'tre', v0: 6, vn: 3, i0: 6, in: 3 }],

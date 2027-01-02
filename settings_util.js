@@ -108,7 +108,7 @@ export const favIds = (favs, avail) => { const ok = new Set(avail); return (Arra
 export const toggleFav = (favs, id) => { const a = Array.isArray(favs) ? favs.filter((x) => typeof x === 'string') : []; return a.includes(id) ? a.filter((x) => x !== id) : [...a, id]; };
 export const GROUPS = [
   ['spill', 'Spill'], ['innhold', 'Innhold og utfordring'], ['styring', 'Styring'], ['figur', 'Figuren'], ['kamera', 'Kamera'],
-  ['grafikk', 'Grafikk og ytelse'], ['hjelp', 'Hjelp og veiledning'], ['lyd', 'Lyd og stemme'], ['test', 'Test og tilbakemelding'], ['admin', 'Admin'],
+  ['rom', 'Rom: ny eller gammel utgave'], ['grafikk', 'Grafikk og ytelse'], ['hjelp', 'Hjelp og veiledning'], ['lyd', 'Lyd og stemme'], ['test', 'Test og tilbakemelding'], ['admin', 'Admin'],
 ];
 export const LAYOUT = {
   spill: ['lang', 'setctx', 'autosave', 'startscreen', 'confirm2', 'lostreturn', 'showlogo', 'firstrun'],
@@ -123,7 +123,8 @@ export const LAYOUT = {
   figur: ['stepadapt', 'reactanim', 'idlewink', 'shimmy', 'roll', 'careful', 'ropeheavy', 'turnsteps', 'stepover', 'climbfeel', 'gripposes', 'vaultanim'],
   kamera: ['camglide', 'followstr', 'camdist', 'fov', 'pitchbase', 'lookahead', 'camassist', 'fade', 'fadeop', 'camsens', 'camrelay', 'blob', 'view', 'fovauto',
     { sub: 'Skulderkamera', ids: ['shdist', 'shoff', 'shside', 'xhair'] }],
-  grafikk: ['gfx', 'nextgfx', 'grade', 'gradefilter', 'softlight', 'ao', 'rays', 'dust', 'floordetail', 'walldetail', 'veggting', 'romform', 'romlys', 'fallhoyde', 'clutter', 'resq', 'texsmall', 'lowprofile', 'herolod', 'fps'],
+  rom: ['nextgfx'],   // R473: ett valg per rom som har ny utgave
+  grafikk: ['gfx', 'grade', 'gradefilter', 'softlight', 'ao', 'rays', 'dust', 'floordetail', 'walldetail', 'veggting', 'romform', 'romlys', 'fallhoyde', 'clutter', 'resq', 'texsmall', 'lowprofile', 'herolod', 'fps'],
   hjelp: ['difficulty', 'tband', 'tbsize', 'guide', 'goalarrow', 'shortcuthint', 'compassmode', 'beacon', 'minimap', 'markers', 'markrank', 'drawercue', 'griphi', 'failhint', 'bubbles', 'hudtech', 'puzcam', 'gatecam', 'questline', 'waypeek', 'slickhint', 'slickmark', 'keyhelp', 'stuehint', 'floodwarn', 'landwarn', { sub: 'Nivåstart', ids: ['introsweep', 'intromark', 'introhint'] }],
   lyd: ['sound', 'vol', 'music', 'musicvol', 'spotifymix', 'musicduck', 'voice', 'voicespeech', 'voicevol', { sub: 'Pust og lydnivåer', ids: ['restbreath', 'mix_breath', 'mix_steps', 'mix_move', 'mix_things', 'mix_toys', 'mix_room'] }],
   test: ['bench', 'qbtn', 'stats', 'replies'],

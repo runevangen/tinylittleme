@@ -38,6 +38,12 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R474 · Fra Rune: søk øverst i ⚙, og smartere (v2.548)
+Ordlista (`WORDS` i `settings_search.js`) kobler vanlige ord til innstillinger. Nye innstillinger finnes av seg selv på navnet; legg til vanlige ord i lista når det hjelper.
+
+### [x] R473 · Fra Rune: ny eller gammel utgave av rommene velges i ⚙ (v2.548)
+Egen gruppe i ⚙ med ett valg per rom. Kortet på hovedmenyen er borte. Nye rom (Stua først) får hver sin rad i samme gruppe.
+
 ### [x] R469–R472 · Fra Rune: fart, synsfelt, kortere tur, avisa og gyro (v2.547)
 R469 gangfart 1,4 og synsfelt 76° stående som standard, hoppene er like lange som før. R470 Tiny starter like før broen og er i mål like etter. R471 trollmannen tryller fram avisa, som ikke dekker ham. R472 gyroblikket nullstilles når Tiny begynner å gå.
 

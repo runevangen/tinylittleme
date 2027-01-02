@@ -190,7 +190,7 @@ export const SETTING_TEXT = {
   confirm2: ['Lagre / Tilbake / Ting: trykk to ganger', 'Save / Back / Things: press twice'],
   gfx: ['Grafikk (laster siden på nytt)', 'Graphics (reloads the page)'],
   grade: ['Fargegradering (Toy Story-lys, laster siden på nytt)', 'Color grading (Toy Story light, reloads the page)'],
-  nextgfx: ['NY GRAFIKK I BARNEROMMET (BETA): nytt lys og nye former (laster rommet på nytt)', 'NEW GRAPHICS IN THE NURSERY (BETA): new light and new shapes (reloads the room)'],
+  nextgfx: ['Barnerommet: GAMMEL er rommet som før. NY (BETA) har nytt lys og nye former. Banen er den samme (rommet lastes på nytt)', 'The nursery: OLD is the room as before. NEW (BETA) has new light and new shapes. The level is the same (the room reloads)'],
   gradefilter: ['Fargefilter på skjermen (varm film; slå av om det går tregt)', 'Color filter on the screen (warm film; turn off if it runs slowly)'],
   varmood: ['Lys etter tid på døgnet i rommene (ettermiddag, kveld, natt med hjelmlykt, morgengry)', 'Light follows the time of day in the rooms (afternoon, evening, night with headlamp, dawn)'],
   vartwist: ['Nivå 4–6: egen vri (vann som stiger, lys som slukkes, tog)', 'Levels 4–6: their own twist (rising water, lights going out, a train)'],
@@ -311,7 +311,7 @@ export const SETTING_TEXT = {
 
 // Gruppenavn og faste tekster i ⚙-panelet (id → [norsk, engelsk])
 export const PANEL_TEXT = {
-  title: ['Innstillinger', 'Settings'], search: ['Søk i innstillinger', 'Search settings'], close: ['Lukk', 'Close'], closeTop: ['✕ Lukk', '✕ Close'],
+  title: ['Innstillinger', 'Settings'], search: ['Søk i innstillinger', 'Search settings'], noHit: ['Ingen treff. Prøv et annet ord, for eksempel «kamera» eller «lyd».', 'No results. Try another word, for example “camera” or “sound”.'], close: ['Lukk', 'Close'], closeTop: ['✕ Lukk', '✕ Close'],
   changed1: ['innstilling endret fra standard', 'setting changed from default'], changedN: ['innstillinger endret fra standard', 'settings changed from default'], changedTag: ['endret', 'changed'],
   'g.fav': ['★ Favoritter', '★ Favorites'], favNote: ['Trykk ☆ på en innstilling for å legge den her.', 'Tap ☆ on a setting to put it here.'], favAdd: ['Legg til som favoritt', 'Add as favorite'], favDel: ['Fjern som favoritt', 'Remove as favorite'],
   'f.difficulty': ['Vanskelighet', 'Difficulty'], 'f.lang': ['Språk / Language', 'Språk / Language'], 'f.vol': ['Lyd', 'Sound'], 'f.music': ['Musikk', 'Music'], 'f.gyro': ['Gyro: vri telefonen for å se deg rundt', 'Gyro: turn the phone to look around'], 'f.camsens': ['Kamerafart', 'Camera speed'], 'f.btnscale': ['Størrelse på knappene', 'Button size'], 'f.camdist': ['Kameraavstand', 'Camera distance'], 'f.gfx': ['Grafikk (laster siden på nytt)', 'Graphics (reloads the page)'], 'f.help': ['Hjelp', 'Help'],
@@ -320,7 +320,7 @@ export const PANEL_TEXT = {
   level: ['Brett', 'Level'], restart: ['Start på nytt', 'Start over'],
   'g.ctx.build': ['🔧 Bygging og broer (her nå)', '🔧 Building and bridges (here now)'], 'g.ctx.cam': ['🎥 Kamera (fri kamera, her nå)', '🎥 Camera (free camera, here now)'],
   'g.spill': ['Spill', 'Game'], 'g.bygging': ['Bygging og Byggeskolen', 'Building and Building School'], 'g.innhold': ['Innhold og utfordring', 'Content and challenge'], 'g.styring': ['Styring', 'Controls'], 'g.figur': ['Figuren', 'Character'], 'g.kamera': ['Kamera', 'Camera'],
-  'g.grafikk': ['Grafikk og ytelse', 'Graphics and performance'], 'g.hjelp': ['Hjelp og veiledning', 'Help and guidance'], 'g.lyd': ['Lyd og stemme', 'Sound and voice'], 'g.test': ['Test og tilbakemelding', 'Test and feedback'], 'g.admin': ['Admin', 'Admin'],
+  'g.rom': ['Rom: ny eller gammel utgave', 'Rooms: new or old version'], 'g.grafikk': ['Grafikk og ytelse', 'Graphics and performance'], 'g.hjelp': ['Hjelp og veiledning', 'Help and guidance'], 'g.lyd': ['Lyd og stemme', 'Sound and voice'], 'g.test': ['Test og tilbakemelding', 'Test and feedback'], 'g.admin': ['Admin', 'Admin'],
   'sub.Byggeskjerm': ['Byggeskjerm', 'Build screen'], 'sub.Mus og tastatur (PC)': ['Mus og tastatur (PC)', 'Mouse and keyboard (PC)'], 'sub.Skulderkamera': ['Skulderkamera', 'Shoulder camera'], 'sub.Nivåstart': ['Nivåstart', 'Level start'], 'sub.Pust og lydnivåer': ['Pust og lydnivåer', 'Breath and sound levels'],
 };
 

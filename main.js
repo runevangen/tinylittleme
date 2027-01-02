@@ -152,7 +152,7 @@ import { createCinema } from './cinema_view.js';   // R68: kinomodus: kamera-API
 import { CRUMB, initCollect, resetCollect, stepCollect, crumbCount, crumbTotal, collectedIds, restoreCollected } from './collect.js';
 import { makeLook } from './look.js';
 import { beadRadius } from './floordetail_logic.js';
-import { keepClutter, keepDetail, shelfGlow, NEXT, nextWanted, nextParam, nextActive, nextBlocked, nextUrl, isBetaVisit } from './nextgfx_logic.js';   // ny grafikk i Barnerommet (beta); tegningen (nextgfx_view.js) hentes bare når valget er på
+import { keepClutter, keepDetail, shelfGlow, NEXT, nextWanted, nextParam, nextActive, nextBlocked } from './nextgfx_logic.js';   // ny grafikk i Barnerommet (beta); tegningen (nextgfx_view.js) hentes bare når valget er på
 import { makeAtmos } from './atmos.js';
 import { makeFloorDetail } from './floordetail.js';
 import { makeWallDecor } from './wall_decor.js';
@@ -228,6 +228,7 @@ import { ROADHINT } from './roadhint_logic.js';   // R325
 import { ROLE_GAP } from './build_roles.js';   // R157
 import { normZoom, normSizePct } from './build_loupe_logic.js';   // R106   // R102
 import { normAdj } from './build_viewport_logic.js';   // R231
+import { searchSettings, indexSettings } from './settings_search.js';   // R474
 import { changedSettings, exportSettings, parseSettings, formatReport, GROUPS, applyLayout, resetHiddenBuild, TOP, bumpUse, topIds, FRONT, frontIds, FAV, favIds, toggleFav } from './settings_util.js';
 import { tagHomes, ctxNow, panelSections, ctxLogLine } from './settings_ctx.js';   // R332: ⚙ viser det som hører til der du er øverst
 import { setText } from './dom_write.js';   // R334: DOM bare når noe er endret
@@ -337,7 +338,7 @@ if (verkVisit) LEVEL.build = { ...LEVEL.build, sites: verkSites(LEVEL.build.site
 const schoolSite = verkVisit ? readVerk(store).gap : matVisit ? mcFirst(mcPassRead(store, levelParam)) : schoolVisit ? schoolSiteParam(new URLSearchParams(location.search).get('sted')) : '';   // R258: hurtiglenke rett til ett sted i Byggeskolen
 const challenge = (() => { const q = new URLSearchParams(location.search); return chParse(q.get(CHQ), schoolVisit ? schoolSite : (q.get('sted') || '')); })();   // R409: «Klarer du bedre?»-lenke: resultatet å slå
 if (challenge) { try { const u = new URL(location.href); u.searchParams.delete(CHQ); u.searchParams.delete('sted'); history.replaceState(null, '', u.pathname + u.search); } catch { /* ingen historikk */ } }
-if (!schoolVisit && !isBetaVisit(location.search, levelId)) store.set('tlm.level', levelId);
+if (!schoolVisit) store.set('tlm.level', levelId);
 if (schoolVisit && !verkVisit && !matVisit) { try { const u = new URL(location.href); u.searchParams.delete('skole'); u.searchParams.delete('sted'); u.searchParams.delete('lab3d'); u.searchParams.delete('m'); history.replaceState(null, '', u.pathname + u.search); } catch { /* ingen historikk */ } }
 const levelInfo = LEVELS.find((l) => l.id === levelId), levelLabel = levelInfo?.nb?.short || levelId, levelShown = () => levelInfo?.short || levelId;   // levelLabel (norsk) går i rapporter; levelShown() følger språket
 let nextLevel = levelInfo?.n ? nextLevelOf(LEVELS.filter((l) => !!l.extra === !!levelInfo.extra), levelInfo.n) : null, roomEnd = false;   // R63: lavest n over dette nivået (et hull i nummereringen stopper ikke spillet)
@@ -2807,7 +2808,7 @@ const SETTINGS = [
   fl('confirm2', 'spill', 'Lagre / Tilbake / Ting: trykk to ganger', true, () => confirm2On, kp('tlm.confirm2', (v) => { confirm2On = v; })),
   sl('gfx', 'spill', 'Grafikk (laster siden på nytt)', 'high', [['high', 'Detaljert'], ['low', 'Enkel (for eldre telefoner)']], () => (gfxLow ? 'low' : 'high'), (v) => { if ((v === 'low') === gfxLow) return; store.set('tlm.gfx', v); setTimeout(() => location.reload(), 150); }),
   sl('grade', 'spill', 'Fargegradering (Toy Story-lys, laster siden på nytt)', 'film', [['film', 'Varm film'], ['off', 'Av (opprinnelig lys)']], () => gradeMode, (v) => { if (v === gradeMode) return; logEv('grade', v); store.set('tlm.grade', v); setTimeout(() => location.reload(), 150); }),
-  fl('nextgfx', 'spill', 'Ny grafikk i Barnerommet (beta)', false, () => nextWant, (v) => setNext(v, 'innstilling')),
+  sl('nextgfx', 'rom', 'Barnerommet', false, [[false, 'Gammel'], [true, 'Ny (beta)']], () => nextWant, (v) => setNext(v === true || v === 'true', 'innstilling')),
   fl('gradefilter', 'spill', 'Fargefilter på skjermen (Varm film; slå av om det går tregt)', true, () => store.get('tlm.gradefilter', true) !== false, (v) => { store.set('tlm.gradefilter', v); logEv('gradefilter', v ? 'på' : 'av'); grade.setFilter(v); }),
   fl('varmood', 'spill', 'Lys etter tid på døgnet i rommene (ettermiddag, kveld, natt med hjelmlykt, morgengry)', true, () => variantMoodOn, kp('tlm.varmood', (v) => { variantMoodOn = v; logEv('stemning', v ? 'på' : 'av'); })),
   fl('vartwist', 'spill', 'Nivå 4–6: egen vri (vann som stiger, lys som slukkes, tog)', true, () => variantTwistOn, kp('tlm.vartwist', (v) => { variantTwistOn = v; logEv('vri', v ? 'på' : 'av'); })),
@@ -3170,6 +3171,7 @@ function settingLabel(d) {   // R146: etiketten på valgt språk (admin-justerin
   const suf = d.label.startsWith(nb0) ? d.label.slice(nb0.length) : '';
   return base + (suf.length <= 12 ? suf : '');   // tastehint som key() la til (bare PC)
 }
+let setQuery = '';   // R474: det som står i søkefeltet, så lenge ⚙ er åpen
 function buildPanel() {
   const PT = (id) => panelText(id, lang);
   const p = $('panel'), open = store.get('tlm.panelopen', { spill: true });
@@ -3180,7 +3182,7 @@ function buildPanel() {
     return `<label>${lb}</label><select data-s="${d.id}">${d.options.map(([v, l]) => `<option value="${v}">${optText(lang, d.id, v, l)}</option>`).join('')}</select>`;
   };
   const favSet = new Set(favIds(store.get(FAV.key, []), SETTINGS.filter(visible).map((d) => d.id)));
-  const row = (d) => `<div class="srow" data-q="${(settingLabel(d) + ' ' + d.label + ' ' + d.id).toLowerCase().replace(/"/g, '')}">${row0(d)}<button type="button" class="sstar${favSet.has(d.id) ? ' on' : ''}" data-fav="${d.id}" aria-label="${PT(favSet.has(d.id) ? 'favDel' : 'favAdd')}">${favSet.has(d.id) ? '★' : '☆'}</button></div>`;   // innpakket så søket kan skjule enkeltrader
+  const row = (d) => `<div class="srow">${row0(d)}<button type="button" class="sstar${favSet.has(d.id) ? ' on' : ''}" data-fav="${d.id}" aria-label="${PT(favSet.has(d.id) ? 'favDel' : 'favAdd')}">${favSet.has(d.id) ? '★' : '☆'}</button></div>`;   // innpakket så søket kan skjule enkeltrader
   const groupHtml = (g, title, items0, ctxId = '') => {
     const items = items0 || SETTINGS.filter((d) => d.group === g && visible(d));
     let extra = '';
@@ -3218,25 +3220,26 @@ function buildPanel() {
   const topHtml = topList.length ? `<details data-g="top" ${open.top !== false ? 'open' : ''}><summary>${PT('g.top')}</summary><small>${PT('topNote')}</small>${topList.map(row).join('')}</details>` : '';
   const mainList = frontIds(SETTINGS.filter(visible).map((d) => d.id), TOUCH).map((id) => SETTINGS.find((d) => d.id === id));   // R400
   p.innerHTML = `<div class="phead"><button id="pCloseTop" class="pclose" aria-label="${PT('close')}">${PT('closeTop')}</button><button id="pFlag" aria-label="Meld og vurder">⚑</button><h3 id="pTitle">${PT('title')}</h3><span class="pver">v${VERSION}${adminOn ? ' · ADMIN' : ''}</span></div>
+    <input type="search" id="pSearch" placeholder="🔍 ${PT('search')}" aria-label="${PT('search')}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+    <div id="setHits" hidden></div><div id="setAll">
     <div id="repHead" class="rhead">${repHeadHtml()}</div>
     <div id="setMain">${mainList.map((d) => `<div class="sfront">${row0(d, PT('f.' + d.id))}</div>`).join('')}</div>
     <div class="row"><button id="bPriv">${T('priv.btn')}</button></div>
     <details id="setMore" ${store.get(FRONT.key, false) ? 'open' : ''}><summary>${PT('more')}</summary><small>${PT('moreNote')}</small>
     <div class="row"><button id="bVerCheck"></button></div><small id="verNote"></small>
-    <input type="search" id="pSearch" placeholder="${PT('search')}" autocomplete="off" enterkeyhint="search">
     ${nChanged ? `<div class="pchg">${nChanged} ${PT(nChanged > 1 ? 'changedN' : 'changed1')}</div>` : ''}
     ${bld.active ? `<div class="row"><button id="bBldCopy">${T('tp.bldCopy')}</button><button id="bBldPaste">${T('tp.bldPaste')}</button></div>` : ''}${bld.active && bld.bux?.mirrorOk?.() ? `<div class="row"><button id="bBldMirAdd">${T('mir.add')}</button><button id="bBldMirFlip">${T('mir.flip')}</button></div>` : ''}
     <div class="row"><button id="pOpenAll">${PT('openAll')}</button><button id="pCloseAll">${PT('closeAll')}</button></div>
     ${ctxHtml}
     ${favHtml}
     ${topHtml}
-    ${secs.filter((x) => !x.ctx).map((x) => groupHtml(x.g, PT('g.' + x.g), x.items)).join('')}</details>
+    ${secs.filter((x) => !x.ctx).map((x) => groupHtml(x.g, PT('g.' + x.g), x.items)).join('')}</details></div>
     <div class="row"><button id="closePanel">${PT('close')}</button></div>`;
 
   // koble hver rad til registeret
   const refresh = (d) => { const v = d.get(); p.querySelectorAll(`[data-s="${d.id}"]`).forEach((el) => { if (d.type === 'bool') el.checked = !!v; else el.value = v; }); p.querySelectorAll(`[data-v="${d.id}"]`).forEach((lab) => { lab.textContent = fmtVal(d, v); }); };
-  for (const d of SETTINGS.filter(visible)) {
-    const els = p.querySelectorAll(`[data-s="${d.id}"]`); if (!els.length) continue;
+  const bindRows = (root, list) => { for (const d of list) {
+    const els = root.querySelectorAll(`[data-s="${d.id}"]`); if (!els.length) continue;
     refresh(d);
     els.forEach((el) => {
       el.oninput = el.onchange = (e) => {
@@ -3247,21 +3250,24 @@ function buildPanel() {
       };
     });
   }
-  p.querySelectorAll('.sstar').forEach((b) => { b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); const id = b.dataset.fav, y = p.scrollTop; store.set(FAV.key, toggleFav(store.get(FAV.key, []), id)); logEv('innstilling', `favoritt ${id} ${favSet.has(id) ? 'fjernet' : 'lagt til'}`); buildPanel(); p.scrollTop = y; }; });   // R193: stjerne = favoritt
+  root.querySelectorAll('.sstar').forEach((b) => { b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); const id = b.dataset.fav, y = p.scrollTop; store.set(FAV.key, toggleFav(store.get(FAV.key, []), id)); logEv('innstilling', `favoritt ${id} ${favSet.has(id) ? 'fjernet' : 'lagt til'}`); buildPanel(); p.scrollTop = y; }; });   // R193: stjerne = favoritt
+  };
+  bindRows(p, SETTINGS.filter(visible));
   const allOpen = (v) => { p.querySelectorAll('details[data-g]').forEach((el) => { if (el.style.display === 'none') return; el._prog = el.open !== v; el.open = v; open[el.dataset.g] = v; }); store.set('tlm.panelopen', open); };   // R188
   $('pOpenAll').onclick = () => allOpen(true); $('pCloseAll').onclick = () => allOpen(false);
   $('setMore').addEventListener('toggle', () => { const v = $('setMore').open; if (v !== store.get(FRONT.key, false)) { store.set(FRONT.key, v); logEv('innstilling', v ? 'flere valg åpnet' : 'flere valg lukket'); } });   // R400
   const subOpen = store.get('tlm.subopen', {});
   p.querySelectorAll('details[data-g]').forEach((el) => el.addEventListener('toggle', () => { if (el._prog) { el._prog = false; return; } open[el.dataset.g] = el.open; store.set('tlm.panelopen', open); }));
   p.querySelectorAll('details[data-sub]').forEach((el) => { el.open = !!subOpen[el.dataset.sub]; el.addEventListener('toggle', () => { if (el._prog) { el._prog = false; return; } subOpen[el.dataset.sub] = el.open; store.set('tlm.subopen', subOpen); }); });
-  // søk: skjuler rader som ikke treffer og åpner gruppene som har treff; tomt søk gjenoppretter det du hadde åpent
-  const setOpen = (el, v) => { if (el.open !== v) { el._prog = true; el.open = v; } };
-  $('pSearch').oninput = (e) => {
-    const q = e.target.value.trim().toLowerCase();
-    p.querySelectorAll('.srow').forEach((r) => { r.style.display = !q || r.dataset.q.includes(q) ? '' : 'none'; });
-    p.querySelectorAll('details[data-sub]').forEach((el) => { const hit = !q || [...el.querySelectorAll('.srow')].some((r) => r.style.display !== 'none'); el.style.display = hit ? '' : 'none'; setOpen(el, q ? hit : !!subOpen[el.dataset.sub]); });
-    p.querySelectorAll('details[data-g]').forEach((el) => { const hit = !q || [...el.querySelectorAll('.srow')].some((r) => r.style.display !== 'none'); el.style.display = hit ? '' : 'none'; setOpen(el, q ? hit : !!open[el.dataset.g]); });
+  // R474 (fra Rune): søket står øverst og er alltid synlig. Treffene vises samlet, beste først, med navnet på gruppen; tomt søk viser panelet som før
+  const shown = SETTINGS.filter(visible), index = indexSettings(shown.map((d) => ({ id: d.id, name: settingLabel(d), more: d.label, group: PT('g.' + d.group) })));
+  const runSearch = () => {
+    const q = $('pSearch').value.trim(), box = $('setHits'); setQuery = $('pSearch').value; box.hidden = !q; $('setAll').hidden = !!q; if (!q) { box.innerHTML = ''; return; }
+    const hits = searchSettings(index, q).map((id) => shown.find((d) => d.id === id));
+    box.innerHTML = hits.length ? hits.map((d) => `<div class="shit"><small>${PT('g.' + d.group)}</small>${row(d)}</div>`).join('') : `<p>${PT('noHit')}</p>`; bindRows(box, hits);
   };
+  if ($('panel').classList.contains('hide')) setQuery = ''; $('pSearch').value = setQuery; runSearch();
+  $('pSearch').oninput = runSearch; $('pSearch').onchange = () => { const q = $('pSearch').value.trim(); if (q) logEv('innstilling', `søk: ${searchSettings(index, q).length} treff`); };
   $('levelSel').value = levelId; $('levelSel').onchange = (e) => { store.set('tlm.level', e.target.value); location.search = `?level=${e.target.value}`; };
   confirmed($('pRestart'), rt(lang, 'Start på nytt'), 0, () => { restartAll(); $('panel').classList.add('hide'); toast(T('toast.restarted')); });
   $('pMenu').onclick = () => quitToMenu('⚙');
@@ -4695,14 +4701,11 @@ function openDev() {
   devFetch();
 }
 function openToys(back) { logEv('belønning', 'lekerom åpnet'); showCloset($('start'), { score: scoreOn, st: store, lang, all: rewardsAll, levels: LEVELS, onChange: (e) => { refreshAccessories(); logEv('belønning', `valgt ${Object.values(e).filter(Boolean).join(',') || 'ingen'}`); }, onBack: back }); }
-// Ny grafikk i Barnerommet (beta): kortet på hovedmenyen bytter og åpner rommet. Låste rom forblir låst, og «sist spilte brett» endres ikke (beta=1).
+// R473 (fra Rune): ny eller gammel utgave velges per rom i ⚙ → Rom, ikke på hovedmenyen. Står du i et annet rom, gjelder valget neste gang du åpner rommet.
 function setNext(v, why) {
   if (v === nextWant) return; nextWant = v; store.set(NEXT.key, v); logEv('ny grafikk', `${v ? 'på' : 'av'} (${why})`);
-  if (why === 'innstilling' && levelId === NEXT.level) { if (v && nextBlocked({ gfxLow, lowMode })) toast(T('next.low')); else { saveProgress(); setTimeout(() => location.reload(), 150); } }
-}
-function nextFromMenu() {
-  const v = !nextWant; if (v && nextBlocked({ gfxLow, lowMode })) { toast(T('next.low'), true); return; }
-  setNext(v, 'meny'); saveProgress(); location.href = nextUrl(location.pathname);
+  if (v && nextBlocked({ gfxLow, lowMode })) return void toast(T('next.low'));
+  if (levelId === NEXT.level) { saveProgress(); setTimeout(() => location.reload(), 150); } else toast(T(v ? 'next.set.new' : 'next.set.old'));
 }
 function showStart(o = {}) {
   menuOpen = true; keys.clear(); touch.x = touch.y = 0; touch.jump = touch.grab = touch.carry = false; saveProgress();
@@ -4716,7 +4719,6 @@ function showStart(o = {}) {
   const newBtn = `<button class="mbtn ${has ? 'sec sm' : ''}" id="mNew">${T('menu.new')}</button>`;   // R366: sletter fremgangen og brukes sjelden, så den ligger nederst når noe er lagret
   const rest = `${has ? '' : newBtn}
     <button class="mbtn sec" id="mLevels">${dft(lang, 'df.pick')}${bl ? `<small>${bl}</small>` : ''}</button>
-    <button class="mbtn sec" id="mNext">🖼 ${T(nextWant ? 'next.old' : 'next.new')}<small>${T(nextWant ? 'next.old.sub' : 'next.new.sub')}</small></button>
     <button class="mbtn sec" id="mHouse">🏠 ${T('dh.menu')}<small>${T('dh.menuSub', { n: hus.lit, total: hus.total })}</small></button>
     ${menuDailyOn ? `<button class="mbtn sec" id="mDaily">🌉 ${T('daily.btn')}<small>${dailySub()}</small></button>` : ''}
     <button class="mbtn sec" id="mSet">${T('menu.settings')}</button>
@@ -4736,7 +4738,6 @@ function showStart(o = {}) {
     if (!has || !confirmNewOn) { pick(); return; }
     svView.confirmWipe({ kind: 'new', plan: wipePlan('new', disk.keys('tlm.'), store), onCancel: showStart, onOk: pick });   // R86: vis hva som slettes FØR noe slettes (selve slettingen skjer i newGame)
   };
-  $('mNext').onclick = () => { unlockAudio(); nextFromMenu(); };
   $('mHouse').onclick = () => { unlockAudio(); openHouse({ back: () => {} }); };   // R364
   $('mLevels').onclick = () => { unlockAudio(); openPicker(); };
   if ($('mDaily')) $('mDaily').onclick = () => { unlockAudio(); openDaily(); };   // R261

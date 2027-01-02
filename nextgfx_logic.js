@@ -9,9 +9,6 @@ export const nextWanted = (stored, search = '') => nextParam(search) ?? stored =
 // Skal det nye rommet brukes nå? Bare i Barnerommet, og aldri med Enkel grafikk eller Lav profil «På» (da er poenget å spare telefonen)
 export const nextActive = ({ want, levelId, gfxLow = false, lowMode = 'auto', webgl2 = true }) => !!want && levelId === NEXT.level && !gfxLow && lowMode !== 'on' && webgl2;
 export const nextBlocked = ({ gfxLow = false, lowMode = 'auto' }) => gfxLow || lowMode === 'on';
-// Kortet i hovedmenyen: beta=1 gjør at «sist spilte brett» beholdes, så Fortsett ikke flyttes for en som ikke har kommet til rommet ennå
-export const nextUrl = (path = '') => `${path}?level=${NEXT.level}&beta=1`;
-export const isBetaVisit = (search = '', level = '') => level === NEXT.level && /[?&]beta=1(?:&|$)/.test(String(search));
 
 const num = (v) => Number.isInteger(v) && v >= 0;
 const vec3 = (v) => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);

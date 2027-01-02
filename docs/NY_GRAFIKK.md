@@ -1,6 +1,6 @@
 # Ny grafikk (BETA, R462)
 
-Bare Barnerommet, og av som standard. Slås på med kortet «BARNEROMMET · NY GRAFIKK (BETA)» på hovedmenyen (under «mer»), i ⚙ → Grafikk og ytelse, eller med `?nextgfx=1` (`?nextgfx=0` slår av).
+Bare Barnerommet, og av som standard. Velges i ⚙ → Rom: ny eller gammel utgave, eller med `?nextgfx=1` (`?nextgfx=0` slår av).
 Brettet, kollisjonen, fysikken og lagringen er de samme som før. Bare tegningen er ny. Kan ikke filene hentes, brukes det gamle rommet.
 
 ## Slik er det bygget
