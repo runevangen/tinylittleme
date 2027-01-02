@@ -26,6 +26,11 @@ export function stageOf(site) {
 }
 // R247: oppdraget slik det gjelder i en byggefysikk: i Familie brukes stedets `famMassK` når den finnes (lasten veier da det tallet). Ingeniør: uendret.
 export const stageIn = (st, fam) => (st && fam && st.famMassK ? { ...st, massK: st.famMassK } : st);
+// R468 (fra Rune): på Nybegynner og Medium kan kostnadene slås av. Da er det ingen grense for kostnad eller antall staver, og broen er bestått når den holder, men uten stjerner. Ekspert har alltid kostnader
+export const FREE_BUDGET = 9999;
+export const canFree = (diff) => diff === 'beginner' || diff === 'medium';
+export const stageFree = (st) => { if (!st) return st; const { maxRods, ...r } = st; return { ...r, budget: FREE_BUDGET, free: true }; };
+export const starsFree = (r) => ({ ...r, stars: 0, next: null });
 export const hasStage = (site) => !!stageOf(site);
 // innstillingene (admin) justerer: massK og budsjett gjøres om med en faktor, avrundet
 export function stageScaled(site, { massK = 1, budgetK = 1, fam = false } = {}) {
@@ -89,6 +94,13 @@ export function passClear(st, levelId) { const all = st.get(STAGE.key, {}); if (
 export function stageLines(s, T) {
   if (!s || !s.st) return [];
   const loads = s.st.loads.map((i) => T('build.load.' + i)).join(' + '), heavy = s.st.massK > 1.001 ? T('gstage.heavy', { k: dec(+s.st.massK.toFixed(1)) }) : '';
+  if (s.st.free) {   // R468
+    const f = [{ t: T('gstage.goalFree', { loads, heavy }), c: '#9fe3ff', b: true }]; if (s.st.wind) f.push({ t: T('d25.windGoal'), c: '#ffe9a8', b: true });
+    if (s.ran && s.passed) f.push({ t: T('gstage.passedFree'), c: '#7dffb0', b: true }); else if (s.ran && s.won && s.note) f.push({ t: s.note, c: '#ff9a8a', b: true });
+    else if (s.ran && s.won) f.push({ t: T('gstage.moreLoads', { list: (s.loadsLeft || []).map((i) => T('build.load.' + i)).join(', ') }), c: '#ffe9a8', b: true });
+    else if (s.ran) { f.push({ t: T('gstage.failed'), c: '#ff9a8a', b: true }); if (s.lose) f.push({ t: T(s.lose), c: '#ffd9a0', b: true }); if (s.peak) f.push({ t: s.peak, c: '#ffd9a0' }); }
+    if (s.tip && !(s.ran && s.passed)) f.push({ t: T('gstage.squareTip'), c: '#ffd9a0', b: true }); if (!s.ran && s.done) f.push({ t: T('gstage.done'), c: '#7dffb0', b: true }); return f;
+  }
   const out = [{ t: T('gstage.goal', { loads, heavy, budget: s.st.budget }) + (s.st.maxRods ? T('gstage.rodsCap', { n: s.st.maxRods }) : ''), c: '#9fe3ff', b: true }];   // R237: stavbudsjettet står med
   if (s.r2 && !(s.ran && s.passed)) out.push({ t: T(s.r2.bonus ? 'r2.goalLine3' : 'r2.goalLine', { cost: s.r2.cheap, k: dec(+s.r2.light.toFixed(1)) }), c: '#ffe9a8' });   // R126: runde 2-mål (billigst, lettest, smule)
   if (s.st.wind) out.push({ t: T('d25.windGoal'), c: '#ffe9a8', b: true });   // R123

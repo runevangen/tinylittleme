@@ -2,6 +2,7 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r468-fri', version: '2.546', date: '2027-01-02', title: 'Nybegynner og Medium: bygg uten kostnader. Holder broen, er den godkjent.', how: 'Åpne et byggested, trykk ⋯ og så «Kostnader: på». Bygg så mye du vil og trykk PRØV. Du får ingen stjerner før du slår kostnadene på igjen.', level: 'bygglab', spot: null },
   { id: 'r466-under', version: '2.545', date: '2027-01-02', title: 'Barnerommet: du kan bygge støtter under broen over lekebøtta.', how: 'Gå til gapet over lekebøtta og trykk BYGG. Dra en vei over, og dra en støtte fra hvert av de nye festene under veien. Trykk PRØV.', level: 'barnerom', spot: { x: 0.9, y: 12.4, z: -20.2 } },
   { id: 'r465-fps', version: '2.545', date: '2027-01-02', title: 'Bilder per sekund (FPS) vises igjen, rett under topplinja.', how: 'Trykk ⚙ og slå på «Vis bilder per sekund (FPS)». Lukk menyen og se øverst til høyre.', level: null, spot: null },
   { id: 'r464-skygger', version: '2.544', date: '2027-01-02', title: 'BETA: Skyggene i Barnerommet er myke og følger formen, ikke flate skiver.', how: 'Trykk «mer» på hovedmenyen og velg BARNEROMMET · NY GRAFIKK (BETA). Gå bort til blyantene, lekene og legoklossene på gulvet. Trykk HOPP og se at den runde skyggen viser hvor Tiny lander.', level: 'barnerom', spot: null },

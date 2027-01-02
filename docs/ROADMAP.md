@@ -38,6 +38,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R468 · Fra Rune: bygg uten kostnader på Nybegynner og Medium (v2.546)
+Slås av i ⋯ på byggeskjermen. Holder broen, er den godkjent, men uten stjerner. Ekspert beholder dagens grenser. Rommene og Byggeskolen; materialvalget på skolestedene gjelder fortsatt.
+
 ### [x] R466 · Fra tester: Rune: bygge under broen over lekebøtta (v2.545)
 Rune valgte fester i veggen, lekebøtta først. Er det bra, får de andre rombroene det samme (Hyllebroen, kjøkkenbroen, stua m.fl.).
 

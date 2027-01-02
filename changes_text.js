@@ -2,6 +2,7 @@
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
   'r458-tau-sitter-fast': [null, 'Rope, wheels, winch and weight stay attached when the bridge sways.', 'Press BUILD SCHOOL, then HOW TO USE THE MATERIALS, and pick spot 8 WINCH. Build the bridge and press TRY: the rope follows the road all the time, also when Tiny walks across and the bridge sways.'],
+  'r468-fri': [null, 'Beginner and Medium: build without costs. If the bridge holds, it passes.', 'Open a building site, tap ⋯ and then «Costs: on». Build as much as you like and tap TRY. You get no stars until you turn costs back on.'],
   'r466-under': [null, 'The nursery: you can build braces below the bridge over the toy bin.', 'Go to the gap over the toy bin and tap BUILD. Drag a road across, and drag a brace from each of the new anchors below the road. Tap TRY.'],
   'r465-fps': [null, 'Frames per second (FPS) shows again, right below the top bar.', 'Tap ⚙ and turn on «Show frames per second (FPS)». Close the menu and look at the top right.'],
   'r464-skygger': [null, 'BETA: Shadows in the nursery are soft and follow the shape, no longer flat discs.', 'Tap «more» in the main menu and pick THE NURSERY · NEW GRAPHICS (BETA). Walk over to the pencils, toys and building bricks on the floor. Tap JUMP and see the round shadow show where Tiny lands.'],
