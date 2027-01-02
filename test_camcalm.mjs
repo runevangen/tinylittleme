@@ -5,7 +5,7 @@ import { formatReport } from './settings_util.js';
 import { approach } from './landing.js';
 import { readFileSync } from 'node:fs';
 
-assert.equal(fovForAspect(390 / 844), 70, 'stående iPhone: 70');
+assert.equal(fovForAspect(390 / 844), 76, 'stående iPhone: 76 (R469)');
 assert.equal(fovForAspect(844 / 390), 52, 'liggende iPhone: 52');
 assert.equal(fovForAspect(1.6), 52, 'PC-vindu: 52');
 assert.ok(hFov(70, 390 / 844) > hFov(52, 390 / 844) + 8, 'bredere vannrett synsfelt stående');

@@ -233,7 +233,7 @@ import { tagHomes, ctxNow, panelSections, ctxLogLine } from './settings_ctx.js';
 import { setText } from './dom_write.js';   // R334: DOM bare når noe er endret
 import { HAKK, hitchLine, hitchPhase, shouldLogHitch } from './build_hitch_logic.js';   // R334: hakk-loggen sier hva som skjedde i det lange bildet   // R334: DOM bare når noe er endret
 import { SETTING_TEXT, panelText, settingLabel as settingLabelOf } from './settings_text.js';   // R146: ⚙-etiketter på norsk og engelsk
-import { surfaceBelow, updateCarried, returnBody, P, PRESETS, applyPreset, newPlayer, resetPlayer, step, freeAt, inHazard, initBodies, resetBodies, drainEvents, findCarryTarget, findPlaceSpot, throwVelocity, toolHint, zipNear, findReachTarget } from './physics.js';
+import { airKFor, SPEED_DEF, surfaceBelow, updateCarried, returnBody, P, PRESETS, applyPreset, newPlayer, resetPlayer, step, freeAt, inHazard, initBodies, resetBodies, drainEvents, findCarryTarget, findPlaceSpot, throwVelocity, toolHint, zipNear, findReachTarget } from './physics.js';
 
 const $ = (id) => document.getElementById(id);
 // mobil (berøring) er hovedplattformen: tekst som nevner taster skal si knappene i stedet
@@ -1906,7 +1906,7 @@ let mouseSens = store.get('tlm.mousesens', 0.45);                              /
 let camSens = store.get('tlm.camsens', 1), camInvY = store.get('tlm.caminvy', false);   // camInvY: dra opp = se ned (omvendt av standard)
 let blobOn = store.get('tlm.blob', true);
 let helpLevel = store.get('tlm.helplevel', 'normal'), followStrength = store.get('tlm.followstr', 1), fovSet = store.get('tlm.fov', 52), fovManual = store.get('tlm.fovauto', null) === null ? fovChosen(store.get('tlm.fov', null)) : !store.get('tlm.fovauto', true), fovAutoCur = fovForAspect(innerWidth / innerHeight), fovOrient = null, pitchBase = store.get('tlm.pitchbase', PITCH0);
-let stickCurve = store.get('tlm.stickcurve', 1.3), inertia = store.get('tlm.inertia', 1), speedScale = store.get('tlm.speedscale', 1), qbtnOn = store.get('tlm.qbtn', true);
+let stickCurve = store.get('tlm.stickcurve', 1.3), inertia = store.get('tlm.inertia', 1), speedScale = store.get('tlm.speedscale', SPEED_DEF), qbtnOn = store.get('tlm.qbtn', true);
 const metrics = { swipes: 0, dragPx: 0, yawUser: 0, yawAuto: 0, stickT: 0, t: 0 };
 let stepAdapt = store.get('tlm.stepadapt', true), reactAnim = store.get('tlm.reactanim', true);
 let turnStepsOn = store.get('tlm.turnsteps', true), stepOverOn = store.get('tlm.stepover', true), gripPosesOn = store.get('tlm.gripposes', true), climbFeelStr = store.get('tlm.climbfeel', 1);
@@ -2289,6 +2289,7 @@ function renderCut1() {
 for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, (e) => { if (!calmT.on || !(pointers.has(e.pointerId) || relay.has(e.pointerId))) return; const s = calmT.end(); if (s) { buzz(8); logEv('kamera', `rolig kamera: kvart omgang ${s < 0 ? 'mot høyre' : 'mot venstre'}`); } }, true);
 const steerStick = (ix, iz) => (calmT.on && steerMode === 'calm' ? calmT.stick(ix, iz, cam.yaw - gyLook.yaw, calmInto()) : steerMode === 'one' ? oneT.stick(ix, iz) : camGlide.stick(ix, iz));
 function oneTick(dt, ix, iz) {
+  if (gyLook.walk(dt, Math.hypot(ix, iz) > 0.15 && mode === 'play')) logEv('kamera', 'gyro: blikket nullstilt (begynte å gå)');   // R472
   if (steerMode !== 'one') return; const p = player, enabled = mode === 'play' && !won && !camAnim && !introSweep && !ov.active && !bld.active && !lab3dV.active && !p.aiming && !seqIn && !bossFighting();
   if (!oneFine || !enabled) fineNow = false;
   else if (p.onGround && p.state === 'ground' && (roomT += dt) >= ROOM.every) { roomT = 0; const was = fineNow; fineNow = roomSmall(roomAround(LEVEL.boxes, p.x, p.y, p.z), was); if (fineNow && !was) logEv('kamera', 'én tommel: finstyring (liten flate eller kant)'); }   // R378; i lufta beholdes det du hadde
@@ -2491,7 +2492,7 @@ function reapplyKnobs() {
   P.edgeGuard = edgeGuardOn && helpLevel !== 'none'; P.autoJump = autoJumpOn && helpLevel !== 'none';       // kanthjelp: stopp ved kanten (forsiktig) og hopp selv over gap (løp)
   P.shimmy = shimmyOn; P.rollOn = rollOn && helpLevel !== 'none'; P.carefulOn = carefulOn && helpLevel !== 'none'; P.ropeHeavy = ropeHeavyOn;   // R39: finpuss
   P.airSteady = airSteadyOn && helpLevel !== 'none'; P.magnet = magnetOn && helpLevel !== 'none'; P.holdGrab = holdGrabOn && helpLevel !== 'none';   // stabilisering i lufta: demping, sikte-hjelp, hold GREP
-  P.accel = b('accel') * inertia; P.decel = b('decel') * inertia; P.turnDecel = b('turnDecel') * inertia; P.speed = b('speed') * speedScale;
+  P.accel = b('accel') * inertia; P.decel = b('decel') * inertia; P.turnDecel = b('turnDecel') * inertia; P.speed = b('speed') * speedScale; P.airK = airKFor(speedScale);
   P.bridgeK = broFactor(broFart);   // R203
 }
 reapplyKnobs();
@@ -2870,7 +2871,7 @@ const SETTINGS = [
   sl('difficulty', 'hjelp', 'Vanskelighet (Nybegynner: all hjelp · Medium: mindre · Ekspert: ingen piler, kompass eller hint). Endrer du hjelpevalg under, står det Egendefinert', DEFAULT_DIFF, [['beginner', dft('nb', 'df.beginner')], ['medium', dft('nb', 'df.medium')], ['expert', dft('nb', 'df.expert')], ['custom', dft('nb', 'df.custom')]], () => (isCustomHelp(store) ? 'custom' : difficulty), (v) => { if (v !== 'custom') applyDifficulty(v, { carry: true, why: '⚙' }); }),
   sl('help', 'styring', 'Hjelp-nivå (tilgivende hopp, kantgrep, hinder)', 'normal', [['none', 'Ingen'], ['normal', 'Normal'], ['much', 'Mye hjelp']], () => helpLevel, kp('tlm.helplevel', (v) => { helpLevel = v; reapplyKnobs(); })),
   rg('inertia', 'styring', 'Treghet (lav = kjapp, høy = tung)', 1, 0.5, 1.6, 0.05, () => inertia, kp('tlm.inertia', (v) => { inertia = v; reapplyKnobs(); }), { pct: true }),
-  rg('speedscale', 'styring', 'Gangfart', 1, 0.6, 1.5, 0.05, () => speedScale, kp('tlm.speedscale', (v) => { speedScale = v; reapplyKnobs(); }), { pct: true }),
+  rg('speedscale', 'styring', 'Gangfart', SPEED_DEF, 0.6, 1.5, 0.05, () => speedScale, kp('tlm.speedscale', (v) => { speedScale = v; reapplyKnobs(); }), { pct: true }),
   rg('stickcurve', 'styring', 'Stikke: følsomhet (1 = lineær, høyere = finere i midten)', 1.3, 1, 2.2, 0.1, () => stickCurve, kp('tlm.stickcurve', (v) => { stickCurve = v; })),
   fl('stickfloat', 'styring', 'Flytende stikke (følger tommelen) i stedet for en fast stikke', false, () => stickFloat, kp('tlm.stickfloat', (v) => { stickFloat = v; })),
   ...(!TOUCH ? [fl('mouselook', 'styring', 'Musestyring (klikk i bildet: mus ser deg rundt, venstre = TA, høyre = GREP)', true, () => mouseLook, kp('tlm.mouselook', (v) => { mouseLook = v; if (!v && document.pointerLockElement) document.exitPointerLock(); }))] : []),
@@ -2904,7 +2905,7 @@ const SETTINGS = [
   fl('autocam', 'kamera', `Kameraet følger etter deg automatisk${key('X')}`, false, () => autoCam, kp('tlm.follow', (v) => { autoCam = v; })),
   fl('camglide', 'kamera', 'Kameraet glir rolig bak figuren når du går langt til siden (over ca. 60°). Drar du selv eller bruker gyro, bestemmer du', true, () => camGlideOn, kp(GLIDE.key, (v) => { camGlideOn = v; camGlide.reset(); logEv('kamera', v ? 'glir etter på' : 'glir etter av'); })),
   rg('followstr', 'kamera', 'Kamerafølging: styrke (0 = av)', 1, 0, 2.5, 0.1, () => followStrength, kp('tlm.followstr', (v) => { followStrength = v; })),
-  fl('fovauto', 'kamera', 'Synsfelt etter skjermformat (ca. 70° stående, 52° liggende)', true, () => !fovManual, kp('tlm.fovauto', (v) => { fovManual = !v; logEv('kamera', `synsfelt ${v ? 'automatisk' : 'valgt'}`); })),
+  fl('fovauto', 'kamera', 'Synsfelt etter skjermformat (ca. 76° stående, 52° liggende)', true, () => !fovManual, kp('tlm.fovauto', (v) => { fovManual = !v; logEv('kamera', `synsfelt ${v ? 'automatisk' : 'valgt'}`); })),
   rg('fov', 'kamera', 'Synsfelt (grader; å flytte den velger selv og slår av automatikken)', 52, 38, 80, 1, () => (fovManual ? fovSet : Math.round(fovAutoCur)), (v) => { fovSet = v; store.set('tlm.fov', v); if (!fovManual) { fovManual = true; store.set('tlm.fovauto', false); } logEv('kamera', `synsfelt valgt ${v}`); }, { digits: 0 }),
   fl('maalblikk', 'kamera', 'Målblikk: hold GREP stille i to sekunder, så ser kameraet rolig mot neste mål og tilbake (bare å se; styring og hopp er uendret; av på Ekspert)', true, () => glanceSet, kp('tlm.maalblikk', (v) => { glanceSet = v; logEv('kamera', ggLog(v ? 'valg på' : 'valg av')); })),
   sl('utsikt', 'kamera', 'Utsikt: når du står stille høyt oppe (over ca. 2 enheter), trekker kameraet rolig ut og opp så du ser rommet under (Lett eller Full; økt synsfelt bare med automatisk synsfelt)', 'light', VC_STEPS, () => viewLevel, kp('tlm.utsikt', (v) => { viewLevel = vcNorm(v); logEv('kamera', vcLog(`valg ${viewLevel}`)); })),

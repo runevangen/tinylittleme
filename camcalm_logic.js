@@ -1,8 +1,8 @@
 // R54: roligere kamera. Rene funksjoner (ingen DOM) for synsfelt etter skjermformat og engangs-migrering av kamerafølging.
-export const FOV_LAND = 52, FOV_PORT = 70;
+export const FOV_LAND = 52, FOV_PORT = 76;
 export const CALM_KEY = 'tlm.calm1';
 
-// Loddrett synsfelt i grader for en skjerm: stående (høyde > bredde) 70, liggende 52 (som før).
+// Loddrett synsfelt i grader for en skjerm: stående (høyde > bredde) 76 (R469, Runes valg), liggende 52 (som før).
 export const fovForAspect = (aspect) => (aspect < 1 ? FOV_PORT : FOV_LAND);
 export const orientationOf = (aspect) => (aspect < 1 ? 'stående' : 'liggende');
 

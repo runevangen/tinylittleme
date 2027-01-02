@@ -19,6 +19,16 @@ export const WIZ = { ...WIZ_DEF };
 export function setWiz(c = {}) { if (c.on !== undefined) WIZ.on = !!c.on; return WIZ; }
 export const resetWiz = () => Object.assign(WIZ, WIZ_DEF);
 
+// R471 (fra Rune): trollmannen tryller fram avisen: først spretter han fram, så løftes staven med stjernedryss, og avisen flyr ut av den. Tidene er sekunder etter at broen holdt. Et trykk hopper rett til avisen.
+export const NEWS = { cast: 0.4, out: 0.95, fly: 0.6, dust: 0.85 };
+export const newsPhase = (t) => (!(t >= 0) ? 'off' : t < NEWS.cast ? 'in' : t < NEWS.out ? 'cast' : 'out');
+export const newsUp = (t) => { const k = (t - NEWS.cast) / (NEWS.out - NEWS.cast); return !(t >= NEWS.cast) ? 0 : k < 1 ? smoother(k / 0.8) : 1 - smoother((k - 1) / 0.5); };   // hvor høyt staven er løftet (0..1)
+// dryss nr. j av n rundt stavens topp: [dx, dy, størrelse], null = ikke synlig
+export function newsDust(t, j, n) {
+  const k = (t - NEWS.out + 0.25 - (j % 5) * 0.03) / NEWS.dust; if (!(k > 0 && k < 1)) return null; const a = (j / n) * Math.PI * 2 * 1.618 * 3, r = (0.25 + 0.75 * ((j * 7) % n) / n) * 1.5 * (1 - (1 - k) * (1 - k));
+  return [Math.cos(a) * r, Math.sin(a) * r - k * k * 0.8, 1.3 * (1 - k) + 0.05];
+}
+
 const cl = (x) => Math.max(0, Math.min(1, x)), lerp = (a, b, k) => a + (b - a) * k;
 export const smoother = (x) => { const t = cl(x); return t * t * t * (t * (t * 6 - 15) + 10); };
 export const backOut = (x) => { const t = cl(x) - 1, c = 1.7; return 1 + (c + 1) * t * t * t + c * t * t; };

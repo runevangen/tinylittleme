@@ -60,7 +60,7 @@ for (const id of ['bro', 'trapp', 'vippe', 'kjokkenbro', 'trapp2', 'vippe2', 'le
   const gl = (L.goals || []).find((g) => g.type === 'flag'); assert.ok(gl && gl.flag === site.id, `${id}: bygg-delmålet er koblet til byggestedet`); assert.ok(!gl.gate && !gl.req, `${id}: bygging er valgfritt`);
   const alt = walkRoute(null, { level: L }); assert.ok(alt.ok, `${id}: målet kan nås uten å bygge (den harde veien): ${alt.why}`);
   const route = BW.refRoute(L, site); assert.ok(route, `${id}: ruta via bygget finnes`);
-  const built = walkRoute(null, { level: L, route, extraBoxes: BW.buildSolids(site, BP.settledPlaced({ site, placed: site.ref.placed, links: site.ref.links })) }); assert.ok(built.ok, `${id}: ruta via det ferdige bygget går: ${built.why}`);
+  const built = walkRoute(null, { level: L, route, extraBoxes: BW.buildSolids(site, BP.settledPlaced({ site, placed: site.ref.placed, links: site.ref.links })), fart: 1 }); /* R469: de utgåtte klassiske byggene (testdata) gås med farten de er laget for */ assert.ok(built.ok, `${id}: ruta via det ferdige bygget går: ${built.why}`);
   const len = (r) => { let q = [L.start[0], L.start[2]], t = 0; for (const n of r.slice(1)) { const c = [(n.x0 + n.x1) / 2, (n.z0 + n.z1) / 2]; t += Math.hypot(c[0] - q[0], c[1] - q[1]); q = c; } return t; };
   assert.ok(len(route) < len(L.route) - 20, `${id}: bygging er snarveien (${len(route).toFixed(0)} mot ${len(L.route).toFixed(0)} enheter)`);
   // et dårlig bygg (hele stedet fylt med solid) stenger ikke den harde veien

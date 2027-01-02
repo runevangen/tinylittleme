@@ -247,7 +247,7 @@ export const SETTING_TEXT = {
   autocam: ['Kameraet følger etter deg automatisk', 'The camera follows you automatically'],
   camglide: ['Kameraet glir rolig bak figuren når du går langt til siden (over ca. 60°). Drar du selv eller bruker gyro, bestemmer du', 'The camera glides calmly behind the figure when you walk far to the side (over about 60°). If you drag or use the gyro, you decide'],
   followstr: ['Kamerafølging: styrke (0 = av)', 'Camera follow: strength (0 = off)'],
-  fovauto: ['Synsfelt etter skjermformat (ca. 70° stående, 52° liggende)', 'Field of view by screen shape (about 70° portrait, 52° landscape)'],
+  fovauto: ['Synsfelt etter skjermformat (ca. 76° stående, 52° liggende)', 'Field of view by screen shape (about 76° portrait, 52° landscape)'],
   fov: ['Synsfelt (grader; å flytte den velger selv og slår av automatikken)', 'Field of view (degrees; moving it picks your own and turns off the automatic setting)'],
   pitchbase: ['Kameravinkel (høyere = mer ovenfra)', 'Camera angle (higher = more from above)'],
   lookahead: ['Kameraet ser litt foran deg når du går', 'The camera looks a little ahead of you when you walk'],

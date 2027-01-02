@@ -57,8 +57,19 @@ export function siteBoxes(site) {
   const hw = site.w / 2, dk = Array.isArray(site.deck) && site.deck.length ? site.deck : [{ u0: -hw - 6, u1: -hw }, { u0: hw, u1: hw + 6 }];
   return dk.map((d) => { const top = d.top || 0; return { x0: d.u0, x1: d.u1, y0: top - 5, y1: top }; });
 }
-export const siteStart = (site) => ({ u: site.start?.u ?? -site.w / 2 + 1, v: site.start?.v ?? 0 });
-export const siteGoal = (site) => ({ u: site.goal?.u ?? site.w / 2 - 1, v: site.goal?.v ?? 0 });
+const start0 = (site) => ({ u: site.start?.u ?? -site.w / 2 + 1, v: site.start?.v ?? 0 }), goal0 = (site) => ({ u: site.goal?.u ?? site.w / 2 - 1, v: site.goal?.v ?? 0 });
+// R470 (fra Rune): tiny starter like før broen og er i mål like etter den, i stedet for å gå langt på hylla (flere trykket STOPP før trollmannen kom).
+// Bare det spilleren ser (opts.short i createSim, satt av build.js); fysikken er urørt. Gjelder rutenett-steder der broen går fra et feste på startsiden til et på målsiden. Rekker bygget inn over hylla (ext = [u0, u1]), flyttes endene like langt ut. Aldri lengre tur enn før, og bare når det sparer minst SHORT.min.
+export const SHORT = { pad: 1.5, min: 1, fast: 5 };
+export function walkEnds(site, ext = null) {
+  const s = start0(site), g = goal0(site), an = site.grid ? (site.grid.anchors?.length ? site.grid.anchors : site.anchors) : null; if (!SHORT.pad || !Array.isArray(an) || an.length < 2 || g.u <= s.u) return { start: s, goal: g };
+  const on = (v) => an.filter((a) => Math.abs(a.v - v) < 0.01 && a.u > s.u && a.u < g.u).map((a) => a.u), L = Math.min(...on(s.v)), R = Math.max(...on(g.v)); if (!Number.isFinite(L) || !Number.isFinite(R) || R - L < 2) return { start: s, goal: g };
+  const held = (p) => siteBoxes(site).some((b) => Math.abs(b.y1 - p.v) < 0.05 && p.u - 0.5 >= b.x0 && p.u + 0.5 <= b.x1);
+  const a = { u: Math.min(L, ext ? ext[0] : L) - SHORT.pad, v: s.v }, b = { u: Math.max(R, ext ? ext[1] : R) + SHORT.pad, v: g.v };
+  return { start: a.u - s.u >= SHORT.min && held(a) ? a : s, goal: g.u - b.u >= SHORT.min && held(b) ? b : g };
+}
+export const siteStart = (site, ext) => walkEnds(site, ext).start;
+export const siteGoal = (site, ext) => walkEnds(site, ext).goal;
 
 // def: { site, placed: [{id,type,u,v,rot}], links: [...] (se build_logic.addLink) }, opts: { strength = 1 (skalerer brekkgrensene), load = 'figure' (testlast, se build_loads.js), hold }
 export function createSim(def, opts = {}) {
@@ -251,7 +262,8 @@ export function createSim(def, opts = {}) {
   const warnOf = (o) => (o && o.wn ? Math.min(1, graceN ? o.wn / graceN : 1) : 0);
 
   // testfiguren
-  const st = siteStart(site), goal = siteGoal(site);
+  const ext = [Infinity, -Infinity]; for (const b of bodies) for (const i of b.idx || []) { ext[0] = Math.min(ext[0], P[i].x); ext[1] = Math.max(ext[1], P[i].x); }
+  const st = start0(site), goal = goal0(site), SH = opts.short && def.climb ? walkEnds(site, ext) : null;   // R470: fysikken går hele veien som før (broen får samme ro og samme prøve); SH = det spilleren ser
   const fig = bodies.length; bodies.push({ id: 'figur', kind: 'ball', idx: [], groups: [] });
   const loadId = isLoad(opts.load) ? opts.load : DEFAULT_LOAD, WK = walkOf(def, opts), LD = WK ? { ...loadParams(loadId), hop: loadParams(loadId).hop * WK.hop } : loadParams(loadId), WKK = WK ? WK.k : 1, maxTime = MAX_T / WKK + (opts.rest ? REST.secs : 0);   // R48: lasten har egen masse, radius, fart og friksjon
   const massK = Number.isFinite(opts.massK) && opts.massK > 0 ? opts.massK : 1;   // R74: tung last i rutenett-brett (lasten veier massK ganger så mye; standard 1 = som før)
@@ -731,7 +743,12 @@ export function createSim(def, opts = {}) {
   const drain = () => events.splice(0, events.length);
   // R247: gulvdelene som er styrket av støtte: [{ id, n, k }] (tom i Ingeniør)
   const supports = () => bodies.filter((b) => b.sup).sort((x, y) => x.oi - y.oi).map((b) => ({ id: b.id, n: b.sup, k: b.supK }));
-  return { step, pose, drain, state, figure: F, vehicles: veh.length, fam: !!fam, bro: !!bridge && !bridge.free, falling: () => bodies.filter((b) => b.frozen).sort((x, y) => x.oi - y.oi).map((b) => b.id), supports, get t() { return state.t; }, breaks: () => bodies.filter((b) => b.broken).sort((x, y) => x.oi - y.oi).map((b) => b.id), axial: () => bodies.filter((b) => b.kind === 'chain').sort((x, y) => x.oi - y.oi).map((b) => ({ id: b.id, type: b.type, nc: b.nc, nt: b.nt, pcr: b.pcr, tcap: b.tcap, ccap: b.ccapC, broken: b.broken, mode: b.mode || null })), members: () => members.map((bi) => bodies[bi].id), runs: () => runs.map((R) => ({ id: R.id, L: +R.L.toFixed(3), cap: R.cap, rmax: +R.rmax.toFixed(4), n: R.rods.length })), moments: () => bodies.filter((b) => b.kind === 'chain').sort((x, y) => x.oi - y.oi).map((b) => ({ id: b.id, m: Math.max(...b.groups.map((g) => g.mf)), cap: b.mcap, comp: b.comp })) };
+  // R470: tiny vises stående like før broen til den usynlige gangen på hylla er unnagjort, og stopper like etter den. ff() = sann mens det skjer (build.js spoler da). Brudd: ingen spoling, så alt som skjer med broen, ses i vanlig fart
+  const on = !!SH && veh.length === 1 && !opts.leap, cu = (u) => Math.max(SH.start.u, Math.min(SH.goal.u, u)), off = (u) => u < SH.start.u || u > SH.goal.u;
+  const FS = on ? { get x() { return cu(F.x); }, get y() { return F.y; }, get vx() { return off(F.x) ? 0 : F.vx; }, get vy() { return F.vy; } } : F;
+  const ff = () => on && state.state === 'run' && off(F.x) && !state.hoist?.on && !bodies.some((b) => b.broken);
+  const poseS = on ? () => { const p = pose(), f = p.figure; if (f && off(f.u)) { const d = cu(f.u) - f.u; f.u += d; f.vx = 0; for (const w of f.wheels || []) w.u += d; } return p; } : pose;
+  return { step, pose: poseS, ff, drain, state, figure: FS, vehicles: veh.length, fam: !!fam, bro: !!bridge && !bridge.free, falling: () => bodies.filter((b) => b.frozen).sort((x, y) => x.oi - y.oi).map((b) => b.id), supports, get t() { return state.t; }, breaks: () => bodies.filter((b) => b.broken).sort((x, y) => x.oi - y.oi).map((b) => b.id), axial: () => bodies.filter((b) => b.kind === 'chain').sort((x, y) => x.oi - y.oi).map((b) => ({ id: b.id, type: b.type, nc: b.nc, nt: b.nt, pcr: b.pcr, tcap: b.tcap, ccap: b.ccapC, broken: b.broken, mode: b.mode || null })), members: () => members.map((bi) => bodies[bi].id), runs: () => runs.map((R) => ({ id: R.id, L: +R.L.toFixed(3), cap: R.cap, rmax: +R.rmax.toFixed(4), n: R.rods.length })), moments: () => bodies.filter((b) => b.kind === 'chain').sort((x, y) => x.oi - y.oi).map((b) => ({ id: b.id, m: Math.max(...b.groups.map((g) => g.mf)), cap: b.mcap, comp: b.comp })) };
 }
 
 // R26: hvor delene kommer til å ligge når de har satt seg (klosser faller ned på hverandre, løftes opp av underlaget): brukes når bygget flyttes ut i verdenen.

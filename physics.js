@@ -65,6 +65,7 @@ export const P = {
   gaitMode: false,   // true: du går i blikkretningen, snur kroppen først, og stopper ved skrittgrensen
   stepMin: 0.25,     // korteste skrittlengde
   cadence0: 1.8, cadenceK: 0.6,   // skritt per sekund = cadence0 + cadenceK * fart
+  airK: 1,           // R469: fart i lufta mot fart på bakken (under 1 når gangfarten er satt opp)
   jumpBoost: 1,      // løpehopp: fart i lufta = bakkefart × dette
   creep: 0.55,       // laveste fart mens et påbegynt skritt fullføres
   autoGrab: true,    // false: kant/tau grips bare mens du «rekker ut» (GRIP)
@@ -114,6 +115,9 @@ export const P = {
 // Mario-stil: figuren snur mot gangretningen (kamera og kropp er uavhengige), kameraet følger etter (se camera_util.js)
 PRESETS.mario = { ...PRESETS.pubg, label: 'Kameraet følger etter', faceCam: false, turnRate: 14, autoGrab: true };
 
+// R469: raskere gange skal ikke gi lengre hopp (da kan de påkrevde broene hoppes over): over vanlig gangfart holdes farten i lufta som før
+export const SPEED_DEF = 1.4;   // standard gangfart (Runes valg)
+export const airKFor = (k) => (k > 1 ? 1 / k : 1);
 export function applyPreset(name) {
   const { label, ...vals } = PRESETS[name];
   Object.assign(P, vals);
@@ -615,7 +619,7 @@ function launchVy(p) {
 
 function boostJump(p) {                                       // løpehopp går lengre enn stående hopp
   const sp = Math.hypot(p.vx, p.vz);
-  if (P.jumpBoost > 1 && sp > 0.5) { p.vx *= P.jumpBoost; p.vz *= P.jumpBoost; }
+  const top = P.speed * P.airK, k = Math.max(1, P.jumpBoost) * (P.airK < 1 && sp > top ? top / sp : 1); if (k !== 1 && sp > 0.5) { p.vx *= k; p.vz *= k; }   // R469: aldri kortere hopp enn før, heller ikke i fartsøkningen
 }
 
 // Nærmeste grep-flate eller kant foran deg innenfor rekkevidde (til REKK UT-snapping og til «hånden rekker ut»-animasjonen).
@@ -677,7 +681,7 @@ function edgeAssist(p, inp, wl, dt, L) {
   if (sp < 0.05 || !supportAt(L, p, p.x, p.z)) return;                               // står du allerede utenfor kanten, skal du ikke låses
   const ux = p.vx / sp, uz = p.vz / sp;
   if (P.autoJump && wl >= P.autoJumpMin && !inp.walk && sp > 0.6 * P.speed && p.recover <= 0 && p.windup <= 0 && !p.carry?.pole && !supportAt(L, p, p.x + ux * 0.3, p.z + uz * 0.3)) {
-    const t = autoJumpTarget(p, L, ux, uz, Math.max(sp, 0.85 * P.speed) * (P.gaitMode ? P.jumpBoost : 1));
+    const t = autoJumpTarget(p, L, ux, uz, (P.airK < 1 ? Math.min(P.speed * P.airK, Math.max(sp, 0.85 * P.speed * P.airK)) : Math.max(sp, 0.85 * P.speed)) * (P.gaitMode ? P.jumpBoost : 1));
     if (t) {
       p.vy = t.vy - P.gravity * dt; p.onGround = false; p.coyote = 0; p.buffer = 0; p.jumping = false; p.vaulting = false; boostJump(p);
       (L.events ||= []).push({ type: 'autojump' }); return;
@@ -814,7 +818,8 @@ function sub(p, inp, dt, L) {
       else if (wl < 0.1) a = P.decel;
       else a = rev ? P.turnDecel : P.accel;
       let sp = P.speed * cf * bk * carryK(p) * (inp.walk ? P.walkFactor : 1) * (p.recover > 0 ? P.landSlow : 1) * (p.windup > 0 ? 0.6 : 1);
-      if (P.gaitMode && !p.onGround) sp = Math.max(P.speed * P.jumpBoost, speed0);   // løpehopp: behold farten i lufta
+      if (!p.onGround) sp *= P.airK;   // R469
+      if (P.gaitMode && !p.onGround) sp = Math.max(P.speed * P.jumpBoost * P.airK, speed0);   // løpehopp: behold farten i lufta
       const tx = wx * sp, tz = wz * sp, dx = tx - p.vx, dz = tz - p.vz, dl = Math.hypot(dx, dz), m = a * dt;
       if (dl <= m) { p.vx = tx; p.vz = tz; } else { p.vx += dx / dl * m; p.vz += dz / dl * m; }   // som vektor: gir buer, ikke akse-hopp
     }

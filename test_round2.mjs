@@ -56,7 +56,7 @@ const T = Math.PI / 12;
   const gl = (L.goals || []).find((g) => g.type === 'flag'); assert.ok(gl && gl.flag === site.id && !gl.gate && !gl.req, 'bygging er valgfritt og koblet til stedet');
   const alt = walkRoute(klassiskUrl('trapp2')); assert.ok(alt.ok, `den harde veien går: ${alt.why}`);
   const route = BW.refRoute(L, site), sp = BP.settledPlaced({ site, placed: site.ref.placed, links: [] }); assert.ok(route, 'ruta via bygget finnes');
-  const built = walkRoute(null, { level: L, route, extraBoxes: BW.buildSolids(site, sp) }); assert.ok(built.ok, `ruta via det ferdige bygget går: ${built.why}`);
+  const built = walkRoute(null, { level: L, route, extraBoxes: BW.buildSolids(site, sp), fart: 1 /* R469: utgått klassisk bygg (testdata), som i test_buildworld */ }); assert.ok(built.ok, `ruta via det ferdige bygget går: ${built.why}`);
   assert.ok(!walkRoute(null, { level: L, route }).ok, 'uten bygget går ikke snarveien');
   const bad = walkRoute(null, { level: L, extraBoxes: BW.worstSolids(site) }); assert.ok(bad.ok, `verst tenkelige bygg stenger ikke den harde veien: ${bad.why}`);
 }

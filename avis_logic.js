@@ -33,3 +33,11 @@ export function paperBox({ left, right, top, bottom }) {
   const w = Math.min(AVIS.maxW, right - left - 2 * AVIS.gap), h = bottom - top - 2 * AVIS.gap; if (w < 160 || h < 150) return null;
   return { x: Math.round((left + right) / 2), y: Math.round(top + AVIS.gap), w: Math.round(w), h: Math.round(h), photo: Math.round(Math.max(AVIS.minPhoto, Math.min(w * AVIS.photoK, h - 122))) };
 }
+// R471: avisen skal ikke dekke trollmannen: plassen kuttes på den siden av ham som gir mest rom (til siden, over eller under). Er det for trangt, brukes hele plassen som før.
+export const WIZGAP = 14;
+export function besideWiz(b, w) {
+  if (!w || w.x1 <= b.left || w.x0 >= b.right || w.y1 <= b.top || w.y0 >= b.bottom) return b;
+  const c = [{ ...b, right: Math.min(b.right, w.x0 - WIZGAP) }, { ...b, left: Math.max(b.left, w.x1 + WIZGAP) }, { ...b, bottom: Math.min(b.bottom, w.y0 - WIZGAP) }, { ...b, top: Math.max(b.top, w.y1 + WIZGAP) }]
+    .map((q) => { const p = paperBox(q); return p && p.h >= AVIS.minPhoto + 122 ? { q, a: p.w * Math.min(p.h, 320) } : null; }).filter(Boolean).sort((x, y) => y.a - x.a);
+  return c.length ? c[0].q : b;
+}

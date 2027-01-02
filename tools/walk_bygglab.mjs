@@ -52,7 +52,7 @@ export function walkLab(L, { verbose = false, mode = 'ingenior' } = {}) {
     for (const [i, sol] of s.lab.solutions.entries()) {
       const sim = BP.runSim(classicDef(s, sol.placed, sol.links), { ...(s.loads?.length ? { load: s.loads[0] } : {}), ...fam });   // R157: med rollene (lasten går forbi bjelker)
       const m = nodeMap(L, s, sol), r = route(m, builtIds(L, s, sol)), solids = allSolids(L, (q) => (q === s ? sol : q.lab.solutions[0]));
-      const w = walkRoute(null, { level: G, route: r, extraBoxes: solids });
+      const w = walkRoute(null, { level: G, route: r, extraBoxes: solids, fart: 1 });   // R469: de gamle klassiske byggene (kan ikke bygges lenger) gås som før; roboten hopper ellers på stedet i en planke som henger som en V
       res.built.push({ k, i, name: sol.name, sim: sim.result, ok: sim.result === 'won' && w.ok, why: sim.result !== 'won' ? `prøven: ${sim.reason}` : w.why, secs: w.secs }); say(`sted ${k} «${sol.name}»: prøve ${sim.result}, ruta over bygget ${w.ok ? 'går, ' + w.secs + ' s' : 'FEIL ' + w.why}`);
     }
     const none = walkRoute(null, { level: G, route: route(nodeMap(L, s, s.lab.solutions[0]), builtIds(L, s, s.lab.solutions[0])), extraBoxes: allSolids(L, (q) => (q === s ? { placed: [], links: [] } : q.lab.solutions[0])) });
