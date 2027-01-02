@@ -3,7 +3,7 @@
 export const WORDS = [
   ['rask raskere treg tregt sakte fart hastighet tempo løpe gå går speed fast slow run walk', ['speedscale', 'calmspeed', 'camsens', 'inertia', 'oneturn', 'followstr']],
   ['mørk mørkt lys lysere lyst dark bright light brightness', ['varmood', 'grade', 'gradefilter', 'softlight', 'rays', 'fallhoyde', 'romlys']],
-  ['hakk hakker hakking lag lagg ytelse treig batteri varm stutter performance laggy battery fps', ['fps', 'gfx', 'lowprofile', 'resq', 'texsmall', 'nextgfx', 'nextgfx_stue']],
+  ['hakk hakker hakking lag lagg ytelse treig batteri varm stutter performance laggy battery fps', ['fps', 'gfx', 'lowprofile', 'resq', 'texsmall', 'nextgfx', 'nextgfx_stue', 'nextgfx_bad']],
   ['kvalme svimmel uvel urolig rolig nausea dizzy sick calm motion', ['calmspeed', 'calmback', 'calmside', 'followstr', 'landwarn', 'gyro']],
   ['zoom avstand nærmere lenger nær unna vidvinkel distance closer far', ['camdist', 'fov', 'fovauto', 'shdist']],
   ['stille mute demp bråk støy volum volume quiet loud høyt', ['vol', 'sound', 'music', 'musicvol', 'voicevol', 'musicduck']],
@@ -14,7 +14,7 @@ export const WORDS = [
   ['knapp knapper store små størrelse button size big small', ['btnscale', 'tbsize', 'showmapbtn', 'showcenter', 'pcbtns']],
   ['lett vanskelig enklere hjelp nybegynner ekspert easy hard help beginner expert difficulty', ['difficulty', 'help', 'buildlevel', 'buildhelp']],
   ['penger dyrt gratis pris koster budsjett money free price cost', ['buildcost', 'buildbudget', 'buildstars2']],
-  ['ny nye gammel gamle utgave rom barnerom barnerommet stue stua beta utseende version old new room nursery living', ['nextgfx', 'nextgfx_stue', 'gfx']],
+  ['ny nye gammel gamle utgave rom barnerom barnerommet stue stua bad badet beta utseende version old new room nursery living bathroom', ['nextgfx', 'nextgfx_stue', 'nextgfx_bad', 'gfx']],
   ['norsk engelsk språk english norwegian language', ['lang']],
   ['insekt insekter kryp skummel redd edderkopp insects bugs scary spider', ['creatures', 'ants', 'wasp', 'wasplevel', 'boss', 'draug']],
   ['klær hatt pynt utseende clothes hat outfit', ['rewards']],
@@ -23,7 +23,7 @@ export const WORDS = [
   ['film sakte slowmotion slowmo movie cinema', ['buildcine', 'buildcine3d', 'calmfilm', 'buildbreakfx', 'camtake', 'buildslow']],
   ['lupe glass forstørrelse magnifier', ['buildloupe', 'buildloupezoom', 'buildloupesize']],
   ['lagre lagring fremgang fortsett save progress continue', ['autosave', 'confirm2']],
-  ['grafikk bilde pen penere graphics pretty', ['gfx', 'nextgfx', 'nextgfx_stue', 'grade', 'walldetail']],
+  ['grafikk bilde pen penere graphics pretty', ['gfx', 'nextgfx', 'nextgfx_stue', 'nextgfx_bad', 'grade', 'walldetail']],
 ].map(([w, ids]) => ({ w: w.split(' '), ids }));
 
 const STOP = new Set('er for og i på til av en et å det den de med the a an is too to of and my jeg vil ha min mitt mye litt alt så tiny spillet game'.split(' '));

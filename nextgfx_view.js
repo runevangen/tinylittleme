@@ -140,7 +140,7 @@ function makeNext(j, buf, { tex, lmT, pr, toys, viewT, half, ms }) {
     const m = mark(new THREE.MeshStandardMaterial(o)); m.name = 'ng_' + name; mats.set(name, m); return m;
   };
   // det som kan klatres gløder svakt i stoffet (egen kopi av materialet, samme shader)
-  const gripMats = new Map(), gripMat = (g) => { const m = matOf(g.mat).clone(); m.emissive = new THREE.Color(1, 0.42, 0.06); m.emissiveIntensity = 0.06; m.name = `ng_grep_${g.box}`; gripMats.set(g.box, m); return m; };
+  const gripMats = new Map(), gripMat = (g) => { const m = matOf(g.mat).clone(); m.emissive = new THREE.Color(...(j.materials[g.mat].glow || [1, 0.42, 0.06])); m.emissiveIntensity = 0.06; m.name = `ng_grep_${g.box}`; gripMats.set(g.box, m); return m; };
   const stat = { meshes: 0, tris: j.tris, texMB: texMemMB(j, half) + (viewT ? viewT.image.width * viewT.image.height * 16 / 3 / 1048576 : 0), ms, half };
   const api = {
     json: j, stat, has: (id) => ids.has(id), textures: [lmT, pr],

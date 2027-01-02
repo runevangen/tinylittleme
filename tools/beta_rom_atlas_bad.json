@@ -1,0 +1,6 @@
+{ "size": 1024, "h": 1728, "cells": {
+ "eik": [0,0,1024,256], "valnott": [0,256,1024,128], "krem": [0,384,1024,128], "salvie": [0,512,1024,128], "korall": [0,640,1024,128], "blaa": [0,768,1024,128], "hvit": [0,896,1024,128],
+ "speil": [0,1024,320,552], "flettverk": [320,1024,256,128], "etikett": [576,1024,128,64] },
+ "swatches": { "x0": 0, "y0": 1600, "s": 64, "cols": 16, "names": [
+  "por","vann","messing","blaa_k","klut","glass","tann","rod","bust","f1","f2","f3","f4","f5","blad","blad2",
+  "terrakotta","jord","pose","kors","skygge","kremkl","gronn_k" ] } }

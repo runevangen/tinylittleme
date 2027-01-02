@@ -4,9 +4,10 @@
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { charts, pack, each, rng, sub, cross, len } from './beta_rom_geo.mjs';
 // --rom stue: et annet rom enn Barnerommet. Former, atlas, mappe og størrelsen på lyskartet per rom:
-const ROM = { barnerom: { form: './beta_rom_form.mjs', atlas: 'beta_rom_atlas.json', dir: 'beta3d', lm: [2048, 1024] }, stue: { form: './beta_rom_form_stue.mjs', atlas: 'beta_rom_atlas_stue.json', dir: 'beta3d/stue', lm: [2048, 1536] } };
+const ROM = { barnerom: { form: './beta_rom_form.mjs', atlas: 'beta_rom_atlas.json', dir: 'beta3d', lm: [2048, 1024] }, stue: { form: './beta_rom_form_stue.mjs', atlas: 'beta_rom_atlas_stue.json', dir: 'beta3d/stue', lm: [2048, 1536] },
+  bad: { form: './beta_rom_form_bad.mjs', atlas: 'beta_rom_atlas_bad.json', dir: 'beta3d/bad', lm: [2048, 1024] } };
 const NAME = process.argv.includes('--rom') ? process.argv[process.argv.indexOf('--rom') + 1] : 'barnerom', RM = ROM[NAME]; if (!RM) throw new Error('ukjent rom ' + NAME);
-const { build, MATERIALS, TEXTURES, VIEW, WALK, LOOSE, OPTIONAL = [], MOVING = [], HIDE = [], SELF = [] } = await import(RM.form);
+const { build, MATERIALS, TEXTURES, VIEW, WALK, LOOSE, OPTIONAL = [], MOVING = [], HIDE = [], SELF = [], WITH = {} } = await import(RM.form);
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), OUT = process.env.OUT || path.join(root, RM.dir);
 const LEVEL = JSON.parse(fs.readFileSync(path.join(root, `levels/${NAME}.level.json`))), ATLAS = JSON.parse(fs.readFileSync(path.join(root, 'tools/' + RM.atlas)));
 for (const b of LEVEL.required?.easy?.boxes?.add || []) if (!LEVEL.boxes.some((x) => x.id === b.id)) LEVEL.boxes.push(b);   // ting som bare finnes på Lett
@@ -14,19 +15,24 @@ for (const d of LEVEL.gates?.doors || []) if (MOVING.includes(d.id)) LEVEL.boxes
 const [W, H] = RM.lm, PAD = 2, errs = [], R = rng(5);
 const cells = { ...ATLAS.cells }, S = ATLAS.swatches; S.names.forEach((n, i) => { cells[n] = [S.x0 + (i % S.cols) * S.s, S.y0 + Math.floor(i / S.cols) * S.s, S.s, S.s]; });
 
+const AW = ATLAS.size, AH = ATLAS.h || AW, JOIN = Object.values(WITH).flat();   // WITH: bokser som er én ting (karet, toalettet) tegnes og tones ut samlet
+
 // ---- former -> lapper ----
 const objs = new Map(), list = [], off = [];
-// o: { d: teksler per enhet i lyskartet, s: enheter per repetisjon (tall eller [langs, tvers]), al: 'x'|'y'|'z' (årene), cell: rute i atlaset, fit: strekk bildet over flaten, off: fast forskyvning, tint }
+// o: { d: teksler per enhet i lyskartet, s: enheter per repetisjon (tall eller [langs, tvers]), al: 'x'|'y'|'z' (årene), cell: rute i atlaset, band: trebånd i atlaset som gjentas langs årene (p teksler per enhet), fit: strekk bildet over flaten, off: fast forskyvning, tint }
 function put(geo, box, mat, o = {}) {
   const k = box + '|' + mat; if (!objs.has(k)) objs.set(k, { box, mat, charts: [] });
   if (!MATERIALS[mat]) throw new Error('ukjent materiale ' + mat);
   const s = Array.isArray(o.s) ? o.s : [o.s || 8, o.s || 8], O = o.off || [R(), R()];
   for (const g of each(geo)) for (const c of charts(g)) {
-    if (!c.uv || o.cell) {
-      if (o.cell) {
+    if (!c.uv || o.cell || o.band) {
+      if (o.band) {
+        const cc = cells[o.band]; if (!cc) throw new Error('ukjent bånd ' + o.band); const swap = c.ax === null ? o.al === 'v' : o.al === (c.ax === 2 || c.ax === 3 ? 'z' : 'y'), q = c.lm.map(([a, b]) => (swap ? [b, -a] : [a, b])), lo = Math.min(...q.map((x) => x[1])), w = Math.max(...q.map((x) => x[1])) - lo, h = cc[3] - 12, p = o.p || 40, k = Math.min(p, h / (w || 1)), f = (h - w * k) * O[1];
+        c.uv = q.map(([a, b]) => [(a * p) / AW + O[0], 1 - (cc[1] + 6 + f + (b - lo) * k) / AH]);
+      } else if (o.cell) {
         const cc = cells[o.cell]; if (!cc) throw new Error('ukjent rute ' + o.cell); const src = c.uv && o.fit !== 'boks' ? c.uv : c.lm, a = [0, 1].map((i) => Math.min(...src.map((q) => q[i]))), b = [0, 1].map((i) => Math.max(...src.map((q) => q[i]))), w = b.map((x, i) => x - a[i]), m = o.fit ? 0.5 : 4, iw = cc[2] - 2 * m, ih = cc[3] - 2 * m;
         const px = o.fit ? null : Math.min(o.px || 24, iw / (w[0] || 1), ih / (w[1] || 1)), fx = o.fit ? 0 : (iw - w[0] * px) * O[0], fy = o.fit ? 0 : (ih - w[1] * px) * O[1];
-        c.uv = src.map((q) => { const u = o.fit ? ((q[0] - a[0]) / (w[0] || 1)) * iw : fx + (q[0] - a[0]) * px, v = o.fit ? ((q[1] - a[1]) / (w[1] || 1)) * ih : fy + (q[1] - a[1]) * px; return [(cc[0] + m + u) / ATLAS.size, 1 - (cc[1] + cc[3] - m - v) / ATLAS.size]; });
+        c.uv = src.map((q) => { const u = o.fit ? ((q[0] - a[0]) / (w[0] || 1)) * iw : fx + (q[0] - a[0]) * px, v = o.fit ? ((q[1] - a[1]) / (w[1] || 1)) * ih : fy + (q[1] - a[1]) * px; return [(cc[0] + m + u) / AW, 1 - (cc[1] + cc[3] - m - v) / AH]; });
       } else {
         const swap = o.al && (c.ax === null ? o.al === 'v' : o.al === (c.ax === 2 || c.ax === 3 ? 'z' : 'y'));
         c.uv = c.lm.map(([a, b]) => (swap ? [b / s[0] + O[0], -a / s[1] + O[1]] : [a / s[0] + O[0], b / s[1] + O[1]]));
@@ -59,10 +65,11 @@ list.forEach((c, i) => { const r = res[i]; c.uv1 = c.lm.map((q) => { let x = ((q
 // ---- kontroll 2: gangflater ----
 const tris = new Map(); for (const o of objs.values()) { if (!tris.has(o.box)) tris.set(o.box, []); for (const c of o.charts) for (const t of c.t) tris.get(o.box).push(t.map((i) => c.p[i])); }
 for (const [id, opt] of Object.entries(WALK)) {
-  const b = LEVEL.boxes.find((x) => x.id === id), T = (tris.get(id) || []).filter((t) => Math.max(...t.map((p) => p[1])) > b.max[1] - 0.6), top = b.max[1], st = id === 'gulv' ? 2 : 0.3; let mn = 9, mx = -9, hull = 0, n = 0, at = null;
+  const b = LEVEL.boxes.find((x) => x.id === id), T = (tris.get(Object.keys(WITH).find((k) => WITH[k].includes(id)) || id) || []).filter((t) => Math.max(...t.map((p) => p[1])) > b.max[1] - 0.6), top = b.max[1], st = id === 'gulv' ? 2 : 0.3; let mn = 9, mx = -9, hull = 0, n = 0, at = null;
   const xs = (a, c) => { const l = [a + 0.02, a + 0.13]; for (let x = a + st; x < c - 0.14; x += st) l.push(x + 0.013); l.push(c - 0.13, c - 0.02); return l; };
   for (const x of xs(b.min[0], b.max[0])) for (const z of xs(b.min[2], b.max[2])) {
     if (opt.hull?.some((h) => x > h[0] && x < h[1] && z > h[2] && z < h[3])) continue;
+    if (opt.r) { const dx = Math.min(x - b.min[0], b.max[0] - x), dz = Math.min(z - b.min[2], b.max[2] - z); if (dx < opt.r && dz < opt.r && Math.hypot(opt.r - dx, opt.r - dz) > opt.r - 0.1) continue; }   // runde hjørner
     let y = -1e9; for (const [p, q, r] of T) { const A = (q[0] - p[0]) * (r[2] - p[2]) - (q[2] - p[2]) * (r[0] - p[0]); if (Math.abs(A) < 1e-9) continue; const u = ((x - p[0]) * (r[2] - p[2]) - (z - p[2]) * (r[0] - p[0])) / A, v = ((q[0] - p[0]) * (z - p[2]) - (q[2] - p[2]) * (x - p[0])) / A; if (u < -1e-6 || v < -1e-6 || u + v > 1 + 1e-6) continue; y = Math.max(y, p[1] + u * (q[1] - p[1]) + v * (r[1] - p[1])); }
     const edge = x < b.min[0] + 0.1 || x > b.max[0] - 0.1 || z < b.min[2] + 0.1 || z > b.max[2] - 0.1, d = y - top, corner = (x < b.min[0] + 0.1 || x > b.max[0] - 0.1) && (z < b.min[2] + 0.1 || z > b.max[2] - 0.1); if (corner && y < -1e8) continue; n++;
     if (d < (corner ? -0.5 : edge ? -0.3 : -0.1205) || d > 0.0405) { hull++; at ||= [x, d, z].map((v) => +v.toFixed(2)); } if (!edge) { mn = Math.min(mn, d); mx = Math.max(mx, d); }
@@ -74,9 +81,10 @@ for (const [id, opt] of Object.entries(WALK)) {
 const bb = (T) => [0, 1].map((m) => [0, 1, 2].map((i) => { let v = m ? -1e9 : 1e9; for (const t of T) for (const p of t) v = m ? Math.max(v, p[i]) : Math.min(v, p[i]); return v; }));
 for (const [id, T] of tris) {
   let b = LEVEL.boxes.find((x) => x.id === id); const d = LEVEL.decor.find((x) => x.id === id); if (d) b = { min: d.pos.map((p, i) => p - d.size[i] / 2), max: d.pos.map((p, i) => p + d.size[i] / 2) }; if (!b) continue;
+  if (WITH[id]) b = [id, ...WITH[id]].map((k) => LEVEL.boxes.find((x) => x.id === k)).reduce((a, c) => ({ min: a.min.map((v, i) => Math.min(v, c.min[i])), max: a.max.map((v, i) => Math.max(v, c.max[i])) }));
   const q = bb(T), lim = LOOSE[id] ?? 0.155, out = [0, 1, 2].map((i) => Math.max(b.min[i] - q[0][i], q[1][i] - b.max[i])); if (Math.max(...out) > lim) errs.push(`${id} stikker ut ${out.map((v) => v.toFixed(2))} (grense ${lim})`);
 }
-for (const b of [...LEVEL.boxes, ...LEVEL.decor]) if (!tris.has(b.id) && !HIDE.includes(b.id) && !SELF.includes(b.id)) errs.push(`${b.id} er ikke tegnet`);
+for (const b of [...LEVEL.boxes, ...LEVEL.decor]) if (!tris.has(b.id) && !HIDE.includes(b.id) && !SELF.includes(b.id) && !JOIN.includes(b.id)) errs.push(`${b.id} er ikke tegnet`);
 
 // ---- skriv ----
 let nv = 0, ni = 0; const O2 = [...objs.values()], objects = [];
@@ -93,6 +101,6 @@ if (process.env.V) { const by = {}; for (const o of objects) by[o.box] = (by[o.b
 if (errs.length) { console.error('FEIL:\n  ' + errs.join('\n  ')); process.exitCode = 1; }
 if (!errs.length || process.env.FORCE) {
   fs.mkdirSync(OUT, { recursive: true }); const jf = path.join(OUT, 'rom.json'); let old = {}; try { old = JSON.parse(fs.readFileSync(jf)); } catch { /* første gang */ }
-  const j = { v: 1, verts: nv, tris: nt, objects, materials, textures, view: VIEW, ...(OPTIONAL.length ? { optional: OPTIONAL } : {}), ...(MOVING.length ? { moving: MOVING } : {}), ...(HIDE.length ? { hide: HIDE } : {}), ...(old.lm ? { lm: old.lm } : {}), ...(old.probes ? { probes: old.probes } : {}) };
+  const j = { v: 1, verts: nv, tris: nt, objects, materials, textures, view: VIEW, ...(OPTIONAL.length ? { optional: OPTIONAL } : {}), ...(MOVING.length ? { moving: MOVING } : {}), ...(HIDE.length || JOIN.length ? { hide: [...HIDE, ...JOIN] } : {}), ...(JOIN.length ? { with: WITH } : {}), ...(old.lm ? { lm: old.lm } : {}), ...(old.probes ? { probes: old.probes } : {}) };
   fs.writeFileSync(path.join(OUT, '.rom.bin.tmp'), buf); fs.writeFileSync(jf + '.tmp', JSON.stringify(j)); fs.renameSync(path.join(OUT, '.rom.bin.tmp'), path.join(OUT, 'rom.bin')); fs.renameSync(jf + '.tmp', jf); console.log('skrevet ' + OUT);
 }

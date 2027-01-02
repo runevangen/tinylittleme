@@ -2,6 +2,7 @@
 // id: kort og stabil (≤ 40 tegn). version: versjonen den kom i (finnes i CHANGELOG.md). date: ÅÅÅÅ-MM-DD. title: én linje om hva som er nytt.
 // how: 1–3 korte trinn for å teste på mobil (nevn knappene). level: brett-id (se LEVELS i main.js) eller ''. spot: {x,y,z} eller null.
 export const CHANGES = [
+  { id: 'r476-bad', version: '2.550', date: '2027-01-02', title: 'BETA: ny utgave av Badet, med nye fliser, nytt lys og skuffetårn som trapp.', how: 'Trykk ⚙ → Rom: ny eller gammel utgave, og velg Ny (beta) for Badet. Gå gjennom rommet som vanlig. Velg Gammel for å bytte tilbake.', level: 'bad', spot: null },
   { id: 'r475-stue', version: '2.549', date: '2027-01-02', title: 'BETA: ny utgave av Stua, med nytt lys, nye møbler og hage utenfor vinduene.', how: 'Trykk ⚙ → Rom: ny eller gammel utgave, og velg Ny (beta) for Stua. Gå gjennom rommet som vanlig. Velg Gammel for å bytte tilbake.', level: 'stue', spot: null },
   { id: 'r474-sok', version: '2.548', date: '2027-01-02', title: 'Søk øverst i ⚙. Det tåler skrivefeil og forstår vanlige ord.', how: 'Trykk ⚙ og skriv «går for sakte», «mørkt» eller «hakker» i feltet øverst. Endre innstillingen rett i trefflisten. Trykk krysset for å se alt igjen.', level: 'barnerom', spot: null },
   { id: 'r473-rom-valg', version: '2.548', date: '2027-01-02', title: 'Ny eller gammel utgave av rommene velges nå i ⚙.', how: 'Trykk ⚙ og åpne «Rom: ny eller gammel utgave». Velg Gammel eller Ny (beta) for Barnerommet. Kortet på hovedmenyen er borte.', level: 'barnerom', spot: null },

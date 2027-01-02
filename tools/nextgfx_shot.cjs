@@ -14,6 +14,7 @@ const srv = http.createServer((rq, r) => {
 const ROM = {   // cam: faste kameraer. bred: kameraer som ser hele rommet på en PC (bare tall, ingen grense; gammel stue har 400 kall der). tunge: stedene i rommet som ser mest (navn, x, y, z, retning)
   barnerom: { cam: { seng: [[17, 13, 17], [-13, 5, -13]], pult: [[-16, 15, 16], [18, 9, -10]], gulv: [[3, 3.2, 25], [-7, 5, 4]] }, tunge: [['skap', 23, 29.8, 23, 0.4], ['kasse', -20, 9.4, 19, 0.3]] },
   stue: { cam: { sofa: [[16, 15, 15], [-9, 6, -20]], hylle: [[10, 17, 15], [50, 11, -17]], teppe: [[-64, 9, 25], [-22, 10, -22]], start: [[-60, 4, 20], [-40, 3, 0]], ost: [[30, 20, 20], [66, 16, 2]], sor: [[20, 12, -20], [-14, 20, 28]] }, bred: ['teppe', 'start'], tunge: [['n3', 55, 17.8, -20, 2.4], ['hylle', 62, 19.4, 24, 0.8], ['teppe', -60, 0.2, 22, 0.8]] },
+  bad: { cam: { vask: [[-15.5, 23, 1], [0.5, 9.5, -21]], trapp: [[-15, 13, 23], [1.5, 13.5, -1]], kar: [[17.6, 27, 22], [19.6, 13, -10]], start: [[-5.5, 6, 23.5], [-4, 6, -10]] }, bred: ['trapp', 'start', 'vask', 'kar'], tunge: [['topp', 8.5, 34.4, 0.5, 0.8], ['hylle', 7.5, 40, 22, 0.5], ['dor', -12, 0.2, 21, 2.6]] },
 }, CAM = (ROM[level] || ROM.barnerom).cam;
 (async () => {
   await new Promise((ok) => srv.listen(0, ok)); fs.mkdirSync(out, { recursive: true }); let fail = false;

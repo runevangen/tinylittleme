@@ -8,6 +8,8 @@ export const NEXT_ROOMS = {
     spec: { floor: [0.62, 0.36, 0.18], wall: [0.42, 0.56, 0.66], panes: [[14, 17, 29.5, 18, -9, 'E']] }, garden: [{ x: 30.05, z: -9, face: 'E', r: 13 }] },
   stue: { ...NEXT, key: 'tlm.nextgfx.stue', level: 'stue', dir: 'beta3d/stue/', sun: [-16.8, 50.4, -55.6], sunE: [3.1, 2.3, 1.35], win: [[-3, 31, -27], [-49, 31, -27]], winGl: 'vec3( ngW.x < - 23.8 ? - 49.0 : - 3.0, 31.0, - 27.0 )', size: [134, 56, 52], ute: { s: 26, x: 67, z: 28, u: 0.2, v: 0.1 },
     spec: { floor: [0.5, 0.3, 0.16], wall: [0.6, 0.54, 0.42], panes: [[30, 18, -3, 18, -27.5, 'N'], [20, 18, -49, 18, -27.5, 'N']] }, garden: [{ x: -3, z: -28.05, face: 'N', r: 21 }, { x: -49, z: -28.05, face: 'N', r: 15 }] },
+  bad: { ...NEXT, key: 'tlm.nextgfx.bad', level: 'bad', dir: 'beta3d/bad/', sun: [58, 51.4, -5], sunE: [3.0, 2.25, 1.35], win: [[25.5, 30.6, -14.8]], winGl: 'vec3( 25.5, 30.6, - 14.8 )', size: [53, 50, 48], ute: { s: 24, x: 0, z: 0, u: 0, v: 0 },
+    spec: { floor: [0.6, 0.42, 0.32], wall: [0.36, 0.55, 0.5], panes: [[11, 12, 26, 18, -14.8, 'E']] }, garden: [{ x: 26.55, z: -14.8, face: 'E', r: 12 }] },
 };
 export const nextRoom = (levelId) => NEXT_ROOMS[levelId] || NEXT_ROOMS.barnerom;
 

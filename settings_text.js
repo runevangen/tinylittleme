@@ -191,6 +191,7 @@ export const SETTING_TEXT = {
   gfx: ['Grafikk (laster siden på nytt)', 'Graphics (reloads the page)'],
   grade: ['Fargegradering (Toy Story-lys, laster siden på nytt)', 'Color grading (Toy Story light, reloads the page)'],
   nextgfx_stue: ['Stua: GAMMEL er rommet som før. NY (BETA) har nytt lys og nye former. Banen er den samme (rommet lastes på nytt)', 'The living room: OLD is the room as before. NEW (BETA) has new light and new shapes. The level is the same (the room reloads)'],
+  nextgfx_bad: ['Badet: GAMMEL er rommet som før. NY (BETA) har nytt lys og nye former. Banen er den samme (rommet lastes på nytt)', 'The bathroom: OLD is the room as before. NEW (BETA) has new light and new shapes. The level is the same (the room reloads)'],
   nextgfx: ['Barnerommet: GAMMEL er rommet som før. NY (BETA) har nytt lys og nye former. Banen er den samme (rommet lastes på nytt)', 'The nursery: OLD is the room as before. NEW (BETA) has new light and new shapes. The level is the same (the room reloads)'],
   gradefilter: ['Fargefilter på skjermen (varm film; slå av om det går tregt)', 'Color filter on the screen (warm film; turn off if it runs slowly)'],
   varmood: ['Lys etter tid på døgnet i rommene (ettermiddag, kveld, natt med hjelmlykt, morgengry)', 'Light follows the time of day in the rooms (afternoon, evening, night with headlamp, dawn)'],

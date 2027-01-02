@@ -31,6 +31,10 @@ for (const b of list) {
   if (u) { animateToy(g, b.kind, poses, 1.3); g.updateMatrixWorld(true); g.traverse((o) => assert.ok(o.matrixWorld.elements.every(Number.isFinite), `${b.id}: animert`)); }
 }
 assert.ok(tris <= 16000, `trekanter ${tris} <= 16000`); assert.ok(calls <= 22, `tegnekall ${calls} <= 22`); assert.ok(clear <= 3, `klarlakk på ${clear} <= 3`);
+{ let n = 0, k = 0; const bad = JSON.parse(fs.readFileSync('levels/bad.level.json', 'utf8')).movables.filter((b) => NEXT_TOYS[b.id]); assert.equal(bad.length + list.length, Object.keys(NEXT_TOYS).length, 'alle står i et brett');   // R476: flaskene i Badet: runde, like høye som boksen og aldri utenfor den
+  for (const b of bad) { const s = b.max.map((x, i) => x - b.min[i]), g = buildNextToy(THREE, b), q = box(g), lo = q.min.toArray(), hi = q.max.toArray(); k++; assert.ok(g?.isGroup && !g.userData.toy, b.id);
+    for (let i = 0; i < 3; i++) { const t = s[i] * 0.02 + 1e-4; assert.ok(lo[i] >= -s[i] / 2 - t && hi[i] <= s[i] / 2 + t, `${b.id}: innenfor boksen, akse ${i}`); assert.ok(hi[i] - lo[i] >= (i === 1 ? s[i] : Math.min(s[0], s[2])) - 2 * t, `${b.id}: fyller boksen, akse ${i}`); } g.traverse((o) => { if (o.isMesh) n += o.geometry.index.count / 3; }); }
+  assert.equal(k, 7); assert.ok(n <= 6000, `Badet: ${n} trekanter`); }
 assert.deepEqual(nextToyTextures(), [], 'ingen teksturer uten document');
 // teksturminne (RGBA8 + mipmaps): regnet fra størrelsene i modulen
 const src = fs.readFileSync('nextgfx_toys.js', 'utf8'), ks = src.match(/const ks = \[([\d, ]+)\]/)[1].split(',').map(Number), fz = +src.match(/function fuzzData\(n = (\d+)\)/)[1], mb = (ks.reduce((a, n) => a + n * n, 0) + 2 * fz * fz) * 4 * 4 / 3 / 1048576;

@@ -1,4 +1,4 @@
-// Setter `rev` i beta3d/rom.json (fingeravtrykk av filene). Spillet henter filene med dette merket, så de ligger i nettleserens mellomlager til de faktisk endres. Tar alle rommene (beta3d/ og beta3d/stue/). Kjør etter hver endring der: node tools/nextgfx_rev.mjs
+// Setter `rev` i beta3d/rom.json (fingeravtrykk av filene). Spillet henter filene med dette merket, så de ligger i nettleserens mellomlager til de faktisk endres. Tar alle rommene (beta3d/, beta3d/stue/ og beta3d/bad/). Kjør etter hver endring der: node tools/nextgfx_rev.mjs
 import fs from 'node:fs'; import { createHash } from 'node:crypto';
 import { NEXT_ROOMS } from '../nextgfx_logic.js';
 for (const R of Object.values(NEXT_ROOMS)) {

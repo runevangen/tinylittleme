@@ -1,9 +1,10 @@
-// Beta av ny grafikk i Barnerommet: lekene som kan flyttes (bamse, viskelær, ball, bokstavkloss, buss, robot, tennisball, gyngehest, sprettboks).
+// Beta av ny grafikk: tingene som kan flyttes i Barnerommet og Badet (bamse, viskelær, ball, bokstavkloss, buss, robot, tennisball, gyngehest, sprettboks).
 // buildNextToy(THREE, b, ctx) gir en gruppe med origo i boksens midte og samme userData.toy-deler som lekene i toys_view.js, så animateToy virker uendret.
 // Alt er utseende: kollisjonen er fortsatt boksen. Hver del som beveger seg er ETT mesh: farge og myk skygge ligger i hjørnepunktene, mønster i ett felles atlas.
 // Uten document (node) bygges alt likt, bare uten teksturer.
 
-export const NEXT_TOYS = { bamse: 'bag', viskelar: 'sponge', ball: 'ball', bokstav_m: 'letterblock', leke_bil: 'toycar', leke_robot: 'windup', leke_tennisball: 'tennisball', leke_hest: 'rockinghorse', leke_sprettboks: 'jackbox' };
+export const NEXT_TOYS = { bamse: 'bag', viskelar: 'sponge', ball: 'ball', bokstav_m: 'letterblock', leke_bil: 'toycar', leke_robot: 'windup', leke_tennisball: 'tennisball', leke_hest: 'rockinghorse', leke_sprettboks: 'jackbox',
+  saapepumpe: 'bottle', munnskyll: 'bottle', flaske_gronn: 'bottle', flaske_hvit: 'bottle', dusjsaape: 'bottle', tannkrem: 'tube', toalettveske: 'bag' };   // R476: flaskene, tuben og toalettvesken i Badet
 
 const PI = Math.PI, TAU = PI * 2, { sin, cos, min, max, abs, sqrt, hypot, floor } = Math;
 const clamp = (x, a = 0, b = 1) => max(a, min(b, x)), mix = (a, b, t) => a + (b - a) * t, smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -200,6 +201,12 @@ function sweep(pts, { seg = 8, n = 4, ref = [0, 0, 1], closed = false, cap = tru
 }
 
 // ---------- lekene ----------
+function flaske(T, [sx, sy, sz], farge, lapp, kork, pumpe = false) {
+  const A = new Acc(T), { M } = kit(T), r = min(sx, sz) / 2, y = -sy / 2, H = sy * (pumpe ? 0.7 : 0.72), c = rgb(farge), P = (k, h) => [r * k, y + H * h];
+  A.add(lathe([[0, y], P(0.9, 0), P(1, 0.05), P(1, 0.72), P(0.93, 0.82), P(0.62, 0.93), P(0.4, 0.98), P(0.4, 1.02)], 20), { c: (p, n) => mul(c, 0.84 + 0.16 * clamp(0.6 + 0.4 * n[1])), uv: 'gloss', open: true }); A.add(lathe([P(1, 0.2), P(1.018, 0.22), P(1.018, 0.58), P(1, 0.6)], 20), { c: rgb(lapp), uv: 'satin', open: true }); A.add(lathe([P(1.02, 0.31), P(1.03, 0.32), P(1.03, 0.37), P(1.02, 0.38)], 20), { c: mul(c, 0.8), uv: 'satin', open: true });
+  if (pumpe) { const t = sy / 2; A.add(lathe([[r * 0.5, y + H], [r * 0.52, y + H * 1.02], [r * 0.5, y + H * 1.12], [r * 0.14, y + H * 1.16], [r * 0.14, t - sy * 0.05]], 14), { c: rgb(kork), uv: 'satin', open: true }); A.add(rbox(r * 1.3, sy * 0.06, r * 0.5, 0.06, 2), { m: M(r * 0.35, t - sy * 0.03), c: rgb(kork), uv: 'satin' }); } else { const t = sy / 2; A.add(lathe([[r * 0.5, y + H], [r * 0.52, y + H * 1.03], [r * 0.48, t - 0.05], [r * 0.42, t], [0, t]], 14), { c: rgb(kork), uv: 'satin', open: true }); }
+  A.ground(y, sy * 0.25, 0.3); const [a, b] = half([sx, sy, sz]); a[0] = a[2] = -r; b[0] = b[2] = r; fit(A, a, b); const g = new T.Group(); g.add(A.mesh(mat(T, 'atlas'))); return g;
+}
 const COL = { cream: rgb(0xf7ecd2), white: rgb(0xfaf6ea), red: rgb(0xcf3a31), navy: rgb(0x2a4674), black: rgb(0x17171b), steel: rgb(0xc3c9d0), gold: rgb(0xe8b64a), teal: rgb(0x2f8f92) };
 function kit(THREE) {
   const V = (...a) => new THREE.Vector3(...a), E = new THREE.Euler(), Q = new THREE.Quaternion();
@@ -280,6 +287,21 @@ const B = {
   bokstav_m(T, [sx, sy, sz]) {                                        // trekloss: malt ramme, innfelt felt med bokstav på alle sider
     const A = new Acc(T); A.add(rbox(sx, sy, sz, 0.15, 1), { c: (p, n) => { const e = [abs(p[0]) / sx, abs(p[1]) / sy, abs(p[2]) / sz].sort((a, b) => b - a), w = smooth(0.468, 0.492, e[1]); return mixC([1, 1, 1], [1.32, 1.12, 0.72], w); }, uv: 'M' });
     A.ground(-sy / 2, 0.9, 0.3); const g = new T.Group(); g.add(A.mesh(mat(T, 'atlas'))); return g;
+  },
+
+  // R476, Badet: farget flaske med etikett. pumpe: spissen peker mot +x, ellers skrukork
+  saapepumpe: (T, s) => flaske(T, s, 0x6fb8a8, 0xf4ead0, 0xf4ead0, true), munnskyll: (T, s) => flaske(T, s, 0x4f9fc4, 0xf0c058, 0xf0b040), flaske_gronn: (T, s) => flaske(T, s, 0x7cc06a, 0xf4ead0, 0xfaf6ea), flaske_hvit: (T, s) => flaske(T, s, 0x2f6f96, 0xf4ead0, 0xf0b040), dusjsaape: (T, s) => flaske(T, s, 0xe8785a, 0xf4ead0, 0xfaf6ea),
+  tannkrem(T, [sx, sy, sz]) {                                         // tube som står på korken, flatklemt øverst
+    const A = new Acc(T), r = sx / 2, y = -sy / 2, body = lathe([[r * 0.7, y + sy * 0.2], [r, y + sy * 0.26], ...[0.365, 0.375, 0.625, 0.635, 0.9].map((k) => [r, y + sy * k]), [r, y + sy]], 18); body.p = body.p.map(([x, yy, z]) => [x * (1 + 0.1 * smooth(0, 1, (yy / sy + 0.5))), yy, z * (1 - 0.86 * smooth(0.25, 1, yy / sy + 0.5))]);
+    A.add(body, { c: (p) => (p[1] > sy * 0.45 ? rgb(0xf4ead0) : abs(p[1]) < sy * 0.13 ? rgb(0xf8f2e2) : rgb(0xd8483a)), uv: 'satin', open: true }); A.add(lathe([[r * 0.78, y], [r * 0.82, y + 0.05], [r * 0.74, y + sy * 0.2], [0, y + sy * 0.205]], 16), { c: COL.white, uv: 'gloss' });
+    A.add(rbox(sx, sy * 0.1, sz * 0.16, 0.04, 1), { m: kit(T).M(0, sy * 0.45), c: rgb(0xf4ead0), uv: 'satin' }); A.ground(y, sy * 0.3, 0.3); fit(A, ...half([sx, sy, sz])); const g = new T.Group(); g.add(A.mesh(mat(T, 'atlas'))); return g;
+  },
+  toalettveske(T, [sx, sy, sz]) {                                     // korallrød veske: myk kropp, messingglidelås og reim
+    const A = new Acc(T), { M } = kit(T), col = rgb(0xe0644c), sew = rgb(0xf4ead0), h = sy * 0.9;
+    A.add(rbox(sx, h, sz, 0.45, 3, { fn: ([x, y, z]) => { const t = y / h + 0.5, k = 1 - 0.3 * smooth(0.45, 1, t); return [x * k, y + 0.06 * sin(z * 2.1) * t, z * (1 - 0.06 * smooth(0.5, 1, t))]; } }), { m: M(0, -sy * 0.05), c: (p, n) => mul(col, 0.86 + 0.14 * n[1]), uv: 'rubber' });
+    A.add(sweep([[0, h * 0.42, -sz * 0.42, 0.07], [0, h * 0.45, 0, 0.07], [0, h * 0.42, sz * 0.42, 0.07]], { seg: 6, n: 4, ref: [1, 0, 0] }), { c: COL.gold, uv: 'brass' }); A.add(rbox(0.1, 0.07, 0.34, 0.03, 1), { m: M(0.16, h * 0.46, sz * 0.3, 0, 0.5), c: COL.gold, uv: 'brass' });
+    for (const s of [-1, 1]) A.add(sweep([[s * sx * 0.47, -h * 0.2, -sz * 0.43, 0.035], [s * sx * 0.5, -h * 0.2, 0, 0.035], [s * sx * 0.47, -h * 0.2, sz * 0.43, 0.035]], { seg: 4, n: 3 }), { c: sew, uv: 'satin' });
+    A.ground(-sy / 2, sy * 0.5, 0.4); fit(A, ...half([sx, sy, sz])); const g = new T.Group(); g.add(A.mesh(mat(T, 'atlas'))); return g;
   },
 
   leke_bil(T, [sx, sy, sz], col) {                                    // rund liten buss: taket er flatt (han står på det). To meshes: blank lakk, og resten

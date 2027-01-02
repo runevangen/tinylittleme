@@ -835,6 +835,7 @@ const drawn = new Set(); let hasToilet = false;
   const groups = new Map();
   for (const b of LEVEL.boxes) if (b.group) { if (!groups.has(b.group)) groups.set(b.group, []); groups.get(b.group).push(b); }
   for (const [, members] of groups) {
+    if (ngx && members.every((m) => ngx.has(m.id))) { hasToilet ||= members.some((m) => m.kind === 'toilet_tank'); continue; }   // R476: det nye rommet tegner doen og karet selv
     const o = buildGroup(members); if (!o) continue;
     scene.add(o); members.forEach((m) => drawn.add(m)); regFade(o, members);
     if (members.some((m) => m.kind === 'toilet_tank')) hasToilet = true;
@@ -889,7 +890,7 @@ for (const b of LEVEL.boxes) {
 
 const ngDoors = {}, _bwNg = new THREE.Box3(); if (ngx) for (const g of ngx.build(ngBox0, LEVEL.boxes, (LEVEL.gates?.doors || []).map((d) => d.id))) {   // hver ting og hver vegg tones ut for seg, som før
   for (const m of g.meshes) scene.add(m); if (LEVEL.gates?.doors?.some((d) => d.id === g.box)) { ngDoors[g.box] = g.meshes; continue; }   // en dør flyttes av plates_view.js
-  const b = LEVEL.boxes.find((x) => x.id === g.box); if (!b) continue; regFade(g.meshes[0], [b], g.meshes.slice(1));
+  const b = LEVEL.boxes.find((x) => x.id === g.box); if (!b) continue; const medl = ngx.json.with?.[g.box]; regFade(g.meshes[0], medl ? [b, ...LEVEL.boxes.filter((x) => medl.includes(x.id))] : [b], g.meshes.slice(1)); if (medl) continue;   // R476: karet, doen og servanten er mange bokser: siktlinjen prøves mot hver av dem, og den du står på, blir stående
   if (b.type !== 'floor' && b.type !== 'wall') { const q = new THREE.Box3(); for (const m of g.meshes) q.union(_bwNg.copy(m.geometry.boundingBox).applyMatrix4(m.matrix)); fadeEntries[fadeEntries.length - 1].form = { min: q.min.toArray(), max: q.max.toArray() }; }   // dyne og gardin stikker utenfor boksen sin: siktlinjen prøves mot formen
 }
 
@@ -2811,6 +2812,7 @@ const SETTINGS = [
   sl('grade', 'spill', 'Fargegradering (Toy Story-lys, laster siden på nytt)', 'film', [['film', 'Varm film'], ['off', 'Av (opprinnelig lys)']], () => gradeMode, (v) => { if (v === gradeMode) return; logEv('grade', v); store.set('tlm.grade', v); setTimeout(() => location.reload(), 150); }),
   sl('nextgfx', 'rom', 'Barnerommet', false, [[false, 'Gammel'], [true, 'Ny (beta)']], () => wantOf('barnerom'), (v) => setNext(v === true || v === 'true', 'innstilling')),
   sl('nextgfx_stue', 'rom', 'Stua', false, [[false, 'Gammel'], [true, 'Ny (beta)']], () => wantOf('stue'), (v) => setNext(v === true || v === 'true', 'innstilling', 'stue')),
+  sl('nextgfx_bad', 'rom', 'Badet', false, [[false, 'Gammel'], [true, 'Ny (beta)']], () => wantOf('bad'), (v) => setNext(v === true || v === 'true', 'innstilling', 'bad')),
   fl('gradefilter', 'spill', 'Fargefilter på skjermen (Varm film; slå av om det går tregt)', true, () => store.get('tlm.gradefilter', true) !== false, (v) => { store.set('tlm.gradefilter', v); logEv('gradefilter', v ? 'på' : 'av'); grade.setFilter(v); }),
   fl('varmood', 'spill', 'Lys etter tid på døgnet i rommene (ettermiddag, kveld, natt med hjelmlykt, morgengry)', true, () => variantMoodOn, kp('tlm.varmood', (v) => { variantMoodOn = v; logEv('stemning', v ? 'på' : 'av'); })),
   fl('vartwist', 'spill', 'Nivå 4–6: egen vri (vann som stiger, lys som slukkes, tog)', true, () => variantTwistOn, kp('tlm.vartwist', (v) => { variantTwistOn = v; logEv('vri', v ? 'på' : 'av'); })),
