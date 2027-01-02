@@ -151,6 +151,7 @@ import { createVersionCheck } from './version_check_view.js';   // R77: versjons
 import { createCinema } from './cinema_view.js';   // R68: kinomodus: kamera-API, fast tid og byggeskjerm for trailer-opptak
 import { CRUMB, initCollect, resetCollect, stepCollect, crumbCount, crumbTotal, collectedIds, restoreCollected } from './collect.js';
 import { makeLook } from './look.js';
+import { beadRadius } from './floordetail_logic.js';
 import { keepClutter, keepDetail, shelfGlow, NEXT, nextWanted, nextParam, nextActive, nextBlocked, nextUrl, isBetaVisit } from './nextgfx_logic.js';   // ny grafikk i Barnerommet (beta); tegningen (nextgfx_view.js) hentes bare når valget er på
 import { makeAtmos } from './atmos.js';
 import { makeFloorDetail } from './floordetail.js';
@@ -1041,13 +1042,14 @@ const landRing = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 40), flatMat({ co
 // R28: terskler for landingsklassene (uendelige i Klassisk/Snappy = alltid myk) og glatt synsfelt-økning i fall
 const landTh = () => [Number.isFinite(P.hardLand) ? P.hardLand : Infinity, Number.isFinite(P.knockV) ? P.knockV : Infinity];
 let landWarn = store.get('tlm.landwarn', true), landFovMax = store.get('tlm.landfov', 6), landWindMul = store.get('tlm.landwind', 1), landMinV = store.get('tlm.landmin', 9), landFovCur = 0;
+let ngTiny = null;   // R464: flaten under Tiny, til skyggen i den nye grafikken
 function updateBlob(now) {
-  const p = player, off = () => { blob.visible = landRing.visible = false; };
+  const p = player, off = () => { ngTiny = null; blob.visible = landRing.visible = false; };
   if (!blobOn || mode !== 'play' || ['climb', 'hang', 'swing', 'zip', 'mantle'].includes(p.state)) return off();
   const s = surfaceBelow(LEVEL, p.x, p.y + 0.05, p.z, 0.3); if (!s) return off();
   const h = Math.max(0, p.y - s.top); if (h > 40) return off();
   const r = 0.42 + 0.03 * Math.min(h, 12);
-  blob.visible = true; blob.position.set(p.x, s.top + 0.03, p.z); blob.scale.setScalar(r * 1.15); blob.material.opacity = 0.8 * (1 - Math.min(0.75, h / 16));
+  if (ngBlobs) { blob.visible = false; ngTiny = { top: s.top, h }; } else blob.visible = true; blob.position.set(p.x, s.top + 0.03, p.z); blob.scale.setScalar(r * 1.15); blob.material.opacity = 0.8 * (1 - Math.min(0.75, h / 16));
   const falling = !p.onGround && p.vy < -3 && h > 1.2;
   if (!falling || !DIF.landingMarker) { landRing.visible = false; return; }
   const [hv, dv] = landTh(), v = impactAt(p.vy, h, P.gravity, s.soft, P.softFactor), cls = landClass(v, hv, dv), ms = markerStyle(cls, now);
@@ -3855,7 +3857,17 @@ if (isStue(LEVEL)) { const ss = stueSummary(LEVEL); logEv('stue', `${ss.cushions
 if (leke?.count) logEv('lekerom', `${leke.count} knotter, ${leke.calls} tegnekall, ${leke.tris} trekanter`);
 const soft = ngx || gfxLow || scanVis ? null : makeSoftLight({ THREE, scene, LEVEL, floorY: Math.max(0, ...LEVEL.boxes.filter((b) => b.type === 'floor').map((b) => b.max[1])), sun, sunDir: SUN, renderer });   // R17: myke skygger og lysbaking (softlight.js)
 for (const t of nextNotes) logEv('ny grafikk', t);
-const ngBlobs = ngx ? ngx.makeBlobs(blobTex) : null; if (ngBlobs) scene.add(ngBlobs.mesh);   // myk skygge under leker og maur
+const ngBlobs = ngx ? ngx.makeBlobs(ngFast()) : null; if (ngBlobs) scene.add(ngBlobs.mesh);   // R464: skygger under leker, maur og Tiny
+// R464: det som aldri flytter seg: blyanter, viskelær og perler på gulvet (samme mål som i floordetail.js) og klossene som står på gulvet
+function ngFast() {
+  const l = [], B = (x, y, z, hx, hz, h, o) => l.push({ min: [x - hx, y, z - hz], max: [x + hx, y + h, z + hz], hx, hz, ...o });
+  for (const s of fdet?.spots || []) { const k = s.ring ? 1.7 : 1;
+    if (s.kind === 'pencil') { const L = (1.2 + s.a * 0.7) * k, d = 0.2 * k; B(s.x + Math.cos(s.rot) * d, s.y, s.z - Math.sin(s.rot) * d, L / 2 + 0.16 * k, 0.1 * k, 0.32 * k, { rot: s.rot, top: s.y, r: 0.08 }); }
+    else if (s.kind === 'eraser') B(s.x, s.y, s.z, 0.375 * s.s * k, 0.21 * s.s * k, 0.26 * k, { rot: s.rot, top: s.y, r: 0.04 });
+    else if (s.kind === 'bead') { const r = beadRadius(s); B(s.x, s.y, s.z, r, r, 2 * r, { top: s.y, round: true }); } }
+  for (const b of LEVEL.boxes) if (/^(lego_|bokstav_|leketoybil)/.test(b.id)) l.push({ min: b.min, max: b.max, r: 0.12, tail: 1.2, a: 0.8 });
+  return l;
+}
 if (ngx) logEv('ny grafikk', `på: ${ngx.stat.meshes} deler, ${ngx.stat.tris} trekanter, ${ngx.stat.texMB.toFixed(0)} MB teksturer, hentet på ${ngx.stat.ms} ms${ngx.toysOk ? '' : ' · leker som før'}${ngx.toyErr ? ` · ${ngx.toyErr.slice(0, 120)}` : ''}`);
 // ---------- R15: budsjett og lav profil (perf_budget.js) ----------
 const perfMerge = { before: 0, after: 0 };
@@ -4136,8 +4148,14 @@ function render(now, dt) {
 
 const ngAntR = 0.7, ngDrop = (x, y, z) => surfaceBelow(LEVEL, x, y + 0.1, z, 0.1)?.top ?? null;
 const ngBox = (o, x, y, z, r, h) => { const b = o.ngB || (o.ngB = { min: [0, 0, 0], max: [0, 0, 0] }); b.min[0] = x - r; b.min[1] = y; b.min[2] = z - r; b.max[0] = x + r; b.max[1] = y + h; b.max[2] = z + r; return b; };
+const ngV = new THREE.Vector3(), ngFeet = [{}, {}, {}];
+function ngxTiny(l) {   // på bakken: en liten, mørk skygge under hver fot og en myk av kroppen. I lufta: én rund skygge som viser hvor Tiny lander
+  const { top, h } = ngTiny, air = Math.min(1, Math.max(0, h - 0.08) / 0.5), set = (o, x, z, hx, hz, H, e) => { o.min = [x - hx, top, z - hz]; o.max = [x + hx, top + H, z + hz]; o.hx = hx; o.hz = hz; o.top = top; Object.assign(o, e); l.push(o); };
+  const r = 0.17 + 0.16 * air + 0.02 * Math.min(h, 12); set(ngFeet[2], player.x, player.z, r, r, 0.95, { r, rot: 0, tail: 1.15 * (1 - air), a: air ? (0.55 + 0.45 * air) * (1 - Math.min(0.6, h / 20)) : 0.72 });
+  if (air < 1) [hero.legL.footG, hero.legR.footG].forEach((f, i) => { f.getWorldPosition(ngV); const d = Math.max(0, ngV.y - top - 0.06); set(ngFeet[i], ngV.x, ngV.z, 0.045, 0.085, 0.1, { r: 0.04, rot: hero.root.rotation.y, tail: 0.1, a: (1 - air) * Math.max(0, 1 - d * 4) }); });
+}
 function ngxBlobs() {
-  const l = []; for (const q of bld.looseParts?.() || []) if (!q.got) l.push(ngBox(q, q.x, q.y - 0.2, q.z, 0.75, 0.4));   // byggedeler og smuler svever litt: skyggen viser hvor de er
+  const l = []; if (ngTiny) ngxTiny(l); for (const q of bld.looseParts?.() || []) if (!q.got) l.push(ngBox(q, q.x, q.y - 0.2, q.z, 0.75, 0.4));   // byggedeler og smuler svever litt: skyggen viser hvor de er
   for (const q of crumbMeshes) if (!q.c.got && crumbsOn) l.push(ngBox(q.m, q.c.x, q.c.y - 0.4, q.c.z, 0.4, 0.8));
    for (const b of LEVEL.bodies || []) if (b.alive && !b.carried) l.push(b);
   for (const a of antMeshes) { const r = a.a.root; if (r.visible) l.push(ngBox(a, r.position.x, r.position.y, r.position.z, ngAntR, 1)); }
@@ -4906,6 +4924,6 @@ window.__fadeCount = () => fadeEntries.filter((e) => e.t > 0.5).length;
 window.__fadeIds = () => fadeEntries.filter((e) => e.t > 0.01).map((e) => e.boxes.map((b) => b.id).join('+') + ':' + e.t.toFixed(2));
 const cine = createCinema({ state: CINE, rng: cineRnd || { reseed() {} }, camera, canvas: renderer.domElement, cam, player, update, render, bld, settings: () => SETTINGS, logEv, onFollow: (h) => { cineH = h; }, snapCam: () => { camFocusY = null; }, isPlay: () => mode === 'play' && !won && !menuOpen && !ov.active, levelId: () => levelId, version: VERSION, THREE, scene, hero, onHeroScale: (k) => { cineHS = k; } });   // R68: kinomodus (cinema_view.js)
 if (CINE.on) bld.showMarks(false);   // de gule rammene rundt byggesteder skjules (gripMarks skjules i render())
-window.__game = { toyLife, bodyMeshes, camRig: cam, next: () => ngx && { ...ngx.stat, rev: ngx.json.rev, toys: ngx.toysOk, toyErr: ngx.toyErr, blobs: ngBlobs.mesh.count }, nextWant: () => nextWant, wash: () => washS && { dirt: washDirt(washS), done: washS.done, k: washK, body: wishB }, out: () => outS && { ...outS, key: garden?.key }, wish: () => wish?.thing && { s: wishS, body: wishB, tv: !!wishTv?.on, heavy: bld.heavy() }, climbIk, h3Slope: h3Slope.out, draug: { sight: () => !!draugAt && clearSight(LEVEL.boxes, camera.position.toArray(), [draugAt.x, draugAt.y + 2.4, draugAt.z]), d: draug, v: draugV, at: draugAt, why: () => ({ mode, won, menuOpen, introSweep: !!introSweep, camAnim: !!camAnim, ov: ov.active, bld: bld.active, draugSet, seen: draugSeen() }) }, frun: { runner: frun, start: frunStart, stop: frunStop, view: frunView, probe: startProbe }, gg: () => ({ st: ggSt, on: ggOn(glanceSet, DIF.goalGlance) }), fhd, render: (n, d) => render(n, d), vc: () => ({ st: vcSt, x: vcX, level: viewLevel }), rlight, rshape, wthings, lab3d: lab3dV, fr: { log: frLog, stat: frStat, hints: frHints, blind: frBlind, view: frV, active: frAct }, cine, diff: { get: () => difficulty, set: (v) => applyDifficulty(v, { carry: true, why: 'test' }), profile: () => DIF, count: helpVisibleCount, quit: quitToMenu, start: showStart, key: () => progKey, tb }, markPlan: () => markPlan, mv, markers: { goalInfo: () => goalInfo, goalDir: () => goalDir }, way: { v: wayV, s: wayS, quest: () => questNow(nextTarget()), tap: (src = 'linje') => { questTapUntil = performance.now() + WAY.tapMs; logEv('maalvei', src === 'ikon' ? 'trykk på mål-ikonet' : 'trykk på oppdragslinjen'); } }, guide: { v: guideV, showMe, stall, aimOf: guideAimOf, nextTarget, tick: (dt) => { showMeFrame(dt); stepCamAnim(dt); } }, shw, fadeAll: (on) => { for (const e of fadeEntries) { setFadeMats(e, on); if (on) for (const c of e.clone.values()) for (const mt of [].concat(c)) mt.opacity = fadeOp; } return fadeEntries.length; }, programCount: () => programCount(renderer), setGoalFlag: (f) => setGoalFlag(LEVEL, f), mv, ov, bld, doSave, variant, renderer, scene, perfStats: () => ({ ...sceneStats(renderer, scene), low: lowOn, merged: perfMerge, shadow: shadowStats(), warm: warmInfo, warmProg }), shCull, shPacer, sun, setLow: (v) => { lowMode = v; lowP.decide(null, 9, 1, v); if ((v === 'on') !== lowOn) applyLowProfile(v === 'on'); }, react, footSm, h3Lift: () => h3Lift.stats, antMeshes, camera, goalArrow, goalArrowG, say, setMood, touch, get audio() { return audio; }, get music() { return music; }, get evLog() { return evLog; }, unlockAudio, player, LEVEL, P, save, stats, setMode, cam, planCam, restartAll, update, poseHero, animateHero, hero, tick: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); } };   // tick: kjør spillogikk raskt (testing)
+window.__game = { toyLife, bodyMeshes, camRig: cam, next: () => ngx && { ...ngx.stat, rev: ngx.json.rev, toys: ngx.toysOk, toyErr: ngx.toyErr, blobs: ngBlobs.count }, nextWant: () => nextWant, wash: () => washS && { dirt: washDirt(washS), done: washS.done, k: washK, body: wishB }, out: () => outS && { ...outS, key: garden?.key }, wish: () => wish?.thing && { s: wishS, body: wishB, tv: !!wishTv?.on, heavy: bld.heavy() }, climbIk, h3Slope: h3Slope.out, draug: { sight: () => !!draugAt && clearSight(LEVEL.boxes, camera.position.toArray(), [draugAt.x, draugAt.y + 2.4, draugAt.z]), d: draug, v: draugV, at: draugAt, why: () => ({ mode, won, menuOpen, introSweep: !!introSweep, camAnim: !!camAnim, ov: ov.active, bld: bld.active, draugSet, seen: draugSeen() }) }, frun: { runner: frun, start: frunStart, stop: frunStop, view: frunView, probe: startProbe }, gg: () => ({ st: ggSt, on: ggOn(glanceSet, DIF.goalGlance) }), fhd, render: (n, d) => render(n, d), vc: () => ({ st: vcSt, x: vcX, level: viewLevel }), rlight, rshape, wthings, lab3d: lab3dV, fr: { log: frLog, stat: frStat, hints: frHints, blind: frBlind, view: frV, active: frAct }, cine, diff: { get: () => difficulty, set: (v) => applyDifficulty(v, { carry: true, why: 'test' }), profile: () => DIF, count: helpVisibleCount, quit: quitToMenu, start: showStart, key: () => progKey, tb }, markPlan: () => markPlan, mv, markers: { goalInfo: () => goalInfo, goalDir: () => goalDir }, way: { v: wayV, s: wayS, quest: () => questNow(nextTarget()), tap: (src = 'linje') => { questTapUntil = performance.now() + WAY.tapMs; logEv('maalvei', src === 'ikon' ? 'trykk på mål-ikonet' : 'trykk på oppdragslinjen'); } }, guide: { v: guideV, showMe, stall, aimOf: guideAimOf, nextTarget, tick: (dt) => { showMeFrame(dt); stepCamAnim(dt); } }, shw, fadeAll: (on) => { for (const e of fadeEntries) { setFadeMats(e, on); if (on) for (const c of e.clone.values()) for (const mt of [].concat(c)) mt.opacity = fadeOp; } return fadeEntries.length; }, programCount: () => programCount(renderer), setGoalFlag: (f) => setGoalFlag(LEVEL, f), mv, ov, bld, doSave, variant, renderer, scene, perfStats: () => ({ ...sceneStats(renderer, scene), low: lowOn, merged: perfMerge, shadow: shadowStats(), warm: warmInfo, warmProg }), shCull, shPacer, sun, setLow: (v) => { lowMode = v; lowP.decide(null, 9, 1, v); if ((v === 'on') !== lowOn) applyLowProfile(v === 'on'); }, react, footSm, h3Lift: () => h3Lift.stats, antMeshes, camera, goalArrow, goalArrowG, say, setMood, touch, get audio() { return audio; }, get music() { return music; }, get evLog() { return evLog; }, unlockAudio, player, LEVEL, P, save, stats, setMode, cam, planCam, restartAll, update, poseHero, animateHero, hero, tick: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); } };   // tick: kjør spillogikk raskt (testing)
 window.__game.verView = verView;   // R77: test-hekte
 window.__game.setOpt = (id, v) => { const d = SETTINGS.find((q) => q.id === id); if (!d) return null; d.set(v); return d.get ? d.get() : v; };   // R339: test-hekte (et valg som fra ⚙)

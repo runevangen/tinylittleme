@@ -38,6 +38,9 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R464 · Fra tester: Rune: flate skygger i Barnerommet med ny grafikk (v2.544)
+Skyggene regnes ut i shaderen etter formen til hver ting (`shadowOf`, `SHAPES` i `nextgfx_logic.js`). Nye leker som ikke fyller boksen sin, får en rad i `SHAPES`.
+
 ### [x] R463 · Fra Rune: lasteindikator som går jevnt og er til å stole på (v2.543)
 Fasene får plass etter målt tid på telefonen, rommet telles i MB, og Tiny går videre i animasjonslaget mens hovedtråden er opptatt. Nye tunge ting ved oppstart skal inn i en fase (`window.__load`), ikke legges utenfor. Testes i `test_lasting.mjs`.
 

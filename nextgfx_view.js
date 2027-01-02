@@ -2,7 +2,7 @@
 // Det faste rommet er former fra beta3d/rom.bin med ferdig utregnet lys (lyskart). Det som beveger seg (Tiny, leker, maur, byggedeler) får lyset fra prober i lufta: omgivelseslys, og om sola treffer.
 // Lysbitene i three (ShaderChunk) byttes ut for hele siden før noe er tegnet. Da gjelder det alle materialer som lages senere også (byggedeler, skår, tilbehør), ingen materialer trenger egen nøkkel, og det blir ikke flere shadere. Valget bytter alltid med omlasting.
 import * as THREE from 'three';
-import { NEXT, checkRoom, splitBin, groupParts, groupBuffers, probeMap, sunOf, toyBlob, FREE, fitBox, texMemMB } from './nextgfx_logic.js';
+import { NEXT, checkRoom, splitBin, groupParts, groupBuffers, probeMap, sunOf, shadowOf, shapesOf, FREE, fitBox, texMemMB } from './nextgfx_logic.js';
 
 const img = async (url, half, on) => {   // hentes som byte, så lasteskjermen kan telle dem
   const im = new Image(), u = URL.createObjectURL(new Blob([await get(url, 'arrayBuffer', on)], { type: 'image/webp' })); try { im.src = u; await im.decode(); } finally { URL.revokeObjectURL(u); } if (!half) return im;
@@ -198,15 +198,28 @@ function makeNext(j, buf, { tex, lmT, pr, toys, viewT, half, ms }) {
       m.name = 'ng_ute'; m.userData.noDetail = true; m.frustumCulled = false; m.renderOrder = -10; return { mesh: m, bg, pm: pm.value };
     },
     toysOk: !!toys?.buildNextToy, toyErr: toys?.err ? String(toys.err.message || toys.err) : '',
-    // myke skygger under ting som kan flyttes: ett tegnekall for alle
-    makeBlobs(map) {
-      const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map, color: 0x0c0603, transparent: true, opacity: 0.68, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, fog: false }), NEXT.blobs);
-      im.frustumCulled = false; im.renderOrder = 1; im.name = 'ng_blobs'; im.count = 0; const M = new THREE.Matrix4(); const at = new WeakMap(); let last = '';
-      const drop = (b, below) => { const k = b.min.join(); let q = at.get(b); if (!q || q.k !== k) at.set(b, q = { k, top: below((b.min[0] + b.max[0]) / 2, b.min[1], (b.min[2] + b.max[2]) / 2) }); return q.top; };   // flaten under letes bare opp når tingen har flyttet seg
-      return { mesh: im, update(list, below) {   // list: bokser { min, max }, below(x, y, z): høyden på flaten under
-        const key = list.map((b) => `${b.min[0].toFixed(2)},${b.min[1].toFixed(2)},${b.min[2].toFixed(2)}`).join('|'); if (key === last) return; last = key; let n = 0;
-        for (const b of list) { if (n >= NEXT.blobs) break; const top = drop(b, below); if (top === null) continue; const s = toyBlob(b, top); if (s.sx < 0.05) continue; M.makeScale(s.sx, 1, s.sz).setPosition(s.x, s.y + 0.02 + n * 0.0008, s.z); im.setMatrixAt(n++, M); }
-        im.count = n; im.instanceMatrix.needsUpdate = true;
+    // R464: skygger under alt som står løst, regnet ut i shaderen: ett tegnekall, ingen tekstur. Ganges med underlaget, så mønsteret synes gjennom skyggen. fast: ting som aldri flytter seg
+    makeBlobs(fast = []) {
+      const N = NEXT.blobs, g = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2); g.index = q.index; g.setAttribute('position', q.attributes.position);
+      const at = ['iP', 'iB', 'iT', 'iK'].map((n) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a; }); g.instanceCount = 0;
+      const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, blending: THREE.MultiplyBlending, toneMapped: false,
+        vertexShader: `attribute vec4 iP, iB, iT, iK; varying vec2 vQ; varying vec4 vB, vT; varying vec3 vK;
+void main() { float c = cos( iP.w ), s = sin( iP.w ); vec2 m = iB.xy + iK.x + iT.z * 1.15 + iK.w; vec2 q = position.xz * m; vQ = q; vB = iB; vK = iK.xyz;
+	vT = vec4( c * iT.x - s * iT.y, s * iT.x + c * iT.y, iT.z, iT.w ); gl_Position = projectionMatrix * viewMatrix * vec4( iP.x + c * q.x + s * q.y, iP.y, iP.z - s * q.x + c * q.y, 1.0 ); }`,
+        fragmentShader: `varying vec2 vQ; varying vec4 vB, vT; varying vec3 vK;
+float bx( vec2 p ) { vec2 d = abs( p ) - vB.xy + vB.z; return length( max( d, 0.0 ) ) + min( max( d.x, d.y ), 0.0 ) - vB.z; }
+void main() { float d0 = bx( vQ ), k = smoothstep( vK.x, - vK.x * 0.5, d0 ), t = 0.0;
+	for ( int i = 1; i <= 5; i ++ ) { float f = float( i ) / 5.0, w = vK.x + vT.z * 0.5 * f; t = max( t, smoothstep( w, - w, bx( vQ - vT.xy * vT.z * f ) ) * ( 1.0 - 0.72 * f ) ); }
+	float e = exp( - max( d0, 0.0 ) / 0.07 ) * vK.z * 0.45, a = clamp( max( k * 0.62, t * 0.5 ) + e * ( 1.0 - k * 0.5 ), 0.0, 0.86 ) * vK.y;
+	gl_FragColor = vec4( mix( vec3( 1.0 ), vec3( 0.13, 0.085, 0.09 ), a ), 1.0 ); }` });
+      const me = new THREE.Mesh(g, mat); me.frustumCulled = false; me.renderOrder = 1; me.name = 'ng_blobs'; me.userData.noDetail = true; const mem = new WeakMap(); let nf = -1, last = '';
+      const drop = (b, below) => { if (b.top != null) return b.top; const k = b.min.join(); let m = mem.get(b); if (!m || m.k !== k) mem.set(b, m = { k, top: below((b.min[0] + b.max[0]) / 2, b.min[1], (b.min[2] + b.max[2]) / 2) }); return m.top; };   // flaten under letes bare opp når tingen har flyttet seg
+      const put = (n, b, below) => { const top = drop(b, below); if (top === null) return n; const s = shadowOf(b, top); if (s.a < 0.02) return n;
+        at[0].setXYZW(n, s.x, s.y + 0.02 + (n % 24) * 0.0006, s.z, s.rot); at[1].setXYZW(n, s.hx, s.hz, s.r, 0); at[2].setXYZW(n, s.dx, s.dz, s.len, 0); at[3].setXYZW(n, s.soft, s.a, s.hit, 0.3); return n + 1; };
+      return { mesh: me, get count() { return g.instanceCount; }, update(list, below) {   // list: bokser { min, max, … }, below(x, y, z): høyden på flaten under
+        if (nf < 0) { nf = 0; for (const b of fast) if (nf < N) nf = put(nf, b, below); }
+        const key = list.map((b) => `${b.min[0].toFixed(2)},${b.min[1].toFixed(2)},${b.min[2].toFixed(2)},${(b.a ?? 1).toFixed(2)},${(b.rot || 0).toFixed(1)}`).join('|'); if (key === last) return; last = key; let n = nf;
+        for (const o of list) for (const b of shapesOf(o)) if (n < N) n = put(n, b, below); g.instanceCount = n; for (const a of at) a.needsUpdate = true;
       } };
     },
   };

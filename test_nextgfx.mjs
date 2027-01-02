@@ -1,7 +1,7 @@
 // node test_nextgfx.mjs: ny grafikk i Barnerommet (beta): valget, filene, oppdelingen og at shaderbitene i three er som ventet
 import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { createHash } from 'node:crypto'; import { crc32 } from 'node:zlib';
-import { NEXT, nextParam, nextWanted, nextActive, nextUrl, isBetaVisit, checkRoom, binBytes, splitBin, groupParts, groupBuffers, probeMap, texMemMB, overNext, sunOf, toyBlob, fitBox, FREE, keepClutter, keepDetail, shelfGlow } from './nextgfx_logic.js';
+import { NEXT, nextParam, nextWanted, nextActive, nextUrl, isBetaVisit, checkRoom, binBytes, splitBin, groupParts, groupBuffers, probeMap, texMemMB, overNext, sunOf, shadowOf, fitBox, FREE, keepClutter, keepDetail, shelfGlow } from './nextgfx_logic.js';
 
 // valget: av som standard, adressen går foran, bare Barnerommet, aldri med Enkel grafikk eller Lav profil «På»
 assert.equal(nextWanted(undefined), false); assert.equal(nextWanted(true), true); assert.equal(nextWanted(true, '?level=barnerom&nextgfx=0'), false); assert.equal(nextWanted(false, '?nextgfx=1'), true); assert.equal(nextParam('?xnextgfx=1'), null);
@@ -25,7 +25,10 @@ assert.ok(keepClutter(0.05) && !keepClutter(2.4)); assert.ok(!keepDetail('PlaneG
 // prober: første og siste står på min og max (midten av ytterste celle)
 const m = probeMap(j.probes), uvw = (p) => p.map((v, i) => v * m.k[i] + m.o[i]); assert.ok(Math.abs(uvw([-10, 0, -10])[0] - 0.5 / 3) < 1e-9 && Math.abs(uvw([10, 4, 10])[1] - 1.5 / 2) < 1e-9 && Math.abs(uvw([0, 2, 0])[2] - 0.5) < 1e-9);
 assert.ok(Math.abs(texMemMB(j) - 8 - 4 / 3) < 0.01); assert.ok(texMemMB(j, true) < texMemMB(j)); assert.equal(overNext({ calls: 100, tris: 1, texMB: 1 }).length, 0); assert.equal(overNext({ calls: 999, tris: 1e6, texMB: 99 }).length, 3);
-assert.deepEqual(sunOf(j), NEXT.sunE); assert.equal(toyBlob({ min: [0, 5, 0], max: [1, 6, 1] }, 0).sx, 0); assert.ok(toyBlob({ min: [0, 0, 0], max: [1, 1, 1] }, 0).sx > 1);
+assert.deepEqual(sunOf(j), NEXT.sunE); 
+{ const b = (y, o) => ({ min: [0, y, 0], max: [1, y + 1, 1], ...o }), g = shadowOf(b(0), 0), up = shadowOf(b(1), 0), ball = shadowOf(b(0, { round: true }), 0);   // R464: skyggene
+  assert.equal(shadowOf(b(5), 0).a, 0, 'høyt oppe: ingen skygge'); assert.ok(g.hit === 1 && up.hit === 0, 'mørk kant bare der tingen berører'); assert.ok(up.a < g.a && up.soft > g.soft && up.len < g.len, 'løftet: svakere og mykere');
+  assert.ok(g.dx < 0 && g.len > 0.2, 'halen går bort fra vinduet'); assert.ok(Math.abs(Math.hypot(g.dx, g.dz) - 1) < 1e-9); assert.ok(ball.hx < g.hx && ball.r === ball.hx, 'kulen berører bare i midten'); assert.equal(shadowOf(b(0, { rot: 0.7, hx: 2 }), 0).hx, 2); }
 
 { const a = { min: [4.4, 0, -24], max: [11, 12.4, -16.4] }, b = { min: [2.4, 0, -24], max: [10, 12.4, -16.4] }, f = fitBox(a, b); assert.equal(fitBox(a, a), null); assert.equal(fitBox(null, b), null); for (const k of ['min', 'max']) assert.ok(a[k].every((v, i) => Math.abs(v * f.s[i] + f.p[i] - b[k][i]) < 1e-9)); }   // krakken på Lett
 

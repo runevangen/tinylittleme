@@ -1,7 +1,7 @@
 // Ny grafikk i Barnerommet (beta): ren logikk uten DOM og three (testes i node: test_nextgfx.mjs). Tegningen er nextgfx_view.js, som bare lastes når valget er på.
 // Filene ligger i beta3d/: rom.json (former, materialer, teksturer), rom.bin (hjørnepunkter), lys.webp (ferdig utregnet lys) og probe.bin (lyset i lufta, til alt som beveger seg).
 // bounce: hvor mye relieffet synes i lyset; maxTris/maxCalls: tak for hele bildet; waitMs: så lenge ventes det på filene før det gamle rommet brukes.
-export const NEXT = { key: 'tlm.nextgfx', level: 'barnerom', dir: 'beta3d/', sun: [40.5, 45, -33], sunE: [2.9, 2.01, 1.02], exposure: 1.1, env: 0.4, waitMs: 25000, blobs: 48, lift: 0.88, liftFoe: 1.4, caps: { calls: 156, tris: 80000, texMB: 60 } };
+export const NEXT = { key: 'tlm.nextgfx', level: 'barnerom', dir: 'beta3d/', sun: [40.5, 45, -33], sunE: [2.9, 2.01, 1.02], exposure: 1.1, env: 0.4, waitMs: 25000, blobs: 120, lift: 0.88, liftFoe: 1.4, caps: { calls: 156, tris: 80000, texMB: 60 } };
 
 // Er valget på? ?nextgfx=1/0 i adressen går foran det lagrede valget (og lagres av main.js).
 export function nextParam(search = '') { const m = /[?&]nextgfx=([01])(?:&|$)/.exec(String(search)); return m ? m[1] === '1' : null; }
@@ -66,8 +66,26 @@ export function texMemMB(j, half = false) { let b = j.lm ? j.lm.w * j.lm.h * 4 :
 export function overNext(s, c = NEXT.caps) { const w = []; if (s.calls > c.calls) w.push(`tegnekall ${s.calls} > ${c.calls}`); if (s.tris > c.tris) w.push(`trekanter ${s.tris} > ${c.tris}`); if (s.texMB > c.texMB) w.push(`teksturminne ${Math.round(s.texMB)} > ${c.texMB} MB`); return w; }
 // Solas styrke der den treffer rett på (samme tall som i lyskartet: 1 = flaten viser sin egen farge)
 export const sunOf = (j) => (vec3(j.lm?.sun) ? j.lm.sun : NEXT.sunE);
-// Myk skygge under ting som kan flyttes: størrelse og styrke (krymper når tingen løftes). b = boksen, top = flaten under
-export function toyBlob(b, top) { const h = Math.max(0, b.min[1] - top), k = Math.max(0, 1 - h / 3); return { x: (b.min[0] + b.max[0]) / 2, y: top, z: (b.min[2] + b.max[2]) / 2, sx: (b.max[0] - b.min[0]) * 1.5 * k, sz: (b.max[2] - b.min[2]) * 1.5 * k }; }
+// Skyggen av en ting på underlaget (R464): formen under tingen (hx, hz, avrundet r, dreid rot), mørk og skarp der den berører (soft), og en myk hale bort fra vinduet (len, retning dx, dz).
+// b = { min, max, rot?, hx?, hz?, round?, tail? }, top = flaten under. Løftes tingen, blir skyggen mykere, svakere og uten berøringskant.
+// Leker som ikke fyller boksen sin: delene som berører underlaget, som andeler av boksen [x, z, halv bredde, halv dybde, ekstra]
+export const SHAPES = {
+  rockinghorse: [[0.5, 0.17, 0.3, 0.05, { tail: 0.5 }], [0.5, 0.83, 0.3, 0.05, { tail: 0.5 }], [0.5, 0.5, 0.34, 0.3, { r: 0.6, soft1: 0.8, a: 0.5, edge: 0, tail: 1.2 }]],
+  bag: [[0.5, 0.5, 0.36, 0.34, { r: 1.9, soft1: 1, a: 0.72, edge: 0.3, tail: 1.4 }]],
+  windup: [[0.5, 0.5, 0.42, 0.4, { r: 0.2, tail: 1.2 }]],
+  toycar: [[0.5, 0.5, 0.45, 0.42, { r: 0.4, tail: 0.8 }]],
+};
+export function shapesOf(b) {
+  const S = SHAPES[b.kind]; if (!S) return [b]; const w = b.max[0] - b.min[0], d = b.max[2] - b.min[2];
+  return S.map(([x, z, hx, hz, o]) => { const cx = b.min[0] + x * w, cz = b.min[2] + z * d; return { min: [cx - hx * w, b.min[1], cz - hz * d], max: [cx + hx * w, b.max[1], cz + hz * d], ...o }; });
+}
+export const WINDOW = [29, 31, -9];
+export function shadowOf(b, top) {
+  const x = (b.min[0] + b.max[0]) / 2, z = (b.min[2] + b.max[2]) / 2, h = Math.max(0, b.min[1] - top), H = b.max[1] - b.min[1], hx = b.hx ?? (b.max[0] - b.min[0]) / 2, hz = b.hz ?? (b.max[2] - b.min[2]) / 2, m = Math.min(hx, hz);
+  const wx = x - WINDOW[0], wz = z - WINDOW[2], d = Math.hypot(wx, wz) || 1, up = Math.max(0.5, WINDOW[1] - top), far = b.far ?? 3, k = Math.max(0, 1 - h / far);
+  const len = Math.min(b.tail ?? 1.6, H * 0.8 * Math.min(1.4, d / up)), kr = b.round ? 0.62 : 1;   // en kule berører bare i midten
+  return { x, y: top, z, hx: hx * kr, hz: hz * kr, r: b.round ? m * kr : Math.min(m, b.r ?? 0.18), rot: b.rot || 0, dx: wx / d, dz: wz / d, len: len * k, soft: (b.soft1 ?? Math.min(0.5, 0.1 + m * 0.14)) + h * 0.22 + (b.round ? m * 0.3 : 0), a: (b.a ?? 1) * k * k, hit: (b.edge ?? 1) * Math.max(0, 1 - h / 0.35) };
+}
 // En boks kan være flyttet eller gjort bredere av vanskelighetsgraden (krakken på Lett). Formen følger boksen: p = flytt, s = skaler, eller null når den står som i brettfila.
 export function fitBox(from, to) {
   if (!from || !to || [0, 1, 2].every((i) => Math.abs(from.min[i] - to.min[i]) < 1e-4 && Math.abs(from.max[i] - to.max[i]) < 1e-4)) return null;
