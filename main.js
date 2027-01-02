@@ -151,6 +151,7 @@ import { createVersionCheck } from './version_check_view.js';   // R77: versjons
 import { createCinema } from './cinema_view.js';   // R68: kinomodus: kamera-API, fast tid og byggeskjerm for trailer-opptak
 import { CRUMB, initCollect, resetCollect, stepCollect, crumbCount, crumbTotal, collectedIds, restoreCollected } from './collect.js';
 import { makeLook } from './look.js';
+import { keepClutter, keepDetail, shelfGlow, NEXT, nextWanted, nextParam, nextActive, nextBlocked, nextUrl, isBetaVisit } from './nextgfx_logic.js';   // ny grafikk i Barnerommet (beta); tegningen (nextgfx_view.js) hentes bare når valget er på
 import { makeAtmos } from './atmos.js';
 import { makeFloorDetail } from './floordetail.js';
 import { makeWallDecor } from './wall_decor.js';
@@ -296,6 +297,11 @@ localizeLevels(LEVELS, () => lang);   // R147: label/short følger språkvalget 
 const levelParam = new URLSearchParams(location.search).get('level');
 let levelId = levelParam === '' ? 'soverom' : (levelParam ?? store.get('tlm.level', 'bad'));
 let LEVEL = null, levelName = '';
+// Ny grafikk i Barnerommet (beta): av som standard, og da hentes ingenting. ?nextgfx=1/0 setter valget (til testing). Filene hentes samtidig med brettet; feiler noe, brukes det gamle rommet.
+let nextWant = nextWanted(store.get(NEXT.key, false), location.search);
+if (nextParam(location.search) !== null) { store.set(NEXT.key, nextWant); try { const u = new URL(location.href); u.searchParams.delete('nextgfx'); history.replaceState(null, '', u.pathname + u.search); } catch { /* ingen historikk */ } }
+const nextLow = { gfxLow: store.get('tlm.gfx', 'high') === 'low', lowMode: store.get('tlm.lowprofile', 'auto') }, nextNotes = nextWant && levelId === NEXT.level && nextBlocked(nextLow) ? ['av: Enkel grafikk eller Lav profil bruker det gamle rommet'] : [];
+const nextP = nextActive({ want: nextWant, levelId, ...nextLow }) ? Promise.race([import('./nextgfx_view.js').then((m) => m.loadNext({ version: window.__assetV || VERSION, aniso: 8, half: store.get('tlm.texsmall', false) === true })), new Promise((ok, no) => setTimeout(() => no(new Error('tok for lang tid')), NEXT.waitMs))]).catch((e) => { nextNotes.push(`feilet, bruker gammelt rom: ${String(e?.message || e).slice(0, 160)}`); return null; }) : null;
 if (isRoomId(levelId)) { LEVEL = loadRoom(store, levelId); levelName = levelId; }   // R153: eget eller hentet brett fra «Mine brett» (lagret på enheten)
 else if (levelId && levelId !== 'soverom') {
   try {
@@ -305,7 +311,10 @@ else if (levelId && levelId !== 'soverom') {
   } catch { LEVEL = null; }
 }
 if (!LEVEL) { LEVEL = (await import('./level.js')).LEVEL; levelId = 'soverom'; }
-if (!isRoomId(levelId)) { const v = dayVariant(levelId, LEVEL.variant); if (v) LEVEL.variant = v; }   // R413: lyset følger tida på døgnet også i rom uten egen variant
+const ngx = nextP && LEVEL && levelId === NEXT.level ? await nextP : null;   // det nye rommet, eller null (som før)
+const ngBox0 = ngx && new Map(LEVEL.boxes.map((b) => [b.id, { min: [...b.min], max: [...b.max] }]));
+if (ngx) LEVEL.sun = [...NEXT.sun];   // samme retning som sola i lyskartet
+if (!isRoomId(levelId) && !ngx) { const v = dayVariant(levelId, LEVEL.variant); if (v) LEVEL.variant = v; }   // R413: lyset følger tida på døgnet også i rom uten egen variant
 document.body.classList.toggle('myroom', isRoomId(levelId)); document.body.classList.toggle('ledback', isRoomId(levelId) && !!loadRoomScene(store, levelId));   // R187: REDIGER og MINE BRETT direkte i eget brett   // R174: eget brett (fra bilder eller delt): stor FLY-knapp
 const buildRequiredPref = store.get('tlm.buildrequired', true);   // R138: påkrevd bygg (⚙ → Admin). Av = brettet som før, bygging er bare en snarvei
 let buildRequiredOn = reqEffective(LEVEL, buildRequiredPref, normDiff(store.get('tlm.difficulty', DEFAULT_DIFF)));   // R141: Nivå 7–9 er det dagens brett (den harde veien) på Ekspert
@@ -325,7 +334,7 @@ if (verkVisit) LEVEL.build = { ...LEVEL.build, sites: verkSites(LEVEL.build.site
 const schoolSite = verkVisit ? readVerk(store).gap : matVisit ? mcFirst(mcPassRead(store, levelParam)) : schoolVisit ? schoolSiteParam(new URLSearchParams(location.search).get('sted')) : '';   // R258: hurtiglenke rett til ett sted i Byggeskolen
 const challenge = (() => { const q = new URLSearchParams(location.search); return chParse(q.get(CHQ), schoolVisit ? schoolSite : (q.get('sted') || '')); })();   // R409: «Klarer du bedre?»-lenke: resultatet å slå
 if (challenge) { try { const u = new URL(location.href); u.searchParams.delete(CHQ); u.searchParams.delete('sted'); history.replaceState(null, '', u.pathname + u.search); } catch { /* ingen historikk */ } }
-if (!schoolVisit) store.set('tlm.level', levelId);
+if (!schoolVisit && !isBetaVisit(location.search, levelId)) store.set('tlm.level', levelId);
 if (schoolVisit && !verkVisit && !matVisit) { try { const u = new URL(location.href); u.searchParams.delete('skole'); u.searchParams.delete('sted'); u.searchParams.delete('lab3d'); u.searchParams.delete('m'); history.replaceState(null, '', u.pathname + u.search); } catch { /* ingen historikk */ } }
 const levelInfo = LEVELS.find((l) => l.id === levelId), levelLabel = levelInfo?.nb?.short || levelId, levelShown = () => levelInfo?.short || levelId;   // levelLabel (norsk) går i rapporter; levelShown() følger språket
 let nextLevel = levelInfo?.n ? nextLevelOf(LEVELS.filter((l) => !!l.extra === !!levelInfo.extra), levelInfo.n) : null, roomEnd = false;   // R63: lavest n over dette nivået (et hull i nummereringen stopper ikke spillet)
@@ -641,7 +650,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xcbbfae);
 scene.fog = new THREE.Fog(0xcbbfae, 55, 150);
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+if (!ngx) scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.55;
 
 const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 400);
@@ -656,6 +665,7 @@ Object.assign(sun.shadow.camera, { left: -shHalf, right: shHalf, top: shHalf, bo
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
 const SHADOW_NORMAL = { size: sun.shadow.mapSize.x, near: 1, far: 220 };   // R35: Lav profil bytter størrelse/kamera, ikke castShadow (ellers nye shadere)
 scene.add(sun, sun.target);
+let ngOut = null; if (ngx) { ngx.install({ renderer, scene, sun, pmrem }); SHADOW_NORMAL.size = sun.shadow.mapSize.x; ngOut = ngx.outside(LEVEL.room); scene.background = ngOut.bg; scene.add(ngOut.mesh); }   // før noe materiale lages
 
 // ---------- utseende: teksturer med relieff, bøker, kontaktskygger og støv (look.js) ----------
 const gfxLow = store.get('tlm.gfx', 'high') === 'low';
@@ -670,11 +680,12 @@ setTexLow(texLow);
 setDrawerCue(store.get('tlm.drawercue', true) !== false);   // R55: tydelige skuffer (drawers.js), leses før brettet bygges
 setAntDetail(antQv);
 const look = makeLook({ aniso: maxAniso, low: texLow, texMax });
-const rlight = gfxLow ? null : makeRoomLight({ THREE, levelId, room: LEVEL.room, windows: LEVEL.windows, sun: SUN, floorY: Math.max(0, ...LEVEL.boxes.filter((b) => b.type === 'floor').map((b) => b.max[1])), gfxLow, lowOn: lowMode === 'on', level: roomLight });   // R208: varm/kald side, mørkere kanter og lysvariasjon på vegg, gulv og tak (bare fargen, ingen ny geometri)
+const rlight = ngx || gfxLow ? null : makeRoomLight({ THREE, levelId, room: LEVEL.room, windows: LEVEL.windows, sun: SUN, floorY: Math.max(0, ...LEVEL.boxes.filter((b) => b.type === 'floor').map((b) => b.max[1])), gfxLow, lowOn: lowMode === 'on', level: roomLight });   // R208: varm/kald side, mørkere kanter og lysvariasjon på vegg, gulv og tak (bare fargen, ingen ny geometri)
 const fhd = gfxLow ? null : makeFallHeight({ THREE, floorY: Math.max(0, ...LEVEL.boxes.filter((b) => b.type === 'floor').map((b) => b.max[1])), boxes: LEVEL.boxes, gfxLow, lowOn: lowMode === 'on', level: fallHeight });   // R214: mørkere/kaldere dyp under deg, vindsus og kantvignett (bare farge og ett DOM-element)
-const wdec = gfxLow ? null : makeWallDecor({ THREE, levelId, room: LEVEL.room, levelName, floorY: Math.max(0, ...LEVEL.boxes.filter((b) => b.type === 'floor').map((b) => b.max[1])), gfxLow, lowOn: lowMode === 'on', level: wallDetail });   // R205: mønster, flekker og lister på veggene (bare fargen, ingen ny geometri)
+const wdec = ngx || gfxLow ? null : makeWallDecor({ THREE, levelId, room: LEVEL.room, levelName, floorY: Math.max(0, ...LEVEL.boxes.filter((b) => b.type === 'floor').map((b) => b.max[1])), gfxLow, lowOn: lowMode === 'on', level: wallDetail });   // R205: mønster, flekker og lister på veggene (bare fargen, ingen ny geometri)
 const gradeMode = store.get('tlm.grade', 'film');   // R1: Toy Story-lys (film) eller opprinnelig lys (off); lys i grade.js
-const grade = applyGrade({ renderer, scene, sun, canvas, look: LEVEL.look, mode: gradeMode, low: gfxLow, filterOn: store.get('tlm.gradefilter', true) !== false });
+const grade = applyGrade({ renderer, scene, sun, canvas, look: LEVEL.look, mode: gradeMode, low: gfxLow, filterOn: store.get('tlm.gradefilter', true) !== false && !ngx });
+ngx?.light({ renderer, scene, sun });
 const bigBox = (b, lim = 120) => Array.isArray(b.min) && Array.isArray(b.max) && Math.max(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]) > lim;   // store flater: dempet clearcoat, ellers hvite glansflekker
 // Blank overflate (clearcoat) er dyrere enn Standard: bare med Grafikk «Detaljert» og ikke «Enkel»
 const glossy = (b, o, cc, ccr) => {
@@ -797,7 +808,7 @@ const nice = (id) => (id && (LEVEL.hints || []).find((h) => h.id === id)?.text.s
 
 // grep-kode: alt som kan klatres i har en varm oransje kant (alltid litt synlig); «Fremhev grep» i ⚙ gjør dem tydeligere og pulserende
 let gripHi = store.get('tlm.griphi', false);
-const gripMarks = [];
+const gripMarks = [], ngGrips = ngx ? LEVEL.boxes.filter((b) => b.grip) : [];
 function gripMark(b) {
   const sx = b.max[0] - b.min[0] + 0.08, sy = b.max[1] - b.min[1] + 0.08, sz = b.max[2] - b.min[2] + 0.08;
   const g = new THREE.Group(), cx = (b.min[0] + b.max[0]) / 2, cy = (b.min[1] + b.max[1]) / 2, cz = (b.min[2] + b.max[2]) / 2;
@@ -834,11 +845,12 @@ for (const b of LEVEL.boxes) {
   if (scanVis && (b.type === 'floor' || b.type === 'wall' || String(b.id).startsWith('skann_'))) continue;   // R194
   const sx = b.max[0] - b.min[0], sy = b.max[1] - b.min[1], sz = b.max[2] - b.min[2];
   const cx = b.min[0] + sx / 2, cy = b.min[1] + sy / 2, cz = b.min[2] + sz / 2;
-  const shaped = b.kind && b.type !== 'floor' && b.type !== 'wall' && !b.dyn ? buildSingle(b.kind, [sx, sy, sz], { color: b.color, id: b.id, material: b.material, drawer: b.drawer, face: b.face }) : null;
-  if (b.grip) gripMark(b);
+  const shaped = !ngx?.has(b.id) && b.kind && b.type !== 'floor' && b.type !== 'wall' && !b.dyn ? buildSingle(b.kind, [sx, sy, sz], { color: b.color, id: b.id, material: b.material, drawer: b.drawer, face: b.face }) : null;
+  if (b.grip && !ngx?.has(b.id)) gripMark(b);
+  if (ngx?.has(b.id)) continue;   // tegnes av det nye rommet
   if (shaped && b.compress) { const w = new THREE.Group(); w.position.set(cx, cy, cz); w.add(shaped); scene.add(w); regFade(shaped, [b]); pressViews.push({ b, mesh: w, h0: sy }); continue; }   // R41: egen innpakning som skaleres i høyden (kan ikke slås sammen med resten)
   if (shaped) { shaped.position.set(cx, cy, cz); scene.add(shaped); regFade(shaped, [b]); continue; }
-  if (b.type !== 'floor' && b.type !== 'wall' && !b.dyn && Math.min(sx, sz) > 0.4 && LEVEL.boxes.some((c) => c !== b && !c.dyn && Math.abs(c.max[1] - b.min[1]) < 0.05 && c.min[0] < b.max[0] && c.max[0] > b.min[0] && c.min[2] < b.max[2] && c.max[2] > b.min[2])) {
+  if (b.type !== 'floor' && b.type !== 'wall' && !b.dyn && Math.min(sx, sz) > 0.4 && LEVEL.boxes.some((c) => c !== b && !c.dyn && Math.abs(c.max[1] - b.min[1]) < 0.05 && c.min[0] < b.max[0] && c.max[0] > b.min[0] && c.min[2] < b.max[2] && c.max[2] > b.min[2]) && !ngx) {
     const cs = look.contactShadow(sx, sz, Math.max(0.3, Math.min(0.9, Math.min(sx, sz) * 0.35))); cs.position.set(cx, b.min[1] + 0.02, cz); csHolder.add(cs);   // myk mørk kant der tingen står
   }
   if (b.type === 'book' && !b.material) {                    // bok: permer med tittel, avrundet rygg og sideblokk
@@ -868,10 +880,16 @@ for (const b of LEVEL.boxes) {
   regFade(m, [b]);
 }
 
+const _bwNg = new THREE.Box3(); if (ngx) for (const g of ngx.build(ngBox0, LEVEL.boxes)) {   // hver ting og hver vegg tones ut for seg, som før
+  for (const m of g.meshes) scene.add(m);
+  const b = LEVEL.boxes.find((x) => x.id === g.box); if (!b) continue; regFade(g.meshes[0], [b], g.meshes.slice(1));
+  if (b.type !== 'floor' && b.type !== 'wall') { const q = new THREE.Box3(); for (const m of g.meshes) q.union(_bwNg.copy(m.geometry.boundingBox).applyMatrix4(m.matrix)); fadeEntries[fadeEntries.length - 1].form = { min: q.min.toArray(), max: q.max.toArray() }; }   // dyne og gardin stikker utenfor boksen sin: siktlinjen prøves mot formen
+}
+
 // sokkellist (kun med malte vegger), tak og vinduer
 {
   const w = room.x1 - room.x0, d = room.z1 - room.z0, ox = (room.x0 + room.x1) / 2, oz = (room.z0 + room.z1) / 2;
-  if (room.walls?.material !== 'tile' && !levelName) {
+  if (room.walls?.material !== 'tile' && !levelName && !ngx) {
     // fotlist (12 cm) og taklist (hulkil) langs alle fire vegger, med profil (listverk.js-former i props.js)
     const cl = 0xf3efe6, H0 = 2.4, TH = 1.0;
     for (const [kind, sx, sy, sz, x, y, z, ry] of [
@@ -890,14 +908,14 @@ for (const b of LEVEL.boxes) {
   eachMap(ceilMat, (t) => t.repeat.set(w / 9.6, d / 9.6));
   if (rlight && !scanVis) rlight.apply(ceilMat);   // R208
   if (fhd && !scanVis) fhd.apply(ceilMat);   // R214
-  if (!scanVis) {                                              // mørkere inn mot veggene, der gulv og vegg møtes
+  if (!scanVis && !ngx) {                                              // mørkere inn mot veggene, der gulv og vegg møtes
     const fy = Math.max(0, ...LEVEL.boxes.filter((b) => b.type === 'floor').map((b) => b.max[1])) + 0.02, sw = Math.min(4, Math.min(w, d) * 0.12);
     for (const [len, x, z, rz] of [[w, ox, room.z0 + sw / 2, 0], [w, ox, room.z1 - sw / 2, Math.PI], [d, room.x0 + sw / 2, oz, Math.PI / 2], [d, room.x1 - sw / 2, oz, -Math.PI / 2]]) {
       const es = look.edgeShade(len, sw); es.rotation.set(-Math.PI / 2, 0, rz); es.position.set(x, fy, z); scene.add(es);
     }
   }
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(w, d), ceilMat);
-  ceil.rotation.x = Math.PI / 2; ceil.position.set(ox, room.height, oz); ceil.receiveShadow = true; if (!scanVis) scene.add(ceil);
+  ceil.rotation.x = Math.PI / 2; ceil.position.set(ox, room.height, oz); ceil.receiveShadow = true; if (!scanVis && !ngx?.has('tak')) scene.add(ceil);
 
   const frameMat = std({ color: 0xf0ead8, roughness: 0.5 });
   frameMat.polygonOffset = true; frameMat.polygonOffsetFactor = 2; frameMat.polygonOffsetUnits = 2;       // v0.87: rammen ligger i samme høyde som vinduskarmen (flimret der du står); karmen vinner nå
@@ -906,6 +924,8 @@ for (const b of LEVEL.boxes) {
     g.rotation.y = { N: 0, S: Math.PI, E: -Math.PI / 2, W: Math.PI / 2 }[win.wall] ?? 0;
     const [ww, wh] = win.size;
     const skyPane = new THREE.Mesh(new THREE.PlaneGeometry(ww, wh), new THREE.MeshBasicMaterial({ map: look.skyTex(), color: 0xc4cfe0, toneMapped: false })); skyPane.userData.win = true; g.add(skyPane);   // win: stemningen (variant_view.js) farger himmelen
+    const hage = ngx?.garden(); if (hage) { scene.add(hage); g.remove(skyPane); }
+    if (ngx?.has('vindu')) { scene.add(g); continue; }   // ramme og gerikt hører til det nye rommet; himmelen og hagen er som før
     for (const [x, y, sx, sy] of [[0, wh / 2 + 0.4, ww + 1.6, 0.8], [0, -wh / 2 - 0.4, ww + 1.6, 0.8], [-ww / 2 - 0.4, 0, 0.8, wh], [ww / 2 + 0.4, 0, 0.8, wh], [0, 0, 0.4, wh]]) {
       const f = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, 0.7), frameMat); f.position.set(x, y, 0.3); g.add(f);
     }
@@ -918,6 +938,7 @@ for (const b of LEVEL.boxes) {
 function hexNum(h) { return typeof h === 'number' ? h : parseInt(String(h).replace('#', ''), 16); }
 
 for (const d of LEVEL.decor || []) {
+  if (ngx?.has(d.id)) continue;
   const sg = d.kind && buildSingle(d.kind, d.size, { color: d.color, id: d.id, material: d.material, drawer: d.drawer, face: d.face });
   if (sg) { sg.position.set(...d.pos); scene.add(sg); continue; }
   const geo = d.shape === 'sphere' ? new THREE.SphereGeometry(d.size[0], 16, 12) : new THREE.BoxGeometry(...d.size);
@@ -1452,7 +1473,7 @@ function animateHero(p, now, dt) {
 initBodies(LEVEL); initAnts(LEVEL); initBoss(LEVEL); initCollect(LEVEL); initPuzzles(LEVEL); initGoals(LEVEL); if (!isLab(LEVEL)) addPartsGoal(LEVEL); addWishGoal(LEVEL, wish, tl); GATE.hero = +store.get('tlm.gatehero', GATE.hero) || GATE.hero; GATE.needScale = +store.get('tlm.gateneed', 1) || 1; GATE.dur = +store.get('tlm.gatedur', GATE.dur) || GATE.dur; initGates(LEVEL);
 const bodyMeshes = LEVEL.bodies.map((b) => {
   const sx = b.max[0] - b.min[0], sy = b.max[1] - b.min[1], sz = b.max[2] - b.min[2];
-  const mesh = (b.kind === 'battery' && buildBattery([sx, sy, sz])) || (b.kind === 'rag' && buildRag([sx, sy, sz], b.color)) || (b.kind && buildSingle(b.kind, [sx, sy, sz], { color: b.color, id: b.id, material: b.material, drawer: b.drawer, face: b.face })) || new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), material({ type: b.type, material: b.material, color: b.color }));
+  const mesh = (ngx && ngx.toy(b, { size: [sx, sy, sz], low: lowMode === 'on' })) || (b.kind === 'battery' && buildBattery([sx, sy, sz])) || (b.kind === 'rag' && buildRag([sx, sy, sz], b.color)) || (b.kind && buildSingle(b.kind, [sx, sy, sz], { color: b.color, id: b.id, material: b.material, drawer: b.drawer, face: b.face })) || new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), material({ type: b.type, material: b.material, color: b.color }));
   mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh); if (!gfxLow) look.detailize(mesh);
   return { b, mesh, size: [sx, sy, sz] };
 });
@@ -1526,7 +1547,7 @@ const bossBar = LEVEL.bossS ? createBossBar(document.body, TOUCH ? T('btn.jump')
 // smuler (R3): gylne smuler som flyter og snurrer; tatt = skjult
 const gateViews = buildGateViews(scene, LEVEL);   // R60: plater, dører, broer og brytere (ingenting tegnes i brett uten `gates`)
 const puzzleViews = buildPuzzleViews(scene, LEVEL);                                                                              // R7: plate og bro
-const crumbMeshes = (LEVEL.crumbList || []).map((c) => { const m = buildCrumb(); m.root.position.set(c.x, c.y, c.z); scene.add(m.root); return { c, m }; });
+const crumbMeshes = (LEVEL.crumbList || []).map((c) => { const m = ngx?.crumb() || buildCrumb(); m.root.position.set(c.x, c.y, c.z); scene.add(m.root); return { c, m }; });
 // taubaner (nål + tråd) opprettes av fysikken: en tynn rød tråd mellom to knuter
 const zipMeshes = new Map();
 function syncZips() {
@@ -1556,10 +1577,17 @@ function syncMade() {
   for (const [b, m] of madeMeshes) if (!alive.has(b)) { scene.remove(m.g); if (m.mark) { scene.remove(m.mark.g); gripMarks.splice(gripMarks.indexOf(m.mark), 1); } madeMeshes.delete(b); }
 }
 const shards = [];
+// ny grafikk: alle bitene i ett tegnekall (før: ett per bit)
+const shardIM = ngx ? new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 0.22, 0.22), new THREE.MeshStandardMaterial({ roughness: 0.4 }), 128) : null, _shC = new THREE.Color(); if (shardIM) { shardIM.setColorAt(0, _shC); shardIM.setMatrixAt(0, new THREE.Matrix4().makeTranslation(0, -9999, 0)); shardIM.count = 1; shardIM.visible = false; shardIM.frustumCulled = false; shardIM.name = 'ng_biter'; scene.add(shardIM); }
+function drawShards() {
+  const n = Math.min(128, shards.length); shardIM.visible = n > 0; if (!n) return; shardIM.count = n;
+  for (let i = 0; i < n; i++) { const m = shards[i].m; m.updateMatrix(); shardIM.setMatrixAt(i, m.matrix); shardIM.setColorAt(i, _shC.set(m.userData.color)); }
+  shardIM.instanceMatrix.needsUpdate = shardIM.instanceColor.needsUpdate = true;
+}
 function spawnShards(pos, color) {
   for (let i = 0; i < 14; i++) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.22), new THREE.MeshStandardMaterial({ color: color ?? 0xdddddd, roughness: 0.4 }));
-    m.position.set(...pos); m.castShadow = true; scene.add(m);
+    const m = ngx ? new THREE.Object3D() : new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.22), new THREE.MeshStandardMaterial({ color: color ?? 0xdddddd, roughness: 0.4 }));
+    m.position.set(...pos); if (ngx) m.userData.color = color ?? 0xdddddd; else { m.castShadow = true; scene.add(m); }
     shards.push({ m, v: new THREE.Vector3((Math.random() - 0.5) * 8, 3 + Math.random() * 5, (Math.random() - 0.5) * 8), t: 1.6 });
   }
 }
@@ -1582,7 +1610,7 @@ async function shareChallenge(r) {   // R409: telefonens egen delemeny, ellers k
 }
 let chShareOn = store.get('tlm.chshare', true) !== false;
 let roomSay = roomNoteDue(store, levelId);   // R452
-const bld = createBuildMode({ onHeavyBreak: () => bandSay('wish', PRIO.hint, T(`wish.${wish.id}.broke`), 9, 'hint'), getClipSrc: () => renderer.domElement, getAudio: () => audio, verkOn: verkVisit, matOn: matVisit, getChallenge: () => challenge, getChShare: () => chShareOn, onChShare: (r) => shareChallenge(r), getBuildUx: () => true, getCine: () => buildCine, getCine3d: () => buildCine3d, getSack: () => buildSack, getSackAsk: () => buildSackAsk, getWheels: () => buildWheels, getPunch: () => buildPunch, onWin: (w) => dailyOnWin(w), getDblBtn: () => buildDblBtn, onSettings: () => { buildPanel(); $('help').classList.add('hide'); $('panel').classList.remove('hide'); }, onNameTap: () => { if ($('qpop')?.classList.contains('hide') ?? true) openFlagTab(''); }, getHelp: () => ({ on: buildHelpOn, site: needsBuild(LEVEL, buildRequiredOn) ? requiredOf(LEVEL)?.site || null : null, all: buildHelpAll }), getStars2: () => buildStars2, getMissing: () => missingOn, getView25: () => buildView25, getReal: () => buildReal, getObj: () => buildObj, getStory: () => buildStory, getBuildStyle: () => buildStyle, getBend: () => buildBend, getCorners: () => buildCorners, getTapAdj: () => buildTapAdj, getDouble: () => build25d, getCable: () => buildCable, getHow: () => effectiveHow(buildHow, helpLevelOf(buildLevelSet, difficulty)), getHelpLevel: () => helpLevelOf(buildLevelSet, difficulty), getHelpSetting: () => buildLevelSet, getGuide: () => buildGuideOn, getTpl: () => buildTplOn, getMyBridges: () => myBridgesOn, getPrune: () => buildPrune, onGoLevel: (id) => goLevel(id), getInWorld: () => buildWorldOn({ on: inWorldNow(), lab: levelId === 'bygglab', cine: CINE.on && buildInWorld !== true, scope: buildWorldScope }), getFov: () => buildWorldFov, getWorldTrans: () => ({ on: buildWorldTrans, dur: buildWorldTransDur }), getHero3d: () => buildHero3d, getGait: () => buildGait, getSettle: () => ({ on: buildSettle, k: buildSettleK }), getCamTake: () => buildCamTake, getTension: () => buildTension, getBounce: () => ({ on: buildBounce, scope: buildBounceScope }), getSackCap: () => buildSackCap, onOpen: (id) => { schoolOnBuildOpen(id); if (challenge && challenge.site === id && !challenge.told) { challenge.told = true; setTimeout(() => toast(T(challenge.sack ? 'ch.openPack' : 'ch.open', { c: challenge.cost, pack: challenge.sack ? T('sack.lv.' + challenge.sack) : '' })), 900); logEv('bygg', `åpnet fra «Klarer du bedre?»: ${id}, slå ${challenge.cost}`); } }, onClose: () => { worldLeave(); schoolV.hide(); seqTryStart(); if (winParked) { winParked = false; $('win').classList.remove('hide'); } }, onStagePass: (id, r) => schoolOnPass(id, r), onMenu: () => quitToMenu('bygg'), onStat: (name, data) => { if (name === 'build_try' && data) reqTries.tried(data.sted); sts.track(name, levelId, data); }, menuLabel: () => dft(lang, 'df.menu'), scene, LEVEL, player, $, T, logEv, toast, TOUCH, buzz, audio: buildAudio, getSlow: () => buildSlow, getStrength: () => buildStrength, getWorld: () => buildWorld, getBuildTex: () => buildTex, getTexLow: () => texLow, getSeeHint: () => buildSeeHint, getDbl: () => buildDbl, getFine: () => buildFine, getStress: () => buildStress, getBreakFx: () => buildBreakFx, getLego: () => buildLego, store, levelId, getBudget: () => buildBudget, getBonus: () => buildBonus, getBonusStep: () => buildBonusStep, getLoads: () => buildLoads, getLabFree: () => labFree, getShare: () => buildShare, getGhost: () => buildGhost, getCap: () => buildCap, getTruss: () => buildTruss, getAxial: () => buildAxial, getGridHint: () => DIF.gridHint, getSquareTip: () => squareTipOn, getGridGuide: () => gridGuide, getGridMax: () => buildGridMax, getGridStress: () => buildGridStress, getGridPeak: () => buildGridPeak, getGridDeck: () => buildGridDeck, getGridGamma: () => buildGridGamma, getGridSlow: () => buildGridSlow, getStage: () => ({ on: gridStage, lock: gridLock, massK: gridMassK, budgetK: gridBudgetK }), getLoupe: () => buildLoupe, getLoupeZoom: () => buildLoupeZoom, getLoupeSize: () => buildLoupeSize, getBuildNext: () => buildNext, getAutoNextLoad: () => autoNextLoad, getLabHint: () => labHintOn, getLabPieces: () => labPiecesOn, getPartsStart: () => partsStart, getMirror: () => buildMirror, getSwapSteel: () => buildSwapSteel, getBrace: () => buildBrace, getLite: () => buildLite, getClear: () => buildClear, getLive: () => buildLive, getLiveStiff: () => buildLiveStiff, getLiveAnts: () => ({ on: buildLiveAnts && antsOn, load: buildLiveAntLoad }), getAnts: () => LEVEL.antList || [], getGhostW: () => buildGhostW, getCard: () => buildCard, getSpan: () => ({ on: buildSpan, expert: difficulty === 'expert', help: helpLevel }), getTruss2: () => ({ mode: buildTruss2, expert: difficulty === 'expert' }), getBuxHelp: () => ({ labels: DIF.gridHint && buildUxLand, suggest: difficulty === 'beginner' && buildUxLand }), getPlayLock: () => gridPlayLock, getVersion: () => VERSION, getCode: () => store.get('tlm.tcode', ''), getCrumbs: () => (crumbsOn ? Math.max(crumbCount(LEVEL), getBest(store)[levelId]?.crumbs || 0) : 0), onSolved: (id) => { if (setGoalFlag(LEVEL, id)) logEv('delmål', `bygget ${id} klart`); if (requiredOf(LEVEL)?.site === id && !reqLogged.has(id)) { reqLogged.add(id); if (needsBuild(LEVEL, buildRequiredOn)) seqPending = id; logEv('bygg', needsBuild(LEVEL, buildRequiredOn) ? solvedLine(reqTries.solved(id)) : `valgfritt bygg ${id}: bestått etter ${reqTries.solved(id)} forsøk`); } }, isPlay: () => mode === 'play', isMenu: () => menuOpen, isBoss: () => bossFighting(), isWon: () => won, isOv: () => ov.active, getSnap: () => buildSnap, setSnap: (v) => { buildSnap = v; store.set('tlm.buildsnap', v); }, allParts: () => buildAll, onChange: () => saveProgress() }); toast.sink = (m) => bld.say(m);   // R24: byggeskjermen (build.js, build_logic.js)
+const bld = createBuildMode({ nextPart: ngx ? ngx.part : null, lift: ngx ? (g) => ngx.lift(g) : null, onHeavyBreak: () => bandSay('wish', PRIO.hint, T(`wish.${wish.id}.broke`), 9, 'hint'), getClipSrc: () => renderer.domElement, getAudio: () => audio, verkOn: verkVisit, matOn: matVisit, getChallenge: () => challenge, getChShare: () => chShareOn, onChShare: (r) => shareChallenge(r), getBuildUx: () => true, getCine: () => buildCine, getCine3d: () => buildCine3d, getSack: () => buildSack, getSackAsk: () => buildSackAsk, getWheels: () => buildWheels, getPunch: () => buildPunch, onWin: (w) => dailyOnWin(w), getDblBtn: () => buildDblBtn, onSettings: () => { buildPanel(); $('help').classList.add('hide'); $('panel').classList.remove('hide'); }, onNameTap: () => { if ($('qpop')?.classList.contains('hide') ?? true) openFlagTab(''); }, getHelp: () => ({ on: buildHelpOn, site: needsBuild(LEVEL, buildRequiredOn) ? requiredOf(LEVEL)?.site || null : null, all: buildHelpAll }), getStars2: () => buildStars2, getMissing: () => missingOn, getView25: () => buildView25, getReal: () => buildReal, getObj: () => buildObj, getStory: () => buildStory, getBuildStyle: () => buildStyle, getBend: () => buildBend, getCorners: () => buildCorners, getTapAdj: () => buildTapAdj, getDouble: () => build25d, getCable: () => buildCable, getHow: () => effectiveHow(buildHow, helpLevelOf(buildLevelSet, difficulty)), getHelpLevel: () => helpLevelOf(buildLevelSet, difficulty), getHelpSetting: () => buildLevelSet, getGuide: () => buildGuideOn, getTpl: () => buildTplOn, getMyBridges: () => myBridgesOn, getPrune: () => buildPrune, onGoLevel: (id) => goLevel(id), getInWorld: () => buildWorldOn({ on: inWorldNow(), lab: levelId === 'bygglab', cine: CINE.on && buildInWorld !== true, scope: buildWorldScope }), getFov: () => buildWorldFov, getWorldTrans: () => ({ on: buildWorldTrans, dur: buildWorldTransDur }), getHero3d: () => buildHero3d, getGait: () => buildGait, getSettle: () => ({ on: buildSettle, k: buildSettleK }), getCamTake: () => buildCamTake, getTension: () => buildTension, getBounce: () => ({ on: buildBounce, scope: buildBounceScope }), getSackCap: () => buildSackCap, onOpen: (id) => { schoolOnBuildOpen(id); if (challenge && challenge.site === id && !challenge.told) { challenge.told = true; setTimeout(() => toast(T(challenge.sack ? 'ch.openPack' : 'ch.open', { c: challenge.cost, pack: challenge.sack ? T('sack.lv.' + challenge.sack) : '' })), 900); logEv('bygg', `åpnet fra «Klarer du bedre?»: ${id}, slå ${challenge.cost}`); } }, onClose: () => { worldLeave(); schoolV.hide(); seqTryStart(); if (winParked) { winParked = false; $('win').classList.remove('hide'); } }, onStagePass: (id, r) => schoolOnPass(id, r), onMenu: () => quitToMenu('bygg'), onStat: (name, data) => { if (name === 'build_try' && data) reqTries.tried(data.sted); sts.track(name, levelId, data); }, menuLabel: () => dft(lang, 'df.menu'), scene, LEVEL, player, $, T, logEv, toast, TOUCH, buzz, audio: buildAudio, getSlow: () => buildSlow, getStrength: () => buildStrength, getWorld: () => buildWorld, getBuildTex: () => buildTex, getTexLow: () => texLow, getSeeHint: () => buildSeeHint, getDbl: () => buildDbl, getFine: () => buildFine, getStress: () => buildStress, getBreakFx: () => buildBreakFx, getLego: () => buildLego, store, levelId, getBudget: () => buildBudget, getBonus: () => buildBonus, getBonusStep: () => buildBonusStep, getLoads: () => buildLoads, getLabFree: () => labFree, getShare: () => buildShare, getGhost: () => buildGhost, getCap: () => buildCap, getTruss: () => buildTruss, getAxial: () => buildAxial, getGridHint: () => DIF.gridHint, getSquareTip: () => squareTipOn, getGridGuide: () => gridGuide, getGridMax: () => buildGridMax, getGridStress: () => buildGridStress, getGridPeak: () => buildGridPeak, getGridDeck: () => buildGridDeck, getGridGamma: () => buildGridGamma, getGridSlow: () => buildGridSlow, getStage: () => ({ on: gridStage, lock: gridLock, massK: gridMassK, budgetK: gridBudgetK }), getLoupe: () => buildLoupe, getLoupeZoom: () => buildLoupeZoom, getLoupeSize: () => buildLoupeSize, getBuildNext: () => buildNext, getAutoNextLoad: () => autoNextLoad, getLabHint: () => labHintOn, getLabPieces: () => labPiecesOn, getPartsStart: () => partsStart, getMirror: () => buildMirror, getSwapSteel: () => buildSwapSteel, getBrace: () => buildBrace, getLite: () => buildLite, getClear: () => buildClear, getLive: () => buildLive, getLiveStiff: () => buildLiveStiff, getLiveAnts: () => ({ on: buildLiveAnts && antsOn, load: buildLiveAntLoad }), getAnts: () => LEVEL.antList || [], getGhostW: () => buildGhostW, getCard: () => buildCard, getSpan: () => ({ on: buildSpan, expert: difficulty === 'expert', help: helpLevel }), getTruss2: () => ({ mode: buildTruss2, expert: difficulty === 'expert' }), getBuxHelp: () => ({ labels: DIF.gridHint && buildUxLand, suggest: difficulty === 'beginner' && buildUxLand }), getPlayLock: () => gridPlayLock, getVersion: () => VERSION, getCode: () => store.get('tlm.tcode', ''), getCrumbs: () => (crumbsOn ? Math.max(crumbCount(LEVEL), getBest(store)[levelId]?.crumbs || 0) : 0), onSolved: (id) => { if (setGoalFlag(LEVEL, id)) logEv('delmål', `bygget ${id} klart`); if (requiredOf(LEVEL)?.site === id && !reqLogged.has(id)) { reqLogged.add(id); if (needsBuild(LEVEL, buildRequiredOn)) seqPending = id; logEv('bygg', needsBuild(LEVEL, buildRequiredOn) ? solvedLine(reqTries.solved(id)) : `valgfritt bygg ${id}: bestått etter ${reqTries.solved(id)} forsøk`); } }, isPlay: () => mode === 'play', isMenu: () => menuOpen, isBoss: () => bossFighting(), isWon: () => won, isOv: () => ov.active, getSnap: () => buildSnap, setSnap: (v) => { buildSnap = v; store.set('tlm.buildsnap', v); }, allParts: () => buildAll, onChange: () => saveProgress() }); toast.sink = (m) => bld.say(m);   // R24: byggeskjermen (build.js, build_logic.js)
 
 // R130: 3D-laben (grid3d_view.js, grid3d_ctl.js, grid3d_cam.js, grid3d_world.js). Egen skjerm som dekker spillet (3D-verdenen pauses som under byggeskjermen); bestått bygg står i rommet (bare tegnet, ingen kollisjon).
 let lab3dTex = null, lab3dWorld = null;
@@ -1957,7 +1985,7 @@ function introBegin() {            // kalles ved friskt nivåstart (etter fortel
   if (introSweepOn && DIF.introSweep && mode === 'play') { menuOpen = true; keys.clear(); touch.x = touch.y = 0; touch.jump = touch.grab = touch.carry = false; introSweep = createSweep(); introV.showSweep(() => { introSweep?.skip(); }); }
   else introEnd(false);
 }
-const mv = createMarkerView({ scene, camera, LEVEL, player, P, $, isPlay: () => mode === 'play' && !won, isOn: () => markersOn, logEv, getRank: () => markPlan, slickMark: () => slickMarkOn });   // R14: markører som holder seg unna knappene (readable.js, readable_view.js)
+const mv = createMarkerView({ shelfGlow: ngx ? shelfGlow : null, scene, camera, LEVEL, player, P, $, isPlay: () => mode === 'play' && !won, isOn: () => markersOn, logEv, getRank: () => markPlan, slickMark: () => slickMarkOn });   // R14: markører som holder seg unna knappene (readable.js, readable_view.js)
 let calmHelpOn = store.get('tlm.calmhelp', true), calmH = { calm: false, help: false, ev: '' }; const calmS = createCalm();   // R402
 const ov = createOverview({ scene, camera, LEVEL, player, mv, $, getYaw: () => cam.yaw, getSave: () => save.pos, getSaves: () => stats.saves, crumbsOn: () => crumbsOn, miniOn: () => (miniOn ?? !gfxLow) && DIF.minimap && !calmH.calm, isPlay: () => mode === 'play', isMenu: () => menuOpen, isBoss: () => bossFighting(), isWon: () => won, logEv, toast, getSpans: () => (buildSpan && bld.enabled ? spanMapDots(bld.spanSites()) : []) });   // R20: minikart (R118: byggesteder som spenn) og oversikt (overview.js, overview_logic.js)
 let compKey = '', compShowUntil = 0, compIdleSince = 0;
@@ -2246,6 +2274,7 @@ function renderCut() {
 }
 function renderCut1() {
   if (outS?.garden) return garden.render(renderer, innerWidth / innerHeight); outCamera();   // R455
+  ngOut?.pm.copy(camera.projectionMatrix); if (ngx && outS?.k > 0) return renderer.render(scene, camera);   // ny grafikk: bildet glir ut av ruta uten snitt, så hagen ikke kappes bort
   const c = calmT.on && !CINE.on ? cutPlane(LEVEL.room, camera.position.toArray(), [player.x, player.y, player.z]) : null; if (!c) return renderer.render(scene, camera);
   camera.updateMatrixWorld(); _cutPl.normal.set(c.a === 0 ? c.s : 0, 0, c.a === 2 ? c.s : 0); _cutPl.constant = -c.s * c.at; _cutPl.applyMatrix4(camera.matrixWorldInverse);
   _cutPm.copy(camera.projectionMatrix); obliqueNear(camera.projectionMatrix.elements, [_cutPl.normal.x, _cutPl.normal.y, _cutPl.normal.z, _cutPl.constant]); renderer.render(scene, camera); camera.projectionMatrix.copy(_cutPm);
@@ -2769,6 +2798,7 @@ const SETTINGS = [
   fl('confirm2', 'spill', 'Lagre / Tilbake / Ting: trykk to ganger', true, () => confirm2On, kp('tlm.confirm2', (v) => { confirm2On = v; })),
   sl('gfx', 'spill', 'Grafikk (laster siden på nytt)', 'high', [['high', 'Detaljert'], ['low', 'Enkel (for eldre telefoner)']], () => (gfxLow ? 'low' : 'high'), (v) => { if ((v === 'low') === gfxLow) return; store.set('tlm.gfx', v); setTimeout(() => location.reload(), 150); }),
   sl('grade', 'spill', 'Fargegradering (Toy Story-lys, laster siden på nytt)', 'film', [['film', 'Varm film'], ['off', 'Av (opprinnelig lys)']], () => gradeMode, (v) => { if (v === gradeMode) return; logEv('grade', v); store.set('tlm.grade', v); setTimeout(() => location.reload(), 150); }),
+  fl('nextgfx', 'spill', 'Ny grafikk i Barnerommet (beta)', false, () => nextWant, (v) => setNext(v, 'innstilling')),
   fl('gradefilter', 'spill', 'Fargefilter på skjermen (Varm film; slå av om det går tregt)', true, () => store.get('tlm.gradefilter', true) !== false, (v) => { store.set('tlm.gradefilter', v); logEv('gradefilter', v ? 'på' : 'av'); grade.setFilter(v); }),
   fl('varmood', 'spill', 'Lys etter tid på døgnet i rommene (ettermiddag, kveld, natt med hjelmlykt, morgengry)', true, () => variantMoodOn, kp('tlm.varmood', (v) => { variantMoodOn = v; logEv('stemning', v ? 'på' : 'av'); })),
   fl('vartwist', 'spill', 'Nivå 4–6: egen vri (vann som stiger, lys som slukkes, tog)', true, () => variantTwistOn, kp('tlm.vartwist', (v) => { variantTwistOn = v; logEv('vri', v ? 'på' : 'av'); })),
@@ -3805,33 +3835,39 @@ const variant = makeVariant({ scene, LEVEL, renderer, sun, floorY: Math.max(0, .
 floodVar = variant;
 if (variant.active) logEv('stemning', `${variant.mood} + ${variant.twist}`);
 if (isRound2(levelId)) logEv('bygg', `runde 2: ${levelId} åpnet (${round2On ? 'valget på' : 'valget av, åpnet direkte'})`);   // R125
-const atmos = gfxLow || scanVis ? null : makeAtmos({ scene, LEVEL, floorY: Math.max(0, ...LEVEL.boxes.filter((b) => b.type === 'floor').map((b) => b.max[1])), sun: SUN, look, name: levelName || LEVEL.name || 'x' });   // R4: lysstråler, mørke hjørner, småting (atmos.js)
+const atmos = gfxLow || scanVis ? null : makeAtmos({ soft: !!ngx, scene, LEVEL, floorY: Math.max(0, ...LEVEL.boxes.filter((b) => b.type === 'floor').map((b) => b.max[1])), sun: SUN, look, name: levelName || LEVEL.name || 'x' }); if (ngx && atmos) { atmos.groups.ao.clear(); for (const o of [...atmos.groups.clutter.children]) if (!keepClutter(o.position.y)) atmos.groups.clutter.remove(o); }   // R4: lysstråler, mørke hjørner, småting (atmos.js)
 const fdet = gfxLow || scanVis ? null : makeFloorDetail({ scene, LEVEL, floorY: Math.max(0, ...LEVEL.boxes.filter((b) => b.type === 'floor').map((b) => b.max[1])), quality: lowMode === 'on' ? 'mid' : 'high', density: fdDens, name: levelName || LEVEL.name || 'x' });
 logEv('grafikk', wdLog(wdec ? wdec.level : 'off'));   // R205
 logEv('grafikk', rlLog(rlight ? rlight.level : 'off'));   // R208
 logEv('grafikk', fhLog(fhd ? fhd.level : 'off'));   // R214
-const rshape = gfxLow || scanVis || isRoomId(levelId) ? null : makeRoomShape({ THREE, scene, levelId, room: LEVEL.room, on: roomShapeOn, gfxLow });   // R206: bjelker, lavere tak, avfasede hjørner og nisje (bare tegning, ingen kollisjon); bare ved første innlasting av brettet
-const wthings = gfxLow || scanVis || isRoomId(levelId) ? null : makeWallThings({ THREE, scene, levelId, level: LEVEL, gfxLow, lowOn: lowMode === 'on', setting: wallThings });   // R207: pynt på veggene (bare tegning, ingen kollisjon); skjules når veggen toner ut
+const rshape = ngx || gfxLow || scanVis || isRoomId(levelId) ? null : makeRoomShape({ THREE, scene, levelId, room: LEVEL.room, on: roomShapeOn, gfxLow });   // R206: bjelker, lavere tak, avfasede hjørner og nisje (bare tegning, ingen kollisjon); bare ved første innlasting av brettet
+const wthings = ngx || gfxLow || scanVis || isRoomId(levelId) ? null : makeWallThings({ THREE, scene, levelId, level: LEVEL, gfxLow, lowOn: lowMode === 'on', setting: wallThings });   // R207: pynt på veggene (bare tegning, ingen kollisjon); skjules når veggen toner ut
 const wallFadeEntry = {}; if (wthings) for (const e of fadeEntries) { const b = e.boxes.length === 1 && e.boxes[0].type === 'wall' ? e.boxes[0] : null, R = LEVEL.room; if (!b) continue; const w = b.max[2] <= R.z0 + 0.01 ? 'N' : b.min[2] >= R.z1 - 0.01 ? 'S' : b.max[0] <= R.x0 + 0.01 ? 'W' : b.min[0] >= R.x1 - 0.01 ? 'E' : null; if (w) wallFadeEntry[w] = e; }
 if (wthings) logEv('grafikk', `${wtLog(wthings.level, wthings.count)}, ${wthings.tris} trekanter, ${wthings.calls} tegnekall`);   // R207
 if (rshape) logEv('grafikk', `${rsLog(rshape.key)} (${rshape.count} deler, ${rshape.tris} trekanter, ${roomShapeOn ? 'på' : 'av'})`);   // R206
+if (fdet && ngx) for (const o of [...fdet.group.children]) if (!keepDetail(o.geometry.type, o.position.y)) fdet.group.remove(o);
 if (fdet) logEv('gulvdetaljer', `${fdet.count} stk, ${fdet.beads.length} perler, ${fdet.pencils.length} blyant-/viskelærbokser`);
 const dsolid = createDecorSolid(LEVEL); logEv('dekor', `${dsolid.count} solide bokser`);   // R91: boksene legges i LEVEL.boxes av dsolid.set() hver ramme (billig når ingenting endres)
-const leke = gfxLow || scanVis ? null : makeLekerom({ scene, LEVEL, floorY: Math.max(0, ...LEVEL.boxes.filter((b) => b.type === 'floor').map((b) => b.max[1])), quality: lowMode === 'on' ? 'mid' : 'high', density: legoDens });   // R31: legoknotter (2 tegnekall, ikke slått sammen)
+const leke = ngx || gfxLow || scanVis ? null : makeLekerom({ scene, LEVEL, floorY: Math.max(0, ...LEVEL.boxes.filter((b) => b.type === 'floor').map((b) => b.max[1])), quality: lowMode === 'on' ? 'mid' : 'high', density: legoDens });   // R31: legoknotter (2 tegnekall, ikke slått sammen)
 if (isStue(LEVEL)) { const ss = stueSummary(LEVEL); logEv('stue', `${ss.cushions} puter, ${ss.plates} plate, ${ss.doors} dør, ${ss.goals} delmål, ${ss.crumbs} smuler, ${ss.foes} fiender`); }
 if (leke?.count) logEv('lekerom', `${leke.count} knotter, ${leke.calls} tegnekall, ${leke.tris} trekanter`);
-const soft = gfxLow || scanVis ? null : makeSoftLight({ THREE, scene, LEVEL, floorY: Math.max(0, ...LEVEL.boxes.filter((b) => b.type === 'floor').map((b) => b.max[1])), sun, sunDir: SUN, renderer });   // R17: myke skygger og lysbaking (softlight.js)
+const soft = ngx || gfxLow || scanVis ? null : makeSoftLight({ THREE, scene, LEVEL, floorY: Math.max(0, ...LEVEL.boxes.filter((b) => b.type === 'floor').map((b) => b.max[1])), sun, sunDir: SUN, renderer });   // R17: myke skygger og lysbaking (softlight.js)
+for (const t of nextNotes) logEv('ny grafikk', t);
+const ngBlobs = ngx ? ngx.makeBlobs(blobTex) : null; if (ngBlobs) scene.add(ngBlobs.mesh);   // myk skygge under leker og maur
+if (ngx) logEv('ny grafikk', `på: ${ngx.stat.meshes} deler, ${ngx.stat.tris} trekanter, ${ngx.stat.texMB.toFixed(0)} MB teksturer, hentet på ${ngx.stat.ms} ms${ngx.toysOk ? '' : ' · leker som før'}${ngx.toyErr ? ` · ${ngx.toyErr.slice(0, 120)}` : ''}`);
 // ---------- R15: budsjett og lav profil (perf_budget.js) ----------
 const perfMerge = { before: 0, after: 0 };
 {
   const roots = new Set(); for (const e of fadeEntries) for (const o of e.obj) if (!o.isMesh) roots.add(o);   // ting med flere deler: hver for seg (utoning virker fortsatt per ting)
   for (const r of roots) { const m = mergeStatic(THREE, r, { vcolor: true }); perfMerge.before += m.before; perfMerge.after += m.after; }
+  if (ngx) ngx.plain(hero.root, 0.45, Object.values(hero.M).filter((m) => m === hero.M.scarf || m === hero.M.pack));
   { const m = mergeHero(THREE, hero, { foldTris: heroShadow === 'lett' ? HERO_LOD.foldTris : 0 }); perfMerge.before += m.before; perfMerge.after += m.after; }      // figuren: deler som følger samme ledd slås sammen (ledd og ansiktsdeler som koden styrer røres ikke)
+  if (ngx) { ngx.lift(hero.root); for (const am of antMeshes) { ngx.ant(am.a.root); ngx.plain(am.a.root, 0.25); ngx.lift(am.a.root, NEXT.liftFoe); } if (bossMesh) ngx.lift(bossMesh.root, NEXT.liftFoe); for (const c of scene.children) if (c.userData.buildFilm) ngx.lift(c); }
   for (const am of antMeshes) {                                                                                           // maur: finn hva som beveger seg ved å kjøre animasjonen i noen stillinger
     try {
       const T = [{}, { carry: false, crouchK: 0.8, mode: 'leap' }, { crouchK: 0.3, mode: 'crouch' }, { crouchK: 1, mode: 'roll', y: 3 }, { mode: 'plunge', y: 2, shake: 1 }];   // R19: også rulle- og stup-stilling
       const poses = [[0, 0, 0, false, 0], [1.7, 2, 0, true, 1], [3.9, 1, 0.5, false, 2], [5.2, 0.5, 0, true, 1], [2.2, 7, 0, true, 3], [4.1, 0, 0, true, 4]].map(([ph, sp, sq, al, ti]) => () => am.a.update(ph, sp, sq, al, T[ti]));
-      const m = mergeCreature(THREE, am.a.root, poses); perfMerge.before += m.before; perfMerge.after += m.after;   // R426: beina beveger seg igjen, og like materialer er ett tegnekall
+      const m = mergeCreature(THREE, am.a.root, poses, ngx ? { vcolor: true } : undefined); ngx?.lift(am.a.root, NEXT.liftFoe); perfMerge.before += m.before; perfMerge.after += m.after;   // R426: beina beveger seg igjen, og like materialer er ett tegnekall
     } catch (e) { console.warn('maur ikke slått sammen', e); }
   }
   if (bossMesh) try {   // R426: sjefen
@@ -3900,6 +3936,7 @@ function render(now, dt) {
   poseHero(player, now, dt, mode); animateHero(player, now, dt); updateBubble(now); updateStam();
   updateArc(); syncMade(); syncZips(); markerPlanFrame(now); updateLabels(); mv.update(now, dt);
   const pulse = 0.5 + 0.5 * Math.sin(now / 260);
+  for (const b of ngGrips) { const m = ngx.grip(b.id); if (m) m.emissiveIntensity = CINE.on ? 0 : gripHi ? 0.26 + 0.2 * pulse : 0.1 + 0.07 * pulse; }
   for (const m of gripMarks) { m.g.visible = !CINE.on; m.edges.material.opacity = gripHi ? 0.7 + 0.3 * pulse : 0.85; m.glow.material.opacity = gripHi ? 0.12 + 0.2 * pulse : 0.07; }
   hero.stepOff = (hero.stepOff || 0) * Math.exp(-dt / 0.07) + (player.stepDy || 0); player.stepDy = 0;                     // trinnhopp: figuren glir opp i stedet for å poppe
   { const rx = react.out, on = reactAnim && rx.active;                      // bare korte, tydelige strekk/klem etter knus/støt (ikke konstant puls)
@@ -3914,7 +3951,7 @@ function render(now, dt) {
   }
   gateViews.update(now);
   for (const v of puzzleViews) v.update(now);
-  for (const { c, m } of crumbMeshes) { m.update(c.phase, c.got || !crumbsOn); }
+  for (const { c, m } of crumbMeshes) { m.update(c.phase, c.got || !crumbsOn); if (ngx) { const h = m.glo ??= m.root.children.find((o) => o.isSprite) || {}; h.visible = Math.hypot(camera.position.x - c.x, camera.position.y - c.y, camera.position.z - c.z) < 26; } }   // ny grafikk: gløden synes ikke på avstand, så den tegnes ikke der
   for (const m of antMeshes) {
     const { t, a, drop } = m;
     if (drop) { drop.visible = antsOn && !!t.drop && !t.drop.taken; if (drop.visible) { drop.position.set(t.drop.x, t.drop.y + 0.35 + Math.sin(clock * 3) * 0.06, t.drop.z); drop.rotation.y = clock * 1.5; } } a.root.visible = antsOn && !(LEVEL.noCreatures && (t.type === 'roller' || t.type === 'dangler')) && !(LEVEL.noWasps && t.type === 'wasp') && (t.alive || t.squash < 0.98);
@@ -3939,7 +3976,7 @@ function render(now, dt) {
     animateToy(mesh, b.kind, toyLife.toys.get(b.id), clock);          // R18
     if (b.pole) { mesh.rotation.y = b.carried ? Math.atan2(-player.fz, player.fx) : (bz > bx ? Math.PI / 2 : 0); mesh.rotation.z = b.carried && vaultNow ? vaultNow.poleTilt : 0; }   // staven peker fremover når du bærer den; R41: heller under stavhopp
     if (Math.abs(by / size[1] - 1) > 1e-3 || mesh.userData.sy) { mesh.scale.y = by / size[1]; mesh.userData.sy = 1; }   // R41: våt svamp har svulmet
-    if (!!b.wet !== !!mesh.userData.wet) { mesh.userData.wet = !!b.wet; const k = b.wet ? 0.62 : 1 / 0.62; mesh.traverse((o) => { if (o.isMesh && o.material?.color) o.material.color.multiplyScalar(k); }); }   // R41: våt = mørkere
+    if (!!b.wet !== !!mesh.userData.wet) { mesh.userData.wet = !!b.wet; const k = b.wet ? 0.62 : 1 / 0.62, seen = mesh.userData.next ? new Set() : null; mesh.traverse((o) => { if (o.isMesh && o.material?.color && !seen?.has(o.material)) seen?.add(o.material), o.material.color.multiplyScalar(k); }); }   // R41: våt = mørkere
   }
   for (let i = shards.length - 1; i >= 0; i--) {
     const s = shards[i]; s.t -= dt; s.v.y -= 22 * dt;
@@ -3947,6 +3984,7 @@ function render(now, dt) {
     if (s.m.position.y < 0.12) { s.m.position.y = 0.12; s.v.set(0, 0, 0); }
     if (s.t <= 0) { scene.remove(s.m); shards.splice(i, 1); }
   }
+  if (shardIM) drawShards();
   const hint = $('hint');
   if (mode === 'play' && !won) {
     const t = player.carry ? null : findCarryTarget(player, LEVEL);
@@ -4080,17 +4118,28 @@ function render(now, dt) {
   sun.position.set(player.x + SUN[0], player.y + SUN[1], player.z + SUN[2]);
   grade.follow(player, camera);
   if (floodSt.shake > 0 && mode === 'play' && !window.__camLock && !CINE.on) { const [sx, sy] = shakeOffset(floodSt.shake, now / 1000); camera.position.x += sx; camera.position.y += sy; }   // R65: lett kameraskjelv før man drukner
+  if (ngBlobs) ngxBlobs();
   stepShadows(now);   // R94: skyggekartet tegnes bare når tempoet sier det
   cine.applyCam();   // R68: fritt kamera (setCam) overstyrer følgekameraet per bilde
   renderCut();   // R382
   updateTags(); updateHighlight(now);
-  if (perfPending && ++perfFrames >= 30) { perfPending = false; const st = sceneStats(renderer, scene); perfLine = statsLine(st, perfMerge) + ' · ' + memLine(st) + (texLow ? ' · små teksturer' : '') + (lowOn ? ' · lav profil' : ''); const ds = drawerSummary(LEVEL); if (ds.total) logEv('skuffer', `${ds.open} åpne, ${ds.closed} lukkede, ${ds.fronts} frontfarger, tydelige ${drawerCue() ? 'på' : 'av'}`); const rc = roomCaps(levelId), w = overBudget(st, { ...BUDGET, ...rc }).concat(memOver(st, texLow || lowOn, rc.texMB ? { ...MEM_BUDGET, texMB: Math.min(MEM_BUDGET.texMB, rc.texMB) } : MEM_BUDGET)); /* R85: tak per rom */ logEv('budsjett', perfLine + (w.length && !lowOn ? ` · OVER BUDSJETT: ${w.join(', ')}` : '')); }
+  if (perfPending && ++perfFrames >= 30) { perfPending = false; const st = sceneStats(renderer, scene); perfLine = statsLine(st, perfMerge) + ' · ' + memLine(st) + (texLow ? ' · små teksturer' : '') + (lowOn ? ' · lav profil' : ''); const ds = drawerSummary(LEVEL); if (ds.total) logEv('skuffer', `${ds.open} åpne, ${ds.closed} lukkede, ${ds.fronts} frontfarger, tydelige ${drawerCue() ? 'på' : 'av'}`); const rc = ngx ? NEXT.caps : roomCaps(levelId), w = overBudget(st, { ...BUDGET, ...rc }).concat(memOver(st, texLow || lowOn, rc.texMB ? { ...MEM_BUDGET, texMB: Math.min(MEM_BUDGET.texMB, rc.texMB) } : MEM_BUDGET)); /* R85: tak per rom */ logEv('budsjett', perfLine + (w.length && !lowOn ? ` · OVER BUDSJETT: ${w.join(', ')}` : '')); }
   goalView?.update({ crumbs: crumbCount(LEVEL), stomps: stats.squashed || 0, stars: buildBudget && bld.enabled ? bld.starsMap() : null, show: mode === 'play' && !won && !menuOpen }, now);
   if (tb.isOn()) tb.update(bandCtx(), now);
   const crumbHud = crumbsOn && crumbTotal(LEVEL) ? ` · ★ ${crumbCount(LEVEL)}/${crumbTotal(LEVEL)}` : '';
   $('hud').textContent = !(hudTech || hudOpen) ? `v${VERSION} · ${levelShown()}${crumbHud}${player.stam < P.stamina - 0.05 ? '  grep ' + '▮'.repeat(Math.max(0, Math.round(10 * player.stam / P.stamina))) : ''}` :
     `v${VERSION} · ${levelShown()} · ${mode === 'plan' ? 'PLAN' : mode === 'fly' ? 'FLY' : player.state}${player.sliding ? ' (glir)' : ''}${player.reach > 0 ? ' · GREPER' : ''}\n` +
     `høyde ${player.y.toFixed(1)}  tid ${clock.toFixed(0)}s${player.state === 'climb' || player.stam < P.stamina - 0.05 ? '  grep ' + '▮'.repeat(Math.max(0, Math.round(10 * player.stam / P.stamina))) + '▯'.repeat(10 - Math.max(0, Math.round(10 * player.stam / P.stamina))) : ''}\nlagret ${stats.saves} · tilbake ${stats.respawns}${crumbHud}${scoreOn ? ` · poeng ${points()}` : ''}${renderer.getPixelRatio() < basePr - 0.01 ? `\noppløsning ${renderer.getPixelRatio().toFixed(2)}× (⚙ → Test)` : ''}`;
+}
+
+const ngAntR = 0.7, ngDrop = (x, y, z) => surfaceBelow(LEVEL, x, y + 0.1, z, 0.1)?.top ?? null;
+const ngBox = (o, x, y, z, r, h) => { const b = o.ngB || (o.ngB = { min: [0, 0, 0], max: [0, 0, 0] }); b.min[0] = x - r; b.min[1] = y; b.min[2] = z - r; b.max[0] = x + r; b.max[1] = y + h; b.max[2] = z + r; return b; };
+function ngxBlobs() {
+  const l = []; for (const q of bld.looseParts?.() || []) if (!q.got) l.push(ngBox(q, q.x, q.y - 0.2, q.z, 0.75, 0.4));   // byggedeler og smuler svever litt: skyggen viser hvor de er
+  for (const q of crumbMeshes) if (!q.c.got && crumbsOn) l.push(ngBox(q.m, q.c.x, q.c.y - 0.4, q.c.z, 0.4, 0.8));
+   for (const b of LEVEL.bodies || []) if (b.alive && !b.carried) l.push(b);
+  for (const a of antMeshes) { const r = a.a.root; if (r.visible) l.push(ngBox(a, r.position.x, r.position.y, r.position.z, ngAntR, 1)); }
+  ngBlobs.update(l, ngDrop);
 }
 
 // ---------- kamerahjelp: tone ut det som står i veien, og vis hvor figuren er når den er utenfor skjermen ----------
@@ -4123,7 +4172,7 @@ function updateFades(dt) {
   const now = performance.now(), feet = player.y, dh = [player.x - a[0], feet + 0.9 - a[1], player.z - a[2]];
   for (const e of fadeEntries) {
     if (e.boxes.some((b) => !b.carried && Math.abs(b.max[1] - feet) < 0.2 && player.x > b.min[0] - 0.4 && player.x < b.max[0] + 0.4 && player.z > b.min[2] - 0.4 && player.z < b.max[2] + 0.4)) e.stood = now;   // R397: det du står på, eller nettopp sto på, tones bare ut når det skjuler selve figuren (kameraet henger etter i høyden når du hopper opp et trinn)
-    const st = now - (e.stood ?? -1e9) < 900, hit = on && e.boxes.some((b) => !b.carried && ((segHitsBox(a, d, b, 0.12) && !(st && !segHitsBox(a, dh, b, 0.02))) || insideBody(b) || (calmT.on && a[0] > b.min[0] - 0.7 && a[0] < b.max[0] + 0.7 && a[1] > b.min[1] - 0.7 && a[1] < b.max[1] + 0.7 && a[2] > b.min[2] - 0.7 && a[2] < b.max[2] + 0.7)));   // v0.80: sitter figuren inni tingen (henger i kanten bak en gardin), tones den ut uansett kameravinkel
+    const st = now - (e.stood ?? -1e9) < 900, sees = (b) => segHitsBox(a, d, b, 0.12) && !(st && !segHitsBox(a, dh, b, 0.02)), hit = on && (e.form && sees(e.form) || e.boxes.some((b) => !b.carried && (sees(b) || insideBody(b) || (calmT.on && a[0] > b.min[0] - 0.7 && a[0] < b.max[0] + 0.7 && a[1] > b.min[1] - 0.7 && a[1] < b.max[1] + 0.7 && a[2] > b.min[2] - 0.7 && a[2] < b.max[2] + 0.7))));   // v0.80: sitter figuren inni tingen (henger i kanten bak en gardin), tones den ut uansett kameravinkel
     const was = e.t;
     e.t = Math.max(0, Math.min(1, e.t + (hit ? 1 : -1) * dt * 6));
     if (e.t > 0 && was === 0) setFadeMats(e, true);
@@ -4621,6 +4670,15 @@ function openDev() {
   devFetch();
 }
 function openToys(back) { logEv('belønning', 'lekerom åpnet'); showCloset($('start'), { score: scoreOn, st: store, lang, all: rewardsAll, levels: LEVELS, onChange: (e) => { refreshAccessories(); logEv('belønning', `valgt ${Object.values(e).filter(Boolean).join(',') || 'ingen'}`); }, onBack: back }); }
+// Ny grafikk i Barnerommet (beta): kortet på hovedmenyen bytter og åpner rommet. Låste rom forblir låst, og «sist spilte brett» endres ikke (beta=1).
+function setNext(v, why) {
+  if (v === nextWant) return; nextWant = v; store.set(NEXT.key, v); logEv('ny grafikk', `${v ? 'på' : 'av'} (${why})`);
+  if (why === 'innstilling' && levelId === NEXT.level) { if (v && nextBlocked({ gfxLow, lowMode })) toast(T('next.low')); else { saveProgress(); setTimeout(() => location.reload(), 150); } }
+}
+function nextFromMenu() {
+  const v = !nextWant; if (v && nextBlocked({ gfxLow, lowMode })) { toast(T('next.low'), true); return; }
+  setNext(v, 'meny'); saveProgress(); location.href = nextUrl(location.pathname);
+}
 function showStart(o = {}) {
   menuOpen = true; keys.clear(); touch.x = touch.y = 0; touch.jump = touch.grab = touch.carry = false; saveProgress();
   if (document.pointerLockElement) document.exitPointerLock();
@@ -4633,6 +4691,7 @@ function showStart(o = {}) {
   const newBtn = `<button class="mbtn ${has ? 'sec sm' : ''}" id="mNew">${T('menu.new')}</button>`;   // R366: sletter fremgangen og brukes sjelden, så den ligger nederst når noe er lagret
   const rest = `${has ? '' : newBtn}
     <button class="mbtn sec" id="mLevels">${dft(lang, 'df.pick')}${bl ? `<small>${bl}</small>` : ''}</button>
+    <button class="mbtn sec" id="mNext">🖼 ${T(nextWant ? 'next.old' : 'next.new')}<small>${T(nextWant ? 'next.old.sub' : 'next.new.sub')}</small></button>
     <button class="mbtn sec" id="mHouse">🏠 ${T('dh.menu')}<small>${T('dh.menuSub', { n: hus.lit, total: hus.total })}</small></button>
     ${menuDailyOn ? `<button class="mbtn sec" id="mDaily">🌉 ${T('daily.btn')}<small>${dailySub()}</small></button>` : ''}
     <button class="mbtn sec" id="mSet">${T('menu.settings')}</button>
@@ -4652,6 +4711,7 @@ function showStart(o = {}) {
     if (!has || !confirmNewOn) { pick(); return; }
     svView.confirmWipe({ kind: 'new', plan: wipePlan('new', disk.keys('tlm.'), store), onCancel: showStart, onOk: pick });   // R86: vis hva som slettes FØR noe slettes (selve slettingen skjer i newGame)
   };
+  $('mNext').onclick = () => { unlockAudio(); nextFromMenu(); };
   $('mHouse').onclick = () => { unlockAudio(); openHouse({ back: () => {} }); };   // R364
   $('mLevels').onclick = () => { unlockAudio(); openPicker(); };
   if ($('mDaily')) $('mDaily').onclick = () => { unlockAudio(); openDaily(); };   // R261
@@ -4843,6 +4903,6 @@ window.__fadeCount = () => fadeEntries.filter((e) => e.t > 0.5).length;
 window.__fadeIds = () => fadeEntries.filter((e) => e.t > 0.01).map((e) => e.boxes.map((b) => b.id).join('+') + ':' + e.t.toFixed(2));
 const cine = createCinema({ state: CINE, rng: cineRnd || { reseed() {} }, camera, canvas: renderer.domElement, cam, player, update, render, bld, settings: () => SETTINGS, logEv, onFollow: (h) => { cineH = h; }, snapCam: () => { camFocusY = null; }, isPlay: () => mode === 'play' && !won && !menuOpen && !ov.active, levelId: () => levelId, version: VERSION, THREE, scene, hero, onHeroScale: (k) => { cineHS = k; } });   // R68: kinomodus (cinema_view.js)
 if (CINE.on) bld.showMarks(false);   // de gule rammene rundt byggesteder skjules (gripMarks skjules i render())
-window.__game = { wash: () => washS && { dirt: washDirt(washS), done: washS.done, k: washK, body: wishB }, out: () => outS && { ...outS, key: garden?.key }, wish: () => wish?.thing && { s: wishS, body: wishB, tv: !!wishTv?.on, heavy: bld.heavy() }, climbIk, h3Slope: h3Slope.out, draug: { sight: () => !!draugAt && clearSight(LEVEL.boxes, camera.position.toArray(), [draugAt.x, draugAt.y + 2.4, draugAt.z]), d: draug, v: draugV, at: draugAt, why: () => ({ mode, won, menuOpen, introSweep: !!introSweep, camAnim: !!camAnim, ov: ov.active, bld: bld.active, draugSet, seen: draugSeen() }) }, frun: { runner: frun, start: frunStart, stop: frunStop, view: frunView, probe: startProbe }, gg: () => ({ st: ggSt, on: ggOn(glanceSet, DIF.goalGlance) }), fhd, render: (n, d) => render(n, d), vc: () => ({ st: vcSt, x: vcX, level: viewLevel }), rlight, rshape, wthings, lab3d: lab3dV, fr: { log: frLog, stat: frStat, hints: frHints, blind: frBlind, view: frV, active: frAct }, cine, diff: { get: () => difficulty, set: (v) => applyDifficulty(v, { carry: true, why: 'test' }), profile: () => DIF, count: helpVisibleCount, quit: quitToMenu, start: showStart, key: () => progKey, tb }, markPlan: () => markPlan, mv, markers: { goalInfo: () => goalInfo, goalDir: () => goalDir }, way: { v: wayV, s: wayS, quest: () => questNow(nextTarget()), tap: (src = 'linje') => { questTapUntil = performance.now() + WAY.tapMs; logEv('maalvei', src === 'ikon' ? 'trykk på mål-ikonet' : 'trykk på oppdragslinjen'); } }, guide: { v: guideV, showMe, stall, aimOf: guideAimOf, nextTarget, tick: (dt) => { showMeFrame(dt); stepCamAnim(dt); } }, shw, fadeAll: (on) => { for (const e of fadeEntries) { setFadeMats(e, on); if (on) for (const c of e.clone.values()) for (const mt of [].concat(c)) mt.opacity = fadeOp; } return fadeEntries.length; }, programCount: () => programCount(renderer), setGoalFlag: (f) => setGoalFlag(LEVEL, f), mv, ov, bld, doSave, variant, renderer, scene, perfStats: () => ({ ...sceneStats(renderer, scene), low: lowOn, merged: perfMerge, shadow: shadowStats(), warm: warmInfo, warmProg }), shCull, shPacer, sun, setLow: (v) => { lowMode = v; lowP.decide(null, 9, 1, v); if ((v === 'on') !== lowOn) applyLowProfile(v === 'on'); }, react, footSm, h3Lift: () => h3Lift.stats, antMeshes, camera, goalArrow, goalArrowG, say, setMood, touch, get audio() { return audio; }, get music() { return music; }, get evLog() { return evLog; }, unlockAudio, player, LEVEL, P, save, stats, setMode, cam, planCam, restartAll, update, poseHero, animateHero, hero, tick: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); } };   // tick: kjør spillogikk raskt (testing)
+window.__game = { toyLife, bodyMeshes, camRig: cam, next: () => ngx && { ...ngx.stat, rev: ngx.json.rev, toys: ngx.toysOk, toyErr: ngx.toyErr, blobs: ngBlobs.mesh.count }, nextWant: () => nextWant, wash: () => washS && { dirt: washDirt(washS), done: washS.done, k: washK, body: wishB }, out: () => outS && { ...outS, key: garden?.key }, wish: () => wish?.thing && { s: wishS, body: wishB, tv: !!wishTv?.on, heavy: bld.heavy() }, climbIk, h3Slope: h3Slope.out, draug: { sight: () => !!draugAt && clearSight(LEVEL.boxes, camera.position.toArray(), [draugAt.x, draugAt.y + 2.4, draugAt.z]), d: draug, v: draugV, at: draugAt, why: () => ({ mode, won, menuOpen, introSweep: !!introSweep, camAnim: !!camAnim, ov: ov.active, bld: bld.active, draugSet, seen: draugSeen() }) }, frun: { runner: frun, start: frunStart, stop: frunStop, view: frunView, probe: startProbe }, gg: () => ({ st: ggSt, on: ggOn(glanceSet, DIF.goalGlance) }), fhd, render: (n, d) => render(n, d), vc: () => ({ st: vcSt, x: vcX, level: viewLevel }), rlight, rshape, wthings, lab3d: lab3dV, fr: { log: frLog, stat: frStat, hints: frHints, blind: frBlind, view: frV, active: frAct }, cine, diff: { get: () => difficulty, set: (v) => applyDifficulty(v, { carry: true, why: 'test' }), profile: () => DIF, count: helpVisibleCount, quit: quitToMenu, start: showStart, key: () => progKey, tb }, markPlan: () => markPlan, mv, markers: { goalInfo: () => goalInfo, goalDir: () => goalDir }, way: { v: wayV, s: wayS, quest: () => questNow(nextTarget()), tap: (src = 'linje') => { questTapUntil = performance.now() + WAY.tapMs; logEv('maalvei', src === 'ikon' ? 'trykk på mål-ikonet' : 'trykk på oppdragslinjen'); } }, guide: { v: guideV, showMe, stall, aimOf: guideAimOf, nextTarget, tick: (dt) => { showMeFrame(dt); stepCamAnim(dt); } }, shw, fadeAll: (on) => { for (const e of fadeEntries) { setFadeMats(e, on); if (on) for (const c of e.clone.values()) for (const mt of [].concat(c)) mt.opacity = fadeOp; } return fadeEntries.length; }, programCount: () => programCount(renderer), setGoalFlag: (f) => setGoalFlag(LEVEL, f), mv, ov, bld, doSave, variant, renderer, scene, perfStats: () => ({ ...sceneStats(renderer, scene), low: lowOn, merged: perfMerge, shadow: shadowStats(), warm: warmInfo, warmProg }), shCull, shPacer, sun, setLow: (v) => { lowMode = v; lowP.decide(null, 9, 1, v); if ((v === 'on') !== lowOn) applyLowProfile(v === 'on'); }, react, footSm, h3Lift: () => h3Lift.stats, antMeshes, camera, goalArrow, goalArrowG, say, setMood, touch, get audio() { return audio; }, get music() { return music; }, get evLog() { return evLog; }, unlockAudio, player, LEVEL, P, save, stats, setMode, cam, planCam, restartAll, update, poseHero, animateHero, hero, tick: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) update(dt); } };   // tick: kjør spillogikk raskt (testing)
 window.__game.verView = verView;   // R77: test-hekte
 window.__game.setOpt = (id, v) => { const d = SETTINGS.find((q) => q.id === id); if (!d) return null; d.set(v); return d.get ? d.get() : v; };   // R339: test-hekte (et valg som fra ⚙)

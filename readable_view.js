@@ -13,7 +13,7 @@ function spriteTex(draw, size = 96) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-export function createMarkerView({ scene, camera, LEVEL, player, P, $, isPlay, isOn, logEv, getRank = () => null, slickMark = () => true }) {   // R66: getRank() gir markørplanen (markers_rank.js) eller null (gammel oppførsel)
+export function createMarkerView({ scene, camera, LEVEL, player, P, $, isPlay, isOn, logEv, getRank = () => null, slickMark = () => true, shelfGlow = null }) {   // R66: getRank() gir markørplanen (markers_rank.js) eller null (gammel oppførsel)
   const vw = () => innerWidth, vh = () => innerHeight;
   const _v = new THREE.Vector3();
 
@@ -121,9 +121,9 @@ export function createMarkerView({ scene, camera, LEVEL, player, P, $, isPlay, i
   { const ids = new Set(shelfIds(LEVEL.route, LEVEL.boxes));
     for (const b of LEVEL.boxes) {
       if (!ids.has(b.id)) continue;
-      const pts = [[b.min[0], b.max[1] + 0.03, b.min[2]], [b.max[0], b.max[1] + 0.03, b.min[2]], [b.max[0], b.max[1] + 0.03, b.max[2]], [b.min[0], b.max[1] + 0.03, b.max[2]]].map((p) => new THREE.Vector3(...p));
+      const q = shelfGlow ? 0.22 : 0, pts = [[b.min[0] + q, b.max[1] + 0.03, b.min[2] + q], [b.max[0] - q, b.max[1] + 0.03, b.min[2] + q], [b.max[0] - q, b.max[1] + 0.03, b.max[2] - q], [b.min[0] + q, b.max[1] + 0.03, b.max[2] - q]].map((p) => new THREE.Vector3(...p));
       const line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x5fe3c0, transparent: true, opacity: 0.55, depthWrite: false }));
-      line.renderOrder = 4; line.visible = false; scene.add(line); shelves.push(line);
+      line.renderOrder = 4; line.visible = false; line.userData.b = b; scene.add(line); shelves.push(line);
     } }
 
   // glatt: iskald glans med brede, lyse diagonale striper som glir sakte, pluss lyseblå kant. Ser helt annerledes ut enn oransje grep og teal hylle, uten tekst
@@ -177,7 +177,7 @@ export function createMarkerView({ scene, camera, LEVEL, player, P, $, isPlay, i
   // kalles hver bildeoppdatering
   function update(now, dt) {
     const on = isOn() && isPlay();
-    for (const l of shelves) l.visible = on;
+    for (const l of shelves) { l.visible = on; if (on && shelfGlow) { const b = l.userData.b, g = (v, i) => Math.max(0, b.min[i] - v, v - b.max[i]), k = shelfGlow(Math.hypot(g(player.x, 0), g(player.y, 1), g(player.z, 2))); l.visible = k > 0.01; l.material.opacity = k; } }   // ny grafikk: dempet, og bare nær figuren
     slickCenter.value.set(player.x, player.y, player.z);
     for (const m of slicks) { m.visible = on; m.material.opacity = on ? 0.95 : 0; m.userData.edgeLine.visible = on && !m.userData.big; const mk = slickMark(), tx = mk ? m.userData.tex2 : m.userData.tex; if (m.material.map !== tx) { m.material.map = tx; m.material.needsUpdate = true; } tx.offset.x = (now / 4000) % 1; }
     const rk = on ? getRank() : null;                                           // R66: plan med budsjett (null = alle grep i nærheten som før)

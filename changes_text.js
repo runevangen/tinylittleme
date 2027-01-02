@@ -2,6 +2,7 @@
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
   'r458-tau-sitter-fast': [null, 'Rope, wheels, winch and weight stay attached when the bridge sways.', 'Press BUILD SCHOOL, then HOW TO USE THE MATERIALS, and pick spot 8 WINCH. Build the bridge and press TRY: the rope follows the road all the time, also when Tiny walks across and the bridge sways.'],
+  'r462-ny-grafikk': [null, 'BETA: The nursery with new graphics, new light and new toys.', 'Tap «more» in the main menu and pick THE NURSERY · NEW GRAPHICS (BETA). Walk around on the rug, climb onto the bed and out on the windowsill. The same card switches back.'],
   'r461-rolig-merke': [null, 'Only one exclamation mark at a time when the bridge is close to breaking, and it does not blink.', 'Tap WORKSHOP in the menu and pick Large gap. Build a weak bridge and tap TRY: one yellow mark stays by the rod closest to breaking.'],
   'r460-materialer-liggende': [null, 'A tidier material menu when the phone is sideways.', 'Tap WORKSHOP in the menu and turn the phone sideways: all materials are in one column with their names below.'],
   'r453-pause': [null, 'Workshop: let Tiny take a break on the bridge. Can it take the thud of the pack?', 'Press WORKSHOP in the menu, then 🧰, and pick BREAK and a heavy pack. Build a bridge and press TRY: Tiny stops in the middle, puts the pack down and rests.'],

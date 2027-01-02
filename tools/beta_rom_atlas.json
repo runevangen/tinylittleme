@@ -1,0 +1,8 @@
+{ "size": 1024, "cells": {
+ "plakat1": [64,640,318,382], "plakat2": [390,640,382,382], "spill_lokk": [0,0,384,192], "spill_side": [544,128,256,64], "sider": [544,192,256,64], "hyllebok": [800,0,64,256], "hyllebok_f": [864,0,160,256],
+ "maal": [0,308,64,716], "tegning1": [64,308,160,128], "tegning2": [224,308,160,128], "vimpel1": [384,308,64,64], "vimpel2": [448,308,64,64], "vimpel3": [384,372,64,64], "vimpel4": [448,372,64,64],
+ "bok1": [544,256,224,160], "bok1r": [768,256,224,32], "bok2r": [768,288,224,32], "bok3r": [768,320,224,32], "bildekk": [768,352,64,64], "lykt": [832,352,32,32], "grill": [864,352,64,32], "skilt": [832,384,64,32], "buss_rute": [896,384,96,32], "stikk": [928,352,32,32], "bryter": [960,352,32,32],
+ "moenster": [390,0,140,140] },
+ "swatches": { "x0": 64, "y0": 448, "s": 64, "cols": 15, "names": [
+  "rosa","rosa_lys","blaa","blaa_lys","gul","gul_lys","rod","groenn","groenn_lys","turkis","lilla","orange","krem","hvit","sort",
+  "graa","tre_lys","tre_mork","papir","glass","blyantgul","blyantrod","blyantblaa","grafitt","keramikk","keramikk_m","kopp","tau","knapp","brun","moerk" ] } }

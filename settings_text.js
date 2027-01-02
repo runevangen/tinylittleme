@@ -189,6 +189,7 @@ export const SETTING_TEXT = {
   confirm2: ['Lagre / Tilbake / Ting: trykk to ganger', 'Save / Back / Things: press twice'],
   gfx: ['Grafikk (laster siden på nytt)', 'Graphics (reloads the page)'],
   grade: ['Fargegradering (Toy Story-lys, laster siden på nytt)', 'Color grading (Toy Story light, reloads the page)'],
+  nextgfx: ['NY GRAFIKK I BARNEROMMET (BETA): nytt lys og nye former (laster rommet på nytt)', 'NEW GRAPHICS IN THE NURSERY (BETA): new light and new shapes (reloads the room)'],
   gradefilter: ['Fargefilter på skjermen (varm film; slå av om det går tregt)', 'Color filter on the screen (warm film; turn off if it runs slowly)'],
   varmood: ['Lys etter tid på døgnet i rommene (ettermiddag, kveld, natt med hjelmlykt, morgengry)', 'Light follows the time of day in the rooms (afternoon, evening, night with headlamp, dawn)'],
   vartwist: ['Nivå 4–6: egen vri (vann som stiger, lys som slukkes, tog)', 'Levels 4–6: their own twist (rising water, lights going out, a train)'],

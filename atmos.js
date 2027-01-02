@@ -7,7 +7,7 @@ const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; 
 const sm = (t) => t * t * (3 - 2 * t);
 const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
-export function makeAtmos({ scene, LEVEL, floorY, sun, look, name = 'x' }) {
+export function makeAtmos({ scene, LEVEL, floorY, sun, look, name = 'x', soft = false }) {
   const room = LEVEL.room, groups = { rays: new THREE.Group(), ao: new THREE.Group(), clutter: new THREE.Group() };
   scene.add(groups.rays, groups.ao, groups.clutter);
 
@@ -34,11 +34,16 @@ export function makeAtmos({ scene, LEVEL, floorY, sun, look, name = 'x' }) {
   for (const win of LEVEL.windows || []) {
     const plan = beamPlan(win, room, sun, floorY, 5, LEVEL.boxes || []); if (!plan) continue;
     plan.slabs.forEach((s, i) => {
-      const mat = new THREE.MeshBasicMaterial({ map: beamTex, color: 0xffb640, transparent: true, opacity: 0.36, blending: THREE.NormalBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
-      mat.userData.base = 0.34 + (i % 2) * 0.1; mat.userData.mid = lerp3(lerp3(s.a, s.b, 0.5), lerp3(s.a2, s.b2, 0.5), 0.5); mat.userData.ph = i * 1.7; beamMats.push(mat);
+      const mat = new THREE.MeshBasicMaterial({ map: beamTex, color: soft ? 0xfff0dc : 0xffb640, transparent: true, opacity: 0.36, blending: THREE.NormalBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+      mat.userData.base = (0.34 + (i % 2) * 0.1) * (soft ? 0.13 : 1); if (soft) { mat.userData.pts = []; for (let u = 0; u < 3; u++) for (let v = 0; v < 9; v++) mat.userData.pts.push(lerp3(lerp3(s.a, s.b, u / 2), lerp3(s.a2, s.b2, u / 2), v / 8)); } mat.userData.mid = lerp3(lerp3(s.a, s.b, 0.5), lerp3(s.a2, s.b2, 0.5), 0.5); mat.userData.ph = i * 1.7; beamMats.push(mat);   // soft (ny grafikk): svake, varmhvite stråler; punktene måler avstanden fra kameraet til selve strålen
       const m = new THREE.Mesh(quad(s.a, s.b, s.a2, s.b2), mat); m.renderOrder = 3; m.frustumCulled = false; groups.rays.add(m);
     });
-    if (plan.patch) {
+    if (soft && plan.slabs.length > 1) {   // ny grafikk: alle stripene i ett tegnekall
+      const q = groups.rays.children.splice(-plan.slabs.length), P = [], U = [], I = []; for (const o of q) { const g = o.geometry, k = P.length / 3; P.push(...g.attributes.position.array); U.push(...g.attributes.uv.array); for (const i of g.index.array) I.push(i + k); o.parent = null; g.dispose(); }
+      const g = new THREE.BufferGeometry(), m0 = q[0].material; g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I);
+      m0.userData.pts = q.flatMap((o) => o.material.userData.pts); beamMats.splice(-q.length, q.length, m0); const m = new THREE.Mesh(g, m0); m.renderOrder = 3; m.frustumCulled = false; groups.rays.add(m);
+    }
+    if (plan.patch && !soft) {   // ny grafikk: solflekken på gulvet er bakt
     const pm = new THREE.MeshBasicMaterial({ map: patchTex, color: 0xffc04a, transparent: true, opacity: 0.55, blending: THREE.NormalBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     pm.userData.base = 0.55; pm.userData.ph = 0.5; beamMats.push(pm);
     const pg = new THREE.BufferGeometry(), P = plan.patch, pi = [];
@@ -51,7 +56,7 @@ export function makeAtmos({ scene, LEVEL, floorY, sun, look, name = 'x' }) {
     rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.5, 'rgba(255,255,255,.3)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); dg.fillStyle = rg; dg.fillRect(0, 0, 32, 32);
     for (let i = 0; i < n; i++) seed.push({ s: (i * 0.618) % 1, k: ((i * 0.37 + 0.11) % 1), ph: i * 2.3, sl: plan.slabs[i % plan.slabs.length] });
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: new THREE.CanvasTexture(dot), color: 0xfff0cc, size: 0.22, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: new THREE.CanvasTexture(dot), color: 0xfff0cc, size: soft ? 0.13 : 0.22, transparent: true, opacity: soft ? 0.6 : 0.95, depthWrite: false, blending: THREE.AdditiveBlending }));
     pts.frustumCulled = false; pts.renderOrder = 4; groups.rays.add(pts); motes.push({ geo, seed, n });
   }
 
@@ -119,7 +124,8 @@ export function makeAtmos({ scene, LEVEL, floorY, sun, look, name = 'x' }) {
     update(sec, { rays = true, ao = true, clutter = true, plan = false, cam = null } = {}) {
       groups.rays.visible = rays && !plan; groups.ao.visible = ao; groups.clutter.visible = clutter;
       if (!groups.rays.visible) return;
-      for (const m of beamMats) { const mid = m.userData.mid, near = cam && mid ? sm(Math.max(0, Math.min(1, (Math.hypot(cam.x - mid[0], cam.y - mid[1], cam.z - mid[2]) - 5) / 14))) : 1;   // tones ut når kameraet er inni strålen, så bildet ikke blir utvasket
+      let inne = 1; if (soft && cam) { let d = 1e9; for (const m of beamMats) for (const p of m.userData.pts) d = Math.min(d, Math.hypot(cam.x - p[0], cam.y - p[1], cam.z - p[2])); inne = sm(Math.max(0, Math.min(1, (d - 9) / 14))); }   // nær eller inne i strålene: ingen slør
+      for (const m of beamMats) { const mid = m.userData.mid, near = soft ? inne : cam && mid ? sm(Math.max(0, Math.min(1, (Math.hypot(cam.x - mid[0], cam.y - mid[1], cam.z - mid[2]) - 5) / 14))) : 1;   // tones ut når kameraet er inni strålen, så bildet ikke blir utvasket
         m.opacity = m.userData.base * near * (0.9 + 0.1 * Math.sin(sec * 0.4 + m.userData.ph)); }          // rolig, ikke flimmer
       for (const { geo, seed, n } of motes) {
         const a = geo.attributes.position.array;

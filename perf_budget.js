@@ -300,8 +300,8 @@ export function toggledNodes(root, poses) {
   const seen = new Map(), out = new Set(); for (const pose of poses) { pose(); root.traverse((o) => { if (!seen.has(o)) seen.set(o, o.visible); else if (seen.get(o) !== o.visible) out.add(o); }); } return out;
 }
 // Alt i ett for en skapning: finn det som rører seg, tegn like materialer i ett kall, og slå sammen det som er igjen i delene som slås av og på
-export function mergeCreature(THREE, root, poses) {
-  const keep = movingNodes(root, poses), skip = toggledNodes(root, poses); poses[0](); const r = mergeSkinned(THREE, root, { keep, skip, poses }); poses[0]();
+export function mergeCreature(THREE, root, poses, opts = {}) {
+  const keep = movingNodes(root, poses), skip = toggledNodes(root, poses); poses[0](); const r = mergeSkinned(THREE, root, { keep, skip, poses, ...opts }); poses[0]();
   for (const g of skip) if (!g.isMesh) { const m = mergeStatic(THREE, g); r.after -= m.before - m.after; }
   return r;
 }

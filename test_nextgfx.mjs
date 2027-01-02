@@ -1,0 +1,52 @@
+// node test_nextgfx.mjs: ny grafikk i Barnerommet (beta): valget, filene, oppdelingen og at shaderbitene i three er som ventet
+import assert from 'node:assert/strict'; import fs from 'node:fs';
+import { createHash } from 'node:crypto'; import { crc32 } from 'node:zlib';
+import { NEXT, nextParam, nextWanted, nextActive, nextUrl, isBetaVisit, checkRoom, binBytes, splitBin, groupParts, groupBuffers, probeMap, texMemMB, overNext, sunOf, toyBlob, fitBox, FREE, keepClutter, keepDetail, shelfGlow } from './nextgfx_logic.js';
+
+// valget: av som standard, adressen går foran, bare Barnerommet, aldri med Enkel grafikk eller Lav profil «På»
+assert.equal(nextWanted(undefined), false); assert.equal(nextWanted(true), true); assert.equal(nextWanted(true, '?level=barnerom&nextgfx=0'), false); assert.equal(nextWanted(false, '?nextgfx=1'), true); assert.equal(nextParam('?xnextgfx=1'), null);
+const A = (o) => nextActive({ want: true, levelId: 'barnerom', ...o });
+assert.ok(A({})); for (const o of [{ want: false }, { levelId: 'barnerom2' }, { levelId: 'bad' }, { gfxLow: true }, { lowMode: 'on' }, { webgl2: false }]) assert.equal(A(o), false);
+assert.equal(nextUrl('/x/'), '/x/?level=barnerom&beta=1'); assert.ok(isBetaVisit('?level=barnerom&beta=1', 'barnerom')); assert.ok(!isBetaVisit('?level=bad&beta=1', 'bad')); assert.ok(!isBetaVisit('?level=barnerom', 'barnerom'));
+
+// lite rom: to trekanter i hver sin ting, og én ting i to deler
+const j = { v: 1, verts: 9, tris: 3, objects: [{ id: 'a', box: 'seng', mat: 'tre', v0: 0, vn: 3, i0: 0, in: 3 }, { id: 'b', box: 'gulv', mat: 'tre', v0: 3, vn: 3, i0: 3, in: 3 }, { id: 'c', box: 'seng', mat: 'tre', v0: 6, vn: 3, i0: 6, in: 3 }],
+  materials: { tre: { map: 't' } }, textures: { t: { file: 't.webp', w: 512, h: 512 } }, lm: { file: 'lys.webp', w: 2048, h: 1024, range: 4 }, probes: { file: 'probe.bin', nx: 3, ny: 2, nz: 3, min: [-10, 0, -10], max: [10, 4, 10] } };
+assert.deepEqual(checkRoom(j), []); const mut = (fn) => { const k = structuredClone(j); fn(k); return checkRoom(k).length; };
+assert.ok(mut((k) => { k.v = 2; }) && mut((k) => { k.objects[0].mat = 'x'; }) && mut((k) => { k.objects[1].vn = 99; }) && mut((k) => { k.textures.t.file = '../main.js'; }) && mut((k) => { delete k.lm; }) && mut((k) => { k.probes.nx = 1; }) && mut((k) => { delete k.textures.t; }));
+const buf = new ArrayBuffer(binBytes(j)), b = splitBin(buf, j); b.pos.forEach((_, i) => { b.pos[i] = i; }); b.uv1.fill(65535); b.idx.set([0, 1, 2, 0, 1, 2, 2, 1, 0]);
+assert.throws(() => splitBin(new ArrayBuffer(12), j));
+const g = groupParts(j.objects); assert.equal(g.length, 2); assert.deepEqual([g[0].box, g[0].vn, g[0].in], ['seng', 6, 6]);
+const q = groupBuffers(b, g[0]); assert.deepEqual([...q.idx], [0, 1, 2, 5, 4, 3]); assert.equal(q.pos[9], 18); assert.equal(q.idx.constructor, Uint16Array); assert.equal(groupBuffers(b, g[1]).pos.buffer, buf, 'én del kopieres ikke');
+b.idx[0] = 7; assert.throws(() => groupBuffers(b, g[0]), /utenfor/);
+// ting uten egen boks (plakater, lister) samles i ett kall per materiale; bokser tones ut hver for seg og holdes fra hverandre
+{ const f = groupParts([...j.objects, { ...j.objects[0], box: 'plakat_1' }, { ...j.objects[0], box: 'list' }], new Set(['seng', 'gulv'])); assert.deepEqual(f.map((x) => [x.box, x.parts.length]), [['seng', 2], ['gulv', 1], [FREE, 2]]); }
+assert.ok(keepClutter(0.05) && !keepClutter(2.4)); assert.ok(!keepDetail('PlaneGeometry', 0) && keepDetail('DodecahedronGeometry', 0.1) && !keepDetail('DodecahedronGeometry', 3) && keepDetail('SphereGeometry', 3), 'faste perler blir alltid tegnet'); assert.ok(shelfGlow(0) > 0.3 && shelfGlow(30) === 0);
+// prober: første og siste står på min og max (midten av ytterste celle)
+const m = probeMap(j.probes), uvw = (p) => p.map((v, i) => v * m.k[i] + m.o[i]); assert.ok(Math.abs(uvw([-10, 0, -10])[0] - 0.5 / 3) < 1e-9 && Math.abs(uvw([10, 4, 10])[1] - 1.5 / 2) < 1e-9 && Math.abs(uvw([0, 2, 0])[2] - 0.5) < 1e-9);
+assert.ok(Math.abs(texMemMB(j) - 8 - 4 / 3) < 0.01); assert.ok(texMemMB(j, true) < texMemMB(j)); assert.equal(overNext({ calls: 100, tris: 1, texMB: 1 }).length, 0); assert.equal(overNext({ calls: 999, tris: 1e6, texMB: 99 }).length, 3);
+assert.deepEqual(sunOf(j), NEXT.sunE); assert.equal(toyBlob({ min: [0, 5, 0], max: [1, 6, 1] }, 0).sx, 0); assert.ok(toyBlob({ min: [0, 0, 0], max: [1, 1, 1] }, 0).sx > 1);
+
+{ const a = { min: [4.4, 0, -24], max: [11, 12.4, -16.4] }, b = { min: [2.4, 0, -24], max: [10, 12.4, -16.4] }, f = fitBox(a, b); assert.equal(fitBox(a, a), null); assert.equal(fitBox(null, b), null); for (const k of ['min', 'max']) assert.ok(a[k].every((v, i) => Math.abs(v * f.s[i] + f.p[i] - b[k][i]) < 1e-9)); }   // krakken på Lett
+
+// three: bitene vi bytter finnes, og andre materialer (hagen bruker Lambert) er urørt
+{ const src = fs.readFileSync('nextgfx_view.js', 'utf8'), T = await import('./lib/three.module.min.js'), body = src.slice(src.indexOf('const PARS ='), src.indexOf('let patched')) + src.slice(src.indexOf('export function patchChunks'), src.indexOf('// Speilbildet')).replace('export ', '').replace('= THREE.ShaderChunk', '');
+  const C = { ...T.ShaderChunk }, old = C.lights_fragment_begin; new Function('C', body + '\npatchChunks(C);')(C);
+  assert.ok(C.lights_fragment_begin.includes('NG_STATIC') && C.lights_fragment_begin.includes(`#else\n${old}`)); assert.ok(C.lights_pars_begin.includes('sampler3D ngProbe')); assert.ok(C.lights_fragment_maps.includes('radiance *= ngSpec') && C.lights_fragment_maps.includes('material.roughness < ngMatt') && C.shadowmap_pars_fragment.includes(') / 9.0;') && C.lights_fragment_begin.includes('NG_LIFT')); assert.ok(T.ShaderChunk.normal_fragment_begin.includes('nonPerturbedNormal')); }
+
+// av = ingenting hentes: tegningen lastes bare med import(), bak valget
+const main = fs.readFileSync('main.js', 'utf8');
+assert.ok(!/from '\.\/nextgfx_(view|toys)/.test(main)); assert.ok(/nextActive\(\{ want: nextWant, levelId, \.\.\.nextLow \}\) \? Promise\.race\(\[import\('\.\/nextgfx_view\.js'\)/.test(main)); assert.ok(main.includes("store.get(NEXT.key, false)"));
+
+// filene i beta3d/: gyldige, riktig størrelse, tar opp mindre enn avtalt, og merket stemmer med innholdet (merket holder dem i mellomlageret mellom versjoner)
+if (fs.existsSync('beta3d/rom.json')) {
+  const r = JSON.parse(fs.readFileSync('beta3d/rom.json', 'utf8')); assert.deepEqual(checkRoom(r), []);
+  if (r.lm.rom) assert.equal(crc32(fs.readFileSync('beta3d/rom.bin')), r.lm.rom, 'lyset er bakt for en annen rom.bin: kjør tools/beta_lys.py');
+  const bin = fs.readFileSync('beta3d/rom.bin'), d = splitBin(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length), r); for (const x of groupParts(r.objects)) groupBuffers(d, x);
+  assert.ok(r.tris <= 32000, `${r.tris} trekanter`); assert.ok(groupParts(r.objects).length <= 55, 'tegnekall i det faste rommet'); assert.ok(texMemMB(r) <= 50, `${texMemMB(r)} MB`);
+  const files = [...(r.view ? [r.view.file] : []), 'rom.bin', r.lm.file, r.probes.file, ...Object.values(r.textures).map((t) => t.file)].sort(), h = createHash('sha256'); let n = 0; for (const f of files) { const s = fs.readFileSync(`beta3d/${f}`); n += s.length; h.update(f); h.update(s); }
+  assert.ok(n <= 3.2 * 1048576, `${(n / 1048576).toFixed(1)} MB å hente`); if (r.rev) assert.equal(r.rev, h.digest('hex').slice(0, 10), 'kjør node tools/nextgfx_rev.mjs (filene i beta3d/ er endret)'); else console.log('NB: rom.json mangler rev, så filene hentes på nytt for hver versjon. Kjør node tools/nextgfx_rev.mjs');
+  const lev = JSON.parse(fs.readFileSync('levels/barnerom.level.json', 'utf8')), ids = new Set([...lev.boxes, ...lev.decor].map((x) => x.id)); for (const o of r.objects) assert.ok(ids.has(o.box) || ['tak', 'vindu', 'list', 'pynt'].includes(o.box), `ukjent box ${o.box}`);
+  console.log(`beta3d: ${r.tris} trekanter, ${groupParts(r.objects).length} deler, ${texMemMB(r).toFixed(1)} MB på GPU, ${(n / 1048576).toFixed(2)} MB å hente`);
+}
+console.log('ny grafikk: ok');

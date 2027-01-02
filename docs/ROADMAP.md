@@ -66,6 +66,9 @@ Feilen var bare i tegningen: delene i en knute gynget hver for seg. Nå har hver
 ### [x] R460 og R461 · Fra tester (Rune): materialmenyen liggende og rolige utropstegn (v2.541)
 Fem materialer i én kolonne med navn; ett utropstegn om gangen som ikke blinker. Gjelder alle broer.
 
+### [ ] R462 · Fra Rune: ny grafikk i Barnerommet (BETA, v2.542, venter på Runes dom)
+Skissen ble godkjent 01.01.2027, og valgene er tatt underveis (se `docs/NY_GRAFIKK.md`). Av som standard. Neste rom bygges først når Rune sier ja.
+
 ### [ ] R459 · Fra Rune: en grunn til vindebro og svingbro (bekreftet 01.01.2027, skisse først)
 **Bakgrunn:** en vanlig bro løser alle gap, så en bro som kan åpnes er aldri nødvendig.
 **Krav:** i Verkstedet skal noe gjennom gapet før Tiny går (for eksempel en lekebåt eller et leketog). En fast bro står i veien; en bro som heises (VINSJ) eller dreier (søyle i midten) slipper det forbi. Rune ser en skisse før noe bygges.
