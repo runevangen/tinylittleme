@@ -38,6 +38,10 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [~] R475 · Fra Rune: ny utgave av resten av rommene, Stua først (beta i v2.549)
+- Gammel utgave er standard til Rune har prøvd den på telefonen og sagt ja. Ett rom om gangen: skisse, godkjenning, bygging, test.
+- Gjenstår: Runes test av Stua. Deretter skisse til neste rom.
+
 ### [x] R474 · Fra Rune: søk øverst i ⚙, og smartere (v2.548)
 Ordlista (`WORDS` i `settings_search.js`) kobler vanlige ord til innstillinger. Nye innstillinger finnes av seg selv på navnet; legg til vanlige ord i lista når det hjelper.
 

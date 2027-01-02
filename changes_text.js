@@ -2,6 +2,7 @@
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
   'r458-tau-sitter-fast': [null, 'Rope, wheels, winch and weight stay attached when the bridge sways.', 'Press BUILD SCHOOL, then HOW TO USE THE MATERIALS, and pick spot 8 WINCH. Build the bridge and press TRY: the rope follows the road all the time, also when Tiny walks across and the bridge sways.'],
+  'r475-stue': [null, 'BETA: a new version of the living room, with new light, new furniture and a garden outside the windows.', 'Tap ⚙ → Rooms: new or old version, and choose New (beta) for the living room. Walk through the room as usual. Choose Old to switch back.'],
   'r474-sok': [null, 'Search at the top of ⚙. It copes with typos and understands everyday words.', 'Tap ⚙ and type “too slow”, “dark” or “laggy” in the field at the top. Change the setting right in the results. Tap the cross to see everything again.'],
   'r473-rom-valg': [null, 'You now choose the new or old version of a room in ⚙.', 'Tap ⚙ and open “Rooms: new or old version”. Choose Old or New (beta) for the nursery. The card on the main menu is gone.'],
   'r472-gyro': [null, 'Gyro: when you start walking, the view returns to normal.', 'Turn on Gyro in ⚙ → Controls. Stand still, turn the phone to look sideways, then drag the stick: the view glides back. The way you hold the phone then is the new centre.'],

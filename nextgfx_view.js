@@ -1,8 +1,8 @@
-// Ny grafikk i Barnerommet (beta), tegningen. Lastes med import() bare når valget er på, så ingenting hentes når det er av. Logikken er nextgfx_logic.js.
+// Ny grafikk (beta), tegningen, ett rom om gangen (NEXT_ROOMS). Lastes med import() bare når valget er på, så ingenting hentes når det er av. Logikken er nextgfx_logic.js.
 // Det faste rommet er former fra beta3d/rom.bin med ferdig utregnet lys (lyskart). Det som beveger seg (Tiny, leker, maur, byggedeler) får lyset fra prober i lufta: omgivelseslys, og om sola treffer.
 // Lysbitene i three (ShaderChunk) byttes ut for hele siden før noe er tegnet. Da gjelder det alle materialer som lages senere også (byggedeler, skår, tilbehør), ingen materialer trenger egen nøkkel, og det blir ikke flere shadere. Valget bytter alltid med omlasting.
 import * as THREE from 'three';
-import { NEXT, checkRoom, splitBin, groupParts, groupBuffers, probeMap, sunOf, shadowOf, shapesOf, FREE, fitBox, texMemMB } from './nextgfx_logic.js';
+import { NEXT_ROOMS, checkRoom, splitBin, drawIds, groupParts, groupBuffers, probeMap, sunOf, shadowOf, shapesOf, FREE, fitBox, texMemMB } from './nextgfx_logic.js';
 
 const img = async (url, half, on) => {   // hentes som byte, så lasteskjermen kan telle dem
   const im = new Image(), u = URL.createObjectURL(new Blob([await get(url, 'arrayBuffer', on)], { type: 'image/webp' })); try { im.src = u; await im.decode(); } finally { URL.revokeObjectURL(u); } if (!half) return im;
@@ -15,8 +15,10 @@ const get = async (url, kind, on) => { const r = await fetch(url); if (!r.ok) th
   const b = new Uint8Array(n); let o = 0; for (const p of ps) { b.set(p, o); o += p.length; } return b.buffer;
 };
 
+let NEXT = NEXT_ROOMS.barnerom;   // oppsettet for rommet som er åpent (byttes alltid med omlasting)
 // Henter alt. Kaster ved feil; main.js bruker da det gamle rommet.
-export async function loadNext({ on = () => {}, version = '', aniso = 4, half = false } = {}) {
+export async function loadNext({ room = NEXT, on = () => {}, version = '', aniso = 4, half = false } = {}) {
+  NEXT = room;
   const t0 = performance.now(), toysP = import('./nextgfx_toys.js').catch((e) => ({ err: e }));
   const j = await get(`./${NEXT.dir}rom.json?v=${encodeURIComponent(version)}`, 'json'), bad = checkRoom(j); if (bad.length) throw new Error(bad.slice(0, 3).join(', '));
   const at = (f) => `./${NEXT.dir}${f}?v=${encodeURIComponent(j.rev || version)}`, used = new Set(); for (const o of j.objects) for (const k of ['map', 'normalMap', 'roughnessMap']) if (j.materials[o.mat][k]) used.add(j.materials[o.mat][k]);
@@ -58,7 +60,7 @@ if ( receiveShadow && ngSun > 0.0 ) {
 }
 #endif
 #ifdef USE_NORMALMAP_TANGENTSPACE
-vec3 ngD = normalize( vec3( 29.0, 31.0, - 9.0 ) - ngW );
+vec3 ngD = normalize( NG_WIN - ngW );
 ngL *= clamp( 1.0 + ngR.z * dot( inverseTransformDirection( normal, viewMatrix ) - ngG, ngD ), 0.35, 1.7 );
 #endif
 float ngY = ngLum( diffuseColor.rgb * ngL ); ngL *= ngY > 0.5 ? ( 0.5 + ( ngY - 0.5 ) / ( 1.0 + ( ngY - 0.5 ) * 1.5 ) ) / ngY : 1.0;   // lyse flater i sola: mykt tak, så malingen på karmen ikke brenner ut
@@ -77,7 +79,7 @@ for ( int i = 0; i < NUM_POINT_LIGHTS; i ++ ) {
 `;
 const cutOnce = (s, a, b) => { if (!s.includes(a)) throw new Error('three er endret: fant ikke ' + a.slice(0, 50)); return s.replace(a, b); };
 let patched = false;
-export function patchChunks(C = THREE.ShaderChunk) {
+export function patchChunks(C = THREE.ShaderChunk, win = 'vec3( 29.0, 31.0, - 9.0 )') {
   const begin = C.lights_fragment_begin, maps = C.lights_fragment_maps;
   let dyn = cutOnce(begin, 'IncidentLight directLight;', `IncidentLight directLight;
 vec3 ngN = inverseTransformDirection( geometryNormal, viewMatrix ); vec4 ngA = ngAt( ngWorld() + ngN * 0.6 ); float ngM = ngLum( ngA.rgb ), ngSpec = clamp( ngM * 1.6 + ngA.a * 0.35, 0.05, 1.4 );`);
@@ -104,7 +106,7 @@ vec3 ngN = inverseTransformDirection( geometryNormal, viewMatrix ); vec4 ngA = n
   const tap = (x, y) => `texture2DCompare( shadowMap, shadowCoord.xy + vec2( ${x}, ${y} ), shadowCoord.z )`, X = ['dx0', '0.0', 'dx1'], Y = ['dy0', '0.0', 'dy1'];
   C.shadowmap_pars_fragment = `${sp.slice(0, i0)}shadow = ( ${X.flatMap((x) => Y.map((y) => tap(x, y))).join(' + ')} ) / 9.0;${sp.slice(i1 + end.length)}`;
   C.lights_pars_begin += PARS;
-  C.lights_fragment_begin = `#if defined( STANDARD ) && defined( NG_STATIC )\n${STATIC}\n#elif defined( STANDARD )\n${dyn}\n#else\n${begin}\n#endif\n`;
+  C.lights_fragment_begin = `#if defined( STANDARD ) && defined( NG_STATIC )\n${STATIC.replace('NG_WIN', win)}\n#elif defined( STANDARD )\n${dyn}\n#else\n${begin}\n#endif\n`;
   C.lights_fragment_maps = m;
   return C;
 }
@@ -113,15 +115,17 @@ vec3 ngN = inverseTransformDirection( geometryNormal, viewMatrix ); vec4 ngA = n
 function envScene() {
   const s = new THREE.Scene(), g = new THREE.PlaneGeometry(1, 1);
   const p = (c, k, w, h, x, y, z, rx, ry) => { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(...c).multiplyScalar(k), side: THREE.DoubleSide })); m.scale.set(w, h, 1); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); s.add(m); };
-  const q = Math.PI / 2, wall = [0.42, 0.56, 0.66];
-  p([0.62, 0.36, 0.18], 0.9, 60, 56, 0, -12, 0, -q, 0); p([1, 0.95, 0.86], 1.1, 60, 56, 0, 36, 0, q, 0);
-  p(wall, 0.9, 60, 48, 0, 12, -28, 0, 0); p(wall, 0.7, 60, 48, 0, 12, 28, 0, 0); p(wall, 1.2, 56, 48, -30, 12, 0, 0, q); p(wall, 0.45, 56, 48, 30, 12, 0, 0, q);
-  p([1, 0.95, 0.85], 14, 14, 17, 29.5, 18, -9, 0, q); p([1, 0.75, 0.45], 5, 9, 14, 3, -11.9, 12, -q, 0); p([1, 0.7, 0.35], 6, 3, 3, -8, 4, -20, 0, 0);
+  const q = Math.PI / 2, [W, D, H] = NEXT.size, { floor, wall, panes } = NEXT.spec, x = W / 2, z = D / 2, c = H / 2 - 12;
+  const lit = (side) => (panes[0][5] === side ? 0.45 : { E: 'W', W: 'E', N: 'S', S: 'N' }[side] === panes[0][5] ? 1.2 : 0.8);   // veggen med ruta er mørkest, veggen midt imot lysest
+  p(floor, 0.9, W, D, 0, -12, 0, -q, 0); p([1, 0.95, 0.86], 1.1, W, D, 0, H - 12, 0, q, 0);
+  p(wall, lit('N'), W, H, 0, c, -z, 0, 0); p(wall, lit('S'), W, H, 0, c, z, 0, 0); p(wall, lit('W'), D, H, -x, c, 0, 0, q); p(wall, lit('E'), D, H, x, c, 0, 0, q);
+  for (const [w, h, a, b, d, f] of panes) p([1, 0.95, 0.85], 14, w, h, a, b, d, 0, f === 'E' || f === 'W' ? q : 0);
+  p([1, 0.75, 0.45], 5, 9, 14, 3, -11.9, 12, -q, 0); p([1, 0.7, 0.35], 6, 3, 3, -8, 4, -20, 0, 0);
   return s;
 }
 
 function makeNext(j, buf, { tex, lmT, pr, toys, viewT, half, ms }) {
-  const ids = new Set(j.objects.map((g) => g.box)), pm = probeMap(j.probes), env = { tex: null };
+  const ids = new Set([...j.objects.map((g) => g.box), ...(j.hide || [])]), pm = probeMap(j.probes), env = { tex: null };
   const fixed = (v) => { v.clone = () => v; return v; };   // three kloner verdiene per materiale; lyset er felles for alle
   const U = { ngProbe: fixed(pr), ngPk: fixed(new THREE.Vector3(...pm.k)), ngPo: fixed(new THREE.Vector3(...pm.o)), ngR: fixed(new THREE.Vector4(j.lm.range, j.probes.range ?? j.lm.range, 0.9, 0)) };
   const mats = new Map(), std = THREE.MeshStandardMaterial.prototype.clone;
@@ -142,7 +146,7 @@ function makeNext(j, buf, { tex, lmT, pr, toys, viewT, half, ms }) {
     json: j, stat, has: (id) => ids.has(id), textures: [lmT, pr],
     // før noe materiale er laget: bytt lysbitene i shaderne og lag speilbildet
     install({ renderer, scene, sun, pmrem }) {
-      if (!patched) { patchChunks(); patched = true; for (const k of ['standard', 'physical']) for (const [n, v] of Object.entries(U)) THREE.ShaderLib[k].uniforms[n] = { value: v }; }
+      if (!patched) { patchChunks(THREE.ShaderChunk, NEXT.winGl); patched = true; for (const k of ['standard', 'physical']) for (const [n, v] of Object.entries(U)) THREE.ShaderLib[k].uniforms[n] = { value: v }; }
       const es = envScene(); env.tex = scene.environment = pmrem.fromScene(es, 0.02, 0.1, 200).texture; es.children[0].geometry.dispose(); for (const o of es.children) o.material.dispose();
       scene.fog = null; renderer.shadowMap.type = THREE.PCFShadowMap; sun.shadow.radius = 1.5; if (sun.shadow.mapSize.x <= 2048) sun.shadow.mapSize.set(1024, 1024); else sun.shadow.radius = 3;
     },
@@ -152,9 +156,9 @@ function makeNext(j, buf, { tex, lmT, pr, toys, viewT, half, ms }) {
       renderer.toneMappingExposure = NEXT.exposure; scene.environmentIntensity = NEXT.env;
     },
     // [{ box, meshes }] klare til å legges i scenen
-    build(was = null, boxes = []) {   // was: boksene slik de står i brettfila (id -> { min, max })
+    build(was = null, boxes = [], extra = []) {   // was: boksene slik de står i brettfila (id -> { min, max })
       const out = new Map(), glows = new Set(boxes.filter((b) => b.grip).map((b) => b.id));
-      for (const g of groupParts(j.objects, was ? new Set(was.keys()) : null)) {
+      for (const g of groupParts(j.objects, was ? drawIds(was.keys(), boxes, j.optional, extra) : null, j.optional)) {
         const b = groupBuffers(buf, g), geo = new THREE.BufferGeometry(), A = (n, a, s, nz) => geo.setAttribute(n, new THREE.BufferAttribute(a, s, nz));
         A('position', b.pos, 3); A('normal', b.nrm, 4, true); A('uv', b.uv, 2); A('uv1', b.uv1, 2, true); geo.setIndex(new THREE.BufferAttribute(b.idx, 1)); geo.computeBoundingSphere(); geo.computeBoundingBox();
         const m = new THREE.Mesh(geo, glows.has(g.box) ? gripMat(g) : matOf(g.mat)); m.name = `ng_${g.box}`; m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.noDetail = true; stat.meshes++;
@@ -173,6 +177,7 @@ function makeNext(j, buf, { tex, lmT, pr, toys, viewT, half, ms }) {
         return g;
       } catch (e) { api.toyErr = String(e?.message || e); return null; }
     },
+    still(b) { if (!toys?.buildNextStill) return null; try { return toys.buildNextStill(THREE, b); } catch (e) { api.toyErr = String(e?.message || e); return null; } },
     grip: (id) => gripMats.get(id) || null,
     lift(root, v = NEXT.lift) { root.traverse((o) => { for (const m of [].concat(o.material || [])) if (m?.isMeshStandardMaterial && !m.defines?.NG_LIFT) { m.defines = { ...m.defines, NG_LIFT: v.toFixed(2) }; m.needsUpdate = true; } }); },
     // småmaterialer som bare skiller seg i glans får samme glans, så de kan tegnes i ett kall (fargene bakes i punktene)
@@ -181,10 +186,10 @@ function makeNext(j, buf, { tex, lmT, pr, toys, viewT, half, ms }) {
     part(kind, size) { try { return toys?.buildNextPart?.(THREE, kind, size) || null; } catch (e) { api.toyErr = String(e?.message || e); return null; } },
     crumb() { try { return toys?.buildNextCrumb?.(THREE) || null; } catch (e) { api.toyErr = String(e?.message || e); return null; } },
     // hagen bak ruta: et uskarpt bilde litt utenfor veggen, så det flytter seg når du går
-    garden() {
-      if (!viewT) return null; const g = new THREE.PlaneGeometry(1, 1, 16, 12), P = g.attributes.position, U = g.attributes.uv, R = 13;
-      for (let i = 0; i < P.count; i++) { const u = U.getX(i), y = 2 + 58 * U.getY(i), a = (u - 0.5) * Math.PI, r = R * Math.sqrt(Math.min(1, (y - 2) / 12)), v = y > 20 ? 0.5 + (y - 30) / 30 : 0.03 + (y - 2) / 18 * 0.137; P.setXYZ(i, 30.05 + r * Math.cos(a), y, -9 + r * 1.25 * Math.sin(a)); U.setXY(i, 0.5 + (u - 0.5) * 0.98, Math.min(0.99, v)); }   // buet rundt ruta, så den dekker også når du står helt inntil og ser på skrå
-      g.computeBoundingSphere(); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: viewT, toneMapped: false, fog: false })); m.name = 'ng_hage'; m.userData.noDetail = true; return m;
+    garden(n = 0) {
+      const o = NEXT.garden[n]; if (!viewT || !o) return null; const g = new THREE.PlaneGeometry(1, 1, 16, 12), P = g.attributes.position, U = g.attributes.uv, R = o.r, north = o.face === 'N';
+      for (let i = 0; i < P.count; i++) { const u = U.getX(i), y = 2 + 58 * U.getY(i), a = (u - 0.5) * Math.PI, r = R * Math.sqrt(Math.min(1, (y - 2) / 12)), v = y > 38 ? 0.767 + 0.22 * (1 - Math.exp((38 - y) / 9)) : y > 20 ? 0.5 + (y - 30) / 30 : 0.03 + (y - 2) / 18 * 0.137, ut = r * Math.cos(a), sd = r * 1.25 * Math.sin(a); if (north) P.setXYZ(i, o.x + sd, y, o.z - ut); else P.setXYZ(i, o.x + ut, y, o.z + sd); U.setXY(i, 0.5 + (u - 0.5) * 0.98, Math.min(0.99, v)); }   // buet rundt ruta, så den dekker også når du står helt inntil og ser på skrå
+      g.computeBoundingSphere(); const m = new THREE.Mesh(g, api.viewMat ||= new THREE.MeshBasicMaterial({ map: viewT, toneMapped: false, fog: false, side: north ? THREE.DoubleSide : THREE.FrontSide })); m.name = 'ng_hage'; m.userData.noDetail = true; return m;
     },
     // mørkt, varmt «utenfor»: gulvbordene (samme uv som gulvet i rom.bin) fortsetter litt forbi veggen og tones ut i bakgrunnen, så bildet aldri får en ensfarget flate når kameraet står bak veggen
     outside(room) {
@@ -194,7 +199,7 @@ function makeNext(j, buf, { tex, lmT, pr, toys, viewT, half, ms }) {
         pos.push(cx + c * q * hx * k, -0.06, cz + s * q * hz * k); col.push(e.r, e.g, e.b); if (r) { const n = (i + 1) % N, A = (r - 1) * N, B = r * N; idx.push(A + i, A + n, B + i, A + n, B + n, B + i); } } });
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
       // bildet er kappet ved veggen når kameraet står utenfor (Rolig kamera); denne flaten tegnes først, helt bakerst og med den vanlige projeksjonen
-      const pm = { value: new THREE.Matrix4() }, m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { pm, gulv: { value: tex.gulv }, bg: { value: bg }, r0: { value: new THREE.Vector2(bg.r, fl.r) } }, side: THREE.DoubleSide, depthWrite: false, vertexShader: 'uniform mat4 pm; attribute vec3 color; varying vec3 vC; varying vec2 vF; void main() { vC = color; vF = vec2( ( position.x + 30.0 ) / 20.0 + 0.62, ( 28.0 - position.z ) / 20.0 + 0.63 ); gl_Position = pm * modelViewMatrix * vec4( position, 1.0 ); gl_Position.z = gl_Position.w; }', fragmentShader: 'uniform sampler2D gulv; uniform vec3 bg; uniform vec2 r0; varying vec3 vC; varying vec2 vF; void main() { float t = clamp( ( vC.r - r0.x ) / ( r0.y - r0.x ), 0.0, 1.0 ); gl_FragColor = vec4( mix( bg, texture2D( gulv, vF ).rgb * 0.42, t ), 1.0 ); #include <colorspace_fragment> }'.replace('; #include', ';\n#include').replace('> }', '>\n}') }));
+      const pm = { value: new THREE.Matrix4() }, m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { pm, uf: { value: new THREE.Vector3(NEXT.ute.x, NEXT.ute.z, NEXT.ute.s) }, gulv: { value: tex.gulv }, bg: { value: bg }, r0: { value: new THREE.Vector2(bg.r, fl.r) } }, side: THREE.DoubleSide, depthWrite: false, vertexShader: `uniform vec3 uf; uniform mat4 pm; attribute vec3 color; varying vec3 vC; varying vec2 vF; void main() { vC = color; vF = ( vec2( position.x, - position.z ) + uf.xy ) / uf.z + vec2( ${NEXT.ute.u.toFixed(3)}, ${NEXT.ute.v.toFixed(3)} ); gl_Position = pm * modelViewMatrix * vec4( position, 1.0 ); gl_Position.z = gl_Position.w; }`, fragmentShader: 'uniform sampler2D gulv; uniform vec3 bg; uniform vec2 r0; varying vec3 vC; varying vec2 vF; void main() { float t = clamp( ( vC.r - r0.x ) / ( r0.y - r0.x ), 0.0, 1.0 ); gl_FragColor = vec4( mix( bg, texture2D( gulv, vF ).rgb * 0.42, t ), 1.0 ); #include <colorspace_fragment> }'.replace('; #include', ';\n#include').replace('> }', '>\n}') }));
       m.name = 'ng_ute'; m.userData.noDetail = true; m.frustumCulled = false; m.renderOrder = -10; return { mesh: m, bg, pm: pm.value };
     },
     toysOk: !!toys?.buildNextToy, toyErr: toys?.err ? String(toys.err.message || toys.err) : '',
@@ -214,7 +219,7 @@ void main() { float d0 = bx( vQ ), k = smoothstep( vK.x, - vK.x * 0.5, d0 ), t =
 	gl_FragColor = vec4( mix( vec3( 1.0 ), vec3( 0.13, 0.085, 0.09 ), a ), 1.0 ); }` });
       const me = new THREE.Mesh(g, mat); me.frustumCulled = false; me.renderOrder = 1; me.name = 'ng_blobs'; me.userData.noDetail = true; const mem = new WeakMap(); let nf = -1, last = '';
       const drop = (b, below) => { if (b.top != null) return b.top; const k = b.min.join(); let m = mem.get(b); if (!m || m.k !== k) mem.set(b, m = { k, top: below((b.min[0] + b.max[0]) / 2, b.min[1], (b.min[2] + b.max[2]) / 2) }); return m.top; };   // flaten under letes bare opp når tingen har flyttet seg
-      const put = (n, b, below) => { const top = drop(b, below); if (top === null) return n; const s = shadowOf(b, top); if (s.a < 0.02) return n;
+      const put = (n, b, below) => { const top = drop(b, below); if (top === null) return n; const s = shadowOf(b, top, NEXT.win); if (s.a < 0.02) return n;
         at[0].setXYZW(n, s.x, s.y + 0.02 + (n % 24) * 0.0006, s.z, s.rot); at[1].setXYZW(n, s.hx, s.hz, s.r, 0); at[2].setXYZW(n, s.dx, s.dz, s.len, 0); at[3].setXYZW(n, s.soft, s.a, s.hit, 0.3); return n + 1; };
       return { mesh: me, get count() { return g.instanceCount; }, update(list, below) {   // list: bokser { min, max, … }, below(x, y, z): høyden på flaten under
         if (nf < 0) { nf = 0; for (const b of fast) if (nf < N) nf = put(nf, b, below); }

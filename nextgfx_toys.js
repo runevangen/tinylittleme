@@ -415,6 +415,9 @@ const B = {
   },
 };
 // b: tingen fra brettet (id, kind, min, max, color). ctx er valgfri: { onMaterial(material) } kalles for hvert nytt materiale (lys, filter …).
+// leker som står fast i et brett: samme form som lekene i Barnerommet
+export const NEXT_STILL = { lekebil: 'leke_bil', vippehest: 'leke_hest' };
+export const buildNextStill = (THREE, b, ctx = null) => (Object.hasOwn(NEXT_STILL, b?.id) ? buildNextToy(THREE, { ...b, id: NEXT_STILL[b.id] }, ctx) : null);
 export function buildNextToy(THREE, b, ctx = null) {
   if (!THREE || !b || !Object.hasOwn(NEXT_TOYS, b.id) || NEXT_TOYS[b.id] !== b.kind || !b.min || !b.max) return null;
   const s = b.max.map((x, i) => x - b.min[i]); if (!(min(...s) > 0)) return null;

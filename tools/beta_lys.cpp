@@ -46,7 +46,7 @@ static vector<Mat> mats; static vector<Tex> texs; static vector<Obj> objs;
 static vector<V> vp, vn; static vector<float> vuv, vl; static vector<array<V, 2>> solid;
 struct Tri { int a, b, c, mat, chart; V n; };
 static vector<Tri> tris;
-struct Win { V lo, hi; } win;
+struct Win { V lo, hi; }; static vector<Win> wins;   // rutene, alle i veggen mot +x (beta_lys.py dreier rommet hvis de står i en annen vegg)
 static int W, H, NT = 2;
 static string binf;
 
@@ -59,7 +59,7 @@ static void load(const char *f) {
     else if (k == "mat") { Mat m; s >> m.color.x >> m.color.y >> m.color.z >> m.emis.x >> m.emis.y >> m.emis.z >> m.tex >> m.mirror >> m.dbl >> m.trans >> m.skip; mats.push_back(m); }
     else if (k == "tex") { Tex t; string q; s >> q >> t.w >> t.h; t.d.resize(t.w * t.h * 3); ifstream(q, ios::binary).read((char *)t.d.data(), t.d.size() * 4); texs.push_back(t); }
     else if (k == "obj") { Obj o; s >> o.v0 >> o.vn >> o.i0 >> o.in >> o.mat; objs.push_back(o); }
-    else if (k == "win") s >> win.lo.x >> win.lo.y >> win.lo.z >> win.hi.x >> win.hi.y >> win.hi.z;
+    else if (k == "win") { Win win; s >> win.lo.x >> win.lo.y >> win.lo.z >> win.hi.x >> win.hi.y >> win.hi.z; wins.push_back(win); }
     else if (k == "solid") { array<V, 2> a; s >> a[0].x >> a[0].y >> a[0].z >> a[1].x >> a[1].y >> a[1].z; solid.push_back(a); }
   }
   ifstream b(binf, ios::binary); vector<int8_t> n8(verts * 4); vector<uint16_t> u16(verts * 2); vector<uint32_t> ix(nt * 3);
@@ -157,7 +157,7 @@ static void lights() {
   glC = pv("glod_farge") * pf("glod_styrke"); glB = pf("glod_alle"); glU = pf("glod_ovenfra"); glS = pf("glod_vindu"); glD0 = P["glod_avstand"][0]; glD1 = P["glod_avstand"][1]; spS = pf("sprett_styrke"); rlo = pv("rom_min"); rhi = pv("rom_max");
 }
 static inline V sunJ(float u, float v) { static V a, b; static bool ok = (basis(sunD, a, b), true); (void)ok; float r = sqrtf(u) * sunR, p = v * 6.28318f; return norm(sunD + a * (r * cosf(p)) + b * (r * sinf(p))); }
-static bool sunHit(V o, V d) { float t = (win.lo.x - o.x) / d.x; if (t <= 0) return false; V p = o + d * t; if (p.y < win.lo.y || p.y > win.hi.y || p.z < win.lo.z || p.z > win.hi.z) return false; return !blocked(o, d, 200); }
+static bool sunHit(V o, V d) { float t = (wins[0].lo.x - o.x) / d.x; if (t <= 0) return false; V p = o + d * t; for (auto &win : wins) if (p.y >= win.lo.y && p.y <= win.hi.y && p.z >= win.lo.z && p.z <= win.hi.z) return !blocked(o, d, 200); return false; }
 static V skyL(V d) { return mix(gndC, skyC, ss(-.12f, .12f, d.y)); }
 // kunstig glød fra vegger og tak: erstatter himmellyset i skissen, som slapp inn gjennom veggene
 static V glow(V p, V d, float t) {
@@ -165,11 +165,12 @@ static V glow(V p, V d, float t) {
   return glC * (ss(glD0, glD1, t) * ss(-.25f, .1f, d.y) * (glB + glU * max(0.f, d.y) + glS * max(0.f, d.x)));
 }
 // dir=0: middel over alle retninger (lysprøver)
-static V windowLight(V p, V n, int N, uint32_t seed, bool sphere) {
+static V windowOne(const Win &win, V p, V n, int N, uint32_t seed, bool sphere) {
   int k = max(2, (int)roundf(sqrtf(N))); V s; float A = (win.hi.y - win.lo.y) * (win.hi.z - win.lo.z); if (p.x > win.lo.x - .02f) return {}; if (!sphere) { bool any = false; for (int c = 0; c < 4; c++) if (dot(V{win.lo.x, c & 1 ? win.hi.y : win.lo.y, c & 2 ? win.hi.z : win.lo.z} - p, n) > 0) any = true; if (!any) return {}; }
   for (int j = 0; j < k; j++) for (int i = 0; i < k; i++) { uint32_t h = hs(seed + j * k + i); V q{win.lo.x, win.lo.y + (win.hi.y - win.lo.y) * (i + u01(h)) / k, win.lo.z + (win.hi.z - win.lo.z) * (j + u01(hs(h))) / k}; V d = q - p; float r2 = dot(d, d), r = sqrtf(r2); d = d * (1 / r); float c = sphere ? .25f : dot(d, n); if (c <= 0) continue; if (blocked(p, d, r * 1.06f)) continue; s += skyL(d) * (c * d.x / max(r2, 1.f)); }
   return s * (A / (k * k) / 3.14159f);
 }
+static V windowLight(V p, V n, int N, uint32_t seed, bool sphere) { V s; for (size_t i = 0; i < wins.size(); i++) s += windowOne(wins[i], p, n, N, seed + i * 7717, sphere); return s; }
 static V lampLight(V p, V n, int N, uint32_t seed, bool sphere) {
   V s; if (lampC.x <= 0) return s; if (len(lampP - p) > 70) return s; 
   for (int i = 0; i < N; i++) { float u, v; r2(i, u01(hs(seed)), u01(hs(seed + 77)), u, v); float z = 1 - 2 * u, q = sqrtf(max(0.f, 1 - z * z)); V l = lampP + V{q * cosf(v * 6.2832f), z, q * sinf(v * 6.2832f)} * lampR; V d = l - p; float r2_ = dot(d, d), r = sqrtf(r2_); d = d * (1 / r); float c = sphere ? .25f : dot(d, n); if (c <= 0) continue; if (blocked(p, d, r)) continue;

@@ -1,6 +1,6 @@
-# Ny grafikk (BETA, R462)
+# Ny grafikk (BETA, R462, R475)
 
-Bare Barnerommet, og av som standard. Velges i ⚙ → Rom: ny eller gammel utgave, eller med `?nextgfx=1` (`?nextgfx=0` slår av).
+Barnerommet og Stua, og av som standard. Velges per rom i ⚙ → Rom: ny eller gammel utgave, eller med `?nextgfx=1` i adressen til rommet (`?nextgfx=0` slår av).
 Brettet, kollisjonen, fysikken og lagringen er de samme som før. Bare tegningen er ny. Kan ikke filene hentes, brukes det gamle rommet.
 
 ## Slik er det bygget
@@ -23,3 +23,29 @@ Flyttes eller endres en boks i `levels/barnerom.level.json`, må alle fire stege
 
 ## Budsjett
 Nedlasting 3 MB, teksturminne 45 MB for rommet, 32 000 trekanter og 55 tegnekall for det faste rommet. Hele bildet på telefon: høyst 156 tegnekall og 80 000 trekanter.
+
+## Ett oppsett per rom (R475)
+`NEXT_ROOMS` i `nextgfx_logic.js` har én rad per rom: lagringsnøkkel, mappe, sol, vinduer, speilbilde og hage. Resten er felles kode.
+
+| | Barnerommet | Stua |
+|---|---|---|
+| Former | `tools/beta_rom_form.mjs` | `tools/beta_rom_form_stue.mjs` |
+| Teksturer | `tools/beta_tex.py` | `tools/beta_tex_stue.py` (kopierer de felles fra Barnerommet) |
+| Atlas | `tools/beta_rom_atlas.json` | `tools/beta_rom_atlas_stue.json` |
+| Filer i spillet | `beta3d/` | `beta3d/stue/` |
+
+Stua lages med `python3 tools/beta_tex_stue.py`, `node tools/beta_rom.mjs --rom stue`, `python3 tools/beta_lys.py --rom stue` og `node tools/nextgfx_rev.mjs`. Bilder: `tools/nextgfx_shot.cjs --level stue`.
+
+Formfila kan i tillegg si:
+- `OPTIONAL`: ting som bare finnes i noen utgaver av brettet (trinnene på Lett). De tegnes bare når boksen finnes, og kaster ikke skygge i lyskartet.
+- `MOVING`: ting som flytter seg (døra som synker). De tegnes med dørens bevegelse og kaster ikke skygge i lyskartet.
+- `HIDE`: gammel pynt som den nye utgaven erstatter.
+- `SELF`: leker som står fast og tegnes av `nextgfx_toys.js`.
+
+Lysmotoren forutsetter at vinduene står mot +x. Et rom med vinduer i nordveggen (`dreid=True` i `ROM` i `tools/beta_lys.py`) dreies før utregningen og tilbake etterpå.
+
+### Nytt rom
+1. Skisse som Rune godkjenner.
+2. Formfil, teksturer og atlas som i tabellen, og en rad i `ROM` i `tools/beta_rom.mjs` og `tools/beta_lys.py`.
+3. En rad i `NEXT_ROOMS`, i kartet på lasteskjermen (`index.html`) og en innstilling i gruppen `rom`.
+4. `test_nextgfx.mjs` går gjennom alle rommene og sier fra hvis noe i brettet mangler ny form.

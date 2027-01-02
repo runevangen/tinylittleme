@@ -3,10 +3,15 @@
 // Formene står i beta_rom_form.mjs, byggeklossene i beta_rom_geo.mjs. Verktøyet feiler hvis en gangflate, uv1 eller et budsjett er utenfor kontrakten.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { charts, pack, each, rng, sub, cross, len } from './beta_rom_geo.mjs';
-import { build, MATERIALS, TEXTURES, VIEW, WALK, LOOSE } from './beta_rom_form.mjs';
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), OUT = process.env.OUT || path.join(root, 'beta3d');
-const LEVEL = JSON.parse(fs.readFileSync(path.join(root, 'levels/barnerom.level.json'))), ATLAS = JSON.parse(fs.readFileSync(path.join(root, 'tools/beta_rom_atlas.json')));
-const W = 2048, H = 1024, PAD = 2, errs = [], R = rng(5);
+// --rom stue: et annet rom enn Barnerommet. Former, atlas, mappe og størrelsen på lyskartet per rom:
+const ROM = { barnerom: { form: './beta_rom_form.mjs', atlas: 'beta_rom_atlas.json', dir: 'beta3d', lm: [2048, 1024] }, stue: { form: './beta_rom_form_stue.mjs', atlas: 'beta_rom_atlas_stue.json', dir: 'beta3d/stue', lm: [2048, 1536] } };
+const NAME = process.argv.includes('--rom') ? process.argv[process.argv.indexOf('--rom') + 1] : 'barnerom', RM = ROM[NAME]; if (!RM) throw new Error('ukjent rom ' + NAME);
+const { build, MATERIALS, TEXTURES, VIEW, WALK, LOOSE, OPTIONAL = [], MOVING = [], HIDE = [], SELF = [] } = await import(RM.form);
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), OUT = process.env.OUT || path.join(root, RM.dir);
+const LEVEL = JSON.parse(fs.readFileSync(path.join(root, `levels/${NAME}.level.json`))), ATLAS = JSON.parse(fs.readFileSync(path.join(root, 'tools/' + RM.atlas)));
+for (const b of LEVEL.required?.easy?.boxes?.add || []) if (!LEVEL.boxes.some((x) => x.id === b.id)) LEVEL.boxes.push(b);   // ting som bare finnes på Lett
+for (const d of LEVEL.gates?.doors || []) if (MOVING.includes(d.id)) LEVEL.boxes.push(d);
+const [W, H] = RM.lm, PAD = 2, errs = [], R = rng(5);
 const cells = { ...ATLAS.cells }, S = ATLAS.swatches; S.names.forEach((n, i) => { cells[n] = [S.x0 + (i % S.cols) * S.s, S.y0 + Math.floor(i / S.cols) * S.s, S.s, S.s]; });
 
 // ---- former -> lapper ----
@@ -71,7 +76,7 @@ for (const [id, T] of tris) {
   let b = LEVEL.boxes.find((x) => x.id === id); const d = LEVEL.decor.find((x) => x.id === id); if (d) b = { min: d.pos.map((p, i) => p - d.size[i] / 2), max: d.pos.map((p, i) => p + d.size[i] / 2) }; if (!b) continue;
   const q = bb(T), lim = LOOSE[id] ?? 0.155, out = [0, 1, 2].map((i) => Math.max(b.min[i] - q[0][i], q[1][i] - b.max[i])); if (Math.max(...out) > lim) errs.push(`${id} stikker ut ${out.map((v) => v.toFixed(2))} (grense ${lim})`);
 }
-for (const b of [...LEVEL.boxes, ...LEVEL.decor]) if (!tris.has(b.id)) errs.push(`${b.id} er ikke tegnet`);
+for (const b of [...LEVEL.boxes, ...LEVEL.decor]) if (!tris.has(b.id) && !HIDE.includes(b.id) && !SELF.includes(b.id)) errs.push(`${b.id} er ikke tegnet`);
 
 // ---- skriv ----
 let nv = 0, ni = 0; const O2 = [...objs.values()], objects = [];
@@ -79,7 +84,7 @@ for (const o of O2) { const v0 = nv, i0 = ni; for (const c of o.charts) { c.v = 
 const pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 4), uv = new Float32Array(nv * 2), uv1 = new Uint16Array(nv * 2), idx = new Uint32Array(ni); let v = 0, k = 0;
 for (const o of O2) for (const c of o.charts) { const su = Math.floor(Math.min(...c.uv.map((q) => q[0]))), sv = Math.floor(Math.min(...c.uv.map((q) => q[1]))); c.p.forEach((p, i) => { const l = len(c.n[i]) || 1; pos.set(p, v * 3); nor.set(c.n[i].map((x) => Math.round((x / l) * 127)), v * 4); uv.set([c.uv[i][0] - su, c.uv[i][1] - sv], v * 2); uv1.set(c.uv1[i].map((x) => Math.round(x * 65535)), v * 2); v++; }); for (const t of c.t) for (const i of t) idx[k++] = i + c.v; }
 if (pos.some((x) => !Number.isFinite(x)) || uv.some((x) => !Number.isFinite(x))) errs.push('ugyldige tall i formene');
-const nt = ni / 3; if (nt > 32000) errs.push(`${nt} trekanter (maks 32000)`); if (objects.length > 55) errs.push(`${objects.length} tegnekall (maks 55)`);
+const nt = ni / 3; if (nt > 32000) errs.push(`${nt} trekanter (maks 32000)`); { const n = objects.filter((o) => !OPTIONAL.includes(o.box)).length; if (n > 55) errs.push(`${n} tegnekall (maks 55)`); }
 const used = new Set(objects.map((o) => o.mat)), materials = Object.fromEntries(Object.entries(MATERIALS).filter(([n]) => used.has(n))), tx = new Set(Object.values(materials).flatMap((m) => [m.map, m.normalMap, m.roughnessMap].filter(Boolean))), textures = Object.fromEntries(Object.entries(TEXTURES).filter(([n]) => tx.has(n)));
 let mem = (W * H * 4 * 4) / 3, dl = 0; for (const t of [...Object.values(textures), VIEW]) { mem += (t.w * t.h * 4 * 4) / 3; const f = path.join(OUT, t.file); if (fs.existsSync(f)) dl += fs.statSync(f).size; else console.log('mangler ' + t.file); }
 const buf = Buffer.concat([pos, nor, uv, uv1, idx].map((a) => Buffer.from(a.buffer))); dl += buf.length;
@@ -88,6 +93,6 @@ if (process.env.V) { const by = {}; for (const o of objects) by[o.box] = (by[o.b
 if (errs.length) { console.error('FEIL:\n  ' + errs.join('\n  ')); process.exitCode = 1; }
 if (!errs.length || process.env.FORCE) {
   fs.mkdirSync(OUT, { recursive: true }); const jf = path.join(OUT, 'rom.json'); let old = {}; try { old = JSON.parse(fs.readFileSync(jf)); } catch { /* første gang */ }
-  const j = { v: 1, verts: nv, tris: nt, objects, materials, textures, view: VIEW, ...(old.lm ? { lm: old.lm } : {}), ...(old.probes ? { probes: old.probes } : {}) };
+  const j = { v: 1, verts: nv, tris: nt, objects, materials, textures, view: VIEW, ...(OPTIONAL.length ? { optional: OPTIONAL } : {}), ...(MOVING.length ? { moving: MOVING } : {}), ...(HIDE.length ? { hide: HIDE } : {}), ...(old.lm ? { lm: old.lm } : {}), ...(old.probes ? { probes: old.probes } : {}) };
   fs.writeFileSync(path.join(OUT, '.rom.bin.tmp'), buf); fs.writeFileSync(jf + '.tmp', JSON.stringify(j)); fs.renameSync(path.join(OUT, '.rom.bin.tmp'), path.join(OUT, 'rom.bin')); fs.renameSync(jf + '.tmp', jf); console.log('skrevet ' + OUT);
 }

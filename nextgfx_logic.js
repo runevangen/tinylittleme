@@ -2,12 +2,20 @@
 // Filene ligger i beta3d/: rom.json (former, materialer, teksturer), rom.bin (hjørnepunkter), lys.webp (ferdig utregnet lys) og probe.bin (lyset i lufta, til alt som beveger seg).
 // bounce: hvor mye relieffet synes i lyset; maxTris/maxCalls: tak for hele bildet; waitMs: så lenge ventes det på filene før det gamle rommet brukes.
 export const NEXT = { key: 'tlm.nextgfx', level: 'barnerom', dir: 'beta3d/', sun: [40.5, 45, -33], sunE: [2.9, 2.01, 1.02], exposure: 1.1, env: 0.4, waitMs: 25000, blobs: 120, lift: 0.88, liftFoe: 1.4, caps: { calls: 156, tris: 80000, texMB: 60 } };
+// R475: ett oppsett per rom. key: valget i ⚙, win: rutene (midten, til skyggene i lufta), winGl: det samme i shaderen, env: speilbildet (fargene på gulv, tak og vegger, og rutene), ute: gulvbordene utenfor veggen (uv = x * a + b), garden: hagen bak hver rute.
+export const NEXT_ROOMS = {
+  barnerom: { ...NEXT, win: [[29, 31, -9]], winGl: 'vec3( 29.0, 31.0, - 9.0 )', size: [60, 56, 48], ute: { s: 20, x: 30, z: 28, u: 0.62, v: 0.63 },
+    spec: { floor: [0.62, 0.36, 0.18], wall: [0.42, 0.56, 0.66], panes: [[14, 17, 29.5, 18, -9, 'E']] }, garden: [{ x: 30.05, z: -9, face: 'E', r: 13 }] },
+  stue: { ...NEXT, key: 'tlm.nextgfx.stue', level: 'stue', dir: 'beta3d/stue/', sun: [-16.8, 50.4, -55.6], sunE: [3.1, 2.3, 1.35], win: [[-3, 31, -27], [-49, 31, -27]], winGl: 'vec3( ngW.x < - 23.8 ? - 49.0 : - 3.0, 31.0, - 27.0 )', size: [134, 56, 52], ute: { s: 26, x: 67, z: 28, u: 0.2, v: 0.1 },
+    spec: { floor: [0.5, 0.3, 0.16], wall: [0.6, 0.54, 0.42], panes: [[30, 18, -3, 18, -27.5, 'N'], [20, 18, -49, 18, -27.5, 'N']] }, garden: [{ x: -3, z: -28.05, face: 'N', r: 21 }, { x: -49, z: -28.05, face: 'N', r: 15 }] },
+};
+export const nextRoom = (levelId) => NEXT_ROOMS[levelId] || NEXT_ROOMS.barnerom;
 
 // Er valget på? ?nextgfx=1/0 i adressen går foran det lagrede valget (og lagres av main.js).
 export function nextParam(search = '') { const m = /[?&]nextgfx=([01])(?:&|$)/.exec(String(search)); return m ? m[1] === '1' : null; }
 export const nextWanted = (stored, search = '') => nextParam(search) ?? stored === true;
-// Skal det nye rommet brukes nå? Bare i Barnerommet, og aldri med Enkel grafikk eller Lav profil «På» (da er poenget å spare telefonen)
-export const nextActive = ({ want, levelId, gfxLow = false, lowMode = 'auto', webgl2 = true }) => !!want && levelId === NEXT.level && !gfxLow && lowMode !== 'on' && webgl2;
+// Skal det nye rommet brukes nå? Bare i rom som har ny utgave, og aldri med Enkel grafikk eller Lav profil «På» (da er poenget å spare telefonen)
+export const nextActive = ({ want, levelId, gfxLow = false, lowMode = 'auto', webgl2 = true }) => !!want && Object.hasOwn(NEXT_ROOMS, levelId) && !gfxLow && lowMode !== 'on' && webgl2;
 export const nextBlocked = ({ gfxLow = false, lowMode = 'auto' }) => gfxLow || lowMode === 'on';
 
 const num = (v) => Number.isInteger(v) && v >= 0;
@@ -41,8 +49,11 @@ export function splitBin(buf, j) {
 // Objekter med samme box og materiale er ett tegnekall: [{ box, mat, vn, in, parts }] i fast rekkefølge
 // boxes: id-ene til boksene i brettet. Det som ikke er en boks (lister, plakater, dør, håndtak, pynt) tones aldri ut hver for seg, så like materialer går i ett tegnekall.
 export const FREE = 'pynt';
-export function groupParts(objects, boxes = null) {
-  const m = new Map(); for (const o0 of objects) { const o = boxes && !boxes.has(o0.box) ? { ...o0, box: FREE } : o0, k = `${o.box}|${o.mat}`; let g = m.get(k); if (!g) m.set(k, g = { box: o.box, mat: o.mat, vn: 0, in: 0, parts: [] }); g.parts.push(o); g.vn += o.vn; g.in += o.in; }
+// optional: ting som bare finnes i noen utgaver av brettet (Lett mot Medium); de tegnes ikke når boksen mangler
+// id-ene som skal tegnes hver for seg: boksene i brettfila, men valgfrie ting bare når de står i brettet slik det spilles (was: brettfila, boxes: brettet nå)
+export const drawIds = (was, boxes, optional = [], extra = []) => new Set([...[...was].filter((id) => !optional.includes(id)), ...boxes.map((b) => b.id), ...extra]);
+export function groupParts(objects, boxes = null, optional = []) {
+  const m = new Map(); for (const o0 of objects) { if (boxes && !boxes.has(o0.box) && optional.includes(o0.box)) continue; const o = boxes && !boxes.has(o0.box) ? { ...o0, box: FREE } : o0, k = `${o.box}|${o.mat}`; let g = m.get(k); if (!g) m.set(k, g = { box: o.box, mat: o.mat, vn: 0, in: 0, parts: [] }); g.parts.push(o); g.vn += o.vn; g.in += o.in; }
   return [...m.values()];
 }
 // Bufferne for én gruppe. Ett objekt: utsnitt av fila. Flere: kopiert sammen med flyttede indekser.
@@ -76,10 +87,10 @@ export function shapesOf(b) {
   const S = SHAPES[b.kind]; if (!S) return [b]; const w = b.max[0] - b.min[0], d = b.max[2] - b.min[2];
   return S.map(([x, z, hx, hz, o]) => { const cx = b.min[0] + x * w, cz = b.min[2] + z * d; return { min: [cx - hx * w, b.min[1], cz - hz * d], max: [cx + hx * w, b.max[1], cz + hz * d], ...o }; });
 }
-export const WINDOW = [29, 31, -9];
-export function shadowOf(b, top) {
+export const winAt = (w, x) => w.reduce((a, b) => (Math.abs(b[0] - x) < Math.abs(a[0] - x) ? b : a));   // nærmeste rute
+export function shadowOf(b, top, wins = NEXT_ROOMS.barnerom.win) {
   const x = (b.min[0] + b.max[0]) / 2, z = (b.min[2] + b.max[2]) / 2, h = Math.max(0, b.min[1] - top), H = b.max[1] - b.min[1], hx = b.hx ?? (b.max[0] - b.min[0]) / 2, hz = b.hz ?? (b.max[2] - b.min[2]) / 2, m = Math.min(hx, hz);
-  const wx = x - WINDOW[0], wz = z - WINDOW[2], d = Math.hypot(wx, wz) || 1, up = Math.max(0.5, WINDOW[1] - top), far = b.far ?? 3, k = Math.max(0, 1 - h / far);
+  const WINDOW = winAt(wins, x), wx = x - WINDOW[0], wz = z - WINDOW[2], d = Math.hypot(wx, wz) || 1, up = Math.max(0.5, WINDOW[1] - top), far = b.far ?? 3, k = Math.max(0, 1 - h / far);
   const len = Math.min(b.tail ?? 1.6, H * 0.8 * Math.min(1.4, d / up)), kr = b.round ? 0.62 : 1;   // en kule berører bare i midten
   return { x, y: top, z, hx: hx * kr, hz: hz * kr, r: b.round ? m * kr : Math.min(m, b.r ?? 0.18), rot: b.rot || 0, dx: wx / d, dz: wz / d, len: len * k, soft: (b.soft1 ?? Math.min(0.5, 0.1 + m * 0.14)) + h * 0.22 + (b.round ? m * 0.3 : 0), a: (b.a ?? 1) * k * k, hit: (b.edge ?? 1) * Math.max(0, 1 - h / 0.35) };
 }

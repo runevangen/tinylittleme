@@ -32,5 +32,5 @@ for (const k of [1, 0.3, 3]) for (const rom of [0, 2500]) {
 // koblingene
 for (const s of ["go('bygg'); await window.__load.paint()", "go('rom')", 'window.__load?.plan(', 'window.__load?.step(', 'window.__load?.rom(got, sum)']) assert.ok(main.includes(s), s);
 assert.ok(/win\.__load\?\.done\(\)/.test(fs.readFileSync('logo_view.js', 'utf8'))); for (const s of ['Henter rommet', 'Loading the room', 'Setter på lyset', 'Turning on the lights', "M.go('start')"]) assert.ok(ix.includes(s), s);
-{ const r = JSON.parse(fs.readFileSync('beta3d/rom.json', 'utf8')); for (const f of ['rom.bin', r.lm.file, r.probes.file, r.view.file, ...Object.values(r.textures).map((t) => t.file)]) assert.equal(r.bytes[f], fs.statSync('beta3d/' + f).size, `${f}: kjør node tools/nextgfx_rev.mjs`); }
+for (const D of ['beta3d/', 'beta3d/stue/']) { const r = JSON.parse(fs.readFileSync(D + 'rom.json', 'utf8')); for (const f of ['rom.bin', r.lm.file, r.probes.file, r.view.file, ...Object.values(r.textures).map((t) => t.file)]) assert.equal(r.bytes[f], fs.statSync(D + f).size, `${f}: kjør node tools/nextgfx_rev.mjs`); }
 console.log('test_lasting: ok');

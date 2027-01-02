@@ -1,4 +1,4 @@
-// Bilder og tall for ny grafikk i Barnerommet (beta). Kjør: NODE_PATH=$(npm root -g) node tools/nextgfx_shot.cjs --ut <mappe>
+// Bilder og tall for ny grafikk i et rom (beta; standard Barnerommet, --level stue for Stua). Kjør: NODE_PATH=$(npm root -g) node tools/nextgfx_shot.cjs --ut <mappe>
 //   --valg 0|1 (standard 1)  --mappe <dir> i stedet for beta3d/  --level barnerom  --bare kamera|staende|liggende (komma mellom flere)  --q "&x=y" ekstra i adressen
 // Krever null sidefeil. Skriver tegnekall, trekanter og teksturminne, og feiler (exit 1) over budsjettet (bare med valget på; kall i spillet måles på telefon, for et bredt PC-vindu viser mer av rommet og kan gå litt over).
 const { chromium, devices } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
@@ -11,7 +11,10 @@ const srv = http.createServer((rq, r) => {
   if (/beta3d|nextgfx_(view|toys)/.test(u)) { hits.push(u); if (fs.existsSync(p) && /beta3d/.test(u)) bytes += fs.statSync(p).size; }
   if (!fs.existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); fs.createReadStream(p).pipe(r);
 });
-const CAM = { seng: [[17, 13, 17], [-13, 5, -13]], pult: [[-16, 15, 16], [18, 9, -10]], gulv: [[3, 3.2, 25], [-7, 5, 4]] };
+const ROM = {   // cam: faste kameraer. bred: kameraer som ser hele rommet på en PC (bare tall, ingen grense; gammel stue har 400 kall der). tunge: stedene i rommet som ser mest (navn, x, y, z, retning)
+  barnerom: { cam: { seng: [[17, 13, 17], [-13, 5, -13]], pult: [[-16, 15, 16], [18, 9, -10]], gulv: [[3, 3.2, 25], [-7, 5, 4]] }, tunge: [['skap', 23, 29.8, 23, 0.4], ['kasse', -20, 9.4, 19, 0.3]] },
+  stue: { cam: { sofa: [[16, 15, 15], [-9, 6, -20]], hylle: [[10, 17, 15], [50, 11, -17]], teppe: [[-64, 9, 25], [-22, 10, -22]], start: [[-60, 4, 20], [-40, 3, 0]], ost: [[30, 20, 20], [66, 16, 2]], sor: [[20, 12, -20], [-14, 20, 28]] }, bred: ['teppe', 'start'], tunge: [['n3', 55, 17.8, -20, 2.4], ['hylle', 62, 19.4, 24, 0.8], ['teppe', -60, 0.2, 22, 0.8]] },
+}, CAM = (ROM[level] || ROM.barnerom).cam;
 (async () => {
   await new Promise((ok) => srv.listen(0, ok)); fs.mkdirSync(out, { recursive: true }); let fail = false;
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), ip = devices['iPhone 14'], tag = on === '1' ? 'ny' : 'gml';
@@ -28,17 +31,17 @@ const CAM = { seng: [[17, 13, 17], [-13, 5, -13]], pult: [[-16, 15, 16], [18, 9,
         scene.traverse((m) => { if (m.isSprite) m.visible = false; }); renderer.setPixelRatio(1); renderer.setSize(960, 600, false); camera.fov = 52; camera.aspect = 1.6; camera.near = 0.1; const S = sun.shadow.camera; S.left = S.bottom = -46; S.right = S.top = 46; S.updateProjectionMatrix();
         for (const [n, [p, t]] of Object.entries(C)) { camera.position.set(...p); camera.up.set(0, 1, 0); camera.lookAt(...t); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); const d = sun.position.clone().sub(sun.target.position); sun.target.position.set(0, 4, 0); sun.position.copy(sun.target.position).add(d); renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); x.drawImage(renderer.domElement, 0, 0, 960, 600); o[n] = { img: k.toDataURL(), calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; } return o;
       }, CAM).catch((e) => { errs.push('kamera: ' + e.message); return {}; });
-      for (const [n, v] of Object.entries(r)) { fs.writeFileSync(`${out}/${tag}_${n}.png`, Buffer.from(v.img.split(',')[1], 'base64')); console.log(`  ${n}: ${v.calls} kall, ${v.tris} trekanter`); if (on === '1' && (v.calls > 156 || v.tris > 80000)) fail = true; }
+      for (const [n, v] of Object.entries(r)) { fs.writeFileSync(`${out}/${tag}_${n}.png`, Buffer.from(v.img.split(',')[1], 'base64')); console.log(`  ${n}: ${v.calls} kall, ${v.tris} trekanter`); if (on === '1' && !(ROM[level]?.bred || []).includes(n) && (v.calls > 156 || v.tris > 80000)) fail = true; }
     } else {   // forbi fortellingen og introen, til figuren står klar
       for (const r of ['KJØR PÅ', 'KJØR PÅ|hoppe over']) { await pg.evaluate((q) => [...document.querySelectorAll('button')].filter((x) => x.getBoundingClientRect().width && new RegExp(q, 'i').test(x.textContent))[0]?.click(), r); await pg.waitForTimeout(1500); }
       await pg.evaluate(() => window.__game.cineSkip?.()); await pg.touchscreen.tap(190, 300).catch(() => 0); await pg.waitForTimeout(6000); await pg.screenshot({ path: `${out}/${tag}_${w}.png` });
-      if (level === 'barnerom' && w === 'staende') for (const [n, x, y, z, yaw] of [['skap', 23, 29.8, 23, 0.4], ['kasse', -20, 9.4, 19, 0.3]]) {   // de to stedene som ser mest av rommet; høyeste antall kall i 3 sekunder
+      if (ROM[level] && w === 'staende') for (const [n, x, y, z, yaw] of ROM[level].tunge) {   // høyeste antall kall i 3 sekunder
         await pg.evaluate((a) => { const G = window.__game, P = G.player; [P.x, P.y, P.z] = a; P.vx = P.vy = P.vz = 0; G.camRig.yaw = a[3]; }, [x, y, z, yaw]); let top = 0;
         for (let i = 0; i < 10; i++) { await pg.waitForTimeout(300); top = Math.max(top, await pg.evaluate(() => window.__game.perfStats().calls)); }
         await pg.screenshot({ path: `${out}/${tag}_${n}.png` }); console.log(`  ${n}: høyst ${top} kall`); if (on === '1' && top > 150) fail = true;
       } }
     console.log(`${w} (${level}, valg ${on}): ${JSON.stringify(s)} · hentet ${hits.length} filer fra beta3d og nextgfx (${Math.round(bytes / 1024)} kB)${errs.length ? '\n  FEIL: ' + errs.slice(0, 4).join('\n  ') : ''}`);
-    if (errs.length || (on === '1' && level === 'barnerom' && (!s.next || (w !== 'kamera' && s.calls > 156) || s.tris > 80000)) || (on === '0' && hits.length)) fail = true; await c.close();
+    if (errs.length || (on === '1' && ROM[level] && (!s.next || (w !== 'kamera' && s.calls > 156) || s.tris > 80000)) || (on === '0' && hits.length)) fail = true; await c.close();
   }
   await b.close(); srv.close(); console.log(fail ? 'nextgfx: IKKE i orden' : 'nextgfx: ok'); process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

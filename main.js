@@ -152,7 +152,7 @@ import { createCinema } from './cinema_view.js';   // R68: kinomodus: kamera-API
 import { CRUMB, initCollect, resetCollect, stepCollect, crumbCount, crumbTotal, collectedIds, restoreCollected } from './collect.js';
 import { makeLook } from './look.js';
 import { beadRadius } from './floordetail_logic.js';
-import { keepClutter, keepDetail, shelfGlow, NEXT, nextWanted, nextParam, nextActive, nextBlocked } from './nextgfx_logic.js';   // ny grafikk i Barnerommet (beta); tegningen (nextgfx_view.js) hentes bare når valget er på
+import { keepClutter, keepDetail, shelfGlow, NEXT_ROOMS, nextRoom, nextWanted, nextParam, nextActive, nextBlocked } from './nextgfx_logic.js';   // ny grafikk i Barnerommet (beta); tegningen (nextgfx_view.js) hentes bare når valget er på
 import { makeAtmos } from './atmos.js';
 import { makeFloorDetail } from './floordetail.js';
 import { makeWallDecor } from './wall_decor.js';
@@ -300,10 +300,11 @@ const levelParam = new URLSearchParams(location.search).get('level');
 let levelId = levelParam === '' ? 'soverom' : (levelParam ?? store.get('tlm.level', 'bad'));
 let LEVEL = null, levelName = '';
 // Ny grafikk i Barnerommet (beta): av som standard, og da hentes ingenting. ?nextgfx=1/0 setter valget (til testing). Filene hentes samtidig med brettet; feiler noe, brukes det gamle rommet.
+const NEXT = nextRoom(levelId);   // R475: oppsettet for rommet som er åpent
 let nextWant = nextWanted(store.get(NEXT.key, false), location.search);
 if (nextParam(location.search) !== null) { store.set(NEXT.key, nextWant); try { const u = new URL(location.href); u.searchParams.delete('nextgfx'); history.replaceState(null, '', u.pathname + u.search); } catch { /* ingen historikk */ } }
 const nextLow = { gfxLow: store.get('tlm.gfx', 'high') === 'low', lowMode: store.get('tlm.lowprofile', 'auto') }, nextNotes = nextWant && levelId === NEXT.level && nextBlocked(nextLow) ? ['av: Enkel grafikk eller Lav profil bruker det gamle rommet'] : [];
-const nextP = nextActive({ want: nextWant, levelId, ...nextLow }) ? Promise.race([import('./nextgfx_view.js').then((m) => m.loadNext({ on: (got, sum) => window.__load?.rom(got, sum), version: window.__assetV || VERSION, aniso: 8, half: store.get('tlm.texsmall', false) === true })), new Promise((ok, no) => setTimeout(() => no(new Error('tok for lang tid')), NEXT.waitMs))]).catch((e) => { nextNotes.push(`feilet, bruker gammelt rom: ${String(e?.message || e).slice(0, 160)}`); return null; }) : null;
+const nextP = nextActive({ want: nextWant, levelId, ...nextLow }) ? Promise.race([import('./nextgfx_view.js').then((m) => m.loadNext({ room: NEXT, on: (got, sum) => window.__load?.rom(got, sum), version: window.__assetV || VERSION, aniso: 8, half: store.get('tlm.texsmall', false) === true })), new Promise((ok, no) => setTimeout(() => no(new Error('tok for lang tid')), NEXT.waitMs))]).catch((e) => { nextNotes.push(`feilet, bruker gammelt rom: ${String(e?.message || e).slice(0, 160)}`); return null; }) : null;
 if (isRoomId(levelId)) { LEVEL = loadRoom(store, levelId); levelName = levelId; }   // R153: eget eller hentet brett fra «Mine brett» (lagret på enheten)
 else if (levelId && levelId !== 'soverom') {
   try {
@@ -851,7 +852,7 @@ for (const b of LEVEL.boxes) {
   if (scanVis && (b.type === 'floor' || b.type === 'wall' || String(b.id).startsWith('skann_'))) continue;   // R194
   const sx = b.max[0] - b.min[0], sy = b.max[1] - b.min[1], sz = b.max[2] - b.min[2];
   const cx = b.min[0] + sx / 2, cy = b.min[1] + sy / 2, cz = b.min[2] + sz / 2;
-  const shaped = !ngx?.has(b.id) && b.kind && b.type !== 'floor' && b.type !== 'wall' && !b.dyn ? buildSingle(b.kind, [sx, sy, sz], { color: b.color, id: b.id, material: b.material, drawer: b.drawer, face: b.face }) : null;
+  const shaped = !ngx?.has(b.id) && b.kind && b.type !== 'floor' && b.type !== 'wall' && !b.dyn ? ngx?.still(b) || buildSingle(b.kind, [sx, sy, sz], { color: b.color, id: b.id, material: b.material, drawer: b.drawer, face: b.face }) : null;
   if (b.grip && !ngx?.has(b.id)) gripMark(b);
   if (ngx?.has(b.id)) continue;   // tegnes av det nye rommet
   if (shaped && b.compress) { const w = new THREE.Group(); w.position.set(cx, cy, cz); w.add(shaped); scene.add(w); regFade(shaped, [b]); pressViews.push({ b, mesh: w, h0: sy }); continue; }   // R41: egen innpakning som skaleres i høyden (kan ikke slås sammen med resten)
@@ -886,8 +887,8 @@ for (const b of LEVEL.boxes) {
   regFade(m, [b]);
 }
 
-const _bwNg = new THREE.Box3(); if (ngx) for (const g of ngx.build(ngBox0, LEVEL.boxes)) {   // hver ting og hver vegg tones ut for seg, som før
-  for (const m of g.meshes) scene.add(m);
+const ngDoors = {}, _bwNg = new THREE.Box3(); if (ngx) for (const g of ngx.build(ngBox0, LEVEL.boxes, (LEVEL.gates?.doors || []).map((d) => d.id))) {   // hver ting og hver vegg tones ut for seg, som før
+  for (const m of g.meshes) scene.add(m); if (LEVEL.gates?.doors?.some((d) => d.id === g.box)) { ngDoors[g.box] = g.meshes; continue; }   // en dør flyttes av plates_view.js
   const b = LEVEL.boxes.find((x) => x.id === g.box); if (!b) continue; regFade(g.meshes[0], [b], g.meshes.slice(1));
   if (b.type !== 'floor' && b.type !== 'wall') { const q = new THREE.Box3(); for (const m of g.meshes) q.union(_bwNg.copy(m.geometry.boundingBox).applyMatrix4(m.matrix)); fadeEntries[fadeEntries.length - 1].form = { min: q.min.toArray(), max: q.max.toArray() }; }   // dyne og gardin stikker utenfor boksen sin: siktlinjen prøves mot formen
 }
@@ -925,12 +926,12 @@ const _bwNg = new THREE.Box3(); if (ngx) for (const g of ngx.build(ngBox0, LEVEL
 
   const frameMat = std({ color: 0xf0ead8, roughness: 0.5 });
   frameMat.polygonOffset = true; frameMat.polygonOffsetFactor = 2; frameMat.polygonOffsetUnits = 2;       // v0.87: rammen ligger i samme høyde som vinduskarmen (flimret der du står); karmen vinner nå
-  for (const win of scanVis ? [] : LEVEL.windows || []) {
+  for (const [wi, win] of (scanVis ? [] : LEVEL.windows || []).entries()) {
     const g = new THREE.Group(); g.position.set(...win.pos);
     g.rotation.y = { N: 0, S: Math.PI, E: -Math.PI / 2, W: Math.PI / 2 }[win.wall] ?? 0;
     const [ww, wh] = win.size;
     const skyPane = new THREE.Mesh(new THREE.PlaneGeometry(ww, wh), new THREE.MeshBasicMaterial({ map: look.skyTex(), color: 0xc4cfe0, toneMapped: false })); skyPane.userData.win = true; g.add(skyPane);   // win: stemningen (variant_view.js) farger himmelen
-    const hage = ngx?.garden(); if (hage) { scene.add(hage); g.remove(skyPane); }
+    const hage = ngx?.garden(wi); if (hage) { scene.add(hage); g.remove(skyPane); }
     if (ngx?.has('vindu')) { scene.add(g); continue; }   // ramme og gerikt hører til det nye rommet; himmelen og hagen er som før
     for (const [x, y, sx, sy] of [[0, wh / 2 + 0.4, ww + 1.6, 0.8], [0, -wh / 2 - 0.4, ww + 1.6, 0.8], [-ww / 2 - 0.4, 0, 0.8, wh], [ww / 2 + 0.4, 0, 0.8, wh], [0, 0, 0.4, wh]]) {
       const f = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, 0.7), frameMat); f.position.set(x, y, 0.3); g.add(f);
@@ -1552,7 +1553,7 @@ const antMeshes = (LEVEL.antList || []).map((t, i) => {
 const bossMesh = LEVEL.bossS ? (() => { const m = buildBoss(), prize = buildPrize(); prize.visible = false; scene.add(m.root, prize); if (!gfxLow) look.detailize(m.root); return { ...m, prize, rot: 0 }; })() : null;
 const bossBar = LEVEL.bossS ? createBossBar(document.body, TOUCH ? T('btn.jump') : 'Mellomrom', (q) => rt(lang, q)) : null;
 // smuler (R3): gylne smuler som flyter og snurrer; tatt = skjult
-const gateViews = buildGateViews(scene, LEVEL);   // R60: plater, dører, broer og brytere (ingenting tegnes i brett uten `gates`)
+const gateViews = buildGateViews(scene, LEVEL, ngDoors);   // R60: plater, dører, broer og brytere (ingenting tegnes i brett uten `gates`)
 const puzzleViews = buildPuzzleViews(scene, LEVEL);                                                                              // R7: plate og bro
 const crumbMeshes = (LEVEL.crumbList || []).map((c) => { const m = ngx?.crumb() || buildCrumb(); m.root.position.set(c.x, c.y, c.z); scene.add(m.root); return { c, m }; });
 // taubaner (nål + tråd) opprettes av fysikken: en tynn rød tråd mellom to knuter
@@ -2808,7 +2809,8 @@ const SETTINGS = [
   fl('confirm2', 'spill', 'Lagre / Tilbake / Ting: trykk to ganger', true, () => confirm2On, kp('tlm.confirm2', (v) => { confirm2On = v; })),
   sl('gfx', 'spill', 'Grafikk (laster siden på nytt)', 'high', [['high', 'Detaljert'], ['low', 'Enkel (for eldre telefoner)']], () => (gfxLow ? 'low' : 'high'), (v) => { if ((v === 'low') === gfxLow) return; store.set('tlm.gfx', v); setTimeout(() => location.reload(), 150); }),
   sl('grade', 'spill', 'Fargegradering (Toy Story-lys, laster siden på nytt)', 'film', [['film', 'Varm film'], ['off', 'Av (opprinnelig lys)']], () => gradeMode, (v) => { if (v === gradeMode) return; logEv('grade', v); store.set('tlm.grade', v); setTimeout(() => location.reload(), 150); }),
-  sl('nextgfx', 'rom', 'Barnerommet', false, [[false, 'Gammel'], [true, 'Ny (beta)']], () => nextWant, (v) => setNext(v === true || v === 'true', 'innstilling')),
+  sl('nextgfx', 'rom', 'Barnerommet', false, [[false, 'Gammel'], [true, 'Ny (beta)']], () => wantOf('barnerom'), (v) => setNext(v === true || v === 'true', 'innstilling')),
+  sl('nextgfx_stue', 'rom', 'Stua', false, [[false, 'Gammel'], [true, 'Ny (beta)']], () => wantOf('stue'), (v) => setNext(v === true || v === 'true', 'innstilling', 'stue')),
   fl('gradefilter', 'spill', 'Fargefilter på skjermen (Varm film; slå av om det går tregt)', true, () => store.get('tlm.gradefilter', true) !== false, (v) => { store.set('tlm.gradefilter', v); logEv('gradefilter', v ? 'på' : 'av'); grade.setFilter(v); }),
   fl('varmood', 'spill', 'Lys etter tid på døgnet i rommene (ettermiddag, kveld, natt med hjelmlykt, morgengry)', true, () => variantMoodOn, kp('tlm.varmood', (v) => { variantMoodOn = v; logEv('stemning', v ? 'på' : 'av'); })),
   fl('vartwist', 'spill', 'Nivå 4–6: egen vri (vann som stiger, lys som slukkes, tog)', true, () => variantTwistOn, kp('tlm.vartwist', (v) => { variantTwistOn = v; logEv('vri', v ? 'på' : 'av'); })),
@@ -3876,7 +3878,7 @@ function ngFast() {
     if (s.kind === 'pencil') { const L = (1.2 + s.a * 0.7) * k, d = 0.2 * k; B(s.x + Math.cos(s.rot) * d, s.y, s.z - Math.sin(s.rot) * d, L / 2 + 0.16 * k, 0.1 * k, 0.32 * k, { rot: s.rot, top: s.y, r: 0.08 }); }
     else if (s.kind === 'eraser') B(s.x, s.y, s.z, 0.375 * s.s * k, 0.21 * s.s * k, 0.26 * k, { rot: s.rot, top: s.y, r: 0.04 });
     else if (s.kind === 'bead') { const r = beadRadius(s); B(s.x, s.y, s.z, r, r, 2 * r, { top: s.y, round: true }); } }
-  for (const b of LEVEL.boxes) if (/^(lego_|bokstav_|leketoybil)/.test(b.id)) l.push({ min: b.min, max: b.max, r: 0.12, tail: 1.2, a: 0.8 });
+  for (const b of LEVEL.boxes) if (/^(lego_|bokstav_|leketoybil|lekebil|vippehest|gap_bok)/.test(b.id)) l.push({ min: b.min, max: b.max, r: 0.12, tail: 1.2, a: 0.8 });
   return l;
 }
 if (ngx) logEv('ny grafikk', `på: ${ngx.stat.meshes} deler, ${ngx.stat.tris} trekanter, ${ngx.stat.texMB.toFixed(0)} MB teksturer, hentet på ${ngx.stat.ms} ms${ngx.toysOk ? '' : ' · leker som før'}${ngx.toyErr ? ` · ${ngx.toyErr.slice(0, 120)}` : ''}`);
@@ -4702,10 +4704,11 @@ function openDev() {
 }
 function openToys(back) { logEv('belønning', 'lekerom åpnet'); showCloset($('start'), { score: scoreOn, st: store, lang, all: rewardsAll, levels: LEVELS, onChange: (e) => { refreshAccessories(); logEv('belønning', `valgt ${Object.values(e).filter(Boolean).join(',') || 'ingen'}`); }, onBack: back }); }
 // R473 (fra Rune): ny eller gammel utgave velges per rom i ⚙ → Rom, ikke på hovedmenyen. Står du i et annet rom, gjelder valget neste gang du åpner rommet.
-function setNext(v, why) {
-  if (v === nextWant) return; nextWant = v; store.set(NEXT.key, v); logEv('ny grafikk', `${v ? 'på' : 'av'} (${why})`);
+function wantOf(id) { return id === NEXT.level ? nextWant : store.get(NEXT_ROOMS[id].key, false) === true; }
+function setNext(v, why, id = 'barnerom') {
+  if (v === wantOf(id)) return; if (id === NEXT.level) nextWant = v; store.set(NEXT_ROOMS[id].key, v); logEv('ny grafikk', `${id} ${v ? 'på' : 'av'} (${why})`);
   if (v && nextBlocked({ gfxLow, lowMode })) return void toast(T('next.low'));
-  if (levelId === NEXT.level) { saveProgress(); setTimeout(() => location.reload(), 150); } else toast(T(v ? 'next.set.new' : 'next.set.old'));
+  if (levelId === id) { saveProgress(); setTimeout(() => location.reload(), 150); } else toast(T(v ? 'next.set.new' : 'next.set.old'));
 }
 function showStart(o = {}) {
   menuOpen = true; keys.clear(); touch.x = touch.y = 0; touch.jump = touch.grab = touch.carry = false; saveProgress();

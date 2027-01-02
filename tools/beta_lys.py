@@ -4,6 +4,7 @@
   python3 tools/beta_lys.py             sluttkvalitet (noen minutter, kjør i bakgrunnen)
   python3 tools/beta_lys.py --rask      hurtig (ca. 30 s), halv oppløsning
   python3 tools/beta_lys.py --vis UT    bare forhåndsvisning: UT_gulv.png, UT_seng.png, UT_pult.png, UT_start.png (også _lys: uten farger)
+  --rom stue                            et annet rom enn barnerommet (se ROM)
   Kan kombineres: --rask --vis UT. --mappe DIR for en annen mappe enn beta3d/. --sett navn=verdi[,..] prøver et valg.
 """
 import json, os, subprocess, sys, tempfile, time, zlib
@@ -37,6 +38,13 @@ RASK = dict(lm=(1024, 512), prover_sol=48, prover_vindu=36, prover_lampe=8, spre
 KAMERA = {'gulv': (3, 3.2, 25, -7, 5, 4, 52), 'seng': (17, 13, 17, -13, 5, -13, 52), 'pult': (-16, 15, 16, 18, 9, -10, 52), 'start': (2, 5, 27.5, 0, 0, 8, 60)}
 VINDU = ((30, 21.6, -16), (30, 38.4, -2))
 TRAADER = 2
+# ett oppsett per rom (--rom NAVN). dreid: rutene står i nordveggen (-z); rommet dreies så de havner i +x, som lysmotoren forutsetter
+ROM = dict(
+    barnerom=dict(mappe='beta3d', vindu=[VINDU], rom=((-30, 0, -28), (30, 48, 28)), probe=PROBE, kamera=KAMERA, valg={}, lm=(2048, 1024), dreid=False),
+    stue=dict(mappe='beta3d/stue', vindu=[((-18, 21, -28), (12, 39, -28)), ((-59, 21, -28), (-39, 39, -28))], rom=((-67, 0, -28), (67, 52, 28)), probe=dict(n=(60, 18, 26), min=(-66.4, .6, -27.4), max=(66.4, 49, 27.4)), dreid=True, lm=(2048, 1536),
+              kamera={'sofa': (16, 15, 15, -9, 6, -20, 52), 'hylle': (10, 17, 15, 50, 11, -17, 52), 'teppe': (-64, 5, 25, -22, 10, -22, 52), 'start': (-50, 4, 20, -44, 3, 0, 60)},
+              valg=dict(sol_fra=(-15, 45, -49.6), sol_mot=(0, 0, 0), sol_styrke=4.3, sol_farge=(1.0, .72, .42), glod_styrke=.42, glod_avstand=(0, 16), lampe_styrke=170, lampe_radius=1.4)),
+)
 # ------------------------------------------------------------------
 
 HER = os.path.dirname(os.path.abspath(__file__))
@@ -59,6 +67,16 @@ def lin(a):
     return np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4)
 
 
+def dreie(p):
+    """(x, y, z) -> (-z, y, x)"""
+    return (-p[2], p[1], p[0]) if RM['dreid'] else tuple(p)
+
+
+def hjorner(a, b):
+    a, b = dreie(a), dreie(b)
+    return [*map(min, a, b), *map(max, a, b)]
+
+
 def scene(mappe, tmp, valg, vis=False):
     """Tar et øyeblikksbilde av rommet og skriver det enkelt for C++."""
     for _ in range(20):  # A kan være midt i en skriving
@@ -69,7 +87,16 @@ def scene(mappe, tmp, valg, vis=False):
         time.sleep(.5)
     else:
         sys.exit('rom.bin passer ikke til rom.json')
-    open(f'{tmp}/rom.bin', 'wb').write(b)
+    ut = bytearray(b)
+    if RM['dreid']:
+        nv = rom['verts']
+        p = np.frombuffer(ut, '<f4', nv * 3).reshape(-1, 3)
+        q = p.copy()
+        p[:, 0], p[:, 2] = -q[:, 2], q[:, 0]
+        m = np.frombuffer(ut, 'i1', nv * 4, nv * 12).reshape(-1, 4)
+        q = m.copy()
+        m[:, 0], m[:, 2] = -q[:, 2], q[:, 0]
+    open(f'{tmp}/rom.bin', 'wb').write(ut)
     L = [f"bin {tmp}/rom.bin {rom['verts']} {rom['tris']}"]
     tn, mn = {}, {}
     for n, t in rom['textures'].items():
@@ -87,14 +114,19 @@ def scene(mappe, tmp, valg, vis=False):
         t = m.get('map')
         tr = next((v for k, v in GJENNOMLYS.items() if k in n.lower()), 0) if m.get('doubleSide') else 0
         mir = int(bool(t) and rom['textures'][t].get('repeat') == 'mirror')
-        L.append('mat ' + ' '.join(map(str, [*c, *e, tn.get(t, -1), mir, int(bool(m.get('doubleSide'))), tr, 1 if any(u in n.lower() for u in UTEN) else 2 if any(u in n.lower() for u in UTEN_SKYGGE) else 0])))
-        mn[n] = len(mn)
+        hopp = 1 if any(u in n.lower() for u in UTEN) else 2 if any(u in n.lower() for u in UTEN_SKYGGE) else 0
+        for lett in (0, 1):  # lett: ting som flyttes eller bare finnes i noen utgaver får lys, men kaster ikke skygge
+            L.append('mat ' + ' '.join(map(str, [*c, *e, tn.get(t, -1), mir, int(bool(m.get('doubleSide'))), tr, hopp or (2 if lett else 0)])))
+            mn[n, lett] = len(mn)
+    lette = {*rom.get('optional', []), *rom.get('moving', [])}
     for o in rom['objects']:
-        L.append(f"obj {o['v0']} {o['vn']} {o['i0']} {o['in']} {mn[o['mat']]}")
-    L.append('win ' + ' '.join(map(str, [*VINDU[0], *VINDU[1]])))
-    lev = json.load(open(f'{ROT}/levels/barnerom.level.json'))
+        L.append(f"obj {o['v0']} {o['vn']} {o['i0']} {o['in']} {mn[o['mat'], int(o['box'] in lette)]}")
+    for w in RM['vindu']:
+        L.append('win ' + ' '.join(map(str, hjorner(*w))))
+    lev = json.load(open(f'{ROT}/levels/{NAVN}.level.json'))
     for x in lev['boxes']:
-        L.append('solid ' + ' '.join(map(str, [*x['min'], *x['max']])))
+        if x['id'] not in lette:
+            L.append('solid ' + ' '.join(map(str, hjorner(x['min'], x['max']))))
     valg = dict(valg)
     pos = np.frombuffer(b, '<f4', rom['verts'] * 3).reshape(-1, 3)  # lampa står der den lysende skjermen står
     lys = [pos[o['v0']:o['v0'] + o['vn']] for o in rom['objects'] if sum(rom['materials'][o['mat']].get('emissive') or [0])]
@@ -104,7 +136,10 @@ def scene(mappe, tmp, valg, vis=False):
         print('lampe', valg['lampe_pos'], 'skjerm', q.min(0), q.max(0))
     elif valg['lampe_pos'] == 'auto':
         valg['lampe_pos'] = (-7.6, 17, -20.4)
-    valg = dict(valg, traader=TRAADER, rom_min=(-30, 0, -28), rom_max=(30, 48, 28), probe=PROBE['n'], probe_min=PROBE['min'], probe_max=PROBE['max'], maks_prove=6, vis_eksponering=.95, kamera=[x for k in KAMERA.values() for x in k])
+    for k in ('sol_fra', 'sol_mot', 'lampe_pos'):
+        valg[k] = dreie(valg[k])
+    r, pr, n = hjorner(*RM['rom']), hjorner(PROBE['min'], PROBE['max']), PROBE['n']
+    valg = dict(valg, traader=TRAADER, rom_min=r[:3], rom_max=r[3:], probe=(n[2], n[1], n[0]) if RM['dreid'] else n, probe_min=pr[:3], probe_max=pr[3:], maks_prove=6, vis_eksponering=.95, kamera=[x for k in KAMERA.values() for x in (*dreie(k[:3]), *dreie(k[3:6]), k[6])])
     for k, v in valg.items():
         L.append(f"p {k} " + ' '.join(map(str, v if isinstance(v, (tuple, list)) else [v])))
     open(f'{tmp}/scene.txt', 'w').write('\n'.join(L) + '\n')
@@ -112,8 +147,14 @@ def scene(mappe, tmp, valg, vis=False):
 
 
 def main():
-    mappe = os.path.abspath(arg('--mappe', f'{ROT}/beta3d'))
-    valg = dict(VALG, **(RASK if '--rask' in sys.argv else FULL))
+    global NAVN, RM, PROBE, KAMERA
+    NAVN = arg('--rom', 'barnerom')
+    RM = ROM[NAVN]
+    PROBE, KAMERA = RM['probe'], RM['kamera']
+    WH = RM['lm']
+    mappe = os.path.abspath(arg('--mappe', f"{ROT}/{RM['mappe']}"))
+    valg = dict(VALG, **(RASK if '--rask' in sys.argv else FULL), **RM['valg'])
+    valg['lm'] = (WH[0] // 2, WH[1] // 2) if '--rask' in sys.argv else WH
     for s in filter(None, (arg('--sett') or '').split(';')):
         k, v = s.split('=')
         v = tuple(map(float, v.split(',')))
@@ -136,25 +177,28 @@ def main():
             print('snitt %.3f, 1 %%: %.3f, 99,9 %%: %.2f, over taket: %.2f %%' % (a.mean(), np.percentile(a, 1), np.percentile(a, 99.9), (a > RANGE).mean() * 100))
             c = np.sqrt(np.clip(a / RANGE, 0, 1)) * 255
             im = Image.fromarray(np.clip(c + .5, 0, 255).astype(np.uint8))
-            if (W, H) != (2048, 1024):
-                im = im.resize((2048, 1024), Image.BICUBIC)
+            if (W, H) != WH:
+                im = im.resize(WH, Image.BICUBIC)
             # tapsfri: vanlig webp gir synlige ruter og striper på glatte vegger, og er bare 200-300 kB mindre
             im.save(f'{tmp}/lys.webp', lossless=True, quality=90, method=6)
             p = np.fromfile(f'{tmp}/probe.f32', '<f4').reshape(-1, 4)
+            if RM['dreid']:  # tilbake til rommets egne akser: [z'][y][x'] med x' = -z og z' = x
+                n = PROBE['n']
+                p = p.reshape(n[0], n[1], n[2], 4)[:, :, ::-1].transpose(2, 1, 0, 3).reshape(-1, 4)
             p = np.concatenate([np.sqrt(np.clip(p[:, :3] / RANGE, 0, 1)), p[:, 3:]], 1)
             atomisk(f'{mappe}/lys.webp', open(f'{tmp}/lys.webp', 'rb').read())
             atomisk(f'{mappe}/probe.bin', (p * 255 + .5).astype(np.uint8).tobytes())
             n = PROBE['n']
             # les på nytt rett før skriving: A kan ha skrevet imens. rom = sjekksum av rom.bin som ble bakt.
             rom = json.load(open(f'{mappe}/rom.json'))
-            rom['lm'] = dict(file='lys.webp', w=2048, h=1024, range=RANGE, rom=crc)
+            rom['lm'] = dict(file='lys.webp', w=WH[0], h=WH[1], **({'rask': True} if '--rask' in sys.argv else {}), range=RANGE, rom=crc)
             rom['probes'] = dict(file='probe.bin', nx=n[0], ny=n[1], nz=n[2], min=list(PROBE['min']), max=list(PROBE['max']))
             atomisk(f'{mappe}/rom.json', json.dumps(rom, separators=(',', ':')).encode())
             if zlib.crc32(open(f'{mappe}/rom.bin', 'rb').read()) != crc:
                 print('NB: rom.bin ble endret mens lyset ble bakt. Bak på nytt.')
             print('ferdig på %.0f s: lys.webp %d kB, probe.bin %d kB' % (time.time() - t0, os.path.getsize(f'{mappe}/lys.webp') // 1024, os.path.getsize(f'{mappe}/probe.bin') // 1024))
         if ut:
-            valg['lm'] = (2048, 1024)
+            valg['lm'] = WH
             scene(mappe, tmp, valg, True)
             a = np.asarray(Image.open(f'{mappe}/lys.webp').convert('RGB')).astype(np.float32)[::-1] / 255
             (a * a * RANGE).astype('<f4').tofile(f'{tmp}/lm.f32')

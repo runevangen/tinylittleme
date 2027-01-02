@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { doorBox, plateGeom } from './plates_logic.js';
 
-export function buildGateViews(scene, L) {
+export function buildGateViews(scene, L, skins = {}) {   // skins: dører med egen form (ny grafikk): id -> mesher tegnet i lukket stilling
   const S = L.gateS; if (!S || !(S.plates.length || S.doors.length || S.switches.length)) return { update() {}, count: 0 };
   const BOX = new THREE.BoxGeometry(1, 1, 1), CYL = new THREE.CylinderGeometry(0.5, 0.5, 1, 10), BALL = new THREE.SphereGeometry(0.5, 8, 6);
   const M = (c, e = 0, r = 0.5, m = 0.2) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, emissive: e, emissiveIntensity: e ? 0.7 : 0 });
@@ -32,7 +32,8 @@ export function buildGateViews(scene, L) {
   const doors = S.doors.map((dr) => {
     const bridge = dr.kind === 'bridge', body = mesh(BOX, bridge ? mBridge : mDoor), strip = mesh(BOX, bridge ? mBridge2 : mRed, false); count += 2;
     const lamps = (dr.needs || []).map((id, i) => { const l = mesh(BALL, mLampOff, false); count++; l.scale.setScalar(0.32); return { l, id, i }; });
-    return { dr, body, strip, lamps, bridge };
+    const skin = !bridge && skins[dr.id]; if (skin) { scene.remove(body); count--; for (const m of skin) m.userData.y0 = m.matrix.elements[13]; }
+    return { dr, body, strip, lamps, bridge, skin };
   });
 
   function update(now) {
@@ -56,7 +57,7 @@ export function buildGateViews(scene, L) {
         if (r) { v.body.scale.set(r.max[0] - r.min[0], (r.max[1] - r.min[1]) * 0.6, r.max[2] - r.min[2]); v.body.position.set((r.min[0] + r.max[0]) / 2, r.min[1] + (r.max[1] - r.min[1]) * 0.3, (r.min[2] + r.max[2]) / 2); }
         v.strip.visible = !!r; if (r) { v.strip.scale.set((r.max[0] - r.min[0]), (r.max[1] - r.min[1]) * 0.4, (r.max[2] - r.min[2]) * 0.86); v.strip.position.set((r.min[0] + r.max[0]) / 2, r.max[1] - (r.max[1] - r.min[1]) * 0.2, (r.min[2] + r.max[2]) / 2); }
       } else {
-        v.body.visible = !!r;
+        v.body.visible = !!r; if (v.skin) for (const m of v.skin) { m.visible = !!r; if (r) { const y = m.userData.y0 + r.max[1] - d.max[1]; if (m.matrix.elements[13] !== y) { m.matrix.elements[13] = y; m.matrixWorldNeedsUpdate = true; } } }
         if (r) { v.body.scale.set(r.max[0] - r.min[0], r.max[1] - r.min[1], r.max[2] - r.min[2]); v.body.position.set((r.min[0] + r.max[0]) / 2, (r.min[1] + r.max[1]) / 2, (r.min[2] + r.max[2]) / 2); }
         // sporet i gulvet: rødt = låst, grønt = åpen (leses uten tekst)
         const lowY = d.dir === 'up' ? d.min[1] : d.min[1];
