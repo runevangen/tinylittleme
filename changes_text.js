@@ -2,6 +2,8 @@
 // Nye rader i changes_data.js legges også inn her, så de står på begge språk. Knappene skrives som i spillet (store bokstaver).
 export const CHANGES_TEXT = {
   'r458-tau-sitter-fast': [null, 'Rope, wheels, winch and weight stay attached when the bridge sways.', 'Press BUILD SCHOOL, then HOW TO USE THE MATERIALS, and pick spot 8 WINCH. Build the bridge and press TRY: the rope follows the road all the time, also when Tiny walks across and the bridge sways.'],
+  'r466-under': [null, 'The nursery: you can build braces below the bridge over the toy bin.', 'Go to the gap over the toy bin and tap BUILD. Drag a road across, and drag a brace from each of the new anchors below the road. Tap TRY.'],
+  'r465-fps': [null, 'Frames per second (FPS) shows again, right below the top bar.', 'Tap ⚙ and turn on «Show frames per second (FPS)». Close the menu and look at the top right.'],
   'r464-skygger': [null, 'BETA: Shadows in the nursery are soft and follow the shape, no longer flat discs.', 'Tap «more» in the main menu and pick THE NURSERY · NEW GRAPHICS (BETA). Walk over to the pencils, toys and building bricks on the floor. Tap JUMP and see the round shadow show where Tiny lands.'],
   'r463-lasteindikator': [null, 'The loading bar moves evenly and also counts the new room.', 'Tap «more» in the main menu and pick THE NURSERY · NEW GRAPHICS (BETA). See that Tiny walks evenly across the bridge, and that the room appears right after 100 %. The second time it is even more accurate.'],
   'r462-ny-grafikk': [null, 'BETA: The nursery with new graphics, new light and new toys.', 'Tap «more» in the main menu and pick THE NURSERY · NEW GRAPHICS (BETA). Walk around on the rug, climb onto the bed and out on the windowsill. The same card switches back.'],

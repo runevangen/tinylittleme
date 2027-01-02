@@ -216,11 +216,14 @@ export function createGridUI(ctx) {
       g2.setLineDash([7, 6]); g2.strokeStyle = '#ffd23f'; g2.lineWidth = 2; g2.beginPath(); g2.moveTo(pa.x, pa.y); g2.lineTo(pb.x, pb.y); g2.stroke(); g2.setLineDash([]); g2.globalAlpha = 1; g2.lineCap = 'round';
       if (!Gd.deck) { const tx = T('grid.roadGhost'); tag(g2, tx, (pa.x + pb.x) / 2, pa.y + 26); const w = g2.measureText(tx).width + 12; roadTag = { x0: (pa.x + pb.x) / 2 - w / 2, y0: pa.y + 13, x1: (pa.x + pb.x) / 2 + w / 2, y1: pa.y + 33 }; }   // R289: VIS LØSNING-lappene unngår denne
     }
+    const inWall = (e) => roadV != null && e.v < roadV - 1e-6 && anAll.some((a) => Math.abs(a.u - e.u) < 1e-6 && Math.abs(a.v - roadV) < 1e-6);   // R466: rett under en veikant er det vegg, ikke gulv
     if (roadV != null) for (const e of extraAnchors(S)) {   // R266: fundament under fester som ikke er veien: en liten sokkel, så de leses som «her kan du feste» (søyle fra bakken, bakstag til et tårn)
-      const q = sx(e.u, e.v), below = e.v < roadV - 1e-6, wf = below && ctx.getWorld?.() ? sx(e.u, -(S.y || 0)).y : null, hh = below ? (wf === null ? g2.canvas.height : Math.max(10, wf - q.y - 3)) : 11;   // R306: i «Bygg i verden» står sokkelen på det ekte 3D-gulvet (y = 0), ikke ned til bunnen av skjermen   // under veien: en steinsokkel som står på bunnen av hullet (festet svever ikke)
+      const q = sx(e.u, e.v), below = e.v < roadV - 1e-6;
+      if (inWall(e)) { g2.fillStyle = '#1a1208'; g2.fillRect(q.x - 9, q.y - 16, 18, 32); g2.fillStyle = '#8b8f99'; g2.fillRect(q.x - 7, q.y - 14, 14, 28); g2.fillStyle = '#3a3f4a'; for (const d of [-11, 9]) g2.fillRect(q.x - 1.5, q.y + d, 3, 3); continue; }   // R466: beslag i siden av møbelet, ingen søyle
+      const wf = below && ctx.getWorld?.() ? sx(e.u, -(S.y || 0)).y : null, hh = below ? (wf === null ? g2.canvas.height : Math.max(10, wf - q.y - 3)) : 11;   // R306: i «Bygg i verden» står sokkelen på det ekte 3D-gulvet (y = 0), ikke ned til bunnen av skjermen   // under veien: en steinsokkel som står på bunnen av hullet (festet svever ikke)
       g2.fillStyle = '#1a1208'; g2.fillRect(q.x - 15, q.y + (below ? 3 : 5), 30, hh); g2.fillStyle = below ? '#6f7480' : '#7a6a58'; g2.fillRect(q.x - 13, q.y + (below ? 5 : 7), 26, below ? hh : 7); if (below) { g2.fillStyle = '#8b8f99'; g2.fillRect(q.x - 17, q.y + 3, 34, 8); }
     }
-    for (const lo of anAll) for (const hi of anAll) if (hi !== lo && Math.abs(hi.u - lo.u) < 1e-6 && hi.v > lo.v + 1e-6) {   // R127: tårn (ankre rett over hverandre) tegnes som en stolpe, så Hengebro leses som to tårn
+    for (const lo of anAll) for (const hi of anAll) if (hi !== lo && !inWall(lo) && Math.abs(hi.u - lo.u) < 1e-6 && hi.v > lo.v + 1e-6) {   // R127: tårn (ankre rett over hverandre) tegnes som en stolpe, så Hengebro leses som to tårn
       const pa = sx(lo.u, lo.v), pb = sx(hi.u, hi.v); g2.lineCap = 'butt'; g2.strokeStyle = '#1a1208'; g2.lineWidth = 12; g2.beginPath(); g2.moveTo(pa.x, pa.y); g2.lineTo(pb.x, pb.y); g2.stroke(); g2.strokeStyle = '#7a6a58'; g2.lineWidth = 8; g2.beginPath(); g2.moveTo(pa.x, pa.y); g2.lineTo(pb.x, pb.y); g2.stroke(); g2.lineCap = 'round';
     }
     const dblOn = !!(Gd.dbl && (ctx.getDouble ? ctx.getDouble() : true)); let backV = null;

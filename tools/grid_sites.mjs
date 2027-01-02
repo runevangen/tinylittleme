@@ -14,7 +14,7 @@ const tak = (post, name) => ({ step: 1.75, solution: { name, nodes: [[0, 0], [0,
 export const GRID_SITES = {
   'bro/bro1': { ...flat, stage: { loads: ['figure', 'ball'], massK: 1, budget: 14 } },
   'kjokkenbro/kjokken1': { ...tak('wood', 'trekant av tre over veien'), stage: { loads: ['figure', 'car'], massK: 1, budget: 14 } },
-  'barnerom/barn1': { ...tak('rope', 'veien hengt i et tau fra en trekant av tre'), stage: { loads: ['ball', 'car'], massK: 1, budget: 14 } },
+  'barnerom/barn1': { ...tak('rope', 'veien hengt i et tau fra en trekant av tre'), extra: [[-3.5, -1.75], [3.5, -1.75]], stage: { loads: ['ball', 'car'], massK: 1.5, budget: 14 } },   // R466 (fra Rune): fester i siden av nattbordet og krakken, under veien. Bilen er ×1,5, så én støtte alene ikke holder
   'kjokken/kjokk1': { ...stige, stage: { loads: ['figure'], massK: 1, budget: 20 } },
   'trapp/trapp1': { ...stige, stage: { loads: ['figure'], massK: 1, budget: 20 } },
   'trapp2/trapp2a': { step: 1.5, anchors: [[-6, 0], [3, 9]], stage: { loads: ['figure'], massK: 2, budget: 32 }, stars: { three: { cost: 18, parts: 8 }, two: { cost: 24, parts: 11 } },
@@ -32,7 +32,7 @@ export function toGridSite(level, site, { before = null } = {}) {
   const d = GRID_SITES[`${level}/${site.id}`]; if (!d) throw new Error(`ingen rutenett-data for ${level}/${site.id}`);
   const s = clone(site), cm = (p) => [r(p[0] * U), r(p[1] * U)];
   delete s.stars; delete s.loads;
-  s.grid = { step: r(d.step * U), road: clone(ROAD), ...(d.anchors ? { anchors: d.anchors.map(cm) } : {}), stars: clone(d.stars), stage: clone(d.stage), solution: { name: d.solution.name, nodes: d.solution.nodes.map(cm), rods: clone(d.solution.rods) } };
+  s.grid = { step: r(d.step * U), road: clone(ROAD), ...(d.anchors ? { anchors: d.anchors.map(cm) } : {}), ...(d.extra ? { extra: d.extra.map(cm) } : {}), stars: clone(d.stars), stage: clone(d.stage), solution: { name: d.solution.name, nodes: d.solution.nodes.map(cm), rods: clone(d.solution.rods) } };
   const old = s.ref?.route;
   if (old) {
     let route = old.filter((id) => !/^@(t[23]|r2)$/.test(id)).map((id) => (/^@(t1|r1)$/.test(id) ? '@bro' : id));

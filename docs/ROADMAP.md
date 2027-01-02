@@ -38,6 +38,14 @@ Rekkefølgen er bevisst: **kjernen først**. Et brett laget av et tilfeldig rom 
 
 > **Ny bygging for alle, og Dukkehuset (R361–R364, fra Rune 22.12.2026).** Rune har bestemt: alt fra BETA 1 og 2 blir standard på alle brett (utrulling etter R227); de gamle byggestedene bygges om til rutenett; byggeinnstillingene skjules i Admin; en fremdriftsskjerm, Dukkehuset, vises etter hvert nivå og fra hovedmenyen. Rekkefølge: R361, R362, R363, R364.
 
+### [x] R466 · Fra tester: Rune: bygge under broen over lekebøtta (v2.545)
+Rune valgte fester i veggen, lekebøtta først. Er det bra, får de andre rombroene det samme (Hyllebroen, kjøkkenbroen, stua m.fl.).
+
+### [x] R465 · Fra tester: Rune: FPS-tallet lå bak topplinja (v2.545)
+
+### [ ] R467 · TAU under veien holder broen, og det skal det ikke
+Funnet under R466. Ett TAU fra et veggfeste under veien opp til midten (kostnad 6) holder bilen på minst ×1,5 i Verkstedet og over lekebøtta, der en flat vei ryker. Det gir ikke ekstra styrke (R451), men hindrer midten i å gi etter. Regelen i `docs/NIVAER.md` sier at tau under veien ikke teller.
+
 ### [x] R464 · Fra tester: Rune: flate skygger i Barnerommet med ny grafikk (v2.544)
 Skyggene regnes ut i shaderen etter formen til hver ting (`shadowOf`, `SHAPES` i `nextgfx_logic.js`). Nye leker som ikke fyller boksen sin, får en rad i `SHAPES`.
 

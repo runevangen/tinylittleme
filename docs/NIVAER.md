@@ -86,7 +86,8 @@ Bygglab heter i menyen **BYGGESKOLE**: valgfri, men anbefalt (ingen sperre foran
 | Sted | Last | Fasiten holder | En rett vei holder | Ny fasit |
 |---|---|---|---|---|
 | Hyllebroen `bro1` (figur, ball) | 1 | 6 | 6 | nei, det første stedet er fortsatt en rett vei |
-| `kjokken1`, `barn1` | 1 | 3 | 0,5 | trekant over veien, med støtte av tre / tau ned til midten |
+| `kjokken1` | 1 | 3 | 0,5 | trekant over veien, med støtte av tre / tau ned til midten |
+| `barn1` | 1,5 | 3 | 0,5 | trekant over veien, med støtte av tre / tau ned til midten, eller to støtter under fra fester i nattbordet og krakken (R466) |
 | `barn2` | 7 | 10 | under 1 | to lange støtter av STÅL over en vei av TRE |
 | `hylle2`, `kjk2` | 5 | 6 | under 1 | trekantbro: vei av TRE, resten STÅL (et fagverk bare av TRE holder 4) |
 | `badebro_stang`, `leke_taarn`, `stue_oy`, `kjk6_enside`, `verksted_skjev` | som sted 18, 19, 17, 20 og 21 i Byggeskolen | | | samme som skolen (`gapSite` leser skolens scene) |
